@@ -140,12 +140,20 @@ fun GogoScreen(resumeCount: Int) {
     var showWelcome by remember { mutableStateOf(!prefs.getBoolean("welcomed", false)) }
     var seconds by remember { mutableFloatStateOf(0f) }
 
-    fun say(text: String) {
+    var bubbleMs by remember { mutableLongStateOf(4_500L) }
+    var holdUntil by remember { mutableLongStateOf(0L) }
+    fun say(text: String, ms: Long = 4_500L) {
         bubble = text
+        bubbleMs = ms
         bubbleId++
     }
+    /** A check-in line stays up longer and is not talked over by small remarks. */
+    fun sayCheckIn(text: String) {
+        say(text, 8_000L)
+        holdUntil = System.currentTimeMillis() + 8_000L
+    }
 
-    suspend fun refresh(counterHint: Long? = null) {
+    suspend fun refresh(counterHint: Long? = null): Snapshot {
         stepPerm = Signals.hasStepPermission(ctx)
         usagePerm = Signals.hasUsageAccess(ctx)
         val counter = counterHint ?: withContext(Dispatchers.IO) { Signals.readStepCounter(ctx) }
@@ -154,18 +162,29 @@ fun GogoScreen(resumeCount: Int) {
         charging = s.charging
         entries = withContext(Dispatchers.IO) { GogoLog.entries(ctx) }
         if (s.walkedSinceLast > 0 && !walking) {
-            say(Story.back(s.walkedSinceLast))
             tapPending = true // a little "thinking about my finds" moment
             interrupt++
         }
+        return s
     }
 
     // On every resume: re-read the counters, maybe stretch.
     LaunchedEffect(resumeCount) {
-        refresh()
-        if (GogoLog.takeMorningStretch(ctx)) {
+        val s = refresh()
+        val firstToday = GogoLog.takeMorningStretch(ctx)
+        if (firstToday) {
             stretchPending = true
             interrupt++
+        }
+        if (!showWelcome) {
+            val visit = CheckIn.Visit(
+                charging = s.charging,
+                walkedSinceLast = s.walkedSinceLast,
+                firstVisitToday = firstToday,
+                tod = forceTod ?: timeOfDayNow(),
+                phoneMinutesToday = s.phoneMinutesToday,
+            )
+            withContext(Dispatchers.IO) { CheckIn.lineFor(ctx, visit) }?.let { sayCheckIn(it) }
         }
     }
 
@@ -222,7 +241,7 @@ fun GogoScreen(resumeCount: Int) {
     // Bubbles fade after a few seconds.
     LaunchedEffect(bubbleId) {
         if (bubble != null) {
-            delay(4_500)
+            delay(bubbleMs)
             bubble = null
         }
     }
@@ -247,8 +266,9 @@ fun GogoScreen(resumeCount: Int) {
                 val previous = anim
                 anim = a
                 // Speak on the important changes, sometimes on the others.
-                if (a == Anim.SLEEPING || a == Anim.STRETCHING || previous == null ||
-                    (a != null && bubble == null && Math.random() < 0.35)
+                val free = System.currentTimeMillis() > holdUntil
+                if (free && (a == Anim.SLEEPING || a == Anim.STRETCHING || previous == null ||
+                    (a != null && bubble == null && Math.random() < 0.35))
                 ) {
                     if (a != null) say(Story.bubble(a, forceTod ?: timeOfDayNow()))
                 }
