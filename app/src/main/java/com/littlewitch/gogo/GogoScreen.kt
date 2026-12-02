@@ -1,0 +1,662 @@
+package com.littlewitch.gogo
+
+import android.Manifest
+import android.content.Context
+import android.content.Intent
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+private val Plum = Color(0xFF2A1B3D)
+private val Gold = Color(0xFFF2C46D)
+private val Mint = Color(0xFF7FE0B5)
+private val Ink = Color(0xFF2B2233)
+private val Paper = Color(0xFFFFF8EC)
+
+private val shadowStyle = TextStyle(shadow = Shadow(Color.Black.copy(alpha = 0.8f), Offset(0f, 2f), 6f))
+
+/** What the debug menu can force. */
+enum class Force(val label: String) { AUTO("Auto"), IDLE("Idle"), READING("Reading"), THINKING("Thinking"),
+    SLEEPING("Sleeping"), STRETCHING("Stretching"), EXPLORING("Out exploring") }
+
+private const val STEP_GOAL = 5000L
+private const val PHONE_GOAL_MIN = 120L
+
+@Composable
+fun GogoScreen(resumeCount: Int) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val place = Places.ATELIER
+    val prefs = remember { ctx.getSharedPreferences("gogo_ui", Context.MODE_PRIVATE) }
+
+    // ---- assets
+    var bg by remember { mutableStateOf<ImageBitmap?>(null) }
+    var loaded by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        withContext(Dispatchers.IO) {
+            bg = loadAssetBitmap(ctx, place.asset)
+            SpriteBank.loadAll(ctx)
+        }
+        loaded = true
+    }
+
+    // ---- signals
+    var snap by remember { mutableStateOf<Snapshot?>(null) }
+    var entries by remember { mutableStateOf(GogoLog.entries(ctx)) }
+    var charging by remember { mutableStateOf(Signals.isCharging(ctx)) }
+    var stepPerm by remember { mutableStateOf(Signals.hasStepPermission(ctx)) }
+    var usagePerm by remember { mutableStateOf(Signals.hasUsageAccess(ctx)) }
+    var liveCounter by remember { mutableLongStateOf(-1L) }
+    var lastStepAt by remember { mutableLongStateOf(0L) }
+    var walkStartCounter by remember { mutableLongStateOf(-1L) }
+    val recent = remember { ArrayDeque<Pair<Long, Long>>() }
+    var walking by remember { mutableStateOf(false) }
+
+    // ---- presentation state
+    var force by remember { mutableStateOf(Force.AUTO) }
+    var forceTod by remember { mutableStateOf<TimeOfDay?>(null) }
+    var clockNow by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    val tod = forceTod ?: timeOfDayNow()
+    var anim by remember { mutableStateOf<Anim?>(null) }
+    var frame by remember { mutableIntStateOf(0) }
+    var bubble by remember { mutableStateOf<String?>(null) }
+    var bubbleId by remember { mutableIntStateOf(0) }
+    var stretchPending by remember { mutableStateOf(false) }
+    var tapPending by remember { mutableStateOf(false) }
+    var interrupt by remember { mutableIntStateOf(0) }
+    var showLog by remember { mutableStateOf(false) }
+    var showSettings by remember { mutableStateOf(false) }
+    var showWelcome by remember { mutableStateOf(!prefs.getBoolean("welcomed", false)) }
+    var seconds by remember { mutableFloatStateOf(0f) }
+
+    fun say(text: String) {
+        bubble = text
+        bubbleId++
+    }
+
+    suspend fun refresh(counterHint: Long? = null) {
+        stepPerm = Signals.hasStepPermission(ctx)
+        usagePerm = Signals.hasUsageAccess(ctx)
+        val counter = counterHint ?: withContext(Dispatchers.IO) { Signals.readStepCounter(ctx) }
+        val s = withContext(Dispatchers.IO) { GogoLog.sync(ctx, counter) }
+        snap = s
+        charging = s.charging
+        entries = withContext(Dispatchers.IO) { GogoLog.entries(ctx) }
+        if (s.walkedSinceLast > 0 && !walking) {
+            say(Story.back(s.walkedSinceLast))
+            tapPending = true // a little "thinking about my finds" moment
+            interrupt++
+        }
+    }
+
+    // On every resume: re-read the counters, maybe stretch.
+    LaunchedEffect(resumeCount) {
+        refresh()
+        if (GogoLog.takeMorningStretch(ctx)) {
+            stretchPending = true
+            interrupt++
+        }
+    }
+
+    // While the screen is open: log every minute, charging every few seconds, clock.
+    LaunchedEffect(Unit) {
+        var n = 0
+        while (isActive) {
+            delay(5_000)
+            clockNow = System.currentTimeMillis()
+            val c = Signals.isCharging(ctx)
+            if (c != charging) { charging = c; interrupt++ }
+            if (walking && System.currentTimeMillis() - lastStepAt > 25_000) {
+                walking = false
+                interrupt++
+            }
+            if (++n % 12 == 0) refresh(liveCounter.takeIf { it >= 0 })
+        }
+    }
+
+    // Live steps: Gogo heads out as soon as you start walking.
+    DisposableEffect(stepPerm) {
+        val sm = ctx.getSystemService(Context.SENSOR_SERVICE) as SensorManager
+        val sensor = sm.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)
+        val listener = object : SensorEventListener {
+            override fun onSensorChanged(event: SensorEvent) {
+                val now = System.currentTimeMillis()
+                val v = event.values[0].toLong()
+                if (liveCounter >= 0 && v > liveCounter) lastStepAt = now
+                liveCounter = v
+                recent.addLast(now to v)
+                while (recent.isNotEmpty() && now - recent.first().first > 90_000) recent.removeFirst()
+                val gained = recent.last().second - recent.first().second
+                if (!walking && gained >= 12 && now - lastStepAt < 10_000) {
+                    walking = true
+                    walkStartCounter = recent.first().second
+                    interrupt++
+                }
+            }
+
+            override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+        }
+        if (stepPerm && sensor != null) sm.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_UI)
+        onDispose { sm.unregisterListener(listener) }
+    }
+
+    // Time for flicker and pulse.
+    LaunchedEffect(Unit) {
+        val start = System.nanoTime()
+        while (isActive) {
+            withFrameNanos { seconds = (it - start) / 1_000_000_000f }
+        }
+    }
+
+    // Bubbles fade after a few seconds.
+    LaunchedEffect(bubbleId) {
+        if (bubble != null) {
+            delay(4_500)
+            bubble = null
+        }
+    }
+
+    // ---- the director: picks what Gogo does next
+    val playlist = remember { listOf(Anim.IDLE to 3, Anim.READING to 10, Anim.THINKING to 1, Anim.READING to 10, Anim.IDLE to 2) }
+    var playIdx by remember { mutableIntStateOf(0) }
+    LaunchedEffect(loaded) {
+        if (!loaded) return@LaunchedEffect
+        while (isActive) {
+            val next: Pair<Anim?, Int> = when {
+                force == Force.EXPLORING -> null to 1
+                force != Force.AUTO -> Anim.valueOf(force.name) to 1
+                walking -> null to 1
+                charging -> Anim.SLEEPING to 2
+                stretchPending -> { stretchPending = false; Anim.STRETCHING to 1 }
+                tapPending -> { tapPending = false; Anim.THINKING to 1 }
+                else -> { val p = playlist[playIdx]; playIdx = (playIdx + 1) % playlist.size; p }
+            }
+            val (a, loops) = next
+            if (a != anim) {
+                val previous = anim
+                anim = a
+                // Speak on the important changes, sometimes on the others.
+                if (a == Anim.SLEEPING || a == Anim.STRETCHING || previous == null ||
+                    (a != null && bubble == null && Math.random() < 0.35)
+                ) {
+                    if (a != null) say(Story.bubble(a, forceTod ?: timeOfDayNow()))
+                }
+            }
+            val token = interrupt
+            if (a == null) {
+                delay(1_000)
+                continue
+            }
+            loop@ for (l in 0 until loops) {
+                for (f in 0 until a.frames) {
+                    frame = f
+                    delay(FRAME_MS)
+                    if (interrupt != token) break@loop
+                }
+            }
+        }
+    }
+
+    // ---- permission requests
+    val stepPermLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        stepPerm = it
+        scope.launch { refresh() }
+    }
+    fun askSteps() = stepPermLauncher.launch(Manifest.permission.ACTIVITY_RECOGNITION)
+    fun openUsageAccess() {
+        ctx.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
+    // ---- derived numbers
+    val s = snap
+    val stepsToday = (s?.stepsToday ?: 0L) +
+        if (s != null && s.lastCounter >= 0 && liveCounter > s.lastCounter) liveCounter - s.lastCounter else 0L
+    val phoneMin = s?.phoneMinutesToday ?: 0L
+    val progress = (stepsToday.toFloat() / STEP_GOAL + phoneMin.toFloat() / PHONE_GOAL_MIN).coerceIn(0f, 1f)
+    val walkSteps = if (walkStartCounter >= 0 && liveCounter >= walkStartCounter) liveCounter - walkStartCounter else 0L
+    val exploring = (walking && force == Force.AUTO) || force == Force.EXPLORING
+
+    BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black)) {
+        val density = LocalDensity.current
+        val screen = with(density) { Size(maxWidth.toPx(), maxHeight.toPx()) }
+        val scene = remember(screen) { SceneLayout(screen, place) }
+
+        val b = bg
+        if (!loaded || b == null) {
+            Text("Gogo is putting the kettle on…", color = Color.White, modifier = Modifier.align(Alignment.Center))
+            return@BoxWithConstraints
+        }
+
+        val a = anim
+        val sprite = if (a != null && !exploring) SpriteBank.frames(ctx, a).getOrNull(frame) else null
+        Canvas(
+            Modifier
+                .fillMaxSize()
+                .pointerInput(a, exploring) {
+                    detectTapGestures { p ->
+                        if (a != null && !exploring && scene.spriteRect(a).contains(p)) {
+                            say(Story.tapped())
+                            tapPending = true
+                            interrupt++
+                        }
+                    }
+                }
+        ) {
+            drawScene(scene, b, tod, sprite, if (exploring) null else a, seconds)
+        }
+
+        // Title
+        Column(Modifier.align(Alignment.TopStart).padding(start = 24.dp, top = 16.dp)) {
+            Text(place.name, color = Color.White, fontSize = 26.sp, fontFamily = FontFamily.Serif,
+                fontWeight = FontWeight.Bold, style = shadowStyle)
+            Text("Chapter 1 · ${tod.label} · ${SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(clockNow))}",
+                color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp, style = shadowStyle)
+        }
+
+        // Real numbers, top right
+        Row(
+            Modifier.align(Alignment.TopEnd).padding(end = 20.dp, top = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            if (charging) Chip("⚡", "Charging")
+            Chip("👣", if (stepPerm) Story.steps(stepsToday).removeSuffix(" steps") else "—")
+            Chip("📱", if (usagePerm) Story.duration(phoneMin) else "—")
+        }
+
+        // Menu buttons, right side
+        Column(
+            Modifier.align(Alignment.CenterEnd).padding(end = 20.dp, top = 40.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            RoundButton("📜", "Log") { showLog = true; showSettings = false }
+            RoundButton("⚗", "Craft", dim = true) { say("Crafting comes soon! I'm still sorting my jars.") }
+            RoundButton("📖", "Grimoire", dim = true) { say("My grimoire is a mess right now. Soon!") }
+            RoundButton("⚙", "Settings") { showSettings = true; showLog = false }
+        }
+
+        // Today's progress, bottom left
+        Column(
+            Modifier.align(Alignment.BottomStart).padding(start = 24.dp, bottom = 18.dp)
+                .width(300.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .background(Plum.copy(alpha = 0.78f))
+                .border(1.dp, Gold.copy(alpha = 0.6f), RoundedCornerShape(14.dp))
+                .padding(horizontal = 14.dp, vertical = 10.dp)
+        ) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("Today's progress", color = Gold, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                Text("${(progress * 100).toInt()}%", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            }
+            Spacer(Modifier.height(6.dp))
+            LinearProgressIndicator(
+                progress = { progress },
+                modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)),
+                color = Mint,
+                trackColor = Color.White.copy(alpha = 0.18f),
+            )
+            Spacer(Modifier.height(5.dp))
+            Text("${Story.steps(stepsToday)} of 5,000 · ${Story.duration(phoneMin)} of 2 h",
+                color = Color.White.copy(alpha = 0.8f), fontSize = 11.sp)
+        }
+
+        // Speech bubble above Gogo's hat
+        val bubbleText = bubble
+        if (bubbleText != null && a != null && !exploring) {
+            val cx = scene.x(place.gogoFeet.x)
+            val top = scene.headTop(a)
+            val maxW = with(density) { 240.dp.roundToPx() }
+            Box(
+                Modifier
+                    .layout { m, c ->
+                        val p = m.measure(c.copy(minWidth = 0, minHeight = 0, maxWidth = maxW))
+                        layout(c.maxWidth, c.maxHeight) {
+                            p.place((cx - p.width / 2f).toInt(), (top - p.height - 10).toInt().coerceAtLeast(8))
+                        }
+                    }
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Paper)
+                    .border(1.5.dp, Gold, RoundedCornerShape(16.dp))
+                    .padding(horizontal = 14.dp, vertical = 9.dp)
+            ) {
+                Text(bubbleText, color = Ink, fontSize = 14.sp)
+            }
+        }
+
+        // Out exploring card
+        AnimatedVisibility(exploring, Modifier.align(Alignment.Center), enter = fadeIn(), exit = fadeOut()) {
+            Column(
+                Modifier.widthIn(max = 360.dp)
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(Plum.copy(alpha = 0.88f))
+                    .border(1.5.dp, Gold, RoundedCornerShape(18.dp))
+                    .padding(20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text("👣  Out exploring", color = Gold, fontSize = 20.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(8.dp))
+                Text("You're walking, so Gogo slipped out to explore.", color = Color.White, fontSize = 14.sp)
+                Text("${Story.steps(walkSteps)} on this walk.", color = Mint, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(6.dp))
+                Text("She'll tell you what she found once you stop.", color = Color.White.copy(alpha = 0.75f), fontSize = 12.sp)
+            }
+        }
+
+        if (showLog) {
+            SidePanel("Gogo's log", onClose = { showLog = false }) {
+                LogList(entries)
+            }
+        }
+        if (showSettings) {
+            SidePanel("Settings", onClose = { showSettings = false }) {
+                SettingsContent(
+                    stepPerm = stepPerm, hasSensor = Signals.hasStepSensor(ctx), usagePerm = usagePerm,
+                    onSteps = { askSteps() }, onUsage = { openUsageAccess() },
+                    snap = snap, liveCounter = liveCounter, charging = charging,
+                    force = force, onForce = { force = it; interrupt++ },
+                    forceTod = forceTod, onForceTod = { forceTod = it },
+                    onSync = { scope.launch { refresh() } },
+                    onClear = {
+                        GogoLog.clearAll(ctx)
+                        scope.launch { refresh() }
+                    },
+                )
+            }
+        }
+
+        if (showWelcome) {
+            Welcome(
+                stepPerm = stepPerm, usagePerm = usagePerm,
+                onSteps = { askSteps() }, onUsage = { openUsageAccess() },
+                onDone = {
+                    prefs.edit().putBoolean("welcomed", true).apply()
+                    showWelcome = false
+                    say("Hi! I can see you through my crystal eye.")
+                }
+            )
+        }
+    }
+}
+
+@Composable
+private fun Chip(icon: String, text: String) {
+    Row(
+        Modifier.clip(RoundedCornerShape(20.dp)).background(Plum.copy(alpha = 0.78f))
+            .border(1.dp, Gold.copy(alpha = 0.6f), RoundedCornerShape(20.dp))
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(icon, fontSize = 14.sp)
+        Spacer(Modifier.width(6.dp))
+        Text(text, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+private fun RoundButton(icon: String, label: String, dim: Boolean = false, onClick: () -> Unit) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable(onClick = onClick)) {
+        Box(
+            Modifier.size(52.dp).clip(CircleShape)
+                .background(Plum.copy(alpha = if (dim) 0.55f else 0.85f))
+                .border(1.5.dp, Gold.copy(alpha = if (dim) 0.4f else 0.9f), CircleShape),
+            contentAlignment = Alignment.Center
+        ) { Text(icon, fontSize = 22.sp) }
+        Text(label, color = Color.White.copy(alpha = if (dim) 0.6f else 1f), fontSize = 11.sp, style = shadowStyle)
+    }
+}
+
+@Composable
+private fun SidePanel(title: String, onClose: () -> Unit, content: @Composable () -> Unit) {
+    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f)).clickable(onClick = onClose)) {
+        Column(
+            Modifier.align(Alignment.CenterEnd).fillMaxHeight().fillMaxWidth(0.52f)
+                .background(Plum.copy(alpha = 0.96f))
+                .pointerInput(Unit) { detectTapGestures { } }
+                .padding(horizontal = 20.dp, vertical = 14.dp)
+        ) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(title, color = Gold, fontSize = 22.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f))
+                Text("✕", color = Color.White, fontSize = 22.sp, modifier = Modifier.clickable(onClick = onClose).padding(8.dp))
+            }
+            Spacer(Modifier.height(8.dp))
+            content()
+        }
+    }
+}
+
+@Composable
+private fun LogList(entries: List<LogEntry>) {
+    if (entries.isEmpty()) {
+        Text("Nothing yet. Walk a little or use your phone, and Gogo will write it down.",
+            color = Color.White.copy(alpha = 0.8f), fontSize = 14.sp)
+        return
+    }
+    val dayFmt = remember { SimpleDateFormat("EEEE d MMMM", Locale.getDefault()) }
+    val grouped = remember(entries) { entries.groupBy { dayKey(it.time) } }
+    LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        grouped.forEach { (_, list) ->
+            item {
+                Text(dayFmt.format(Date(list.first().time)), color = Gold.copy(alpha = 0.9f), fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp))
+            }
+            items(list) { e ->
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.07f))
+                        .padding(10.dp)
+                ) {
+                    Text(e.kind.icon, fontSize = 20.sp, modifier = Modifier.padding(end = 10.dp))
+                    Column {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(GogoLog.clock(e.time), color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+                            Spacer(Modifier.width(8.dp))
+                            Text(e.signal, color = Mint, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        }
+                        Text(e.story, color = Color.White, fontSize = 14.sp)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PermissionRow(label: String, detail: String, granted: Boolean, action: String, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(label, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Text(detail, color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp)
+        }
+        if (granted) {
+            Text("✓ On", color = Mint, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+        } else {
+            PillButton(action, onClick)
+        }
+    }
+}
+
+@Composable
+private fun PillButton(text: String, onClick: () -> Unit, selected: Boolean = false) {
+    Text(
+        text,
+        color = if (selected) Ink else Color.White,
+        fontSize = 13.sp,
+        fontWeight = FontWeight.Bold,
+        modifier = Modifier.clip(RoundedCornerShape(20.dp))
+            .background(if (selected) Gold else Color.White.copy(alpha = 0.12f))
+            .border(1.dp, Gold, RoundedCornerShape(20.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 6.dp)
+    )
+}
+
+@Composable
+private fun SettingsContent(
+    stepPerm: Boolean, hasSensor: Boolean, usagePerm: Boolean,
+    onSteps: () -> Unit, onUsage: () -> Unit,
+    snap: Snapshot?, liveCounter: Long, charging: Boolean,
+    force: Force, onForce: (Force) -> Unit,
+    forceTod: TimeOfDay?, onForceTod: (TimeOfDay?) -> Unit,
+    onSync: () -> Unit, onClear: () -> Unit,
+) {
+    Column(Modifier.verticalScroll(rememberScrollState())) {
+        PermissionRow("Steps", if (hasSensor) "Gogo explores when you walk." else "This phone has no step counter.",
+            stepPerm, "Allow", onSteps)
+        PermissionRow("Screen time", "Gogo studies while your screen is on. Only on/off time and unlocks, never which apps.",
+            usagePerm, "Open settings", onUsage)
+        Text("Nothing leaves your phone. There is no server.", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+
+        Spacer(Modifier.height(14.dp))
+        Text("Test tools", color = Gold, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        Text("Force what Gogo does:", color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+        FlowButtons(Force.entries.map { it.label }, Force.entries.indexOf(force)) { onForce(Force.entries[it]) }
+        Text("Force the time of day:", color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+        val tods = listOf<TimeOfDay?>(null) + TimeOfDay.entries
+        FlowButtons(tods.map { it?.label ?: "Auto" }, tods.indexOf(forceTod)) { onForceTod(tods[it]) }
+
+        Spacer(Modifier.height(10.dp))
+        Text(
+            "Step counter: ${if (liveCounter >= 0) liveCounter else snap?.lastCounter ?: "—"} since boot\n" +
+                "Steps today: ${snap?.stepsToday ?: "—"} · Screen on today: ${snap?.phoneMinutesToday ?: "—"} min · " +
+                "Unlocks: ${snap?.unlocksToday ?: "—"} · Charging: ${if (charging) "yes" else "no"}",
+            color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp
+        )
+        Spacer(Modifier.height(10.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PillButton("Update log now", onSync)
+            PillButton("Erase log", onClear)
+        }
+        Spacer(Modifier.height(20.dp))
+    }
+}
+
+@Composable
+private fun FlowButtons(labels: List<String>, selected: Int, onPick: (Int) -> Unit) {
+    // Two rows are enough for the handful of options.
+    val half = (labels.size + 1) / 2
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(vertical = 4.dp)) {
+        listOf(0 until half, half until labels.size).forEach { range ->
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                for (i in range) PillButton(labels[i], { onPick(i) }, selected = i == selected)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Welcome(stepPerm: Boolean, usagePerm: Boolean, onSteps: () -> Unit, onUsage: () -> Unit, onDone: () -> Unit) {
+    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)), contentAlignment = Alignment.Center) {
+        Column(
+            Modifier.widthIn(max = 520.dp)
+                .clip(RoundedCornerShape(20.dp))
+                .background(Paper)
+                .border(2.dp, Gold, RoundedCornerShape(20.dp))
+                .padding(22.dp)
+                .verticalScroll(rememberScrollState())
+        ) {
+            Text("\"Can you hear me? It's Gogo!\"", color = Ink, fontSize = 20.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(8.dp))
+            Text(
+                "I found you through my crystal eye. When you walk, I go out exploring. When you use your phone, " +
+                    "I study my books. When it charges, I nap.\n\nI only notice how much you walk, how long your " +
+                    "screen is on and when it charges. Never what you do on it.",
+                color = Ink, fontSize = 14.sp
+            )
+            Spacer(Modifier.height(14.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                WelcomeButton(if (stepPerm) "✓ Steps shared" else "Share my steps", !stepPerm, onSteps)
+                WelcomeButton(if (usagePerm) "✓ Screen time shared" else "Share screen time", !usagePerm, onUsage)
+            }
+            if (!usagePerm) {
+                Text("Screen time opens Android settings: find Little Witch Gogo in the list and switch it on, then come back.",
+                    color = Ink.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
+            }
+            Spacer(Modifier.height(14.dp))
+            Text("Let's go!", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold,
+                modifier = Modifier.align(Alignment.End).clip(RoundedCornerShape(22.dp)).background(Plum)
+                    .clickable(onClick = onDone).padding(horizontal = 22.dp, vertical = 10.dp))
+        }
+    }
+}
+
+@Composable
+private fun WelcomeButton(text: String, enabled: Boolean, onClick: () -> Unit) {
+    Text(
+        text, color = if (enabled) Color.White else Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold,
+        modifier = Modifier.clip(RoundedCornerShape(22.dp))
+            .background(if (enabled) Plum else Mint)
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 9.dp)
+    )
+}

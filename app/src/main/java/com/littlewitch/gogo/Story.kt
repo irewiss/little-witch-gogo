@@ -1,0 +1,103 @@
+package com.littlewitch.gogo
+
+import java.text.NumberFormat
+import kotlin.random.Random
+
+/** Fun lines for the activity log and Gogo's speech bubbles. Every log line names the real signal. */
+object Story {
+    private fun <T> List<T>.pick(): T = this[Random.nextInt(size)]
+
+    fun steps(n: Long): String = NumberFormat.getIntegerInstance().format(n) + " steps"
+
+    fun duration(minutes: Long): String {
+        val h = minutes / 60
+        val m = minutes % 60
+        return when {
+            h == 0L -> "$m min"
+            m == 0L -> "$h h"
+            else -> "$h h $m min"
+        }
+    }
+
+    // Outdoor spots only, and no ponds: Gogo is terrified of water.
+    val outdoorPlaces = listOf(
+        "the Sky Garden", "the overgrown temple", "the mossy stone path", "the bramble meadow",
+        "the old orchard", "the hill behind the Atelier", "the windy ridge", "the lantern grove",
+    )
+    private val finds = listOf(
+        "a sprig of moonmint for tea", "three acorns of suspicious size", "a feather that hums when nobody looks",
+        "a pebble shaped like a teapot", "the corner of an old map", "a jar of firefly light",
+        "a very polite snail (released afterwards)", "a star-anise flower to dry", "a dull crystal shard to purify",
+        "a ribbon caught in a bush", "a mushroom that giggles", "a page torn from someone's diary",
+    )
+
+    fun walk(n: Long): String {
+        val s = steps(n)
+        val line = listOf(
+            "You walked $s. Gogo went out to ${outdoorPlaces.pick()} and came back with ${finds.pick()}.",
+            "$s! Gogo explored ${outdoorPlaces.pick()} and found ${finds.pick()}.",
+            "Thanks to your $s, Gogo reached ${outdoorPlaces.pick()}. She brought home ${finds.pick()}.",
+        ).pick()
+        return when {
+            n >= 5000 -> "$line She is exhausted and very, very proud."
+            n >= 2000 -> "$line Her boots are muddy, the floor is not happy."
+            else -> line
+        }
+    }
+
+    private val books = listOf(
+        "Crystals and Their Moods", "Tea Leaves for Beginners", "Spells That Probably Won't Explode",
+        "A Field Guide to Grumpy Mushrooms", "The Endless Crystal, Volume II", "Hats: A History",
+        "Purification for the Clumsy", "Brooms and Their Feelings",
+    )
+
+    fun phone(minutes: Long): String {
+        val b = books.pick()
+        val pages = (minutes / 2).coerceAtLeast(1)
+        return listOf(
+            "Gogo read $pages pages of \"$b\".",
+            "Gogo studied \"$b\" and filled ${(minutes / 10).coerceAtLeast(1)} pages of notes.",
+            "Gogo puzzled over \"$b\" and figured out one tiny thing. Progress!",
+        ).pick()
+    }
+
+    private val dreams = listOf(
+        "a teapot the size of a house", "a world with no puddles at all", "the stars rearranging into a recipe",
+        "a broom made of cinnamon sticks", "a library that reads itself", "a cake that was also a spell",
+    )
+
+    fun nap(minutes: Long): String = "Gogo napped for ${duration(minutes)} and dreamt of ${dreams.pick()}."
+
+    fun wake(t: Long): String = listOf(
+        "Gogo woke up with a big stretch.",
+        "Gogo yawned, stretched and put the kettle on.",
+        "Gogo stretched so hard her hat fell off.",
+    ).pick()
+
+    fun hello(): String = "Gogo found you through her crystal eye. \"I can see you and hear you!\""
+
+    fun daySummary(steps: Long, phoneMin: Long): String =
+        "${steps(steps)} and ${duration(phoneMin)} of phone time. Gogo wrote it all in her diary."
+
+    // Speech bubbles.
+    fun bubble(anim: Anim?, tod: TimeOfDay): String = when (anim) {
+        null -> ""
+        Anim.SLEEPING -> listOf("Zzz… five more minutes…", "(snore) …more tea…", "Zzz… no puddles… Zzz").pick()
+        Anim.READING -> listOf(
+            "Shh, this chapter is getting good.", "Page 112… crystals can hum?!",
+            "I study while you're on your phone!", "This book smells like old tea.",
+        ).pick()
+        Anim.THINKING -> listOf("Hmm… what if I add more cinnamon?", "Oh! I have an idea!", "Wait, wait, I almost got it…").pick()
+        Anim.STRETCHING -> listOf("Mmmh… good morning!", "Morning! Did you sleep well?").pick()
+        Anim.IDLE -> if (tod == TimeOfDay.NIGHT) {
+            listOf("It's late… shouldn't we sleep?", "The candles are getting short.").pick()
+        } else {
+            listOf("Hi! I can see you through my crystal eye.", "What are we doing today?",
+                "Let's go for a walk! I'll come along.").pick()
+        }
+    }
+
+    fun tapped(): String = listOf("Hey! That tickles.", "Yes? I'm listening!", "Boop. Hi!", "Careful, my hat!").pick()
+
+    fun back(steps: Long): String = "I'm back! ${steps(steps)} of exploring. Look in the log!"
+}
