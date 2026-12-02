@@ -104,6 +104,8 @@ object Story {
             listOf("Hi! I can see you through my crystal eye.", "What are we doing today?",
                 "Let's go for a walk! I'll come along.").pick()
         }
+        Anim.WALKING -> listOf("Left foot, right foot...", "Hop, hop, no puddles.").pick()
+        Anim.TELEPORTING -> ""
     }
 
     fun tapped(): String = listOf("Hey! That tickles.", "Yes? I'm listening!", "Boop. Hi!", "Careful, my hat!").pick()
