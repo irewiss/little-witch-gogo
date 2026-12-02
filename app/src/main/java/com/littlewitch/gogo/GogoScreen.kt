@@ -95,7 +95,7 @@ private const val STEP_GOAL = 5000L
 private const val PHONE_GOAL_MIN = 120L
 
 @Composable
-fun GogoScreen(resumeCount: Int, isResumed: Boolean = true) {
+fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = Force.AUTO, startSettings: Boolean = false) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var place by remember { mutableStateOf(Places.ATELIER) }
@@ -139,7 +139,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true) {
     var walking by remember { mutableStateOf(false) }
 
     // ---- presentation state
-    var force by remember { mutableStateOf(Force.AUTO) }
+    var force by remember { mutableStateOf(startForce) }
     var forceTod by remember { mutableStateOf<TimeOfDay?>(null) }
     var clockNow by remember { mutableLongStateOf(System.currentTimeMillis()) }
     val tod = forceTod ?: timeOfDayNow()
@@ -153,7 +153,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true) {
     var showLog by remember { mutableStateOf(false) }
     var showFinds by remember { mutableStateOf(false) }
     var appMin by remember { mutableLongStateOf(GogoLog.appMinutesToday(ctx)) }
-    var showSettings by remember { mutableStateOf(false) }
+    var showSettings by remember { mutableStateOf(startSettings) }
     var showWelcome by remember { mutableStateOf(!prefs.getBoolean("welcomed", false)) }
     var seconds by remember { mutableFloatStateOf(0f) }
 

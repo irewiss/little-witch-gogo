@@ -22,7 +22,13 @@ class MainActivity : ComponentActivity() {
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
         SyncWorker.schedule(this)
-        setContent { GogoScreen(resumes.intValue, resumed.value) }
+        // Test hooks for the emulator screenshots: skip the welcome card, force a state, open settings.
+        if (intent.getBooleanExtra("skipWelcome", false)) {
+            getSharedPreferences("gogo_ui", MODE_PRIVATE).edit().putBoolean("welcomed", true).apply()
+        }
+        val startForce = intent.getStringExtra("force")?.let { f -> Force.entries.firstOrNull { it.name == f } }
+        val startSettings = intent.getBooleanExtra("settings", false)
+        setContent { GogoScreen(resumes.intValue, resumed.value, startForce ?: Force.AUTO, startSettings) }
     }
 
     override fun onResume() {
