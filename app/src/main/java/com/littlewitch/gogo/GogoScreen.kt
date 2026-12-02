@@ -64,7 +64,11 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -94,7 +98,7 @@ private const val STEP_GOAL = 5000L
 private const val PHONE_GOAL_MIN = 120L
 
 @Composable
-fun GogoScreen(resumeCount: Int) {
+fun GogoScreen(resumeCount: Int, isResumed: Boolean = true) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val place = Places.ATELIER
@@ -136,6 +140,8 @@ fun GogoScreen(resumeCount: Int) {
     var tapPending by remember { mutableStateOf(false) }
     var interrupt by remember { mutableIntStateOf(0) }
     var showLog by remember { mutableStateOf(false) }
+    var showFinds by remember { mutableStateOf(false) }
+    var appMin by remember { mutableLongStateOf(GogoLog.appMinutesToday(ctx)) }
     var showSettings by remember { mutableStateOf(false) }
     var showWelcome by remember { mutableStateOf(!prefs.getBoolean("welcomed", false)) }
     var seconds by remember { mutableFloatStateOf(0f) }
@@ -162,6 +168,9 @@ fun GogoScreen(resumeCount: Int) {
         charging = s.charging
         entries = withContext(Dispatchers.IO) { GogoLog.entries(ctx) }
         if (s.walkedSinceLast > 0 && !walking) {
+            val best = s.newEntries.filter { it.kind == Kind.WALK }.flatMap { it.items }
+                .mapNotNull { id -> Loot.items.firstOrNull { it.id == id } }.maxByOrNull { it.rarity }
+            if (best != null) sayCheckIn("I'm back! Look what I found: ${best.name}!")
             tapPending = true // a little "thinking about my finds" moment
             interrupt++
         }
@@ -189,11 +198,18 @@ fun GogoScreen(resumeCount: Int) {
     }
 
     // While the screen is open: log every minute, charging every few seconds, clock.
-    LaunchedEffect(Unit) {
+    LaunchedEffect(isResumed) {
+        if (!isResumed) return@LaunchedEffect
         var n = 0
+        var tick = System.currentTimeMillis()
         while (isActive) {
             delay(5_000)
-            clockNow = System.currentTimeMillis()
+            val t = System.currentTimeMillis()
+            // Gogo studies while you keep her company.
+            withContext(Dispatchers.IO) { GogoLog.addAppTime(ctx, t - tick) }
+            tick = t
+            appMin = GogoLog.appMinutesToday(ctx)
+            clockNow = t
             val c = Signals.isCharging(ctx)
             if (c != charging) { charging = c; interrupt++ }
             if (walking && System.currentTimeMillis() - lastStepAt > 25_000) {
@@ -302,7 +318,7 @@ fun GogoScreen(resumeCount: Int) {
     val s = snap
     val stepsToday = (s?.stepsToday ?: 0L) +
         if (s != null && s.lastCounter >= 0 && liveCounter > s.lastCounter) liveCounter - s.lastCounter else 0L
-    val phoneMin = s?.phoneMinutesToday ?: 0L
+    val phoneMin = maxOf(s?.phoneMinutesToday ?: 0L, appMin)
     val progress = (stepsToday.toFloat() / STEP_GOAL + phoneMin.toFloat() / PHONE_GOAL_MIN).coerceIn(0f, 1f)
     val walkSteps = if (walkStartCounter >= 0 && liveCounter >= walkStartCounter) liveCounter - walkStartCounter else 0L
     val exploring = (walking && force == Force.AUTO) || force == Force.EXPLORING
@@ -351,7 +367,7 @@ fun GogoScreen(resumeCount: Int) {
         ) {
             if (charging) Chip("⚡", "Charging")
             Chip("👣", if (stepPerm) Story.steps(stepsToday).removeSuffix(" steps") else "—")
-            Chip("📱", if (usagePerm) Story.duration(phoneMin) else "—")
+            Chip("📖", "Studied " + Story.duration(phoneMin))
         }
 
         // Menu buttons, right side
@@ -361,6 +377,7 @@ fun GogoScreen(resumeCount: Int) {
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             RoundButton("📜", "Log") { showLog = true; showSettings = false }
+            RoundButton("🎒", "Finds") { showFinds = true; showLog = false; showSettings = false }
             RoundButton("⚗", "Craft", dim = true) { say("Crafting comes soon! I'm still sorting my jars.") }
             RoundButton("📖", "Grimoire", dim = true) { say("My grimoire is a mess right now. Soon!") }
             RoundButton("⚙", "Settings") { showSettings = true; showLog = false }
@@ -436,6 +453,11 @@ fun GogoScreen(resumeCount: Int) {
         if (showLog) {
             SidePanel("Gogo's log", onClose = { showLog = false }) {
                 LogList(entries)
+            }
+        }
+        if (showFinds) {
+            SidePanel("Gogo's finds", onClose = { showFinds = false }) {
+                FindsList(remember(entries) { Loot.collection(ctx) })
             }
         }
         if (showSettings) {
@@ -543,7 +565,7 @@ private fun LogList(entries: List<LogEntry>) {
                             Spacer(Modifier.width(8.dp))
                             Text(e.signal, color = Mint, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
-                        Text(e.story, color = Color.White, fontSize = 14.sp)
+                        Text(itemText(e.story), color = Color.White, fontSize = 14.sp)
                     }
                 }
             }
@@ -679,4 +701,54 @@ private fun WelcomeButton(text: String, enabled: Boolean, onClick: () -> Unit) {
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 9.dp)
     )
+}
+
+
+private val byName = Loot.items.associateBy { it.name }
+
+/** Colours every [Item name] by its rarity, WoW-style. */
+fun itemText(text: String): AnnotatedString = buildAnnotatedString {
+    var i = 0
+    val re = Regex("\\[([^\\]]+)]")
+    for (m in re.findAll(text)) {
+        append(text.substring(i, m.range.first))
+        val item = byName[m.groupValues[1]]
+        if (item != null) {
+            withStyle(SpanStyle(color = Color(item.rarity.color), fontWeight = FontWeight.Bold)) { append("[${item.name}]") }
+        } else {
+            append(m.value)
+        }
+        i = m.range.last + 1
+    }
+    append(text.substring(i))
+}
+
+@Composable
+private fun FindsList(found: Map<Item, Int>) {
+    if (found.isEmpty()) {
+        Text("Nothing on the shelf yet. Go for a walk, or keep Gogo company while she studies.",
+            color = Color.White.copy(alpha = 0.8f), fontSize = 14.sp)
+        return
+    }
+    val total = Loot.items.size
+    Text("${found.size} of $total found", color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp)
+    Spacer(Modifier.height(6.dp))
+    LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        items(found.entries.sortedWith(compareByDescending<Map.Entry<Item, Int>> { it.key.rarity }.thenBy { it.key.name }).toList()) { (item, n) ->
+            Column(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.07f))
+                    .border(1.dp, Color(item.rarity.color).copy(alpha = 0.5f), RoundedCornerShape(12.dp))
+                    .padding(10.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(item.name, color = Color(item.rarity.color), fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f))
+                    if (n > 1) Text("×$n", color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp)
+                }
+                Text(item.rarity.label + if (item.source == Source.WALK) " · found outside" else " · found in a book",
+                    color = Color.White.copy(alpha = 0.55f), fontSize = 11.sp)
+                Text(item.flavor, color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp)
+            }
+        }
+    }
 }

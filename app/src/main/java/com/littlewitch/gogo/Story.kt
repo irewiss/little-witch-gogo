@@ -31,13 +31,14 @@ object Story {
         "a ribbon caught in a bush", "a mushroom that giggles", "a page torn from someone's diary",
     )
 
-    fun walk(n: Long): String {
+    fun walk(n: Long, found: List<Item> = emptyList()): String {
         val s = steps(n)
+        val what = if (found.isEmpty()) finds.pick() else Loot.describe(found)
         val line = listOf(
-            "You walked $s. Gogo went out to ${outdoorPlaces.pick()} and came back with ${finds.pick()}.",
-            "$s! Gogo explored ${outdoorPlaces.pick()} and found ${finds.pick()}.",
-            "Thanks to your $s, Gogo reached ${outdoorPlaces.pick()}. She brought home ${finds.pick()}.",
-        ).pick()
+            "You walked $s. Gogo went out to ${outdoorPlaces.pick()} and came back with $what.",
+            "$s! Gogo explored ${outdoorPlaces.pick()} and found $what.",
+            "Thanks to your $s, Gogo reached ${outdoorPlaces.pick()}. She brought home $what.",
+        ).pick() + rarityShout(found)
         return when {
             n >= 5000 -> "$line She is exhausted and very, very proud."
             n >= 2000 -> "$line Her boots are muddy, the floor is not happy."
@@ -51,14 +52,22 @@ object Story {
         "Purification for the Clumsy", "Brooms and Their Feelings",
     )
 
-    fun phone(minutes: Long): String {
+    fun phone(minutes: Long, found: List<Item> = emptyList()): String {
         val b = books.pick()
         val pages = (minutes / 2).coerceAtLeast(1)
-        return listOf(
+        val base = listOf(
             "Gogo read $pages pages of \"$b\".",
             "Gogo studied \"$b\" and filled ${(minutes / 10).coerceAtLeast(1)} pages of notes.",
             "Gogo puzzled over \"$b\" and figured out one tiny thing. Progress!",
         ).pick()
+        return if (found.isEmpty()) base else "$base Tucked between the pages: ${Loot.describe(found)}." + rarityShout(found)
+    }
+
+    private fun rarityShout(found: List<Item>): String = when (found.maxOfOrNull { it.rarity }) {
+        Rarity.LEGENDARY -> " LEGENDARY! Gogo dropped her tea."
+        Rarity.EPIC -> " Epic find! She did a little dance."
+        Rarity.RARE -> " A rare one!"
+        else -> ""
     }
 
     private val dreams = listOf(
