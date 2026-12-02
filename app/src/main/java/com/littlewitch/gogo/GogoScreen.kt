@@ -135,7 +135,10 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     var usagePerm by remember { mutableStateOf(Signals.hasUsageAccess(ctx)) }
     var liveCounter by remember { mutableLongStateOf(-1L) }
     var lastStepAt by remember { mutableLongStateOf(0L) }
-    val recent = remember { ArrayDeque<Pair<Long, Long>>() }
+    // Steps seen in the last 30 s, from the step counter and from the step detector (some phones only send one of them live).
+    val counterSteps = remember { ArrayDeque<Pair<Long, Long>>() }
+    val detectorSteps = remember { ArrayDeque<Long>() }
+    var stepEvents by remember { mutableIntStateOf(0) }
     var walking by remember { mutableStateOf(false) }
 
     // ---- presentation state
@@ -168,6 +171,31 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     fun sayCheckIn(text: String) {
         say(text, 8_000L)
         holdUntil = System.currentTimeMillis() + 8_000L
+    }
+
+    /** About 8 seconds of walking (10 steps in the last 30 s) sends Gogo out. */
+    fun checkWalking(now: Long) {
+        while (counterSteps.isNotEmpty() && now - counterSteps.first().first > 30_000) counterSteps.removeFirst()
+        while (detectorSteps.isNotEmpty() && now - detectorSteps.first() > 30_000) detectorSteps.removeFirst()
+        val fromCounter = counterSteps.sumOf { it.second }
+        val gained = maxOf(fromCounter, detectorSteps.size.toLong())
+        if (!walking && gained >= 10 && now - lastStepAt < 10_000) {
+            walking = true
+            interrupt++
+        }
+    }
+    fun onCounter(now: Long, v: Long) {
+        if (liveCounter >= 0 && v > liveCounter) {
+            lastStepAt = now
+            counterSteps.addLast(now to (v - liveCounter))
+        }
+        if (v >= liveCounter) liveCounter = v
+        checkWalking(now)
+    }
+    fun onDetectorStep(now: Long) {
+        lastStepAt = now
+        detectorSteps.addLast(now)
+        checkWalking(now)
     }
 
     suspend fun refresh(counterHint: Long? = null, holdWalk: Boolean = false): Snapshot {
@@ -224,6 +252,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
             tick = t
             appMin = GogoLog.appMinutesToday(ctx)
             clockNow = t
+            // Some phones hold step events back: ask the counter directly too.
+            if (stepPerm) withContext(Dispatchers.IO) { Signals.readStepCounter(ctx, 2_000) }?.let { onCounter(System.currentTimeMillis(), it) }
             val c = Signals.isCharging(ctx)
             if (c != charging) { charging = c; interrupt++ }
             // Stopped for 20 seconds: the outing is over.
@@ -238,25 +268,21 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     // Live steps: Gogo heads out as soon as you start walking.
     DisposableEffect(stepPerm) {
         val sm = ctx.getSystemService(Context.SENSOR_SERVICE) as SensorManager
-        val sensor = sm.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)
+        val counter = sm.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)
+        val detector = sm.getDefaultSensor(Sensor.TYPE_STEP_DETECTOR)
         val listener = object : SensorEventListener {
             override fun onSensorChanged(event: SensorEvent) {
                 val now = System.currentTimeMillis()
-                val v = event.values[0].toLong()
-                if (liveCounter >= 0 && v > liveCounter) lastStepAt = now
-                liveCounter = v
-                recent.addLast(now to v)
-                while (recent.isNotEmpty() && now - recent.first().first > 90_000) recent.removeFirst()
-                val gained = recent.last().second - recent.first().second
-                if (!walking && gained >= 12 && now - lastStepAt < 10_000) {
-                    walking = true
-                    interrupt++
-                }
+                stepEvents++
+                if (event.sensor.type == Sensor.TYPE_STEP_DETECTOR) onDetectorStep(now)
+                else onCounter(now, event.values[0].toLong())
             }
 
             override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
         }
-        if (stepPerm && sensor != null) sm.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_UI)
+        // Latency 0: deliver each step now instead of in batches.
+        if (stepPerm && counter != null) sm.registerListener(listener, counter, SensorManager.SENSOR_DELAY_UI, 0)
+        if (stepPerm && detector != null) sm.registerListener(listener, detector, SensorManager.SENSOR_DELAY_UI, 0)
         onDispose { sm.unregisterListener(listener) }
     }
 
@@ -574,6 +600,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                     stepPerm = stepPerm, hasSensor = Signals.hasStepSensor(ctx), usagePerm = usagePerm,
                     onSteps = { askSteps() }, onUsage = { openUsageAccess() },
                     snap = snap, liveCounter = liveCounter, charging = charging,
+                    liveInfo = "Live steps: ${stepEvents} events · last step ${if (lastStepAt == 0L) "never" else "${(clockNow - lastStepAt).coerceAtLeast(0) / 1000} s ago"} · walking: ${if (walking) "yes" else "no"}",
                     force = force, onForce = { force = it; interrupt++ },
                     forceTod = forceTod, onForceTod = { forceTod = it },
                     muted = muted, onMuted = { muted = it; Sound.setMuted(it) },
@@ -716,7 +743,7 @@ private fun PillButton(text: String, onClick: () -> Unit, selected: Boolean = fa
 private fun SettingsContent(
     stepPerm: Boolean, hasSensor: Boolean, usagePerm: Boolean,
     onSteps: () -> Unit, onUsage: () -> Unit,
-    snap: Snapshot?, liveCounter: Long, charging: Boolean,
+    snap: Snapshot?, liveCounter: Long, charging: Boolean, liveInfo: String,
     force: Force, onForce: (Force) -> Unit,
     forceTod: TimeOfDay?, onForceTod: (TimeOfDay?) -> Unit,
     muted: Boolean, onMuted: (Boolean) -> Unit,
@@ -745,7 +772,7 @@ private fun SettingsContent(
         Text(
             "Step counter: ${if (liveCounter >= 0) liveCounter else snap?.lastCounter ?: "—"} since boot\n" +
                 "Steps today: ${snap?.stepsToday ?: "—"} · Screen on today: ${snap?.phoneMinutesToday ?: "—"} min · " +
-                "Unlocks: ${snap?.unlocksToday ?: "—"} · Charging: ${if (charging) "yes" else "no"}",
+                "Unlocks: ${snap?.unlocksToday ?: "—"} · Charging: ${if (charging) "yes" else "no"}\n$liveInfo",
             color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp
         )
         Spacer(Modifier.height(10.dp))
