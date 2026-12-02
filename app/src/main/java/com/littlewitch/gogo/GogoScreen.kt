@@ -139,6 +139,11 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     val counterSteps = remember { ArrayDeque<Pair<Long, Long>>() }
     val detectorSteps = remember { ArrayDeque<Long>() }
     var stepEvents by remember { mutableIntStateOf(0) }
+    // Seconds in which the phone was shaken like a walking step (the step counter can lag far behind).
+    val movingSeconds = remember { ArrayDeque<Long>() }
+    var motionSecond by remember { mutableLongStateOf(0L) }
+    var motionPeak by remember { mutableFloatStateOf(0f) }
+    var motionInfo by remember { mutableStateOf("—") }
     var walking by remember { mutableStateOf(false) }
 
     // ---- presentation state
@@ -191,6 +196,23 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         }
         if (v >= liveCounter) liveCounter = v
         checkWalking(now)
+    }
+    /** Phone moving like a walk for 6 of the last 8 seconds counts as walking, even before the step counter catches up. */
+    fun onAccel(now: Long, x: Float, y: Float, z: Float) {
+        val dev = kotlin.math.abs(kotlin.math.sqrt(x * x + y * y + z * z) - SensorManager.GRAVITY_EARTH)
+        val sec = now / 1000
+        if (sec != motionSecond) {
+            if (motionPeak > 1.3f) movingSeconds.addLast(motionSecond)
+            while (movingSeconds.isNotEmpty() && sec - movingSeconds.first() > 8) movingSeconds.removeFirst()
+            motionInfo = "moving ${movingSeconds.size}/8 s"
+            motionSecond = sec
+            motionPeak = 0f
+            if (movingSeconds.size >= 6) {
+                lastStepAt = now
+                if (!walking) { walking = true; interrupt++ }
+            }
+        }
+        if (dev > motionPeak) motionPeak = dev
     }
     fun onDetectorStep(now: Long) {
         lastStepAt = now
@@ -273,9 +295,11 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         val listener = object : SensorEventListener {
             override fun onSensorChanged(event: SensorEvent) {
                 val now = System.currentTimeMillis()
-                stepEvents++
-                if (event.sensor.type == Sensor.TYPE_STEP_DETECTOR) onDetectorStep(now)
-                else onCounter(now, event.values[0].toLong())
+                when (event.sensor.type) {
+                    Sensor.TYPE_ACCELEROMETER -> onAccel(now, event.values[0], event.values[1], event.values[2])
+                    Sensor.TYPE_STEP_DETECTOR -> { stepEvents++; onDetectorStep(now) }
+                    else -> { stepEvents++; onCounter(now, event.values[0].toLong()) }
+                }
             }
 
             override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
@@ -283,6 +307,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         // Latency 0: deliver each step now instead of in batches.
         if (stepPerm && counter != null) sm.registerListener(listener, counter, SensorManager.SENSOR_DELAY_UI, 0)
         if (stepPerm && detector != null) sm.registerListener(listener, detector, SensorManager.SENSOR_DELAY_UI, 0)
+        sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)?.let { sm.registerListener(listener, it, SensorManager.SENSOR_DELAY_UI) }
         onDispose { sm.unregisterListener(listener) }
     }
 
@@ -600,7 +625,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                     stepPerm = stepPerm, hasSensor = Signals.hasStepSensor(ctx), usagePerm = usagePerm,
                     onSteps = { askSteps() }, onUsage = { openUsageAccess() },
                     snap = snap, liveCounter = liveCounter, charging = charging,
-                    liveInfo = "Live steps: ${stepEvents} events · last step ${if (lastStepAt == 0L) "never" else "${(clockNow - lastStepAt).coerceAtLeast(0) / 1000} s ago"} · walking: ${if (walking) "yes" else "no"}",
+                    liveInfo = "Live steps: ${stepEvents} events · last step ${if (lastStepAt == 0L) "never" else "${(clockNow - lastStepAt).coerceAtLeast(0) / 1000} s ago"} · $motionInfo · walking: ${if (walking) "yes" else "no"}",
                     force = force, onForce = { force = it; interrupt++ },
                     forceTod = forceTod, onForceTod = { forceTod = it },
                     muted = muted, onMuted = { muted = it; Sound.setMuted(it) },
