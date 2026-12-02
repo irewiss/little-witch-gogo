@@ -18,6 +18,8 @@ enum class Anim(val folder: String, val frames: Int, val floorY: Int) {
     THINKING("thinking", 12, 464),
     SLEEPING("sleeping", 7, 458),
     STRETCHING("stretching", 7, 461),
+    WALKING("walking", 7, 486),
+    TELEPORTING("teleporting", 7, 467),
 }
 
 const val FRAME_SIZE = 512

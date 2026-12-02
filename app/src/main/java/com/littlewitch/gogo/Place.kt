@@ -22,6 +22,12 @@ data class Place(
     val glows: List<Glow>,
     /** Window area that gets daylight during the day (left, top, right, bottom). */
     val window: FloatArray? = null,
+    /** How far Gogo may walk left and right of [gogoFeet], in image pixels. */
+    val walkRange: Float = 260f,
+    /** The painting is already a night scene: daytime grades stay gentle. */
+    val paintedAtNight: Boolean = false,
+    val ambience: Int = 0,
+    val id: String = name,
 )
 
 object Places {
@@ -50,5 +56,65 @@ object Places {
             Glow(Pt(1590f, 455f), 60f, warm = false),
         ),
         window = floatArrayOf(872f, 212f, 1138f, 492f),
+        ambience = R.raw.amb_atelier,
+        id = "atelier",
     )
+
+    val TEMPLE = Place(
+        name = "The Overgrown Temple",
+        asset = "places/temple.webp",
+        width = 1670, height = 941,
+        gogoFeet = Pt(840f, 735f),
+        gogoScale = 0.88f,
+        circle = Pt(840f, 673f), circleRx = 420f, circleRy = 113f,
+        glows = listOf(
+            Glow(Pt(390f, 153f), 60f), Glow(Pt(340f, 367f), 60f), Glow(Pt(1513f, 433f), 60f),
+            Glow(Pt(1360f, 400f), 45f), Glow(Pt(187f, 613f), 50f), Glow(Pt(1527f, 647f), 55f),
+            Glow(Pt(1440f, 493f), 45f),
+        ),
+        walkRange = 330f,
+        ambience = R.raw.amb_temple,
+        id = "temple",
+    )
+
+    val CAVE = Place(
+        name = "The Glowing Cave",
+        asset = "places/cave.webp",
+        width = 1672, height = 941,
+        gogoFeet = Pt(853f, 690f),
+        gogoScale = 0.82f,
+        circle = Pt(853f, 627f), circleRx = 380f, circleRy = 80f,
+        glows = listOf(
+            Glow(Pt(247f, 240f), 70f), Glow(Pt(1607f, 420f), 70f), Glow(Pt(227f, 673f), 45f),
+            Glow(Pt(1200f, 240f), 110f, warm = false), Glow(Pt(1300f, 400f), 90f, warm = false),
+            Glow(Pt(1100f, 400f), 80f, warm = false), Glow(Pt(1493f, 733f), 70f, warm = false),
+        ),
+        walkRange = 300f,
+        paintedAtNight = true,
+        ambience = R.raw.amb_cave,
+        id = "cave",
+    )
+
+    val SKY = Place(
+        name = "The Sky Garden",
+        asset = "places/sky.webp",
+        width = 1670, height = 942,
+        gogoFeet = Pt(860f, 700f),
+        gogoScale = 0.88f,
+        circle = Pt(860f, 627f), circleRx = 427f, circleRy = 127f,
+        glows = listOf(
+            Glow(Pt(213f, 260f), 60f), Glow(Pt(1513f, 180f), 60f), Glow(Pt(1240f, 487f), 50f),
+            Glow(Pt(493f, 513f), 45f), Glow(Pt(373f, 720f), 50f, warm = false),
+        ),
+        walkRange = 340f,
+        ambience = R.raw.amb_sky,
+        id = "sky",
+    )
+
+    /** Where Gogo goes while you walk. */
+    val OUTDOOR = listOf(TEMPLE, SKY)
+    /** Where she studies while the phone stays still. */
+    val INDOOR = listOf(ATELIER, CAVE)
+
+    fun isOutdoor(p: Place) = p in OUTDOOR
 }

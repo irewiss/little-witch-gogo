@@ -10,9 +10,6 @@ import android.hardware.SensorManager
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -101,18 +98,33 @@ private const val PHONE_GOAL_MIN = 120L
 fun GogoScreen(resumeCount: Int, isResumed: Boolean = true) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
-    val place = Places.ATELIER
+    var place by remember { mutableStateOf(Places.ATELIER) }
+    var offsetX by remember { mutableFloatStateOf(0f) }
+    var flip by remember { mutableStateOf(false) }
     val prefs = remember { ctx.getSharedPreferences("gogo_ui", Context.MODE_PRIVATE) }
 
     // ---- assets
-    var bg by remember { mutableStateOf<ImageBitmap?>(null) }
+    var bgs by remember { mutableStateOf<Map<Place, ImageBitmap>>(emptyMap()) }
     var loaded by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) {
-            bg = loadAssetBitmap(ctx, place.asset)
+            Sound.init(ctx)
+            bgs = (Places.INDOOR + Places.OUTDOOR).associateWith { loadAssetBitmap(ctx, it.asset) }
             SpriteBank.loadAll(ctx)
         }
         loaded = true
+    }
+    var muted by remember { mutableStateOf(Sound.muted) }
+    // Ambience follows the place, and stops while the app is in the background.
+    LaunchedEffect(place, isResumed, loaded) {
+        if (!loaded) return@LaunchedEffect
+        muted = Sound.muted
+        if (isResumed) {
+            Sound.ambience(place.ambience)
+            Sound.resumeAmbience()
+        } else {
+            Sound.pauseAmbience()
+        }
     }
 
     // ---- signals
@@ -123,7 +135,6 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true) {
     var usagePerm by remember { mutableStateOf(Signals.hasUsageAccess(ctx)) }
     var liveCounter by remember { mutableLongStateOf(-1L) }
     var lastStepAt by remember { mutableLongStateOf(0L) }
-    var walkStartCounter by remember { mutableLongStateOf(-1L) }
     val recent = remember { ArrayDeque<Pair<Long, Long>>() }
     var walking by remember { mutableStateOf(false) }
 
@@ -159,18 +170,21 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true) {
         holdUntil = System.currentTimeMillis() + 8_000L
     }
 
-    suspend fun refresh(counterHint: Long? = null): Snapshot {
+    suspend fun refresh(counterHint: Long? = null, holdWalk: Boolean = false): Snapshot {
         stepPerm = Signals.hasStepPermission(ctx)
         usagePerm = Signals.hasUsageAccess(ctx)
         val counter = counterHint ?: withContext(Dispatchers.IO) { Signals.readStepCounter(ctx) }
-        val s = withContext(Dispatchers.IO) { GogoLog.sync(ctx, counter) }
+        val s = withContext(Dispatchers.IO) { GogoLog.sync(ctx, counter, holdWalk = holdWalk) }
         snap = s
         charging = s.charging
         entries = withContext(Dispatchers.IO) { GogoLog.entries(ctx) }
         if (s.walkedSinceLast > 0 && !walking) {
             val best = s.newEntries.filter { it.kind == Kind.WALK }.flatMap { it.items }
                 .mapNotNull { id -> Loot.items.firstOrNull { it.id == id } }.maxByOrNull { it.rarity }
-            if (best != null) sayCheckIn("I'm back! Look what I found: ${best.name}!")
+            if (best != null) {
+                sayCheckIn("Look what I found: ${best.name}!")
+                Sound.play(Sound.Sfx.FOUND)
+            }
             tapPending = true // a little "thinking about my finds" moment
             interrupt++
         }
@@ -179,7 +193,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true) {
 
     // On every resume: re-read the counters, maybe stretch.
     LaunchedEffect(resumeCount) {
-        val s = refresh()
+        val s = refresh(holdWalk = Places.isOutdoor(place))
         val firstToday = GogoLog.takeMorningStretch(ctx)
         if (firstToday) {
             stretchPending = true
@@ -212,11 +226,12 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true) {
             clockNow = t
             val c = Signals.isCharging(ctx)
             if (c != charging) { charging = c; interrupt++ }
-            if (walking && System.currentTimeMillis() - lastStepAt > 25_000) {
+            // Stopped for 20 seconds: the outing is over.
+            if (walking && System.currentTimeMillis() - lastStepAt > 20_000) {
                 walking = false
                 interrupt++
             }
-            if (++n % 12 == 0) refresh(liveCounter.takeIf { it >= 0 })
+            if (++n % 12 == 0) refresh(liveCounter.takeIf { it >= 0 }, holdWalk = walking || Places.isOutdoor(place))
         }
     }
 
@@ -235,7 +250,6 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true) {
                 val gained = recent.last().second - recent.first().second
                 if (!walking && gained >= 12 && now - lastStepAt < 10_000) {
                     walking = true
-                    walkStartCounter = recent.first().second
                     interrupt++
                 }
             }
@@ -265,13 +279,78 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true) {
     // ---- the director: picks what Gogo does next
     val playlist = remember { listOf(Anim.IDLE to 3, Anim.READING to 10, Anim.THINKING to 1, Anim.READING to 10, Anim.IDLE to 2) }
     var playIdx by remember { mutableIntStateOf(0) }
+
+    suspend fun playFrames(a: Anim, order: IntProgression) {
+        anim = a
+        for (f in order) {
+            frame = f
+            delay(FRAME_MS)
+        }
+    }
+
+    /** Think, announce, vanish, change place, appear. */
+    suspend fun teleport(to: Place, line: String) {
+        offsetX = 0f
+        flip = false
+        sayCheckIn(line)
+        playFrames(Anim.THINKING, 0 until Anim.THINKING.frames)
+        Sound.play(Sound.Sfx.WHOOSH)
+        playFrames(Anim.TELEPORTING, 0 until Anim.TELEPORTING.frames)
+        place = to
+        Sound.play(Sound.Sfx.SPELL)
+        playFrames(Anim.TELEPORTING, Anim.TELEPORTING.frames - 1 downTo 0)
+    }
+
     LaunchedEffect(loaded) {
         if (!loaded) return@LaunchedEffect
+        var wanderLoops = 0
         while (isActive) {
+            val wantsOut = (walking && force == Force.AUTO) || force == Force.EXPLORING
+            val outside = Places.isOutdoor(place)
+
+            // Walking with the phone: go outdoors.
+            if (wantsOut && !outside) {
+                val to = Trips.pickOutdoor()
+                teleport(to, Trips.departure(to))
+                sayCheckIn(Trips.arrival(to))
+                wanderLoops = 0
+                continue
+            }
+            // Phone still again: back indoors, then count the finds.
+            if (!wantsOut && outside && force == Force.AUTO) {
+                val to = Trips.pickIndoor()
+                teleport(to, Trips.goingIn(to))
+                if (to == Places.CAVE) Sound.play(Sound.Sfx.SIGH)
+                refresh(liveCounter.takeIf { it >= 0 }, holdWalk = false)
+                continue
+            }
+
+            if (outside) {
+                // Wander back and forth across the circle; now and then stop to look around.
+                if (wanderLoops >= 5 && force == Force.AUTO) {
+                    wanderLoops = 0
+                    if (System.currentTimeMillis() > holdUntil) say(Trips.wandering(place))
+                    playFrames(if (Math.random() < 0.5) Anim.THINKING else Anim.IDLE, 0 until 7)
+                    continue
+                }
+                anim = Anim.WALKING
+                val speed = 7f // image pixels per frame
+                for (f in 0 until Anim.WALKING.frames) {
+                    frame = f
+                    val dir = if (flip) -1f else 1f
+                    offsetX += dir * speed
+                    if (offsetX > place.walkRange) flip = true
+                    if (offsetX < -place.walkRange) flip = false
+                    delay(FRAME_MS)
+                }
+                wanderLoops++
+                continue
+            }
+
+            offsetX = 0f
+            flip = false
             val next: Pair<Anim?, Int> = when {
-                force == Force.EXPLORING -> null to 1
-                force != Force.AUTO -> Anim.valueOf(force.name) to 1
-                walking -> null to 1
+                force != Force.AUTO && force != Force.EXPLORING -> Anim.valueOf(force.name) to 1
                 charging -> Anim.SLEEPING to 2
                 stretchPending -> { stretchPending = false; Anim.STRETCHING to 1 }
                 tapPending -> { tapPending = false; Anim.THINKING to 1 }
@@ -281,6 +360,11 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true) {
             if (a != anim) {
                 val previous = anim
                 anim = a
+                when (a) {
+                    Anim.READING -> Sound.play(if (Math.random() < 0.5) Sound.Sfx.PAGE1 else Sound.Sfx.PAGE2)
+                    Anim.STRETCHING -> Sound.play(Sound.Sfx.YAWN)
+                    else -> {}
+                }
                 // Speak on the important changes, sometimes on the others.
                 val free = System.currentTimeMillis() > holdUntil
                 if (free && (a == Anim.SLEEPING || a == Anim.STRETCHING || previous == null ||
@@ -320,28 +404,31 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true) {
         if (s != null && s.lastCounter >= 0 && liveCounter > s.lastCounter) liveCounter - s.lastCounter else 0L
     val phoneMin = maxOf(s?.phoneMinutesToday ?: 0L, appMin)
     val progress = (stepsToday.toFloat() / STEP_GOAL + phoneMin.toFloat() / PHONE_GOAL_MIN).coerceIn(0f, 1f)
-    val walkSteps = if (walkStartCounter >= 0 && liveCounter >= walkStartCounter) liveCounter - walkStartCounter else 0L
-    val exploring = (walking && force == Force.AUTO) || force == Force.EXPLORING
+    val liveSinceSync = if (s != null && s.lastCounter >= 0 && liveCounter > s.lastCounter) liveCounter - s.lastCounter else 0L
+    val outingSteps = GogoLog.pendingSteps(ctx) + liveSinceSync
+    val studiedSince = GogoLog.studiedSinceLast(ctx, phoneMin)
+    val outside = Places.isOutdoor(place)
 
     BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black)) {
         val density = LocalDensity.current
         val screen = with(density) { Size(maxWidth.toPx(), maxHeight.toPx()) }
-        val scene = remember(screen) { SceneLayout(screen, place) }
+        val scene = remember(screen, place) { SceneLayout(screen, place) }
 
-        val b = bg
+        val b = bgs[place]
         if (!loaded || b == null) {
             Text("Gogo is putting the kettle on…", color = Color.White, modifier = Modifier.align(Alignment.Center))
             return@BoxWithConstraints
         }
 
         val a = anim
-        val sprite = if (a != null && !exploring) SpriteBank.frames(ctx, a).getOrNull(frame) else null
+        val sprite = if (a != null) SpriteBank.frames(ctx, a).getOrNull(frame) else null
         Canvas(
             Modifier
                 .fillMaxSize()
-                .pointerInput(a, exploring) {
+                .pointerInput(a, scene, offsetX) {
                     detectTapGestures { p ->
-                        if (a != null && !exploring && scene.spriteRect(a).contains(p)) {
+                        if (a != null && a != Anim.TELEPORTING && scene.spriteRect(a, offsetX).contains(p)) {
+                            Sound.play(Sound.Sfx.TAP)
                             say(Story.tapped())
                             tapPending = true
                             interrupt++
@@ -349,7 +436,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true) {
                     }
                 }
         ) {
-            drawScene(scene, b, tod, sprite, if (exploring) null else a, seconds)
+            drawScene(scene, b, tod, sprite, a, seconds, offsetX, flip)
         }
 
         // Title
@@ -410,8 +497,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true) {
 
         // Speech bubble above Gogo's hat
         val bubbleText = bubble
-        if (bubbleText != null && a != null && !exploring) {
-            val cx = scene.x(place.gogoFeet.x)
+        if (bubbleText != null && a != null && a != Anim.TELEPORTING) {
+            val cx = scene.feetX(offsetX)
             val top = scene.headTop(a)
             val maxW = with(density) { 240.dp.roundToPx() }
             Box(
@@ -431,23 +518,44 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true) {
             }
         }
 
-        // Out exploring card
-        AnimatedVisibility(exploring, Modifier.align(Alignment.Center), enter = fadeIn(), exit = fadeOut()) {
-            Column(
-                Modifier.widthIn(max = 360.dp)
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(Plum.copy(alpha = 0.88f))
-                    .border(1.5.dp, Gold, RoundedCornerShape(18.dp))
-                    .padding(20.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text("👣  Out exploring", color = Gold, fontSize = 20.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(8.dp))
-                Text("You're walking, so Gogo slipped out to explore.", color = Color.White, fontSize = 14.sp)
-                Text("${Story.steps(walkSteps)} on this walk.", color = Mint, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(6.dp))
-                Text("She'll tell you what she found once you stop.", color = Color.White.copy(alpha = 0.75f), fontSize = 12.sp)
+        // What Gogo is doing right now, and how close the next find is.
+        Column(
+            Modifier.align(Alignment.TopCenter).padding(top = 14.dp)
+                .width(300.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .background(Plum.copy(alpha = 0.78f))
+                .border(1.dp, (if (outside) Mint else Gold).copy(alpha = 0.7f), RoundedCornerShape(14.dp))
+                .padding(horizontal = 14.dp, vertical = 8.dp)
+        ) {
+            val (label, frac, detail) = if (outside) {
+                val finds = (1 + outingSteps / 400).coerceAtMost(5)
+                Triple(
+                    "👣 Exploring",
+                    if (finds >= 5) 1f else (outingSteps % 400) / 400f,
+                    "${Story.steps(outingSteps)} · $finds ${if (finds == 1L) "find" else "finds"} so far" +
+                        if (finds < 5) " · next at ${(outingSteps / 400 + 1) * 400}" else " · bag full!",
+                )
+            } else {
+                Triple(
+                    "📖 Studying",
+                    (studiedSince % 10) / 10f,
+                    "${studiedSince % 10} of 10 min to the next page",
+                )
             }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(label, color = if (outside) Mint else Gold, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                if (walking && !outside) Text("heading out…", color = Mint, fontSize = 12.sp)
+                if (!walking && outside && force == Force.AUTO) Text("stopping…", color = Gold, fontSize = 12.sp)
+            }
+            Spacer(Modifier.height(5.dp))
+            LinearProgressIndicator(
+                progress = { frac },
+                modifier = Modifier.fillMaxWidth().height(7.dp).clip(RoundedCornerShape(4.dp)),
+                color = if (outside) Mint else Gold,
+                trackColor = Color.White.copy(alpha = 0.18f),
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(detail, color = Color.White.copy(alpha = 0.8f), fontSize = 11.sp)
         }
 
         if (showLog) {
@@ -468,6 +576,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true) {
                     snap = snap, liveCounter = liveCounter, charging = charging,
                     force = force, onForce = { force = it; interrupt++ },
                     forceTod = forceTod, onForceTod = { forceTod = it },
+                    muted = muted, onMuted = { muted = it; Sound.setMuted(it) },
                     onSync = { scope.launch { refresh() } },
                     onClear = {
                         GogoLog.clearAll(ctx)
@@ -610,6 +719,7 @@ private fun SettingsContent(
     snap: Snapshot?, liveCounter: Long, charging: Boolean,
     force: Force, onForce: (Force) -> Unit,
     forceTod: TimeOfDay?, onForceTod: (TimeOfDay?) -> Unit,
+    muted: Boolean, onMuted: (Boolean) -> Unit,
     onSync: () -> Unit, onClear: () -> Unit,
 ) {
     Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -618,6 +728,10 @@ private fun SettingsContent(
         PermissionRow("Screen time", "Gogo studies while your screen is on. Only on/off time and unlocks, never which apps.",
             usagePerm, "Open settings", onUsage)
         Text("Nothing leaves your phone. There is no server.", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+        Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Sound", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            PillButton(if (muted) "🔇 Off" else "🔊 On", { onMuted(!muted) }, selected = !muted)
+        }
 
         Spacer(Modifier.height(14.dp))
         Text("Test tools", color = Gold, fontSize = 16.sp, fontWeight = FontWeight.Bold)

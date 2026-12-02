@@ -31,14 +31,16 @@ class SceneLayout(screen: Size, val place: Place) {
     /** Screen pixels per frame pixel for Gogo. */
     val spriteK: Float get() = scale * place.gogoScale
 
-    fun spriteRect(anim: Anim): Rect {
+    fun spriteRect(anim: Anim, offsetX: Float = 0f): Rect {
         val k = spriteK
-        val left = x(place.gogoFeet.x) - FRAME_SIZE / 2f * k
+        val left = x(place.gogoFeet.x + offsetX) - FRAME_SIZE / 2f * k
         val top = y(place.gogoFeet.y) - anim.floorY * k
         return Rect(left, top, left + FRAME_SIZE * k, top + FRAME_SIZE * k)
     }
 
     /** Top of Gogo's hat on screen, for the speech bubble. */
+    fun feetX(offsetX: Float) = x(place.gogoFeet.x + offsetX)
+
     fun headTop(anim: Anim): Float = y(place.gogoFeet.y) - (anim.floorY - 40) * spriteK
 }
 
@@ -52,6 +54,8 @@ fun DrawScope.drawScene(
     sprite: ImageBitmap?,
     anim: Anim?,
     t: Float, // seconds, for flicker and pulse
+    offsetX: Float = 0f,
+    flip: Boolean = false,
 ) {
     val place = layout.place
     val s = layout.scale
@@ -63,7 +67,7 @@ fun DrawScope.drawScene(
         srcSize = IntSize(bg.width, bg.height),
         dstOffset = IntOffset(layout.dx.roundToInt(), layout.dy.roundToInt()),
         dstSize = IntSize((place.width * s).roundToInt(), (place.height * s).roundToInt()),
-        colorFilter = ColorFilter.colorMatrix(sceneMatrix(tod)),
+        colorFilter = ColorFilter.colorMatrix(sceneMatrix(tod, place.paintedAtNight)),
         filterQuality = FilterQuality.High,
     )
 
@@ -122,8 +126,8 @@ fun DrawScope.drawScene(
 
     // 5. Gogo, with a soft contact shadow.
     if (sprite != null && anim != null) {
-        val r = layout.spriteRect(anim)
-        val feet = layout.pt(place.gogoFeet)
+        val r = layout.spriteRect(anim, offsetX)
+        val feet = layout.pt(Pt(place.gogoFeet.x + offsetX, place.gogoFeet.y))
         val shadowW = FRAME_SIZE * layout.spriteK * 0.56f
         drawOval(
             brush = Brush.radialGradient(
@@ -133,15 +137,17 @@ fun DrawScope.drawScene(
             topLeft = Offset(feet.x - shadowW / 2f, feet.y - shadowW * 0.09f),
             size = Size(shadowW, shadowW * 0.18f),
         )
-        drawImage(
-            image = sprite,
-            srcOffset = IntOffset.Zero,
-            srcSize = IntSize(sprite.width, sprite.height),
-            dstOffset = IntOffset(r.left.roundToInt(), r.top.roundToInt()),
-            dstSize = IntSize(r.width.roundToInt(), r.height.roundToInt()),
-            colorFilter = ColorFilter.colorMatrix(spriteMatrix(tod)),
-            filterQuality = FilterQuality.High,
-        )
+        withTransform({ if (flip) scale(-1f, 1f, pivot = Offset(r.center.x, r.center.y)) }) {
+            drawImage(
+                image = sprite,
+                srcOffset = IntOffset.Zero,
+                srcSize = IntSize(sprite.width, sprite.height),
+                dstOffset = IntOffset(r.left.roundToInt(), r.top.roundToInt()),
+                dstSize = IntSize(r.width.roundToInt(), r.height.roundToInt()),
+                colorFilter = ColorFilter.colorMatrix(spriteMatrix(if (place.paintedAtNight) TimeOfDay.TWILIGHT else tod)),
+                filterQuality = FilterQuality.High,
+            )
+        }
     }
 
     // 6. Vignette.

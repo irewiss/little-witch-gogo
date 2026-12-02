@@ -30,7 +30,13 @@ private fun matrix(r: Float, g: Float, b: Float, ro: Float, go: Float, bo: Float
 }
 
 /** Colour grade for the background painting. */
-fun sceneMatrix(t: TimeOfDay): ColorMatrix = when (t) {
+fun sceneMatrix(t: TimeOfDay, paintedAtNight: Boolean = false): ColorMatrix = if (paintedAtNight) {
+    when (t) {
+        TimeOfDay.DAY -> matrix(1.12f, 1.12f, 1.08f, 10f, 10f, 10f)
+        TimeOfDay.TWILIGHT -> matrix(1.06f, 1.0f, 1.04f, 6f, 2f, 6f)
+        TimeOfDay.NIGHT -> matrix(0.9f, 0.92f, 1.0f, 0f, 0f, 0f)
+    }
+} else when (t) {
     TimeOfDay.DAY -> matrix(1.10f, 1.08f, 1.00f, 22f, 18f, 10f, sat = 1.05f)
     TimeOfDay.TWILIGHT -> matrix(1.02f, 0.84f, 0.92f, 8f, 0f, 10f)
     TimeOfDay.NIGHT -> matrix(0.50f, 0.56f, 0.82f, 0f, 0f, 6f, sat = 0.85f)

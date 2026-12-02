@@ -115,7 +115,7 @@ object GogoLog {
     }
 
     @Synchronized
-    fun sync(ctx: Context, counter: Long?, now: Long = System.currentTimeMillis()): Snapshot {
+    fun sync(ctx: Context, counter: Long?, now: Long = System.currentTimeMillis(), holdWalk: Boolean = false): Snapshot {
         val p = prefs(ctx)
         val e = p.edit()
         val out = ArrayList<LogEntry>()
@@ -157,7 +157,7 @@ object GogoLog {
                 pending += delta
             }
             lastCounter = counter
-            if (pending >= WALK_MIN_STEPS) {
+            if (pending >= WALK_MIN_STEPS && !holdWalk) {
                 out += walkEntry(ctx, now, pending)
                 walked = pending
                 pending = 0
@@ -206,6 +206,13 @@ object GogoLog {
 
         return Snapshot(stepsToday, phoneMin, screen?.unlocks ?: 0, walked, lastCounter, charging, out)
     }
+
+    /** Steps walked since the last walk entry (this outing so far). */
+    fun pendingSteps(ctx: Context): Long = prefs(ctx).getLong("pending", 0)
+
+    /** Study minutes since the last study entry. */
+    fun studiedSinceLast(ctx: Context, phoneMinToday: Long): Long =
+        (phoneMinToday - prefs(ctx).getLong("lastPhoneMin", 0)).coerceAtLeast(0)
 
     fun clock(t: Long): String = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(t))
 }
