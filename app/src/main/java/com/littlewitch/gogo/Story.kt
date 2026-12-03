@@ -57,7 +57,7 @@ object Story {
         val pages = (minutes / 2).coerceAtLeast(1)
         val base = listOf(
             "Gogo read $pages pages of \"$b\".",
-            "Gogo studied \"$b\" and filled ${(minutes / 10).coerceAtLeast(1)} pages of notes.",
+            "Gogo researched \"$b\" and filled ${(minutes / 10).coerceAtLeast(1)} pages of notes.",
             "Gogo puzzled over \"$b\" and figured out one tiny thing. Progress!",
         ).pick()
         return if (found.isEmpty()) base else "$base Tucked between the pages: ${Loot.describe(found)}." + rarityShout(found)
@@ -94,7 +94,7 @@ object Story {
         Anim.SLEEPING -> listOf("Zzz… five more minutes…", "(snore) …more tea…", "Zzz… no puddles… Zzz").pick()
         Anim.READING -> listOf(
             "Shh, this chapter is getting good.", "Page 112… crystals can hum?!",
-            "I study while you're on your phone!", "This book smells like old tea.",
+            "I do my research while you're on your phone!", "This book smells like old tea.",
         ).pick()
         Anim.THINKING -> listOf("Hmm… what if I add more cinnamon?", "Oh! I have an idea!", "Wait, wait, I almost got it…").pick()
         Anim.STRETCHING -> listOf("Mmmh… good morning!", "Morning! Did you sleep well?").pick()
@@ -105,6 +105,12 @@ object Story {
                 "Let's go for a walk! I'll come along.").pick()
         }
         Anim.WALKING -> listOf("Left foot, right foot...", "Hop, hop, no puddles.").pick()
+        Anim.BREWING -> listOf("Moonleaf, two spoons. Science.", "Tea first. The curse can wait five minutes.",
+            "Stir clockwise... or was it the other way?").pick()
+        Anim.EATING -> listOf("Research burns calories.", "Brain food!", "Mmh! Still warm.").pick()
+        Anim.GREETING -> listOf("Pouic! There you are!", "Pouic wants to help with my research.",
+            "Who's a good otter? You are!").pick()
+        Anim.POUIC -> ""
         Anim.TELEPORTING -> ""
     }
 

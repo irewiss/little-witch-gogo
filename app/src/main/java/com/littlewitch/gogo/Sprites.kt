@@ -20,7 +20,18 @@ enum class Anim(val folder: String, val frames: Int, val floorY: Int) {
     STRETCHING("stretching", 7, 461),
     WALKING("walking", 7, 486),
     TELEPORTING("teleporting", 7, 467),
+    BREWING("brewing", 7, 458),
+    EATING("eating", 7, 480),
+    /** Gogo greeting Pouic; Pouic's own frames play beside her. */
+    GREETING("greeting", 7, 478),
+    POUIC("pouic", 7, 478),
 }
+
+/** Gogo is drawn 20% smaller than the art (Raphael, 2026-12-03). */
+const val GOGO_SIZE = 0.8f
+
+/** Pouic stands this many frame pixels to Gogo's right. */
+const val POUIC_DX = 256f
 
 const val FRAME_SIZE = 512
 

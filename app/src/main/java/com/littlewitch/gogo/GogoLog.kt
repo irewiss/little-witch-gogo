@@ -9,7 +9,7 @@ import java.util.Date
 import java.util.Locale
 
 enum class Kind(val icon: String) {
-    HELLO("👁"), WALK("👣"), PHONE("📖"), CHARGE("💤"), WAKE("☀"), DAY("📔")
+    HELLO("👁"), WALK("👣"), PHONE("📖"), CHARGE("💤"), WAKE("☀"), DAY("📔"), FRIEND("🦦")
 }
 
 data class LogEntry(val time: Long, val kind: Kind, val signal: String, val story: String, val items: List<String> = emptyList())
@@ -34,6 +34,8 @@ object GogoLog {
     private const val WALK_MIN_STEPS = 50
     private const val PHONE_MIN_MINUTES = 10
     private const val CHARGE_MIN_MS = 10 * 60_000L
+    private const val APP_MAX_MS = 6 * 3_600_000L
+    const val POUIC_STEPS = 3_000L
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("gogo", Context.MODE_PRIVATE)
     private fun file(ctx: Context) = File(ctx.filesDir, "log.json")
@@ -84,7 +86,8 @@ object GogoLog {
         val p = prefs(ctx)
         val today = dayKey(now)
         val base = if (p.getString("appDay", null) == today) p.getLong("appMs", 0) else 0L
-        p.edit().putString("appDay", today).putLong("appMs", base + ms).apply()
+        // Focus mode counts up to 6 hours a day.
+        p.edit().putString("appDay", today).putLong("appMs", minOf(base + ms, APP_MAX_MS)).apply()
     }
 
     fun appMinutesToday(ctx: Context, now: Long = System.currentTimeMillis()): Long {
@@ -130,6 +133,7 @@ object GogoLog {
         var pending = p.getLong("pending", 0)
         var lastPhoneMin = p.getLong("lastPhoneMin", 0)
         var lastCounter = p.getLong("lastCounter", -1)
+        var lifetime = p.getLong("lifetimeSteps", 0)
 
         // New day: write yesterday's summary, then reset the daily counters.
         val savedDay = p.getString("day", today)
@@ -155,6 +159,12 @@ object GogoLog {
                 val delta = if (counter >= lastCounter) counter - lastCounter else counter // reboot resets the counter
                 stepsToday += delta
                 pending += delta
+                lifetime += delta
+                if (lifetime >= POUIC_STEPS && !p.getBoolean("pouic", false)) {
+                    e.putBoolean("pouic", true)
+                    out += LogEntry(now, Kind.FRIEND, "${Story.steps(POUIC_STEPS)} walked in total",
+                        "An otter in a little cape followed Gogo home. She named him Pouic. He's staying.")
+                }
             }
             lastCounter = counter
             if (pending >= WALK_MIN_STEPS && !holdWalk) {
@@ -197,7 +207,7 @@ object GogoLog {
             e.putLong("chargingSince", 0)
         }
 
-        e.putLong("stepsToday", stepsToday)
+        e.putLong("stepsToday", stepsToday).putLong("lifetimeSteps", lifetime)
             .putLong("pending", pending)
             .putLong("lastPhoneMin", lastPhoneMin)
             .putLong("lastCounter", lastCounter)
@@ -206,6 +216,10 @@ object GogoLog {
 
         return Snapshot(stepsToday, phoneMin, screen?.unlocks ?: 0, walked, lastCounter, charging, out)
     }
+
+    fun lifetimeSteps(ctx: Context): Long = prefs(ctx).getLong("lifetimeSteps", 0)
+    fun hasPouic(ctx: Context): Boolean = prefs(ctx).getBoolean("pouic", false)
+    fun setPouic(ctx: Context, on: Boolean) = prefs(ctx).edit().putBoolean("pouic", on).apply()
 
     /** Steps walked since the last walk entry (this outing so far). */
     fun pendingSteps(ctx: Context): Long = prefs(ctx).getLong("pending", 0)

@@ -60,7 +60,7 @@ object Trips {
     }.pick()
 
     fun goingIn(p: Place): String = if (p == Places.CAVE) listOf(
-        "You stopped! Let's study in the cave. Quietly. Dryly.",
+        "You stopped! Let's do some research in the cave. Quietly. Dryly.",
         "Cave time! The mushrooms make a good reading lamp.",
     ).pick() else goingHome()
 

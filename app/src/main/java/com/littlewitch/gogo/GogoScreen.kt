@@ -84,12 +84,14 @@ private val Gold = Color(0xFFF2C46D)
 private val Mint = Color(0xFF7FE0B5)
 private val Ink = Color(0xFF2B2233)
 private val Paper = Color(0xFFFFF8EC)
+private val Lilac = Color(0xFFC9A7FF)
 
 private val shadowStyle = TextStyle(shadow = Shadow(Color.Black.copy(alpha = 0.8f), Offset(0f, 2f), 6f))
 
 /** What the debug menu can force. */
 enum class Force(val label: String) { AUTO("Auto"), IDLE("Idle"), READING("Reading"), THINKING("Thinking"),
-    SLEEPING("Sleeping"), STRETCHING("Stretching"), EXPLORING("Out exploring") }
+    SLEEPING("Sleeping"), STRETCHING("Stretching"), BREWING("Brewing"), EATING("Eating"), GREETING("Pouic"),
+    EXPLORING("Out exploring") }
 
 private const val STEP_GOAL = 5000L
 private const val PHONE_GOAL_MIN = 120L
@@ -220,6 +222,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         checkWalking(now)
     }
 
+    var pouic by remember { mutableStateOf(GogoLog.hasPouic(ctx)) }
+
     suspend fun refresh(counterHint: Long? = null, holdWalk: Boolean = false): Snapshot {
         stepPerm = Signals.hasStepPermission(ctx)
         usagePerm = Signals.hasUsageAccess(ctx)
@@ -228,6 +232,11 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         snap = s
         charging = s.charging
         entries = withContext(Dispatchers.IO) { GogoLog.entries(ctx) }
+        if (s.newEntries.any { it.kind == Kind.FRIEND }) {
+            pouic = true
+            sayCheckIn("An otter followed me home! I'm calling him Pouic. Can we keep him?")
+            Sound.play(Sound.Sfx.FOUND)
+        }
         if (s.walkedSinceLast > 0 && !walking) {
             val best = s.newEntries.filter { it.kind == Kind.WALK }.flatMap { it.items }
                 .mapNotNull { id -> Loot.items.firstOrNull { it.id == id } }.maxByOrNull { it.rarity }
@@ -328,8 +337,19 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     }
 
     // ---- the director: picks what Gogo does next
-    val playlist = remember { listOf(Anim.IDLE to 3, Anim.READING to 10, Anim.THINKING to 1, Anim.READING to 10, Anim.IDLE to 2) }
-    var playIdx by remember { mutableIntStateOf(0) }
+    var lastActivity by remember { mutableStateOf<Anim?>(null) }
+    /** Research activities she rotates through while the phone is still (weight, loops). Never twice in a row. */
+    fun pickActivity(): Pair<Anim, Int> {
+        val options = buildList {
+            add(Triple(Anim.READING, 30, 8)); add(Triple(Anim.THINKING, 12, 1)); add(Triple(Anim.BREWING, 18, 8))
+            add(Triple(Anim.EATING, 12, 6)); add(Triple(Anim.IDLE, 10, 3))
+            if (pouic) add(Triple(Anim.GREETING, 14, 2))
+        }.filter { it.first != lastActivity }
+        var roll = (Math.random() * options.sumOf { it.second }).toInt()
+        val pick = options.first { roll -= it.second; roll < 0 }
+        lastActivity = pick.first
+        return pick.first to pick.third
+    }
 
     suspend fun playFrames(a: Anim, order: IntProgression) {
         anim = a
@@ -405,7 +425,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                 charging -> Anim.SLEEPING to 2
                 stretchPending -> { stretchPending = false; Anim.STRETCHING to 1 }
                 tapPending -> { tapPending = false; Anim.THINKING to 1 }
-                else -> { val p = playlist[playIdx]; playIdx = (playIdx + 1) % playlist.size; p }
+                else -> pickActivity()
             }
             val (a, loops) = next
             if (a != anim) {
@@ -487,7 +507,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                     }
                 }
         ) {
-            drawScene(scene, b, tod, sprite, a, seconds, offsetX, flip)
+            val buddy = if (a == Anim.GREETING) SpriteBank.frames(ctx, Anim.POUIC).getOrNull(frame) else null
+            drawScene(scene, b, tod, sprite, a, seconds, offsetX, flip, buddy)
         }
 
         // Title
@@ -496,16 +517,6 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                 fontWeight = FontWeight.Bold, style = shadowStyle)
             Text("Chapter 1 · ${tod.label} · ${SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(clockNow))}",
                 color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp, style = shadowStyle)
-        }
-
-        // Real numbers, top right
-        Row(
-            Modifier.align(Alignment.TopEnd).padding(end = 20.dp, top = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            if (charging) Chip("⚡", "Charging")
-            Chip("👣", if (stepPerm) Story.steps(stepsToday).removeSuffix(" steps") else "—")
-            Chip("📖", "Studied " + Story.duration(phoneMin))
         }
 
         // Menu buttons, right side
@@ -519,31 +530,6 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
             RoundButton("⚗", "Craft", dim = true) { say("Crafting comes soon! I'm still sorting my jars.") }
             RoundButton("📖", "Grimoire", dim = true) { say("My grimoire is a mess right now. Soon!") }
             RoundButton("⚙", "Settings") { showSettings = true; showLog = false }
-        }
-
-        // Today's progress, bottom left
-        Column(
-            Modifier.align(Alignment.BottomStart).padding(start = 24.dp, bottom = 18.dp)
-                .width(300.dp)
-                .clip(RoundedCornerShape(14.dp))
-                .background(Plum.copy(alpha = 0.78f))
-                .border(1.dp, Gold.copy(alpha = 0.6f), RoundedCornerShape(14.dp))
-                .padding(horizontal = 14.dp, vertical = 10.dp)
-        ) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("Today's progress", color = Gold, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                Text("${(progress * 100).toInt()}%", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-            }
-            Spacer(Modifier.height(6.dp))
-            LinearProgressIndicator(
-                progress = { progress },
-                modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)),
-                color = Mint,
-                trackColor = Color.White.copy(alpha = 0.18f),
-            )
-            Spacer(Modifier.height(5.dp))
-            Text("${Story.steps(stepsToday)} of 5,000 · ${Story.duration(phoneMin)} of 2 h",
-                color = Color.White.copy(alpha = 0.8f), fontSize = 11.sp)
         }
 
         // Speech bubble above Gogo's hat
@@ -569,44 +555,21 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
             }
         }
 
-        // What Gogo is doing right now, and how close the next find is.
+        // Three bars, bottom left: walking and research toward the next find, and today's goal.
         Column(
-            Modifier.align(Alignment.TopCenter).padding(top = 14.dp)
-                .width(300.dp)
-                .clip(RoundedCornerShape(14.dp))
+            Modifier.align(Alignment.BottomStart).padding(start = 20.dp, bottom = 16.dp)
+                .width(230.dp)
+                .clip(RoundedCornerShape(12.dp))
                 .background(Plum.copy(alpha = 0.78f))
-                .border(1.dp, (if (outside) Mint else Gold).copy(alpha = 0.7f), RoundedCornerShape(14.dp))
-                .padding(horizontal = 14.dp, vertical = 8.dp)
+                .border(1.dp, Gold.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            val (label, frac, detail) = if (outside) {
-                val finds = (1 + outingSteps / 400).coerceAtMost(5)
-                Triple(
-                    "👣 Exploring",
-                    if (finds >= 5) 1f else (outingSteps % 400) / 400f,
-                    "${Story.steps(outingSteps)} · $finds ${if (finds == 1L) "find" else "finds"} so far" +
-                        if (finds < 5) " · next at ${(outingSteps / 400 + 1) * 400}" else " · bag full!",
-                )
-            } else {
-                Triple(
-                    "📖 Studying",
-                    (studiedSince % 10) / 10f,
-                    "${studiedSince % 10} of 10 min to the next page",
-                )
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(label, color = if (outside) Mint else Gold, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                if (walking && !outside) Text("heading out…", color = Mint, fontSize = 12.sp)
-                if (!walking && outside && force == Force.AUTO) Text("stopping…", color = Gold, fontSize = 12.sp)
-            }
-            Spacer(Modifier.height(5.dp))
-            LinearProgressIndicator(
-                progress = { frac },
-                modifier = Modifier.fillMaxWidth().height(7.dp).clip(RoundedCornerShape(4.dp)),
-                color = if (outside) Mint else Gold,
-                trackColor = Color.White.copy(alpha = 0.18f),
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(detail, color = Color.White.copy(alpha = 0.8f), fontSize = 11.sp)
+            val walkFrac = (outingSteps % 400) / 400f
+            ProgressLine("👣", "Walking", "${outingSteps % 400} / 400", walkFrac, Mint, active = outside || walking,
+                hint = if (walking && !outside) "heading out…" else if (!walking && outside && force == Force.AUTO) "stopping…" else null)
+            ProgressLine("📖", "Research", "${studiedSince % 10} / 10 min", (studiedSince % 10) / 10f, Gold, active = !outside && !walking)
+            ProgressLine("✨", "Today", "${(progress * 100).toInt()}%", progress, Lilac, active = false)
         }
 
         if (showLog) {
@@ -629,6 +592,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                     force = force, onForce = { force = it; interrupt++ },
                     forceTod = forceTod, onForceTod = { forceTod = it },
                     muted = muted, onMuted = { muted = it; Sound.setMuted(it) },
+                    pouic = pouic, onPouic = { pouic = it; GogoLog.setPouic(ctx, it) },
                     onSync = { scope.launch { refresh() } },
                     onClear = {
                         GogoLog.clearAll(ctx)
@@ -663,6 +627,31 @@ private fun Chip(icon: String, text: String) {
         Text(icon, fontSize = 14.sp)
         Spacer(Modifier.width(6.dp))
         Text(text, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+private fun ProgressLine(icon: String, label: String, value: String, frac: Float, color: Color, active: Boolean, hint: String? = null) {
+    val dim = if (active) 1f else 0.6f
+    Column {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(icon, fontSize = 12.sp)
+            Spacer(Modifier.width(5.dp))
+            Text(label, color = color.copy(alpha = dim), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            if (hint != null) {
+                Spacer(Modifier.width(6.dp))
+                Text(hint, color = Color.White.copy(alpha = 0.8f), fontSize = 10.sp)
+            }
+            Spacer(Modifier.weight(1f))
+            Text(value, color = Color.White.copy(alpha = dim), fontSize = 11.sp)
+        }
+        Spacer(Modifier.height(3.dp))
+        LinearProgressIndicator(
+            progress = { frac.coerceIn(0f, 1f) },
+            modifier = Modifier.fillMaxWidth().height(if (active) 6.dp else 4.dp).clip(RoundedCornerShape(3.dp)),
+            color = color.copy(alpha = dim),
+            trackColor = Color.White.copy(alpha = 0.15f),
+        )
     }
 }
 
@@ -772,17 +761,22 @@ private fun SettingsContent(
     force: Force, onForce: (Force) -> Unit,
     forceTod: TimeOfDay?, onForceTod: (TimeOfDay?) -> Unit,
     muted: Boolean, onMuted: (Boolean) -> Unit,
+    pouic: Boolean, onPouic: (Boolean) -> Unit,
     onSync: () -> Unit, onClear: () -> Unit,
 ) {
     Column(Modifier.verticalScroll(rememberScrollState())) {
         PermissionRow("Steps", if (hasSensor) "Gogo explores when you walk." else "This phone has no step counter.",
             stepPerm, "Allow", onSteps)
-        PermissionRow("Screen time", "Gogo studies while your screen is on. Only on/off time and unlocks, never which apps.",
+        PermissionRow("Screen time", "Gogo does her research while your screen is on. Only on/off time and unlocks, never which apps.",
             usagePerm, "Open settings", onUsage)
         Text("Nothing leaves your phone. There is no server.", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
         Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Sound", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             PillButton(if (muted) "🔇 Off" else "🔊 On", { onMuted(!muted) }, selected = !muted)
+        }
+        Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Pouic (test)", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            PillButton(if (pouic) "🦦 With Gogo" else "Locked", { onPouic(!pouic) }, selected = pouic)
         }
 
         Spacer(Modifier.height(14.dp))
@@ -837,7 +831,7 @@ private fun Welcome(stepPerm: Boolean, usagePerm: Boolean, onSteps: () -> Unit, 
             Spacer(Modifier.height(8.dp))
             Text(
                 "I found you through my crystal eye. When you walk, I go out exploring. When you use your phone, " +
-                    "I study my books. When it charges, I nap.\n\nI only notice how much you walk, how long your " +
+                    "I research the curse in my books. When it charges, I nap.\n\nI only notice how much you walk, how long your " +
                     "screen is on and when it charges. Never what you do on it.",
                 color = Ink, fontSize = 14.sp
             )
@@ -892,7 +886,7 @@ fun itemText(text: String): AnnotatedString = buildAnnotatedString {
 @Composable
 private fun FindsList(found: Map<Item, Int>) {
     if (found.isEmpty()) {
-        Text("Nothing on the shelf yet. Go for a walk, or keep Gogo company while she studies.",
+        Text("Nothing on the shelf yet. Go for a walk, or keep Gogo company while she does her research.",
             color = Color.White.copy(alpha = 0.8f), fontSize = 14.sp)
         return
     }
