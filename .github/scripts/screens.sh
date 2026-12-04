@@ -62,4 +62,8 @@ sleep 20
 shot 13-levelup
 sleep 1
 shot 14-levelup-later
+
+launch --ez skipWelcome true --es force DISCOVERY
+sleep 22
+shot 15-discovery
 exit 0

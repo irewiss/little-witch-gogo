@@ -95,7 +95,7 @@ private val shadowStyle = TextStyle(shadow = Shadow(Color.Black.copy(alpha = 0.8
 /** What the debug menu can force. */
 enum class Force(val label: String) { AUTO("Auto"), IDLE("Idle"), READING("Reading"), THINKING("Thinking"),
     SLEEPING("Sleeping"), STRETCHING("Stretching"), BREWING("Brewing"), EATING("Eating"),
-    TREASURE("Treasure"), EXPLORING("Out exploring") }
+    TREASURE("Treasure"), DISCOVERY("Discovery"), CELEBRATE("Level up"), EXPLORING("Out exploring") }
 
 private const val STEP_GOAL = 5000L
 private const val POUIC_LAG = 55
@@ -184,6 +184,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     var discoveryPending by remember { mutableStateOf<Discovery?>(null) }
     /** When the level-up sparkles started, in [seconds]; negative when none. */
     var sparkleAt by remember { mutableFloatStateOf(-100f) }
+    var celebratePending by remember { mutableStateOf(false) }
     var away by remember {
         mutableStateOf(
             if (startPanel != "away") null else AwaySummary( // screenshot sample
@@ -286,6 +287,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
             sparkleAt = seconds
             Sound.play(Sound.Sfx.SPELL)
             sayCheckIn(Story.levelUpLine(ctx))
+            celebratePending = true
+            interrupt++
         }
         s.newEntries.lastOrNull { it.kind == Kind.DISCOVERY }?.items?.firstOrNull()?.let { Discoveries.byId(it) }?.let { d ->
             newDiscovery = d
@@ -505,6 +508,13 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                 continue
             }
 
+            if (outside && celebratePending) {
+                // Level up on the way: jump for joy, then keep walking.
+                celebratePending = false
+                playFrames(Anim.CELEBRATE, 0 until Anim.CELEBRATE.frames)
+                wanderLoops = 0
+                continue
+            }
             if (outside) {
                 // Every 400 steps she finds something (the loot itself is rolled when she gets home).
                 val bucket = outingStepsNow() / 400
@@ -553,14 +563,14 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
             fun cycles(a: Anim, n: Int) = a to a.frames * a.frameMs * n
             val next: Pair<Anim?, Long> = when {
                 force != Force.AUTO && force != Force.EXPLORING -> cycles(Anim.valueOf(force.name), 1)
+                celebratePending -> { celebratePending = false; cycles(Anim.CELEBRATE, 1) }
                 discoveryPending != null -> {
                     // Stand-in until Raphael's "discovery" animation exists.
                     val d = discoveryPending!!
                     discoveryPending = null
-                    delay(3_500) // let the level-up line be read first
                     Sound.play(Sound.Sfx.FOUND)
                     sayCheckIn(Story.discoveryBubble(d))
-                    cycles(Anim.TREASURE, 1)
+                    cycles(Anim.DISCOVERY, 1)
                 }
                 charging -> cycles(Anim.SLEEPING, 2)
                 stretchPending -> { stretchPending = false; cycles(Anim.STRETCHING, 1) }
@@ -609,6 +619,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
             sparkleAt = seconds
             Sound.play(Sound.Sfx.SPELL)
             sayCheckIn(Story.levelUpLine(ctx))
+            celebratePending = true
+            interrupt++
             delay(4_000)
         }
     }
