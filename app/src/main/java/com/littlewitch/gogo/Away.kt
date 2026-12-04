@@ -143,10 +143,10 @@ fun AwayScroll(a: AwaySummary, onClose: () -> Unit) {
         contentAlignment = Alignment.Center
     ) {
         Column(
-            Modifier.widthIn(max = 440.dp).fillMaxWidth(0.62f).heightIn(max = 600.dp).fillMaxHeight(0.92f)
+            Modifier.widthIn(max = 620.dp).fillMaxWidth(0.72f).heightIn(max = 600.dp).fillMaxHeight(0.94f)
                 .pointerInput(Unit) { detectTapGestures { } }
                 .drawBehind { drawScroll() }
-                .padding(horizontal = 34.dp, vertical = 26.dp),
+                .padding(horizontal = 40.dp, vertical = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text("While you were away", style = ink.copy(fontWeight = FontWeight.Bold, fontSize = 26.sp, lineHeight = 28.sp))
@@ -208,13 +208,15 @@ fun DrawScope.drawSparkles(r: Rect, t: Float) {
         val y = r.top + r.height * (0.4f + 0.5f * hash(i, 2)) - lt * r.height * 0.14f * (0.5f + hash(i, 3))
         val tw = 0.55f + 0.45f * sin(lt * 9f + i * 1.7f)
         val alpha = (fade * tw).coerceIn(0f, 1f)
-        val s = r.width * 0.03f * (0.5f + hash(i, 4))
-        val col = if (i % 3 == 0) Color(0xFF9FF3EE) else Color(0xFFFFE9A8)
-        drawCircle(col.copy(alpha = alpha * 0.35f), s * 1.8f, Offset(x, y), blendMode = BlendMode.Screen)
+        val s = r.width * 0.045f * (0.5f + hash(i, 4))
+        val col = if (i % 3 == 0) Color(0xFF5FF0E6) else Color(0xFFFFD45E)
+        drawCircle(Brush.radialGradient(listOf(col.copy(alpha = alpha * 0.55f), Color.Transparent), Offset(x, y), s * 2.2f),
+            s * 2.2f, Offset(x, y))
         val p = Path().apply {
             moveTo(x, y - s); lineTo(x + s * 0.22f, y - s * 0.22f); lineTo(x + s, y); lineTo(x + s * 0.22f, y + s * 0.22f)
             lineTo(x, y + s); lineTo(x - s * 0.22f, y + s * 0.22f); lineTo(x - s, y); lineTo(x - s * 0.22f, y - s * 0.22f); close()
         }
-        drawPath(p, col.copy(alpha = alpha), blendMode = BlendMode.Screen)
+        drawPath(p, col.copy(alpha = alpha))
+        drawCircle(Color.White.copy(alpha = alpha), s * 0.18f, Offset(x, y))
     }
 }

@@ -761,7 +761,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                 onClose = { showGrimoire = false; newDiscovery = null }, startOn = newDiscovery)
         }
         val toast = newDiscovery
-        if (toast != null && !showGrimoire) {
+        if (toast != null && !showGrimoire && !showInventory && !showSettings && !showLog && away == null) {
             LaunchedEffect(toast) { delay(12_000); if (newDiscovery == toast) newDiscovery = null }
             CompositionLocalProvider(LocalDensity provides hudDensity) {
                 DiscoveryToast(toast, onOpen = { Sound.play(Sound.Sfx.CLICK); showGrimoire = true; showLog = false; showSettings = false; showInventory = false },

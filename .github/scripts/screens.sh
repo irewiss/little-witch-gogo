@@ -29,7 +29,7 @@ launch --ez skipWelcome true --ez settings true
 sleep 20
 shot 03-settings
 
-launch --es force EXPLORING --ez demoData true
+launch --ez skipWelcome true --es force EXPLORING --ez demoData true
 sleep 18
 shot 04-teleport-out
 sleep 6
