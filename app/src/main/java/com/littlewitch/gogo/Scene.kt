@@ -56,6 +56,10 @@ fun DrawScope.drawScene(
     t: Float, // seconds, for flicker and pulse
     offsetX: Float = 0f,
     flip: Boolean = false,
+    /** Pouic's frame, animation and position (image pixels from Gogo's spot), or null when he isn't here. */
+    companion: ImageBitmap? = null,
+    companionAnim: Anim? = null,
+    companionX: Float = 0f,
 ) {
     val place = layout.place
     val s = layout.scale
@@ -124,7 +128,28 @@ fun DrawScope.drawScene(
         )
     }
 
-    // 5. Gogo, with a soft contact shadow.
+    // 5. Pouic behind Gogo, with his own small shadow.
+    if (companion != null && companionAnim != null) {
+        val r = layout.spriteRect(companionAnim, companionX)
+        val feet = layout.pt(Pt(place.gogoFeet.x + companionX, place.gogoFeet.y))
+        val shadowW = FRAME_SIZE * layout.spriteK * 0.42f
+        drawOval(
+            brush = Brush.radialGradient(listOf(Color.Black.copy(alpha = 0.35f), Color.Transparent), feet, shadowW / 2f),
+            topLeft = Offset(feet.x - shadowW / 2f, feet.y - shadowW * 0.08f),
+            size = Size(shadowW, shadowW * 0.16f),
+        )
+        drawImage(
+            image = companion,
+            srcOffset = IntOffset.Zero,
+            srcSize = IntSize(companion.width, companion.height),
+            dstOffset = IntOffset(r.left.roundToInt(), r.top.roundToInt()),
+            dstSize = IntSize(r.width.roundToInt(), r.height.roundToInt()),
+            colorFilter = ColorFilter.colorMatrix(spriteMatrix(if (place.paintedAtNight) TimeOfDay.TWILIGHT else tod)),
+            filterQuality = FilterQuality.High,
+        )
+    }
+
+    // 6. Gogo, with a soft contact shadow.
     if (sprite != null && anim != null) {
         val r = layout.spriteRect(anim, offsetX)
         val feet = layout.pt(Pt(place.gogoFeet.x + offsetX, place.gogoFeet.y))

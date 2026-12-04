@@ -8,6 +8,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -100,7 +101,13 @@ fun discoveryIcon(k: DKind): Int = when (k) {
     DKind.SPELL -> R.drawable.ui_ic_grimoire
     DKind.LORE -> R.drawable.ui_ic_book_open
     DKind.MEMORY -> R.drawable.item_singing_shard
-    DKind.POSTCARD -> R.drawable.ui_ic_star
+    DKind.POSTCARD -> R.drawable.item_map_corner
+    DKind.POTION -> R.drawable.ui_ic_craft
+    DKind.ARCANA -> R.drawable.item_dull_shard
+    DKind.SKILL -> R.drawable.ui_ic_progress
+    DKind.TEA -> R.drawable.item_moonmint
+    DKind.CREATURE -> R.drawable.item_feather
+    DKind.CONSTELLATION -> R.drawable.ui_ic_star
 }
 
 /** Large centred window used by the Inventory and the Grimoire. */
@@ -258,7 +265,7 @@ fun GrimoirePanel(foundIds: List<String>, explore: Levels.Lv, research: Levels.L
     var kind by remember { mutableStateOf(startOn?.kind ?: foundIds.lastOrNull()?.let { Discoveries.byId(it)?.kind } ?: DKind.SPELL) }
     var selected by remember { mutableStateOf(startOn ?: foundIds.lastOrNull()?.let { Discoveries.byId(it) }) }
     BigPanel("Grimoire", onClose) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             DKind.entries.forEach { k ->
                 val list = Discoveries.all.filter { it.kind == k }
                 val n = list.count { it.id in have }
@@ -281,7 +288,7 @@ fun GrimoirePanel(foundIds: List<String>, explore: Levels.Lv, research: Levels.L
             Text(
                 "Nothing here yet. Each time Gogo's Research level goes up (Research Lv ${research.level} now, " +
                     "${research.span - research.intoLevel} min to go), she discovers something: a spell, a page of the story, " +
-                    "a memory freed from a crystal, or a postcard.",
+                    "a freed memory, a postcard, a potion, a rune, a skill, a tea, a creature or a constellation.",
                 color = Color.White.copy(alpha = 0.8f), fontSize = 14.sp
             )
             return@BigPanel

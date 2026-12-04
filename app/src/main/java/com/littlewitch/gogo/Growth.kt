@@ -41,6 +41,12 @@ enum class DKind(val label: String, val plural: String) {
     LORE("Lore page", "Lore"),
     MEMORY("Freed memory", "Memories"),
     POSTCARD("Postcard", "Postcards"),
+    POTION("Potion recipe", "Potions"),
+    ARCANA("Ancient arcana", "Arcana"),
+    SKILL("Skill", "Skills"),
+    TEA("Tea blend", "Teas"),
+    CREATURE("Creature note", "Creatures"),
+    CONSTELLATION("Constellation", "Stars"),
 }
 
 data class Discovery(val id: String, val kind: DKind, val title: String, val text: String, val place: Place? = null)
@@ -112,11 +118,78 @@ object Discoveries {
         Discovery("pcObservatory", DKind.POSTCARD, "The Observatory", "Where the stars get read like books.", Places.OBSERVATORY),
         Discovery("pcGalaxy", DKind.POSTCARD, "The Galaxy Dome", "Under this many stars, the curse feels small.", Places.GALAXY_DOME),
         Discovery("pcLibrary", DKind.POSTCARD, "The Grand Library", "Every book she needs, right next to a pool. Typical.", Places.GRAND_LIBRARY),
+
+        // Potion recipes (for Craft, later)
+        Discovery("potGlow", DKind.POTION, "Glow draught",
+            "Drink it and your fingertips glow for an hour. Useful for reading in bed. Less useful for hiding."),
+        Discovery("potCourage", DKind.POTION, "Puddle courage",
+            "One sip and puddles look slightly less evil. Gogo has brewed six bottles and drunk none."),
+        Discovery("potPurify", DKind.POTION, "Clearwater tonic",
+            "Rinses a red crystal until it turns turquoise. Smells like mint and old pennies."),
+        Discovery("potSleep", DKind.POTION, "Featherbed philtre",
+            "Three drops and you sleep like a cat in the sun. Four drops and you wake up next week."),
+
+        // Ancient arcana: five runes that make one inscription, found in order
+        Discovery("arc1", DKind.ARCANA, "Rune of the Root (1 of 5)",
+            "Carved under the temple steps. It means \"what holds\". Gogo traced it in her notebook three times to be sure."),
+        Discovery("arc2", DKind.ARCANA, "Rune of the Lantern (2 of 5)",
+            "Found on a grove lantern, under the wax. It means \"what guides\"."),
+        Discovery("arc3", DKind.ARCANA, "Rune of the Tide (3 of 5)",
+            "Painted on the seaside pavilion, very close to the water. She copied it with her eyes shut. It means \"what returns\"."),
+        Discovery("arc4", DKind.ARCANA, "Rune of the Eye (4 of 5)",
+            "Her crystal eye showed it glowing on the observatory dome. It means \"what sees\"."),
+        Discovery("arc5", DKind.ARCANA, "Rune of the Heart (5 of 5)",
+            "The last rune. Read together: \"What holds, what guides, what returns, what sees: the heart remembers.\" Gogo has read it forty times. She thinks it's about the Endless Crystal."),
+
+        // Skills (their bonuses come later)
+        Discovery("skLightStep", DKind.SKILL, "Light step",
+            "Gogo learned to walk around puddles without looking. Chests feel a little closer now."),
+        Discovery("skSpeedRead", DKind.SKILL, "Speed reading",
+            "She reads a page in the time it takes the kettle to sigh."),
+        Discovery("skSteadyHand", DKind.SKILL, "Steady hand",
+            "Her spells wobble less. Step two still wobbles."),
+        Discovery("skCrystalSense", DKind.SKILL, "Crystal sense",
+            "Her eye tingles near hidden crystals, like a cat noticing a mouse behind the wall."),
+
+        // Tea blends
+        Discovery("teaMoonmint", DKind.TEA, "Moonmint and honey",
+            "Cool like a summer night, sweet like a good excuse to sit down."),
+        Discovery("teaStorm", DKind.TEA, "Storm-day black",
+            "Strong enough to make thunder sound cozy. Drunk far, far from the window."),
+        Discovery("teaCloud", DKind.TEA, "Sky garden white",
+            "Picked on the floating islands. Tastes a little of altitude."),
+        Discovery("teaEmber", DKind.TEA, "Lantern ember",
+            "Smoky and warm, brewed over a grove lantern. The tree didn't mind."),
+
+        // Creature notes: animals the curse spared
+        Discovery("crFox", DKind.CREATURE, "The moss fox",
+            "Green-tipped tail, very polite. Steals exactly one biscuit per visit."),
+        Discovery("crOwl", DKind.CREATURE, "The library owl",
+            "Lives above the grand library pool. Judges Gogo's reading choices in silence."),
+        Discovery("crCrab", DKind.CREATURE, "The pavilion crab",
+            "Walks sideways out of the sea to say hello. Gogo says hello back from a bench, standing on it."),
+        Discovery("crDragon", DKind.CREATURE, "Something very large",
+            "A shadow crossed the sky garden. Crystal wings, and a sound like a bell. Gogo hasn't slept well since. She wants to see it again."),
+
+        // Constellations, mapped at the observatory
+        Discovery("stTeapot", DKind.CONSTELLATION, "The Teapot",
+            "Seven stars and a spout. Gogo named it herself and refuses to discuss it."),
+        Discovery("stOtter", DKind.CONSTELLATION, "The Swimming Otter",
+            "An otter on its back, floating on nothing. The only kind of swimming she approves of."),
+        Discovery("stEye", DKind.CONSTELLATION, "The Open Eye",
+            "One bright star that blinks when she looks at it with her crystal eye."),
+        Discovery("stWanderer", DKind.CONSTELLATION, "The Wanderer",
+            "A traveller with a hat, pointing toward the far north. Toward the Endless Crystal, maybe."),
     )
     private val byId = all.associateBy { it.id }
     fun byId(id: String) = byId[id]
 
-    private val weights = mapOf(DKind.SPELL to 3, DKind.LORE to 3, DKind.MEMORY to 2, DKind.POSTCARD to 2)
+    private val weights = mapOf(
+        DKind.SPELL to 3, DKind.LORE to 3, DKind.MEMORY to 2, DKind.POSTCARD to 2, DKind.POTION to 2,
+        DKind.ARCANA to 2, DKind.SKILL to 2, DKind.TEA to 2, DKind.CREATURE to 2, DKind.CONSTELLATION to 2,
+    )
+    /** These kinds are found in order. */
+    private val ordered = setOf(DKind.LORE, DKind.ARCANA)
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("gogo_discoveries", Context.MODE_PRIVATE)
 
@@ -137,7 +210,7 @@ object Discoveries {
         var roll = Random.nextInt(kinds.values.sum())
         val kind = kinds.entries.first { roll -= it.value; roll < 0 }.key
         val pool = byKind.getValue(kind)
-        val d = if (kind == DKind.LORE) pool.first() else pool[Random.nextInt(pool.size)]
+        val d = if (kind in ordered) pool.first() else pool[Random.nextInt(pool.size)]
         val arr = JSONArray(prefs(ctx).getString("found", "[]")!!).put(d.id)
         prefs(ctx).edit().putString("found", arr.toString()).apply()
         return d

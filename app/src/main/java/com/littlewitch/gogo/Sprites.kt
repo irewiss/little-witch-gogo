@@ -32,6 +32,9 @@ enum class Anim(
     EATING("eating", 7, 480),
     /** Finds a chest outdoors: notices, crouches, lifts it, hugs it. Frame 7 is a jump. */
     TREASURE("treasure", 8, 483, frameMs = 240),
+    /** Pouic the otter, trotting after Gogo outdoors (Raphael's sheets, 2026-12-04). Drawn on Gogo's floor line. */
+    POUIC_WALK_LEFT("pouic_walk_left", 7, 480, frameMs = 110, directional = true),
+    POUIC_WALK_RIGHT("pouic_walk_right", 7, 480, frameMs = 110, directional = true),
 }
 
 /** Gogo is drawn 20% smaller than the art (Raphael, 2026-12-03). */

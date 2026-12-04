@@ -181,6 +181,18 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     /** The latest discovery: shown as a card for a few seconds, and opened in the Grimoire on tap. */
     var newDiscovery by remember { mutableStateOf<Discovery?>(null) }
     var discoveryPending by remember { mutableStateOf<Discovery?>(null) }
+    /** When the level-up sparkles started, in [seconds]; negative when none. */
+    var sparkleAt by remember { mutableFloatStateOf(-100f) }
+    var away by remember {
+        mutableStateOf(
+            if (startPanel != "away") null else AwaySummary( // screenshot sample
+                3 * 3_600_000L + 20 * 60_000L, 2_431, 75, 1,
+                listOf(Loot.items[17] to 1, Loot.items[10] to 2, Loot.items[5] to 1, Loot.items[0] to 3),
+                Discoveries.all.filter { it.id == "lanternCall" || it.id == "teaMoonmint" },
+                listOf("Exploration level 6", "Research level 9"), "I kept everything for you. The good stuff is on top.",
+            )
+        )
+    }
     var appMin by remember { mutableLongStateOf(GogoLog.appMinutesToday(ctx)) }
     var showSettings by remember { mutableStateOf(startSettings) }
     var showWelcome by remember { mutableStateOf(!prefs.getBoolean("welcomed", false)) }
@@ -242,6 +254,17 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     }
 
     var pouic by remember { mutableStateOf(GogoLog.hasPouic(ctx)) }
+    // Pouic follows Gogo's path outdoors, about 30 frames behind her.
+    var pouicX by remember { mutableFloatStateOf(0f) }
+    var pouicFrame by remember { mutableIntStateOf(0) }
+    var pouicRight by remember { mutableStateOf(true) }
+    val pouicTrail = remember { ArrayDeque<Float>() }
+    fun pouicStart(fromX: Float) {
+        pouicTrail.clear()
+        pouicX = fromX - 160f
+        pouicRight = true
+        for (i in 0 until 30) pouicTrail.addLast(pouicX + (fromX - pouicX) * i / 30f)
+    }
 
     suspend fun refresh(counterHint: Long? = null, holdWalk: Boolean = false): Snapshot {
         stepPerm = Signals.hasStepPermission(ctx)
@@ -257,6 +280,11 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
             pouic = true
             sayCheckIn("An otter followed me home! I'm calling him Pouic. Can we keep him?")
             Sound.play(Sound.Sfx.FOUND)
+        }
+        if (s.newEntries.any { it.kind == Kind.LEVEL || it.kind == Kind.DISCOVERY }) {
+            sparkleAt = seconds
+            Sound.play(Sound.Sfx.SPELL)
+            sayCheckIn(Story.levelUpLine(ctx))
         }
         s.newEntries.lastOrNull { it.kind == Kind.DISCOVERY }?.items?.firstOrNull()?.let { Discoveries.byId(it) }?.let { d ->
             newDiscovery = d
@@ -278,7 +306,13 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
 
     // On every resume: re-read the counters, maybe stretch.
     LaunchedEffect(resumeCount) {
+        val seenAt = prefs.getLong("lastSeen", 0L)
+        val seenSteps = prefs.getLong("seenSteps", -1L)
+        val seenResearch = prefs.getLong("seenResearch", -1L)
         val s = refresh(holdWalk = Places.isOutdoor(place))
+        if (seenAt > 0 && System.currentTimeMillis() - seenAt >= AWAY_MIN_MS && !showWelcome) {
+            away = AwaySummary.build(ctx, seenAt, entries, seenSteps, seenResearch, s.phoneMinutesToday)
+        }
         val firstToday = GogoLog.takeMorningStretch(ctx)
         if (firstToday) {
             stretchPending = true
@@ -297,8 +331,17 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     }
 
     // While the screen is open: log every minute, charging every few seconds, clock.
+    fun markSeen() {
+        prefs.edit().putLong("lastSeen", System.currentTimeMillis())
+            .putLong("seenSteps", GogoLog.lifetimeSteps(ctx))
+            .putLong("seenResearch", GogoLog.researchMinutes(ctx, maxOf(snap?.phoneMinutesToday ?: 0L, appMin)))
+            .apply()
+    }
     LaunchedEffect(isResumed) {
-        if (!isResumed) return@LaunchedEffect
+        if (!isResumed) {
+            if (snap != null) markSeen()
+            return@LaunchedEffect
+        }
         var n = 0
         var tick = System.currentTimeMillis()
         while (isActive) {
@@ -318,7 +361,10 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                 walking = false
                 interrupt++
             }
-            if (++n % 12 == 0) refresh(liveCounter.takeIf { it >= 0 }, holdWalk = walking || Places.isOutdoor(place))
+            if (++n % 12 == 0) {
+                refresh(liveCounter.takeIf { it >= 0 }, holdWalk = walking || Places.isOutdoor(place))
+                markSeen()
+            }
         }
     }
 
@@ -430,6 +476,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
             if (wantsOut && !outside) {
                 val to = Trips.pickOutdoor()
                 teleport(to, Trips.departure(to))
+                pouicStart(offsetX)
                 sayCheckIn(Trips.arrival(to))
                 wanderLoops = 0
                 findBucket = outingStepsNow() / 400
@@ -473,6 +520,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                 if (wanderLoops >= 5 && force == Force.AUTO) {
                     wanderLoops = 0
                     if (System.currentTimeMillis() > holdUntil) say(Trips.wandering(place))
+                    pouicFrame = 0
                     playFrames(if (Math.random() < 0.5) Anim.THINKING else Anim.IDLE, 0 until 7)
                     continue
                 }
@@ -485,6 +533,14 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                     offsetX += dir * speed
                     if (offsetX > place.walkRange) flip = true
                     if (offsetX < -place.walkRange) flip = false
+                    if (pouicTrail.isEmpty()) pouicStart(offsetX)
+                    pouicTrail.addLast(offsetX)
+                    if (pouicTrail.size > 30) {
+                        val nx = pouicTrail.removeFirst()
+                        if (nx != pouicX) pouicRight = nx > pouicX
+                        pouicX = nx
+                        pouicFrame++
+                    }
                     delay(anim!!.frameMs)
                 }
                 wanderLoops++
@@ -500,7 +556,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                     // Stand-in until Raphael's "discovery" animation exists.
                     val d = discoveryPending!!
                     discoveryPending = null
-                    Sound.play(Sound.Sfx.SPELL)
+                    delay(3_500) // let the level-up line be read first
+                    Sound.play(Sound.Sfx.FOUND)
                     sayCheckIn(Story.discoveryBubble(d))
                     cycles(Anim.TREASURE, 1)
                 }
@@ -541,6 +598,17 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                 }
                 if (System.currentTimeMillis() >= until) break
             }
+        }
+    }
+
+    // Screenshot hook: level-up sparkles every few seconds.
+    LaunchedEffect(loaded) {
+        if (!loaded || startPanel != "levelup") return@LaunchedEffect
+        while (isActive) {
+            sparkleAt = seconds
+            Sound.play(Sound.Sfx.SPELL)
+            sayCheckIn(Story.levelUpLine(ctx))
+            delay(4_000)
         }
     }
 
@@ -594,6 +662,10 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
 
         val a = anim
         val sprite = if (a != null) SpriteBank.frames(ctx, a).let { it[frame % it.size] } else null
+        val pouicAnim = if (pouicRight) Anim.POUIC_WALK_RIGHT else Anim.POUIC_WALK_LEFT
+        val pouicSprite = if (pouic && outside && a != null && a != Anim.TELEPORTING) {
+            SpriteBank.frames(ctx, pouicAnim).let { it[pouicFrame % it.size] }
+        } else null
         Canvas(
             Modifier
                 .fillMaxSize()
@@ -608,7 +680,9 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                     }
                 }
         ) {
-            drawScene(scene, b, tod, sprite, a, seconds, offsetX, flip)
+            drawScene(scene, b, tod, sprite, a, seconds, offsetX, flip, pouicSprite, pouicAnim, pouicX)
+            val since = seconds - sparkleAt
+            if (since in 0f..SPARKLE_S && a != null) drawSparkles(scene.spriteRect(a, offsetX), since)
         }
 
         // Plaque, buttons and bars follow the "Interface size" setting.
@@ -713,6 +787,11 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                     },
                 )
             }
+        }
+
+        val aw = away
+        if (aw != null && !showWelcome) {
+            AwayScroll(aw, onClose = { away = null })
         }
 
         if (showWelcome) {
