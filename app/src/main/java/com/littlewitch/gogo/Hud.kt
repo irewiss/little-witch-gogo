@@ -80,11 +80,11 @@ fun TitlePlaque(title: String, subtitle: String, modifier: Modifier = Modifier) 
             Box(Modifier.offset(x = w * 0.36f).width(w * 0.56f).height(h * 0.54f), contentAlignment = Alignment.BottomCenter) {
                 Text(title, color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = titleSize,
                     maxLines = 1, softWrap = false, overflow = TextOverflow.Clip, textAlign = TextAlign.Center,
-                    style = TextStyle(lineHeight = titleSize), modifier = Modifier.padding(bottom = 2.dp))
+                    style = TextStyle(fontFeatureSettings = "lnum", lineHeight = titleSize), modifier = Modifier.padding(bottom = 2.dp))
             }
             Box(Modifier.offset(x = w * 0.36f, y = h * 0.57f).width(w * 0.56f).height(h * 0.3f), contentAlignment = Alignment.TopCenter) {
                 Text(subtitle, color = HudCream.copy(alpha = 0.85f), fontFamily = Cormorant, fontWeight = FontWeight.SemiBold,
-                    fontSize = 13.sp, maxLines = 1, softWrap = false, style = TextStyle(lineHeight = 14.sp))
+                    fontSize = 13.sp, maxLines = 1, softWrap = false, style = TextStyle(fontFeatureSettings = "lnum", lineHeight = 14.sp))
             }
         }
     }
@@ -103,7 +103,7 @@ fun Medallion(@DrawableRes icon: Int, label: String, size: androidx.compose.ui.u
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.offset(y = size * 0.02f)) {
             Image(painterResource(icon), null, Modifier.size(size * 0.40f))
             Text(label, color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
-                fontSize = (size.value * 0.19f).sp, style = TextStyle(lineHeight = (size.value * 0.2f).sp),
+                fontSize = (size.value * 0.19f).sp, style = TextStyle(fontFeatureSettings = "lnum", lineHeight = (size.value * 0.2f).sp),
                 modifier = Modifier.offset(y = (-1).dp))
         }
     }
@@ -137,10 +137,10 @@ data class BarRow(val label: String, val value: String, val frac: Float, val col
 /** Cream card, bottom left, with the three progress bars. */
 @Composable
 fun ProgressCard(rows: List<BarRow>, modifier: Modifier = Modifier) {
-    Box(modifier.width(270.dp).aspectRatio(760f / 440f)) {
+    Box(modifier.width(232.dp).aspectRatio(760f / 440f)) {
         Image(painterResource(R.drawable.ui_card), null, Modifier.fillMaxSize())
         Column(
-            Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 15.dp),
+            Modifier.fillMaxSize().padding(horizontal = 19.dp, vertical = 13.dp),
             verticalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceEvenly
         ) {
             rows.forEach { row ->
@@ -148,18 +148,18 @@ fun ProgressCard(rows: List<BarRow>, modifier: Modifier = Modifier) {
                 Column {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
                         Text(row.label, color = HudBrown.copy(alpha = a), fontFamily = Cormorant, fontWeight = FontWeight.Bold,
-                            fontSize = 17.sp, style = TextStyle(lineHeight = 17.sp))
+                            fontSize = 15.sp, style = TextStyle(fontFeatureSettings = "lnum", lineHeight = 15.sp))
                         if (row.hint != null) {
                             Spacer(Modifier.width(6.dp))
                             Text(row.hint, color = HudBrown.copy(alpha = 0.7f), fontFamily = Cormorant, fontWeight = FontWeight.SemiBold,
-                                fontStyle = FontStyle.Italic, fontSize = 13.sp, style = TextStyle(lineHeight = 14.sp))
+                                fontStyle = FontStyle.Italic, fontSize = 13.sp, style = TextStyle(fontFeatureSettings = "lnum", lineHeight = 14.sp))
                         }
                         Spacer(Modifier.weight(1f))
                         Text(row.value, color = HudBrown.copy(alpha = a), fontFamily = Cormorant, fontWeight = FontWeight.SemiBold,
-                            fontSize = 15.sp, style = TextStyle(lineHeight = 15.sp))
+                            fontSize = 14.sp, style = TextStyle(fontFeatureSettings = "lnum", lineHeight = 14.sp))
                     }
                     Spacer(Modifier.height(3.dp))
-                    GoldBar(row.frac, row.color, Modifier.alpha(if (row.active) 1f else 0.75f), height = if (row.active) 12.dp else 10.dp)
+                    GoldBar(row.frac, row.color, Modifier.alpha(if (row.active) 1f else 0.75f), height = if (row.active) 10.dp else 8.dp)
                 }
             }
         }

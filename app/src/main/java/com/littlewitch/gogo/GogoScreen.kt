@@ -583,7 +583,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                     .padding(horizontal = 14.dp, vertical = 9.dp)
             ) {
                 Text(bubbleText, color = HudBrown, fontSize = 17.sp, fontFamily = Cormorant, fontWeight = FontWeight.SemiBold,
-                    lineHeight = 19.sp)
+                    lineHeight = 19.sp, style = TextStyle(fontFeatureSettings = "lnum"))
             }
         }
 
