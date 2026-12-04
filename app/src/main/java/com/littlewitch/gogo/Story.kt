@@ -116,4 +116,28 @@ object Story {
     fun tapped(): String = listOf("Hey! That tickles.", "Yes? I'm listening!", "Boop. Hi!", "Careful, my hat!").pick()
 
     fun back(steps: Long): String = "I'm back! ${steps(steps)} of exploring. Look in the log!"
+
+    fun exploreLevel(lv: Int): String = listOf(
+        "Gogo reached Exploration level $lv. Her boots are proud of her.",
+        "Exploration level $lv! She marked it on the map with a tiny star.",
+        "Exploration level $lv. She knows a few more shortcuts now, and a few more puddles to avoid.",
+    ).pick()
+
+    fun researchLevel(lv: Int): String =
+        "Research level $lv. Gogo has read every page she owns. Twice."
+
+    fun discovery(d: Discovery): String = when (d.kind) {
+        DKind.SPELL -> "Research paid off: Gogo worked out a new spell, \"${d.title}\". It's in the Grimoire."
+        DKind.LORE -> "Gogo pieced together a page of the story: \"${d.title}\". It's in the Grimoire."
+        DKind.MEMORY -> "Gogo purified a crystal and a memory came out: \"${d.title}\". She kept it in the Grimoire."
+        DKind.POSTCARD -> "Gogo painted a postcard of ${d.title}. It's in the Grimoire."
+    }
+
+    /** What she says on screen when a discovery happens. */
+    fun discoveryBubble(d: Discovery): String = when (d.kind) {
+        DKind.SPELL -> "A new spell! ${d.title}! Let me write it down before I forget step two."
+        DKind.LORE -> "I found another page of the story. Come read it with me!"
+        DKind.MEMORY -> "This crystal had a memory inside. I set it free!"
+        DKind.POSTCARD -> "I painted a postcard for you!"
+    }
 }

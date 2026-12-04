@@ -131,6 +131,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     var uiScale by remember { mutableFloatStateOf(prefs.getFloat("uiScale", 0.85f)) }
     // Ambience follows the place, and stops while the app is in the background.
     LaunchedEffect(place, isResumed, loaded) {
+        Sound.foreground = isResumed
         if (!loaded) return@LaunchedEffect
         ensureBg(place)
         muted = Sound.muted
@@ -175,7 +176,11 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     var tapPending by remember { mutableStateOf(false) }
     var interrupt by remember { mutableIntStateOf(0) }
     var showLog by remember { mutableStateOf(false) }
-    var showFinds by remember { mutableStateOf(false) }
+    var showInventory by remember { mutableStateOf(false) }
+    var showGrimoire by remember { mutableStateOf(false) }
+    /** The latest discovery: shown as a card for a few seconds, and opened in the Grimoire on tap. */
+    var newDiscovery by remember { mutableStateOf<Discovery?>(null) }
+    var discoveryPending by remember { mutableStateOf<Discovery?>(null) }
     var appMin by remember { mutableLongStateOf(GogoLog.appMinutesToday(ctx)) }
     var showSettings by remember { mutableStateOf(startSettings) }
     var showWelcome by remember { mutableStateOf(!prefs.getBoolean("welcomed", false)) }
@@ -252,6 +257,11 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
             pouic = true
             sayCheckIn("An otter followed me home! I'm calling him Pouic. Can we keep him?")
             Sound.play(Sound.Sfx.FOUND)
+        }
+        s.newEntries.lastOrNull { it.kind == Kind.DISCOVERY }?.items?.firstOrNull()?.let { Discoveries.byId(it) }?.let { d ->
+            newDiscovery = d
+            discoveryPending = d
+            interrupt++
         }
         if (s.walkedSinceLast > 0 && !walking) {
             val best = s.newEntries.filter { it.kind == Kind.WALK }.flatMap { it.items }
@@ -486,6 +496,14 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
             fun cycles(a: Anim, n: Int) = a to a.frames * a.frameMs * n
             val next: Pair<Anim?, Long> = when {
                 force != Force.AUTO && force != Force.EXPLORING -> cycles(Anim.valueOf(force.name), 1)
+                discoveryPending != null -> {
+                    // Stand-in until Raphael's "discovery" animation exists.
+                    val d = discoveryPending!!
+                    discoveryPending = null
+                    Sound.play(Sound.Sfx.SPELL)
+                    sayCheckIn(Story.discoveryBubble(d))
+                    cycles(Anim.TREASURE, 1)
+                }
                 charging -> cycles(Anim.SLEEPING, 2)
                 stretchPending -> { stretchPending = false; cycles(Anim.STRETCHING, 1) }
                 tapPending -> { tapPending = false; cycles(Anim.THINKING, 1) }
@@ -558,8 +576,10 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     val progress = (stepsToday.toFloat() / STEP_GOAL + phoneMin.toFloat() / PHONE_GOAL_MIN).coerceIn(0f, 1f)
     val liveSinceSync = if (s != null && s.lastCounter >= 0 && liveCounter > s.lastCounter) liveCounter - s.lastCounter else 0L
     val outingSteps = GogoLog.pendingSteps(ctx) + liveSinceSync
-    val studiedSince = GogoLog.studiedSinceLast(ctx, phoneMin)
     val outside = Places.isOutdoor(place)
+    val exploreLv = Levels.exploration(GogoLog.lifetimeSteps(ctx) + liveSinceSync)
+    val researchLv = Levels.research(GogoLog.researchMinutes(ctx, phoneMin))
+    val nf = remember { java.text.NumberFormat.getIntegerInstance() }
 
     BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black)) {
         val density = LocalDensity.current
@@ -608,9 +628,9 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Medallion(R.drawable.ui_ic_quill, "Log") { Sound.play(Sound.Sfx.CLICK); showLog = true; showSettings = false }
-            Medallion(R.drawable.ui_ic_crystal, "Finds") { Sound.play(Sound.Sfx.CLICK); showFinds = true; showLog = false; showSettings = false }
+            Medallion(R.drawable.ui_ic_bag, "Inventory") { Sound.play(Sound.Sfx.CLICK); showInventory = true; showLog = false; showSettings = false }
             Medallion(R.drawable.ui_ic_craft, "Craft", dim = true) { say("Crafting comes soon! I'm still sorting my jars.") }
-            Medallion(R.drawable.ui_ic_grimoire, "Grimoire", dim = true) { say("My grimoire is a mess right now. Soon!") }
+            Medallion(R.drawable.ui_ic_grimoire, "Grimoire") { Sound.play(Sound.Sfx.CLICK); showGrimoire = true; showLog = false; showSettings = false }
             Medallion(R.drawable.ui_ic_settings, "Settings") { Sound.play(Sound.Sfx.CLICK); showSettings = true; showLog = false }
         }
         }
@@ -643,9 +663,11 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         CompositionLocalProvider(LocalDensity provides hudDensity) {
         ProgressCard(
             listOf(
-                BarRow("Walking", "${outingSteps % 400} / 400", (outingSteps % 400) / 400f, BarColor.TEAL, active = outside || walking,
+                BarRow("Exploration Lv ${exploreLv.level}", "${nf.format(exploreLv.intoLevel)} / ${nf.format(exploreLv.span)}", exploreLv.frac,
+                    BarColor.TEAL, active = outside || walking,
                     hint = if (walking && !outside) "heading out…" else if (!walking && outside && force == Force.AUTO) "stopping…" else null),
-                BarRow("Research", "${studiedSince % 10} / 10 min", (studiedSince % 10) / 10f, BarColor.AMBER, active = !outside && !walking),
+                BarRow("Research Lv ${researchLv.level}", "${nf.format(researchLv.intoLevel)} / ${nf.format(researchLv.span)} min", researchLv.frac,
+                    BarColor.AMBER, active = !outside && !walking),
                 BarRow("Today", "${(progress * 100).toInt()}%", progress, BarColor.LILAC, active = false),
             ),
             Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = 10.dp)
@@ -657,9 +679,19 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                 LogList(entries)
             }
         }
-        if (showFinds) {
-            SidePanel("Gogo's finds", onClose = { showFinds = false }) {
-                FindsList(remember(entries) { Loot.collection(ctx) })
+        if (showInventory) {
+            InventoryPanel(remember(entries) { Loot.collection(ctx) }, exploreLv, researchLv, onClose = { showInventory = false })
+        }
+        if (showGrimoire) {
+            GrimoirePanel(remember(entries) { Discoveries.found(ctx) }, exploreLv, researchLv,
+                onClose = { showGrimoire = false; newDiscovery = null }, startOn = newDiscovery)
+        }
+        val toast = newDiscovery
+        if (toast != null && !showGrimoire) {
+            LaunchedEffect(toast) { delay(12_000); if (newDiscovery == toast) newDiscovery = null }
+            CompositionLocalProvider(LocalDensity provides hudDensity) {
+                DiscoveryToast(toast, onOpen = { Sound.play(Sound.Sfx.CLICK); showGrimoire = true; showLog = false; showSettings = false; showInventory = false },
+                    Modifier.align(Alignment.TopCenter).padding(top = 12.dp))
             }
         }
         if (showSettings) {
@@ -933,34 +965,4 @@ fun itemText(text: String): AnnotatedString = buildAnnotatedString {
         i = m.range.last + 1
     }
     append(text.substring(i))
-}
-
-@Composable
-private fun FindsList(found: Map<Item, Int>) {
-    if (found.isEmpty()) {
-        Text("Nothing on the shelf yet. Go for a walk, or keep Gogo company while she does her research.",
-            color = Color.White.copy(alpha = 0.8f), fontSize = 14.sp)
-        return
-    }
-    val total = Loot.items.size
-    Text("${found.size} of $total found", color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp)
-    Spacer(Modifier.height(6.dp))
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        items(found.entries.sortedWith(compareByDescending<Map.Entry<Item, Int>> { it.key.rarity }.thenBy { it.key.name }).toList()) { (item, n) ->
-            Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.07f))
-                    .border(1.dp, Color(item.rarity.color).copy(alpha = 0.5f), RoundedCornerShape(12.dp))
-                    .padding(10.dp)
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(item.name, color = Color(item.rarity.color), fontSize = 15.sp, fontWeight = FontWeight.Bold,
-                        modifier = Modifier.weight(1f))
-                    if (n > 1) Text("×$n", color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp)
-                }
-                Text(item.rarity.label + if (item.source == Source.WALK) " · found outside" else " · found in a book",
-                    color = Color.White.copy(alpha = 0.55f), fontSize = 11.sp)
-                Text(item.flavor, color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp)
-            }
-        }
-    }
 }

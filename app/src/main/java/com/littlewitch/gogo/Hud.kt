@@ -103,7 +103,7 @@ fun Medallion(@DrawableRes icon: Int, label: String, size: androidx.compose.ui.u
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.offset(y = size * 0.02f)) {
             Image(painterResource(icon), null, Modifier.size(size * 0.40f))
             Text(label, color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
-                fontSize = (size.value * 0.19f).sp, style = TextStyle(fontFeatureSettings = "lnum", lineHeight = (size.value * 0.2f).sp),
+                fontSize = (size.value * if (label.length > 8) 0.165f else 0.19f).sp, style = TextStyle(fontFeatureSettings = "lnum", lineHeight = (size.value * 0.2f).sp),
                 modifier = Modifier.offset(y = (-1).dp))
         }
     }

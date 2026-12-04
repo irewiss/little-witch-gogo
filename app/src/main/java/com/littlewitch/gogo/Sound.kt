@@ -28,6 +28,9 @@ object Sound {
     var muted: Boolean = false
         private set
 
+    /** False while the app is in the background: no effects play then (page turns, sighs...). */
+    @Volatile var foreground: Boolean = true
+
     fun init(ctx: Context) {
         if (pool != null) return
         appCtx = ctx.applicationContext
@@ -42,7 +45,7 @@ object Sound {
     }
 
     fun play(s: Sfx) {
-        if (muted) return
+        if (muted || !foreground) return
         val id = ids[s] ?: return
         pool?.play(id, s.volume, s.volume, 1, 0, 1f)
     }

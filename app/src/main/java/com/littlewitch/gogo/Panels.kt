@@ -1,0 +1,354 @@
+package com.littlewitch.gogo
+
+import android.content.Context
+import android.graphics.BitmapFactory
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.text.NumberFormat
+
+private val PanelBg = Color(0xFF2A1B3D)
+private val PanelGold = Color(0xFFF2C46D)
+private val PanelPaper = Color(0xFFFFF8EC)
+private val Lnum = TextStyle(fontFeatureSettings = "lnum")
+
+/** Icon for each item. Book finds borrow the UI icons until they get their own. */
+@DrawableRes
+fun itemIcon(id: String): Int = when (id) {
+    "pebble" -> R.drawable.item_pebble
+    "acorn" -> R.drawable.item_acorn
+    "twig" -> R.drawable.item_twig
+    "leaf" -> R.drawable.item_leaf
+    "moss" -> R.drawable.item_moss
+    "moonmint" -> R.drawable.item_moonmint
+    "ribbon" -> R.drawable.item_ribbon
+    "feather" -> R.drawable.item_feather
+    "starAnise" -> R.drawable.item_star_anise
+    "snailShell" -> R.drawable.item_snail_shell
+    "fireflyJar" -> R.drawable.item_firefly_jar
+    "gigglecap" -> R.drawable.item_gigglecap
+    "dullShard" -> R.drawable.item_dull_shard
+    "mapCorner" -> R.drawable.item_map_corner
+    "statueTear" -> R.drawable.item_statue_tear
+    "cloudWool" -> R.drawable.item_cloud_wool
+    "templeBell" -> R.drawable.item_temple_bell
+    "singingShard" -> R.drawable.item_singing_shard
+    "dragonScale" -> R.drawable.item_dragon_scale
+    "firstCrystalSplinter" -> R.drawable.item_first_crystal
+    "teaRecipe" -> R.drawable.item_moonmint
+    "letter" -> R.drawable.item_map_corner
+    "crystalMoods" -> R.drawable.ui_ic_crystal
+    "spellPage", "purifyRite", "lostSpell" -> R.drawable.ui_ic_grimoire
+    "inkBlot", "doodle" -> R.drawable.ui_ic_quill
+    else -> R.drawable.ui_ic_book_open
+}
+
+@DrawableRes
+fun discoveryIcon(k: DKind): Int = when (k) {
+    DKind.SPELL -> R.drawable.ui_ic_grimoire
+    DKind.LORE -> R.drawable.ui_ic_book_open
+    DKind.MEMORY -> R.drawable.item_singing_shard
+    DKind.POSTCARD -> R.drawable.ui_ic_star
+}
+
+/** Large centred window used by the Inventory and the Grimoire. */
+@Composable
+fun BigPanel(title: String, onClose: () -> Unit, content: @Composable () -> Unit) {
+    Box(
+        Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)).clickable(onClick = onClose),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            Modifier.fillMaxWidth(0.88f).fillMaxHeight(0.92f)
+                .clip(RoundedCornerShape(18.dp))
+                .background(PanelBg.copy(alpha = 0.97f))
+                .border(2.dp, HudGoldLine, RoundedCornerShape(18.dp))
+                .pointerInput(Unit) { detectTapGestures { } }
+                .padding(horizontal = 18.dp, vertical = 10.dp)
+        ) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(title, color = PanelGold, fontSize = 26.sp, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f))
+                Text("✕", color = Color.White, fontSize = 22.sp, modifier = Modifier.clickable(onClick = onClose).padding(8.dp))
+            }
+            content()
+        }
+    }
+}
+
+/** One level with its bar, for the portrait column. */
+@Composable
+private fun LevelBlock(name: String, lv: Levels.Lv, unit: String, color: BarColor) {
+    val nf = remember { NumberFormat.getIntegerInstance() }
+    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text(name, color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 16.sp,
+                modifier = Modifier.weight(1f), style = Lnum)
+            Text("Lv ${lv.level}", color = PanelGold, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp, style = Lnum)
+        }
+        GoldBar(lv.frac, color, height = 10.dp)
+        Text("${nf.format(lv.intoLevel)} / ${nf.format(lv.span)} $unit to level ${lv.level + 1}",
+            color = Color.White.copy(alpha = 0.65f), fontSize = 11.sp, style = Lnum)
+    }
+}
+
+/** Gogo in a round frame with her two levels. */
+@Composable
+fun GogoPortrait(explore: Levels.Lv, research: Levels.Lv, modifier: Modifier = Modifier) {
+    val ctx = LocalContext.current
+    val idle = remember { SpriteBank.frames(ctx, Anim.IDLE)[0] }
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(
+            Modifier.size(104.dp).clip(CircleShape).background(PanelPaper.copy(alpha = 0.92f))
+                .border(3.dp, HudGoldLine, CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            // The figure sits in the lower part of the 512 px frame: zoom in a little.
+            Image(idle, null, Modifier.size(150.dp).padding(top = 22.dp), contentScale = ContentScale.Fit)
+        }
+        Text("Gogo", color = PanelGold, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+        LevelBlock("Exploration", explore, "steps", BarColor.TEAL)
+        LevelBlock("Research", research, "min", BarColor.AMBER)
+    }
+}
+
+// ---------------------------------------------------------------- Inventory
+
+@Composable
+fun InventoryPanel(found: Map<Item, Int>, explore: Levels.Lv, research: Levels.Lv, onClose: () -> Unit) {
+    var selected by remember { mutableStateOf<Item?>(found.keys.maxByOrNull { it.rarity }) }
+    BigPanel("Inventory", onClose) {
+        Row(Modifier.fillMaxSize()) {
+            GogoPortrait(explore, research, Modifier.width(178.dp).fillMaxHeight().verticalScroll(rememberScrollState()))
+            Spacer(Modifier.width(16.dp))
+            Column(Modifier.weight(1f).fillMaxHeight()) {
+                Text("${found.size} of ${Loot.items.size} found · tap an item", color = Color.White.copy(alpha = 0.7f),
+                    fontSize = 12.sp, style = Lnum)
+                Spacer(Modifier.height(4.dp))
+                val ordered = remember { Loot.items.sortedWith(compareBy<Item> { it.source }.thenBy { it.rarity }) }
+                LazyVerticalGrid(
+                    GridCells.Adaptive(58.dp),
+                    Modifier.weight(1f).fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    items(ordered) { item ->
+                        ItemSlot(item, found[item] ?: 0, item == selected) { selected = item }
+                    }
+                }
+                Spacer(Modifier.height(6.dp))
+                ItemDetail(selected, selected?.let { found[it] } ?: 0)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ItemSlot(item: Item, count: Int, selected: Boolean, onClick: () -> Unit) {
+    val have = count > 0
+    val edge = if (have) Color(item.rarity.color) else Color.White.copy(alpha = 0.15f)
+    Box(
+        Modifier.aspectRatio(1f).clip(RoundedCornerShape(10.dp))
+            .background(if (selected) Color.White.copy(alpha = 0.18f) else Color.White.copy(alpha = 0.07f))
+            .border(if (selected) 2.dp else 1.dp, if (selected) PanelGold else edge.copy(alpha = if (have) 0.7f else 1f), RoundedCornerShape(10.dp))
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Image(
+            painterResource(itemIcon(item.id)), null, Modifier.fillMaxSize(0.72f).alpha(if (have) 1f else 0.35f),
+            colorFilter = if (have) null else ColorFilter.tint(Color(0xFF0E0816))
+        )
+        if (!have) Text("?", color = Color.White.copy(alpha = 0.5f), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        if (count > 1) {
+            Text("×$count", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold, style = Lnum,
+                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 4.dp, bottom = 1.dp))
+        }
+    }
+}
+
+@Composable
+private fun ItemDetail(item: Item?, count: Int) {
+    Row(
+        Modifier.fillMaxWidth().height(76.dp).clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.07f)).padding(8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (item == null) {
+            Text("Nothing on the shelf yet. Go for a walk, or keep Gogo company while she does her research.",
+                color = Color.White.copy(alpha = 0.8f), fontSize = 13.sp)
+            return@Row
+        }
+        val have = count > 0
+        Image(painterResource(itemIcon(item.id)), null, Modifier.size(56.dp).alpha(if (have) 1f else 0.3f),
+            colorFilter = if (have) null else ColorFilter.tint(Color(0xFF0E0816)))
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            Text(if (have) item.name else "???", color = if (have) Color(item.rarity.color) else Color.White.copy(alpha = 0.6f),
+                fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+            Text(item.rarity.label + (if (item.source == Source.WALK) " · found outside" else " · found in a book") +
+                if (count > 1) " · ×$count" else "", color = Color.White.copy(alpha = 0.55f), fontSize = 11.sp, style = Lnum)
+            Text(if (have) item.flavor else if (item.source == Source.WALK) "Not found yet. Keep walking!" else "Not found yet. Gogo needs more research time.",
+                color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp, maxLines = 2)
+        }
+    }
+}
+
+// ---------------------------------------------------------------- Grimoire (discoveries)
+
+private fun loadThumb(ctx: Context, path: String): ImageBitmap? = try {
+    ctx.assets.open(path).use {
+        BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = 4 })?.asImageBitmap()
+    }
+} catch (e: Exception) { null }
+
+@Composable
+fun GrimoirePanel(foundIds: List<String>, explore: Levels.Lv, research: Levels.Lv, onClose: () -> Unit, startOn: Discovery? = null) {
+    val have = remember(foundIds) { foundIds.toSet() }
+    var kind by remember { mutableStateOf(startOn?.kind ?: foundIds.lastOrNull()?.let { Discoveries.byId(it)?.kind } ?: DKind.SPELL) }
+    var selected by remember { mutableStateOf(startOn ?: foundIds.lastOrNull()?.let { Discoveries.byId(it) }) }
+    BigPanel("Grimoire", onClose) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            DKind.entries.forEach { k ->
+                val list = Discoveries.all.filter { it.kind == k }
+                val n = list.count { it.id in have }
+                val on = k == kind
+                Row(
+                    Modifier.clip(RoundedCornerShape(50)).background(if (on) PanelGold else Color.White.copy(alpha = 0.1f))
+                        .clickable { kind = k; selected = list.lastOrNull { it.id in have } }
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Image(painterResource(discoveryIcon(k)), null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text("${k.plural} $n/${list.size}", color = if (on) HudBrown else Color.White, fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold, style = Lnum)
+                }
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        if (have.isEmpty()) {
+            Text(
+                "Nothing here yet. Each time Gogo's Research level goes up (Research Lv ${research.level} now, " +
+                    "${research.span - research.intoLevel} min to go), she discovers something: a spell, a page of the story, " +
+                    "a memory freed from a crystal, or a postcard.",
+                color = Color.White.copy(alpha = 0.8f), fontSize = 14.sp
+            )
+            return@BigPanel
+        }
+        Row(Modifier.fillMaxSize()) {
+            val list = Discoveries.all.filter { it.kind == kind }
+            LazyColumn(Modifier.width(200.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                items(list) { d ->
+                    val got = d.id in have
+                    val on = d == selected
+                    Text(
+                        if (got) d.title else "???",
+                        color = if (got) Color.White else Color.White.copy(alpha = 0.35f),
+                        fontSize = 14.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal, maxLines = 1,
+                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
+                            .background(if (on) Color.White.copy(alpha = 0.16f) else Color.Transparent)
+                            .clickable(enabled = got) { selected = d }
+                            .padding(horizontal = 8.dp, vertical = 5.dp)
+                    )
+                }
+            }
+            Spacer(Modifier.width(14.dp))
+            val d = selected?.takeIf { it.kind == kind && it.id in have }
+            Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState())) {
+                if (d == null) {
+                    Text("Gogo hasn't found any ${kind.plural.lowercase()} yet.", color = Color.White.copy(alpha = 0.7f), fontSize = 14.sp)
+                    return@Column
+                }
+                Text(d.kind.label, color = PanelGold.copy(alpha = 0.8f), fontSize = 12.sp, fontStyle = FontStyle.Italic)
+                Text(d.title, color = PanelGold, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 24.sp, style = Lnum)
+                Spacer(Modifier.height(6.dp))
+                val place = d.place
+                if (place != null) {
+                    val ctx = LocalContext.current
+                    val thumb by produceState<ImageBitmap?>(null, place) { value = withContext(Dispatchers.IO) { loadThumb(ctx, place.asset) } }
+                    Box(
+                        Modifier.fillMaxWidth(0.8f).aspectRatio(place.width.toFloat() / place.height)
+                            .clip(RoundedCornerShape(6.dp)).background(PanelPaper).padding(6.dp)
+                    ) {
+                        thumb?.let { Image(it, d.title, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+                    }
+                    Spacer(Modifier.height(6.dp))
+                }
+                Text(d.text, color = Color.White, fontSize = 15.sp, lineHeight = 21.sp,
+                    fontStyle = if (d.kind == DKind.MEMORY) FontStyle.Italic else FontStyle.Normal)
+            }
+        }
+    }
+}
+
+/** Small card that pops up when a discovery happens; tap to open the Grimoire. */
+@Composable
+fun DiscoveryToast(d: Discovery, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        modifier.clip(RoundedCornerShape(14.dp)).background(PanelBg.copy(alpha = 0.95f))
+            .border(2.dp, PanelGold, RoundedCornerShape(14.dp))
+            .clickable(onClick = onOpen)
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Image(painterResource(discoveryIcon(d.kind)), null, Modifier.size(34.dp))
+        Spacer(Modifier.width(10.dp))
+        Column {
+            Text("New discovery · ${d.kind.label}", color = PanelGold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text(d.title, color = Color.White, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 19.sp,
+                textAlign = TextAlign.Start, style = Lnum)
+            Text("Tap to open the Grimoire", color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp)
+        }
+    }
+}
