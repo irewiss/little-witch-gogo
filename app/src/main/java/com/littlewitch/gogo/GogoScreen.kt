@@ -91,7 +91,7 @@ private val shadowStyle = TextStyle(shadow = Shadow(Color.Black.copy(alpha = 0.8
 /** What the debug menu can force. */
 enum class Force(val label: String) { AUTO("Auto"), IDLE("Idle"), READING("Reading"), THINKING("Thinking"),
     SLEEPING("Sleeping"), STRETCHING("Stretching"), BREWING("Brewing"), EATING("Eating"), GREETING("Pouic"),
-    EXPLORING("Out exploring") }
+    TREASURE("Treasure"), EXPLORING("Out exploring") }
 
 private const val STEP_GOAL = 5000L
 private const val PHONE_GOAL_MIN = 120L
@@ -372,9 +372,27 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         playFrames(Anim.TELEPORTING, Anim.TELEPORTING.frames - 1 downTo 0)
     }
 
+    /** Steps walked since she last came home, read live inside the director. */
+    fun outingStepsNow(): Long {
+        val sn = snap
+        val live = if (sn != null && sn.lastCounter >= 0 && liveCounter > sn.lastCounter) liveCounter - sn.lastCounter else 0L
+        return GogoLog.pendingSteps(ctx) + live
+    }
+
+    /** One find on screen: she spots a chest and lifts it, then holds the hug pose a moment. */
+    suspend fun findTreasure() {
+        Sound.play(Sound.Sfx.FOUND)
+        say(Story.bubble(Anim.TREASURE, forceTod ?: timeOfDayNow()))
+        playFrames(Anim.TREASURE, 0 until Anim.TREASURE.frames)
+        delay(600)
+    }
+
     LaunchedEffect(loaded) {
         if (!loaded) return@LaunchedEffect
         var wanderLoops = 0
+        // Finds shown during this outing (one per 400 steps, at most 5, as in the loot rules).
+        var findBucket = outingStepsNow() / 400
+        var findsShown = 0
         while (isActive) {
             val wantsOut = (walking && force == Force.AUTO) || force == Force.EXPLORING
             val outside = Places.isOutdoor(place)
@@ -385,6 +403,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                 teleport(to, Trips.departure(to))
                 sayCheckIn(Trips.arrival(to))
                 wanderLoops = 0
+                findBucket = outingStepsNow() / 400
+                findsShown = 0
                 continue
             }
             // Phone still again: back indoors, then count the finds.
@@ -397,6 +417,17 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
             }
 
             if (outside) {
+                // Every 400 steps she finds something (the loot itself is rolled when she gets home).
+                val bucket = outingStepsNow() / 400
+                if (bucket > findBucket) {
+                    findBucket = bucket
+                    if (findsShown < 5) {
+                        findsShown++
+                        findTreasure()
+                        wanderLoops = 0
+                        continue
+                    }
+                }
                 // Wander back and forth across the circle; now and then stop to look around.
                 if (wanderLoops >= 5 && force == Force.AUTO) {
                     wanderLoops = 0

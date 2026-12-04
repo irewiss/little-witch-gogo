@@ -11,8 +11,10 @@ adb shell pm grant $PKG android.permission.ACTIVITY_RECOGNITION || true
 adb shell appops set $PKG GET_USAGE_STATS allow || true
 adb shell settings put system accelerometer_rotation 0
 adb shell settings put system user_rotation 1
+# Hide the "Viewing full screen" tip and any "not responding" popup that covered the shots.
+adb shell settings put secure immersive_mode_confirmations confirmed || true
 
-shot() { adb exec-out screencap -p > "screens/$1.png"; }
+shot() { adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true; adb exec-out screencap -p > "screens/$1.png"; }
 launch() { adb shell am force-stop $PKG; sleep 1; adb shell am start -n $ACT "$@"; }
 
 launch
@@ -36,4 +38,10 @@ sleep 7
 shot 06-outdoors-walking
 sleep 9
 shot 07-outdoors-later
+
+launch --ez skipWelcome true --es force TREASURE
+sleep 10
+shot 08-treasure
+sleep 1
+shot 09-treasure-later
 exit 0

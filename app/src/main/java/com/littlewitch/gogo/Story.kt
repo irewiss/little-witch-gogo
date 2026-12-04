@@ -111,6 +111,8 @@ object Story {
         Anim.GREETING -> listOf("Pouic! There you are!", "Pouic wants to help with my research.",
             "Who's a good otter? You are!").pick()
         Anim.POUIC -> ""
+        Anim.TREASURE -> listOf("Ooh! Something shiny!", "A chest! I'll open it at home.",
+            "Treasure! Thank you for walking with me!").pick()
         Anim.TELEPORTING -> ""
     }
 
