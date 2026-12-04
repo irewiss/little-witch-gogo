@@ -118,7 +118,11 @@ object GogoLog {
     }
 
     @Synchronized
-    fun sync(ctx: Context, counter: Long?, now: Long = System.currentTimeMillis(), holdWalk: Boolean = false): Snapshot {
+    fun sync(
+        ctx: Context, counter: Long?, now: Long = System.currentTimeMillis(), holdWalk: Boolean = false,
+        /** Steps per day from Health Connect ([Health.dailySteps]), or null to use the phone sensor only. */
+        hcDays: Map<String, Long>? = null,
+    ): Snapshot {
         val p = prefs(ctx)
         val e = p.edit()
         val out = ArrayList<LogEntry>()
@@ -135,43 +139,69 @@ object GogoLog {
         var lastCounter = p.getLong("lastCounter", -1)
         var lifetime = p.getLong("lifetimeSteps", 0)
 
-        // New day: write yesterday's summary, then reset the daily counters.
-        val savedDay = p.getString("day", today)
-        if (savedDay != today) {
-            val todayStart = startOfDay(now)
-            val yStart = startOfDay(todayStart - 1)
-            val yPhone = Signals.screenDay(ctx, yStart, todayStart)?.onMillis?.div(60_000) ?: lastPhoneMin
-            if (pending >= WALK_MIN_STEPS) {
-                out += walkEntry(ctx, todayStart - 120_000, pending)
+        // New day: finish the saved day (with any steps Health Connect got late), fill in days
+        // the app was closed (Health Connect only), then reset the daily counters.
+        val savedDay = p.getString("day", today) ?: today
+        val dayChanged = savedDay != today
+        if (dayChanged) {
+            val savedStart = dayStart(savedDay) ?: startOfDay(now - 86_400_000L)
+            val savedEnd = minOf(startOfDay(savedStart + 26 * 3_600_000L), startOfDay(now))
+            hcDays?.get(savedDay)?.let { hc ->
+                if (hc > stepsToday) {
+                    val late = hc - stepsToday
+                    pending += late; lifetime += late; stepsToday = hc
+                }
             }
+            val yPhone = Signals.screenDay(ctx, savedStart, savedEnd)?.onMillis?.div(60_000) ?: lastPhoneMin
+            if (pending >= WALK_MIN_STEPS) out += walkEntry(ctx, savedEnd - 120_000, pending)
             if (stepsToday > 0 || yPhone > 0) {
-                out += LogEntry(todayStart - 1_000, Kind.DAY, "${Story.steps(stepsToday)} · ${Story.duration(yPhone)}",
+                out += LogEntry(savedEnd - 1_000, Kind.DAY, "${Story.steps(stepsToday)} · ${Story.duration(yPhone)}",
                     Story.daySummary(stepsToday, yPhone))
+            }
+            // Days in between, when the app wasn't opened at all.
+            if (hcDays != null) {
+                var d = savedEnd
+                while (d < startOfDay(now)) {
+                    val next = startOfDay(d + 26 * 3_600_000L)
+                    val steps = hcDays[dayKey(d)] ?: 0L
+                    if (steps > 0) {
+                        lifetime += steps
+                        val phone = Signals.screenDay(ctx, d, next)?.onMillis?.div(60_000) ?: 0L
+                        if (steps >= WALK_MIN_STEPS) out += walkEntry(ctx, next - 120_000, steps)
+                        out += LogEntry(next - 1_000, Kind.DAY, "${Story.steps(steps)} · ${Story.duration(phone)}",
+                            Story.daySummary(steps, phone))
+                    }
+                    d = next
+                }
             }
             stepsToday = 0; pending = 0; lastPhoneMin = 0
             e.putString("day", today)
         }
 
-        // Steps.
+        // Steps today. Credited = the larger of Health Connect's count and the phone sensor's,
+        // so steps are never counted twice and the live sensor fills in while Health Connect lags.
         var walked = 0L
-        if (counter != null) {
-            if (lastCounter >= 0) {
-                val delta = if (counter >= lastCounter) counter - lastCounter else counter // reboot resets the counter
-                stepsToday += delta
-                pending += delta
-                lifetime += delta
-                if (lifetime >= POUIC_STEPS && !p.getBoolean("pouic", false)) {
-                    e.putBoolean("pouic", true)
-                    out += LogEntry(now, Kind.FRIEND, "${Story.steps(POUIC_STEPS)} walked in total",
-                        "An otter in a little cape followed Gogo home. She named him Pouic. He's staying.")
-                }
-            }
-            lastCounter = counter
-            if (pending >= WALK_MIN_STEPS && !holdWalk) {
-                out += walkEntry(ctx, now, pending)
-                walked = pending
-                pending = 0
-            }
+        val sensorDelta = if (counter != null && lastCounter >= 0) {
+            if (counter >= lastCounter) counter - lastCounter else counter // reboot resets the counter
+        } else 0L
+        if (counter != null) lastCounter = counter
+        val hcToday = hcDays?.get(today)
+        val credited = when {
+            hcToday != null && dayChanged -> maxOf(hcToday, stepsToday) // the sensor gap spans midnight: trust Health Connect's split
+            hcToday != null -> maxOf(hcToday, stepsToday + sensorDelta)
+            else -> stepsToday + sensorDelta
+        }
+        val credit = (credited - stepsToday).coerceAtLeast(0)
+        stepsToday += credit; pending += credit; lifetime += credit
+        if (lifetime >= POUIC_STEPS && !p.getBoolean("pouic", false)) {
+            e.putBoolean("pouic", true)
+            out += LogEntry(now, Kind.FRIEND, "${Story.steps(POUIC_STEPS)} walked in total",
+                "An otter in a little cape followed Gogo home. She named him Pouic. He's staying.")
+        }
+        if ((counter != null || hcToday != null) && pending >= WALK_MIN_STEPS && !holdWalk) {
+            out += walkEntry(ctx, now, pending)
+            walked = pending
+            pending = 0
         }
 
         // Phone use and first unlock.
@@ -227,6 +257,10 @@ object GogoLog {
     /** Study minutes since the last study entry. */
     fun studiedSinceLast(ctx: Context, phoneMinToday: Long): Long =
         (phoneMinToday - prefs(ctx).getLong("lastPhoneMin", 0)).coerceAtLeast(0)
+
+    private fun dayStart(key: String): Long? = try {
+        java.time.LocalDate.parse(key).atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+    } catch (e: Exception) { null }
 
     fun clock(t: Long): String = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(t))
 }
