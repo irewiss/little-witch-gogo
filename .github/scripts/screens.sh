@@ -18,19 +18,19 @@ shot() { adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/
 launch() { adb shell am force-stop $PKG; sleep 1; adb shell am start -n $ACT "$@"; }
 
 launch
-sleep 12
+sleep 25
 shot 01-welcome
 
 launch --ez skipWelcome true
-sleep 10
+sleep 20
 shot 02-atelier-studying
 
 launch --ez settings true
-sleep 8
+sleep 20
 shot 03-settings
 
 launch --es force EXPLORING
-sleep 9
+sleep 18
 shot 04-teleport-out
 sleep 6
 shot 05-outdoors
@@ -40,7 +40,7 @@ sleep 9
 shot 07-outdoors-later
 
 launch --ez skipWelcome true --es force TREASURE
-sleep 10
+sleep 22
 shot 08-treasure
 sleep 1
 shot 09-treasure-later

@@ -34,7 +34,7 @@ enum class Anim(
     GREETING("greeting", 7, 478),
     POUIC("pouic", 7, 478),
     /** Finds a chest outdoors: notices, crouches, lifts it, hugs it. Frame 7 is a jump. */
-    TREASURE("treasure", 8, 483),
+    TREASURE("treasure", 8, 483, frameMs = 240),
 }
 
 /** Gogo is drawn 20% smaller than the art (Raphael, 2026-12-03). */

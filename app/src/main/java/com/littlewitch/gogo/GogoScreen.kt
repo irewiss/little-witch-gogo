@@ -384,7 +384,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         Sound.play(Sound.Sfx.FOUND)
         say(Story.bubble(Anim.TREASURE, forceTod ?: timeOfDayNow()))
         playFrames(Anim.TREASURE, 0 until Anim.TREASURE.frames)
-        delay(600)
+        delay(1_000) // hold the hug
     }
 
     LaunchedEffect(loaded) {
@@ -544,24 +544,23 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         }
 
         // Title
-        Column(Modifier.align(Alignment.TopStart).padding(start = 24.dp, top = 16.dp)) {
-            Text(place.name, color = Color.White, fontSize = 26.sp, fontFamily = FontFamily.Serif,
-                fontWeight = FontWeight.Bold, style = shadowStyle)
-            Text("Chapter 1 · ${tod.label} · ${SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(clockNow))}",
-                color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp, style = shadowStyle)
-        }
+        TitlePlaque(
+            place.name,
+            "Chapter 1 · ${tod.label} · ${SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(clockNow))}",
+            Modifier.align(Alignment.TopStart).padding(start = 14.dp, top = 10.dp)
+        )
 
         // Menu buttons, right side
         Column(
-            Modifier.align(Alignment.CenterEnd).padding(end = 20.dp, top = 40.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            Modifier.align(Alignment.CenterEnd).padding(end = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            RoundButton("📜", "Log") { showLog = true; showSettings = false }
-            RoundButton("🎒", "Finds") { showFinds = true; showLog = false; showSettings = false }
-            RoundButton("⚗", "Craft", dim = true) { say("Crafting comes soon! I'm still sorting my jars.") }
-            RoundButton("📖", "Grimoire", dim = true) { say("My grimoire is a mess right now. Soon!") }
-            RoundButton("⚙", "Settings") { showSettings = true; showLog = false }
+            Medallion(R.drawable.ui_ic_quill, "Log") { Sound.play(Sound.Sfx.CLICK); showLog = true; showSettings = false }
+            Medallion(R.drawable.ui_ic_crystal, "Finds") { Sound.play(Sound.Sfx.CLICK); showFinds = true; showLog = false; showSettings = false }
+            Medallion(R.drawable.ui_ic_craft, "Craft", dim = true) { say("Crafting comes soon! I'm still sorting my jars.") }
+            Medallion(R.drawable.ui_ic_grimoire, "Grimoire", dim = true) { say("My grimoire is a mess right now. Soon!") }
+            Medallion(R.drawable.ui_ic_settings, "Settings") { Sound.play(Sound.Sfx.CLICK); showSettings = true; showLog = false }
         }
 
         // Speech bubble above Gogo's hat
@@ -583,26 +582,21 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                     .border(1.5.dp, Gold, RoundedCornerShape(16.dp))
                     .padding(horizontal = 14.dp, vertical = 9.dp)
             ) {
-                Text(bubbleText, color = Ink, fontSize = 14.sp)
+                Text(bubbleText, color = HudBrown, fontSize = 17.sp, fontFamily = Cormorant, fontWeight = FontWeight.SemiBold,
+                    lineHeight = 19.sp)
             }
         }
 
         // Three bars, bottom left: walking and research toward the next find, and today's goal.
-        Column(
-            Modifier.align(Alignment.BottomStart).padding(start = 20.dp, bottom = 16.dp)
-                .width(230.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(Plum.copy(alpha = 0.78f))
-                .border(1.dp, Gold.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            val walkFrac = (outingSteps % 400) / 400f
-            ProgressLine("👣", "Walking", "${outingSteps % 400} / 400", walkFrac, Mint, active = outside || walking,
-                hint = if (walking && !outside) "heading out…" else if (!walking && outside && force == Force.AUTO) "stopping…" else null)
-            ProgressLine("📖", "Research", "${studiedSince % 10} / 10 min", (studiedSince % 10) / 10f, Gold, active = !outside && !walking)
-            ProgressLine("✨", "Today", "${(progress * 100).toInt()}%", progress, Lilac, active = false)
-        }
+        ProgressCard(
+            listOf(
+                BarRow("Walking", "${outingSteps % 400} / 400", (outingSteps % 400) / 400f, BarColor.TEAL, active = outside || walking,
+                    hint = if (walking && !outside) "heading out…" else if (!walking && outside && force == Force.AUTO) "stopping…" else null),
+                BarRow("Research", "${studiedSince % 10} / 10 min", (studiedSince % 10) / 10f, BarColor.AMBER, active = !outside && !walking),
+                BarRow("Today", "${(progress * 100).toInt()}%", progress, BarColor.LILAC, active = false),
+            ),
+            Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = 10.dp)
+        )
 
         if (showLog) {
             SidePanel("Gogo's log", onClose = { showLog = false }) {
@@ -649,58 +643,6 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
 }
 
 @Composable
-private fun Chip(icon: String, text: String) {
-    Row(
-        Modifier.clip(RoundedCornerShape(20.dp)).background(Plum.copy(alpha = 0.78f))
-            .border(1.dp, Gold.copy(alpha = 0.6f), RoundedCornerShape(20.dp))
-            .padding(horizontal = 12.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(icon, fontSize = 14.sp)
-        Spacer(Modifier.width(6.dp))
-        Text(text, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-    }
-}
-
-@Composable
-private fun ProgressLine(icon: String, label: String, value: String, frac: Float, color: Color, active: Boolean, hint: String? = null) {
-    val dim = if (active) 1f else 0.6f
-    Column {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(icon, fontSize = 12.sp)
-            Spacer(Modifier.width(5.dp))
-            Text(label, color = color.copy(alpha = dim), fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            if (hint != null) {
-                Spacer(Modifier.width(6.dp))
-                Text(hint, color = Color.White.copy(alpha = 0.8f), fontSize = 10.sp)
-            }
-            Spacer(Modifier.weight(1f))
-            Text(value, color = Color.White.copy(alpha = dim), fontSize = 11.sp)
-        }
-        Spacer(Modifier.height(3.dp))
-        LinearProgressIndicator(
-            progress = { frac.coerceIn(0f, 1f) },
-            modifier = Modifier.fillMaxWidth().height(if (active) 6.dp else 4.dp).clip(RoundedCornerShape(3.dp)),
-            color = color.copy(alpha = dim),
-            trackColor = Color.White.copy(alpha = 0.15f),
-        )
-    }
-}
-
-@Composable
-private fun RoundButton(icon: String, label: String, dim: Boolean = false, onClick: () -> Unit) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable(onClick = onClick)) {
-        Box(
-            Modifier.size(52.dp).clip(CircleShape)
-                .background(Plum.copy(alpha = if (dim) 0.55f else 0.85f))
-                .border(1.5.dp, Gold.copy(alpha = if (dim) 0.4f else 0.9f), CircleShape),
-            contentAlignment = Alignment.Center
-        ) { Text(icon, fontSize = 22.sp) }
-        Text(label, color = Color.White.copy(alpha = if (dim) 0.6f else 1f), fontSize = 11.sp, style = shadowStyle)
-    }
-}
-
-@Composable
 private fun SidePanel(title: String, onClose: () -> Unit, content: @Composable () -> Unit) {
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f)).clickable(onClick = onClose)) {
         Column(
@@ -710,7 +652,7 @@ private fun SidePanel(title: String, onClose: () -> Unit, content: @Composable (
                 .padding(horizontal = 20.dp, vertical = 14.dp)
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(title, color = Gold, fontSize = 22.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold,
+                Text(title, color = Gold, fontSize = 26.sp, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f))
                 Text("✕", color = Color.White, fontSize = 22.sp, modifier = Modifier.clickable(onClick = onClose).padding(8.dp))
             }
@@ -859,7 +801,7 @@ private fun Welcome(stepPerm: Boolean, usagePerm: Boolean, onSteps: () -> Unit, 
                 .padding(22.dp)
                 .verticalScroll(rememberScrollState())
         ) {
-            Text("\"Can you hear me? It's Gogo!\"", color = Ink, fontSize = 20.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold)
+            Text("\"Can you hear me? It's Gogo!\"", color = Ink, fontSize = 24.sp, fontFamily = Cormorant, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
             Text(
                 "I found you through my crystal eye. When you walk, I go out exploring. When you use your phone, " +

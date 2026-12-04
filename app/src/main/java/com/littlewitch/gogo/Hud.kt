@@ -1,0 +1,167 @@
+package com.littlewitch.gogo
+
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.material3.Text
+
+/** UI style guide (ui-style-guide/clean): Cormorant Garamond, cream and gold on dark brown. */
+val Cormorant = FontFamily(
+    Font(R.font.cormorant_semibold, FontWeight.SemiBold),
+    Font(R.font.cormorant_bold, FontWeight.Bold),
+)
+val HudBrown = Color(0xFF4A3024)
+val HudCream = Color(0xFFFFEBD3)
+val HudGoldLine = Color(0xFFC9973F)
+private val GoldTop = Color(0xFFFBE3A0)
+private val GoldMid = Color(0xFFC08A30)
+private val TrackDark = Color(0xFF46302A)
+
+enum class BarColor(val top: Color, val mid: Color, val bottom: Color) {
+    TEAL(Color(0xFFA6EEEC), Color(0xFF6FD0D0), Color(0xFF3FA7AC)),
+    AMBER(Color(0xFFFFE7A8), Color(0xFFF2B950), Color(0xFFC9852A)),
+    LILAC(Color(0xFFE8D6FF), Color(0xFFBE9BF2), Color(0xFF8E68C8)),
+}
+
+/** Title plaque, top left: book icon, place name, chapter line. */
+@Composable
+fun TitlePlaque(title: String, subtitle: String, modifier: Modifier = Modifier) {
+    Box(modifier.width(300.dp).aspectRatio(720f / 200f)) {
+        Image(painterResource(R.drawable.ui_plaque), null, Modifier.fillMaxSize())
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val w = maxWidth; val h = maxHeight
+            Image(
+                painterResource(R.drawable.ui_ic_book_open), null,
+                Modifier.offset(x = w * 0.075f, y = h * 0.17f).size(h * 0.66f)
+            )
+            // Text area sits over the divider drawn in the plaque (x 41%..86%, line at 56%).
+            val titleSize = when {
+                title.length <= 12 -> 22.sp
+                title.length <= 16 -> 19.sp
+                else -> 16.sp
+            }
+            Box(Modifier.offset(x = w * 0.36f).width(w * 0.56f).height(h * 0.54f), contentAlignment = Alignment.BottomCenter) {
+                Text(title, color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = titleSize,
+                    maxLines = 1, softWrap = false, overflow = TextOverflow.Clip, textAlign = TextAlign.Center,
+                    style = TextStyle(lineHeight = titleSize), modifier = Modifier.padding(bottom = 2.dp))
+            }
+            Box(Modifier.offset(x = w * 0.36f, y = h * 0.57f).width(w * 0.56f).height(h * 0.3f), contentAlignment = Alignment.TopCenter) {
+                Text(subtitle, color = HudCream.copy(alpha = 0.85f), fontFamily = Cormorant, fontWeight = FontWeight.SemiBold,
+                    fontSize = 13.sp, maxLines = 1, softWrap = false, style = TextStyle(lineHeight = 14.sp))
+            }
+        }
+    }
+}
+
+/** Round cream medallion with a gold scalloped frame; icon above the label, as in the mock-up. */
+@Composable
+fun Medallion(@DrawableRes icon: Int, label: String, size: androidx.compose.ui.unit.Dp = 64.dp, dim: Boolean = false, onClick: () -> Unit) {
+    val src = remember { MutableInteractionSource() }
+    Box(
+        Modifier.size(size).alpha(if (dim) 0.72f else 1f)
+            .clickable(interactionSource = src, indication = null, onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Image(painterResource(R.drawable.ui_medallion), null, Modifier.fillMaxSize())
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.offset(y = size * 0.02f)) {
+            Image(painterResource(icon), null, Modifier.size(size * 0.40f))
+            Text(label, color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
+                fontSize = (size.value * 0.19f).sp, style = TextStyle(lineHeight = (size.value * 0.2f).sp),
+                modifier = Modifier.offset(y = (-1).dp))
+        }
+    }
+}
+
+/** Gold-rimmed bar: dark track, coloured fill with a soft highlight. */
+@Composable
+fun GoldBar(frac: Float, color: BarColor, modifier: Modifier = Modifier, height: androidx.compose.ui.unit.Dp = 11.dp) {
+    Canvas(modifier.fillMaxWidth().height(height)) {
+        val h = size.height; val r = h / 2
+        drawRoundRect(Brush.verticalGradient(listOf(GoldTop, GoldMid, GoldTop)), cornerRadius = CornerRadius(r, r))
+        drawRoundRect(Color(0xFF6E4A1A), cornerRadius = CornerRadius(r, r), style = Stroke(1f))
+        val inset = h * 0.16f
+        val iw = size.width - inset * 2; val ih = h - inset * 2; val ir = ih / 2
+        drawRoundRect(TrackDark, Offset(inset, inset), Size(iw, ih), CornerRadius(ir, ir))
+        val f = frac.coerceIn(0f, 1f)
+        if (f > 0f) {
+            val fw = maxOf(ih, iw * f)
+            clipRect(inset, inset, inset + fw, inset + ih) {
+                drawRoundRect(Brush.verticalGradient(listOf(color.top, color.mid, color.bottom), inset, inset + ih),
+                    Offset(inset, inset), Size(fw, ih), CornerRadius(ir, ir))
+                drawRoundRect(Color.White.copy(alpha = 0.45f), Offset(inset + ir * 0.6f, inset + ih * 0.16f),
+                    Size(maxOf(0f, fw - ir * 1.2f), ih * 0.26f), CornerRadius(ih * 0.13f, ih * 0.13f))
+            }
+        }
+    }
+}
+
+data class BarRow(val label: String, val value: String, val frac: Float, val color: BarColor, val active: Boolean, val hint: String? = null)
+
+/** Cream card, bottom left, with the three progress bars. */
+@Composable
+fun ProgressCard(rows: List<BarRow>, modifier: Modifier = Modifier) {
+    Box(modifier.width(270.dp).aspectRatio(760f / 440f)) {
+        Image(painterResource(R.drawable.ui_card), null, Modifier.fillMaxSize())
+        Column(
+            Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 15.dp),
+            verticalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceEvenly
+        ) {
+            rows.forEach { row ->
+                val a = if (row.active) 1f else 0.62f
+                Column {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+                        Text(row.label, color = HudBrown.copy(alpha = a), fontFamily = Cormorant, fontWeight = FontWeight.Bold,
+                            fontSize = 17.sp, style = TextStyle(lineHeight = 17.sp))
+                        if (row.hint != null) {
+                            Spacer(Modifier.width(6.dp))
+                            Text(row.hint, color = HudBrown.copy(alpha = 0.7f), fontFamily = Cormorant, fontWeight = FontWeight.SemiBold,
+                                fontStyle = FontStyle.Italic, fontSize = 13.sp, style = TextStyle(lineHeight = 14.sp))
+                        }
+                        Spacer(Modifier.weight(1f))
+                        Text(row.value, color = HudBrown.copy(alpha = a), fontFamily = Cormorant, fontWeight = FontWeight.SemiBold,
+                            fontSize = 15.sp, style = TextStyle(lineHeight = 15.sp))
+                    }
+                    Spacer(Modifier.height(3.dp))
+                    GoldBar(row.frac, row.color, Modifier.alpha(if (row.active) 1f else 0.75f), height = if (row.active) 12.dp else 10.dp)
+                }
+            }
+        }
+    }
+}
