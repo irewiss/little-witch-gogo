@@ -1,6 +1,12 @@
 package com.littlewitch.gogo
 
 import android.os.Bundle
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.mutableIntStateOf
@@ -30,7 +36,15 @@ class MainActivity : ComponentActivity() {
         }
         val startForce = intent.getStringExtra("force")?.let { f -> Force.entries.firstOrNull { it.name == f } }
         val startSettings = intent.getBooleanExtra("settings", false)
-        setContent { GogoScreen(resumes.intValue, resumed.value, startForce ?: Force.AUTO, startSettings) }
+        val skipTitle = intent.getBooleanExtra("skipWelcome", false)
+        setContent {
+            // The game composes (and loads) under the title screen; START lifts the title away.
+            var started by rememberSaveable { mutableStateOf(skipTitle) }
+            Box(Modifier.fillMaxSize()) {
+                GogoScreen(resumes.intValue, resumed.value, startForce ?: Force.AUTO, startSettings)
+                if (!started) TitleScreen(onStart = { started = true })
+            }
+        }
     }
 
     override fun onResume() {

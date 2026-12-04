@@ -1,6 +1,8 @@
 package com.littlewitch.gogo
 
 import android.Manifest
+import android.net.Uri
+import androidx.health.connect.client.PermissionController
 import android.content.Context
 import android.content.Intent
 import android.hardware.Sensor
@@ -135,6 +137,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     var charging by remember { mutableStateOf(Signals.isCharging(ctx)) }
     var stepPerm by remember { mutableStateOf(Signals.hasStepPermission(ctx)) }
     var usagePerm by remember { mutableStateOf(Signals.hasUsageAccess(ctx)) }
+    var healthStatus by remember { mutableStateOf(Health.Status.NOT_GRANTED) }
     var liveCounter by remember { mutableLongStateOf(-1L) }
     var lastStepAt by remember { mutableLongStateOf(0L) }
     // Steps seen in the last 30 s, from the step counter and from the step detector (some phones only send one of them live).
@@ -228,7 +231,9 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         stepPerm = Signals.hasStepPermission(ctx)
         usagePerm = Signals.hasUsageAccess(ctx)
         val counter = counterHint ?: withContext(Dispatchers.IO) { Signals.readStepCounter(ctx) }
-        val s = withContext(Dispatchers.IO) { GogoLog.sync(ctx, counter, holdWalk = holdWalk) }
+        healthStatus = withContext(Dispatchers.IO) { Health.status(ctx) }
+        val hc = if (healthStatus == Health.Status.CONNECTED) withContext(Dispatchers.IO) { Health.dailySteps(ctx) } else null
+        val s = withContext(Dispatchers.IO) { GogoLog.sync(ctx, counter, holdWalk = holdWalk, hcDays = hc) }
         snap = s
         charging = s.charging
         entries = withContext(Dispatchers.IO) { GogoLog.entries(ctx) }
@@ -497,6 +502,20 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         scope.launch { refresh() }
     }
     fun askSteps() = stepPermLauncher.launch(Manifest.permission.ACTIVITY_RECOGNITION)
+    val healthLauncher = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) {
+        scope.launch { refresh() }
+    }
+    fun askHealth() {
+        when (healthStatus) {
+            Health.Status.NOT_GRANTED -> try { healthLauncher.launch(Health.permissions) } catch (e: Exception) {}
+            Health.Status.NEEDS_UPDATE -> try {
+                ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(
+                    "market://details?id=com.google.android.apps.healthdata&url=healthconnect%3A%2F%2Fonboarding"
+                )).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            } catch (e: Exception) {}
+            else -> {}
+        }
+    }
     fun openUsageAccess() {
         ctx.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
@@ -613,6 +632,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                 SettingsContent(
                     stepPerm = stepPerm, hasSensor = Signals.hasStepSensor(ctx), usagePerm = usagePerm,
                     onSteps = { askSteps() }, onUsage = { openUsageAccess() },
+                    health = healthStatus, onHealth = { askHealth() },
                     snap = snap, liveCounter = liveCounter, charging = charging,
                     liveInfo = "Live steps: ${stepEvents} events · last step ${if (lastStepAt == 0L) "never" else "${(clockNow - lastStepAt).coerceAtLeast(0) / 1000} s ago"} · $motionInfo · walking: ${if (walking) "yes" else "no"}",
                     force = force, onForce = { force = it; interrupt++ },
@@ -632,6 +652,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
             Welcome(
                 stepPerm = stepPerm, usagePerm = usagePerm,
                 onSteps = { askSteps() }, onUsage = { openUsageAccess() },
+                health = healthStatus, onHealth = { askHealth() },
                 onDone = {
                     prefs.edit().putBoolean("welcomed", true).apply()
                     showWelcome = false
@@ -731,6 +752,7 @@ private fun PillButton(text: String, onClick: () -> Unit, selected: Boolean = fa
 private fun SettingsContent(
     stepPerm: Boolean, hasSensor: Boolean, usagePerm: Boolean,
     onSteps: () -> Unit, onUsage: () -> Unit,
+    health: Health.Status, onHealth: () -> Unit,
     snap: Snapshot?, liveCounter: Long, charging: Boolean, liveInfo: String,
     force: Force, onForce: (Force) -> Unit,
     forceTod: TimeOfDay?, onForceTod: (TimeOfDay?) -> Unit,
@@ -741,6 +763,14 @@ private fun SettingsContent(
     Column(Modifier.verticalScroll(rememberScrollState())) {
         PermissionRow("Steps", if (hasSensor) "Gogo explores when you walk." else "This phone has no step counter.",
             stepPerm, "Allow", onSteps)
+        PermissionRow("Health Connect",
+            when (health) {
+                Health.Status.UNAVAILABLE -> "Not on this phone. Gogo counts steps while the app is open or comes back."
+                Health.Status.NEEDS_UPDATE -> "Needs an update from the Play Store, then every step counts, even when Gogo is closed."
+                else -> "Every step counts, even when Gogo is closed, on the right day. Samsung phones: Samsung Health writes the steps there."
+            },
+            health == Health.Status.CONNECTED, if (health == Health.Status.NEEDS_UPDATE) "Update" else "Connect",
+            if (health == Health.Status.UNAVAILABLE) ({}) else onHealth)
         PermissionRow("Screen time", "Gogo does her research while your screen is on. Only on/off time and unlocks, never which apps.",
             usagePerm, "Open settings", onUsage)
         Text("Nothing leaves your phone. There is no server.", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
@@ -791,7 +821,10 @@ private fun FlowButtons(labels: List<String>, selected: Int, onPick: (Int) -> Un
 }
 
 @Composable
-private fun Welcome(stepPerm: Boolean, usagePerm: Boolean, onSteps: () -> Unit, onUsage: () -> Unit, onDone: () -> Unit) {
+private fun Welcome(
+    stepPerm: Boolean, usagePerm: Boolean, onSteps: () -> Unit, onUsage: () -> Unit,
+    health: Health.Status, onHealth: () -> Unit, onDone: () -> Unit,
+) {
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)), contentAlignment = Alignment.Center) {
         Column(
             Modifier.widthIn(max = 520.dp)
@@ -813,6 +846,13 @@ private fun Welcome(stepPerm: Boolean, usagePerm: Boolean, onSteps: () -> Unit, 
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 WelcomeButton(if (stepPerm) "✓ Steps shared" else "Share my steps", !stepPerm, onSteps)
                 WelcomeButton(if (usagePerm) "✓ Screen time shared" else "Share screen time", !usagePerm, onUsage)
+            }
+            if (health != Health.Status.UNAVAILABLE) {
+                Spacer(Modifier.height(8.dp))
+                WelcomeButton(
+                    if (health == Health.Status.CONNECTED) "✓ Health Connect linked" else "Link Health Connect (counts steps while I'm closed)",
+                    health != Health.Status.CONNECTED, onHealth
+                )
             }
             if (!usagePerm) {
                 Text("Screen time opens Android settings: find Little Witch Gogo in the list and switch it on, then come back.",

@@ -19,7 +19,7 @@ launch() { adb shell am force-stop $PKG; sleep 1; adb shell am start -n $ACT "$@
 
 launch
 sleep 25
-shot 01-welcome
+shot 01-title
 
 launch --ez skipWelcome true
 sleep 20
