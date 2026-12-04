@@ -138,7 +138,8 @@ fun DrawScope.drawScene(
             topLeft = Offset(feet.x - shadowW / 2f, feet.y - shadowW * 0.09f),
             size = Size(shadowW, shadowW * 0.18f),
         )
-        withTransform({ if (flip) scale(-1f, 1f, pivot = Offset(r.center.x, r.center.y)) }) {
+        val mirrorGogo = flip && !anim.directional
+        withTransform({ if (mirrorGogo) scale(-1f, 1f, pivot = Offset(r.center.x, r.center.y)) }) {
             drawImage(
                 image = sprite,
                 srcOffset = IntOffset.Zero,

@@ -5,20 +5,28 @@ import android.graphics.BitmapFactory
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 
-/** Frame duration for every animation, from the art folder's README. */
+/** Default frame duration (Raphael, 2026-12-03); an animation can set its own. */
 const val FRAME_MS = 180L
 
 /**
  * One animation from "Gogo Animation Cleaned". Frames are 512 x 512.
  * [floorY] is the lowest opaque row in the frames, used to stand every animation on the same spot.
  */
-enum class Anim(val folder: String, val frames: Int, val floorY: Int) {
+enum class Anim(
+    val folder: String,
+    val frames: Int,
+    val floorY: Int,
+    val frameMs: Long = FRAME_MS,
+    /** Drawn as-is in both directions: the crystal eye must never swap sides, so these are never mirrored. */
+    val directional: Boolean = false,
+) {
     IDLE("idle", 7, 481),
     READING("reading", 7, 452),
     THINKING("thinking", 12, 464),
     SLEEPING("sleeping", 7, 458),
     STRETCHING("stretching", 7, 461),
-    WALKING("walking", 7, 486),
+    WALK_LEFT("walk_left", 8, 483, frameMs = 110, directional = true),
+    WALK_RIGHT("walk_right", 8, 483, frameMs = 110, directional = true),
     TELEPORTING("teleporting", 7, 467),
     BREWING("brewing", 7, 458),
     EATING("eating", 7, 480),

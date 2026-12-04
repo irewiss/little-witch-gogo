@@ -104,7 +104,7 @@ object Story {
             listOf("Hi! I can see you through my crystal eye.", "What are we doing today?",
                 "Let's go for a walk! I'll come along.").pick()
         }
-        Anim.WALKING -> listOf("Left foot, right foot...", "Hop, hop, no puddles.").pick()
+        Anim.WALK_LEFT, Anim.WALK_RIGHT -> listOf("Left foot, right foot...", "Hop, hop, no puddles.").pick()
         Anim.BREWING -> listOf("Moonleaf, two spoons. Science.", "Tea first. The curse can wait five minutes.",
             "Stir clockwise... or was it the other way?").pick()
         Anim.EATING -> listOf("Research burns calories.", "Brain food!", "Mmh! Still warm.").pick()

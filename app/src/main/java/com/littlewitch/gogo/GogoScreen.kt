@@ -355,7 +355,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         anim = a
         for (f in order) {
             frame = f
-            delay(FRAME_MS)
+            delay(a.frameMs)
         }
     }
 
@@ -404,15 +404,16 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                     playFrames(if (Math.random() < 0.5) Anim.THINKING else Anim.IDLE, 0 until 7)
                     continue
                 }
-                anim = Anim.WALKING
-                val speed = 7f // image pixels per frame
-                for (f in 0 until Anim.WALKING.frames) {
+                // Separate left and right sheets, never mirrored, so the crystal stays on her left eye.
+                val speed = 4.5f // image pixels per frame
+                for (f in 0 until Anim.WALK_RIGHT.frames) {
+                    anim = if (flip) Anim.WALK_LEFT else Anim.WALK_RIGHT
                     frame = f
                     val dir = if (flip) -1f else 1f
                     offsetX += dir * speed
                     if (offsetX > place.walkRange) flip = true
                     if (offsetX < -place.walkRange) flip = false
-                    delay(FRAME_MS)
+                    delay(anim!!.frameMs)
                 }
                 wanderLoops++
                 continue
@@ -452,7 +453,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
             loop@ for (l in 0 until loops) {
                 for (f in 0 until a.frames) {
                     frame = f
-                    delay(FRAME_MS)
+                    delay(a.frameMs)
                     if (interrupt != token) break@loop
                 }
             }
@@ -492,7 +493,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         }
 
         val a = anim
-        val sprite = if (a != null) SpriteBank.frames(ctx, a).getOrNull(frame) else null
+        val sprite = if (a != null) SpriteBank.frames(ctx, a).let { it[frame % it.size] } else null
         Canvas(
             Modifier
                 .fillMaxSize()
@@ -507,7 +508,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                     }
                 }
         ) {
-            val buddy = if (a == Anim.GREETING) SpriteBank.frames(ctx, Anim.POUIC).getOrNull(frame) else null
+            val buddy = if (a == Anim.GREETING) SpriteBank.frames(ctx, Anim.POUIC).let { it[frame % it.size] } else null
             drawScene(scene, b, tod, sprite, a, seconds, offsetX, flip, buddy)
         }
 
