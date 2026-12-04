@@ -108,15 +108,78 @@ object Story {
         Anim.BREWING -> listOf("Moonleaf, two spoons. Science.", "Tea first. The curse can wait five minutes.",
             "Stir clockwise... or was it the other way?").pick()
         Anim.EATING -> listOf("Research burns calories.", "Brain food!", "Mmh! Still warm.").pick()
-        Anim.GREETING -> listOf("Pouic! There you are!", "Pouic wants to help with my research.",
-            "Who's a good otter? You are!").pick()
-        Anim.POUIC -> ""
         Anim.TREASURE -> listOf("Ooh! Something shiny!", "A chest! I'll open it at home.",
             "Treasure! Thank you for walking with me!").pick()
-        Anim.TELEPORTING -> ""
+        Anim.TELEPORTING, Anim.POUIC_WALK_LEFT, Anim.POUIC_WALK_RIGHT, Anim.POUIC_IDLE, Anim.POUIC_SLEEP, Anim.DISCOVERY, Anim.CELEBRATE -> ""
     }
 
     fun tapped(): String = listOf("Hey! That tickles.", "Yes? I'm listening!", "Boop. Hi!", "Careful, my hat!").pick()
 
     fun back(steps: Long): String = "I'm back! ${steps(steps)} of exploring. Look in the log!"
+
+    fun exploreLevel(lv: Int): String = listOf(
+        "Gogo reached Exploration level $lv. Her boots are proud of her.",
+        "Exploration level $lv! She marked it on the map with a tiny star.",
+        "Exploration level $lv. She knows a few more shortcuts now, and a few more puddles to avoid.",
+    ).pick()
+
+    fun researchLevel(lv: Int): String =
+        "Research level $lv. Gogo has read every page she owns. Twice."
+
+    fun discovery(d: Discovery): String = when (d.kind) {
+        DKind.SPELL -> "Research paid off: Gogo worked out a new spell, \"${d.title}\". It's in the Grimoire."
+        DKind.LORE -> "Gogo pieced together a page of the story: \"${d.title}\". It's in the Grimoire."
+        DKind.MEMORY -> "Gogo purified a crystal and a memory came out: \"${d.title}\". She kept it in the Grimoire."
+        DKind.POSTCARD -> "Gogo painted a postcard of ${d.title}. It's in the Grimoire."
+        DKind.POTION -> "Gogo worked out a potion recipe: \"${d.title}\". It's in the Grimoire."
+        DKind.ARCANA -> "Gogo found an ancient rune: \"${d.title}\". It's in the Grimoire."
+        DKind.SKILL -> "Gogo learned a new skill: \"${d.title}\". It's in the Grimoire."
+        DKind.TEA -> "Gogo invented a tea blend: \"${d.title}\". It's in the Grimoire."
+        DKind.CREATURE -> "Gogo wrote a creature note: \"${d.title}\". It's in the Grimoire."
+        DKind.CONSTELLATION -> "Gogo mapped a constellation: \"${d.title}\". It's in the Grimoire."
+    }
+
+    /** What she says on screen when a discovery happens. */
+    fun discoveryBubble(d: Discovery): String = when (d.kind) {
+        DKind.SPELL -> "A new spell! ${d.title}! Let me write it down before I forget step two."
+        DKind.LORE -> "I found another page of the story. Come read it with me!"
+        DKind.MEMORY -> "This crystal had a memory inside. I set it free!"
+        DKind.POSTCARD -> "I painted a postcard for you!"
+        DKind.POTION -> "A new potion recipe! I'll brew it far from any sink."
+        DKind.ARCANA -> "An old rune! It's part of something bigger, I can feel it."
+        DKind.SKILL -> "I think I just got better at something. ${d.title}!"
+        DKind.TEA -> "New tea blend! This is the best discovery. Don't argue."
+        DKind.CREATURE -> "I met someone new! Well, an animal. Still counts."
+        DKind.CONSTELLATION -> "I mapped a new constellation. Look up tonight!"
+    }
+
+    /** Level-up lines: a shuffled bag, so the same line never comes back until all of them have been used. */
+    private val levelLines = listOf(
+        "I feel like I've gotten taller? Right?",
+        "Did you hear that? I think my brain just grew.",
+        "Level up! I'd do a happy dance, but there's a puddle over there.",
+        "My hat feels a little tighter. Is that wisdom?",
+        "I'm stronger now. Strong enough to open the jam jar, maybe.",
+        "Something clicked in my head. I hope it wasn't my hat.",
+        "My crystal eye is tingling. That's a good sign. Probably.",
+        "I'm getting better at this! Don't tell the books.",
+        "One more level! That calls for tea.",
+        "I could take on a whole puddle now. A small one. From far away.",
+        "My old notes make more sense now. Some of them.",
+        "I think I just learned how to learn better. Is that allowed?",
+        "Look at me, one level higher! Same height, though. Sadly.",
+        "Achievement unlocked: slightly less clumsy.",
+        "The crystals are humming. I think they're impressed.",
+        "We did it! Well, you walked and I read. Teamwork!",
+        "If I keep this up, the curse should start worrying.",
+        "I feel sparkly. Is it the level or the tea?",
+    )
+
+    fun levelUpLine(ctx: android.content.Context): String {
+        val p = ctx.getSharedPreferences("gogo_lines", android.content.Context.MODE_PRIVATE)
+        var bag = p.getString("levelBag", "")!!.split(',').mapNotNull { it.toIntOrNull() }.filter { it in levelLines.indices }
+        if (bag.isEmpty()) bag = levelLines.indices.shuffled()
+        p.edit().putString("levelBag", bag.drop(1).joinToString(",")).apply()
+        return levelLines[bag.first()]
+    }
 }

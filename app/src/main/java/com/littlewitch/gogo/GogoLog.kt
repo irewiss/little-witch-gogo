@@ -9,7 +9,7 @@ import java.util.Date
 import java.util.Locale
 
 enum class Kind(val icon: String) {
-    HELLO("👁"), WALK("👣"), PHONE("📖"), CHARGE("💤"), WAKE("☀"), DAY("📔"), FRIEND("🦦")
+    HELLO("👁"), WALK("👣"), PHONE("📖"), CHARGE("💤"), WAKE("☀"), DAY("📔"), FRIEND("🦦"), LEVEL("⭐"), DISCOVERY("✨")
 }
 
 data class LogEntry(val time: Long, val kind: Kind, val signal: String, val story: String, val items: List<String> = emptyList())
@@ -77,6 +77,7 @@ object GogoLog {
         file(ctx).delete()
         prefs(ctx).edit().clear().apply()
         Loot.clear(ctx)
+        Discoveries.clear(ctx)
     }
 
     /** Time spent with Gogo's app open counts as study even without screen-time access. */
@@ -138,6 +139,11 @@ object GogoLog {
         var lastPhoneMin = p.getLong("lastPhoneMin", 0)
         var lastCounter = p.getLong("lastCounter", -1)
         var lifetime = p.getLong("lifetimeSteps", 0)
+        val exploreLvBefore = if (p.contains("exploreLv")) p.getInt("exploreLv", 1) else Levels.exploration(lifetime).level
+        // Research minutes: lifetime total, and how many of today's minutes are already in it.
+        var research = p.getLong("lifetimeResearch", 0)
+        var researchToday = p.getLong("researchToday", -1)
+        val researchLvBefore = Levels.research(research).level
 
         // New day: finish the saved day (with any steps Health Connect got late), fill in days
         // the app was closed (Health Connect only), then reset the daily counters.
@@ -153,6 +159,7 @@ object GogoLog {
                 }
             }
             val yPhone = Signals.screenDay(ctx, savedStart, savedEnd)?.onMillis?.div(60_000) ?: lastPhoneMin
+            if (researchToday >= 0 && yPhone > researchToday) research += yPhone - researchToday
             if (pending >= WALK_MIN_STEPS) out += walkEntry(ctx, savedEnd - 120_000, pending)
             if (stepsToday > 0 || yPhone > 0) {
                 out += LogEntry(savedEnd - 1_000, Kind.DAY, "${Story.steps(stepsToday)} · ${Story.duration(yPhone)}",
@@ -167,6 +174,7 @@ object GogoLog {
                     if (steps > 0) {
                         lifetime += steps
                         val phone = Signals.screenDay(ctx, d, next)?.onMillis?.div(60_000) ?: 0L
+                        research += phone
                         if (steps >= WALK_MIN_STEPS) out += walkEntry(ctx, next - 120_000, steps)
                         out += LogEntry(next - 1_000, Kind.DAY, "${Story.steps(steps)} · ${Story.duration(phone)}",
                             Story.daySummary(steps, phone))
@@ -175,6 +183,7 @@ object GogoLog {
                 }
             }
             stepsToday = 0; pending = 0; lastPhoneMin = 0
+            if (researchToday >= 0) researchToday = 0
             e.putString("day", today)
         }
 
@@ -215,6 +224,27 @@ object GogoLog {
             out += studyEntry(ctx, now, d, sig)
             lastPhoneMin = phoneMin
         }
+        // Research starts counting when Gogo arrives: screen time from before the first visit doesn't count.
+        if (researchToday < 0) researchToday = phoneMin
+        if (phoneMin > researchToday) {
+            research += phoneMin - researchToday
+            researchToday = phoneMin
+        }
+        // Level ups. Each Research level gives a discovery for the Grimoire.
+        val exploreLv = Levels.exploration(lifetime).level
+        for (lv in exploreLvBefore + 1..exploreLv) {
+            out += LogEntry(now, Kind.LEVEL, "Exploration level $lv", Story.exploreLevel(lv))
+        }
+        val researchLv = Levels.research(research).level
+        for (lv in researchLvBefore + 1..researchLv) {
+            val found = Discoveries.discover(ctx)
+            out += if (found != null) {
+                LogEntry(now, Kind.DISCOVERY, "Research level $lv", Story.discovery(found), listOf(found.id))
+            } else {
+                LogEntry(now, Kind.LEVEL, "Research level $lv", Story.researchLevel(lv))
+            }
+        }
+
         if (screen != null) {
             val first = screen.firstUnlockAt
             if (first != null && p.getString("wakeLogged", null) != today) {
@@ -238,6 +268,8 @@ object GogoLog {
         }
 
         e.putLong("stepsToday", stepsToday).putLong("lifetimeSteps", lifetime)
+            .putInt("exploreLv", exploreLv)
+            .putLong("lifetimeResearch", research).putLong("researchToday", researchToday)
             .putLong("pending", pending)
             .putLong("lastPhoneMin", lastPhoneMin)
             .putLong("lastCounter", lastCounter)
@@ -248,6 +280,14 @@ object GogoLog {
     }
 
     fun lifetimeSteps(ctx: Context): Long = prefs(ctx).getLong("lifetimeSteps", 0)
+
+    /** Lifetime research minutes, including minutes today not synced yet. */
+    fun researchMinutes(ctx: Context, phoneMinToday: Long): Long {
+        val p = prefs(ctx)
+        val base = p.getLong("lifetimeResearch", 0)
+        val counted = p.getLong("researchToday", -1)
+        return base + if (counted >= 0 && p.getString("day", null) == dayKey()) (phoneMinToday - counted).coerceAtLeast(0) else 0L
+    }
     fun hasPouic(ctx: Context): Boolean = prefs(ctx).getBoolean("pouic", false)
     fun setPouic(ctx: Context, on: Boolean) = prefs(ctx).edit().putBoolean("pouic", on).apply()
 

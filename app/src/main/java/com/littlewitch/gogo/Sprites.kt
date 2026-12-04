@@ -19,6 +19,8 @@ enum class Anim(
     val frameMs: Long = FRAME_MS,
     /** Drawn as-is in both directions: the crystal eye must never swap sides, so these are never mirrored. */
     val directional: Boolean = false,
+    /** Frame height; taller than [FRAME_SIZE] when she needs headroom (the level-up jump). Width is always [FRAME_SIZE]. */
+    val frameH: Int = FRAME_SIZE,
 ) {
     IDLE("idle", 7, 481),
     READING("reading", 7, 452),
@@ -29,19 +31,25 @@ enum class Anim(
     WALK_RIGHT("walk_right", 8, 483, frameMs = 110, directional = true),
     TELEPORTING("teleporting", 7, 467),
     BREWING("brewing", 7, 458),
-    EATING("eating", 7, 480),
-    /** Gogo greeting Pouic; Pouic's own frames play beside her. */
-    GREETING("greeting", 7, 478),
-    POUIC("pouic", 7, 478),
+    EATING("eating", 7, 480, frameMs = 260),
     /** Finds a chest outdoors: notices, crouches, lifts it, hugs it. Frame 7 is a jump. */
     TREASURE("treasure", 8, 483, frameMs = 240),
+    /** Research level-up reward: she finds a crystal, lifts it, hugs it (Raphael, 2026-12-04). */
+    DISCOVERY("discovery", 8, 474, frameMs = 260),
+    /** Level-up: crouch, jump with a fist pump, land. 512 x 640 frames, feet at 605, for the jump's headroom. */
+    CELEBRATE("celebrate", 8, 605, frameMs = 150, frameH = 640),
+    /** Pouic the otter, trotting after Gogo outdoors (Raphael's sheets, 2026-12-04). Drawn on Gogo's floor line. */
+    POUIC_WALK_LEFT("pouic_walk_left", 7, 480, frameMs = 110, directional = true),
+    POUIC_WALK_RIGHT("pouic_walk_right", 7, 480, frameMs = 110, directional = true),
+    /** Pouic at home: crouches and gets up, with pauses in between. Faces right, toward Gogo. */
+    POUIC_IDLE("pouic_idle", 7, 480, frameMs = 140, directional = true),
+    /** Pouic asleep next to Gogo while she naps. */
+    POUIC_SLEEP("pouic_sleep", 7, 480, frameMs = 260, directional = true),
 }
 
 /** Gogo is drawn 20% smaller than the art (Raphael, 2026-12-03). */
 const val GOGO_SIZE = 0.8f
 
-/** Pouic stands this many frame pixels to Gogo's right. */
-const val POUIC_DX = 256f
 
 const val FRAME_SIZE = 512
 

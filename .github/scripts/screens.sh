@@ -29,7 +29,7 @@ launch --ez skipWelcome true --ez settings true
 sleep 20
 shot 03-settings
 
-launch --es force EXPLORING
+launch --ez skipWelcome true --es force EXPLORING --ez demoData true
 sleep 18
 shot 04-teleport-out
 sleep 6
@@ -44,4 +44,26 @@ sleep 22
 shot 08-treasure
 sleep 1
 shot 09-treasure-later
+
+launch --ez skipWelcome true --ez demoData true --es panel inventory
+sleep 20
+shot 10-inventory
+
+launch --ez skipWelcome true --es panel grimoire
+sleep 20
+shot 11-grimoire
+
+launch --ez skipWelcome true --es panel away
+sleep 20
+shot 12-away
+
+launch --ez skipWelcome true --es panel levelup
+sleep 20
+shot 13-levelup
+sleep 1
+shot 14-levelup-later
+
+launch --ez skipWelcome true --es force DISCOVERY
+sleep 22
+shot 15-discovery
 exit 0
