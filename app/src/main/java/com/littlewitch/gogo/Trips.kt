@@ -2,20 +2,24 @@ package com.littlewitch.gogo
 
 import kotlin.random.Random
 
-/** Where Gogo goes when you walk, and what she says on the way. */
+/** Where Gogo goes, and what she says on the way. */
 object Trips {
     private var last: Place? = null
+
+    private fun <T> List<T>.pick(): T = this[Random.nextInt(size)]
 
     /** An outdoor place, not the same as last time. */
     fun pickOutdoor(): Place {
         val options = Places.OUTDOOR.filter { it != last }
-        return options[Random.nextInt(options.size)].also { last = it }
+        return options.pick().also { last = it }
     }
 
-    /** Usually the Atelier, sometimes the cave. */
-    fun pickIndoor(): Place = if (Random.nextFloat() < 0.7f) Places.ATELIER else Places.CAVE
+    /** Coming home from a walk: usually the Atelier, sometimes another research spot. */
+    fun pickIndoor(): Place =
+        if (Random.nextFloat() < 0.5f) Places.ATELIER else Places.INDOOR.filter { it != Places.ATELIER }.pick()
 
-    private fun <T> List<T>.pick(): T = this[Random.nextInt(size)]
+    /** A different indoor place for a research trip while the phone stays still. */
+    fun pickOtherIndoor(current: Place): Place = Places.INDOOR.filter { it != current }.pick()
 
     fun departure(p: Place): String = when (p) {
         Places.TEMPLE -> listOf(
@@ -23,16 +27,24 @@ object Trips {
             "The temple! The vines must have grown again.",
             "To the old temple! Maybe the bell is still there.",
         )
-        Places.CAVE -> listOf(
-            "Hmm... the glowing cave? Fine. FINE. Let's go.",
-            "Let's visit the cave! I'll keep my boots dry. Probably.",
-            "The mushrooms in the cave miss me. I can feel it.",
-        )
-        else -> listOf(
+        Places.SKY -> listOf(
             "Sky garden! I want to see the floating islands.",
             "Let's go up to the sky garden, the tea tastes better there.",
             "Up, up to the sky garden! Hold on to your hat.",
         )
+        Places.GROVE -> listOf(
+            "To the lantern grove! The trees keep the lamps lit for me.",
+            "The grove! I left a teacup on a root somewhere.",
+        )
+        Places.RED_RUINS -> listOf(
+            "The red ivy ruins! Watch out for puddles. Please.",
+            "Let's check on the old statues in the red ruins.",
+        )
+        Places.SEASIDE -> listOf(
+            "The seaside... It's a lot of water. A LOT. Let's go anyway.",
+            "The pavilion by the sea. I'll stay on the dry tiles. All of them.",
+        )
+        else -> listOf("Let's go somewhere new!")
     }.pick()
 
     fun arrival(p: Place): String = when (p) {
@@ -46,23 +58,56 @@ object Trips {
             "The mushrooms glow when I talk to them. Or I'm very tired.",
             "If you hear a splash, I wasn't here.",
         )
-        else -> listOf(
+        Places.SKY -> listOf(
             "Up here the clouds are close enough to pet. They're damp. I don't pet them.",
             "Tea tastes better at this altitude. That's science.",
             "Look at the islands! Don't look down. I said don't.",
         )
+        Places.GROVE -> listOf("The lanterns are still glowing. Good trees.", "Smells like moss and candle wax. Perfect.")
+        Places.RED_RUINS -> listOf("Red ivy everywhere. And puddles. Everywhere.", "The statues here were people once. I'll find a way.")
+        Places.SEASIDE -> listOf("The sea is RIGHT THERE. I'm fine. I'm totally fine.", "Pretty sunset. Terrifying water.")
+        Places.CARAVAN -> listOf("Home on wheels! The stove is still warm.", "The caravan smells like lavender and old maps.")
+        Places.OBSERVATORY -> listOf("The stars are out. Time to read them.", "The big telescope! Let's look for crystal comets.")
+        Places.GALAXY_DOME -> listOf("The galaxy dome... it makes my eye tingle.", "Under all these stars, the curse feels smaller.")
+        Places.GRAND_LIBRARY -> listOf(
+            "The grand library. Lovely books. Horrible fountain.",
+            "So many books! I'll stay far from the pool, thank you.",
+        )
+        else -> listOf("Here we are!")
     }.pick()
 
     fun wandering(p: Place): String = when (p) {
         Places.TEMPLE -> listOf("Ooh, something shiny under that root!", "The statues here don't move. I checked twice.", "Is that a bell I hear?")
         Places.CAVE -> listOf("Careful, careful, puddle on the left...", "Drip. Drip. DRIP. I'm fine.", "That rock looks like a teapot!")
-        else -> listOf("The wind keeps stealing my hat.", "I can see the Atelier from here! No, wait, that's a cloud.", "Flowers! Pressing some for the Grimoire.")
+        Places.SKY -> listOf("The wind keeps stealing my hat.", "I can see the Atelier from here! No, wait, that's a cloud.", "Flowers! Pressing some for the Grimoire.")
+        Places.GROVE -> listOf("A lantern hanging from a root? Who does that? Me. I did that.", "Shh, the trees are sleeping.")
+        Places.RED_RUINS -> listOf("Puddle. Puddle. Avoid the puddle.", "This statue has the kindest face.")
+        Places.SEASIDE -> listOf("A wave! It moved! Waves shouldn't move!", "I'm collecting shells. From very far away.")
+        else -> listOf("Hmm, interesting...")
     }.pick()
 
-    fun goingIn(p: Place): String = if (p == Places.CAVE) listOf(
-        "You stopped! Let's do some research in the cave. Quietly. Dryly.",
-        "Cave time! The mushrooms make a good reading lamp.",
-    ).pick() else goingHome()
+    fun goingIn(p: Place): String = when (p) {
+        Places.ATELIER -> goingHome()
+        Places.CAVE -> listOf(
+            "You stopped! Let's do some research in the cave. Quietly. Dryly.",
+            "Cave time! The mushrooms make a good reading lamp.",
+        ).pick()
+        else -> researchTrip(p)
+    }
+
+    /** Moving to another indoor spot to research. */
+    fun researchTrip(p: Place): String = when (p) {
+        Places.ATELIER -> listOf("Back to the Atelier, I need my own books.", "The Atelier! My notes are all there.")
+        Places.CAVE -> listOf("The glowing cave, for some quiet reading. Dry reading.", "Off to the cave, the mushrooms know things.")
+        Places.CARAVAN -> listOf("Let's research in the caravan, it's cozy.", "To the caravan! I left a map there.")
+        Places.OBSERVATORY -> listOf("I need the stars for this one. Observatory!", "To the observatory, the sky has answers.")
+        Places.GALAXY_DOME -> listOf("The galaxy dome! Crystals hum louder under the stars.", "Let's think under the galaxy dome.")
+        Places.GRAND_LIBRARY -> listOf(
+            "The grand library has the book I need... next to the pool. Ugh.",
+            "Grand library. I'll sit far, FAR from the fountain.",
+        )
+        else -> listOf("Let's research somewhere else.")
+    }.pick()
 
     fun goingHome(): String = listOf(
         "You stopped! Time to go home, my pockets are full.",

@@ -56,7 +56,6 @@ fun DrawScope.drawScene(
     t: Float, // seconds, for flicker and pulse
     offsetX: Float = 0f,
     flip: Boolean = false,
-    companion: ImageBitmap? = null,
 ) {
     val place = layout.place
     val s = layout.scale
@@ -149,22 +148,6 @@ fun DrawScope.drawScene(
                 colorFilter = ColorFilter.colorMatrix(spriteMatrix(if (place.paintedAtNight) TimeOfDay.TWILIGHT else tod)),
                 filterQuality = FilterQuality.High,
             )
-        }
-        // Pouic, beside her on the same floor.
-        if (companion != null) {
-            val k = layout.spriteK
-            val pr = layout.spriteRect(Anim.POUIC, offsetX + (if (flip) -POUIC_DX else POUIC_DX) * k / layout.scale)
-            withTransform({ if (flip) scale(-1f, 1f, pivot = Offset(pr.center.x, pr.center.y)) }) {
-                drawImage(
-                    image = companion,
-                    srcOffset = IntOffset.Zero,
-                    srcSize = IntSize(companion.width, companion.height),
-                    dstOffset = IntOffset(pr.left.roundToInt(), pr.top.roundToInt()),
-                    dstSize = IntSize(pr.width.roundToInt(), pr.height.roundToInt()),
-                    colorFilter = ColorFilter.colorMatrix(spriteMatrix(if (place.paintedAtNight) TimeOfDay.TWILIGHT else tod)),
-                    filterQuality = FilterQuality.High,
-                )
-            }
         }
     }
 

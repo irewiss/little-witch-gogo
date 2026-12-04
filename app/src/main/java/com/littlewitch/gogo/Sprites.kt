@@ -30,9 +30,6 @@ enum class Anim(
     TELEPORTING("teleporting", 7, 467),
     BREWING("brewing", 7, 458),
     EATING("eating", 7, 480),
-    /** Gogo greeting Pouic; Pouic's own frames play beside her. */
-    GREETING("greeting", 7, 478),
-    POUIC("pouic", 7, 478),
     /** Finds a chest outdoors: notices, crouches, lifts it, hugs it. Frame 7 is a jump. */
     TREASURE("treasure", 8, 483, frameMs = 240),
 }
@@ -40,8 +37,6 @@ enum class Anim(
 /** Gogo is drawn 20% smaller than the art (Raphael, 2026-12-03). */
 const val GOGO_SIZE = 0.8f
 
-/** Pouic stands this many frame pixels to Gogo's right. */
-const val POUIC_DX = 256f
 
 const val FRAME_SIZE = 512
 

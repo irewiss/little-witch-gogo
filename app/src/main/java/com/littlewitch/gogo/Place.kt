@@ -111,10 +111,63 @@ object Places {
         id = "sky",
     )
 
+    // ---- Added in the "more places" patch. Feet sit just in front of each painting's magic circle.
+    val GROVE = Place(
+        name = "The Lantern Grove", asset = "places/tree_grove.webp", width = 1670, height = 942,
+        gogoFeet = Pt(863f, 735f), gogoScale = 0.88f,
+        circle = Pt(863f, 683f), circleRx = 362f, circleRy = 85f,
+        glows = listOf(Glow(Pt(560f, 480f), 50f), Glow(Pt(1330f, 470f), 50f), Glow(Pt(300f, 440f), 60f), Glow(Pt(1480f, 430f), 55f)),
+        walkRange = 300f, ambience = R.raw.amb_temple, id = "grove",
+    )
+    val RED_RUINS = Place(
+        name = "The Red Ivy Ruins", asset = "places/ruins_red_ivy.webp", width = 1672, height = 941,
+        gogoFeet = Pt(1037f, 755f), gogoScale = 0.88f,
+        circle = Pt(1037f, 708f), circleRx = 447f, circleRy = 72f,
+        glows = listOf(Glow(Pt(373f, 690f), 45f), Glow(Pt(1565f, 820f), 55f), Glow(Pt(1525f, 620f), 35f)),
+        walkRange = 340f, ambience = R.raw.amb_temple, id = "red_ruins",
+    )
+    val SEASIDE = Place(
+        name = "The Seaside Pavilion", asset = "places/seaside_pavilion.webp", width = 1670, height = 942,
+        gogoFeet = Pt(928f, 727f), gogoScale = 0.88f,
+        circle = Pt(928f, 675f), circleRx = 380f, circleRy = 88f,
+        glows = listOf(Glow(Pt(430f, 680f), 45f), Glow(Pt(1630f, 460f), 70f), Glow(Pt(1070f, 560f), 40f)),
+        walkRange = 300f, ambience = R.raw.amb_sky, id = "seaside",
+    )
+    val CARAVAN = Place(
+        name = "The Caravan", asset = "places/caravan.webp", width = 1670, height = 941,
+        gogoFeet = Pt(1018f, 778f), gogoScale = 0.9f,
+        circle = Pt(1018f, 725f), circleRx = 313f, circleRy = 92f,
+        glows = listOf(Glow(Pt(180f, 650f), 50f), Glow(Pt(1500f, 720f), 80f), Glow(Pt(760f, 500f), 40f)),
+        ambience = R.raw.amb_atelier, id = "caravan",
+    )
+    val OBSERVATORY = Place(
+        name = "The Observatory", asset = "places/observatory.webp", width = 1671, height = 941,
+        gogoFeet = Pt(853f, 755f), gogoScale = 0.88f,
+        circle = Pt(853f, 703f), circleRx = 427f, circleRy = 88f,
+        glows = listOf(Glow(Pt(200f, 580f), 60f), Glow(Pt(1500f, 730f), 70f), Glow(Pt(1620f, 590f), 50f)),
+        paintedAtNight = true, ambience = R.raw.amb_atelier, id = "observatory",
+    )
+    val GALAXY_DOME = Place(
+        name = "The Galaxy Dome", asset = "places/galaxy_dome.webp", width = 1671, height = 941,
+        gogoFeet = Pt(1081f, 740f), gogoScale = 0.88f,
+        circle = Pt(1081f, 689f), circleRx = 376f, circleRy = 83f,
+        glows = listOf(Glow(Pt(370f, 540f), 50f), Glow(Pt(1580f, 600f), 60f)),
+        paintedAtNight = true, ambience = R.raw.amb_atelier, id = "galaxy",
+    )
+    val GRAND_LIBRARY = Place(
+        name = "The Grand Library", asset = "places/grand_library_pool.webp", width = 1671, height = 941,
+        gogoFeet = Pt(1130f, 792f), gogoScale = 0.92f,
+        circle = Pt(1130f, 738f), circleRx = 438f, circleRy = 97f,
+        glows = listOf(Glow(Pt(170f, 760f), 80f), Glow(Pt(560f, 590f), 40f), Glow(Pt(1650f, 520f), 50f)),
+        paintedAtNight = true, ambience = R.raw.amb_cave, id = "grand_library",
+    )
+
     /** Where Gogo goes while you walk. */
-    val OUTDOOR = listOf(TEMPLE, SKY)
-    /** Where she studies while the phone stays still. */
-    val INDOOR = listOf(ATELIER, CAVE)
+    val OUTDOOR = listOf(TEMPLE, SKY, GROVE, RED_RUINS, SEASIDE)
+    /** Where she does her research while the phone stays still. */
+    val INDOOR = listOf(ATELIER, CAVE, CARAVAN, OBSERVATORY, GALAXY_DOME, GRAND_LIBRARY)
+    /** Places with water: she still goes, but she isn't happy about it. */
+    val WATERY = setOf(CAVE, SEASIDE, GRAND_LIBRARY)
 
     fun isOutdoor(p: Place) = p in OUTDOOR
 }

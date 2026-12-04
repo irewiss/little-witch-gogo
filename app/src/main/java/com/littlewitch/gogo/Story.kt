@@ -108,9 +108,6 @@ object Story {
         Anim.BREWING -> listOf("Moonleaf, two spoons. Science.", "Tea first. The curse can wait five minutes.",
             "Stir clockwise... or was it the other way?").pick()
         Anim.EATING -> listOf("Research burns calories.", "Brain food!", "Mmh! Still warm.").pick()
-        Anim.GREETING -> listOf("Pouic! There you are!", "Pouic wants to help with my research.",
-            "Who's a good otter? You are!").pick()
-        Anim.POUIC -> ""
         Anim.TREASURE -> listOf("Ooh! Something shiny!", "A chest! I'll open it at home.",
             "Treasure! Thank you for walking with me!").pick()
         Anim.TELEPORTING -> ""
