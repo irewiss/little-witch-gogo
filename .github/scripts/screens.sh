@@ -25,7 +25,7 @@ launch --ez skipWelcome true
 sleep 20
 shot 02-atelier-studying
 
-launch --ez settings true
+launch --ez skipWelcome true --ez settings true
 sleep 20
 shot 03-settings
 
