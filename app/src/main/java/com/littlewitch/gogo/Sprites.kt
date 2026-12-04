@@ -29,7 +29,7 @@ enum class Anim(
     WALK_RIGHT("walk_right", 8, 483, frameMs = 110, directional = true),
     TELEPORTING("teleporting", 7, 467),
     BREWING("brewing", 7, 458),
-    EATING("eating", 7, 480),
+    EATING("eating", 7, 480, frameMs = 260),
     /** Finds a chest outdoors: notices, crouches, lifts it, hugs it. Frame 7 is a jump. */
     TREASURE("treasure", 8, 483, frameMs = 240),
     /** Pouic the otter, trotting after Gogo outdoors (Raphael's sheets, 2026-12-04). Drawn on Gogo's floor line. */
