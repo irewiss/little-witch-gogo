@@ -110,8 +110,23 @@ object Story {
         Anim.EATING -> listOf("Research burns calories.", "Brain food!", "Mmh! Still warm.").pick()
         Anim.TREASURE -> listOf("Ooh! Something shiny!", "A chest! I'll open it at home.",
             "Treasure! Thank you for walking with me!").pick()
-        Anim.TELEPORTING, Anim.POUIC_WALK_LEFT, Anim.POUIC_WALK_RIGHT, Anim.POUIC_IDLE, Anim.POUIC_SLEEP, Anim.DISCOVERY, Anim.CELEBRATE -> ""
+        Anim.TELEPORTING, Anim.POUIC_WALK_LEFT, Anim.POUIC_WALK_RIGHT, Anim.POUIC_IDLE, Anim.POUIC_SLEEP, Anim.DISCOVERY, Anim.CELEBRATE, Anim.CHEST -> ""
     }
+
+    fun chest(reds: Int): String = listOf(
+        "Gogo dug up a chest: $reds red crystals inside. They hum angrily. She'll purify them while she does her research.",
+        "A chest under the moss! $reds red crystals. Gogo wrapped them in a scarf, just in case.",
+        "Gogo found a buried chest with $reds red crystals. Research time will calm them down.",
+    ).pick()
+
+    fun chestBubble(reds: Int): String = listOf(
+        "A chest! $reds red crystals... I'll purify them, don't worry.",
+        "Dig, dig... got it! $reds red crystals!",
+        "Your steps found me a chest! $reds red crystals inside.",
+    ).pick()
+
+    fun purified(n: Int): String = if (n == 1) "Gogo purified a red crystal. It's turquoise now, and much calmer."
+        else "Gogo purified $n red crystals. They're turquoise now, and much calmer."
 
     fun tapped(): String = listOf("Hey! That tickles.", "Yes? I'm listening!", "Boop. Hi!", "Careful, my hat!").pick()
 
