@@ -1,6 +1,8 @@
 package com.littlewitch.gogo
 
 import android.Manifest
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.unit.Density
 import android.net.Uri
 import androidx.health.connect.client.PermissionController
 import android.content.Context
@@ -119,6 +121,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         loaded = true
     }
     var muted by remember { mutableStateOf(Sound.muted) }
+    /** "Interface size" setting: Small 0.72, Medium 0.85 (default), Large 1.0. */
+    var uiScale by remember { mutableFloatStateOf(prefs.getFloat("uiScale", 0.85f)) }
     // Ambience follows the place, and stops while the app is in the background.
     LaunchedEffect(place, isResumed, loaded) {
         if (!loaded) return@LaunchedEffect
@@ -562,6 +566,9 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
             drawScene(scene, b, tod, sprite, a, seconds, offsetX, flip, buddy)
         }
 
+        // Plaque, buttons and bars follow the "Interface size" setting.
+        val hudDensity = Density(density.density * uiScale, density.fontScale)
+        CompositionLocalProvider(LocalDensity provides hudDensity) {
         // Title
         TitlePlaque(
             place.name,
@@ -580,6 +587,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
             Medallion(R.drawable.ui_ic_craft, "Craft", dim = true) { say("Crafting comes soon! I'm still sorting my jars.") }
             Medallion(R.drawable.ui_ic_grimoire, "Grimoire", dim = true) { say("My grimoire is a mess right now. Soon!") }
             Medallion(R.drawable.ui_ic_settings, "Settings") { Sound.play(Sound.Sfx.CLICK); showSettings = true; showLog = false }
+        }
         }
 
         // Speech bubble above Gogo's hat
@@ -607,6 +615,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         }
 
         // Three bars, bottom left: walking and research toward the next find, and today's goal.
+        CompositionLocalProvider(LocalDensity provides hudDensity) {
         ProgressCard(
             listOf(
                 BarRow("Walking", "${outingSteps % 400} / 400", (outingSteps % 400) / 400f, BarColor.TEAL, active = outside || walking,
@@ -616,6 +625,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
             ),
             Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = 10.dp)
         )
+        }
 
         if (showLog) {
             SidePanel("Gogo's log", onClose = { showLog = false }) {
@@ -638,6 +648,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                     force = force, onForce = { force = it; interrupt++ },
                     forceTod = forceTod, onForceTod = { forceTod = it },
                     muted = muted, onMuted = { muted = it; Sound.setMuted(it) },
+                    uiScale = uiScale, onUiScale = { uiScale = it; prefs.edit().putFloat("uiScale", it).apply() },
                     pouic = pouic, onPouic = { pouic = it; GogoLog.setPouic(ctx, it) },
                     onSync = { scope.launch { refresh() } },
                     onClear = {
@@ -757,6 +768,7 @@ private fun SettingsContent(
     force: Force, onForce: (Force) -> Unit,
     forceTod: TimeOfDay?, onForceTod: (TimeOfDay?) -> Unit,
     muted: Boolean, onMuted: (Boolean) -> Unit,
+    uiScale: Float, onUiScale: (Float) -> Unit,
     pouic: Boolean, onPouic: (Boolean) -> Unit,
     onSync: () -> Unit, onClear: () -> Unit,
 ) {
@@ -777,6 +789,13 @@ private fun SettingsContent(
         Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Sound", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             PillButton(if (muted) "🔇 Off" else "🔊 On", { onMuted(!muted) }, selected = !muted)
+        }
+        Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Interface size", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            val sizes = listOf("Small" to 0.72f, "Medium" to 0.85f, "Large" to 1f)
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                sizes.forEach { (label, v) -> PillButton(label, { onUiScale(v) }, selected = kotlin.math.abs(uiScale - v) < 0.01f) }
+            }
         }
         Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Pouic (test)", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
