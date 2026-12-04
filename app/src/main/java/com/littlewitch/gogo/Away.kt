@@ -206,8 +206,8 @@ fun DrawScope.drawSparkles(r: Rect, t: Float) {
         if (lt < 0f) continue
         val x = r.left + r.width * (0.18f + 0.64f * hash(i, 1)) + sin(lt * 2f + i) * r.width * 0.02f
         val y = r.top + r.height * (0.4f + 0.5f * hash(i, 2)) - lt * r.height * 0.14f * (0.5f + hash(i, 3))
-        val tw = 0.55f + 0.45f * sin(lt * 9f + i * 1.7f)
-        val alpha = (fade * tw).coerceIn(0f, 1f)
+        val tw = 0.75f + 0.25f * sin(lt * 9f + i * 1.7f)
+        val alpha = (kotlin.math.sqrt(fade) * tw).coerceIn(0f, 1f)
         val s = r.width * 0.045f * (0.5f + hash(i, 4))
         val col = if (i % 3 == 0) Color(0xFF5FF0E6) else Color(0xFFFFD45E)
         drawCircle(Brush.radialGradient(listOf(col.copy(alpha = alpha * 0.55f), Color.Transparent), Offset(x, y), s * 2.2f),

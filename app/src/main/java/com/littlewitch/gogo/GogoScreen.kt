@@ -98,6 +98,7 @@ enum class Force(val label: String) { AUTO("Auto"), IDLE("Idle"), READING("Readi
     TREASURE("Treasure"), EXPLORING("Out exploring") }
 
 private const val STEP_GOAL = 5000L
+private const val POUIC_LAG = 55
 private const val PHONE_GOAL_MIN = 120L
 
 @Composable
@@ -254,16 +255,16 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     }
 
     var pouic by remember { mutableStateOf(GogoLog.hasPouic(ctx)) }
-    // Pouic follows Gogo's path outdoors, about 30 frames behind her.
+    // Pouic follows Gogo's path outdoors, POUIC_LAG walk frames behind her (far enough to clear her cape).
     var pouicX by remember { mutableFloatStateOf(0f) }
     var pouicFrame by remember { mutableIntStateOf(0) }
     var pouicRight by remember { mutableStateOf(true) }
     val pouicTrail = remember { ArrayDeque<Float>() }
     fun pouicStart(fromX: Float) {
         pouicTrail.clear()
-        pouicX = fromX - 160f
+        pouicX = fromX - 250f
         pouicRight = true
-        for (i in 0 until 30) pouicTrail.addLast(pouicX + (fromX - pouicX) * i / 30f)
+        for (i in 0 until POUIC_LAG) pouicTrail.addLast(pouicX + (fromX - pouicX) * i / POUIC_LAG)
     }
 
     suspend fun refresh(counterHint: Long? = null, holdWalk: Boolean = false): Snapshot {
@@ -535,7 +536,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                     if (offsetX < -place.walkRange) flip = false
                     if (pouicTrail.isEmpty()) pouicStart(offsetX)
                     pouicTrail.addLast(offsetX)
-                    if (pouicTrail.size > 30) {
+                    if (pouicTrail.size > POUIC_LAG) {
                         val nx = pouicTrail.removeFirst()
                         if (nx != pouicX) pouicRight = nx > pouicX
                         pouicX = nx
