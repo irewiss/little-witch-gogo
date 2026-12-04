@@ -41,6 +41,10 @@ enum class Anim(
     /** Pouic the otter, trotting after Gogo outdoors (Raphael's sheets, 2026-12-04). Drawn on Gogo's floor line. */
     POUIC_WALK_LEFT("pouic_walk_left", 7, 480, frameMs = 110, directional = true),
     POUIC_WALK_RIGHT("pouic_walk_right", 7, 480, frameMs = 110, directional = true),
+    /** Pouic at home: crouches and gets up, with pauses in between. Faces right, toward Gogo. */
+    POUIC_IDLE("pouic_idle", 7, 480, frameMs = 140, directional = true),
+    /** Pouic asleep next to Gogo while she naps. */
+    POUIC_SLEEP("pouic_sleep", 7, 480, frameMs = 260, directional = true),
 }
 
 /** Gogo is drawn 20% smaller than the art (Raphael, 2026-12-03). */

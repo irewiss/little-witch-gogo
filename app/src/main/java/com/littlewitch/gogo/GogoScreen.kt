@@ -99,6 +99,8 @@ enum class Force(val label: String) { AUTO("Auto"), IDLE("Idle"), READING("Readi
 
 private const val STEP_GOAL = 5000L
 private const val POUIC_LAG = 55
+/** Indoors Pouic stays this far to Gogo's left (image pixels), facing her. */
+private const val POUIC_HOME_DX = -250f
 private const val PHONE_GOAL_MIN = 120L
 
 @Composable
@@ -261,6 +263,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     var pouicFrame by remember { mutableIntStateOf(0) }
     var pouicRight by remember { mutableStateOf(true) }
     val pouicTrail = remember { ArrayDeque<Float>() }
+    var pouicHomeFrame by remember { mutableIntStateOf(0) }
     fun pouicStart(fromX: Float) {
         pouicTrail.clear()
         pouicX = fromX - 250f
@@ -625,6 +628,26 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         }
     }
 
+    // Pouic at home: asleep while Gogo sleeps, otherwise a crouch-and-stand now and then.
+    LaunchedEffect(loaded) {
+        if (!loaded) return@LaunchedEffect
+        while (isActive) {
+            if (anim == Anim.SLEEPING) {
+                pouicHomeFrame = (pouicHomeFrame + 1) % Anim.POUIC_SLEEP.frames
+                delay(Anim.POUIC_SLEEP.frameMs)
+            } else {
+                pouicHomeFrame = 0
+                delay(2_000L + (Math.random() * 3_000).toLong())
+                for (f in 0 until Anim.POUIC_IDLE.frames) {
+                    if (anim == Anim.SLEEPING) break
+                    pouicHomeFrame = f
+                    delay(Anim.POUIC_IDLE.frameMs)
+                }
+                pouicHomeFrame = 0
+            }
+        }
+    }
+
     // ---- permission requests
     val stepPermLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         stepPerm = it
@@ -675,10 +698,15 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
 
         val a = anim
         val sprite = if (a != null) SpriteBank.frames(ctx, a).let { it[frame % it.size] } else null
-        val pouicAnim = if (pouicRight) Anim.POUIC_WALK_RIGHT else Anim.POUIC_WALK_LEFT
-        val pouicSprite = if (pouic && outside && a != null && a != Anim.TELEPORTING) {
-            SpriteBank.frames(ctx, pouicAnim).let { it[pouicFrame % it.size] }
+        val pouicAnim = when {
+            outside -> if (pouicRight) Anim.POUIC_WALK_RIGHT else Anim.POUIC_WALK_LEFT
+            a == Anim.SLEEPING -> Anim.POUIC_SLEEP
+            else -> Anim.POUIC_IDLE
+        }
+        val pouicSprite = if (pouic && a != null && a != Anim.TELEPORTING) {
+            SpriteBank.frames(ctx, pouicAnim).let { it[(if (outside) pouicFrame else pouicHomeFrame) % it.size] }
         } else null
+        val pouicDrawX = if (outside) pouicX else POUIC_HOME_DX
         Canvas(
             Modifier
                 .fillMaxSize()
@@ -693,7 +721,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                     }
                 }
         ) {
-            drawScene(scene, b, tod, sprite, a, seconds, offsetX, flip, pouicSprite, pouicAnim, pouicX)
+            drawScene(scene, b, tod, sprite, a, seconds, offsetX, flip, pouicSprite, pouicAnim, pouicDrawX)
             val since = seconds - sparkleAt
             if (since in 0f..SPARKLE_S && a != null) drawSparkles(scene.spriteRect(a, offsetX), since)
         }
