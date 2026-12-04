@@ -36,6 +36,8 @@ enum class Anim(
     TREASURE("treasure", 8, 483, frameMs = 240),
     /** Research level-up reward: she finds a crystal, lifts it, hugs it (Raphael, 2026-12-04). */
     DISCOVERY("discovery", 8, 474, frameMs = 260),
+    /** Daily step chest: she digs, finds the chest, opens it on red crystals (Raphael's sheet, frames 7-8 dropped). */
+    CHEST("chest", 8, 474, frameMs = 230),
     /** Level-up: crouch, jump with a fist pump, land. 512 x 640 frames, feet at 605, for the jump's headroom. */
     CELEBRATE("celebrate", 8, 605, frameMs = 150, frameH = 640),
     /** Pouic the otter, trotting after Gogo outdoors (Raphael's sheets, 2026-12-04). Drawn on Gogo's floor line. */

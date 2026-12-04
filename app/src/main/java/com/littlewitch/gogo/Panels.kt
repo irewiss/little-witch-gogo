@@ -64,6 +64,13 @@ private val PanelBg = Color(0xFF2A1B3D)
 private val PanelGold = Color(0xFFF2C46D)
 private val PanelPaper = Color(0xFFFFF8EC)
 private val Lnum = TextStyle(fontFeatureSettings = "lnum")
+/** Turns the turquoise crystal icon red, keeping its shading. */
+private val RedCrystal = ColorFilter.colorMatrix(androidx.compose.ui.graphics.ColorMatrix(floatArrayOf(
+    0f, 1f, 0f, 0f, 0f,
+    0.55f, 0f, 0f, 0f, 0f,
+    0.55f, 0f, 0f, 0f, 0f,
+    0f, 0f, 0f, 1f, 0f,
+)))
 
 /** Icon for each item. Book finds borrow the UI icons until they get their own. */
 @DrawableRes
@@ -174,11 +181,29 @@ fun GogoPortrait(explore: Levels.Lv, research: Levels.Lv, modifier: Modifier = M
 // ---------------------------------------------------------------- Inventory
 
 @Composable
-fun InventoryPanel(found: Map<Item, Int>, explore: Levels.Lv, research: Levels.Lv, onClose: () -> Unit) {
+private fun CrystalRow(@DrawableRes icon: Int, filter: ColorFilter?, n: Int, label: String) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 2.dp)) {
+        Image(painterResource(icon), null, Modifier.size(26.dp),
+            colorFilter = filter)
+        Spacer(Modifier.width(6.dp))
+        Text("$n", color = PanelGold, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp, style = Lnum)
+        Spacer(Modifier.width(6.dp))
+        Text(label, color = Color.White.copy(alpha = 0.75f), fontSize = 12.sp)
+    }
+}
+
+@Composable
+fun InventoryPanel(found: Map<Item, Int>, explore: Levels.Lv, research: Levels.Lv, reds: Int, turquoise: Int, onClose: () -> Unit) {
     var selected by remember { mutableStateOf<Item?>(found.keys.maxByOrNull { it.rarity }) }
     BigPanel("Inventory", onClose) {
         Row(Modifier.fillMaxSize()) {
-            GogoPortrait(explore, research, Modifier.width(178.dp).fillMaxHeight().verticalScroll(rememberScrollState()))
+            Column(Modifier.width(178.dp).fillMaxHeight().verticalScroll(rememberScrollState())) {
+                GogoPortrait(explore, research, Modifier.fillMaxWidth())
+                Spacer(Modifier.height(6.dp))
+                CrystalRow(R.drawable.ui_ic_crystal, RedCrystal, reds, "red, to purify")
+                CrystalRow(R.drawable.ui_ic_crystal, null, turquoise, "purified")
+                Text("Research purifies one red crystal every 10 min.", color = Color.White.copy(alpha = 0.55f), fontSize = 11.sp)
+            }
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f).fillMaxHeight()) {
                 Text("${found.size} of ${Loot.items.size} found · tap an item", color = Color.White.copy(alpha = 0.7f),

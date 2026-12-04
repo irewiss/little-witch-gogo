@@ -95,7 +95,7 @@ private val shadowStyle = TextStyle(shadow = Shadow(Color.Black.copy(alpha = 0.8
 /** What the debug menu can force. */
 enum class Force(val label: String) { AUTO("Auto"), IDLE("Idle"), READING("Reading"), THINKING("Thinking"),
     SLEEPING("Sleeping"), STRETCHING("Stretching"), BREWING("Brewing"), EATING("Eating"),
-    TREASURE("Treasure"), DISCOVERY("Discovery"), CELEBRATE("Level up"), EXPLORING("Out exploring") }
+    TREASURE("Treasure"), DISCOVERY("Discovery"), CELEBRATE("Level up"), CHEST("Chest"), EXPLORING("Out exploring") }
 
 private const val STEP_GOAL = 5000L
 private const val POUIC_LAG = 55
@@ -187,6 +187,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     /** When the level-up sparkles started, in [seconds]; negative when none. */
     var sparkleAt by remember { mutableFloatStateOf(-100f) }
     var celebratePending by remember { mutableStateOf(false) }
+    var chestsPending by remember { mutableIntStateOf(GogoLog.pendingChests(ctx)) }
+    var crystals by remember { mutableStateOf(GogoLog.redCrystals(ctx) to GogoLog.turquoiseCrystals(ctx)) }
     var away by remember {
         mutableStateOf(
             if (startPanel != "away") null else AwaySummary( // screenshot sample
@@ -280,6 +282,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         val s = withContext(Dispatchers.IO) { GogoLog.sync(ctx, counter, holdWalk = holdWalk, hcDays = hc) }
         snap = s
         charging = s.charging
+        chestsPending = GogoLog.pendingChests(ctx)
+        crystals = GogoLog.redCrystals(ctx) to GogoLog.turquoiseCrystals(ctx)
         entries = withContext(Dispatchers.IO) { GogoLog.entries(ctx) }
         if (s.newEntries.any { it.kind == Kind.FRIEND }) {
             pouic = true
@@ -459,6 +463,21 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         return GogoLog.pendingSteps(ctx) + live
     }
 
+    /** A daily step chest: dig, open, count the red crystals. */
+    suspend fun openChest() {
+        playFrames(Anim.CHEST, 0 until Anim.CHEST.frames - 1)
+        val reds = withContext(Dispatchers.IO) { GogoLog.openChest(ctx) }
+        frame = Anim.CHEST.frames - 1
+        if (reds > 0) {
+            Sound.play(Sound.Sfx.FOUND)
+            sayCheckIn(Story.chestBubble(reds))
+        }
+        chestsPending = GogoLog.pendingChests(ctx)
+        crystals = GogoLog.redCrystals(ctx) to GogoLog.turquoiseCrystals(ctx)
+        entries = withContext(Dispatchers.IO) { GogoLog.entries(ctx) }
+        delay(1_500) // admire them
+    }
+
     /** One find on screen: she spots a chest and lifts it, then holds the hug pose a moment. */
     suspend fun findTreasure() {
         Sound.play(Sound.Sfx.FOUND)
@@ -511,6 +530,12 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                 continue
             }
 
+            if (chestsPending > 0 && force == Force.AUTO && !celebratePending && !charging && (!outside || !walking)) {
+                // A daily chest is waiting: she digs it up where she stands (outdoors once she stops walking).
+                openChest()
+                wanderLoops = 0
+                continue
+            }
             if (outside && celebratePending) {
                 // Level up on the way: jump for joy, then keep walking.
                 celebratePending = false
@@ -783,7 +808,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                     hint = if (walking && !outside) "heading out…" else if (!walking && outside && force == Force.AUTO) "stopping…" else null),
                 BarRow("Research Lv ${researchLv.level}", "${nf.format(researchLv.intoLevel)} / ${nf.format(researchLv.span)} min", researchLv.frac,
                     BarColor.AMBER, active = !outside && !walking),
-                BarRow("Today", "${(progress * 100).toInt()}%", progress, BarColor.LILAC, active = false),
+                BarRow("Today", "${(progress * 100).toInt()}%", progress, BarColor.LILAC, active = false,
+                    hint = GogoLog.nextChestAt(stepsToday)?.let { "chest at ${nf.format(it)}" } ?: "all chests found"),
             ),
             Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = 10.dp)
         )
@@ -795,7 +821,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
             }
         }
         if (showInventory) {
-            InventoryPanel(remember(entries) { Loot.collection(ctx) }, exploreLv, researchLv, onClose = { showInventory = false })
+            InventoryPanel(remember(entries) { Loot.collection(ctx) }, exploreLv, researchLv, crystals.first, crystals.second, onClose = { showInventory = false })
         }
         if (showGrimoire) {
             GrimoirePanel(remember(entries) { Discoveries.found(ctx) }, exploreLv, researchLv,

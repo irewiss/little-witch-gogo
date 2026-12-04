@@ -66,4 +66,10 @@ shot 14-levelup-later
 launch --ez skipWelcome true --es force DISCOVERY
 sleep 22
 shot 15-discovery
+
+launch --ez skipWelcome true --es force CHEST
+sleep 21
+shot 16-chest
+sleep 1
+shot 17-chest-later
 exit 0

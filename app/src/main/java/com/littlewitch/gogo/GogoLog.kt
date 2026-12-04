@@ -9,7 +9,7 @@ import java.util.Date
 import java.util.Locale
 
 enum class Kind(val icon: String) {
-    HELLO("👁"), WALK("👣"), PHONE("📖"), CHARGE("💤"), WAKE("☀"), DAY("📔"), FRIEND("🦦"), LEVEL("⭐"), DISCOVERY("✨")
+    HELLO("👁"), WALK("👣"), PHONE("📖"), CHARGE("💤"), WAKE("☀"), DAY("📔"), FRIEND("🦦"), LEVEL("⭐"), DISCOVERY("✨"), CHEST("🧰")
 }
 
 data class LogEntry(val time: Long, val kind: Kind, val signal: String, val story: String, val items: List<String> = emptyList())
@@ -36,6 +36,15 @@ object GogoLog {
     private const val CHARGE_MIN_MS = 10 * 60_000L
     private const val APP_MAX_MS = 6 * 3_600_000L
     const val POUIC_STEPS = 3_000L
+    /** Daily step chests (milestones doc): one chest each time today's steps pass one of these. */
+    val CHEST_STEPS = longArrayOf(500, 1_000, 1_500, 2_000, 3_000, 4_000, 5_000, 7_500, 10_000)
+    private const val MAX_PENDING_CHESTS = 20
+    /** Research minutes to purify one red crystal into a turquoise one. */
+    private const val PURIFY_MIN = 10L
+
+    fun chestsFor(steps: Long): Int = CHEST_STEPS.count { steps >= it }
+    /** Today's next chest threshold, or null when all nine are earned. */
+    fun nextChestAt(stepsToday: Long): Long? = CHEST_STEPS.firstOrNull { stepsToday < it }
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("gogo", Context.MODE_PRIVATE)
     private fun file(ctx: Context) = File(ctx.filesDir, "log.json")
@@ -144,6 +153,9 @@ object GogoLog {
         var research = p.getLong("lifetimeResearch", 0)
         var researchToday = p.getLong("researchToday", -1)
         val researchLvBefore = Levels.research(research).level
+        var chestsPending = p.getInt("chestsPending", 0)
+        var chestsToday = if (p.getString("chestDay", null) == today) p.getInt("chestsToday", 0) else -1
+        val researchBefore = research
 
         // New day: finish the saved day (with any steps Health Connect got late), fill in days
         // the app was closed (Health Connect only), then reset the daily counters.
@@ -160,6 +172,10 @@ object GogoLog {
             }
             val yPhone = Signals.screenDay(ctx, savedStart, savedEnd)?.onMillis?.div(60_000) ?: lastPhoneMin
             if (researchToday >= 0 && yPhone > researchToday) research += yPhone - researchToday
+            // Chests the saved day earned late (Health Connect catching up).
+            if (p.getString("chestDay", null) == savedDay) {
+                chestsPending += (chestsFor(stepsToday) - p.getInt("chestsToday", 0)).coerceAtLeast(0)
+            }
             if (pending >= WALK_MIN_STEPS) out += walkEntry(ctx, savedEnd - 120_000, pending)
             if (stepsToday > 0 || yPhone > 0) {
                 out += LogEntry(savedEnd - 1_000, Kind.DAY, "${Story.steps(stepsToday)} · ${Story.duration(yPhone)}",
@@ -175,6 +191,7 @@ object GogoLog {
                         lifetime += steps
                         val phone = Signals.screenDay(ctx, d, next)?.onMillis?.div(60_000) ?: 0L
                         research += phone
+                        chestsPending += chestsFor(steps)
                         if (steps >= WALK_MIN_STEPS) out += walkEntry(ctx, next - 120_000, steps)
                         out += LogEntry(next - 1_000, Kind.DAY, "${Story.steps(steps)} · ${Story.duration(phone)}",
                             Story.daySummary(steps, phone))
@@ -224,12 +241,33 @@ object GogoLog {
             out += studyEntry(ctx, now, d, sig)
             lastPhoneMin = phoneMin
         }
+        // Chests earned today.
+        if (chestsToday < 0) chestsToday = 0
+        val earned = chestsFor(stepsToday)
+        if (earned > chestsToday) {
+            chestsPending += earned - chestsToday
+            chestsToday = earned
+        }
+        chestsPending = chestsPending.coerceAtMost(MAX_PENDING_CHESTS)
+
         // Research starts counting when Gogo arrives: screen time from before the first visit doesn't count.
         if (researchToday < 0) researchToday = phoneMin
         if (phoneMin > researchToday) {
             research += phoneMin - researchToday
             researchToday = phoneMin
         }
+        // Research purifies red crystals, one every PURIFY_MIN minutes.
+        var reds = p.getInt("redCrystals", 0)
+        var purifyMin = p.getLong("purifyMin", 0) + (research - researchBefore)
+        var purified = 0
+        while (reds > 0 && purifyMin >= PURIFY_MIN) { reds--; purified++; purifyMin -= PURIFY_MIN }
+        if (reds == 0) purifyMin = 0
+        if (purified > 0) {
+            e.putInt("redCrystals", reds).putInt("turquoise", p.getInt("turquoise", 0) + purified)
+            out += LogEntry(now, Kind.CHEST, "${Story.duration(PURIFY_MIN * purified)} of research", Story.purified(purified))
+        }
+        e.putLong("purifyMin", purifyMin)
+
         // Level ups. Each Research level gives a discovery for the Grimoire.
         val exploreLv = Levels.exploration(lifetime).level
         for (lv in exploreLvBefore + 1..exploreLv) {
@@ -270,6 +308,7 @@ object GogoLog {
         e.putLong("stepsToday", stepsToday).putLong("lifetimeSteps", lifetime)
             .putInt("exploreLv", exploreLv)
             .putLong("lifetimeResearch", research).putLong("researchToday", researchToday)
+            .putInt("chestsPending", chestsPending).putInt("chestsToday", chestsToday).putString("chestDay", today)
             .putLong("pending", pending)
             .putLong("lastPhoneMin", lastPhoneMin)
             .putLong("lastCounter", lastCounter)
@@ -280,6 +319,22 @@ object GogoLog {
     }
 
     fun lifetimeSteps(ctx: Context): Long = prefs(ctx).getLong("lifetimeSteps", 0)
+
+    fun pendingChests(ctx: Context): Int = prefs(ctx).getInt("chestsPending", 0)
+    fun redCrystals(ctx: Context): Int = prefs(ctx).getInt("redCrystals", 0)
+    fun turquoiseCrystals(ctx: Context): Int = prefs(ctx).getInt("turquoise", 0)
+
+    /** Gogo opens one waiting chest: 2 to 5 red crystals. Returns how many, or 0 when none was waiting. */
+    @Synchronized
+    fun openChest(ctx: Context, now: Long = System.currentTimeMillis()): Int {
+        val p = prefs(ctx)
+        val n = p.getInt("chestsPending", 0)
+        if (n <= 0) return 0
+        val reds = 2 + kotlin.random.Random.nextInt(4)
+        p.edit().putInt("chestsPending", n - 1).putInt("redCrystals", p.getInt("redCrystals", 0) + reds).commit()
+        append(ctx, listOf(LogEntry(now, Kind.CHEST, "Daily step chest", Story.chest(reds))))
+        return reds
+    }
 
     /** Lifetime research minutes, including minutes today not synced yet. */
     fun researchMinutes(ctx: Context, phoneMinToday: Long): Long {
