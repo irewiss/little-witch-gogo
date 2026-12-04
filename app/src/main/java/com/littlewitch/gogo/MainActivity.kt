@@ -36,12 +36,18 @@ class MainActivity : ComponentActivity() {
         }
         val startForce = intent.getStringExtra("force")?.let { f -> Force.entries.firstOrNull { it.name == f } }
         val startSettings = intent.getBooleanExtra("settings", false)
+        val startPanel = intent.getStringExtra("panel")
+        // Sample finds and discoveries, so the screenshots show filled windows.
+        if (intent.getBooleanExtra("demoData", false) && Discoveries.found(this).isEmpty()) {
+            Loot.add(this, Loot.items.filterIndexed { i, _ -> i % 3 != 1 })
+            repeat(9) { Discoveries.discover(this) }
+        }
         val skipTitle = intent.getBooleanExtra("skipWelcome", false)
         setContent {
             // The game composes (and loads) under the title screen; START lifts the title away.
             var started by rememberSaveable { mutableStateOf(skipTitle) }
             Box(Modifier.fillMaxSize()) {
-                GogoScreen(resumes.intValue, resumed.value, startForce ?: Force.AUTO, startSettings)
+                GogoScreen(resumes.intValue, resumed.value, startForce ?: Force.AUTO, startSettings, startPanel)
                 if (!started) TitleScreen(onStart = { started = true })
             }
         }

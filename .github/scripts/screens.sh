@@ -44,4 +44,12 @@ sleep 22
 shot 08-treasure
 sleep 1
 shot 09-treasure-later
+
+launch --ez skipWelcome true --ez demoData true --es panel inventory
+sleep 20
+shot 10-inventory
+
+launch --ez skipWelcome true --es panel grimoire
+sleep 20
+shot 11-grimoire
 exit 0

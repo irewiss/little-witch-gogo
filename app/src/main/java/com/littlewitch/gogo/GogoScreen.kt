@@ -101,7 +101,7 @@ private const val STEP_GOAL = 5000L
 private const val PHONE_GOAL_MIN = 120L
 
 @Composable
-fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = Force.AUTO, startSettings: Boolean = false) {
+fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = Force.AUTO, startSettings: Boolean = false, startPanel: String? = null) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var place by remember { mutableStateOf(Places.ATELIER) }
@@ -176,8 +176,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     var tapPending by remember { mutableStateOf(false) }
     var interrupt by remember { mutableIntStateOf(0) }
     var showLog by remember { mutableStateOf(false) }
-    var showInventory by remember { mutableStateOf(false) }
-    var showGrimoire by remember { mutableStateOf(false) }
+    var showInventory by remember { mutableStateOf(startPanel == "inventory") }
+    var showGrimoire by remember { mutableStateOf(startPanel == "grimoire") }
     /** The latest discovery: shown as a card for a few seconds, and opened in the Grimoire on tap. */
     var newDiscovery by remember { mutableStateOf<Discovery?>(null) }
     var discoveryPending by remember { mutableStateOf<Discovery?>(null) }
