@@ -162,12 +162,37 @@ object Places {
         paintedAtNight = true, ambience = R.raw.amb_cave, id = "grand_library",
     )
 
+    /** Not a painting: the side-scrolling walk between Locations, drawn from layers in assets/trail. */
+    val TRAIL = Place(
+        name = "The Trail", asset = "trail/far.webp", width = 1672, height = 941,
+        gogoFeet = Pt(836f, 760f), gogoScale = 0.9f * TRAIL_ZOOM,
+        circle = Pt(836f, 760f), circleRx = 1f, circleRy = 1f,
+        glows = emptyList(), walkRange = 0f, ambience = R.raw.amb_temple, id = "trail",
+    )
+
+    val UNNAMED_TEMPLE = Place(
+        name = "The Unnamed Temple", asset = "places/unnamed_temple.webp", width = 1672, height = 941,
+        gogoFeet = Pt(858f, 748f), gogoScale = 0.88f,
+        circle = Pt(858f, 690f), circleRx = 390f, circleRy = 88f,
+        glows = listOf(
+            Glow(Pt(893f, 190f), 80f), Glow(Pt(595f, 440f), 35f), Glow(Pt(640f, 450f), 35f), Glow(Pt(1095f, 440f), 35f),
+            Glow(Pt(1150f, 440f), 35f), Glow(Pt(1375f, 445f), 35f), Glow(Pt(560f, 560f), 40f), Glow(Pt(1165f, 545f), 40f),
+            Glow(Pt(185f, 385f), 45f), Glow(Pt(1535f, 365f), 50f), Glow(Pt(1310f, 590f), 55f),
+            Glow(Pt(258f, 548f), 45f, warm = false), Glow(Pt(1280f, 560f), 30f, warm = false),
+        ),
+        walkRange = 330f, ambience = R.raw.amb_sky, id = "unnamed_temple",
+    )
+
     /** Where Gogo goes while you walk. */
-    val OUTDOOR = listOf(TEMPLE, SKY, GROVE, RED_RUINS, SEASIDE)
+    val OUTDOOR = listOf(TEMPLE, SKY, GROVE, RED_RUINS, SEASIDE, UNNAMED_TEMPLE)
     /** Where she does her research while the phone stays still. */
     val INDOOR = listOf(ATELIER, CAVE, CARAVAN, OBSERVATORY, GALAXY_DOME, GRAND_LIBRARY)
     /** Places with water: she still goes, but she isn't happy about it. */
     val WATERY = setOf(CAVE, SEASIDE, GRAND_LIBRARY)
 
-    fun isOutdoor(p: Place) = p in OUTDOOR
+    /** Outdoor tag: only picks what she does there (the research desk stays indoors). It never locks a Scene. */
+    fun isOutdoor(p: Place) = p in OUTDOOR || p == TRAIL
+
+    val ALL = OUTDOOR + INDOOR
+    fun byId(id: String?): Place? = ALL.firstOrNull { it.id == id }
 }

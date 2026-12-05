@@ -128,6 +128,54 @@ fun DrawScope.drawScene(
         )
     }
 
+    drawActors(layout, tod, sprite, anim, offsetX, flip, companion, companionAnim, companionX)
+
+    // 6. Vignette.
+    val vig = when (tod) {
+        TimeOfDay.DAY -> 0.18f
+        TimeOfDay.TWILIGHT -> 0.30f
+        TimeOfDay.NIGHT -> 0.45f
+    }
+    drawRect(
+        brush = Brush.radialGradient(
+            0.55f to Color.Transparent,
+            1.0f to Color.Black.copy(alpha = vig),
+            center = Offset(size.width / 2f, size.height / 2f),
+            radius = max(size.width, size.height) * 0.62f,
+        )
+    )
+}
+
+/** The dream cloud, above and to the right of sleeping Gogo's hat. [cloud] is a 256 x 256 frame. */
+fun DrawScope.drawDreamCloud(layout: SceneLayout, cloud: ImageBitmap, offsetX: Float, tod: TimeOfDay) {
+    val k = layout.spriteK
+    val size = 230f * k
+    val cx = layout.feetX(offsetX) + 150f * k
+    val cy = layout.y(layout.place.gogoFeet.y) - Anim.SLEEPING.floorY * k
+    drawImage(
+        image = cloud,
+        srcOffset = IntOffset.Zero,
+        srcSize = IntSize(cloud.width, cloud.height),
+        dstOffset = IntOffset((cx - size / 2f).roundToInt(), (cy - size / 2f).roundToInt()),
+        dstSize = IntSize(size.roundToInt(), size.roundToInt()),
+        colorFilter = ColorFilter.colorMatrix(spriteMatrix(if (layout.place.paintedAtNight) TimeOfDay.TWILIGHT else tod)),
+        filterQuality = FilterQuality.High,
+    )
+}
+
+/** Pouic behind Gogo, then Gogo, each with a soft contact shadow. */
+fun DrawScope.drawActors(
+    layout: SceneLayout,
+    tod: TimeOfDay,
+    sprite: ImageBitmap?,
+    anim: Anim?,
+    offsetX: Float = 0f,
+    flip: Boolean = false,
+    companion: ImageBitmap? = null,
+    companionAnim: Anim? = null,
+    companionX: Float = 0f,
+) {
+    val place = layout.place
     // 5. Pouic behind Gogo, with his own small shadow.
     if (companion != null && companionAnim != null) {
         val r = layout.spriteRect(companionAnim, companionX)
@@ -149,7 +197,7 @@ fun DrawScope.drawScene(
         )
     }
 
-    // 6. Gogo, with a soft contact shadow.
+    // Gogo, with a soft contact shadow.
     if (sprite != null && anim != null) {
         val r = layout.spriteRect(anim, offsetX)
         val feet = layout.pt(Pt(place.gogoFeet.x + offsetX, place.gogoFeet.y))
@@ -176,18 +224,4 @@ fun DrawScope.drawScene(
         }
     }
 
-    // 6. Vignette.
-    val vig = when (tod) {
-        TimeOfDay.DAY -> 0.18f
-        TimeOfDay.TWILIGHT -> 0.30f
-        TimeOfDay.NIGHT -> 0.45f
-    }
-    drawRect(
-        brush = Brush.radialGradient(
-            0.55f to Color.Transparent,
-            1.0f to Color.Black.copy(alpha = vig),
-            center = Offset(size.width / 2f, size.height / 2f),
-            radius = max(size.width, size.height) * 0.62f,
-        )
-    )
 }

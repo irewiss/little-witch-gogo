@@ -1,0 +1,143 @@
+package com.littlewitch.gogo
+
+import android.content.Context
+
+/**
+ * One Location: a compass circle on the world map, with its Scenes (backgrounds).
+ * Map doc 2026-12-05: 3 open Scenes plus 1 Hidden Scene that needs a Research level.
+ */
+data class Location(
+    /** The circle's number on the numbered map (1..24). */
+    val id: Int,
+    val name: String,
+    val scenes: List<Place> = emptyList(),
+    val hidden: Place? = null,
+    val hiddenResearch: Int = 0,
+    /** Best item rarity in the open Scenes, and in the Hidden Scene. */
+    val cap: Rarity = Rarity.UNCOMMON,
+    val hiddenCap: Rarity = Rarity.RARE,
+) {
+    val pos: Pt get() = Atlas.pos(id)
+}
+
+/** The world map: which Locations are open, the ley lines, and where Gogo goes. */
+object Atlas {
+    const val HOME_ID = 9
+    /** The demo stops at 4 Locations (3 decided 2026-12-05, plus the Unnamed Temple): then the ley lines hit a red crystal wall. */
+    const val DEMO_CAP = 4
+    const val MAP_W = 1672f
+    const val MAP_H = 941f
+    private const val K = 1672f / 1400f
+    /** Circle centres 1..24, measured on a 1400-wide copy of the map. */
+    private val POS = listOf(
+        340 to 180, 207 to 277, 320 to 377, 265 to 489, 168 to 558, 360 to 557, 200 to 683, 505 to 292,
+        584 to 320, 424 to 411, 586 to 450, 858 to 183, 754 to 262, 700 to 321, 1110 to 116, 1095 to 240,
+        1222 to 222, 1002 to 286, 990 to 384, 866 to 401, 700 to 477, 787 to 535, 1191 to 516, 1090 to 606,
+    )
+    fun pos(id: Int): Pt = POS[id - 1].let { (x, y) -> Pt(x * K, y * K) }
+
+    /** Land roads between circles; the second flag marks a Sky Bridge. */
+    val ROADS = listOf(
+        9 to 8, 9 to 11, 9 to 14, 8 to 10, 10 to 11, 14 to 13, 13 to 12, 14 to 20, 11 to 21, 21 to 22, 20 to 22,
+        20 to 19, 19 to 18, 10 to 3, 3 to 4, 4 to 5, 4 to 6, 5 to 7, 3 to 2, 2 to 1, 18 to 16, 16 to 15, 16 to 17,
+        22 to 24, 24 to 23,
+    )
+
+    val HOME = Location(HOME_ID, "Home Ground", listOf(Places.ATELIER, Places.CAVE, Places.OBSERVATORY))
+    val FOREST = Location(8, "Placeholder Name", listOf(Places.GROVE, Places.RED_RUINS, Places.TEMPLE),
+        hidden = Places.GRAND_LIBRARY, hiddenResearch = 5)
+    val SOUTH = Location(11, "Placeholder Name", listOf(Places.CARAVAN, Places.SEASIDE, Places.SKY),
+        hidden = Places.GALAXY_DOME, hiddenResearch = 5)
+    /** Only one Scene so far (Raphael, 2026-12-05); its other 3 come later. */
+    val MOUNTAIN = Location(14, "Placeholder Name", listOf(Places.UNNAMED_TEMPLE))
+    /** Locations that have Scenes today. The others stay in the fog. */
+    val playable = listOf(HOME, FOREST, SOUTH, MOUNTAIN)
+    fun byId(id: Int): Location? = playable.firstOrNull { it.id == id }
+
+    private fun prefs(ctx: Context) = ctx.getSharedPreferences("gogo_atlas", Context.MODE_PRIVATE)
+
+    fun opened(ctx: Context): List<Location> =
+        (prefs(ctx).getString("open", "$HOME_ID") ?: "$HOME_ID").split(',').mapNotNull { it.toIntOrNull()?.let(::byId) }
+
+    fun isOpen(ctx: Context, loc: Location) = opened(ctx).any { it.id == loc.id }
+
+    /** Closed Locations a ley line can grow toward (none once the demo cap is reached). */
+    fun frontier(ctx: Context): List<Location> {
+        val o = opened(ctx)
+        return if (o.size >= DEMO_CAP) emptyList() else playable.filter { p -> o.none { it.id == p.id } }
+    }
+
+    /** The Location the ley line grows toward: the player's pick if it's in the fog, else the first one. */
+    fun nextLocation(ctx: Context): Location? {
+        val f = frontier(ctx)
+        return f.firstOrNull { it.id == target(ctx) } ?: f.firstOrNull()
+    }
+
+    /** Opens every Location the explorer points pay for. Returns the new ones. */
+    @Synchronized
+    fun unlock(ctx: Context, points: Long): List<Location> {
+        val o = opened(ctx).toMutableList()
+        val added = ArrayList<Location>()
+        while (o.size < DEMO_CAP && points >= Levels.locationCost(o.size + 1)) {
+            val next = nextLocation(ctx) ?: break
+            o += next; added += next
+            prefs(ctx).edit().putString("open", o.joinToString(",") { it.id.toString() }).apply()
+            if (target(ctx) == next.id) setTarget(ctx, 0)
+        }
+        return added
+    }
+
+    /** How far the growing ley line has got, 0..1 (1 when the curse wall stops it). */
+    fun leyFrac(ctx: Context, points: Long): Float {
+        val n = opened(ctx).size
+        if (n >= DEMO_CAP) return 1f
+        val from = Levels.locationCost(n); val to = Levels.locationCost(n + 1)
+        return ((points - from).toFloat() / (to - from)).coerceIn(0f, 1f)
+    }
+
+    fun pointsToNext(ctx: Context, points: Long): Long? {
+        val n = opened(ctx).size
+        return if (n >= DEMO_CAP) null else (Levels.locationCost(n + 1) - points).coerceAtLeast(0)
+    }
+
+    fun locationOf(p: Place): Location? = playable.firstOrNull { p in it.scenes || p == it.hidden }
+
+    /** Open Scenes of a Location: the 3 open ones, plus the Hidden one once Research is high enough. */
+    fun scenes(loc: Location, researchLv: Int): List<Place> =
+        loc.scenes + listOfNotNull(loc.hidden?.takeIf { researchLv >= loc.hiddenResearch })
+
+    // ---- player choices
+    /** A Location tapped on the Map: walks head there (or the ley line grows there). 0 = none, she wanders. */
+    fun target(ctx: Context): Int = prefs(ctx).getInt("target", 0)
+    fun setTarget(ctx: Context, id: Int) = prefs(ctx).edit().putInt("target", id).apply()
+
+    /** Stay (true): after walks she goes back to the Scene picked on the Map. Roam: she moves around. */
+    fun stay(ctx: Context): Boolean = prefs(ctx).getBoolean("stay", false)
+    fun setStay(ctx: Context, on: Boolean) = prefs(ctx).edit().putBoolean("stay", on).apply()
+    fun stayScene(ctx: Context): Place? = Places.byId(prefs(ctx).getString("stayScene", null))
+    fun setStayScene(ctx: Context, p: Place) = prefs(ctx).edit().putString("stayScene", p.id).apply()
+
+    /** The Scene she was last in, so she's still there next time the app opens. */
+    fun lastScene(ctx: Context): Place? = Places.byId(prefs(ctx).getString("scene", null))
+    fun setScene(ctx: Context, p: Place) {
+        if (p == Places.TRAIL) return
+        val loc = locationOf(p) ?: return
+        prefs(ctx).edit().putString("scene", p.id)
+            .putInt("lootCap", (if (p == loc.hidden) loc.hiddenCap else loc.cap).ordinal).apply()
+    }
+
+    /** On a Trail, finds use the caps of the Location she walks toward. */
+    fun setTrailCap(ctx: Context, toward: Location) =
+        prefs(ctx).edit().putInt("lootCap", toward.cap.ordinal).apply()
+
+    fun lootCap(ctx: Context): Rarity = Rarity.entries[prefs(ctx).getInt("lootCap", Rarity.UNCOMMON.ordinal)]
+
+    /** Test tool: open the next Location without the steps. */
+    fun forceOpenNext(ctx: Context) {
+        val next = nextLocation(ctx) ?: return
+        val o = opened(ctx) + next
+        prefs(ctx).edit().putString("open", o.joinToString(",") { it.id.toString() }).apply()
+    }
+
+    fun clear(ctx: Context) = prefs(ctx).edit().clear().apply()
+}

@@ -19,6 +19,7 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
         // Works in the background only with Health Connect's background permission (Android 15+); null otherwise.
         val hc = Health.dailySteps(applicationContext)
         GogoLog.sync(applicationContext, counter, hcDays = hc)
+        DailyNote.maybeSend(applicationContext)
         return Result.success()
     }
 

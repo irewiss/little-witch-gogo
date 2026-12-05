@@ -5,14 +5,46 @@ import org.json.JSONArray
 import kotlin.random.Random
 
 /**
- * Gogo's two levels, from the milestones doc (2026-12-03).
- * Exploration grows with lifetime steps, Research with lifetime research minutes.
+ * Gogo's two levels (map doc, 2026-12-05): fast first levels, then each one costs more,
+ * because the red crystal curse holds the far land.
+ * Exploration grows with explorer points (steps, plus research minutes counted for the ley lines),
+ * Research with lifetime research minutes.
  */
 object Levels {
-    private val EXPLORE = longArrayOf(100, 250, 500, 1_000, 2_000, 3_000, 5_000, 7_500, 10_000, 15_000, 25_000, 40_000, 60_000, 100_000, 150_000)
-    private const val EXPLORE_STEP = 50_000L
-    private val RESEARCH = longArrayOf(2, 5, 10, 20, 30, 45, 60, 90, 120, 180, 300, 480, 720, 1_200, 2_400)
-    private const val RESEARCH_STEP = 1_200L
+    /** Explorer points for levels 2..5; Location 2 opens at level 5 (2,000 points). */
+    private val EXPLORE_START = longArrayOf(150, 400, 900, 2_000)
+    /** Each next Location costs this much more than the previous one, split over 3 levels. */
+    const val LOCATION_RATIO = 1.25
+    const val FIRST_LOCATION_COST = 2_000L
+    private val EXPLORE: LongArray = run {
+        val out = EXPLORE_START.toMutableList()
+        var total = FIRST_LOCATION_COST.toDouble()
+        var cost = FIRST_LOCATION_COST.toDouble()
+        repeat(60) {
+            cost *= LOCATION_RATIO
+            repeat(3) { total += cost / 3; out += Math.round(total) }
+        }
+        out.toLongArray()
+    }
+    private const val EXPLORE_STEP = 5_000_000L
+    /** Research 5 (the first Hidden Scene) after about 600 minutes: day 2 or 3. Then each level costs 15% more. */
+    private val RESEARCH: LongArray = run {
+        val out = mutableListOf(30L, 90L, 240L, 600L)
+        var total = 600.0
+        var span = 250.0
+        repeat(80) { total += span; out += Math.round(total); span *= 1.15 }
+        out.toLongArray()
+    }
+    private const val RESEARCH_STEP = 1_000_000L
+
+    /** Explorer points at which the [n]th Location opens (n = 2 is the first after home). */
+    fun locationCost(n: Int): Long {
+        if (n <= 1) return 0L
+        var total = FIRST_LOCATION_COST.toDouble()
+        var cost = FIRST_LOCATION_COST.toDouble()
+        for (i in 3..n) { cost *= LOCATION_RATIO; total += cost }
+        return Math.round(total)
+    }
 
     /** [level] starts at 1; [floor] and [next] are the totals where this level started and where the next one starts. */
     data class Lv(val level: Int, val value: Long, val floor: Long, val next: Long) {

@@ -39,6 +39,7 @@ class MainActivity : ComponentActivity() {
         val startPanel = intent.getStringExtra("panel")
         // Sample finds and discoveries, so the screenshots show filled windows.
         if (intent.getBooleanExtra("demoData", false)) GogoLog.setPouic(this, true)
+        if (intent.getBooleanExtra("mapDemo", false) && Atlas.opened(this).size < 2) Atlas.forceOpenNext(this)
         if (intent.getBooleanExtra("demoData", false) && Loot.collection(this).isEmpty()) {
             Loot.add(this, Loot.items.filterIndexed { i, _ -> i % 3 != 1 })
             repeat(9) { Discoveries.discover(this) }

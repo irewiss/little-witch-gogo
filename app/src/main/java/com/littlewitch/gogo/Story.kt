@@ -91,10 +91,19 @@ object Story {
     // Speech bubbles.
     fun bubble(anim: Anim?, tod: TimeOfDay): String = when (anim) {
         null -> ""
+        Anim.JUMP_RIGHT, Anim.JUMP_LEFT -> Trips.puddle()
         Anim.SLEEPING -> listOf("Zzz… five more minutes…", "(snore) …more tea…", "Zzz… no puddles… Zzz").pick()
         Anim.READING -> listOf(
             "Shh, this chapter is getting good.", "Page 112… crystals can hum?!",
             "I do my research while you're on your phone!", "This book smells like old tea.",
+        ).pick()
+        Anim.RESEARCH_THINK -> listOf(
+            "Wait… if crystals hum, can they hear?", "Hmm. That footnote is lying.",
+            "So THAT's why the statues face east…", "Note to self: never trust page 40.",
+        ).pick()
+        Anim.PURIFY -> listOf(
+            "Shh… I'm calming this one down.", "Red means angry. Let's fix that.",
+            "There, there. Nobody's trading you anymore.", "One more crystal set free!",
         ).pick()
         Anim.THINKING -> listOf("Hmm… what if I add more cinnamon?", "Oh! I have an idea!", "Wait, wait, I almost got it…").pick()
         Anim.STRETCHING -> listOf("Mmmh… good morning!", "Morning! Did you sleep well?").pick()
@@ -136,6 +145,11 @@ object Story {
         "Gogo reached Exploration level $lv. Her boots are proud of her.",
         "Exploration level $lv! She marked it on the map with a tiny star.",
         "Exploration level $lv. She knows a few more shortcuts now, and a few more puddles to avoid.",
+    ).pick()
+
+    fun locationOpened(loc: Location): String = listOf(
+        "The ley line reached ${loc.name}. The fog rolled back and Gogo could see new roofs, new trees, new puddles.",
+        "A new place on the map: ${loc.name}! Gogo drew a little star next to it, then a bigger one.",
     ).pick()
 
     fun researchLevel(lv: Int): String =

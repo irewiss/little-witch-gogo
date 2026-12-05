@@ -8,6 +8,7 @@ ACT=$PKG/.MainActivity
 mkdir -p screens
 adb install -r "$APK"
 adb shell pm grant $PKG android.permission.ACTIVITY_RECOGNITION || true
+adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
 adb shell appops set $PKG GET_USAGE_STATS allow || true
 adb shell settings put system accelerometer_rotation 0
 adb shell settings put system user_rotation 1
@@ -67,9 +68,49 @@ launch --ez skipWelcome true --es force DISCOVERY
 sleep 22
 shot 15-discovery
 
+launch --ez skipWelcome true --es panel steps
+sleep 20
+shot 18-steps
+
 launch --ez skipWelcome true --es force CHEST
 sleep 21
 shot 16-chest
 sleep 1
 shot 17-chest-later
+launch --ez skipWelcome true --es force READING
+sleep 21
+shot 19-research-write
+
+launch --ez skipWelcome true --es force RESEARCH_THINK
+sleep 21
+shot 20-research-think
+
+launch --ez skipWelcome true --es force PURIFY
+sleep 21
+shot 21-purify
+
+launch --ez skipWelcome true --es force SLEEPING --ez demoData true
+sleep 22
+shot 22-sleeping
+sleep 2
+sleep 1
+shot 23-sleeping-cloud
+sleep 1
+shot 24-sleeping-cloud-later
+launch --ez skipWelcome true --es panel map
+sleep 20
+shot 25-map-day1
+
+launch --ez skipWelcome true --es panel map --ez mapDemo true
+sleep 20
+shot 26-map-second-location
+
+launch --ez skipWelcome true --es force JUMP_RIGHT
+sleep 21
+shot 27-puddle-jump
+sleep 1
+shot 28-puddle-jump-later
+
+adb logcat -d -b crash > screens/crash.txt || true
+adb shell dumpsys meminfo $PKG > screens/meminfo.txt || true
 exit 0
