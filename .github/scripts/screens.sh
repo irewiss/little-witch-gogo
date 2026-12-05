@@ -95,4 +95,6 @@ sleep 2
 shot 23-sleeping-cloud
 sleep 2
 shot 24-sleeping-cloud-later
+adb logcat -d -b crash > screens/crash.txt || true
+adb shell dumpsys meminfo $PKG > screens/meminfo.txt || true
 exit 0

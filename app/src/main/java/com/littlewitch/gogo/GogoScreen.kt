@@ -449,6 +449,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     }
 
     suspend fun playFrames(a: Anim, order: IntProgression) {
+        withContext(Dispatchers.IO) { SpriteBank.frames(ctx, a) }
         anim = a
         for (f in order) {
             frame = f
@@ -620,6 +621,11 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                 else -> pickActivity()
             }
             val (a, durationMs) = next
+            // Decode the frames off the UI thread before the switch.
+            if (a != null) withContext(Dispatchers.IO) {
+                SpriteBank.frames(ctx, a)
+                if (a == Anim.READING) SpriteBank.frames(ctx, Anim.RESEARCH_THINK)
+            }
             if (a != anim) {
                 val previous = anim
                 anim = a

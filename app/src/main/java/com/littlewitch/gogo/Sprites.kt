@@ -63,19 +63,35 @@ const val FRAME_SIZE = 512
 const val CLOUD_FRAMES = 8
 
 object SpriteBank {
-    private val cache = HashMap<Anim, List<ImageBitmap>>()
+    /**
+     * Frames are 1 MB each in memory, so only the animations played most recently are kept
+     * (about [MAX_FRAMES] frames); the rest load again when needed.
+     */
+    private const val MAX_FRAMES = 72
+    private val cache = object : LinkedHashMap<Anim, List<ImageBitmap>>(16, 0.75f, true) {}
 
     @Synchronized
-    fun frames(context: Context, anim: Anim): List<ImageBitmap> =
-        cache.getOrPut(anim) {
-            (1..anim.frames).map { i ->
-                val path = "gogo/${anim.folder}/%02d.webp".format(i)
-                context.assets.open(path).use { BitmapFactory.decodeStream(it).asImageBitmap() }
-            }
+    fun frames(context: Context, anim: Anim): List<ImageBitmap> {
+        cache[anim]?.let { return it }
+        val list = (1..anim.frames).map { i ->
+            val path = "gogo/${anim.folder}/%02d.webp".format(i)
+            context.assets.open(path).use { BitmapFactory.decodeStream(it).asImageBitmap() }
         }
+        cache[anim] = list
+        var total = cache.values.sumOf { it.size }
+        val it = cache.entries.iterator()
+        while (total > MAX_FRAMES && it.hasNext()) {
+            val e = it.next()
+            if (e.key == anim) continue
+            total -= e.value.size
+            it.remove()
+        }
+        return list
+    }
 
+    /** Loads the animations she starts with; the others load the first time they play. */
     fun loadAll(context: Context) {
-        Anim.entries.forEach { frames(context, it) }
+        listOf(Anim.IDLE, Anim.READING, Anim.RESEARCH_THINK, Anim.SLEEPING, Anim.POUIC_IDLE).forEach { frames(context, it) }
         cloud(context)
     }
 
