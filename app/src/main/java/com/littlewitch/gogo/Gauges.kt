@@ -47,6 +47,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.platform.LocalContext
@@ -86,62 +88,83 @@ private fun angleFor(steps: Long): Float = 360f * (steps.coerceIn(0, DIAL_STEPS)
 private fun DrawScope.polar(c: Offset, r: Float, deg: Float) =
     Offset(c.x + r * sin(deg * PI.toFloat() / 180f), c.y - r * cos(deg * PI.toFloat() / 180f))
 
+/** Raphael's dial and hands (2026-12-05). */
+class DialArt(val face: ImageBitmap, val long: ImageBitmap, val short: ImageBitmap)
+
+@Composable
+fun rememberDialArt(): DialArt {
+    val face = ImageBitmap.imageResource(R.drawable.ui_dial_face)
+    val long = ImageBitmap.imageResource(R.drawable.ui_hand_long)
+    val short = ImageBitmap.imageResource(R.drawable.ui_hand_short)
+    return remember(face, long, short) { DialArt(face, long, short) }
+}
+
+/** Gear-teeth radius over half the face image (the image is centred on the dial, crown included). */
+private const val FACE_TEETH = 0.8106f
+/** Centre of each hand's pivot ring, from the top, as a fraction of the hand image height. */
+private const val LONG_PIVOT = 0.9354f
+private const val SHORT_PIVOT = 0.909f
+
+/** Draws a hand pointing at [deg] (clockwise from XII), turning around its pivot ring at [c]. */
+private fun DrawScope.drawHand(img: ImageBitmap, pivotFrac: Float, c: Offset, length: Float, deg: Float) {
+    val k = length / (img.height * pivotFrac)
+    val w = img.width * k
+    val h = img.height * k
+    rotate(deg, c) {
+        drawImage(
+            img, IntOffset.Zero, IntSize(img.width, img.height),
+            IntOffset((c.x - w / 2f).roundToInt(), (c.y - h * pivotFrac).roundToInt()),
+            IntSize(w.roundToInt(), h.roundToInt()), filterQuality = FilterQuality.High,
+        )
+    }
+}
+
 /**
- * A Victorian clock face used as the step gauge: brass gear rim, roman numerals, a teal arc that fills
- * clockwise from XII (full at [DIAL_STEPS]), a chest mark at every daily chest, and an ornate hand.
- * With [gogo], she walks on top of the rim at the tip of the gauge.
+ * The step gauge on Raphael's Victorian dial: a teal arc that fills clockwise from the top (full at [DIAL_STEPS]),
+ * a chest mark at every daily chest, the long hand on today's steps and, with [dayFrac], the short hand on the
+ * progress of the day. With [gogo], she walks on top of the rim at the tip of the gauge.
  */
 private fun DrawScope.drawStepDial(
-    steps: Long, tm: TextMeasurer?, gogo: ImageBitmap?, sweep: Float, detailed: Boolean,
+    steps: Long, tm: TextMeasurer?, gogo: ImageBitmap?, sweep: Float, detailed: Boolean, art: DialArt, dayFrac: Float? = null,
 ) {
     val c = Offset(size.width / 2, size.height / 2)
-    val gogoRoom = if (gogo != null) 0.30f else 0f
-    val R = min(size.width, size.height) / 2 * (1f - gogoRoom) // outer radius of the gear rim
+    // Room for Gogo above the rim, or at least for the crown.
+    val room = if (gogo != null) 0.30f else 0.16f
+    val R = min(size.width, size.height) / 2 * (1f - room) // radius of the gear teeth
     val u = R / 100f
     val angle = angleFor(steps)
 
-    // Gear teeth around the rim.
-    val teeth = if (detailed) 36 else 18
-    val gear = Path()
-    for (i in 0 until teeth * 2) {
-        val a0 = i * 180f / teeth
-        val rr = if (i % 2 == 0) R else R * 0.94f
-        val p1 = polar(c, rr, a0); val p2 = polar(c, rr, a0 + 180f / teeth)
-        if (i == 0) gear.moveTo(p1.x, p1.y) else gear.lineTo(p1.x, p1.y)
-        gear.lineTo(p2.x, p2.y)
-    }
-    gear.close()
-    drawPath(gear, Brush.sweepGradient(listOf(Brass2, Brass1, Brass3, Brass2, Brass1, Brass3, Brass2), c))
-    drawPath(gear, DialInk, style = Stroke(1.6f * u))
-    // Bezel and face.
-    drawCircle(Brush.radialGradient(listOf(Brass1, Brass3), c, R * 0.92f), R * 0.90f, c)
-    drawCircle(DialInk, R * 0.90f, c, style = Stroke(1.4f * u))
-    drawCircle(Brush.radialGradient(listOf(Face1, Face2), c, R * 0.84f), R * 0.82f, c)
-    drawCircle(DialInk.copy(alpha = 0.6f), R * 0.82f, c, style = Stroke(1f * u))
+    val half = R / FACE_TEETH
+    drawImage(
+        art.face, IntOffset.Zero, IntSize(art.face.width, art.face.height),
+        IntOffset((c.x - half).roundToInt(), (c.y - half).roundToInt()),
+        IntSize((half * 2).roundToInt(), (half * 2).roundToInt()), filterQuality = FilterQuality.High,
+    )
 
-    // Gauge track and fill.
-    val tr = R * 0.70f
-    val tw = 9f * u
+    // Gauge track and fill, just inside the painted filigree.
+    val tr = R * 0.64f
+    val tw = (if (detailed) 6f else 9f) * u
     val tl = Offset(c.x - tr, c.y - tr)
-    drawArc(DialInk.copy(alpha = 0.18f), 0f, 360f, false, tl, Size(tr * 2, tr * 2), style = Stroke(tw))
+    drawArc(DialInk.copy(alpha = 0.14f), 0f, 360f, false, tl, Size(tr * 2, tr * 2), style = Stroke(tw))
     if (angle > 0f) {
         drawArc(
             Brush.sweepGradient(listOf(StepTealLight, StepTeal, StepTealLight), c), -90f, angle * sweep, false, tl,
             Size(tr * 2, tr * 2), style = Stroke(tw, cap = StrokeCap.Round)
         )
     }
-    // Minute ticks and numerals.
-    for (i in 0 until 60) {
-        val a = i * 6f
-        val major = i % 5 == 0
-        drawLine(DialInk.copy(alpha = if (major) 0.8f else 0.35f), polar(c, R * 0.80f, a), polar(c, R * (if (major) 0.75f else 0.775f), a),
-            strokeWidth = (if (major) 1.6f else 0.8f) * u)
+    if (detailed) {
+        for (i in 0 until 60) {
+            val a = i * 6f
+            val major = i % 5 == 0
+            drawLine(DialInk.copy(alpha = if (major) 0.7f else 0.3f), polar(c, tr - tw * 0.9f, a), polar(c, tr - tw * (if (major) 1.9f else 1.5f), a),
+                strokeWidth = (if (major) 1.4f else 0.7f) * u)
+        }
     }
     if (tm != null) {
-        val st = TextStyle(color = DialInk, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = (9f * u).toSp())
+        val st = TextStyle(color = DialInk, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = (8f * u).toSp())
         ROMAN.forEachIndexed { i, n ->
             val l = tm.measure(n, st)
-            val p = polar(c, R * 0.555f, i * 30f)
+            val p = polar(c, R * 0.44f, i * 30f)
             drawText(l, topLeft = Offset(p.x - l.size.width / 2f, p.y - l.size.height / 2f))
         }
     }
@@ -149,31 +172,18 @@ private fun DrawScope.drawStepDial(
     GogoLog.CHEST_STEPS.forEach { t ->
         val p = polar(c, tr, angleFor(t))
         val got = steps >= t
-        val s = (if (detailed) 6.5f else 7.5f) * u
+        val s = (if (detailed) 6f else 7.5f) * u
         rotate(angleFor(t), p) {
             drawRoundRect(if (got) ChestRed else Color(0xFF6B4A33), Offset(p.x - s, p.y - s * 0.75f), Size(s * 2, s * 1.5f), CornerRadius(s * 0.3f))
             drawRoundRect(Brass1, Offset(p.x - s, p.y - s * 0.75f), Size(s * 2, s * 1.5f), CornerRadius(s * 0.3f), style = Stroke(0.9f * u))
             drawLine(Brass1, Offset(p.x - s, p.y - s * 0.15f), Offset(p.x + s, p.y - s * 0.15f), strokeWidth = 0.9f * u)
         }
     }
-    // The hand: a slim spear with a fleur-shaped counterweight.
-    rotate(angle * sweep, c) {
-        val tip = Offset(c.x, c.y - R * 0.62f)
-        val hand = Path().apply {
-            moveTo(tip.x, tip.y)
-            lineTo(c.x + 3.2f * u, c.y - R * 0.48f)
-            lineTo(c.x + 1.6f * u, c.y)
-            lineTo(c.x - 1.6f * u, c.y)
-            lineTo(c.x - 3.2f * u, c.y - R * 0.48f)
-            close()
-        }
-        drawPath(hand, DialInk)
-        drawCircle(DialInk, 5f * u, Offset(c.x, c.y + R * 0.16f))
-        drawCircle(Brass1, 2.2f * u, Offset(c.x, c.y + R * 0.16f))
-        drawCircle(DialInk, 4f * u, Offset(c.x, c.y - R * 0.40f), style = Stroke(1.4f * u))
-    }
-    drawCircle(Brush.radialGradient(listOf(Brass1, Brass3), c, 6f * u), 6f * u, c)
-    drawCircle(DialInk, 6f * u, c, style = Stroke(1.2f * u))
+    // Short hand: progress of the day (a full turn is 100%). Long hand: today's steps.
+    if (dayFrac != null) drawHand(art.short, SHORT_PIVOT, c, R * 0.40f, 360f * dayFrac.coerceIn(0f, 1f) * sweep)
+    drawHand(art.long, LONG_PIVOT, c, R * 0.60f, angle * sweep)
+    drawCircle(Brush.radialGradient(listOf(Brass1, Brass3), c, 4.5f * u), 4.5f * u, c)
+    drawCircle(DialInk, 4.5f * u, c, style = Stroke(1f * u))
 
     // Gogo on top of the rim, at the tip of the gauge.
     if (gogo != null) {
@@ -181,7 +191,7 @@ private fun DrawScope.drawStepDial(
         withTransform({ rotate(angle * sweep, c) }) {
             drawImage(
                 gogo, IntOffset.Zero, IntSize(gogo.width, gogo.height),
-                IntOffset((c.x - FRAME_SIZE / 2f * k).roundToInt(), (c.y - R * 0.97f - Anim.WALK_RIGHT.floorY * k).roundToInt()),
+                IntOffset((c.x - FRAME_SIZE / 2f * k).roundToInt(), (c.y - R * 0.99f - Anim.WALK_RIGHT.floorY * k).roundToInt()),
                 IntSize((FRAME_SIZE * k).roundToInt(), (FRAME_SIZE * k).roundToInt()),
                 filterQuality = FilterQuality.High,
             )
@@ -197,7 +207,8 @@ fun MiniStepDial(steps: Long, hint: String?, badge: Boolean, modifier: Modifier 
         horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(96.dp), contentAlignment = Alignment.Center) {
             NewGlow(badge, Modifier.fillMaxSize())
-            Canvas(Modifier.fillMaxSize()) { drawStepDial(steps, null, null, 1f, detailed = false) }
+            val art = rememberDialArt()
+            Canvas(Modifier.fillMaxSize()) { drawStepDial(steps, null, null, 1f, detailed = false, art = art) }
             if (badge) NewDot(Modifier.align(Alignment.TopEnd))
         }
         GaugeLabel(nf.format(steps) + " steps", hint ?: GogoLog.nextChestAt(steps)?.let { "chest at ${nf.format(it)}" } ?: "all chests found")
@@ -218,91 +229,50 @@ private fun GaugeLabel(title: String, sub: String) {
 }
 
 /**
- * Research gauge: a glass alembic on a brass stand. The flask fills with amber as the Research level
- * progresses ([frac]), bubbles rise, and a drop falls into the small vial now and then.
+ * Research gauge: Raphael's distillery (2026-12-05). The turquoise liquid rises from the bottom as the
+ * Research level progresses ([frac]); bubbles rise in the big flask while she researches.
  */
 @Composable
 fun Distillery(frac: Float, title: String, sub: String, active: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
     val t by rememberInfiniteTransition(label = "still").animateFloat(
         0f, 1f, infiniteRepeatable(tween(4_000, easing = LinearEasing), RepeatMode.Restart), label = "t"
     )
+    val empty = ImageBitmap.imageResource(R.drawable.ui_still_empty)
+    val liquid = ImageBitmap.imageResource(R.drawable.ui_still_liquid)
     Column(modifier.clickable(remember { MutableInteractionSource() }, null, onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally) {
-        Canvas(Modifier.size(width = 112.dp, height = 96.dp)) { drawDistillery(frac.coerceIn(0f, 1f), t, active) }
+        Canvas(Modifier.size(100.dp)) { drawDistillery(frac.coerceIn(0f, 1f), t, active, empty, liquid) }
         GaugeLabel(title, sub)
     }
 }
 
-private fun DrawScope.drawDistillery(frac: Float, t: Float, active: Boolean) {
-    val u = size.height / 100f
-    val fc = Offset(38f * u, 58f * u) // flask centre
-    val fr = 27f * u
-    val glass = Color.White
-    // Stand: brass ring and legs under the flask, a little burner flame when active.
-    drawLine(Brass3, Offset(fc.x - 20 * u, 97 * u), Offset(fc.x - 14 * u, 82 * u), strokeWidth = 3 * u)
-    drawLine(Brass3, Offset(fc.x + 20 * u, 97 * u), Offset(fc.x + 14 * u, 82 * u), strokeWidth = 3 * u)
+/** Top and bottom of the liquid in the art, as fractions of its height. */
+private const val LIQ_TOP = 0.048f
+private const val LIQ_BOT = 0.859f
+
+private fun DrawScope.drawDistillery(frac: Float, t: Float, active: Boolean, empty: ImageBitmap, liquid: ImageBitmap) {
+    val w = size.width
+    val h = size.height
+    val dst = IntSize(w.roundToInt(), h.roundToInt())
+    drawImage(empty, IntOffset.Zero, IntSize(empty.width, empty.height), IntOffset.Zero, dst, filterQuality = FilterQuality.High)
+    if (frac <= 0f) return
+    val f = 0.04f + 0.96f * frac
+    val level = h * (LIQ_BOT - (LIQ_BOT - LIQ_TOP) * f)
+    clipRect(top = level) {
+        drawImage(liquid, IntOffset.Zero, IntSize(liquid.width, liquid.height), IntOffset.Zero, dst, filterQuality = FilterQuality.High)
+    }
+    // Bubbles in the big flask, below the liquid's surface.
     if (active) {
-        val fl = 4f * u * (1f + 0.25f * sin(t * 2 * PI.toFloat() * 6))
-        drawOval(Brush.radialGradient(listOf(Color(0xFFFFF1B0), Color(0xFFFF9A2E), Color.Transparent), Offset(fc.x, 92 * u), fl * 1.6f),
-            Offset(fc.x - fl, 92 * u - fl * 1.6f), Size(fl * 2, fl * 2.6f))
-    }
-    // Condenser tube from the neck down into the vial on the right.
-    val tube = Path().apply {
-        moveTo(fc.x + 4 * u, fc.y - fr - 14 * u)
-        cubicTo(fc.x + 22 * u, fc.y - fr - 26 * u, 78 * u, 14 * u, 86 * u, 52 * u)
-    }
-    drawPath(tube, Brass3, style = Stroke(4.2f * u, cap = StrokeCap.Round))
-    drawPath(tube, Brass1, style = Stroke(1.8f * u, cap = StrokeCap.Round))
-    // Receiving vial.
-    val vx = 86 * u; val vTop = 56 * u; val vBot = 92 * u
-    drawRoundRect(glass.copy(alpha = 0.16f), Offset(vx - 8 * u, vTop), Size(16 * u, vBot - vTop), CornerRadius(7 * u))
-    val vialLevel = vBot - (vBot - vTop) * (0.15f + 0.55f * frac)
-    drawRoundRect(Color(0xFF6FD0D0).copy(alpha = 0.85f), Offset(vx - 7 * u, vialLevel), Size(14 * u, vBot - vialLevel - 1 * u), CornerRadius(6 * u))
-    drawRoundRect(glass.copy(alpha = 0.85f), Offset(vx - 8 * u, vTop), Size(16 * u, vBot - vTop), CornerRadius(7 * u), style = Stroke(1.6f * u))
-    // A drop falling from the tube into the vial.
-    if (active) {
-        val dt = (t * 2f) % 1f
-        if (dt < 0.6f) drawCircle(Color(0xFF6FD0D0), 1.8f * u, Offset(vx, 54 * u + dt / 0.6f * (vialLevel - 54 * u)))
-    }
-    // Flask: round body and a neck.
-    val body = Path().apply {
-        addOval(androidx.compose.ui.geometry.Rect(fc, fr))
-        addRect(androidx.compose.ui.geometry.Rect(fc.x - 6 * u, fc.y - fr - 16 * u, fc.x + 6 * u, fc.y - fr + 4 * u))
-    }
-    drawPath(body, glass.copy(alpha = 0.14f))
-    // Liquid, clipped to the round body.
-    val level = fc.y + fr - 2 * fr * (0.08f + 0.86f * frac)
-    clipPath(Path().apply { addOval(androidx.compose.ui.geometry.Rect(fc, fr - 1.2f * u)) }) {
-        val wave = Path().apply {
-            moveTo(fc.x - fr, fc.y + fr)
-            lineTo(fc.x - fr, level)
-            var x = fc.x - fr
-            while (x <= fc.x + fr) {
-                lineTo(x, level + 1.6f * u * sin((x / u) * 0.22f + t * 2 * PI.toFloat() * 2))
-                x += 2 * u
-            }
-            lineTo(fc.x + fr, fc.y + fr)
-            close()
-        }
-        drawPath(wave, Brush.verticalGradient(listOf(Color(0xFFFFE7A8), Color(0xFFF2B950), Color(0xFFC9852A)), level, fc.y + fr))
-        if (active) {
-            for (i in 0 until 5) {
-                val bt = (t * 1.5f + i * 0.21f) % 1f
-                val bx = fc.x - fr * 0.5f + fr * (i * 0.23f)
-                val by = fc.y + fr - bt * (fc.y + fr - level)
-                drawCircle(Color.White.copy(alpha = 0.7f * (1f - bt)), (1.2f + i % 3) * u * 0.8f, Offset(bx, by))
-            }
+        val fc = Offset(0.266f * w, 0.63f * h)
+        val bottom = fc.y + 0.08f * h
+        val top = maxOf(level, fc.y - 0.09f * h)
+        if (top < bottom) for (i in 0 until 5) {
+            val bt = (t * 1.5f + i * 0.21f) % 1f
+            val bx = fc.x + (i - 2) * 0.045f * w
+            val by = bottom - bt * (bottom - top)
+            drawCircle(Color.White.copy(alpha = 0.75f * (1f - bt)), (0.6f + i % 3 * 0.35f) * h / 100f, Offset(bx, by))
         }
     }
-    // Glass outline and highlights.
-    drawCircle(glass.copy(alpha = 0.9f), fr, fc, style = Stroke(1.8f * u))
-    drawRect(glass.copy(alpha = 0.9f), Offset(fc.x - 6 * u, fc.y - fr - 16 * u), Size(12 * u, 18 * u), style = Stroke(1.6f * u))
-    drawArc(glass.copy(alpha = 0.6f), 200f, 60f, false, Offset(fc.x - fr * 0.75f, fc.y - fr * 0.75f), Size(fr * 1.5f, fr * 1.5f),
-        style = Stroke(2.4f * u, cap = StrokeCap.Round))
-    // Cork.
-    drawRoundRect(Color(0xFF9C6B45), Offset(fc.x - 5 * u, fc.y - fr - 21 * u), Size(10 * u, 6 * u), CornerRadius(1.5f * u))
-    // Glow when nearly full.
-    if (frac > 0.85f) drawCircle(Color(0xFFFFE7A8).copy(alpha = 0.18f + 0.12f * sin(t * 2 * PI.toFloat() * 2)), fr * 1.25f, fc)
 }
 
 // ---------------------------------------------------------------- "new" markers
@@ -360,6 +330,7 @@ fun StepsPanel(
     val nf = remember { NumberFormat.getIntegerInstance() }
     val tm = rememberTextMeasurer()
     val frames = remember { SpriteBank.frames(ctx, Anim.WALK_RIGHT) }
+    val art = rememberDialArt()
     val anim = rememberInfiniteTransition(label = "dial")
     val f by anim.animateFloat(0f, 8f, infiniteRepeatable(tween(8 * 110, easing = LinearEasing)), label = "f")
     // The gauge sweeps up to today's steps when the screen opens.
@@ -368,7 +339,7 @@ fun StepsPanel(
         Row(Modifier.fillMaxSize()) {
             BoxWithConstraints(Modifier.fillMaxHeight().aspectRatio(1f), contentAlignment = Alignment.Center) {
                 Canvas(Modifier.fillMaxSize()) {
-                    drawStepDial(steps, tm, frames[f.toInt().coerceIn(0, 7)], sweep, detailed = true)
+                    drawStepDial(steps, tm, frames[f.toInt().coerceIn(0, 7)], sweep, detailed = true, art = art, dayFrac = dayProgress)
                 }
             }
             Spacer(Modifier.width(18.dp))
@@ -403,7 +374,7 @@ fun StepsPanel(
                         style = TextStyle(fontFeatureSettings = "lnum"))
                 }
                 GoldBar(dayProgress, BarColor.LILAC, height = 10.dp)
-                Text("Steps and research both fill it: ${nf.format(steps)} steps and ${Story.duration(phoneMin)} of research so far.",
+                Text("Shown by the short hand. Steps and research both fill it: ${nf.format(steps)} steps and ${Story.duration(phoneMin)} of research so far.",
                     color = Color.White.copy(alpha = 0.65f), fontSize = 11.sp, style = TextStyle(fontFeatureSettings = "lnum"))
             }
         }

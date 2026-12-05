@@ -186,7 +186,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     var seenLog by remember { mutableLongStateOf(prefs.getLong("seenLog", 0L)) }
     var seenItems by remember { mutableStateOf(Seen.counts(prefs, "seenItems")) }
     var seenDisc by remember { mutableStateOf(Seen.ids(prefs, "seenDisc")) }
-    var seenSteps by remember { mutableStateOf(prefs.getString("seenSteps", "") ?: "") }
+    var seenSteps by remember { mutableStateOf(prefs.getString("seenStepsMenu", "") ?: "") }
     /** Items and discoveries that were new when their window opened, marked inside it. */
     var newItemIds by remember { mutableStateOf(emptySet<String>()) }
     var newDiscIds by remember { mutableStateOf(emptySet<String>()) }
@@ -786,7 +786,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     fun openSteps() {
         Sound.play(Sound.Sfx.CLICK); closeAll(); showSteps = true
         seenSteps = stepsKey + stepsToday
-        prefs.edit().putString("seenSteps", seenSteps).apply()
+        prefs.edit().putString("seenStepsMenu", seenSteps).apply()
     }
 
     BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black)) {
