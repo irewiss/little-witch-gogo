@@ -67,6 +67,10 @@ launch --ez skipWelcome true --es force DISCOVERY
 sleep 22
 shot 15-discovery
 
+launch --ez skipWelcome true --es panel steps
+sleep 20
+shot 18-steps
+
 launch --ez skipWelcome true --es force CHEST
 sleep 21
 shot 16-chest

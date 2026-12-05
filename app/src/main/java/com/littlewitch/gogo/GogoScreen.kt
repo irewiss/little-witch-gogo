@@ -181,6 +181,15 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     var showLog by remember { mutableStateOf(false) }
     var showInventory by remember { mutableStateOf(startPanel == "inventory") }
     var showGrimoire by remember { mutableStateOf(startPanel == "grimoire") }
+    var showSteps by remember { mutableStateOf(startPanel == "steps") }
+    // What each menu held the last time it was opened, for the "new" markers.
+    var seenLog by remember { mutableLongStateOf(prefs.getLong("seenLog", 0L)) }
+    var seenItems by remember { mutableStateOf(Seen.counts(prefs, "seenItems")) }
+    var seenDisc by remember { mutableStateOf(Seen.ids(prefs, "seenDisc")) }
+    var seenSteps by remember { mutableStateOf(prefs.getString("seenSteps", "") ?: "") }
+    /** Items and discoveries that were new when their window opened, marked inside it. */
+    var newItemIds by remember { mutableStateOf(emptySet<String>()) }
+    var newDiscIds by remember { mutableStateOf(emptySet<String>()) }
     /** The latest discovery: shown as a card for a few seconds, and opened in the Grimoire on tap. */
     var newDiscovery by remember { mutableStateOf<Discovery?>(null) }
     var discoveryPending by remember { mutableStateOf<Discovery?>(null) }
@@ -710,6 +719,39 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     val researchLv = Levels.research(GogoLog.researchMinutes(ctx, phoneMin))
     val nf = remember { java.text.NumberFormat.getIntegerInstance() }
 
+    // ---- "new" markers: a menu glows until it's opened after something new arrived.
+    val collection = remember(entries, crystals) { Loot.collection(ctx) }
+    val foundDisc = remember(entries) { Discoveries.found(ctx) }
+    val logNew = (entries.firstOrNull()?.time ?: 0L) > seenLog
+    val invNew = collection.any { (i, n) -> n > (seenItems[i.id] ?: 0) } ||
+        crystals.first + crystals.second > (seenItems[Seen.CRYSTALS] ?: 0)
+    val grimNew = foundDisc.any { it !in seenDisc }
+    val stepsKey = "${dayKey()}:"
+    val stepsNew = stepsToday > 0 && stepsToday > (seenSteps.removePrefix(stepsKey).takeIf { seenSteps.startsWith(stepsKey) }?.toLongOrNull() ?: 0L)
+    fun closeAll() { showLog = false; showSettings = false; showInventory = false; showGrimoire = false; showSteps = false }
+    fun openLog() {
+        Sound.play(Sound.Sfx.CLICK); closeAll(); showLog = true
+        seenLog = entries.firstOrNull()?.time ?: seenLog
+        prefs.edit().putLong("seenLog", seenLog).apply()
+    }
+    fun openInventory() {
+        Sound.play(Sound.Sfx.CLICK); closeAll(); showInventory = true
+        newItemIds = collection.filter { (i, n) -> n > (seenItems[i.id] ?: 0) }.keys.map { it.id }.toSet()
+        seenItems = collection.mapKeys { it.key.id } + (Seen.CRYSTALS to crystals.first + crystals.second)
+        Seen.saveCounts(prefs, "seenItems", seenItems)
+    }
+    fun openGrimoire() {
+        Sound.play(Sound.Sfx.CLICK); closeAll(); showGrimoire = true
+        newDiscIds = foundDisc.filter { it !in seenDisc }.toSet()
+        seenDisc = foundDisc.toSet()
+        Seen.saveIds(prefs, "seenDisc", seenDisc)
+    }
+    fun openSteps() {
+        Sound.play(Sound.Sfx.CLICK); closeAll(); showSteps = true
+        seenSteps = stepsKey + stepsToday
+        prefs.edit().putString("seenSteps", seenSteps).apply()
+    }
+
     BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black)) {
         val density = LocalDensity.current
         val screen = with(density) { Size(maxWidth.toPx(), maxHeight.toPx()) }
@@ -767,11 +809,12 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
             verticalArrangement = Arrangement.spacedBy(2.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Medallion(R.drawable.ui_ic_quill, "Log") { Sound.play(Sound.Sfx.CLICK); showLog = true; showSettings = false }
-            Medallion(R.drawable.ui_ic_bag, "Inventory") { Sound.play(Sound.Sfx.CLICK); showInventory = true; showLog = false; showSettings = false }
+            Medallion(R.drawable.ui_ic_steps, "Steps", badge = stepsNew) { openSteps() }
+            Medallion(R.drawable.ui_ic_quill, "Log", badge = logNew) { openLog() }
+            Medallion(R.drawable.ui_ic_bag, "Inventory", badge = invNew) { openInventory() }
+            Medallion(R.drawable.ui_ic_grimoire, "Grimoire", badge = grimNew) { openGrimoire() }
             Medallion(R.drawable.ui_ic_craft, "Craft", dim = true) { say("Crafting comes soon! I'm still sorting my jars.") }
-            Medallion(R.drawable.ui_ic_grimoire, "Grimoire") { Sound.play(Sound.Sfx.CLICK); showGrimoire = true; showLog = false; showSettings = false }
-            Medallion(R.drawable.ui_ic_settings, "Settings") { Sound.play(Sound.Sfx.CLICK); showSettings = true; showLog = false }
+            Medallion(R.drawable.ui_ic_settings, "Settings") { Sound.play(Sound.Sfx.CLICK); closeAll(); showSettings = true }
         }
         }
 
@@ -799,20 +842,16 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
             }
         }
 
-        // Three bars, bottom left: walking and research toward the next find, and today's goal.
+        // Bottom left: the research still and the step dial.
         CompositionLocalProvider(LocalDensity provides hudDensity) {
-        ProgressCard(
-            listOf(
-                BarRow("Exploration Lv ${exploreLv.level}", "${nf.format(exploreLv.intoLevel)} / ${nf.format(exploreLv.span)}", exploreLv.frac,
-                    BarColor.TEAL, active = outside || walking,
-                    hint = if (walking && !outside) "heading out…" else if (!walking && outside && force == Force.AUTO) "stopping…" else null),
-                BarRow("Research Lv ${researchLv.level}", "${nf.format(researchLv.intoLevel)} / ${nf.format(researchLv.span)} min", researchLv.frac,
-                    BarColor.AMBER, active = !outside && !walking),
-                BarRow("Today", "${(progress * 100).toInt()}%", progress, BarColor.LILAC, active = false,
-                    hint = GogoLog.nextChestAt(stepsToday)?.let { "chest at ${nf.format(it)}" } ?: "all chests found"),
-            ),
-            Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = 10.dp)
-        )
+        Row(Modifier.align(Alignment.BottomStart).padding(start = 10.dp, bottom = 8.dp), verticalAlignment = Alignment.Bottom,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Distillery(researchLv.frac, "Research Lv ${researchLv.level}",
+                "${nf.format(researchLv.intoLevel)} / ${nf.format(researchLv.span)} min", active = !outside && !walking)
+            MiniStepDial(stepsToday,
+                hint = if (walking && !outside) "heading out…" else if (!walking && outside && force == Force.AUTO) "stopping…" else null,
+                badge = stepsNew) { openSteps() }
+        }
         }
 
         if (showLog) {
@@ -821,17 +860,20 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
             }
         }
         if (showInventory) {
-            InventoryPanel(remember(entries) { Loot.collection(ctx) }, exploreLv, researchLv, crystals.first, crystals.second, onClose = { showInventory = false })
+            InventoryPanel(collection, exploreLv, researchLv, crystals.first, crystals.second, newItemIds, onClose = { showInventory = false })
+        }
+        if (showSteps) {
+            StepsPanel(stepsToday, exploreLv, progress, phoneMin, chestsPending, onClose = { showSteps = false })
         }
         if (showGrimoire) {
-            GrimoirePanel(remember(entries) { Discoveries.found(ctx) }, exploreLv, researchLv,
+            GrimoirePanel(foundDisc, exploreLv, researchLv, newDiscIds,
                 onClose = { showGrimoire = false; newDiscovery = null }, startOn = newDiscovery)
         }
         val toast = newDiscovery
-        if (toast != null && !showGrimoire && !showInventory && !showSettings && !showLog && away == null) {
+        if (toast != null && !showGrimoire && !showInventory && !showSettings && !showLog && !showSteps && away == null) {
             LaunchedEffect(toast) { delay(12_000); if (newDiscovery == toast) newDiscovery = null }
             CompositionLocalProvider(LocalDensity provides hudDensity) {
-                DiscoveryToast(toast, onOpen = { Sound.play(Sound.Sfx.CLICK); showGrimoire = true; showLog = false; showSettings = false; showInventory = false },
+                DiscoveryToast(toast, onOpen = { openGrimoire() },
                     Modifier.align(Alignment.TopCenter).padding(top = 12.dp))
             }
         }

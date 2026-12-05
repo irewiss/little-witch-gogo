@@ -92,14 +92,16 @@ fun TitlePlaque(title: String, subtitle: String, modifier: Modifier = Modifier) 
 
 /** Round cream medallion with a gold scalloped frame; icon above the label, as in the mock-up. */
 @Composable
-fun Medallion(@DrawableRes icon: Int, label: String, size: androidx.compose.ui.unit.Dp = 64.dp, dim: Boolean = false, onClick: () -> Unit) {
+fun Medallion(@DrawableRes icon: Int, label: String, size: androidx.compose.ui.unit.Dp = 64.dp, dim: Boolean = false, badge: Boolean = false, onClick: () -> Unit) {
     val src = remember { MutableInteractionSource() }
     Box(
         Modifier.size(size).alpha(if (dim) 0.72f else 1f)
             .clickable(interactionSource = src, indication = null, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
+        NewGlow(badge, Modifier.fillMaxSize())
         Image(painterResource(R.drawable.ui_medallion), null, Modifier.fillMaxSize())
+        if (badge) NewDot(Modifier.align(Alignment.TopEnd).offset(x = 2.dp, y = (-2).dp))
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.offset(y = size * 0.02f)) {
             Image(painterResource(icon), null, Modifier.size(size * 0.40f))
             Text(label, color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold,

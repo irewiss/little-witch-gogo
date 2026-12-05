@@ -193,8 +193,8 @@ private fun CrystalRow(@DrawableRes icon: Int, filter: ColorFilter?, n: Int, lab
 }
 
 @Composable
-fun InventoryPanel(found: Map<Item, Int>, explore: Levels.Lv, research: Levels.Lv, reds: Int, turquoise: Int, onClose: () -> Unit) {
-    var selected by remember { mutableStateOf<Item?>(found.keys.maxByOrNull { it.rarity }) }
+fun InventoryPanel(found: Map<Item, Int>, explore: Levels.Lv, research: Levels.Lv, reds: Int, turquoise: Int, newIds: Set<String>, onClose: () -> Unit) {
+    var selected by remember { mutableStateOf<Item?>(found.keys.filter { it.id in newIds }.maxByOrNull { it.rarity } ?: found.keys.maxByOrNull { it.rarity }) }
     BigPanel("Inventory", onClose) {
         Row(Modifier.fillMaxSize()) {
             Column(Modifier.width(178.dp).fillMaxHeight().verticalScroll(rememberScrollState())) {
@@ -217,7 +217,7 @@ fun InventoryPanel(found: Map<Item, Int>, explore: Levels.Lv, research: Levels.L
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     items(ordered) { item ->
-                        ItemSlot(item, found[item] ?: 0, item == selected) { selected = item }
+                        ItemSlot(item, found[item] ?: 0, item == selected, item.id in newIds) { selected = item }
                     }
                 }
                 Spacer(Modifier.height(6.dp))
@@ -228,7 +228,7 @@ fun InventoryPanel(found: Map<Item, Int>, explore: Levels.Lv, research: Levels.L
 }
 
 @Composable
-private fun ItemSlot(item: Item, count: Int, selected: Boolean, onClick: () -> Unit) {
+private fun ItemSlot(item: Item, count: Int, selected: Boolean, isNew: Boolean, onClick: () -> Unit) {
     val have = count > 0
     val edge = if (have) Color(item.rarity.color) else Color.White.copy(alpha = 0.15f)
     Box(
@@ -243,6 +243,7 @@ private fun ItemSlot(item: Item, count: Int, selected: Boolean, onClick: () -> U
             colorFilter = if (have) null else ColorFilter.tint(Color(0xFF0E0816))
         )
         if (!have) Text("?", color = Color.White.copy(alpha = 0.5f), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        if (isNew) NewDot(Modifier.align(Alignment.TopEnd).padding(2.dp), size = 13.dp)
         if (count > 1) {
             Text("×$count", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold, style = Lnum,
                 modifier = Modifier.align(Alignment.BottomEnd).padding(end = 4.dp, bottom = 1.dp))
@@ -285,7 +286,7 @@ private fun loadThumb(ctx: Context, path: String): ImageBitmap? = try {
 } catch (e: Exception) { null }
 
 @Composable
-fun GrimoirePanel(foundIds: List<String>, explore: Levels.Lv, research: Levels.Lv, onClose: () -> Unit, startOn: Discovery? = null) {
+fun GrimoirePanel(foundIds: List<String>, explore: Levels.Lv, research: Levels.Lv, newIds: Set<String>, onClose: () -> Unit, startOn: Discovery? = null) {
     val have = remember(foundIds) { foundIds.toSet() }
     var kind by remember { mutableStateOf(startOn?.kind ?: foundIds.lastOrNull()?.let { Discoveries.byId(it)?.kind } ?: DKind.SPELL) }
     var selected by remember { mutableStateOf(startOn ?: foundIds.lastOrNull()?.let { Discoveries.byId(it) }) }
@@ -294,6 +295,7 @@ fun GrimoirePanel(foundIds: List<String>, explore: Levels.Lv, research: Levels.L
             DKind.entries.forEach { k ->
                 val list = Discoveries.all.filter { it.kind == k }
                 val n = list.count { it.id in have }
+                val hasNew = list.any { it.id in newIds }
                 val on = k == kind
                 Row(
                     Modifier.clip(RoundedCornerShape(50)).background(if (on) PanelGold else Color.White.copy(alpha = 0.1f))
@@ -305,6 +307,7 @@ fun GrimoirePanel(foundIds: List<String>, explore: Levels.Lv, research: Levels.L
                     Spacer(Modifier.width(4.dp))
                     Text("${k.plural} $n/${list.size}", color = if (on) HudBrown else Color.White, fontSize = 13.sp,
                         fontWeight = FontWeight.Bold, style = Lnum)
+                    if (hasNew) { Spacer(Modifier.width(4.dp)); NewDot(size = 12.dp) }
                 }
             }
         }
@@ -325,7 +328,7 @@ fun GrimoirePanel(foundIds: List<String>, explore: Levels.Lv, research: Levels.L
                     val got = d.id in have
                     val on = d == selected
                     Text(
-                        if (got) d.title else "???",
+                        (if (got) d.title else "???") + if (d.id in newIds) "  ✦ new" else "",
                         color = if (got) Color.White else Color.White.copy(alpha = 0.35f),
                         fontSize = 14.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal, maxLines = 1,
                         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
