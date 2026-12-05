@@ -884,8 +884,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
 
         // Bottom left: the research still and the step dial.
         CompositionLocalProvider(LocalDensity provides hudDensity) {
-        Row(Modifier.align(Alignment.BottomStart).padding(start = 10.dp, bottom = 8.dp), verticalAlignment = Alignment.Bottom,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.align(Alignment.BottomStart).padding(start = 6.dp, bottom = 8.dp), verticalAlignment = Alignment.Bottom,
+            horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             Distillery(researchLv.frac, "Research Lv ${researchLv.level}",
                 "${nf.format(researchLv.intoLevel)} / ${nf.format(researchLv.span)} min", active = !outside && !walking)
             MiniStepDial(stepsToday,

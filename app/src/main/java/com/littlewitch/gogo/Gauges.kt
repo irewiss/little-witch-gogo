@@ -239,9 +239,10 @@ fun Distillery(frac: Float, title: String, sub: String, active: Boolean, modifie
     )
     val empty = ImageBitmap.imageResource(R.drawable.ui_still_empty)
     val liquid = ImageBitmap.imageResource(R.drawable.ui_still_liquid)
-    Column(modifier.clickable(remember { MutableInteractionSource() }, null, onClick = onClick),
-        horizontalAlignment = Alignment.CenterHorizontally) {
-        Canvas(Modifier.size(100.dp)) { drawDistillery(frac.coerceIn(0f, 1f), t, active, empty, liquid) }
+    // A proper sprite in the corner, about 8% of the screen (Raphael, 2026-12-05); the label sits on its base.
+    Box(modifier.clickable(remember { MutableInteractionSource() }, null, onClick = onClick),
+        contentAlignment = Alignment.BottomCenter) {
+        Canvas(Modifier.padding(bottom = 18.dp).size(150.dp)) { drawDistillery(frac.coerceIn(0f, 1f), t, active, empty, liquid) }
         GaugeLabel(title, sub)
     }
 }

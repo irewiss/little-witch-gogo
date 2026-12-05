@@ -92,8 +92,9 @@ launch --ez skipWelcome true --es force SLEEPING --ez demoData true
 sleep 22
 shot 22-sleeping
 sleep 2
+sleep 1
 shot 23-sleeping-cloud
-sleep 2
+sleep 1
 shot 24-sleeping-cloud-later
 adb logcat -d -b crash > screens/crash.txt || true
 adb shell dumpsys meminfo $PKG > screens/meminfo.txt || true
