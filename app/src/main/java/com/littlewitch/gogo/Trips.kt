@@ -69,6 +69,10 @@ object Trips {
         Places.CARAVAN -> listOf("Home on wheels! The stove is still warm.", "The caravan smells like lavender and old maps.")
         Places.OBSERVATORY -> listOf("The stars are out. Time to read them.", "The big telescope! Let's look for crystal comets.")
         Places.GALAXY_DOME -> listOf("The galaxy dome... it makes my eye tingle.", "Under all these stars, the curse feels smaller.")
+        Places.UNNAMED_TEMPLE -> listOf(
+            "Nobody remembers this temple's name. The lanterns still light themselves.",
+            "Flowers everywhere, and not a single puddle. I love it here.",
+        )
         Places.GRAND_LIBRARY -> listOf(
             "The grand library. Lovely books. Horrible fountain.",
             "So many books! I'll stay far from the pool, thank you.",
@@ -83,6 +87,7 @@ object Trips {
         Places.GROVE -> listOf("A lantern hanging from a root? Who does that? Me. I did that.", "Shh, the trees are sleeping.")
         Places.RED_RUINS -> listOf("Puddle. Puddle. Avoid the puddle.", "This statue has the kindest face.")
         Places.SEASIDE -> listOf("A wave! It moved! Waves shouldn't move!", "I'm collecting shells. From very far away.")
+        Places.UNNAMED_TEMPLE -> listOf("The circle here hums like mine at home.", "Someone carved a name on this step. Then someone scratched it out.")
         else -> listOf("Hmm, interesting...")
     }.pick()
 

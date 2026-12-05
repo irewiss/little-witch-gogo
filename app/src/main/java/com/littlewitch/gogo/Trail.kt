@@ -17,32 +17,42 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /**
- * The side-scrolling walk between Locations (map doc, "Trails"). Placeholder layers until
- * Raphael's art arrives: replace assets/trail/{far,mid,ground,front}.webp with same-size images
- * (1672 x 941, transparent above their silhouettes, tileable left to right). The sky is drawn in code.
+ * The side-scrolling walk between Locations (map doc, "Trails"), from Raphael's layers (2026-12-05),
+ * magenta keyed out, each repeated with a mirrored copy so it tiles forever.
+ * [top] is where a layer starts in Trail pixels (the Trail is 1672 x 941 like a Scene),
+ * [unit] how many Trail pixels one image pixel covers (some layers are stored at lower resolution).
  */
-class TrailArt(val far: ImageBitmap, val mid: ImageBitmap, val ground: ImageBitmap, val front: ImageBitmap)
+class TrailLayer(val img: ImageBitmap, val top: Float, val unit: Float)
+class TrailArt(val sky: TrailLayer, val far: TrailLayer, val mid: TrailLayer, val ground: TrailLayer, val front: TrailLayer)
 
-fun loadTrailArt(ctx: Context) = TrailArt(
-    loadAssetBitmap(ctx, "trail/far.webp"), loadAssetBitmap(ctx, "trail/mid.webp"),
-    loadAssetBitmap(ctx, "trail/ground.webp"), loadAssetBitmap(ctx, "trail/front.webp"),
-)
+fun loadTrailArt(ctx: Context): TrailArt {
+    fun l(n: String, top: Float, unit: Float) = TrailLayer(loadAssetBitmap(ctx, "trail/$n.webp"), top, unit)
+    return TrailArt(
+        sky = l("sky", 0f, 2f),
+        far = l("far", 211f, 4f / 3f),
+        mid = l("mid", 204f, 1f),
+        ground = l("ground", 689f, 1f),
+        front = l("front", 0f, 2f),
+    )
+}
 
 /** How fast each layer slides compared with the ground under Gogo's feet. */
+private const val SKY = 0.03f
 private const val FAR = 0.12f
-private const val MID = 0.35f
+private const val MID = 0.4f
 private const val FRONT = 1.7f
 
-private fun DrawScope.tile(img: ImageBitmap, layout: SceneLayout, scroll: Float, tod: TimeOfDay) {
-    val w = img.width * layout.scale
-    val h = img.height * layout.scale
-    // Scroll is in image pixels; wrap so the layer repeats forever.
+private fun DrawScope.tile(l: TrailLayer, layout: SceneLayout, scroll: Float, tod: TimeOfDay) {
+    val img = l.img
+    val w = img.width * l.unit * layout.scale
+    val h = img.height * l.unit * layout.scale
+    // Scroll is in Trail pixels; wrap so the layer repeats forever.
     var x = layout.dx - ((scroll * layout.scale) % w + w) % w
     val m = ColorFilter.colorMatrix(sceneMatrix(tod, false))
     while (x < size.width) {
         drawImage(
             image = img, srcOffset = IntOffset.Zero, srcSize = IntSize(img.width, img.height),
-            dstOffset = IntOffset(floor(x).toInt(), layout.dy.roundToInt()),
+            dstOffset = IntOffset(floor(x).toInt(), layout.y(l.top).roundToInt()),
             dstSize = IntSize(w.roundToInt() + 1, h.roundToInt()),
             colorFilter = m, filterQuality = FilterQuality.Low,
         )
@@ -70,6 +80,7 @@ fun DrawScope.drawTrail(
         TimeOfDay.NIGHT -> Color(0xFF0F1533) to Color(0xFF353A66)
     }
     drawRect(Brush.verticalGradient(listOf(top, bottom), 0f, size.height * 0.8f))
+    tile(art.sky, layout, scroll * SKY, tod)
     if (tod == TimeOfDay.NIGHT) {
         for (i in 0 until 40) {
             val sx = ((i * 211.7f + 37f) % 1000f) / 1000f * size.width

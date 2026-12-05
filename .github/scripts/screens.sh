@@ -8,6 +8,7 @@ ACT=$PKG/.MainActivity
 mkdir -p screens
 adb install -r "$APK"
 adb shell pm grant $PKG android.permission.ACTIVITY_RECOGNITION || true
+adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
 adb shell appops set $PKG GET_USAGE_STATS allow || true
 adb shell settings put system accelerometer_rotation 0
 adb shell settings put system user_rotation 1

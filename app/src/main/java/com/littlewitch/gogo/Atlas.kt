@@ -23,8 +23,8 @@ data class Location(
 /** The world map: which Locations are open, the ley lines, and where Gogo goes. */
 object Atlas {
     const val HOME_ID = 9
-    /** The demo stops at 3 Locations (decided): after that the ley lines hit a red crystal wall. */
-    const val DEMO_CAP = 3
+    /** The demo stops at 4 Locations (3 decided 2026-12-05, plus the Unnamed Temple): then the ley lines hit a red crystal wall. */
+    const val DEMO_CAP = 4
     const val MAP_W = 1672f
     const val MAP_H = 941f
     private const val K = 1672f / 1400f
@@ -48,8 +48,10 @@ object Atlas {
         hidden = Places.GRAND_LIBRARY, hiddenResearch = 5)
     val SOUTH = Location(11, "Placeholder Name", listOf(Places.CARAVAN, Places.SEASIDE, Places.SKY),
         hidden = Places.GALAXY_DOME, hiddenResearch = 5)
+    /** Only one Scene so far (Raphael, 2026-12-05); its other 3 come later. */
+    val MOUNTAIN = Location(14, "Placeholder Name", listOf(Places.UNNAMED_TEMPLE))
     /** Locations that have Scenes today. The others stay in the fog. */
-    val playable = listOf(HOME, FOREST, SOUTH)
+    val playable = listOf(HOME, FOREST, SOUTH, MOUNTAIN)
     fun byId(id: Int): Location? = playable.firstOrNull { it.id == id }
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("gogo_atlas", Context.MODE_PRIVATE)
