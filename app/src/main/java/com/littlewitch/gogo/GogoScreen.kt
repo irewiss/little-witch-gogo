@@ -567,7 +567,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         puddleAt = null
         trailStartSteps = outingStepsNow()
         outing = true
-        pouicX = -260f * trailDir
+        pouicX = -260f * TRAIL_ZOOM * trailDir
         pouicRight = trailDir > 0
     }
 
@@ -726,7 +726,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                     } else {
                         val ahead = (pa - trailScroll - 836f) * trailDir
                         if (ahead < -700f) puddleAt = null
-                        else if (ahead in 0f..140f) {
+                        else if (ahead in 0f..140f * TRAIL_ZOOM) {
                             val jump = if (trailDir > 0) Anim.JUMP_RIGHT else Anim.JUMP_LEFT
                             withContext(Dispatchers.IO) { SpriteBank.frames(ctx, jump) }
                             if (System.currentTimeMillis() > holdUntil) say(Trips.puddle())
@@ -734,7 +734,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                             for (f in 0 until jump.frames) {
                                 anim = jump
                                 frame = f
-                                trailScroll += trailDir * push[f]
+                                trailScroll += trailDir * push[f] * TRAIL_ZOOM
                                 if (push[f] > 0f) pouicFrame++
                                 delay(if (f == 1) jump.frameMs * 3 else jump.frameMs)
                             }
@@ -747,7 +747,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                     for (f in 0 until walk.frames) {
                         anim = walk
                         frame = f
-                        trailScroll += trailDir * 7f
+                        trailScroll += trailDir * 7f * TRAIL_ZOOM
                         pouicFrame++
                         delay(walk.frameMs)
                     }

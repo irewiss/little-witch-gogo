@@ -26,13 +26,21 @@ class TrailLayer(val img: ImageBitmap, val top: Float, val unit: Float)
 class TrailArt(val sky: TrailLayer, val far: TrailLayer, val mid: TrailLayer, val ground: TrailLayer, val front: TrailLayer,
     val puddle: ImageBitmap)
 
+/**
+ * Raphael (2026-12-05): Gogo 25% smaller on the Trail, the world scaled to match.
+ * Far, mid and ground layers shrink around her feet line; the sky and the close foreground keep their size.
+ */
+const val TRAIL_ZOOM = 0.75f
+private const val FEET_LINE = 760f
+
 fun loadTrailArt(ctx: Context): TrailArt {
     fun l(n: String, top: Float, unit: Float) = TrailLayer(loadAssetBitmap(ctx, "trail/$n.webp"), top, unit)
+    fun z(n: String, top: Float, unit: Float) = l(n, FEET_LINE + (top - FEET_LINE) * TRAIL_ZOOM, unit * TRAIL_ZOOM)
     return TrailArt(
         sky = l("sky", 0f, 2f),
-        far = l("far", 211f, 4f / 3f),
-        mid = l("mid", 204f, 1f),
-        ground = l("ground", 689f, 1f),
+        far = z("far", 211f, 4f / 3f),
+        mid = z("mid", 204f, 1f),
+        ground = z("ground", 689f, 1f),
         front = l("front", 0f, 2f),
         puddle = loadAssetBitmap(ctx, "trail/puddle.webp"),
     )
@@ -99,7 +107,7 @@ fun DrawScope.drawTrail(
     tile(art.ground, layout, scroll, tod)
     if (puddleX != null) {
         val p = art.puddle
-        val w = 420f; val h = w * p.height / p.width
+        val w = 420f * TRAIL_ZOOM; val h = w * p.height / p.width
         drawImage(
             image = p, srcOffset = IntOffset.Zero, srcSize = IntSize(p.width, p.height),
             dstOffset = IntOffset(layout.x(puddleX - w / 2f).roundToInt(), layout.y(layout.place.gogoFeet.y + 4f - h / 2f).roundToInt()),

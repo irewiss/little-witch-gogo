@@ -91,6 +91,7 @@ object Story {
     // Speech bubbles.
     fun bubble(anim: Anim?, tod: TimeOfDay): String = when (anim) {
         null -> ""
+        Anim.JUMP_RIGHT, Anim.JUMP_LEFT -> Trips.puddle()
         Anim.SLEEPING -> listOf("Zzz… five more minutes…", "(snore) …more tea…", "Zzz… no puddles… Zzz").pick()
         Anim.READING -> listOf(
             "Shh, this chapter is getting good.", "Page 112… crystals can hum?!",
