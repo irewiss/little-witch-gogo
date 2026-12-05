@@ -76,4 +76,23 @@ sleep 21
 shot 16-chest
 sleep 1
 shot 17-chest-later
+launch --ez skipWelcome true --es force READING
+sleep 21
+shot 19-research-write
+
+launch --ez skipWelcome true --es force RESEARCH_THINK
+sleep 21
+shot 20-research-think
+
+launch --ez skipWelcome true --es force PURIFY
+sleep 21
+shot 21-purify
+
+launch --ez skipWelcome true --es force SLEEPING --ez demoData true
+sleep 22
+shot 22-sleeping
+sleep 2
+shot 23-sleeping-cloud
+sleep 2
+shot 24-sleeping-cloud-later
 exit 0

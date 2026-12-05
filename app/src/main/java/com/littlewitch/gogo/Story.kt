@@ -96,6 +96,14 @@ object Story {
             "Shh, this chapter is getting good.", "Page 112… crystals can hum?!",
             "I do my research while you're on your phone!", "This book smells like old tea.",
         ).pick()
+        Anim.RESEARCH_THINK -> listOf(
+            "Wait… if crystals hum, can they hear?", "Hmm. That footnote is lying.",
+            "So THAT's why the statues face east…", "Note to self: never trust page 40.",
+        ).pick()
+        Anim.PURIFY -> listOf(
+            "Shh… I'm calming this one down.", "Red means angry. Let's fix that.",
+            "There, there. Nobody's trading you anymore.", "One more crystal set free!",
+        ).pick()
         Anim.THINKING -> listOf("Hmm… what if I add more cinnamon?", "Oh! I have an idea!", "Wait, wait, I almost got it…").pick()
         Anim.STRETCHING -> listOf("Mmmh… good morning!", "Morning! Did you sleep well?").pick()
         Anim.IDLE -> if (tod == TimeOfDay.NIGHT) {

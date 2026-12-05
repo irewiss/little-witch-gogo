@@ -191,3 +191,20 @@ fun DrawScope.drawScene(
         )
     )
 }
+
+/** The dream cloud, above and to the right of sleeping Gogo's hat. [cloud] is a 256 x 256 frame. */
+fun DrawScope.drawDreamCloud(layout: SceneLayout, cloud: ImageBitmap, offsetX: Float, tod: TimeOfDay) {
+    val k = layout.spriteK
+    val size = 230f * k
+    val cx = layout.feetX(offsetX) + 150f * k
+    val cy = layout.y(layout.place.gogoFeet.y) - Anim.SLEEPING.floorY * k
+    drawImage(
+        image = cloud,
+        srcOffset = IntOffset.Zero,
+        srcSize = IntSize(cloud.width, cloud.height),
+        dstOffset = IntOffset((cx - size / 2f).roundToInt(), (cy - size / 2f).roundToInt()),
+        dstSize = IntSize(size.roundToInt(), size.roundToInt()),
+        colorFilter = ColorFilter.colorMatrix(spriteMatrix(if (layout.place.paintedAtNight) TimeOfDay.TWILIGHT else tod)),
+        filterQuality = FilterQuality.High,
+    )
+}

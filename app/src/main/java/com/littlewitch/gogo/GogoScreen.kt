@@ -93,7 +93,7 @@ private val Lilac = Color(0xFFC9A7FF)
 private val shadowStyle = TextStyle(shadow = Shadow(Color.Black.copy(alpha = 0.8f), Offset(0f, 2f), 6f))
 
 /** What the debug menu can force. */
-enum class Force(val label: String) { AUTO("Auto"), IDLE("Idle"), READING("Reading"), THINKING("Thinking"),
+enum class Force(val label: String) { AUTO("Auto"), IDLE("Idle"), READING("Writing"), RESEARCH_THINK("Research idea"), PURIFY("Purify"), THINKING("Thinking"),
     SLEEPING("Sleeping"), STRETCHING("Stretching"), BREWING("Brewing"), EATING("Eating"),
     TREASURE("Treasure"), DISCOVERY("Discovery"), CELEBRATE("Level up"), CHEST("Chest"), EXPLORING("Out exploring") }
 
@@ -275,6 +275,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     var pouicRight by remember { mutableStateOf(true) }
     val pouicTrail = remember { ArrayDeque<Float>() }
     var pouicHomeFrame by remember { mutableIntStateOf(0) }
+    /** Frame of the dream cloud over sleeping Gogo, or -1 when there is none. */
+    var cloudFrame by remember { mutableIntStateOf(-1) }
     fun pouicStart(fromX: Float) {
         pouicTrail.clear()
         pouicX = fromX - 250f
@@ -435,8 +437,11 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
      * Each one lasts 20 to 30 seconds; never the same twice in a row.
      */
     fun pickActivity(): Pair<Anim, Long> {
-        val options = listOf(Anim.READING to 30, Anim.THINKING to 14, Anim.BREWING to 18, Anim.EATING to 12, Anim.IDLE to 10)
-            .filter { it.first != lastActivity }
+        // Purifying only when she has red crystals to work on.
+        val purify = if (crystals.first > 0) 16 else 0
+        val options = listOf(Anim.READING to 30, Anim.PURIFY to purify, Anim.THINKING to 14, Anim.BREWING to 18,
+            Anim.EATING to 12, Anim.IDLE to 10)
+            .filter { it.first != lastActivity && it.second > 0 }
         var roll = (Math.random() * options.sumOf { it.second }).toInt()
         val pick = options.first { roll -= it.second; roll < 0 }.first
         lastActivity = pick
@@ -637,15 +642,26 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                 continue
             }
             // Loop the animation for its duration (whole cycles, so it never stops mid-gesture).
+            // Research alternates two sheets: she writes for two cycles, then looks up and thinks for one.
             val until = System.currentTimeMillis() + durationMs
+            var cycle = 0
             loop@ while (true) {
-                for (f in 0 until a.frames) {
+                val cur = if (a == Anim.READING && cycle % 3 == 2) Anim.RESEARCH_THINK else a
+                anim = cur
+                for (f in 0 until cur.frames) {
                     frame = f
-                    delay(a.frameMs)
+                    delay(cur.frameMs)
                     if (interrupt != token) break@loop
                 }
+                // Purify ends on her smile: hold it before the next crystal.
+                if (cur == Anim.PURIFY) {
+                    delay(1_800)
+                    if (interrupt != token) break@loop
+                }
+                cycle++
                 if (System.currentTimeMillis() >= until) break
             }
+            anim = a
         }
     }
 
@@ -679,6 +695,21 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                 }
                 pouicHomeFrame = 0
             }
+        }
+    }
+
+    // A dream cloud over sleeping Gogo: it grows slowly, pops quickly, then a pause before the next one.
+    LaunchedEffect(loaded) {
+        if (!loaded) return@LaunchedEffect
+        while (isActive) {
+            if (anim != Anim.SLEEPING) { cloudFrame = -1; delay(500); continue }
+            delay(1_500L + (Math.random() * 1_500).toLong())
+            for (f in 0 until CLOUD_FRAMES) {
+                if (anim != Anim.SLEEPING) break
+                cloudFrame = f
+                delay(if (f < 5) 420L else 130L)
+            }
+            cloudFrame = -1
         }
     }
 
@@ -789,6 +820,9 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                 }
         ) {
             drawScene(scene, b, tod, sprite, a, seconds, offsetX, flip, pouicSprite, pouicAnim, pouicDrawX)
+            if (a == Anim.SLEEPING && cloudFrame >= 0) {
+                drawDreamCloud(scene, SpriteBank.cloud(ctx)[cloudFrame], offsetX, tod)
+            }
             val since = seconds - sparkleAt
             if (since in 0f..SPARKLE_S && a != null) drawSparkles(scene.spriteRect(a, offsetX), since)
         }

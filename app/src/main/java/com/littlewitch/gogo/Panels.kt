@@ -72,7 +72,7 @@ private val RedCrystal = ColorFilter.colorMatrix(androidx.compose.ui.graphics.Co
     0f, 0f, 0f, 1f, 0f,
 )))
 
-/** Icon for each item. Book finds borrow the UI icons until they get their own. */
+/** Icon for each item, from Raphael's two item packs (2026-12-05). */
 @DrawableRes
 fun itemIcon(id: String): Int = when (id) {
     "pebble" -> R.drawable.item_pebble
@@ -95,11 +95,17 @@ fun itemIcon(id: String): Int = when (id) {
     "singingShard" -> R.drawable.item_singing_shard
     "dragonScale" -> R.drawable.item_dragon_scale
     "firstCrystalSplinter" -> R.drawable.item_first_crystal
-    "teaRecipe" -> R.drawable.item_moonmint
-    "letter" -> R.drawable.item_map_corner
-    "crystalMoods" -> R.drawable.ui_ic_crystal
-    "spellPage", "purifyRite", "lostSpell" -> R.drawable.ui_ic_grimoire
-    "inkBlot", "doodle" -> R.drawable.ui_ic_quill
+    "inkBlot" -> R.drawable.item_ink_blot
+    "bookmark" -> R.drawable.item_bookmark
+    "doodle" -> R.drawable.item_doodle
+    "teaRecipe" -> R.drawable.item_tea_recipe
+    "notes" -> R.drawable.item_notes
+    "spellPage" -> R.drawable.item_spell_page
+    "crystalMoods" -> R.drawable.item_crystal_moods
+    "purifyRite" -> R.drawable.item_purify_rite
+    "letter" -> R.drawable.item_letter
+    "tradeLedger" -> R.drawable.item_trade_ledger
+    "lostSpell" -> R.drawable.item_lost_spell
     else -> R.drawable.ui_ic_book_open
 }
 

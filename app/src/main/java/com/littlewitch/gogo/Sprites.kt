@@ -23,9 +23,13 @@ enum class Anim(
     val frameH: Int = FRAME_SIZE,
 ) {
     IDLE("idle", 7, 481),
-    READING("reading", 7, 452),
+    /** Research at her desk, writing (Raphael's sheet, 2026-12-05). Alternates with [RESEARCH_THINK]. */
+    READING("research_write", 8, 474, frameMs = 200),
+    /** Research at her desk: she lifts her head and thinks, then goes back to the book. */
+    RESEARCH_THINK("research_think", 8, 474, frameMs = 220),
     THINKING("thinking", 12, 464),
-    SLEEPING("sleeping", 7, 458),
+    /** Asleep hugging her knees, on her own: Pouic sleeps beside her on his own sheet (2026-12-05). */
+    SLEEPING("sleeping", 8, 474, frameMs = 300),
     STRETCHING("stretching", 7, 461),
     WALK_LEFT("walk_left", 8, 483, frameMs = 110, directional = true),
     WALK_RIGHT("walk_right", 8, 483, frameMs = 110, directional = true),
@@ -36,6 +40,8 @@ enum class Anim(
     TREASURE("treasure", 8, 483, frameMs = 240),
     /** Research level-up reward: she finds a crystal, lifts it, hugs it (Raphael, 2026-12-04). */
     DISCOVERY("discovery", 8, 474, frameMs = 260),
+    /** Purifies a red crystal: it turns turquoise, she opens her eyes and smiles on the last frame. */
+    PURIFY("purify", 8, 474, frameMs = 380),
     /** Daily step chest: she digs, finds the chest, opens it on red crystals (Raphael's sheet, frames 7-8 dropped). */
     CHEST("chest", 8, 474, frameMs = 230),
     /** Level-up: crouch, jump with a fist pump, land. 512 x 640 frames, feet at 605, for the jump's headroom. */
@@ -54,6 +60,7 @@ const val GOGO_SIZE = 0.8f
 
 
 const val FRAME_SIZE = 512
+const val CLOUD_FRAMES = 8
 
 object SpriteBank {
     private val cache = HashMap<Anim, List<ImageBitmap>>()
@@ -69,7 +76,17 @@ object SpriteBank {
 
     fun loadAll(context: Context) {
         Anim.entries.forEach { frames(context, it) }
+        cloud(context)
     }
+
+    private var cloudFrames: List<ImageBitmap>? = null
+
+    /** The dream cloud over sleeping Gogo: it grows, then pops. 256 x 256 frames, not a Gogo animation. */
+    @Synchronized
+    fun cloud(context: Context): List<ImageBitmap> =
+        cloudFrames ?: (1..CLOUD_FRAMES).map { i ->
+            context.assets.open("gogo/sleep_cloud/%02d.webp".format(i)).use { BitmapFactory.decodeStream(it).asImageBitmap() }
+        }.also { cloudFrames = it }
 }
 
 fun loadAssetBitmap(context: Context, path: String): ImageBitmap =
