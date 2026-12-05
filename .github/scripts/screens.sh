@@ -105,6 +105,12 @@ launch --ez skipWelcome true --es panel map --ez mapDemo true
 sleep 20
 shot 26-map-second-location
 
+launch --ez skipWelcome true --es force JUMP_RIGHT
+sleep 21
+shot 27-puddle-jump
+sleep 1
+shot 28-puddle-jump-later
+
 adb logcat -d -b crash > screens/crash.txt || true
 adb shell dumpsys meminfo $PKG > screens/meminfo.txt || true
 exit 0

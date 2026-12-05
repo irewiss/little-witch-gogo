@@ -139,6 +139,13 @@ object Trips {
         "Almost there, I think. Maybe. Probably.",
     )).pick()
 
+    fun puddle(): String = listOf(
+        "A puddle! Nope, nope, nope... HOP!",
+        "Water. On the path. Who put water on the path?!",
+        "Don't splash, don't splash, don't splash...",
+        "Pouic, you can walk through it. I can't. I won't.",
+    ).pick()
+
     /** Still for a few minutes on a Trail: she gives up and goes back. */
     fun trailStop(): String = listOf(
         "OK, we're standing still. I'm going back home!",

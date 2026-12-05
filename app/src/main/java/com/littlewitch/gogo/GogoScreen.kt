@@ -95,7 +95,7 @@ private val shadowStyle = TextStyle(shadow = Shadow(Color.Black.copy(alpha = 0.8
 /** What the debug menu can force. */
 enum class Force(val label: String) { AUTO("Auto"), IDLE("Idle"), READING("Writing"), RESEARCH_THINK("Research idea"), PURIFY("Purify"), THINKING("Thinking"),
     SLEEPING("Sleeping"), STRETCHING("Stretching"), BREWING("Brewing"), EATING("Eating"),
-    TREASURE("Treasure"), DISCOVERY("Discovery"), CELEBRATE("Level up"), CHEST("Chest"), EXPLORING("Out exploring") }
+    TREASURE("Treasure"), DISCOVERY("Discovery"), CELEBRATE("Level up"), CHEST("Chest"), JUMP_RIGHT("Puddle jump"), EXPLORING("Out exploring") }
 
 private const val STEP_GOAL = 5000L
 private const val POUIC_LAG = 55
@@ -180,6 +180,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     var trailDir by remember { mutableFloatStateOf(1f) }
     var trailScroll by remember { mutableFloatStateOf(0f) }
     var trailStartSteps by remember { mutableLongStateOf(0L) }
+    /** A puddle on the Trail, in ground coordinates (it scrolls with the path), or null. */
+    var puddleAt by remember { mutableStateOf<Float?>(null) }
     /** The Location she is in (or set off from). */
     var here by remember { mutableStateOf(Atlas.locationOf(place) ?: Atlas.HOME) }
     var showMap by remember { mutableStateOf(startPanel == "map") }
@@ -562,6 +564,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         if (teleportIn) teleport(Places.TRAIL, Trips.trailStart(trailExploring)) else { ensureBg(Places.TRAIL); place = Places.TRAIL }
         offsetX = 0f
         trailDir = if (Math.random() < 0.5) 1f else -1f
+        puddleAt = null
         trailStartSteps = outingStepsNow()
         outing = true
         pouicX = -260f * trailDir
@@ -715,6 +718,29 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                         pouicStart(offsetX)
                         wanderLoops = 0
                         continue
+                    }
+                    // Now and then a puddle on the path: she hops over it (she is terrified of water).
+                    val pa = puddleAt
+                    if (pa == null) {
+                        if (Math.random() < 0.035) puddleAt = trailScroll + 836f + trailDir * 1100f
+                    } else {
+                        val ahead = (pa - trailScroll - 836f) * trailDir
+                        if (ahead < -700f) puddleAt = null
+                        else if (ahead in 0f..140f) {
+                            val jump = if (trailDir > 0) Anim.JUMP_RIGHT else Anim.JUMP_LEFT
+                            withContext(Dispatchers.IO) { SpriteBank.frames(ctx, jump) }
+                            if (System.currentTimeMillis() > holdUntil) say(Trips.puddle())
+                            val push = floatArrayOf(4f, 0f, 0f, 45f, 80f, 75f, 40f, 8f)
+                            for (f in 0 until jump.frames) {
+                                anim = jump
+                                frame = f
+                                trailScroll += trailDir * push[f]
+                                if (push[f] > 0f) pouicFrame++
+                                delay(if (f == 1) jump.frameMs * 3 else jump.frameMs)
+                            }
+                            Sound.play(Sound.Sfx.SIGH)
+                            continue
+                        }
                     }
                     // She walks in place while the layers slide past; Pouic trots behind her.
                     val walk = if (trailDir > 0) Anim.WALK_RIGHT else Anim.WALK_LEFT
@@ -1005,7 +1031,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         ) {
             val ta = trailArt
             if (place == Places.TRAIL && ta != null) {
-                drawTrail(scene, ta, tod, seconds, trailScroll, sprite, a, pouicSprite, pouicAnim, pouicDrawX)
+                drawTrail(scene, ta, tod, seconds, trailScroll, sprite, a, pouicSprite, pouicAnim, pouicDrawX,
+                    puddleAt?.let { it - trailScroll })
             } else {
                 drawScene(scene, b, tod, sprite, a, seconds, offsetX, flip, pouicSprite, pouicAnim, pouicDrawX)
             }

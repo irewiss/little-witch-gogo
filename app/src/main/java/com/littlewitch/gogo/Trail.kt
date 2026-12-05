@@ -23,7 +23,8 @@ import kotlin.math.sin
  * [unit] how many Trail pixels one image pixel covers (some layers are stored at lower resolution).
  */
 class TrailLayer(val img: ImageBitmap, val top: Float, val unit: Float)
-class TrailArt(val sky: TrailLayer, val far: TrailLayer, val mid: TrailLayer, val ground: TrailLayer, val front: TrailLayer)
+class TrailArt(val sky: TrailLayer, val far: TrailLayer, val mid: TrailLayer, val ground: TrailLayer, val front: TrailLayer,
+    val puddle: ImageBitmap)
 
 fun loadTrailArt(ctx: Context): TrailArt {
     fun l(n: String, top: Float, unit: Float) = TrailLayer(loadAssetBitmap(ctx, "trail/$n.webp"), top, unit)
@@ -33,6 +34,7 @@ fun loadTrailArt(ctx: Context): TrailArt {
         mid = l("mid", 204f, 1f),
         ground = l("ground", 689f, 1f),
         front = l("front", 0f, 2f),
+        puddle = loadAssetBitmap(ctx, "trail/puddle.webp"),
     )
 }
 
@@ -72,6 +74,8 @@ fun DrawScope.drawTrail(
     companion: ImageBitmap?,
     companionAnim: Anim?,
     companionX: Float,
+    /** Centre of a puddle on the path, in Trail pixels, or null. */
+    puddleX: Float? = null,
 ) {
     // Sky.
     val (top, bottom) = when (tod) {
@@ -93,6 +97,16 @@ fun DrawScope.drawTrail(
     tile(art.far, layout, scroll * FAR, tod)
     tile(art.mid, layout, scroll * MID, tod)
     tile(art.ground, layout, scroll, tod)
+    if (puddleX != null) {
+        val p = art.puddle
+        val w = 420f; val h = w * p.height / p.width
+        drawImage(
+            image = p, srcOffset = IntOffset.Zero, srcSize = IntSize(p.width, p.height),
+            dstOffset = IntOffset(layout.x(puddleX - w / 2f).roundToInt(), layout.y(layout.place.gogoFeet.y + 4f - h / 2f).roundToInt()),
+            dstSize = IntSize((w * layout.scale).roundToInt(), (h * layout.scale).roundToInt()),
+            colorFilter = ColorFilter.colorMatrix(sceneMatrix(tod, false)), filterQuality = FilterQuality.High,
+        )
+    }
 
     drawActors(layout, tod, sprite, anim, 0f, false, companion, companionAnim, companionX)
 

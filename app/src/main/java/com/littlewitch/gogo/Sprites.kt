@@ -46,6 +46,9 @@ enum class Anim(
     CHEST("chest", 8, 474, frameMs = 230),
     /** Level-up: crouch, jump with a fist pump, land. 512 x 640 frames, feet at 605, for the jump's headroom. */
     CELEBRATE("celebrate", 8, 605, frameMs = 150, frameH = 640),
+    /** On a Trail: she spots a puddle, startles, and hops over it (Raphael's sheets, 2026-12-05). 512 x 640 frames. */
+    JUMP_RIGHT("jump_right", 8, 606, frameMs = 130, directional = true, frameH = 640),
+    JUMP_LEFT("jump_left", 8, 606, frameMs = 130, directional = true, frameH = 640),
     /** Pouic the otter, trotting after Gogo outdoors (Raphael's sheets, 2026-12-04). Drawn on Gogo's floor line. */
     POUIC_WALK_LEFT("pouic_walk_left", 7, 480, frameMs = 110, directional = true),
     POUIC_WALK_RIGHT("pouic_walk_right", 7, 480, frameMs = 110, directional = true),
