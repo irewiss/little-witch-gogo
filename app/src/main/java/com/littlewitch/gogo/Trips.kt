@@ -109,6 +109,44 @@ object Trips {
         else -> listOf("Let's research somewhere else.")
     }.pick()
 
+    /** Setting off on a Trail. [exploring]: walking into the fog, toward a Location not open yet. */
+    fun trailStart(exploring: Boolean): String = if (exploring) listOf(
+        "Into the fog! Let's see how far the ley line goes today.",
+        "The ley line hums this way. Follow the green!",
+        "New paths! Stay close, the fog is thick here.",
+        "Every step pushes the curse back a little. Let's go!",
+    ).pick() else listOf(
+        "Off we go! I know this road.",
+        "A walk! Let me grab my hat. Got it. Let's go.",
+        "The trail's dry today. Perfect.",
+        "Walking time! Pouic, keep up.",
+    ).pick()
+
+    fun trailRemark(exploring: Boolean): String = (if (exploring) listOf(
+        "The fog is thinner here. Keep going!",
+        "I can feel the ley line under my boots. It tickles.",
+        "Is that a red crystal over there? Let's not touch it.",
+        "Pouic, don't sniff the fog. Pouic.",
+    ) else listOf(
+        "Nice day for a walk. No puddles so far. So far.",
+        "I counted 40 steps, then I lost count. Your fault.",
+        "Pouic found a stick. It's a very good stick.",
+        "Almost there, I think. Maybe. Probably.",
+    )).pick()
+
+    /** Still for a few minutes on a Trail: she gives up and goes back. */
+    fun trailStop(): String = listOf(
+        "OK, we're standing still. I'm going back home!",
+        "You stopped? Then I'm taking the short way back. Magic circle!",
+        "No more walking? My boots agree. Back we go.",
+    ).pick()
+
+    /** A Scene picked on the Map. */
+    fun mapTeleport(p: Place): String = listOf(
+        "${p.name}? Good idea. Hold on to your hat!",
+        "Off to ${p.name}! Circle, do your thing.",
+    ).pick()
+
     fun goingHome(): String = listOf(
         "You stopped! Time to go home, my pockets are full.",
         "Back to the Atelier! The kettle is waiting.",

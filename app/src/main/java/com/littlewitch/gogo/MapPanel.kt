@@ -1,0 +1,340 @@
+package com.littlewitch.gogo
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.text.NumberFormat
+import kotlin.math.hypot
+import kotlin.math.max
+import kotlin.math.roundToInt
+import kotlin.math.sin
+
+private val Ley = Color(0xFF5CFFAE)
+private val LeyCore = Color(0xFFE2FFEE)
+private val RingGold = Color(0xFFFFD45A)
+private val CurseRed = Color(0xFFE0304A)
+
+/** Map-image pixels to screen pixels; the map fills the screen like the Scenes do. */
+private class MapLayout(screen: Size) {
+    val scale = max(screen.width / Atlas.MAP_W, screen.height / Atlas.MAP_H)
+    val dx = (screen.width - Atlas.MAP_W * scale) / 2f
+    val dy = (screen.height - Atlas.MAP_H * scale) / 2f
+    fun o(p: Pt) = Offset(dx + p.x * scale, dy + p.y * scale)
+}
+
+class MapState(
+    val opened: List<Location>,
+    val here: Location?,
+    val target: Int,
+    val next: Location?,
+    val leyFrac: Float,
+    val toNext: Long?,
+    val explorerLv: Int,
+    val researchLv: Int,
+    val stay: Boolean,
+    val stayScene: Place?,
+    val currentScene: Place?,
+    val outing: Boolean,
+)
+
+/** Where a ley line toward [to] starts: an open Location joined to it by a road, else home. */
+private fun leyOrigin(to: Location, opened: List<Location>): Location =
+    opened.firstOrNull { o -> Atlas.ROADS.any { (a, b) -> (a == o.id && b == to.id) || (b == o.id && a == to.id) } } ?: Atlas.HOME
+
+/** Points of a gently waving line, as in the mock-up. */
+private fun wavy(a: Offset, b: Offset, upTo: Float, amp: Float): List<Offset> {
+    val n = 40
+    val len = hypot(b.x - a.x, b.y - a.y).coerceAtLeast(1f)
+    val nx = -(b.y - a.y) / len; val ny = (b.x - a.x) / len
+    return (0..n).map { i ->
+        val t = i / n.toFloat() * upTo
+        val w = amp * sin(t * 9f)
+        Offset(a.x + (b.x - a.x) * t + nx * w, a.y + (b.y - a.y) * t + ny * w)
+    }
+}
+
+private fun DrawScope.leyLine(pts: List<Offset>, k: Float, pulse: Float) {
+    val path = Path().apply { moveTo(pts[0].x, pts[0].y); pts.drop(1).forEach { lineTo(it.x, it.y) } }
+    drawPath(path, Ley.copy(alpha = 0.22f + 0.1f * pulse), style = Stroke(22f * k, cap = StrokeCap.Round), blendMode = BlendMode.Screen)
+    drawPath(path, Ley.copy(alpha = 0.55f), style = Stroke(9f * k, cap = StrokeCap.Round), blendMode = BlendMode.Screen)
+    drawPath(path, LeyCore, style = Stroke(3.2f * k, cap = StrokeCap.Round))
+}
+
+/** A small cluster of red crystal shards: the curse wall. */
+private fun DrawScope.curseShards(c: Offset, k: Float) {
+    val shards = listOf(Triple(-14f, 0f, 30f), Triple(0f, -6f, 44f), Triple(13f, 2f, 26f), Triple(-4f, 6f, 20f))
+    shards.forEach { (ox, oy, h) ->
+        val base = Offset(c.x + ox * k, c.y + oy * k + 14f * k)
+        val p = Path().apply {
+            moveTo(base.x - 6f * k, base.y); lineTo(base.x, base.y - h * k); lineTo(base.x + 6f * k, base.y); close()
+        }
+        drawPath(p, CurseRed)
+        drawPath(p, Color(0xFFFF9AA8), style = Stroke(1.2f * k))
+    }
+    drawCircle(Brush.radialGradient(listOf(CurseRed.copy(alpha = 0.45f), Color.Transparent), c, 48f * k), 48f * k, c, blendMode = BlendMode.Screen)
+}
+
+@Composable
+fun MapPanel(
+    st: MapState,
+    onTarget: (Int) -> Unit,
+    onTeleport: (Place) -> Unit,
+    onStay: (Boolean) -> Unit,
+    onClose: () -> Unit,
+) {
+    val ctx = LocalContext.current
+    var art by remember { mutableStateOf<Pair<ImageBitmap, ImageBitmap>?>(null) }
+    LaunchedEffect(Unit) {
+        art = withContext(Dispatchers.IO) { loadAssetBitmap(ctx, "map/map.webp") to loadAssetBitmap(ctx, "map/map_fog.webp") }
+    }
+    var t by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(Unit) { val s0 = System.nanoTime(); while (true) withFrameNanos { t = (it - s0) / 1e9f } }
+    var selected by remember { mutableStateOf<Location?>(st.here) }
+    val measurer = rememberTextMeasurer()
+    val nf = remember { NumberFormat.getIntegerInstance() }
+    val gogoHead = remember { SpriteBank.frames(ctx, Anim.IDLE).firstOrNull() }
+    val capped = st.opened.size >= Atlas.DEMO_CAP
+    val frontier = Atlas.playable.filter { p -> st.opened.none { it.id == p.id } }.takeIf { !capped } ?: emptyList()
+
+    BoxWithConstraints(Modifier.fillMaxSize().background(Color(0xFF1B1410)).pointerInput(Unit) { detectTapGestures { } }) {
+        val density = LocalDensity.current
+        val screen = with(density) { Size(maxWidth.toPx(), maxHeight.toPx()) }
+        val ml = remember(screen) { MapLayout(screen) }
+        val k = ml.scale
+        val a = art
+        if (a == null) {
+            Text("Unrolling the map…", color = HudCream, fontFamily = Cormorant, fontSize = 20.sp, modifier = Modifier.align(Alignment.Center))
+        } else {
+            val (map, fog) = a
+            val home = ml.o(Atlas.HOME.pos)
+            // The map itself.
+            Canvas(Modifier.fillMaxSize().pointerInput(st) {
+                detectTapGestures { p ->
+                    val hit = (st.opened + frontier).minByOrNull { hypot(ml.o(it.pos).x - p.x, ml.o(it.pos).y - p.y) }
+                    selected = hit?.takeIf { hypot(ml.o(it.pos).x - p.x, ml.o(it.pos).y - p.y) < 60f * k + 30f }
+                }
+            }) {
+                drawImage(map, IntOffset.Zero, IntSize(map.width, map.height),
+                    IntOffset(ml.dx.roundToInt(), ml.dy.roundToInt()),
+                    IntSize((Atlas.MAP_W * k).roundToInt(), (Atlas.MAP_H * k).roundToInt()), filterQuality = FilterQuality.High)
+            }
+            // Fog, with holes around open Locations and along the ley lines.
+            Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
+                drawImage(fog, IntOffset.Zero, IntSize(fog.width, fog.height),
+                    IntOffset(ml.dx.roundToInt(), ml.dy.roundToInt()),
+                    IntSize((Atlas.MAP_W * k).roundToInt(), (Atlas.MAP_H * k).roundToInt()), filterQuality = FilterQuality.Low)
+                fun clear(c: Offset, r: Float, strength: Float = 1f) = drawCircle(
+                    Brush.radialGradient(0.45f to Color.Black.copy(alpha = strength), 1f to Color.Transparent, center = c, radius = r),
+                    r, c, blendMode = BlendMode.DstOut)
+                st.opened.forEach { clear(ml.o(it.pos), 210f * k) }
+                st.opened.filter { it.id != Atlas.HOME_ID }.forEach { loc ->
+                    val from = ml.o(leyOrigin(loc, st.opened.filter { it.id != loc.id }).pos)
+                    wavy(from, ml.o(loc.pos), 1f, 0f).forEach { clear(it, 90f * k, 0.8f) }
+                }
+                st.next?.let { nx ->
+                    val pts = wavy(ml.o(leyOrigin(nx, st.opened).pos), ml.o(nx.pos), st.leyFrac, 0f)
+                    pts.forEach { clear(it, 75f * k, 0.55f) }
+                }
+            }
+            // Ley lines, Location rings, Gogo's token and names.
+            Canvas(Modifier.fillMaxSize()) {
+                val pulse = 0.5f + 0.5f * sin(t * 2.2f)
+                st.opened.filter { it.id != Atlas.HOME_ID }.forEach { loc ->
+                    leyLine(wavy(ml.o(leyOrigin(loc, st.opened.filter { it.id != loc.id }).pos), ml.o(loc.pos), 1f, 7f * k), k, pulse)
+                }
+                st.next?.let { nx ->
+                    val pts = wavy(ml.o(leyOrigin(nx, st.opened).pos), ml.o(nx.pos), st.leyFrac.coerceAtLeast(0.03f), 7f * k)
+                    leyLine(pts, k, pulse)
+                    val tip = pts.last()
+                    drawCircle(Brush.radialGradient(listOf(LeyCore, Ley.copy(alpha = 0f)), tip, (16f + 8f * pulse) * k), (16f + 8f * pulse) * k, tip)
+                }
+                if (capped) {
+                    // The curse wall: short stubs toward every road out of the open Locations, ending in red crystal.
+                    st.opened.forEach { o ->
+                        Atlas.ROADS.mapNotNull { (x, y) -> if (x == o.id) y else if (y == o.id) x else null }
+                            .filter { id -> st.opened.none { it.id == id } }
+                            .forEach { id ->
+                                val pts = wavy(ml.o(o.pos), ml.o(Atlas.pos(id)), 0.42f, 5f * k)
+                                leyLine(pts, k, pulse)
+                                curseShards(pts.last(), k)
+                            }
+                    }
+                }
+                // Locations in the fog: faint rings with a question mark.
+                frontier.forEach { loc ->
+                    val c = ml.o(loc.pos)
+                    drawCircle(Color(0xFF6E5A46).copy(alpha = 0.8f), 26f * k, c, style = Stroke(4f * k))
+                    val q = measurer.measure("?", TextStyle(color = Color(0xFF6E5A46), fontSize = 22.sp, fontWeight = FontWeight.Bold))
+                    drawText(q, topLeft = Offset(c.x - q.size.width / 2f, c.y - q.size.height / 2f))
+                    if (st.target == loc.id) drawCircle(RingGold.copy(alpha = 0.5f + 0.5f * pulse), 36f * k, c, style = Stroke(3f * k))
+                }
+                st.opened.forEach { loc ->
+                    val c = ml.o(loc.pos)
+                    drawCircle(Brush.radialGradient(listOf(RingGold.copy(alpha = 0.35f), Color.Transparent), c, 60f * k), 60f * k, c, blendMode = BlendMode.Screen)
+                    drawCircle(RingGold, 27f * k, c, style = Stroke(6f * k))
+                    if (st.target == loc.id && loc.id != st.here?.id) drawCircle(RingGold.copy(alpha = 0.4f + 0.6f * pulse), 38f * k, c, style = Stroke(3f * k))
+                    val label = measurer.measure(loc.name, TextStyle(color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp))
+                    val lx = c.x - label.size.width / 2f; val ly = c.y + 32f * k
+                    drawRoundRect(HudBrown.copy(alpha = 0.85f), Offset(lx - 8f, ly - 2f), Size(label.size.width + 16f, label.size.height + 4f),
+                        androidx.compose.ui.geometry.CornerRadius(10f, 10f))
+                    drawText(label, topLeft = Offset(lx, ly))
+                }
+                // Gogo's head on the Location she is in.
+                val here = st.here
+                if (here != null && gogoHead != null) {
+                    val c = ml.o(here.pos)
+                    val r = 24f * k
+                    val bob = 3f * k * sin(t * 2f)
+                    val center = Offset(c.x, c.y + bob)
+                    drawCircle(Color(0xFF2A1A2E), r, center)
+                    clipPath(Path().apply { addOval(androidx.compose.ui.geometry.Rect(center, r)) }) {
+                        drawImage(gogoHead, IntOffset(110, 40), IntSize(340, 340),
+                            IntOffset((center.x - r).roundToInt(), (center.y - r).roundToInt()), IntSize((2 * r).roundToInt(), (2 * r).roundToInt()),
+                            filterQuality = FilterQuality.High)
+                    }
+                }
+            }
+        }
+
+        // Title and close.
+        TitlePlaque("World Map", "Explorer Lv ${st.explorerLv}", Modifier.align(Alignment.TopStart).padding(start = 14.dp, top = 10.dp))
+        Row(Modifier.align(Alignment.TopEnd).padding(top = 12.dp, end = 14.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text("After walks:", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+            MapPill("Roam", !st.stay) { onStay(false) }
+            MapPill("Stay", st.stay) { onStay(true) }
+            Spacer(Modifier.width(6.dp))
+            Text("✕", color = HudCream, fontSize = 24.sp, modifier = Modifier.clip(RoundedCornerShape(20.dp))
+                .background(HudBrown.copy(alpha = 0.85f)).clickable(onClick = onClose).padding(horizontal = 12.dp, vertical = 4.dp))
+        }
+
+        // Ley line status, bottom left.
+        val status = when {
+            capped -> "The ley lines hit a wall of red crystal. The curse blocks the way… for now."
+            st.next != null && st.toNext != null ->
+                "Ley line to ${st.next.name}: ${nf.format(st.toNext)} more steps (research counts too)."
+            else -> ""
+        }
+        if (status.isNotEmpty()) {
+            Text(status, color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 15.sp,
+                modifier = Modifier.align(Alignment.BottomStart).padding(start = 14.dp, bottom = 12.dp).widthIn(max = 330.dp)
+                    .clip(RoundedCornerShape(12.dp)).background(HudBrown.copy(alpha = 0.85f)).padding(horizontal = 12.dp, vertical = 6.dp))
+        }
+
+        // The tapped Location.
+        val sel = selected
+        if (sel != null) {
+            LocationCard(sel, st, onTarget, onTeleport, Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = 12.dp))
+        }
+    }
+}
+
+@Composable
+private fun MapPill(text: String, selected: Boolean, onClick: () -> Unit) {
+    Text(text, color = if (selected) HudBrown else HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp,
+        modifier = Modifier.clip(RoundedCornerShape(20.dp)).background(if (selected) RingGold else HudBrown.copy(alpha = 0.85f))
+            .border(1.dp, HudGoldLine, RoundedCornerShape(20.dp)).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 4.dp))
+}
+
+@Composable
+private fun LocationCard(loc: Location, st: MapState, onTarget: (Int) -> Unit, onTeleport: (Place) -> Unit, modifier: Modifier) {
+    val open = st.opened.any { it.id == loc.id }
+    val nf = remember { NumberFormat.getIntegerInstance() }
+    Column(
+        modifier.widthIn(max = 330.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFFFFF4E2).copy(alpha = 0.96f))
+            .border(2.dp, HudGoldLine, RoundedCornerShape(14.dp)).padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(5.dp)
+    ) {
+        Text(loc.name, color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+        if (!open) {
+            val isNext = st.next?.id == loc.id
+            Text(if (isNext && st.toNext != null) "Still in the fog. The ley line needs ${nf.format(st.toNext)} more steps."
+                else "Still in the fog.", color = HudBrown, fontFamily = Cormorant, fontSize = 15.sp)
+            if (!isNext) {
+                CardButton("Grow the ley line this way") { onTarget(loc.id) }
+            }
+            return@Column
+        }
+        Text(if (st.outing) "Tap a Scene: she'll go there after this walk." else "Tap a Scene and Gogo goes there.",
+            color = HudBrown.copy(alpha = 0.8f), fontFamily = Cormorant, fontSize = 14.sp)
+        loc.scenes.forEach { p ->
+            val here = p == st.currentScene
+            val stay = st.stay && p == st.stayScene
+            CardButton(p.name + (if (Places.isOutdoor(p)) " · outdoor" else " · indoor") + (if (here) " · here" else "") + (if (stay) " · stays here" else ""),
+                enabled = !here) { onTeleport(p) }
+        }
+        loc.hidden?.let { h ->
+            if (st.researchLv >= loc.hiddenResearch) {
+                CardButton("${h.name} · hidden" + (if (h == st.currentScene) " · here" else ""), enabled = h != st.currentScene) { onTeleport(h) }
+            } else {
+                Text("🔒 Hidden Scene · needs Research ${loc.hiddenResearch}", color = HudBrown.copy(alpha = 0.7f),
+                    fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+            }
+        }
+        if (loc.id != st.here?.id) {
+            Spacer(Modifier.height(2.dp))
+            if (st.target == loc.id) CardButton("Walking here next ✓ (tap to wander instead)") { onTarget(0) }
+            else CardButton("Walk here next") { onTarget(loc.id) }
+        }
+    }
+}
+
+@Composable
+private fun CardButton(text: String, enabled: Boolean = true, onClick: () -> Unit) {
+    Text(text, color = if (enabled) HudCream else HudCream.copy(alpha = 0.7f), fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp,
+        modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(if (enabled) HudBrown else HudBrown.copy(alpha = 0.55f))
+            .clickable(enabled = enabled, onClick = onClick).padding(horizontal = 10.dp, vertical = 5.dp))
+}

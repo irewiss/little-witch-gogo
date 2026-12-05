@@ -96,6 +96,14 @@ sleep 1
 shot 23-sleeping-cloud
 sleep 1
 shot 24-sleeping-cloud-later
+launch --ez skipWelcome true --es panel map
+sleep 20
+shot 25-map-day1
+
+launch --ez skipWelcome true --es panel map --ez mapDemo true
+sleep 20
+shot 26-map-second-location
+
 adb logcat -d -b crash > screens/crash.txt || true
 adb shell dumpsys meminfo $PKG > screens/meminfo.txt || true
 exit 0

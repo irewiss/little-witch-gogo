@@ -162,6 +162,14 @@ object Places {
         paintedAtNight = true, ambience = R.raw.amb_cave, id = "grand_library",
     )
 
+    /** Not a painting: the side-scrolling walk between Locations, drawn from layers in assets/trail. */
+    val TRAIL = Place(
+        name = "The Trail", asset = "trail/far.webp", width = 1672, height = 941,
+        gogoFeet = Pt(836f, 838f), gogoScale = 0.9f,
+        circle = Pt(836f, 838f), circleRx = 1f, circleRy = 1f,
+        glows = emptyList(), walkRange = 0f, ambience = R.raw.amb_temple, id = "trail",
+    )
+
     /** Where Gogo goes while you walk. */
     val OUTDOOR = listOf(TEMPLE, SKY, GROVE, RED_RUINS, SEASIDE)
     /** Where she does her research while the phone stays still. */
@@ -169,5 +177,9 @@ object Places {
     /** Places with water: she still goes, but she isn't happy about it. */
     val WATERY = setOf(CAVE, SEASIDE, GRAND_LIBRARY)
 
-    fun isOutdoor(p: Place) = p in OUTDOOR
+    /** Outdoor tag: only picks what she does there (the research desk stays indoors). It never locks a Scene. */
+    fun isOutdoor(p: Place) = p in OUTDOOR || p == TRAIL
+
+    val ALL = OUTDOOR + INDOOR
+    fun byId(id: String?): Place? = ALL.firstOrNull { it.id == id }
 }

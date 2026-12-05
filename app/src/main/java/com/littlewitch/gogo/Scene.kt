@@ -128,53 +128,7 @@ fun DrawScope.drawScene(
         )
     }
 
-    // 5. Pouic behind Gogo, with his own small shadow.
-    if (companion != null && companionAnim != null) {
-        val r = layout.spriteRect(companionAnim, companionX)
-        val feet = layout.pt(Pt(place.gogoFeet.x + companionX, place.gogoFeet.y))
-        val shadowW = FRAME_SIZE * layout.spriteK * 0.42f
-        drawOval(
-            brush = Brush.radialGradient(listOf(Color.Black.copy(alpha = 0.35f), Color.Transparent), feet, shadowW / 2f),
-            topLeft = Offset(feet.x - shadowW / 2f, feet.y - shadowW * 0.08f),
-            size = Size(shadowW, shadowW * 0.16f),
-        )
-        drawImage(
-            image = companion,
-            srcOffset = IntOffset.Zero,
-            srcSize = IntSize(companion.width, companion.height),
-            dstOffset = IntOffset(r.left.roundToInt(), r.top.roundToInt()),
-            dstSize = IntSize(r.width.roundToInt(), r.height.roundToInt()),
-            colorFilter = ColorFilter.colorMatrix(spriteMatrix(if (place.paintedAtNight) TimeOfDay.TWILIGHT else tod)),
-            filterQuality = FilterQuality.High,
-        )
-    }
-
-    // 6. Gogo, with a soft contact shadow.
-    if (sprite != null && anim != null) {
-        val r = layout.spriteRect(anim, offsetX)
-        val feet = layout.pt(Pt(place.gogoFeet.x + offsetX, place.gogoFeet.y))
-        val shadowW = FRAME_SIZE * layout.spriteK * 0.56f
-        drawOval(
-            brush = Brush.radialGradient(
-                listOf(Color.Black.copy(alpha = 0.42f), Color.Transparent),
-                feet, shadowW / 2f
-            ),
-            topLeft = Offset(feet.x - shadowW / 2f, feet.y - shadowW * 0.09f),
-            size = Size(shadowW, shadowW * 0.18f),
-        )
-        val mirrorGogo = flip && !anim.directional
-        withTransform({ if (mirrorGogo) scale(-1f, 1f, pivot = Offset(r.center.x, r.center.y)) }) {
-            drawImage(
-                image = sprite,
-                srcOffset = IntOffset.Zero,
-                srcSize = IntSize(sprite.width, sprite.height),
-                dstOffset = IntOffset(r.left.roundToInt(), r.top.roundToInt()),
-                dstSize = IntSize(r.width.roundToInt(), r.height.roundToInt()),
-                colorFilter = ColorFilter.colorMatrix(spriteMatrix(if (place.paintedAtNight) TimeOfDay.TWILIGHT else tod)),
-                filterQuality = FilterQuality.High,
-            )
-        }
-    }
+    drawActors(layout, tod, sprite, anim, offsetX, flip, companion, companionAnim, companionX)
 
     // 6. Vignette.
     val vig = when (tod) {
@@ -207,4 +161,67 @@ fun DrawScope.drawDreamCloud(layout: SceneLayout, cloud: ImageBitmap, offsetX: F
         colorFilter = ColorFilter.colorMatrix(spriteMatrix(if (layout.place.paintedAtNight) TimeOfDay.TWILIGHT else tod)),
         filterQuality = FilterQuality.High,
     )
+}
+
+/** Pouic behind Gogo, then Gogo, each with a soft contact shadow. */
+fun DrawScope.drawActors(
+    layout: SceneLayout,
+    tod: TimeOfDay,
+    sprite: ImageBitmap?,
+    anim: Anim?,
+    offsetX: Float = 0f,
+    flip: Boolean = false,
+    companion: ImageBitmap? = null,
+    companionAnim: Anim? = null,
+    companionX: Float = 0f,
+) {
+    val place = layout.place
+    // 5. Pouic behind Gogo, with his own small shadow.
+    if (companion != null && companionAnim != null) {
+        val r = layout.spriteRect(companionAnim, companionX)
+        val feet = layout.pt(Pt(place.gogoFeet.x + companionX, place.gogoFeet.y))
+        val shadowW = FRAME_SIZE * layout.spriteK * 0.42f
+        drawOval(
+            brush = Brush.radialGradient(listOf(Color.Black.copy(alpha = 0.35f), Color.Transparent), feet, shadowW / 2f),
+            topLeft = Offset(feet.x - shadowW / 2f, feet.y - shadowW * 0.08f),
+            size = Size(shadowW, shadowW * 0.16f),
+        )
+        drawImage(
+            image = companion,
+            srcOffset = IntOffset.Zero,
+            srcSize = IntSize(companion.width, companion.height),
+            dstOffset = IntOffset(r.left.roundToInt(), r.top.roundToInt()),
+            dstSize = IntSize(r.width.roundToInt(), r.height.roundToInt()),
+            colorFilter = ColorFilter.colorMatrix(spriteMatrix(if (place.paintedAtNight) TimeOfDay.TWILIGHT else tod)),
+            filterQuality = FilterQuality.High,
+        )
+    }
+
+    // Gogo, with a soft contact shadow.
+    if (sprite != null && anim != null) {
+        val r = layout.spriteRect(anim, offsetX)
+        val feet = layout.pt(Pt(place.gogoFeet.x + offsetX, place.gogoFeet.y))
+        val shadowW = FRAME_SIZE * layout.spriteK * 0.56f
+        drawOval(
+            brush = Brush.radialGradient(
+                listOf(Color.Black.copy(alpha = 0.42f), Color.Transparent),
+                feet, shadowW / 2f
+            ),
+            topLeft = Offset(feet.x - shadowW / 2f, feet.y - shadowW * 0.09f),
+            size = Size(shadowW, shadowW * 0.18f),
+        )
+        val mirrorGogo = flip && !anim.directional
+        withTransform({ if (mirrorGogo) scale(-1f, 1f, pivot = Offset(r.center.x, r.center.y)) }) {
+            drawImage(
+                image = sprite,
+                srcOffset = IntOffset.Zero,
+                srcSize = IntSize(sprite.width, sprite.height),
+                dstOffset = IntOffset(r.left.roundToInt(), r.top.roundToInt()),
+                dstSize = IntSize(r.width.roundToInt(), r.height.roundToInt()),
+                colorFilter = ColorFilter.colorMatrix(spriteMatrix(if (place.paintedAtNight) TimeOfDay.TWILIGHT else tod)),
+                filterQuality = FilterQuality.High,
+            )
+        }
+    }
+
 }

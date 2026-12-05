@@ -2,6 +2,8 @@ package com.littlewitch.gogo
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -60,10 +62,12 @@ enum class BarColor(val top: Color, val mid: Color, val bottom: Color) {
     LILAC(Color(0xFFE8D6FF), Color(0xFFBE9BF2), Color(0xFF8E68C8)),
 }
 
-/** Title plaque, top left: book icon, place name, chapter line. */
+/** Title plaque, top left: book icon, place name, chapter line. With [onMap], a small "Open map" tab hangs below it. */
 @Composable
-fun TitlePlaque(title: String, subtitle: String, modifier: Modifier = Modifier) {
-    Box(modifier.width(300.dp).aspectRatio(720f / 200f)) {
+fun TitlePlaque(title: String, subtitle: String, modifier: Modifier = Modifier, onMap: (() -> Unit)? = null) {
+    val src = remember { MutableInteractionSource() }
+    Column(if (onMap != null) modifier.clickable(interactionSource = src, indication = null, onClick = onMap) else modifier) {
+    Box(Modifier.width(300.dp).aspectRatio(720f / 200f)) {
         Image(painterResource(R.drawable.ui_plaque), null, Modifier.fillMaxSize())
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val w = maxWidth; val h = maxHeight
@@ -87,6 +91,41 @@ fun TitlePlaque(title: String, subtitle: String, modifier: Modifier = Modifier) 
                     fontSize = 13.sp, maxLines = 1, softWrap = false, style = TextStyle(fontFeatureSettings = "lnum", lineHeight = 14.sp))
             }
         }
+    }
+    if (onMap != null) {
+        Row(
+            Modifier.offset(x = 112.dp, y = (-7).dp)
+                .clip(androidx.compose.foundation.shape.RoundedCornerShape(bottomStart = 10.dp, bottomEnd = 10.dp))
+                .background(HudBrown.copy(alpha = 0.92f))
+                .padding(start = 8.dp, end = 10.dp, top = 3.dp, bottom = 3.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Compass(Modifier.size(15.dp))
+            Spacer(Modifier.width(5.dp))
+            Text("Open map", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontStyle = FontStyle.Italic,
+                fontSize = 12.sp, style = TextStyle(lineHeight = 13.sp))
+        }
+    }
+    }
+}
+
+/** A tiny gold compass rose for the "Open map" tab. */
+@Composable
+fun Compass(modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val c = Offset(size.width / 2f, size.height / 2f)
+        val r = size.minDimension / 2f
+        drawCircle(GoldMid, r * 0.95f, c, style = Stroke(r * 0.16f))
+        fun needle(dx: Float, dy: Float, col: Color) {
+            val p = androidx.compose.ui.graphics.Path().apply {
+                moveTo(c.x + dx * r * 0.8f, c.y + dy * r * 0.8f)
+                lineTo(c.x + dy * r * 0.22f, c.y - dx * r * 0.22f)
+                lineTo(c.x - dy * r * 0.22f, c.y + dx * r * 0.22f)
+                close()
+            }
+            drawPath(p, col)
+        }
+        needle(0f, -1f, Color(0xFFE0604A)); needle(0f, 1f, HudCream); needle(1f, 0f, GoldTop); needle(-1f, 0f, GoldTop)
     }
 }
 

@@ -102,12 +102,14 @@ private const val POUIC_LAG = 55
 /** Indoors Pouic stays this far to Gogo's left (image pixels), facing her. */
 private const val POUIC_HOME_DX = -250f
 private const val PHONE_GOAL_MIN = 120L
+/** Steps on a Trail before she reaches an open Location (map doc). */
+private const val TRAIL_STEPS = 300L
 
 @Composable
 fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = Force.AUTO, startSettings: Boolean = false, startPanel: String? = null) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
-    var place by remember { mutableStateOf(Places.ATELIER) }
+    var place by remember { mutableStateOf(Atlas.lastScene(ctx) ?: Places.ATELIER) }
     var offsetX by remember { mutableFloatStateOf(0f) }
     var flip by remember { mutableStateOf(false) }
     val prefs = remember { ctx.getSharedPreferences("gogo_ui", Context.MODE_PRIVATE) }
@@ -115,6 +117,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     // ---- assets
     var bgs by remember { mutableStateOf<Map<Place, ImageBitmap>>(emptyMap()) }
     var loaded by remember { mutableStateOf(false) }
+    var trailArt by remember { mutableStateOf<TrailArt?>(null) }
     LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) {
             Sound.init(ctx)
@@ -125,10 +128,12 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         loaded = true
     }
     suspend fun ensureBg(p: Place) {
+        if (p == Places.TRAIL && trailArt == null) trailArt = withContext(Dispatchers.IO) { loadTrailArt(ctx) }
         if (p in bgs) return
         val bmp = withContext(Dispatchers.IO) { loadAssetBitmap(ctx, p.asset) }
         bgs = (bgs.filterKeys { it == place } + (p to bmp))
     }
+    LaunchedEffect(place) { withContext(Dispatchers.IO) { Atlas.setScene(ctx, place) } }
     var muted by remember { mutableStateOf(Sound.muted) }
     /** "Interface size" setting: Small 0.72, Medium 0.85 (default), Large 1.0. */
     var uiScale by remember { mutableFloatStateOf(prefs.getFloat("uiScale", 0.85f)) }
@@ -165,6 +170,24 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     var motionPeak by remember { mutableFloatStateOf(0f) }
     var motionInfo by remember { mutableStateOf("—") }
     var walking by remember { mutableStateOf(false) }
+
+    // ---- walks on the world map (map doc, 2026-12-05)
+    /** Out on a walk: on a Trail, or in a Scene she walked to. Ends when she goes back after you stop. */
+    var outing by remember { mutableStateOf(false) }
+    /** Where the Trail leads, and whether that Location is still in the fog. */
+    var trailTo by remember { mutableStateOf<Location?>(null) }
+    var trailExploring by remember { mutableStateOf(false) }
+    var trailDir by remember { mutableFloatStateOf(1f) }
+    var trailScroll by remember { mutableFloatStateOf(0f) }
+    var trailStartSteps by remember { mutableLongStateOf(0L) }
+    /** The Location she is in (or set off from). */
+    var here by remember { mutableStateOf(Atlas.locationOf(place) ?: Atlas.HOME) }
+    var showMap by remember { mutableStateOf(startPanel == "map") }
+    /** A Scene picked on the Map, waiting for the director. */
+    var mapTeleport by remember { mutableStateOf<Place?>(null) }
+    /** The app opened after a walk: show her on the Trail before she heads back. */
+    var returnAfterWalk by remember { mutableStateOf(false) }
+    var atlasTick by remember { mutableIntStateOf(0) }
 
     // ---- presentation state
     var force by remember { mutableStateOf(startForce) }
@@ -331,7 +354,16 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         val seenAt = prefs.getLong("lastSeen", 0L)
         val seenSteps = prefs.getLong("seenSteps", -1L)
         val seenResearch = prefs.getLong("seenResearch", -1L)
-        val s = refresh(holdWalk = Places.isOutdoor(place))
+        // Finds from a walk wait until she is back from the Trail.
+        var s = refresh(holdWalk = true)
+        val walkedAway = if (seenSteps >= 0) (GogoLog.lifetimeSteps(ctx) - seenSteps).coerceAtLeast(0) else 0L
+        if (walkedAway >= 150 && !outing && !s.charging && !showWelcome && startForce == Force.AUTO) {
+            // Back from a walk with the app closed: she is still on the Trail, and heads back 2 to 3 minutes later.
+            returnAfterWalk = true
+            interrupt++
+        } else if (!outing) {
+            s = refresh(holdWalk = false)
+        }
         if (seenAt > 0 && System.currentTimeMillis() - seenAt >= AWAY_MIN_MS && !showWelcome) {
             away = AwaySummary.build(ctx, seenAt, entries, seenSteps, seenResearch, s.phoneMinutesToday)
         }
@@ -343,7 +375,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         if (!showWelcome) {
             val visit = CheckIn.Visit(
                 charging = s.charging,
-                walkedSinceLast = s.walkedSinceLast,
+                walkedSinceLast = maxOf(s.walkedSinceLast, if (returnAfterWalk) walkedAway else 0L),
                 firstVisitToday = firstToday,
                 tod = forceTod ?: timeOfDayNow(),
                 phoneMinutesToday = s.phoneMinutesToday,
@@ -384,7 +416,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                 interrupt++
             }
             if (++n % 12 == 0) {
-                refresh(liveCounter.takeIf { it >= 0 }, holdWalk = walking || Places.isOutdoor(place))
+                refresh(liveCounter.takeIf { it >= 0 }, holdWalk = walking || outing || returnAfterWalk)
                 markSeen()
             }
         }
@@ -439,7 +471,9 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     fun pickActivity(): Pair<Anim, Long> {
         // Purifying only when she has red crystals to work on.
         val purify = if (crystals.first > 0) 16 else 0
-        val options = listOf(Anim.READING to 30, Anim.PURIFY to purify, Anim.THINKING to 14, Anim.BREWING to 18,
+        // The research desk stays indoors (Scene tag); outdoors she reads nothing at a desk.
+        val desk = if (Places.isOutdoor(place)) 0 else 30
+        val options = listOf(Anim.READING to desk, Anim.PURIFY to purify, Anim.THINKING to 14, Anim.BREWING to 18,
             Anim.EATING to 12, Anim.IDLE to 10)
             .filter { it.first != lastActivity && it.second > 0 }
         var roll = (Math.random() * options.sumOf { it.second }).toInt()
@@ -501,6 +535,61 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         delay(1_000) // hold the hug
     }
 
+    fun researchLvNow(): Int =
+        Levels.research(GogoLog.researchMinutes(ctx, maxOf(snap?.phoneMinutesToday ?: 0L, appMin))).level
+
+    /** Where she rests in [loc]: often the Atelier at home, else an indoor Scene, else she stays where she is. */
+    fun restScene(loc: Location): Place {
+        if (loc == Atlas.HOME && Math.random() < 0.5) return Places.ATELIER
+        val sc = Atlas.scenes(loc, researchLvNow())
+        val indoor = sc.filter { !Places.isOutdoor(it) }
+        return indoor.randomOrNull() ?: place.takeIf { it in sc } ?: sc.random()
+    }
+
+    /** Onto a Trail from [here]: toward the Location picked on the Map, a random open one, or into the fog. */
+    suspend fun startTrail(teleportIn: Boolean) {
+        val opened = Atlas.opened(ctx)
+        val tgt = Atlas.byId(Atlas.target(ctx))
+        val others = opened.filter { it.id != here.id }
+        val dest: Location? = when {
+            tgt != null && tgt.id != here.id -> tgt
+            others.isNotEmpty() && Math.random() < 0.6 -> others.random()
+            else -> Atlas.nextLocation(ctx) ?: others.randomOrNull()
+        }
+        trailTo = dest
+        trailExploring = dest == null || !Atlas.isOpen(ctx, dest)
+        dest?.let { Atlas.setTrailCap(ctx, it) }
+        if (teleportIn) teleport(Places.TRAIL, Trips.trailStart(trailExploring)) else { ensureBg(Places.TRAIL); place = Places.TRAIL }
+        offsetX = 0f
+        trailDir = if (Math.random() < 0.5) 1f else -1f
+        trailStartSteps = outingStepsNow()
+        outing = true
+        pouicX = -260f * trailDir
+        pouicRight = trailDir > 0
+    }
+
+    /** The walk is over: back to the Scene picked on the Map (Stay), or a resting Scene (Roam). Then the finds. */
+    suspend fun goBack() {
+        val picked = mapTeleport
+        mapTeleport = null
+        val stayAt = if (Atlas.stay(ctx)) Atlas.stayScene(ctx) else null
+        val dest = trailTo
+        val to: Place = when {
+            picked != null -> picked
+            stayAt != null -> stayAt
+            place == Places.TRAIL && dest != null && !trailExploring -> restScene(dest)
+            else -> restScene(here)
+        }
+        if (to != place) {
+            teleport(to, if (place == Places.TRAIL) Trips.trailStop() else Trips.goingIn(to))
+            if (to in Places.WATERY) Sound.play(Sound.Sfx.SIGH)
+        }
+        here = Atlas.locationOf(to) ?: here
+        outing = false
+        trailTo = null
+        refresh(liveCounter.takeIf { it >= 0 }, holdWalk = false)
+    }
+
     LaunchedEffect(loaded) {
         if (!loaded) return@LaunchedEffect
         var wanderLoops = 0
@@ -509,57 +598,96 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         var findsShown = 0
         // Indoors and still: after a minute she may move to another research spot.
         var indoorSince = System.currentTimeMillis()
+        // When the walking stopped during an outing, and how long she keeps going before she heads back.
+        var stoppedAt = 0L
+        var backAfter = 150_000L
+        // Outing steps when she arrived in the Scene she walked to.
+        var sceneSteps = 0L
         while (isActive) {
+            val now = System.currentTimeMillis()
             val wantsOut = (walking && force == Force.AUTO) || force == Force.EXPLORING
-            val outside = Places.isOutdoor(place)
 
-            // Walking with the phone: go outdoors.
-            if (wantsOut && !outside) {
-                val to = Trips.pickOutdoor()
-                teleport(to, Trips.departure(to))
-                pouicStart(offsetX)
-                sayCheckIn(Trips.arrival(to))
+            // A Scene picked on the Map (during a walk it waits until she heads back).
+            val mt = mapTeleport
+            if (mt != null && !outing) {
+                mapTeleport = null
+                if (mt != place) {
+                    teleport(mt, Trips.mapTeleport(mt))
+                    if (mt in Places.WATERY) Sound.play(Sound.Sfx.SIGH)
+                    sayCheckIn(Trips.arrival(mt))
+                }
+                here = Atlas.locationOf(mt) ?: here
+                indoorSince = System.currentTimeMillis()
+                continue
+            }
+            // The app opened after a walk: she's on the Trail, still walking.
+            if (returnAfterWalk) {
+                returnAfterWalk = false
+                if (!outing) {
+                    startTrail(teleportIn = false)
+                    stoppedAt = now
+                    backAfter = 120_000L + (Math.random() * 60_000).toLong()
+                    wanderLoops = 0
+                    continue
+                }
+            }
+            // Walking with the phone: set off on a Trail.
+            if (wantsOut && !outing) {
+                startTrail(teleportIn = true)
                 wanderLoops = 0
                 findBucket = outingStepsNow() / 400
                 findsShown = 0
+                stoppedAt = 0L
                 continue
             }
-            // Phone still again: back indoors, then count the finds.
-            if (!wantsOut && outside && force == Force.AUTO) {
-                val to = Trips.pickIndoor()
-                teleport(to, Trips.goingIn(to))
-                if (to in Places.WATERY) Sound.play(Sound.Sfx.SIGH)
-                refresh(liveCounter.takeIf { it >= 0 }, holdWalk = false)
-                indoorSince = System.currentTimeMillis()
+            // A test pose picked in Settings ends the walk at once.
+            if (outing && force != Force.AUTO && force != Force.EXPLORING) {
+                goBack()
                 continue
             }
-            // Research trip: still for over a minute, she sometimes picks another indoor place.
-            if (!outside && !wantsOut && force == Force.AUTO && !charging && !stretchPending && !tapPending &&
-                System.currentTimeMillis() - indoorSince > 60_000 && anim != null && Math.random() < 0.4
+            // Phone still: she keeps walking 2 to 3 minutes, then heads back.
+            if (outing && force == Force.AUTO) {
+                if (wantsOut) stoppedAt = 0L
+                else {
+                    if (stoppedAt == 0L) { stoppedAt = now; backAfter = 120_000L + (Math.random() * 60_000).toLong() }
+                    if (now - stoppedAt >= backAfter) {
+                        goBack()
+                        stoppedAt = 0L
+                        indoorSince = System.currentTimeMillis()
+                        continue
+                    }
+                }
+            }
+            // Roam: still for over a minute, she sometimes moves to another indoor Scene of this Location.
+            if (!outing && !wantsOut && force == Force.AUTO && !Atlas.stay(ctx) && !charging && !stretchPending && !tapPending &&
+                now - indoorSince > 60_000 && anim != null && Math.random() < 0.4
             ) {
-                val to = Trips.pickOtherIndoor(place)
-                teleport(to, Trips.researchTrip(to))
-                if (to in Places.WATERY) Sound.play(Sound.Sfx.SIGH)
-                sayCheckIn(Trips.arrival(to))
-                indoorSince = System.currentTimeMillis()
+                indoorSince = now
+                val to = Atlas.scenes(here, researchLvNow()).filter { it != place && !Places.isOutdoor(it) }.randomOrNull()
+                if (to != null) {
+                    teleport(to, Trips.researchTrip(to))
+                    if (to in Places.WATERY) Sound.play(Sound.Sfx.SIGH)
+                    sayCheckIn(Trips.arrival(to))
+                    indoorSince = System.currentTimeMillis()
+                }
                 continue
             }
 
-            if (chestsPending > 0 && force == Force.AUTO && !celebratePending && !charging && (!outside || !walking)) {
+            if (chestsPending > 0 && force == Force.AUTO && !celebratePending && !charging && (!outing || !walking)) {
                 // A daily chest is waiting: she digs it up where she stands (outdoors once she stops walking).
                 openChest()
                 wanderLoops = 0
                 continue
             }
-            if (outside && celebratePending) {
+            if (outing && celebratePending) {
                 // Level up on the way: jump for joy, then keep walking.
                 celebratePending = false
                 playFrames(Anim.CELEBRATE, 0 until Anim.CELEBRATE.frames)
                 wanderLoops = 0
                 continue
             }
-            if (outside) {
-                // Every 400 steps she finds something (the loot itself is rolled when she gets home).
+            if (outing) {
+                // Every 400 steps she finds something (the loot itself is rolled when she gets back).
                 val bucket = outingStepsNow() / 400
                 if (bucket > findBucket) {
                     findBucket = bucket
@@ -569,6 +697,45 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                         wanderLoops = 0
                         continue
                     }
+                }
+                if (place == Places.TRAIL) {
+                    // About 300 steps after setting off she reaches an open Location.
+                    val dest = trailTo
+                    if (dest != null && !trailExploring && wantsOut && force == Force.AUTO &&
+                        outingStepsNow() - trailStartSteps >= TRAIL_STEPS
+                    ) {
+                        val sc = Atlas.scenes(dest, researchLvNow())
+                        val to = sc.filter { Places.isOutdoor(it) }.ifEmpty { sc }.random()
+                        teleport(to, "We made it! ${dest.name}!")
+                        if (to in Places.WATERY) Sound.play(Sound.Sfx.SIGH)
+                        here = dest
+                        if (Atlas.target(ctx) == dest.id) Atlas.setTarget(ctx, 0)
+                        sayCheckIn(Trips.arrival(to))
+                        sceneSteps = outingStepsNow()
+                        pouicStart(offsetX)
+                        wanderLoops = 0
+                        continue
+                    }
+                    // She walks in place while the layers slide past; Pouic trots behind her.
+                    val walk = if (trailDir > 0) Anim.WALK_RIGHT else Anim.WALK_LEFT
+                    for (f in 0 until walk.frames) {
+                        anim = walk
+                        frame = f
+                        trailScroll += trailDir * 7f
+                        pouicFrame++
+                        delay(walk.frameMs)
+                    }
+                    if (++wanderLoops >= 10) {
+                        wanderLoops = 0
+                        if (System.currentTimeMillis() > holdUntil && Math.random() < 0.5) say(Trips.trailRemark(trailExploring))
+                    }
+                    continue
+                }
+                // In a Scene she walked to: after another 600 steps, on to the next Trail.
+                if (wantsOut && force == Force.AUTO && outingStepsNow() - sceneSteps >= 2 * TRAIL_STEPS) {
+                    startTrail(teleportIn = true)
+                    wanderLoops = 0
+                    continue
                 }
                 // Wander back and forth across the circle; now and then stop to look around.
                 if (wanderLoops >= 5 && force == Force.AUTO) {
@@ -725,6 +892,17 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         scope.launch { refresh() }
     }
     fun askSteps() = stepPermLauncher.launch(Manifest.permission.ACTIVITY_RECOGNITION)
+    var noteOn by remember { mutableStateOf(DailyNote.enabled(ctx) && DailyNote.permitted(ctx)) }
+    val notePermLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        noteOn = it && DailyNote.enabled(ctx)
+    }
+    // Her one note a day needs the notification permission: asked once, after the welcome.
+    LaunchedEffect(showWelcome) {
+        if (!showWelcome && DailyNote.shouldAsk(ctx) && startPanel == null && startForce == Force.AUTO) {
+            DailyNote.markAsked(ctx)
+            notePermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
     val healthLauncher = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) {
         scope.launch { refresh() }
     }
@@ -751,8 +929,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     val progress = (stepsToday.toFloat() / STEP_GOAL + phoneMin.toFloat() / PHONE_GOAL_MIN).coerceIn(0f, 1f)
     val liveSinceSync = if (s != null && s.lastCounter >= 0 && liveCounter > s.lastCounter) liveCounter - s.lastCounter else 0L
     val outingSteps = GogoLog.pendingSteps(ctx) + liveSinceSync
-    val outside = Places.isOutdoor(place)
-    val exploreLv = Levels.exploration(GogoLog.lifetimeSteps(ctx) + liveSinceSync)
+    val outside = outing
+    val exploreLv = Levels.exploration(GogoLog.explorerPoints(ctx) + liveSinceSync)
     val researchLv = Levels.research(GogoLog.researchMinutes(ctx, phoneMin))
     val nf = remember { java.text.NumberFormat.getIntegerInstance() }
 
@@ -765,7 +943,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     val grimNew = foundDisc.any { it !in seenDisc }
     val stepsKey = "${dayKey()}:"
     val stepsNew = stepsToday > 0 && stepsToday > (seenSteps.removePrefix(stepsKey).takeIf { seenSteps.startsWith(stepsKey) }?.toLongOrNull() ?: 0L)
-    fun closeAll() { showLog = false; showSettings = false; showInventory = false; showGrimoire = false; showSteps = false }
+    fun closeAll() { showLog = false; showSettings = false; showInventory = false; showGrimoire = false; showSteps = false; showMap = false }
     fun openLog() {
         Sound.play(Sound.Sfx.CLICK); closeAll(); showLog = true
         seenLog = entries.firstOrNull()?.time ?: seenLog
@@ -825,7 +1003,12 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                     }
                 }
         ) {
-            drawScene(scene, b, tod, sprite, a, seconds, offsetX, flip, pouicSprite, pouicAnim, pouicDrawX)
+            val ta = trailArt
+            if (place == Places.TRAIL && ta != null) {
+                drawTrail(scene, ta, tod, seconds, trailScroll, sprite, a, pouicSprite, pouicAnim, pouicDrawX)
+            } else {
+                drawScene(scene, b, tod, sprite, a, seconds, offsetX, flip, pouicSprite, pouicAnim, pouicDrawX)
+            }
             if (a == Anim.SLEEPING && cloudFrame >= 0) {
                 drawDreamCloud(scene, SpriteBank.cloud(ctx)[cloudFrame], offsetX, tod)
             }
@@ -837,11 +1020,30 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         val hudDensity = Density(density.density * uiScale, density.fontScale)
         CompositionLocalProvider(LocalDensity provides hudDensity) {
         // Title
+        val dest = trailTo
         TitlePlaque(
-            place.name,
+            if (place != Places.TRAIL) place.name else if (dest == null || trailExploring) "Into the Fog" else "On the Trail",
             "Chapter 1 · ${tod.label} · ${SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(clockNow))}",
-            Modifier.align(Alignment.TopStart).padding(start = 14.dp, top = 10.dp)
+            Modifier.align(Alignment.TopStart).padding(start = 14.dp, top = 10.dp),
+            onMap = { Sound.play(Sound.Sfx.CLICK); closeAll(); showMap = true },
         )
+        // On a Trail: where she's going, and how far.
+        if (place == Places.TRAIL) {
+            val frac = if (dest != null && !trailExploring) ((outingSteps - trailStartSteps).toFloat() / TRAIL_STEPS).coerceIn(0f, 1f)
+                else Atlas.leyFrac(ctx, GogoLog.explorerPoints(ctx) + liveSinceSync)
+            val label = when {
+                dest == null -> "The curse blocks the way… she walks the edge of the fog"
+                trailExploring -> "Ley line toward ${dest.name}"
+                else -> "${here.name}  →  ${dest.name}"
+            }
+            Column(Modifier.align(Alignment.TopCenter).padding(top = 14.dp).width(260.dp)
+                .clip(RoundedCornerShape(12.dp)).background(HudBrown.copy(alpha = 0.85f)).padding(horizontal = 12.dp, vertical = 6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(label, color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1)
+                Spacer(Modifier.height(4.dp))
+                GoldBar(frac, BarColor.TEAL, height = 9.dp)
+            }
+        }
 
         // Menu buttons, right side
         Column(
@@ -894,6 +1096,36 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         }
         }
 
+        if (showMap) {
+            val points = GogoLog.explorerPoints(ctx) + liveSinceSync
+            val st = remember(atlasTick, entries, here, place, outing, researchLv.level) {
+                MapState(
+                    opened = Atlas.opened(ctx), here = here, target = Atlas.target(ctx), next = Atlas.nextLocation(ctx),
+                    leyFrac = Atlas.leyFrac(ctx, points), toNext = Atlas.pointsToNext(ctx, points),
+                    explorerLv = exploreLv.level, researchLv = researchLv.level,
+                    stay = Atlas.stay(ctx), stayScene = Atlas.stayScene(ctx),
+                    currentScene = place.takeIf { it != Places.TRAIL }, outing = outing,
+                )
+            }
+            MapPanel(
+                st,
+                onTarget = { Atlas.setTarget(ctx, it); atlasTick++ },
+                onTeleport = { p ->
+                    Sound.play(Sound.Sfx.CLICK)
+                    if (Atlas.stay(ctx)) Atlas.setStayScene(ctx, p)
+                    mapTeleport = p
+                    interrupt++
+                    showMap = false
+                },
+                onStay = { on ->
+                    Atlas.setStay(ctx, on)
+                    if (on && Atlas.stayScene(ctx) == null) Atlas.setStayScene(ctx, place.takeIf { it != Places.TRAIL } ?: Places.ATELIER)
+                    atlasTick++
+                },
+                onClose = { showMap = false },
+            )
+        }
+
         if (showLog) {
             SidePanel("Gogo's log", onClose = { showLog = false }) {
                 LogList(entries)
@@ -910,7 +1142,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                 onClose = { showGrimoire = false; newDiscovery = null }, startOn = newDiscovery)
         }
         val toast = newDiscovery
-        if (toast != null && !showGrimoire && !showInventory && !showSettings && !showLog && !showSteps && away == null) {
+        if (toast != null && !showGrimoire && !showInventory && !showSettings && !showLog && !showSteps && !showMap && away == null) {
             LaunchedEffect(toast) { delay(12_000); if (newDiscovery == toast) newDiscovery = null }
             CompositionLocalProvider(LocalDensity provides hudDensity) {
                 DiscoveryToast(toast, onOpen = { openGrimoire() },
@@ -929,6 +1161,14 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                     forceTod = forceTod, onForceTod = { forceTod = it },
                     muted = muted, onMuted = { muted = it; Sound.setMuted(it) },
                     uiScale = uiScale, onUiScale = { uiScale = it; prefs.edit().putFloat("uiScale", it).apply() },
+                    noteOn = noteOn,
+                    onNote = { on ->
+                        DailyNote.setEnabled(ctx, on)
+                        if (on && !DailyNote.permitted(ctx)) notePermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        noteOn = on && DailyNote.permitted(ctx)
+                    },
+                    onTestNote = { DailyNote.send(ctx, DailyNote.line(ctx)) },
+                    onOpenNext = { Atlas.forceOpenNext(ctx); atlasTick++ },
                     onSync = { scope.launch { refresh() } },
                     onClear = {
                         GogoLog.clearAll(ctx)
@@ -1053,6 +1293,7 @@ private fun SettingsContent(
     forceTod: TimeOfDay?, onForceTod: (TimeOfDay?) -> Unit,
     muted: Boolean, onMuted: (Boolean) -> Unit,
     uiScale: Float, onUiScale: (Float) -> Unit,
+    noteOn: Boolean, onNote: (Boolean) -> Unit, onTestNote: () -> Unit, onOpenNext: () -> Unit,
     onSync: () -> Unit, onClear: () -> Unit,
 ) {
     Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -1081,6 +1322,14 @@ private fun SettingsContent(
             }
         }
 
+        Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("A note from Gogo", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Text("At most one a day, when you haven't visited for a while.", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+            }
+            PillButton(if (noteOn) "On" else "Off", { onNote(!noteOn) }, selected = noteOn)
+        }
+
         Spacer(Modifier.height(14.dp))
         Text("Test tools", color = Gold, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         Text("Force what Gogo does:", color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
@@ -1100,6 +1349,11 @@ private fun SettingsContent(
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             PillButton("Update log now", onSync)
             PillButton("Erase log", onClear)
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PillButton("Send Gogo's note", onTestNote)
+            PillButton("Open next Location", onOpenNext)
         }
         Spacer(Modifier.height(20.dp))
     }

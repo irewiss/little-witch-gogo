@@ -146,6 +146,11 @@ object Story {
         "Exploration level $lv. She knows a few more shortcuts now, and a few more puddles to avoid.",
     ).pick()
 
+    fun locationOpened(loc: Location): String = listOf(
+        "The ley line reached ${loc.name}. The fog rolled back and Gogo could see new roofs, new trees, new puddles.",
+        "A new place on the map: ${loc.name}! Gogo drew a little star next to it, then a bigger one.",
+    ).pick()
+
     fun researchLevel(lv: Int): String =
         "Research level $lv. Gogo has read every page she owns. Twice."
 

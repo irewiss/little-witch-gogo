@@ -72,10 +72,12 @@ object Loot {
             "The spell that saved her. Someone wrote a correction in the margin. It isn't her handwriting."),
     )
 
-    private fun roll(source: Source): Item {
-        var r = Random.nextDouble(100.0)
+    /** [cap]: the best rarity the current Location gives (map doc: home up to Uncommon). */
+    private fun roll(source: Source, cap: Rarity): Item {
+        val allowed = Rarity.entries.filter { it <= cap }
+        var r = Random.nextDouble(allowed.sumOf { it.weight })
         var rarity = Rarity.BASIC
-        for (x in Rarity.entries) {
+        for (x in allowed) {
             if (r < x.weight) { rarity = x; break }
             r -= x.weight
         }
@@ -85,13 +87,13 @@ object Loot {
     }
 
     /** One roll per 400 steps, at least one, at most five. */
-    fun forWalk(steps: Long): List<Item> {
+    fun forWalk(steps: Long, cap: Rarity = Rarity.LEGENDARY): List<Item> {
         val rolls = (1 + steps / 400).coerceAtMost(5).toInt()
-        return List(rolls) { roll(Source.WALK) }
+        return List(rolls) { roll(Source.WALK, cap) }
     }
 
     /** Studying finds something half the time. */
-    fun forStudy(): List<Item> = if (Random.nextBoolean()) listOf(roll(Source.STUDY)) else emptyList()
+    fun forStudy(cap: Rarity = Rarity.LEGENDARY): List<Item> = if (Random.nextBoolean()) listOf(roll(Source.STUDY, cap)) else emptyList()
 
     // ---- collection, kept on the phone
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("gogo_items", Context.MODE_PRIVATE)

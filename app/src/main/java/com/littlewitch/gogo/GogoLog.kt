@@ -32,6 +32,10 @@ data class Snapshot(
 object GogoLog {
     private const val MAX_ENTRIES = 600
     private const val WALK_MIN_STEPS = 50
+    /** Research also grows the ley lines: one minute counts as this many steps (Raphael, 2026-12-05). */
+    const val LEY_STEPS_PER_MIN = 15L
+    /** At most this many research minutes a day count for the ley lines, so phone time can't outrun walking. */
+    const val LEY_MIN_PER_DAY = 120L
     private const val PHONE_MIN_MINUTES = 10
     private const val CHARGE_MIN_MS = 10 * 60_000L
     private const val APP_MAX_MS = 6 * 3_600_000L
@@ -87,6 +91,7 @@ object GogoLog {
         prefs(ctx).edit().clear().apply()
         Loot.clear(ctx)
         Discoveries.clear(ctx)
+        Atlas.clear(ctx)
     }
 
     /** Time spent with Gogo's app open counts as study even without screen-time access. */
@@ -106,13 +111,13 @@ object GogoLog {
     }
 
     private fun walkEntry(ctx: Context, t: Long, steps: Long): LogEntry {
-        val found = Loot.forWalk(steps)
+        val found = Loot.forWalk(steps, Atlas.lootCap(ctx))
         Loot.add(ctx, found)
         return LogEntry(t, Kind.WALK, Story.steps(steps), Story.walk(steps, found), found.map { it.id })
     }
 
     private fun studyEntry(ctx: Context, t: Long, minutes: Long, signal: String): LogEntry {
-        val found = Loot.forStudy()
+        val found = Loot.forStudy(Atlas.lootCap(ctx))
         Loot.add(ctx, found)
         return LogEntry(t, Kind.PHONE, signal, Story.phone(minutes, found), found.map { it.id })
     }
@@ -148,7 +153,13 @@ object GogoLog {
         var lastPhoneMin = p.getLong("lastPhoneMin", 0)
         var lastCounter = p.getLong("lastCounter", -1)
         var lifetime = p.getLong("lifetimeSteps", 0)
-        val exploreLvBefore = if (p.contains("exploreLv")) p.getInt("exploreLv", 1) else Levels.exploration(lifetime).level
+        var leyMin = p.getLong("leyMin", 0)
+        var leyToday = p.getLong("leyToday", 0)
+        fun ley(minutes: Long) {
+            val add = minutes.coerceAtMost(LEY_MIN_PER_DAY - leyToday).coerceAtLeast(0)
+            leyMin += add; leyToday += add
+        }
+        val exploreLvBefore = if (p.contains("exploreLv")) p.getInt("exploreLv", 1) else Levels.exploration(lifetime + leyMin * LEY_STEPS_PER_MIN).level
         // Research minutes: lifetime total, and how many of today's minutes are already in it.
         var research = p.getLong("lifetimeResearch", 0)
         var researchToday = p.getLong("researchToday", -1)
@@ -171,7 +182,8 @@ object GogoLog {
                 }
             }
             val yPhone = Signals.screenDay(ctx, savedStart, savedEnd)?.onMillis?.div(60_000) ?: lastPhoneMin
-            if (researchToday >= 0 && yPhone > researchToday) research += yPhone - researchToday
+            if (researchToday >= 0 && yPhone > researchToday) { research += yPhone - researchToday; ley(yPhone - researchToday) }
+            leyToday = 0
             // Chests the saved day earned late (Health Connect catching up).
             if (p.getString("chestDay", null) == savedDay) {
                 chestsPending += (chestsFor(stepsToday) - p.getInt("chestsToday", 0)).coerceAtLeast(0)
@@ -191,6 +203,7 @@ object GogoLog {
                         lifetime += steps
                         val phone = Signals.screenDay(ctx, d, next)?.onMillis?.div(60_000) ?: 0L
                         research += phone
+                        leyToday = 0; ley(phone); leyToday = 0
                         chestsPending += chestsFor(steps)
                         if (steps >= WALK_MIN_STEPS) out += walkEntry(ctx, next - 120_000, steps)
                         out += LogEntry(next - 1_000, Kind.DAY, "${Story.steps(steps)} · ${Story.duration(phone)}",
@@ -254,6 +267,7 @@ object GogoLog {
         if (researchToday < 0) researchToday = phoneMin
         if (phoneMin > researchToday) {
             research += phoneMin - researchToday
+            ley(phoneMin - researchToday)
             researchToday = phoneMin
         }
         // Research purifies red crystals, one every PURIFY_MIN minutes.
@@ -269,9 +283,13 @@ object GogoLog {
         e.putLong("purifyMin", purifyMin)
 
         // Level ups. Each Research level gives a discovery for the Grimoire.
-        val exploreLv = Levels.exploration(lifetime).level
+        val exploreLv = Levels.exploration(lifetime + leyMin * LEY_STEPS_PER_MIN).level
         for (lv in exploreLvBefore + 1..exploreLv) {
             out += LogEntry(now, Kind.LEVEL, "Exploration level $lv", Story.exploreLevel(lv))
+        }
+        // The ley line reaches a new Location.
+        Atlas.unlock(ctx, lifetime + leyMin * LEY_STEPS_PER_MIN).forEach { loc ->
+            out += LogEntry(now, Kind.LEVEL, "New Location: ${loc.name}", Story.locationOpened(loc))
         }
         val researchLv = Levels.research(research).level
         for (lv in researchLvBefore + 1..researchLv) {
@@ -307,6 +325,7 @@ object GogoLog {
 
         e.putLong("stepsToday", stepsToday).putLong("lifetimeSteps", lifetime)
             .putInt("exploreLv", exploreLv)
+            .putLong("leyMin", leyMin).putLong("leyToday", leyToday)
             .putLong("lifetimeResearch", research).putLong("researchToday", researchToday)
             .putInt("chestsPending", chestsPending).putInt("chestsToday", chestsToday).putString("chestDay", today)
             .putLong("pending", pending)
@@ -319,6 +338,8 @@ object GogoLog {
     }
 
     fun lifetimeSteps(ctx: Context): Long = prefs(ctx).getLong("lifetimeSteps", 0)
+    /** Explorer points: lifetime steps plus the research minutes counted for the ley lines. */
+    fun explorerPoints(ctx: Context): Long = lifetimeSteps(ctx) + prefs(ctx).getLong("leyMin", 0) * LEY_STEPS_PER_MIN
 
     fun pendingChests(ctx: Context): Int = prefs(ctx).getInt("chestsPending", 0)
     fun redCrystals(ctx: Context): Int = prefs(ctx).getInt("redCrystals", 0)
