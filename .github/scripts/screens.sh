@@ -124,6 +124,26 @@ launch --ez skipWelcome true --es mode FOCUS --es panel steps
 sleep 20
 shot 32-steps-breakdown
 
+# Evening batch (2026-12-07): crafting, holding an item, map zoom, scroll windows.
+launch --ez skipWelcome true --es mode FOCUS --ez craftKit true --es panel craft
+sleep 20
+shot 33-craft
+launch --ez skipWelcome true --ez demoData true --es panel inventory
+sleep 20
+adb shell input swipe 860 330 860 330 1500
+sleep 2
+shot 34-item-held
+launch --ez skipWelcome true --es panel map
+sleep 18
+adb shell input tap 1260 1030
+sleep 1
+adb shell input tap 1260 1030
+sleep 2
+shot 35-map-zoomed
+launch --ez skipWelcome true --ez settings true
+sleep 18
+shot 36-settings-scroll
+
 adb logcat -d -b crash > screens/crash.txt || true
 adb shell dumpsys meminfo $PKG > screens/meminfo.txt || true
 exit 0

@@ -196,9 +196,9 @@ private fun CrystalRow(@DrawableRes icon: Int, filter: ColorFilter?, n: Int, lab
 }
 
 @Composable
-fun InventoryPanel(found: Map<Item, Int>, explore: Levels.Lv, research: Levels.Lv, reds: Int, turquoise: Int, newIds: Set<String>,
+fun InventoryPanel(found: Map<Item, Int>, known: Set<Item>, explore: Levels.Lv, research: Levels.Lv, reds: Int, turquoise: Int, newIds: Set<String>,
                    onView: (Item) -> Unit, onClose: () -> Unit) {
-    var selected by remember { mutableStateOf<Item?>(found.keys.filter { it.id in newIds }.maxByOrNull { it.rarity } ?: found.keys.maxByOrNull { it.rarity }) }
+    var selected by remember { mutableStateOf<Item?>(known.filter { it.id in newIds }.maxByOrNull { it.rarity } ?: known.maxByOrNull { it.rarity }) }
     // Looking at an item clears its dot.
     LaunchedEffect(selected) { selected?.let(onView) }
     /** The item held down: shown big, with its story on a small scroll. */
@@ -215,7 +215,7 @@ fun InventoryPanel(found: Map<Item, Int>, explore: Levels.Lv, research: Levels.L
             }
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f).fillMaxHeight()) {
-                Text("${found.size} of ${Loot.items.size} found · tap an item, hold it to look closer", color = Parch.Ink.copy(alpha = 0.7f),
+                Text("${known.size} of ${Loot.items.size} found · tap an item, hold it to look closer", color = Parch.Ink.copy(alpha = 0.7f),
                     fontSize = 12.sp, style = Lnum)
                 Spacer(Modifier.height(4.dp))
                 val ordered = remember { Loot.items.sortedWith(compareBy<Item> { it.source }.thenBy { it.rarity }) }
@@ -226,23 +226,23 @@ fun InventoryPanel(found: Map<Item, Int>, explore: Levels.Lv, research: Levels.L
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     items(ordered) { item ->
-                        ItemSlot(item, found[item] ?: 0, item == selected, item.id in newIds,
+                        ItemSlot(item, found[item] ?: 0, item in known, item == selected, item.id in newIds,
                             onHold = { selected = item; held = item }) { selected = item }
                     }
                 }
                 Spacer(Modifier.height(6.dp))
-                ItemDetail(selected, selected?.let { found[it] } ?: 0)
+                ItemDetail(selected, selected?.let { found[it] } ?: 0, selected != null && selected in known)
             }
         }
     }
-    held?.let { ItemZoom(it, found[it] ?: 0) { held = null } }
+    held?.let { ItemZoom(it, found[it] ?: 0, it in known) { held = null } }
     }
 }
 
 /** An item up close: the icon large, its story on a small scroll. Tap anywhere to put it back. */
 @Composable
-private fun ItemZoom(item: Item, count: Int, onClose: () -> Unit) {
-    val have = count > 0
+private fun ItemZoom(item: Item, count: Int, known: Boolean, onClose: () -> Unit) {
+    val have = known
     Box(
         Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)).clickable(onClick = onClose),
         contentAlignment = Alignment.Center
@@ -276,8 +276,8 @@ private fun ItemZoom(item: Item, count: Int, onClose: () -> Unit) {
 }
 
 @Composable
-private fun ItemSlot(item: Item, count: Int, selected: Boolean, isNew: Boolean, onHold: () -> Unit, onClick: () -> Unit) {
-    val have = count > 0
+private fun ItemSlot(item: Item, count: Int, known: Boolean, selected: Boolean, isNew: Boolean, onHold: () -> Unit, onClick: () -> Unit) {
+    val have = known
     val edge = if (have) item.rarity.ink else Parch.Ink.copy(alpha = 0.15f)
     Box(
         Modifier.aspectRatio(1f).clip(RoundedCornerShape(10.dp))
@@ -292,7 +292,7 @@ private fun ItemSlot(item: Item, count: Int, selected: Boolean, isNew: Boolean, 
         )
         if (!have) Text("?", color = Parch.Ink.copy(alpha = 0.5f), fontSize = 18.sp, fontWeight = FontWeight.Bold)
         if (isNew) NewDot(Modifier.align(Alignment.TopEnd).padding(2.dp), size = 13.dp)
-        if (count > 1) {
+        if (count > 1 || (known && count == 0)) {
             Text("×$count", color = Parch.Ink, fontSize = 10.sp, fontWeight = FontWeight.Bold, style = Lnum,
                 modifier = Modifier.align(Alignment.BottomEnd).padding(end = 4.dp, bottom = 1.dp))
         }
@@ -300,7 +300,7 @@ private fun ItemSlot(item: Item, count: Int, selected: Boolean, isNew: Boolean, 
 }
 
 @Composable
-private fun ItemDetail(item: Item?, count: Int) {
+private fun ItemDetail(item: Item?, count: Int, known: Boolean) {
     Row(
         Modifier.fillMaxWidth().height(76.dp).clip(RoundedCornerShape(12.dp)).background(Parch.Ink.copy(alpha = 0.07f)).padding(8.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -310,7 +310,7 @@ private fun ItemDetail(item: Item?, count: Int) {
                 color = Parch.Ink.copy(alpha = 0.8f), fontSize = 13.sp)
             return@Row
         }
-        val have = count > 0
+        val have = known
         Image(painterResource(itemIcon(item.id)), null, Modifier.size(56.dp).alpha(if (have) 1f else 0.3f),
             colorFilter = if (have) null else ColorFilter.tint(Color(0xFF0E0816)))
         Spacer(Modifier.width(10.dp))

@@ -195,4 +195,17 @@ object Trips {
         "You shook me! Off we go!",
         "My tea! ...Fine. Somewhere new, then.",
     ).pick()
+
+    // ---- crafting (2026-12-07)
+    fun brewStart(r: Recipe): String = listOf(
+        "Into the cauldron! It'll bubble while I research.",
+        "${r.name}, coming up. Keep me company and it brews faster.",
+        "Stir, stir, read a page, stir. That's the recipe for every recipe.",
+    ).pick()
+
+    fun brewDone(): String = listOf(
+        "Something's ready in the cauldron! Come and see!",
+        "Ding! Well, bloop. The brew is done!",
+        "It didn't explode! That means it's ready.",
+    ).pick()
 }

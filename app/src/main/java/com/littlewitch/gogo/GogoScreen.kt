@@ -174,7 +174,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     // ---- Focus / Explore switch (Raphael, 2026-12-07)
     var mode by remember { mutableStateOf(GogoLog.mode(ctx)) }
     var idleToday by remember { mutableLongStateOf(GogoLog.idleStepsToday(ctx)) }
-    val idleCapped = idleToday >= GogoLog.IDLE_STEPS_PER_DAY
+    var idleCap by remember { mutableLongStateOf(GogoLog.idleCapToday(ctx)) }
+    val idleCapped = idleToday >= idleCap
 
     // ---- walks on the world map (map doc, 2026-12-05)
     /** Out on a walk: on a Trail, or in a Scene she walked to. Ends when she goes back after you stop. */
@@ -212,6 +213,9 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     var showInventory by remember { mutableStateOf(startPanel == "inventory") }
     var showGrimoire by remember { mutableStateOf(startPanel == "grimoire") }
     var showSteps by remember { mutableStateOf(startPanel == "steps") }
+    var showCraft by remember { mutableStateOf(startPanel == "craft") }
+    /** Bumped when the cauldron or the shelf changes, so the Craft window redraws. */
+    var craftTick by remember { mutableIntStateOf(0) }
     // What each menu held the last time it was opened, for the "new" markers.
     var seenLog by remember { mutableLongStateOf(prefs.getLong("seenLog", 0L)) }
     var seenItems by remember { mutableStateOf(Seen.counts(prefs, "seenItems")) }
@@ -322,6 +326,10 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         chestsPending = GogoLog.pendingChests(ctx)
         crystals = GogoLog.redCrystals(ctx) to GogoLog.turquoiseCrystals(ctx)
         entries = withContext(Dispatchers.IO) { GogoLog.entries(ctx) }
+        s.newEntries.firstOrNull { it.kind == Kind.CRAFT }?.let {
+            sayCheckIn(Trips.brewDone())
+            Sound.play(Sound.Sfx.FOUND)
+        }
         if (s.newEntries.any { it.kind == Kind.FRIEND }) {
             pouic = true
             sayCheckIn("An otter followed me home! I'm calling him Pouic. Can we keep him?")
@@ -415,7 +423,9 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
             appMin = GogoLog.appMinutesToday(ctx)
             val idleBefore = idleToday
             idleToday = GogoLog.idleStepsToday(ctx)
-            if (idleBefore < GogoLog.IDLE_STEPS_PER_DAY && idleToday >= GogoLog.IDLE_STEPS_PER_DAY) interrupt++
+            val capBefore = idleCap
+            idleCap = GogoLog.idleCapToday(ctx)
+            if ((idleBefore < capBefore) != (idleToday < idleCap)) interrupt++
             clockNow = t
             // Some phones hold step events back: ask the counter directly too.
             if (stepPerm) withContext(Dispatchers.IO) { Signals.readStepCounter(ctx, 2_000) }?.let { onCounter(System.currentTimeMillis(), it) }
@@ -484,7 +494,9 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         val purify = if (crystals.first > 0) 16 else 0
         // The research desk stays indoors (Scene tag); outdoors she reads nothing at a desk.
         val desk = if (Places.isOutdoor(place)) 0 else 30
-        val options = listOf(Anim.READING to desk, Anim.PURIFY to purify, Anim.THINKING to 14, Anim.BREWING to 18,
+        // The cauldron bubbles: she tends it more often.
+        val brew = if (Craft.brewing(ctx) != null) 45 else 18
+        val options = listOf(Anim.READING to desk, Anim.PURIFY to purify, Anim.THINKING to 14, Anim.BREWING to brew,
             Anim.EATING to 12, Anim.IDLE to 10)
             .filter { it.first != lastActivity && it.second > 0 }
         var roll = (Math.random() * options.sumOf { it.second }).toInt()
@@ -1001,18 +1013,22 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     val nf = remember { java.text.NumberFormat.getIntegerInstance() }
 
     // ---- "new" markers: a menu glows until it's opened after something new arrived.
-    val collection = remember(entries, crystals) { Loot.collection(ctx) }
+    val collection = remember(entries, crystals, craftTick) { Loot.collection(ctx) }
+    // Everything ever found: the collection keeps used-up ingredients, and new finds get a dot.
+    val ever = remember(entries, crystals, craftTick) { Loot.everFound(ctx) }
     val foundDisc = remember(entries) { Discoveries.found(ctx) }
     val logNew = (entries.firstOrNull()?.time ?: 0L) > seenLog
     // Gacha-style dots (Raphael, 2026-12-07): an item or discovery keeps its dot until it is looked at;
     // the menu keeps its dot while anything inside still has one.
-    val newItemIds = collection.filter { (i, n) -> n > (seenItems[i.id] ?: 0) }.keys.map { it.id }.toSet()
+    val newItemIds = ever.filter { (i, n) -> n > (seenItems[i.id] ?: 0) }.keys.map { it.id }.toSet()
     val newDiscIds = foundDisc.filter { it !in seenDisc }.toSet()
     val invNew = newItemIds.isNotEmpty() || crystals.first + crystals.second > (seenItems[Seen.CRYSTALS] ?: 0)
     val grimNew = newDiscIds.isNotEmpty()
     val stepsKey = "${dayKey()}:"
     val stepsNew = stepsToday > 0 && stepsToday > (seenSteps.removePrefix(stepsKey).takeIf { seenSteps.startsWith(stepsKey) }?.toLongOrNull() ?: 0L)
-    fun closeAll() { showLog = false; showSettings = false; showInventory = false; showGrimoire = false; showSteps = false; showMap = false }
+    fun closeAll() { showLog = false; showSettings = false; showInventory = false; showGrimoire = false; showSteps = false; showMap = false; showCraft = false }
+    val craftNew = remember(entries, craftTick) { Craft.fresh(ctx) }
+    fun openCraft() { Sound.play(Sound.Sfx.CLICK); closeAll(); showCraft = true; Craft.markSeen(ctx) }
     fun openLog() {
         Sound.play(Sound.Sfx.CLICK); closeAll(); showLog = true
         seenLog = entries.firstOrNull()?.time ?: seenLog
@@ -1025,7 +1041,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         Seen.saveCounts(prefs, "seenItems", seenItems)
     }
     fun viewItem(i: Item) {
-        val n = collection[i] ?: return
+        val n = ever[i] ?: return
         if ((seenItems[i.id] ?: 0) >= n) return
         seenItems = seenItems + (i.id to n)
         Seen.saveCounts(prefs, "seenItems", seenItems)
@@ -1133,7 +1149,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
             Medallion(R.drawable.ui_ic_quill, "Log", badge = logNew) { openLog() }
             Medallion(R.drawable.ui_ic_bag, "Inventory", badge = invNew) { openInventory() }
             Medallion(R.drawable.ui_ic_grimoire, "Grimoire", badge = grimNew) { openGrimoire() }
-            Medallion(R.drawable.ui_ic_craft, "Craft", dim = true) { say("Crafting comes soon! I'm still sorting my jars.") }
+            Medallion(R.drawable.ui_ic_craft, "Craft", badge = craftNew) { openCraft() }
             Medallion(R.drawable.ui_ic_settings, "Settings") { Sound.play(Sound.Sfx.CLICK); closeAll(); showSettings = true }
         }
         }
@@ -1174,7 +1190,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                 mode == Mode.FOCUS && charging -> "Napping while the phone charges"
                 mode == Mode.FOCUS && researchToday >= GogoLog.RESEARCH_MAX_MIN -> "Research done for today (6 h)"
                 mode == Mode.FOCUS -> if (outside) "Heading home to research…" else "Researching · ${Story.duration(researchToday)} today"
-                !idleCapped -> "Exploring · ${nf.format(idleToday)} / ${nf.format(GogoLog.IDLE_STEPS_PER_DAY)} idle steps"
+                !idleCapped -> "Exploring · ${nf.format(idleToday)} / ${nf.format(idleCap)} idle steps" +
+                    if (clockNow < GogoLog.idleFastUntil(ctx)) " · ×2" else ""
                 else -> "Legs tired · shake to teleport"
             }
             ModeSwitch(mode, modeSub, realToday >= GogoLog.WALK_BOOST_STEPS) { m ->
@@ -1225,12 +1242,36 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
             }
         }
         if (showInventory) {
-            InventoryPanel(collection, exploreLv, researchLv, crystals.first, crystals.second, newItemIds, onView = { viewItem(it) },
+            InventoryPanel(collection, ever.keys, exploreLv, researchLv, crystals.first, crystals.second, newItemIds, onView = { viewItem(it) },
                 onClose = { showInventory = false })
         }
         if (showSteps) {
             StepsPanel(stepsToday, exploreLv, progress, researchToday, chestsPending, realToday, idleToday, realToday >= GogoLog.WALK_BOOST_STEPS,
                 onClose = { showSteps = false })
+        }
+        if (showCraft) {
+            CraftPanel(craftTick, crystals.second, onBrew = { r ->
+                if (Craft.startBrew(ctx, r)) {
+                    Sound.play(Sound.Sfx.SPELL)
+                    say(Trips.brewStart(r))
+                    crystals = GogoLog.redCrystals(ctx) to GogoLog.turquoiseCrystals(ctx)
+                    craftTick++
+                    interrupt++
+                }
+            }, onUse = { r ->
+                Craft.use(ctx, r)?.let { line ->
+                    Sound.play(Sound.Sfx.FOUND)
+                    sayCheckIn(line)
+                    crystals = GogoLog.redCrystals(ctx) to GogoLog.turquoiseCrystals(ctx)
+                    idleCap = GogoLog.idleCapToday(ctx)
+                    entries = GogoLog.entries(ctx)
+                    if (r.effect == Effect.DISCOVERY) {
+                        Discoveries.found(ctx).lastOrNull()?.let { Discoveries.byId(it) }?.let { d -> newDiscovery = d; discoveryPending = d }
+                    }
+                    craftTick++
+                    interrupt++
+                }
+            }, onClose = { showCraft = false })
         }
         if (showGrimoire) {
             GrimoirePanel(foundDisc, exploreLv, researchLv, newDiscIds, onView = { viewDiscovery(it) },
@@ -1265,6 +1306,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                     onTestNote = { DailyNote.send(ctx, DailyNote.line(ctx)) },
                     onOpenNext = { Atlas.forceOpenNext(ctx); atlasTick++ },
                     onFillIdle = { GogoLog.fillIdleForTest(ctx); idleToday = GogoLog.idleStepsToday(ctx); interrupt++ },
+                    onCraftKit = { Craft.testKit(ctx); crystals = GogoLog.redCrystals(ctx) to GogoLog.turquoiseCrystals(ctx); entries = GogoLog.entries(ctx); craftTick++ },
                     onSync = { scope.launch { refresh() } },
                     onClear = {
                         GogoLog.clearAll(ctx)
@@ -1387,7 +1429,7 @@ private fun SettingsContent(
     forceTod: TimeOfDay?, onForceTod: (TimeOfDay?) -> Unit,
     muted: Boolean, onMuted: (Boolean) -> Unit,
     uiScale: Float, onUiScale: (Float) -> Unit,
-    noteOn: Boolean, onNote: (Boolean) -> Unit, onTestNote: () -> Unit, onOpenNext: () -> Unit, onFillIdle: () -> Unit,
+    noteOn: Boolean, onNote: (Boolean) -> Unit, onTestNote: () -> Unit, onOpenNext: () -> Unit, onFillIdle: () -> Unit, onCraftKit: () -> Unit,
     onSync: () -> Unit, onClear: () -> Unit,
 ) {
     Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -1452,6 +1494,7 @@ private fun SettingsContent(
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             PillButton("Use up today's idle steps", onFillIdle)
+            PillButton("Crafting test kit", onCraftKit)
         }
         Spacer(Modifier.height(20.dp))
     }

@@ -211,4 +211,11 @@ object Story {
         p.edit().putString("levelBag", bag.drop(1).joinToString(",")).apply()
         return levelLines[bag.first()]
     }
+
+    /** Log line when a brew finishes. */
+    fun brewed(r: Recipe): String = "Gogo brewed ${r.name}. " + listOf(
+        "The kitchen smells wonderful and only slightly singed.",
+        "She tasted a drop to check. Then another, to be sure.",
+        "It's on the shelf, labelled in her best handwriting.",
+    ).random()
 }

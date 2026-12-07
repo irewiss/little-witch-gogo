@@ -9,7 +9,7 @@ import java.util.Date
 import java.util.Locale
 
 enum class Kind(val icon: String) {
-    HELLO("👁"), WALK("👣"), PHONE("📖"), CHARGE("💤"), WAKE("☀"), DAY("📔"), FRIEND("🦦"), LEVEL("⭐"), DISCOVERY("✨"), CHEST("🧰")
+    HELLO("👁"), WALK("👣"), PHONE("📖"), CHARGE("💤"), WAKE("☀"), DAY("📔"), FRIEND("🦦"), LEVEL("⭐"), DISCOVERY("✨"), CHEST("🧰"), CRAFT("⚗")
 }
 
 /** The switch on the main screen (Raphael, 2026-12-07): Focus = she researches at home, Explore = she walks the Trails. */
@@ -105,6 +105,50 @@ object GogoLog {
         Loot.clear(ctx)
         Discoveries.clear(ctx)
         Atlas.clear(ctx)
+        Craft.clear(ctx)
+    }
+
+    @Synchronized
+    fun log(ctx: Context, entry: LogEntry) = append(ctx, listOf(entry))
+
+    // ---- crafting effects (Craft.use)
+    @Synchronized
+    fun spendTurquoise(ctx: Context, n: Int): Boolean {
+        val p = prefs(ctx)
+        val have = p.getInt("turquoise", 0)
+        if (have < n) return false
+        p.edit().putInt("turquoise", have - n).apply()
+        return true
+    }
+    @Synchronized
+    fun addTurquoise(ctx: Context, n: Int) = prefs(ctx).let { it.edit().putInt("turquoise", it.getInt("turquoise", 0) + n).apply() }
+    /** The next [minutes] of research count [pct]% more (a new tea replaces the one before). */
+    @Synchronized
+    fun setBrewBoost(ctx: Context, pct: Int, minutes: Long) =
+        prefs(ctx).edit().putInt("brewPct", pct).putLong("brewMin", minutes).apply()
+    fun brewBoost(ctx: Context): Pair<Int, Long>? = prefs(ctx).let { p ->
+        p.getLong("brewMin", 0).takeIf { it > 0 }?.let { p.getInt("brewPct", 0) to it }
+    }
+    /** More idle steps allowed today. */
+    @Synchronized
+    fun addIdleCap(ctx: Context, steps: Long) {
+        val p = prefs(ctx); val today = dayKey()
+        val cur = if (p.getString("idleExtraDay", null) == today) p.getLong("idleExtra", 0) else 0L
+        p.edit().putString("idleExtraDay", today).putLong("idleExtra", cur + steps).apply()
+    }
+    fun idleCapToday(ctx: Context): Long = idleCap(prefs(ctx), dayKey())
+    private fun idleCap(p: android.content.SharedPreferences, day: String): Long =
+        IDLE_STEPS_PER_DAY + if (p.getString("idleExtraDay", null) == day) p.getLong("idleExtra", 0) else 0L
+    @Synchronized
+    fun setIdleFast(ctx: Context, ms: Long) = prefs(ctx).edit().putLong("idleFastUntil", System.currentTimeMillis() + ms).apply()
+    fun idleFastUntil(ctx: Context): Long = prefs(ctx).getLong("idleFastUntil", 0)
+    /** Purifies up to [n] red crystals now. Returns how many. */
+    @Synchronized
+    fun purifyNow(ctx: Context, n: Int): Int {
+        val p = prefs(ctx)
+        val k = minOf(n, p.getInt("redCrystals", 0))
+        if (k > 0) p.edit().putInt("redCrystals", p.getInt("redCrystals", 0) - k).putInt("turquoise", p.getInt("turquoise", 0) + k).apply()
+        return k
     }
 
     fun mode(ctx: Context): Mode = if (prefs(ctx).getString("mode", null) == Mode.EXPLORE.name) Mode.EXPLORE else Mode.FOCUS
@@ -132,8 +176,9 @@ object GogoLog {
         if (use == AppUse.IDLE_STEPS) {
             val sameDay = p.getString("idleDay", null) == today
             var idle = if (sameDay) p.getLong("idleToday", 0) else 0L
-            var acc = (if (sameDay) p.getLong("idleAcc", 0) else 0L) + ms * IDLE_STEPS_PER_MIN
-            added = (acc / 60_000).coerceAtMost(IDLE_STEPS_PER_DAY - idle).coerceAtLeast(0)
+            val speed = if (now < p.getLong("idleFastUntil", 0)) 2 else 1
+            var acc = (if (sameDay) p.getLong("idleAcc", 0) else 0L) + ms * IDLE_STEPS_PER_MIN * speed
+            added = (acc / 60_000).coerceAtMost(idleCap(p, today) - idle).coerceAtLeast(0)
             acc %= 60_000
             idle += added
             // Idle steps are steps for everything: chests, Pouic, Trails, ley lines.
@@ -163,9 +208,10 @@ object GogoLog {
     fun fillIdleForTest(ctx: Context) {
         val p = prefs(ctx)
         val today = dayKey()
-        val add = IDLE_STEPS_PER_DAY - idleOn(p, today)
+        val cap = idleCap(p, today)
+        val add = cap - idleOn(p, today)
         if (add <= 0) return
-        p.edit().putString("idleDay", today).putLong("idleToday", IDLE_STEPS_PER_DAY)
+        p.edit().putString("idleDay", today).putLong("idleToday", cap)
             .putLong("lifetimeSteps", p.getLong("lifetimeSteps", 0) + add)
             .putLong("pending", p.getLong("pending", 0) + add).apply()
     }
@@ -235,11 +281,19 @@ object GogoLog {
         // Research credited today (capped at RESEARCH_MAX_MIN), and quarter minutes of walk boost not paid yet.
         var resDay = p.getLong("researchDayMin", 0)
         var resQ = p.getLong("researchBoostQ", 0)
+        // A tea from the cauldron: the next brewMin minutes of research count brewPct% more.
+        var brewMin = p.getLong("brewMin", 0)
+        val brewPct = p.getInt("brewPct", 0)
+        var brewAcc = p.getLong("brewAcc", 0)
         fun addResearch(minutes: Long, boosted: Boolean) {
             val a = minutes.coerceAtMost(RESEARCH_MAX_MIN - resDay).coerceAtLeast(0)
             if (a == 0L) return
             resDay += a; research += a; ley(a)
             if (boosted) { resQ += a; research += resQ / 4; resQ %= 4 }
+            if (brewMin > 0) {
+                val b = minOf(a, brewMin)
+                brewMin -= b; brewAcc += b * brewPct; research += brewAcc / 100; brewAcc %= 100
+            }
         }
         val researchLvBefore = Levels.research(research).level
         var chestsPending = p.getInt("chestsPending", 0)
@@ -364,6 +418,10 @@ object GogoLog {
             out += LogEntry(now, Kind.CHEST, "${Story.duration(PURIFY_MIN * purified)} of research", Story.purified(purified))
         }
         e.putLong("purifyMin", purifyMin)
+        // The cauldron bubbles while she researches.
+        Craft.stir(ctx, research - researchBefore)?.let { r ->
+            out += LogEntry(now, Kind.CRAFT, "Brewed in the cauldron", Story.brewed(r))
+        }
 
         // Level ups. Each Research level gives a discovery for the Grimoire.
         val exploreLv = Levels.exploration(points()).level
@@ -408,6 +466,7 @@ object GogoLog {
 
         e.putLong("stepsToday", stepsToday).putLong("lifetimeSteps", lifetime).putLong("realLifetime", realLifetime)
             .putLong("researchDayMin", resDay).putLong("researchBoostQ", resQ)
+            .putLong("brewMin", brewMin).putLong("brewAcc", brewAcc)
             .putInt("exploreLv", exploreLv)
             .putLong("leyMin", leyMin).putLong("leyToday", leyToday)
             .putLong("lifetimeResearch", research).putLong("researchToday", researchToday)
