@@ -1297,16 +1297,14 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
 @Composable
 private fun SidePanel(title: String, onClose: () -> Unit, content: @Composable () -> Unit) {
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f)).clickable(onClick = onClose)) {
-        Column(
-            Modifier.align(Alignment.CenterEnd).fillMaxHeight().fillMaxWidth(0.52f)
-                .background(Plum.copy(alpha = 0.96f))
-                .pointerInput(Unit) { detectTapGestures { } }
-                .padding(horizontal = 20.dp, vertical = 14.dp)
+        ScrollWindow(
+            Modifier.align(Alignment.CenterEnd).fillMaxHeight().fillMaxWidth(0.56f).pointerInput(Unit) { detectTapGestures { } },
+            roller = 26.dp, padH = 20.dp, padV = 16.dp,
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(title, color = Gold, fontSize = 26.sp, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
+                Text(title, color = Parch.Title, fontSize = 26.sp, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f))
-                Text("✕", color = Color.White, fontSize = 22.sp, modifier = Modifier.clickable(onClick = onClose).padding(8.dp))
+                Text("✕", color = Parch.Ink, fontSize = 22.sp, modifier = Modifier.clickable(onClick = onClose).padding(8.dp))
             }
             Spacer(Modifier.height(8.dp))
             content()
@@ -1318,7 +1316,7 @@ private fun SidePanel(title: String, onClose: () -> Unit, content: @Composable (
 private fun LogList(entries: List<LogEntry>) {
     if (entries.isEmpty()) {
         Text("Nothing yet. Walk a little or use your phone, and Gogo will write it down.",
-            color = Color.White.copy(alpha = 0.8f), fontSize = 14.sp)
+            color = Parch.Ink.copy(alpha = 0.8f), fontSize = 14.sp)
         return
     }
     val dayFmt = remember { SimpleDateFormat("EEEE d MMMM", Locale.getDefault()) }
@@ -1326,22 +1324,22 @@ private fun LogList(entries: List<LogEntry>) {
     LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         grouped.forEach { (_, list) ->
             item {
-                Text(dayFmt.format(Date(list.first().time)), color = Gold.copy(alpha = 0.9f), fontSize = 13.sp,
+                Text(dayFmt.format(Date(list.first().time)), color = Parch.Title, fontSize = 13.sp,
                     fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp))
             }
             items(list) { e ->
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.07f))
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Parch.Ink.copy(alpha = 0.07f))
                         .padding(10.dp)
                 ) {
                     Text(e.kind.icon, fontSize = 20.sp, modifier = Modifier.padding(end = 10.dp))
                     Column {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(GogoLog.clock(e.time), color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+                            Text(GogoLog.clock(e.time), color = Parch.Ink.copy(alpha = 0.6f), fontSize = 12.sp)
                             Spacer(Modifier.width(8.dp))
-                            Text(e.signal, color = Mint, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text(e.signal, color = Parch.Accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
-                        Text(itemText(e.story), color = Color.White, fontSize = 14.sp)
+                        Text(itemText(e.story), color = Parch.Ink, fontSize = 14.sp)
                     }
                 }
             }
@@ -1353,11 +1351,11 @@ private fun LogList(entries: List<LogEntry>) {
 private fun PermissionRow(label: String, detail: String, granted: Boolean, action: String, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(label, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-            Text(detail, color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp)
+            Text(label, color = Parch.Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Text(detail, color = Parch.Ink.copy(alpha = 0.7f), fontSize = 12.sp)
         }
         if (granted) {
-            Text("✓ On", color = Mint, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            Text("✓ On", color = Parch.Accent, fontSize = 14.sp, fontWeight = FontWeight.Bold)
         } else {
             PillButton(action, onClick)
         }
@@ -1368,12 +1366,12 @@ private fun PermissionRow(label: String, detail: String, granted: Boolean, actio
 private fun PillButton(text: String, onClick: () -> Unit, selected: Boolean = false) {
     Text(
         text,
-        color = if (selected) Ink else Color.White,
+        color = Parch.Ink,
         fontSize = 13.sp,
         fontWeight = FontWeight.Bold,
         modifier = Modifier.clip(RoundedCornerShape(20.dp))
-            .background(if (selected) Gold else Color.White.copy(alpha = 0.12f))
-            .border(1.dp, Gold, RoundedCornerShape(20.dp))
+            .background(if (selected) Gold else Parch.Ink.copy(alpha = 0.07f))
+            .border(1.dp, Parch.Gold, RoundedCornerShape(20.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 6.dp)
     )
@@ -1405,13 +1403,13 @@ private fun SettingsContent(
             if (health == Health.Status.UNAVAILABLE) ({}) else onHealth)
         PermissionRow("Screen time", "Gogo does her research while your screen is on. Only on/off time and unlocks, never which apps.",
             usagePerm, "Open settings", onUsage)
-        Text("Nothing leaves your phone. There is no server.", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+        Text("Nothing leaves your phone. There is no server.", color = Parch.Ink.copy(alpha = 0.6f), fontSize = 12.sp)
         Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("Sound", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Text("Sound", color = Parch.Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             PillButton(if (muted) "🔇 Off" else "🔊 On", { onMuted(!muted) }, selected = !muted)
         }
         Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("Interface size", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Text("Interface size", color = Parch.Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             val sizes = listOf("Small" to 0.72f, "Medium" to 0.85f, "Large" to 1f)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 sizes.forEach { (label, v) -> PillButton(label, { onUiScale(v) }, selected = kotlin.math.abs(uiScale - v) < 0.01f) }
@@ -1420,17 +1418,17 @@ private fun SettingsContent(
 
         Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("A note from Gogo", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                Text("At most one a day, when you haven't visited for a while.", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+                Text("A note from Gogo", color = Parch.Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Text("At most one a day, when you haven't visited for a while.", color = Parch.Ink.copy(alpha = 0.6f), fontSize = 12.sp)
             }
             PillButton(if (noteOn) "On" else "Off", { onNote(!noteOn) }, selected = noteOn)
         }
 
         Spacer(Modifier.height(14.dp))
-        Text("Test tools", color = Gold, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-        Text("Force what Gogo does:", color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+        Text("Test tools", color = Parch.Title, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        Text("Force what Gogo does:", color = Parch.Ink.copy(alpha = 0.8f), fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
         FlowButtons(Force.entries.map { it.label }, Force.entries.indexOf(force)) { onForce(Force.entries[it]) }
-        Text("Force the time of day:", color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+        Text("Force the time of day:", color = Parch.Ink.copy(alpha = 0.8f), fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
         val tods = listOf<TimeOfDay?>(null) + TimeOfDay.entries
         FlowButtons(tods.map { it?.label ?: "Auto" }, tods.indexOf(forceTod)) { onForceTod(tods[it]) }
 
@@ -1439,7 +1437,7 @@ private fun SettingsContent(
             "Step counter: ${if (liveCounter >= 0) liveCounter else snap?.lastCounter ?: "—"} since boot\n" +
                 "Steps today: ${snap?.stepsToday ?: "—"} · Screen on today: ${snap?.phoneMinutesToday ?: "—"} min · " +
                 "Unlocks: ${snap?.unlocksToday ?: "—"} · Charging: ${if (charging) "yes" else "no"}\n$liveInfo",
-            color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp
+            color = Parch.Ink.copy(alpha = 0.7f), fontSize = 12.sp
         )
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1540,7 +1538,7 @@ fun itemText(text: String): AnnotatedString = buildAnnotatedString {
         append(text.substring(i, m.range.first))
         val item = byName[m.groupValues[1]]
         if (item != null) {
-            withStyle(SpanStyle(color = Color(item.rarity.color), fontWeight = FontWeight.Bold)) { append("[${item.name}]") }
+            withStyle(SpanStyle(color = item.rarity.ink, fontWeight = FontWeight.Bold)) { append("[${item.name}]") }
         } else {
             append(m.value)
         }

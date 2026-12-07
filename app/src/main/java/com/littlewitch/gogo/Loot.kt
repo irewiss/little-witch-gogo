@@ -16,7 +16,10 @@ enum class Rarity(val label: String, val color: Long, val weight: Double) {
 
 enum class Source { WALK, STUDY }
 
-data class Item(val id: String, val name: String, val rarity: Rarity, val source: Source, val flavor: String)
+data class Item(val id: String, val name: String, val rarity: Rarity, val source: Source, val flavor: String) {
+    /** The long text, shown when you hold the item (2026-12-07). */
+    val lore: String get() = Lore.of(id) ?: flavor
+}
 
 /**
  * The loot table. Walking finds things outside; studying finds things in the books.

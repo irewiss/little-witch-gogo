@@ -131,18 +131,14 @@ fun BigPanel(title: String, onClose: () -> Unit, content: @Composable () -> Unit
         Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)).clickable(onClick = onClose),
         contentAlignment = Alignment.Center
     ) {
-        Column(
-            Modifier.fillMaxWidth(0.88f).fillMaxHeight(0.92f)
-                .clip(RoundedCornerShape(18.dp))
-                .background(PanelBg.copy(alpha = 0.97f))
-                .border(2.dp, HudGoldLine, RoundedCornerShape(18.dp))
-                .pointerInput(Unit) { detectTapGestures { } }
-                .padding(horizontal = 18.dp, vertical = 10.dp)
+        ScrollWindow(
+            Modifier.fillMaxWidth(0.92f).fillMaxHeight(0.95f).pointerInput(Unit) { detectTapGestures { } },
+            padH = 26.dp, padV = 16.dp,
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(title, color = PanelGold, fontSize = 26.sp, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
+                Text(title, color = Parch.Title, fontSize = 26.sp, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f))
-                Text("✕", color = Color.White, fontSize = 22.sp, modifier = Modifier.clickable(onClick = onClose).padding(8.dp))
+                Text("✕", color = Parch.Ink, fontSize = 22.sp, modifier = Modifier.clickable(onClick = onClose).padding(8.dp))
             }
             content()
         }
@@ -157,11 +153,11 @@ private fun LevelBlock(name: String, lv: Levels.Lv, unit: String, color: BarColo
         Row(verticalAlignment = Alignment.Bottom) {
             Text(name, color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 16.sp,
                 modifier = Modifier.weight(1f), style = Lnum)
-            Text("Lv ${lv.level}", color = PanelGold, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp, style = Lnum)
+            Text("Lv ${lv.level}", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp, style = Lnum)
         }
         GoldBar(lv.frac, color, height = 10.dp)
         Text(if (lv.max) "Max level for the demo!" else "${nf.format(lv.intoLevel)} / ${nf.format(lv.span)} $unit to level ${lv.level + 1}",
-            color = Color.White.copy(alpha = 0.65f), fontSize = 11.sp, style = Lnum)
+            color = Parch.Ink.copy(alpha = 0.65f), fontSize = 11.sp, style = Lnum)
     }
 }
 
@@ -179,7 +175,7 @@ fun GogoPortrait(explore: Levels.Lv, research: Levels.Lv, modifier: Modifier = M
             // The figure sits in the lower part of the 512 px frame: zoom in a little.
             Image(idle, null, Modifier.size(150.dp).padding(top = 22.dp), contentScale = ContentScale.Fit)
         }
-        Text("Gogo", color = PanelGold, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+        Text("Gogo", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 20.sp)
         LevelBlock("Exploration", explore, "steps", BarColor.TEAL)
         LevelBlock("Research", research, "min", BarColor.AMBER)
     }
@@ -193,9 +189,9 @@ private fun CrystalRow(@DrawableRes icon: Int, filter: ColorFilter?, n: Int, lab
         Image(painterResource(icon), null, Modifier.size(26.dp),
             colorFilter = filter)
         Spacer(Modifier.width(6.dp))
-        Text("$n", color = PanelGold, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp, style = Lnum)
+        Text("$n", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp, style = Lnum)
         Spacer(Modifier.width(6.dp))
-        Text(label, color = Color.White.copy(alpha = 0.75f), fontSize = 12.sp)
+        Text(label, color = Parch.Ink.copy(alpha = 0.75f), fontSize = 12.sp)
     }
 }
 
@@ -205,6 +201,9 @@ fun InventoryPanel(found: Map<Item, Int>, explore: Levels.Lv, research: Levels.L
     var selected by remember { mutableStateOf<Item?>(found.keys.filter { it.id in newIds }.maxByOrNull { it.rarity } ?: found.keys.maxByOrNull { it.rarity }) }
     // Looking at an item clears its dot.
     LaunchedEffect(selected) { selected?.let(onView) }
+    /** The item held down: shown big, with its story on a small scroll. */
+    var held by remember { mutableStateOf<Item?>(null) }
+    Box(Modifier.fillMaxSize()) {
     BigPanel("Inventory", onClose) {
         Row(Modifier.fillMaxSize()) {
             Column(Modifier.width(178.dp).fillMaxHeight().verticalScroll(rememberScrollState())) {
@@ -212,11 +211,11 @@ fun InventoryPanel(found: Map<Item, Int>, explore: Levels.Lv, research: Levels.L
                 Spacer(Modifier.height(6.dp))
                 CrystalRow(R.drawable.ui_ic_crystal, RedCrystal, reds, "red, to purify")
                 CrystalRow(R.drawable.ui_ic_crystal, null, turquoise, "purified")
-                Text("Research purifies one red crystal every 10 min.", color = Color.White.copy(alpha = 0.55f), fontSize = 11.sp)
+                Text("Research purifies one red crystal every 10 min.", color = Parch.Ink.copy(alpha = 0.55f), fontSize = 11.sp)
             }
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f).fillMaxHeight()) {
-                Text("${found.size} of ${Loot.items.size} found · tap an item", color = Color.White.copy(alpha = 0.7f),
+                Text("${found.size} of ${Loot.items.size} found · tap an item, hold it to look closer", color = Parch.Ink.copy(alpha = 0.7f),
                     fontSize = 12.sp, style = Lnum)
                 Spacer(Modifier.height(4.dp))
                 val ordered = remember { Loot.items.sortedWith(compareBy<Item> { it.source }.thenBy { it.rarity }) }
@@ -227,7 +226,8 @@ fun InventoryPanel(found: Map<Item, Int>, explore: Levels.Lv, research: Levels.L
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     items(ordered) { item ->
-                        ItemSlot(item, found[item] ?: 0, item == selected, item.id in newIds) { selected = item }
+                        ItemSlot(item, found[item] ?: 0, item == selected, item.id in newIds,
+                            onHold = { selected = item; held = item }) { selected = item }
                     }
                 }
                 Spacer(Modifier.height(6.dp))
@@ -235,27 +235,65 @@ fun InventoryPanel(found: Map<Item, Int>, explore: Levels.Lv, research: Levels.L
             }
         }
     }
+    held?.let { ItemZoom(it, found[it] ?: 0) { held = null } }
+    }
+}
+
+/** An item up close: the icon large, its story on a small scroll. Tap anywhere to put it back. */
+@Composable
+private fun ItemZoom(item: Item, count: Int, onClose: () -> Unit) {
+    val have = count > 0
+    Box(
+        Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)).clickable(onClick = onClose),
+        contentAlignment = Alignment.Center
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(230.dp), contentAlignment = Alignment.Center) {
+                androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                    drawCircle(androidx.compose.ui.graphics.Brush.radialGradient(
+                        listOf(Color(item.rarity.color).copy(alpha = 0.45f), Color.Transparent)), size.minDimension / 2)
+                }
+                Image(painterResource(itemIcon(item.id)), item.name, Modifier.size(200.dp).alpha(if (have) 1f else 0.35f),
+                    colorFilter = if (have) null else ColorFilter.tint(Color(0xFF0E0816)))
+            }
+            Spacer(Modifier.width(8.dp))
+            ScrollWindow(Modifier.width(420.dp).height(270.dp), roller = 22.dp, padH = 16.dp, padV = 18.dp) {
+                Text(if (have) item.name else "???", color = if (have) item.rarity.ink else Parch.Ink.copy(alpha = 0.6f),
+                    fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp, style = Lnum, maxLines = 2)
+                Text(item.rarity.label + (if (item.source == Source.WALK) " · found outside" else " · found in a book") +
+                    if (count > 1) " · ×$count" else "", color = Parch.Ink.copy(alpha = 0.6f), fontSize = 12.sp, style = Lnum)
+                Spacer(Modifier.height(6.dp))
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                    Text(
+                        if (have) item.lore else if (item.source == Source.WALK) "Not found yet. Keep walking!" else "Not found yet. Gogo needs more research time.",
+                        color = Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, lineHeight = 21.sp,
+                        fontStyle = FontStyle.Italic,
+                    )
+                }
+            }
+        }
+    }
 }
 
 @Composable
-private fun ItemSlot(item: Item, count: Int, selected: Boolean, isNew: Boolean, onClick: () -> Unit) {
+private fun ItemSlot(item: Item, count: Int, selected: Boolean, isNew: Boolean, onHold: () -> Unit, onClick: () -> Unit) {
     val have = count > 0
-    val edge = if (have) Color(item.rarity.color) else Color.White.copy(alpha = 0.15f)
+    val edge = if (have) item.rarity.ink else Parch.Ink.copy(alpha = 0.15f)
     Box(
         Modifier.aspectRatio(1f).clip(RoundedCornerShape(10.dp))
-            .background(if (selected) Color.White.copy(alpha = 0.18f) else Color.White.copy(alpha = 0.07f))
-            .border(if (selected) 2.dp else 1.dp, if (selected) PanelGold else edge.copy(alpha = if (have) 0.7f else 1f), RoundedCornerShape(10.dp))
-            .clickable(onClick = onClick),
+            .background(if (selected) Parch.Ink.copy(alpha = 0.18f) else Parch.Ink.copy(alpha = 0.07f))
+            .border(if (selected) 2.dp else 1.dp, if (selected) Parch.Title else edge.copy(alpha = if (have) 0.7f else 1f), RoundedCornerShape(10.dp))
+            .pointerInput(item) { detectTapGestures(onTap = { onClick() }, onLongPress = { onHold() }) },
         contentAlignment = Alignment.Center
     ) {
         Image(
             painterResource(itemIcon(item.id)), null, Modifier.fillMaxSize(0.72f).alpha(if (have) 1f else 0.35f),
             colorFilter = if (have) null else ColorFilter.tint(Color(0xFF0E0816))
         )
-        if (!have) Text("?", color = Color.White.copy(alpha = 0.5f), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        if (!have) Text("?", color = Parch.Ink.copy(alpha = 0.5f), fontSize = 18.sp, fontWeight = FontWeight.Bold)
         if (isNew) NewDot(Modifier.align(Alignment.TopEnd).padding(2.dp), size = 13.dp)
         if (count > 1) {
-            Text("×$count", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold, style = Lnum,
+            Text("×$count", color = Parch.Ink, fontSize = 10.sp, fontWeight = FontWeight.Bold, style = Lnum,
                 modifier = Modifier.align(Alignment.BottomEnd).padding(end = 4.dp, bottom = 1.dp))
         }
     }
@@ -264,12 +302,12 @@ private fun ItemSlot(item: Item, count: Int, selected: Boolean, isNew: Boolean, 
 @Composable
 private fun ItemDetail(item: Item?, count: Int) {
     Row(
-        Modifier.fillMaxWidth().height(76.dp).clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.07f)).padding(8.dp),
+        Modifier.fillMaxWidth().height(76.dp).clip(RoundedCornerShape(12.dp)).background(Parch.Ink.copy(alpha = 0.07f)).padding(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (item == null) {
             Text("Nothing on the shelf yet. Go for a walk, or keep Gogo company while she does her research.",
-                color = Color.White.copy(alpha = 0.8f), fontSize = 13.sp)
+                color = Parch.Ink.copy(alpha = 0.8f), fontSize = 13.sp)
             return@Row
         }
         val have = count > 0
@@ -277,12 +315,13 @@ private fun ItemDetail(item: Item?, count: Int) {
             colorFilter = if (have) null else ColorFilter.tint(Color(0xFF0E0816)))
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
-            Text(if (have) item.name else "???", color = if (have) Color(item.rarity.color) else Color.White.copy(alpha = 0.6f),
+            Text(if (have) item.name else "???", color = if (have) item.rarity.ink else Parch.Ink.copy(alpha = 0.6f),
                 fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1)
             Text(item.rarity.label + (if (item.source == Source.WALK) " · found outside" else " · found in a book") +
-                if (count > 1) " · ×$count" else "", color = Color.White.copy(alpha = 0.55f), fontSize = 11.sp, style = Lnum)
+                (if (count > 1) " · ×$count" else "") + " · hold an item to read its story",
+                color = Parch.Ink.copy(alpha = 0.55f), fontSize = 11.sp, style = Lnum, maxLines = 1)
             Text(if (have) item.flavor else if (item.source == Source.WALK) "Not found yet. Keep walking!" else "Not found yet. Gogo needs more research time.",
-                color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp, maxLines = 2)
+                color = Parch.Ink.copy(alpha = 0.85f), fontSize = 13.sp, maxLines = 2)
         }
     }
 }
@@ -312,14 +351,14 @@ fun GrimoirePanel(foundIds: List<String>, explore: Levels.Lv, research: Levels.L
                 val hasNew = list.any { it.id in newIds }
                 val on = k == kind
                 Row(
-                    Modifier.clip(RoundedCornerShape(50)).background(if (on) PanelGold else Color.White.copy(alpha = 0.1f))
+                    Modifier.clip(RoundedCornerShape(50)).background(if (on) Parch.Title else Parch.Ink.copy(alpha = 0.1f))
                         .clickable { kind = k; selected = list.lastOrNull { it.id in newIds } ?: list.lastOrNull { it.id in have } }
                         .padding(horizontal = 10.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Image(painterResource(discoveryIcon(k)), null, Modifier.size(18.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("${k.plural} $n/${list.size}", color = if (on) HudBrown else Color.White, fontSize = 13.sp,
+                    Text("${k.plural} $n/${list.size}", color = if (on) HudCream else Parch.Ink, fontSize = 13.sp,
                         fontWeight = FontWeight.Bold, style = Lnum)
                     if (hasNew) { Spacer(Modifier.width(4.dp)); NewDot(size = 12.dp) }
                 }
@@ -331,7 +370,7 @@ fun GrimoirePanel(foundIds: List<String>, explore: Levels.Lv, research: Levels.L
                 "Nothing here yet. Each time Gogo's Research level goes up (Research Lv ${research.level} now, " +
                     "${research.span - research.intoLevel} min to go), she discovers something: a spell, a page of the story, " +
                     "a freed memory, a postcard, a potion, a rune, a skill, a tea, a creature or a constellation.",
-                color = Color.White.copy(alpha = 0.8f), fontSize = 14.sp
+                color = Parch.Ink.copy(alpha = 0.8f), fontSize = 14.sp
             )
             return@BigPanel
         }
@@ -343,14 +382,14 @@ fun GrimoirePanel(foundIds: List<String>, explore: Levels.Lv, research: Levels.L
                     val on = d == selected
                         Row(
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
-                            .background(if (on) Color.White.copy(alpha = 0.16f) else Color.Transparent)
+                            .background(if (on) Parch.Ink.copy(alpha = 0.16f) else Color.Transparent)
                             .clickable(enabled = got) { selected = d }
                             .padding(horizontal = 8.dp, vertical = 5.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
                             if (got) d.title else "???",
-                            color = if (got) Color.White else Color.White.copy(alpha = 0.35f),
+                            color = if (got) Parch.Ink else Parch.Ink.copy(alpha = 0.35f),
                             fontSize = 14.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal, maxLines = 1,
                             modifier = Modifier.weight(1f, fill = false)
                         )
@@ -362,11 +401,11 @@ fun GrimoirePanel(foundIds: List<String>, explore: Levels.Lv, research: Levels.L
             val d = selected?.takeIf { it.kind == kind && it.id in have }
             Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState())) {
                 if (d == null) {
-                    Text("Gogo hasn't found any ${kind.plural.lowercase()} yet.", color = Color.White.copy(alpha = 0.7f), fontSize = 14.sp)
+                    Text("Gogo hasn't found any ${kind.plural.lowercase()} yet.", color = Parch.Ink.copy(alpha = 0.7f), fontSize = 14.sp)
                     return@Column
                 }
-                Text(d.kind.label, color = PanelGold.copy(alpha = 0.8f), fontSize = 12.sp, fontStyle = FontStyle.Italic)
-                Text(d.title, color = PanelGold, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 24.sp, style = Lnum)
+                Text(d.kind.label, color = Parch.Title.copy(alpha = 0.8f), fontSize = 12.sp, fontStyle = FontStyle.Italic)
+                Text(d.title, color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 24.sp, style = Lnum)
                 Spacer(Modifier.height(6.dp))
                 val place = d.place
                 if (place != null) {
@@ -380,7 +419,7 @@ fun GrimoirePanel(foundIds: List<String>, explore: Levels.Lv, research: Levels.L
                     }
                     Spacer(Modifier.height(6.dp))
                 }
-                Text(d.text, color = Color.White, fontSize = 15.sp, lineHeight = 21.sp,
+                Text(d.text, color = Parch.Ink, fontSize = 15.sp, lineHeight = 21.sp,
                     fontStyle = if (d.kind == DKind.MEMORY) FontStyle.Italic else FontStyle.Normal)
             }
         }

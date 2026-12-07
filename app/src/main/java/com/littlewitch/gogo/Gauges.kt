@@ -384,7 +384,7 @@ private fun ChestSlot(threshold: Long, reached: Boolean) {
             drawRect(Brass1.copy(alpha = if (reached) 1f else 0.4f), Offset(w * 0.42f, h * 0.3f), Size(w * 0.16f, h * 0.22f))
         }
         Text(if (threshold % 1000 == 0L) "${threshold / 1000}k" else if (threshold > 1000) "${threshold / 1000}.${threshold % 1000 / 100}k" else "$threshold",
-            color = Color.White.copy(alpha = if (reached) 0.9f else 0.5f), fontSize = 11.sp, style = TextStyle(fontFeatureSettings = "lnum"))
+            color = Parch.Ink.copy(alpha = if (reached) 0.9f else 0.5f), fontSize = 11.sp, style = TextStyle(fontFeatureSettings = "lnum"))
     }
 }
 
@@ -411,16 +411,16 @@ fun StepsPanel(
             }
             Spacer(Modifier.width(18.dp))
             Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(nf.format(steps), color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 40.sp,
+                Text(nf.format(steps), color = Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 40.sp,
                     style = TextStyle(fontFeatureSettings = "lnum", lineHeight = 40.sp))
                 Text("steps today: ${nf.format(realSteps)} walked with you, ${nf.format(idleSteps)} / ${nf.format(GogoLog.IDLE_STEPS_PER_DAY)} explored on her own",
-                    color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp, style = TextStyle(fontFeatureSettings = "lnum"))
+                    color = Parch.Ink.copy(alpha = 0.7f), fontSize = 13.sp, style = TextStyle(fontFeatureSettings = "lnum"))
                 Text(
                     if (boost) "Walk boost on: +25% research today, and every real step counts +25% for exploration."
                     else "Walk ${nf.format(GogoLog.WALK_BOOST_STEPS - realSteps)} more real steps for the walk boost: +25% research today. Real steps always count +25% for exploration.",
-                    color = if (boost) StepTealLight else Color.White.copy(alpha = 0.55f), fontSize = 11.sp, style = TextStyle(fontFeatureSettings = "lnum"))
+                    color = if (boost) Parch.Accent else Parch.Ink.copy(alpha = 0.55f), fontSize = 11.sp, style = TextStyle(fontFeatureSettings = "lnum"))
                 Spacer(Modifier.height(4.dp))
-                Text("Daily chests", color = Brass1, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                Text("Daily chests", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                     GogoLog.CHEST_STEPS.forEach { ChestSlot(it, steps >= it) }
                 }
@@ -428,26 +428,26 @@ fun StepsPanel(
                 Text(
                     (if (next != null) "Next chest at ${nf.format(next)} steps, ${nf.format(next - steps)} to go." else "All nine chests found today!") +
                         if (chestsWaiting > 0) " Gogo has $chestsWaiting to dig up." else "",
-                    color = Color.White.copy(alpha = 0.8f), fontSize = 13.sp, style = TextStyle(fontFeatureSettings = "lnum")
+                    color = Parch.Ink.copy(alpha = 0.8f), fontSize = 13.sp, style = TextStyle(fontFeatureSettings = "lnum")
                 )
                 Spacer(Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.Bottom) {
-                    Text("Exploration", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp, modifier = Modifier.weight(1f))
-                    Text("Lv ${explore.level}", color = Brass1, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp,
+                    Text("Exploration", color = Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp, modifier = Modifier.weight(1f))
+                    Text("Lv ${explore.level}", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp,
                         style = TextStyle(fontFeatureSettings = "lnum"))
                 }
                 GoldBar(explore.frac, BarColor.TEAL, height = 10.dp)
                 Text(if (explore.max) "Max level for the demo!" else "${nf.format(explore.intoLevel)} / ${nf.format(explore.span)} points to level ${explore.level + 1}",
-                    color = Color.White.copy(alpha = 0.65f), fontSize = 11.sp, style = TextStyle(fontFeatureSettings = "lnum"))
+                    color = Parch.Ink.copy(alpha = 0.65f), fontSize = 11.sp, style = TextStyle(fontFeatureSettings = "lnum"))
                 Spacer(Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.Bottom) {
-                    Text("Progress of the day", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp, modifier = Modifier.weight(1f))
-                    Text("${(dayProgress * 100).toInt()}%", color = Brass1, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp,
+                    Text("Progress of the day", color = Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp, modifier = Modifier.weight(1f))
+                    Text("${(dayProgress * 100).toInt()}%", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp,
                         style = TextStyle(fontFeatureSettings = "lnum"))
                 }
                 GoldBar(dayProgress, BarColor.LILAC, height = 10.dp)
                 Text("Shown by the short hand. Steps and research both fill it: ${nf.format(steps)} steps and ${Story.duration(phoneMin)} of research so far.",
-                    color = Color.White.copy(alpha = 0.65f), fontSize = 11.sp, style = TextStyle(fontFeatureSettings = "lnum"))
+                    color = Parch.Ink.copy(alpha = 0.65f), fontSize = 11.sp, style = TextStyle(fontFeatureSettings = "lnum"))
             }
         }
     }

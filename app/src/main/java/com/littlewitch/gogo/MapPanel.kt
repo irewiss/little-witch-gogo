@@ -1,5 +1,9 @@
 package com.littlewitch.gogo
 
+import androidx.compose.ui.graphics.TransformOrigin
+
+import androidx.compose.foundation.gestures.detectTransformGestures
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -68,6 +72,9 @@ private val RingGold = Color(0xFFFFD45A)
 private val CurseRed = Color(0xFFE0304A)
 
 /** Map-image pixels to screen pixels; the map fills the screen like the Scenes do. */
+/** Beyond about 2x the map art (1672 px wide) starts to look soft on a phone. */
+private const val MAX_ZOOM = 3f
+
 private class MapLayout(screen: Size) {
     val scale = max(screen.width / Atlas.MAP_W, screen.height / Atlas.MAP_H)
     val dx = (screen.width - Atlas.MAP_W * scale) / 2f
@@ -143,6 +150,8 @@ fun MapPanel(
     var t by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) { val s0 = System.nanoTime(); while (true) withFrameNanos { t = (it - s0) / 1e9f } }
     var selected by remember { mutableStateOf<Location?>(st.here) }
+    var zoom by remember { mutableFloatStateOf(1f) }
+    var pan by remember { mutableStateOf(Offset.Zero) }
     val measurer = rememberTextMeasurer()
     val nf = remember { NumberFormat.getIntegerInstance() }
     val gogoHead = remember { SpriteBank.frames(ctx, Anim.IDLE).firstOrNull() }
@@ -160,6 +169,25 @@ fun MapPanel(
         } else {
             val (map, fog) = a
             val home = ml.o(Atlas.HOME.pos)
+            // Pinch to zoom (up to 3x) and drag to pan; the map always covers the screen.
+            fun clampOff(o: Offset, s: Float) = Offset(o.x.coerceIn(screen.width * (1 - s), 0f), o.y.coerceIn(screen.height * (1 - s), 0f))
+            fun zoomAt(c: Offset, z: Float) {
+                val ns = (zoom * z).coerceIn(1f, MAX_ZOOM)
+                val k2 = ns / zoom
+                pan = clampOff(c - (c - pan) * k2, ns)
+                zoom = ns
+            }
+            Box(Modifier.fillMaxSize().pointerInput(screen) {
+                detectTransformGestures { centroid, p, z, _ ->
+                    zoomAt(centroid, z)
+                    pan = clampOff(pan + p, zoom)
+                }
+            }) {
+            Box(Modifier.fillMaxSize().graphicsLayer {
+                transformOrigin = TransformOrigin(0f, 0f)
+                scaleX = zoom; scaleY = zoom
+                translationX = pan.x; translationY = pan.y
+            }) {
             // The map itself.
             Canvas(Modifier.fillMaxSize().pointerInput(st) {
                 detectTapGestures { p ->
@@ -248,6 +276,16 @@ fun MapPanel(
                             filterQuality = FilterQuality.High)
                     }
                 }
+            }
+            }
+            }
+            // Zoom buttons, bottom middle (pinching works too).
+            Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                MapPill("−", false) { zoomAt(Offset(screen.width / 2, screen.height / 2), 1f / 1.5f) }
+                MapPill(if (zoom > 1.01f) "${(zoom * 10).roundToInt() / 10f}×" else "1×", zoom <= 1.01f) {
+                    zoom = 1f; pan = Offset.Zero
+                }
+                MapPill("+", false) { zoomAt(Offset(screen.width / 2, screen.height / 2), 1.5f) }
             }
         }
 
