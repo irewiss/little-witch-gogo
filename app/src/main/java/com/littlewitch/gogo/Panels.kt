@@ -33,6 +33,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -159,7 +160,7 @@ private fun LevelBlock(name: String, lv: Levels.Lv, unit: String, color: BarColo
             Text("Lv ${lv.level}", color = PanelGold, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp, style = Lnum)
         }
         GoldBar(lv.frac, color, height = 10.dp)
-        Text("${nf.format(lv.intoLevel)} / ${nf.format(lv.span)} $unit to level ${lv.level + 1}",
+        Text(if (lv.max) "Max level for the demo!" else "${nf.format(lv.intoLevel)} / ${nf.format(lv.span)} $unit to level ${lv.level + 1}",
             color = Color.White.copy(alpha = 0.65f), fontSize = 11.sp, style = Lnum)
     }
 }
@@ -199,8 +200,11 @@ private fun CrystalRow(@DrawableRes icon: Int, filter: ColorFilter?, n: Int, lab
 }
 
 @Composable
-fun InventoryPanel(found: Map<Item, Int>, explore: Levels.Lv, research: Levels.Lv, reds: Int, turquoise: Int, newIds: Set<String>, onClose: () -> Unit) {
+fun InventoryPanel(found: Map<Item, Int>, explore: Levels.Lv, research: Levels.Lv, reds: Int, turquoise: Int, newIds: Set<String>,
+                   onView: (Item) -> Unit, onClose: () -> Unit) {
     var selected by remember { mutableStateOf<Item?>(found.keys.filter { it.id in newIds }.maxByOrNull { it.rarity } ?: found.keys.maxByOrNull { it.rarity }) }
+    // Looking at an item clears its dot.
+    LaunchedEffect(selected) { selected?.let(onView) }
     BigPanel("Inventory", onClose) {
         Row(Modifier.fillMaxSize()) {
             Column(Modifier.width(178.dp).fillMaxHeight().verticalScroll(rememberScrollState())) {
@@ -292,10 +296,14 @@ private fun loadThumb(ctx: Context, path: String): ImageBitmap? = try {
 } catch (e: Exception) { null }
 
 @Composable
-fun GrimoirePanel(foundIds: List<String>, explore: Levels.Lv, research: Levels.Lv, newIds: Set<String>, onClose: () -> Unit, startOn: Discovery? = null) {
+fun GrimoirePanel(foundIds: List<String>, explore: Levels.Lv, research: Levels.Lv, newIds: Set<String>, onView: (Discovery) -> Unit,
+                  onClose: () -> Unit, startOn: Discovery? = null) {
     val have = remember(foundIds) { foundIds.toSet() }
-    var kind by remember { mutableStateOf(startOn?.kind ?: foundIds.lastOrNull()?.let { Discoveries.byId(it)?.kind } ?: DKind.SPELL) }
-    var selected by remember { mutableStateOf(startOn ?: foundIds.lastOrNull()?.let { Discoveries.byId(it) }) }
+    val firstNew = foundIds.lastOrNull { it in newIds }?.let { Discoveries.byId(it) }
+    var kind by remember { mutableStateOf(startOn?.kind ?: firstNew?.kind ?: foundIds.lastOrNull()?.let { Discoveries.byId(it)?.kind } ?: DKind.SPELL) }
+    var selected by remember { mutableStateOf(startOn ?: firstNew ?: foundIds.lastOrNull()?.let { Discoveries.byId(it) }) }
+    // Reading a discovery clears its dot.
+    LaunchedEffect(selected) { selected?.takeIf { it.id in have }?.let(onView) }
     BigPanel("Grimoire", onClose) {
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             DKind.entries.forEach { k ->
@@ -305,7 +313,7 @@ fun GrimoirePanel(foundIds: List<String>, explore: Levels.Lv, research: Levels.L
                 val on = k == kind
                 Row(
                     Modifier.clip(RoundedCornerShape(50)).background(if (on) PanelGold else Color.White.copy(alpha = 0.1f))
-                        .clickable { kind = k; selected = list.lastOrNull { it.id in have } }
+                        .clickable { kind = k; selected = list.lastOrNull { it.id in newIds } ?: list.lastOrNull { it.id in have } }
                         .padding(horizontal = 10.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -333,15 +341,21 @@ fun GrimoirePanel(foundIds: List<String>, explore: Levels.Lv, research: Levels.L
                 items(list) { d ->
                     val got = d.id in have
                     val on = d == selected
-                    Text(
-                        (if (got) d.title else "???") + if (d.id in newIds) "  ✦ new" else "",
-                        color = if (got) Color.White else Color.White.copy(alpha = 0.35f),
-                        fontSize = 14.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal, maxLines = 1,
-                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
+                        Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
                             .background(if (on) Color.White.copy(alpha = 0.16f) else Color.Transparent)
                             .clickable(enabled = got) { selected = d }
-                            .padding(horizontal = 8.dp, vertical = 5.dp)
-                    )
+                            .padding(horizontal = 8.dp, vertical = 5.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            if (got) d.title else "???",
+                            color = if (got) Color.White else Color.White.copy(alpha = 0.35f),
+                            fontSize = 14.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal, maxLines = 1,
+                            modifier = Modifier.weight(1f, fill = false)
+                        )
+                        if (d.id in newIds) { Spacer(Modifier.width(6.dp)); NewDot(size = 12.dp) }
+                    }
                 }
             }
             Spacer(Modifier.width(14.dp))

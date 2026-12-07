@@ -164,12 +164,17 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     val counterSteps = remember { ArrayDeque<Pair<Long, Long>>() }
     val detectorSteps = remember { ArrayDeque<Long>() }
     var stepEvents by remember { mutableIntStateOf(0) }
-    // Seconds in which the phone was shaken like a walking step (the step counter can lag far behind).
-    val movingSeconds = remember { ArrayDeque<Long>() }
-    var motionSecond by remember { mutableLongStateOf(0L) }
-    var motionPeak by remember { mutableFloatStateOf(0f) }
-    var motionInfo by remember { mutableStateOf("—") }
+    // Strong jolts in the last second: three of them make a shake (Explore, once her legs are tired).
+    val shakePeaks = remember { ArrayDeque<Long>() }
+    var lastShakeAt by remember { mutableLongStateOf(0L) }
+    var shakeCount by remember { mutableIntStateOf(0) }
+    var shakePending by remember { mutableStateOf(false) }
     var walking by remember { mutableStateOf(false) }
+
+    // ---- Focus / Explore switch (Raphael, 2026-12-07)
+    var mode by remember { mutableStateOf(GogoLog.mode(ctx)) }
+    var idleToday by remember { mutableLongStateOf(GogoLog.idleStepsToday(ctx)) }
+    val idleCapped = idleToday >= GogoLog.IDLE_STEPS_PER_DAY
 
     // ---- walks on the world map (map doc, 2026-12-05)
     /** Out on a walk: on a Trail, or in a Scene she walked to. Ends when she goes back after you stop. */
@@ -212,9 +217,6 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     var seenItems by remember { mutableStateOf(Seen.counts(prefs, "seenItems")) }
     var seenDisc by remember { mutableStateOf(Seen.ids(prefs, "seenDisc")) }
     var seenSteps by remember { mutableStateOf(prefs.getString("seenStepsMenu", "") ?: "") }
-    /** Items and discoveries that were new when their window opened, marked inside it. */
-    var newItemIds by remember { mutableStateOf(emptySet<String>()) }
-    var newDiscIds by remember { mutableStateOf(emptySet<String>()) }
     /** The latest discovery: shown as a card for a few seconds, and opened in the Grimoire on tap. */
     var newDiscovery by remember { mutableStateOf<Discovery?>(null) }
     var discoveryPending by remember { mutableStateOf<Discovery?>(null) }
@@ -270,22 +272,21 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         if (v >= liveCounter) liveCounter = v
         checkWalking(now)
     }
-    /** Phone moving like a walk for 6 of the last 8 seconds counts as walking, even before the step counter catches up. */
+    /**
+     * Shake: three strong jolts within 1.2 s. Walking is read from the step detector only;
+     * the accelerometer is just for this. A shake teleports her once her Explore legs are tired.
+     */
     fun onAccel(now: Long, x: Float, y: Float, z: Float) {
         val dev = kotlin.math.abs(kotlin.math.sqrt(x * x + y * y + z * z) - SensorManager.GRAVITY_EARTH)
-        val sec = now / 1000
-        if (sec != motionSecond) {
-            if (motionPeak > 1.3f) movingSeconds.addLast(motionSecond)
-            while (movingSeconds.isNotEmpty() && sec - movingSeconds.first() > 8) movingSeconds.removeFirst()
-            motionInfo = "moving ${movingSeconds.size}/8 s"
-            motionSecond = sec
-            motionPeak = 0f
-            if (movingSeconds.size >= 6) {
-                lastStepAt = now
-                if (!walking) { walking = true; interrupt++ }
-            }
+        if (dev < 13f) return
+        if (shakePeaks.isEmpty() || now - shakePeaks.last() > 120) shakePeaks.addLast(now)
+        while (shakePeaks.isNotEmpty() && now - shakePeaks.first() > 1_200) shakePeaks.removeFirst()
+        if (shakePeaks.size >= 3 && now - lastShakeAt > 4_000) {
+            lastShakeAt = now
+            shakePeaks.clear()
+            shakeCount++
+            if (mode == Mode.EXPLORE && idleCapped && !outing && !walking) { shakePending = true; interrupt++ }
         }
-        if (dev > motionPeak) motionPeak = dev
     }
     fun onDetectorStep(now: Long) {
         lastStepAt = now
@@ -403,10 +404,18 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         while (isActive) {
             delay(5_000)
             val t = System.currentTimeMillis()
-            // Gogo studies while you keep her company.
-            withContext(Dispatchers.IO) { GogoLog.addAppTime(ctx, t - tick) }
+            // Focus: she studies while you keep her company. Explore: she walks on her own (idle steps).
+            val use = when {
+                walking -> if (mode == Mode.FOCUS) AppUse.RESEARCH else AppUse.WALKING
+                mode == Mode.EXPLORE && !idleCapped && !charging && force == Force.AUTO -> AppUse.IDLE_STEPS
+                else -> AppUse.RESEARCH
+            }
+            withContext(Dispatchers.IO) { GogoLog.addAppTime(ctx, t - tick, use) }
             tick = t
             appMin = GogoLog.appMinutesToday(ctx)
+            val idleBefore = idleToday
+            idleToday = GogoLog.idleStepsToday(ctx)
+            if (idleBefore < GogoLog.IDLE_STEPS_PER_DAY && idleToday >= GogoLog.IDLE_STEPS_PER_DAY) interrupt++
             clockNow = t
             // Some phones hold step events back: ask the counter directly too.
             if (stepPerm) withContext(Dispatchers.IO) { Signals.readStepCounter(ctx, 2_000) }?.let { onCounter(System.currentTimeMillis(), it) }
@@ -608,7 +617,26 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         var sceneSteps = 0L
         while (isActive) {
             val now = System.currentTimeMillis()
-            val wantsOut = (walking && force == Force.AUTO) || force == Force.EXPLORING
+            // Out on the Trails: while you walk, in Explore until her idle steps run out (not while she naps), or forced.
+            val exploring = mode == Mode.EXPLORE && !idleCapped && !charging
+            val wantsOut = ((walking || exploring) && force == Force.AUTO) || force == Force.EXPLORING
+
+            // Explore, legs tired: a shake sends her to another Scene of an open Location.
+            if (shakePending) {
+                shakePending = false
+                if (!outing && mode == Mode.EXPLORE && idleCapped && force == Force.AUTO) {
+                    val lv = researchLvNow()
+                    val to = Atlas.opened(ctx).flatMap { Atlas.scenes(it, lv) }.filter { it != place && it != Places.TRAIL }.randomOrNull()
+                    if (to != null) {
+                        teleport(to, Trips.shaken())
+                        if (to in Places.WATERY) Sound.play(Sound.Sfx.SIGH)
+                        here = Atlas.locationOf(to) ?: here
+                        sayCheckIn(Trips.arrival(to))
+                        indoorSince = System.currentTimeMillis()
+                    }
+                    continue
+                }
+            }
 
             // A Scene picked on the Map (during a walk it waits until she heads back).
             val mt = mapTeleport
@@ -648,13 +676,19 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                 goBack()
                 continue
             }
-            // Phone still: she keeps walking 2 to 3 minutes, then heads back.
+            // Real walking stopped: she keeps walking 2 to 3 minutes, then heads back. Explore over (switched
+            // to Focus, or her idle steps ran out): she heads back now.
             if (outing && force == Force.AUTO) {
                 if (wantsOut) stoppedAt = 0L
                 else {
-                    if (stoppedAt == 0L) { stoppedAt = now; backAfter = 120_000L + (Math.random() * 60_000).toLong() }
+                    if (stoppedAt == 0L) {
+                        stoppedAt = now
+                        backAfter = if (now - lastStepAt < 60_000) 120_000L + (Math.random() * 60_000).toLong() else 0L
+                    }
                     if (now - stoppedAt >= backAfter) {
+                        val tired = mode == Mode.EXPLORE && idleCapped
                         goBack()
+                        if (tired) sayCheckIn(Trips.legsTired())
                         stoppedAt = 0L
                         indoorSince = System.currentTimeMillis()
                         continue
@@ -743,13 +777,15 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                         }
                     }
                     // She walks in place while the layers slide past; Pouic trots behind her.
+                    // Faster when you walk with her for real.
                     val walk = if (trailDir > 0) Anim.WALK_RIGHT else Anim.WALK_LEFT
+                    val fast = walking
                     for (f in 0 until walk.frames) {
                         anim = walk
                         frame = f
-                        trailScroll += trailDir * 7f * TRAIL_ZOOM
+                        trailScroll += trailDir * (if (fast) 10.5f else 7f) * TRAIL_ZOOM
                         pouicFrame++
-                        delay(walk.frameMs)
+                        delay(if (fast) walk.frameMs * 3 / 4 else walk.frameMs)
                     }
                     if (++wanderLoops >= 10) {
                         wanderLoops = 0
@@ -772,7 +808,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                     continue
                 }
                 // Separate left and right sheets, never mirrored, so the crystal stays on her left eye.
-                val speed = 4.5f // image pixels per frame
+                val fast = walking
+                val speed = if (fast) 6.5f else 4.5f // image pixels per frame
                 for (f in 0 until Anim.WALK_RIGHT.frames) {
                     anim = if (flip) Anim.WALK_LEFT else Anim.WALK_RIGHT
                     frame = f
@@ -788,7 +825,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                         pouicX = nx
                         pouicFrame++
                     }
-                    delay(anim!!.frameMs)
+                    delay(if (fast) anim!!.frameMs * 3 / 4 else anim!!.frameMs)
                 }
                 wanderLoops++
                 continue
@@ -949,11 +986,13 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
 
     // ---- derived numbers
     val s = snap
-    val stepsToday = (s?.stepsToday ?: 0L) +
-        if (s != null && s.lastCounter >= 0 && liveCounter > s.lastCounter) liveCounter - s.lastCounter else 0L
-    val phoneMin = maxOf(s?.phoneMinutesToday ?: 0L, appMin)
-    val progress = (stepsToday.toFloat() / STEP_GOAL + phoneMin.toFloat() / PHONE_GOAL_MIN).coerceIn(0f, 1f)
     val liveSinceSync = if (s != null && s.lastCounter >= 0 && liveCounter > s.lastCounter) liveCounter - s.lastCounter else 0L
+    // Steps today = real steps (synced + live) + Explore's idle steps; both count for everything.
+    val realToday = GogoLog.realStepsToday(ctx) + liveSinceSync
+    val stepsToday = realToday + idleToday
+    val phoneMin = maxOf(s?.phoneMinutesToday ?: 0L, appMin)
+    val researchToday = phoneMin.coerceAtMost(GogoLog.RESEARCH_MAX_MIN)
+    val progress = (stepsToday.toFloat() / STEP_GOAL + phoneMin.toFloat() / PHONE_GOAL_MIN).coerceIn(0f, 1f)
     val outingSteps = GogoLog.pendingSteps(ctx) + liveSinceSync
     val outside = outing
     val exploreLv = Levels.exploration(GogoLog.explorerPoints(ctx) + liveSinceSync)
@@ -964,9 +1003,12 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     val collection = remember(entries, crystals) { Loot.collection(ctx) }
     val foundDisc = remember(entries) { Discoveries.found(ctx) }
     val logNew = (entries.firstOrNull()?.time ?: 0L) > seenLog
-    val invNew = collection.any { (i, n) -> n > (seenItems[i.id] ?: 0) } ||
-        crystals.first + crystals.second > (seenItems[Seen.CRYSTALS] ?: 0)
-    val grimNew = foundDisc.any { it !in seenDisc }
+    // Gacha-style dots (Raphael, 2026-12-07): an item or discovery keeps its dot until it is looked at;
+    // the menu keeps its dot while anything inside still has one.
+    val newItemIds = collection.filter { (i, n) -> n > (seenItems[i.id] ?: 0) }.keys.map { it.id }.toSet()
+    val newDiscIds = foundDisc.filter { it !in seenDisc }.toSet()
+    val invNew = newItemIds.isNotEmpty() || crystals.first + crystals.second > (seenItems[Seen.CRYSTALS] ?: 0)
+    val grimNew = newDiscIds.isNotEmpty()
     val stepsKey = "${dayKey()}:"
     val stepsNew = stepsToday > 0 && stepsToday > (seenSteps.removePrefix(stepsKey).takeIf { seenSteps.startsWith(stepsKey) }?.toLongOrNull() ?: 0L)
     fun closeAll() { showLog = false; showSettings = false; showInventory = false; showGrimoire = false; showSteps = false; showMap = false }
@@ -977,15 +1019,23 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     }
     fun openInventory() {
         Sound.play(Sound.Sfx.CLICK); closeAll(); showInventory = true
-        newItemIds = collection.filter { (i, n) -> n > (seenItems[i.id] ?: 0) }.keys.map { it.id }.toSet()
-        seenItems = collection.mapKeys { it.key.id } + (Seen.CRYSTALS to crystals.first + crystals.second)
+        // The crystals are in plain view on the left: seen as soon as the bag opens.
+        seenItems = seenItems + (Seen.CRYSTALS to crystals.first + crystals.second)
         Seen.saveCounts(prefs, "seenItems", seenItems)
+    }
+    fun viewItem(i: Item) {
+        val n = collection[i] ?: return
+        if ((seenItems[i.id] ?: 0) >= n) return
+        seenItems = seenItems + (i.id to n)
+        Seen.saveCounts(prefs, "seenItems", seenItems)
+    }
+    fun viewDiscovery(d: Discovery) {
+        if (d.id in seenDisc || d.id !in foundDisc) return
+        seenDisc = seenDisc + d.id
+        Seen.saveIds(prefs, "seenDisc", seenDisc)
     }
     fun openGrimoire() {
         Sound.play(Sound.Sfx.CLICK); closeAll(); showGrimoire = true
-        newDiscIds = foundDisc.filter { it !in seenDisc }.toSet()
-        seenDisc = foundDisc.toSet()
-        Seen.saveIds(prefs, "seenDisc", seenDisc)
     }
     fun openSteps() {
         Sound.play(Sound.Sfx.CLICK); closeAll(); showSteps = true
@@ -1116,10 +1166,25 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         Row(Modifier.align(Alignment.BottomStart).padding(start = 6.dp, bottom = 8.dp), verticalAlignment = Alignment.Bottom,
             horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             Distillery(researchLv.frac, "Research Lv ${researchLv.level}",
-                "${nf.format(researchLv.intoLevel)} / ${nf.format(researchLv.span)} min", active = !outside && !walking)
-            MiniStepDial(stepsToday,
-                hint = if (walking && !outside) "heading out…" else if (!walking && outside && force == Force.AUTO) "stopping…" else null,
-                badge = stepsNew) { openSteps() }
+                if (researchLv.max) "Max level" else "${nf.format(researchLv.intoLevel)} / ${nf.format(researchLv.span)} min",
+                active = !outside && !walking && mode == Mode.FOCUS)
+            val modeSub = when {
+                walking -> "Walking with you · ${nf.format(stepsToday)} steps"
+                mode == Mode.FOCUS && researchToday >= GogoLog.RESEARCH_MAX_MIN -> "Research done for today (6 h)"
+                mode == Mode.FOCUS -> if (outside) "Heading home to research…" else "Researching · ${Story.duration(researchToday)} today"
+                charging -> "Napping while the phone charges"
+                !idleCapped -> "Exploring · ${nf.format(idleToday)} / ${nf.format(GogoLog.IDLE_STEPS_PER_DAY)} idle steps"
+                else -> "Legs tired · shake to teleport"
+            }
+            ModeSwitch(mode, modeSub, realToday >= GogoLog.WALK_BOOST_STEPS) { m ->
+                if (m != mode) {
+                    mode = m
+                    GogoLog.setMode(ctx, m)
+                    Sound.play(Sound.Sfx.CLICK)
+                    if (System.currentTimeMillis() > holdUntil) say(if (m == Mode.FOCUS) Trips.modeFocus() else Trips.modeExplore(idleCapped))
+                    interrupt++
+                }
+            }
         }
         }
 
@@ -1159,13 +1224,15 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
             }
         }
         if (showInventory) {
-            InventoryPanel(collection, exploreLv, researchLv, crystals.first, crystals.second, newItemIds, onClose = { showInventory = false })
+            InventoryPanel(collection, exploreLv, researchLv, crystals.first, crystals.second, newItemIds, onView = { viewItem(it) },
+                onClose = { showInventory = false })
         }
         if (showSteps) {
-            StepsPanel(stepsToday, exploreLv, progress, phoneMin, chestsPending, onClose = { showSteps = false })
+            StepsPanel(stepsToday, exploreLv, progress, researchToday, chestsPending, realToday, idleToday, realToday >= GogoLog.WALK_BOOST_STEPS,
+                onClose = { showSteps = false })
         }
         if (showGrimoire) {
-            GrimoirePanel(foundDisc, exploreLv, researchLv, newDiscIds,
+            GrimoirePanel(foundDisc, exploreLv, researchLv, newDiscIds, onView = { viewDiscovery(it) },
                 onClose = { showGrimoire = false; newDiscovery = null }, startOn = newDiscovery)
         }
         val toast = newDiscovery
@@ -1183,7 +1250,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                     onSteps = { askSteps() }, onUsage = { openUsageAccess() },
                     health = healthStatus, onHealth = { askHealth() },
                     snap = snap, liveCounter = liveCounter, charging = charging,
-                    liveInfo = "Live steps: ${stepEvents} events · last step ${if (lastStepAt == 0L) "never" else "${(clockNow - lastStepAt).coerceAtLeast(0) / 1000} s ago"} · $motionInfo · walking: ${if (walking) "yes" else "no"}",
+                    liveInfo = "Live steps: ${stepEvents} events · last step ${if (lastStepAt == 0L) "never" else "${(clockNow - lastStepAt).coerceAtLeast(0) / 1000} s ago"} · shakes: $shakeCount · walking: ${if (walking) "yes" else "no"} · idle today: $idleToday",
                     force = force, onForce = { force = it; interrupt++ },
                     forceTod = forceTod, onForceTod = { forceTod = it },
                     muted = muted, onMuted = { muted = it; Sound.setMuted(it) },
@@ -1196,6 +1263,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                     },
                     onTestNote = { DailyNote.send(ctx, DailyNote.line(ctx)) },
                     onOpenNext = { Atlas.forceOpenNext(ctx); atlasTick++ },
+                    onFillIdle = { GogoLog.fillIdleForTest(ctx); idleToday = GogoLog.idleStepsToday(ctx); interrupt++ },
                     onSync = { scope.launch { refresh() } },
                     onClear = {
                         GogoLog.clearAll(ctx)
@@ -1320,7 +1388,7 @@ private fun SettingsContent(
     forceTod: TimeOfDay?, onForceTod: (TimeOfDay?) -> Unit,
     muted: Boolean, onMuted: (Boolean) -> Unit,
     uiScale: Float, onUiScale: (Float) -> Unit,
-    noteOn: Boolean, onNote: (Boolean) -> Unit, onTestNote: () -> Unit, onOpenNext: () -> Unit,
+    noteOn: Boolean, onNote: (Boolean) -> Unit, onTestNote: () -> Unit, onOpenNext: () -> Unit, onFillIdle: () -> Unit,
     onSync: () -> Unit, onClear: () -> Unit,
 ) {
     Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -1381,6 +1449,10 @@ private fun SettingsContent(
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             PillButton("Send Gogo's note", onTestNote)
             PillButton("Open next Location", onOpenNext)
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PillButton("Use up today's idle steps", onFillIdle)
         }
         Spacer(Modifier.height(20.dp))
     }

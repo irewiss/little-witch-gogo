@@ -34,6 +34,9 @@ class MainActivity : ComponentActivity() {
         if (intent.getBooleanExtra("skipWelcome", false)) {
             getSharedPreferences("gogo_ui", MODE_PRIVATE).edit().putBoolean("welcomed", true).apply()
         }
+        // Screenshots: start in Focus or Explore, optionally with today's idle steps used up.
+        intent.getStringExtra("mode")?.let { m -> Mode.entries.firstOrNull { it.name == m }?.let { GogoLog.setMode(this, it) } }
+        if (intent.getBooleanExtra("idleFull", false)) GogoLog.fillIdleForTest(this)
         val startForce = intent.getStringExtra("force")?.let { f -> Force.entries.firstOrNull { it.name == f } }
         val startSettings = intent.getBooleanExtra("settings", false)
         val startPanel = intent.getStringExtra("panel")

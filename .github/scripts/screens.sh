@@ -111,6 +111,19 @@ shot 27-puddle-jump
 sleep 1
 shot 28-puddle-jump-later
 
+# Explore mode (2026-12-07): she walks the Trails with the phone still; then with today's idle steps used up.
+launch --ez skipWelcome true --es mode EXPLORE
+sleep 26
+shot 29-explore-idle
+sleep 8
+shot 30-explore-idle-later
+launch --ez skipWelcome true --es mode EXPLORE --ez idleFull true
+sleep 24
+shot 31-explore-tired
+launch --ez skipWelcome true --es mode FOCUS --es panel steps
+sleep 20
+shot 32-steps-breakdown
+
 adb logcat -d -b crash > screens/crash.txt || true
 adb shell dumpsys meminfo $PKG > screens/meminfo.txt || true
 exit 0

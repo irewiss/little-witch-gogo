@@ -164,4 +164,35 @@ object Trips {
         "Back to the Atelier! The kettle is waiting.",
         "Home time! Let me show you what I found.",
     ).pick()
+
+    // ---- Focus / Explore switch (2026-12-07)
+    fun modeFocus(): String = listOf(
+        "Back to my books! The curse won't study itself.",
+        "Focus it is. Kettle on, quill out.",
+        "Research time! I'll be at my desk.",
+    ).pick()
+
+    fun modeExplore(tired: Boolean): String = if (tired) listOf(
+        "My legs are done for today... Shake the phone and I'll teleport somewhere!",
+        "I've walked all I can today. A good shake will send me places, though.",
+    ).pick() else listOf(
+        "Adventure! I'll walk the Trails, even if you sit still.",
+        "Exploring! Keep me company and I'll keep walking.",
+        "Boots on. Let's see what the fog is hiding.",
+    ).pick()
+
+    /** Her idle steps for the day are used up: she heads home. */
+    fun legsTired(): String = listOf(
+        "Phew. That's all my legs can do today. Shake the phone if you want me somewhere else!",
+        "Six thousand steps! My boots are smoking. Shake me to another place if you like.",
+        "Home, sweet chair. Walk with me for real if you want more Trails today!",
+    ).pick()
+
+    /** A shake teleported her. */
+    fun shaken(): String = listOf(
+        "Whoa! All right, all right, I'm going!",
+        "Teleport by earthquake. Very modern.",
+        "You shook me! Off we go!",
+        "My tea! ...Fine. Somewhere new, then.",
+    ).pick()
 }

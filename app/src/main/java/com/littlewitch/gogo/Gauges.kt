@@ -6,7 +6,15 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -229,6 +237,63 @@ private fun GaugeLabel(title: String, sub: String) {
 }
 
 /**
+ * Focus / Explore switch, bottom left (Raphael, 2026-12-07). A brass knob slides between the two halves;
+ * tap a half or swipe the knob. [sub] sits under it (idle steps left, or what she does now).
+ */
+@Composable
+fun ModeSwitch(mode: Mode, sub: String, boost: Boolean, modifier: Modifier = Modifier, onMode: (Mode) -> Unit) {
+    val pos by animateFloatAsState(if (mode == Mode.EXPLORE) 1f else 0f, tween(280), label = "mode")
+    Column(modifier.padding(bottom = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        if (boost) {
+            Text("Walk boost +25%", color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 13.sp,
+                modifier = Modifier.padding(bottom = 3.dp).clip(RoundedCornerShape(8.dp)).background(StepTealLight.copy(alpha = 0.95f))
+                    .padding(horizontal = 8.dp, vertical = 1.dp))
+        }
+        BoxWithConstraints(
+            Modifier.width(212.dp).height(48.dp)
+                .clip(RoundedCornerShape(24.dp)).background(HudBrown.copy(alpha = 0.93f))
+                .border(2.dp, Brush.verticalGradient(listOf(Brass1, Brass3)), RoundedCornerShape(24.dp))
+                .pointerInput(mode) {
+                    detectTapGestures { o -> onMode(if (o.x < size.width / 2) Mode.FOCUS else Mode.EXPLORE) }
+                }
+                .pointerInput(mode) {
+                    var dx = 0f
+                    detectHorizontalDragGestures(
+                        onDragStart = { dx = 0f },
+                        onDragEnd = { if (dx > 24f) onMode(Mode.EXPLORE) else if (dx < -24f) onMode(Mode.FOCUS) },
+                    ) { _, d -> dx += d }
+                }
+        ) {
+            val half = maxWidth / 2
+            // The knob.
+            Box(
+                Modifier.offset(x = (half - 2.dp) * pos).padding(4.dp).width(half - 6.dp).fillMaxHeight()
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(Brush.verticalGradient(listOf(Brass1, Brass2, Brass3)))
+            )
+            Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                ModeHalf("Focus", R.drawable.ui_ic_quill, 1f - pos, Modifier.weight(1f))
+                ModeHalf("Explore", R.drawable.ui_ic_steps, pos, Modifier.weight(1f))
+            }
+        }
+        Spacer(Modifier.height(3.dp))
+        Text(sub, color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontStyle = FontStyle.Italic, fontSize = 12.sp,
+            style = TextStyle(fontFeatureSettings = "lnum", lineHeight = 13.sp), maxLines = 1,
+            modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(HudCream.copy(alpha = 0.92f)).padding(horizontal = 8.dp, vertical = 1.dp))
+    }
+}
+
+@Composable
+private fun ModeHalf(label: String, icon: Int, on: Float, modifier: Modifier) {
+    Row(modifier.fillMaxHeight(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+        Image(painterResource(icon), null, Modifier.size(26.dp))
+        Spacer(Modifier.width(4.dp))
+        val col = androidx.compose.ui.graphics.lerp(HudCream.copy(alpha = 0.7f), DialInk, on)
+        Text(label, color = col, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+    }
+}
+
+/**
  * Research gauge: Raphael's distillery (2026-12-05). The turquoise liquid rises from the bottom as the
  * Research level progresses ([frac]); bubbles rise in the big flask while she researches.
  */
@@ -325,7 +390,8 @@ private fun ChestSlot(threshold: Long, reached: Boolean) {
 
 @Composable
 fun StepsPanel(
-    steps: Long, explore: Levels.Lv, dayProgress: Float, phoneMin: Long, chestsWaiting: Int, onClose: () -> Unit,
+    steps: Long, explore: Levels.Lv, dayProgress: Float, phoneMin: Long, chestsWaiting: Int,
+    realSteps: Long, idleSteps: Long, boost: Boolean, onClose: () -> Unit,
 ) {
     val ctx = LocalContext.current
     val nf = remember { NumberFormat.getIntegerInstance() }
@@ -347,7 +413,12 @@ fun StepsPanel(
             Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(nf.format(steps), color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 40.sp,
                     style = TextStyle(fontFeatureSettings = "lnum", lineHeight = 40.sp))
-                Text("steps today", color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp)
+                Text("steps today: ${nf.format(realSteps)} walked with you, ${nf.format(idleSteps)} / ${nf.format(GogoLog.IDLE_STEPS_PER_DAY)} explored on her own",
+                    color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp, style = TextStyle(fontFeatureSettings = "lnum"))
+                Text(
+                    if (boost) "Walk boost on: +25% research today, and every real step counts +25% for exploration."
+                    else "Walk ${nf.format(GogoLog.WALK_BOOST_STEPS - realSteps)} more real steps for the walk boost: +25% research today. Real steps always count +25% for exploration.",
+                    color = if (boost) StepTealLight else Color.White.copy(alpha = 0.55f), fontSize = 11.sp, style = TextStyle(fontFeatureSettings = "lnum"))
                 Spacer(Modifier.height(4.dp))
                 Text("Daily chests", color = Brass1, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -366,7 +437,7 @@ fun StepsPanel(
                         style = TextStyle(fontFeatureSettings = "lnum"))
                 }
                 GoldBar(explore.frac, BarColor.TEAL, height = 10.dp)
-                Text("${nf.format(explore.intoLevel)} / ${nf.format(explore.span)} steps to level ${explore.level + 1}",
+                Text(if (explore.max) "Max level for the demo!" else "${nf.format(explore.intoLevel)} / ${nf.format(explore.span)} points to level ${explore.level + 1}",
                     color = Color.White.copy(alpha = 0.65f), fontSize = 11.sp, style = TextStyle(fontFeatureSettings = "lnum"))
                 Spacer(Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.Bottom) {
