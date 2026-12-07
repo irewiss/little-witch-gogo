@@ -407,7 +407,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
             // Focus: she studies while you keep her company. Explore: she walks on her own (idle steps).
             val use = when {
                 walking -> if (mode == Mode.FOCUS) AppUse.RESEARCH else AppUse.WALKING
-                mode == Mode.EXPLORE && !idleCapped && !charging && force == Force.AUTO -> AppUse.IDLE_STEPS
+                mode == Mode.EXPLORE && !idleCapped && force == Force.AUTO -> AppUse.IDLE_STEPS
                 else -> AppUse.RESEARCH
             }
             withContext(Dispatchers.IO) { GogoLog.addAppTime(ctx, t - tick, use) }
@@ -617,8 +617,9 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         var sceneSteps = 0L
         while (isActive) {
             val now = System.currentTimeMillis()
-            // Out on the Trails: while you walk, in Explore until her idle steps run out (not while she naps), or forced.
-            val exploring = mode == Mode.EXPLORE && !idleCapped && !charging
+            // Out on the Trails: while you walk, in Explore until her idle steps run out (even on the charger:
+            // Explore is the player's choice, and the daily cap stops a phone left on all night), or forced.
+            val exploring = mode == Mode.EXPLORE && !idleCapped
             val wantsOut = ((walking || exploring) && force == Force.AUTO) || force == Force.EXPLORING
 
             // Explore, legs tired: a shake sends her to another Scene of an open Location.
@@ -1170,9 +1171,9 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                 active = !outside && !walking && mode == Mode.FOCUS)
             val modeSub = when {
                 walking -> "Walking with you · ${nf.format(stepsToday)} steps"
+                mode == Mode.FOCUS && charging -> "Napping while the phone charges"
                 mode == Mode.FOCUS && researchToday >= GogoLog.RESEARCH_MAX_MIN -> "Research done for today (6 h)"
                 mode == Mode.FOCUS -> if (outside) "Heading home to research…" else "Researching · ${Story.duration(researchToday)} today"
-                charging -> "Napping while the phone charges"
                 !idleCapped -> "Exploring · ${nf.format(idleToday)} / ${nf.format(GogoLog.IDLE_STEPS_PER_DAY)} idle steps"
                 else -> "Legs tired · shake to teleport"
             }
