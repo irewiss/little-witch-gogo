@@ -35,6 +35,17 @@ object Atlas {
     )
     fun pos(id: Int): Pt = POS[id - 1].let { (x, y) -> Pt(x.toFloat(), y.toFloat()) }
 
+    /**
+     * Location names (Raphael, 2026-12-08): Japanese towns with a "mouh" in them, placed west to east like Japan.
+     * Spare names for later circles: Mouhtsu, Mouhshiro.
+     */
+    private val NAMES = listOf(
+        "Moutakyushu", "Mouhkuoka", "Yamouhguchi", "Kumouhmoto", "Amoukusa", "Mouhyazaki", "Mougoshima", "Mouhtsue",
+        "Kamounarimon", "Matsuyamouh", "Fukuyamouh", "Mouhgata", "Mouhsaka", "Himouhji", "Aomouhri", "Mouhkita",
+        "Mouhporo", "Mounhdai", "Fukushimouh", "Hamouhmouhtsu", "Okayamouh", "Wakayamouh", "Kitakamouh", "Mouhrioka",
+    )
+    fun name(id: Int): String = NAMES[id - 1]
+
     /** Land roads between circles; the second flag marks a Sky Bridge. */
     val ROADS = listOf(
         9 to 8, 9 to 11, 9 to 14, 8 to 10, 10 to 11, 14 to 13, 13 to 12, 14 to 20, 11 to 21, 21 to 22, 20 to 22,
@@ -42,13 +53,13 @@ object Atlas {
         22 to 24, 24 to 23,
     )
 
-    val HOME = Location(HOME_ID, "Home Ground", listOf(Places.ATELIER, Places.CAVE, Places.OBSERVATORY))
-    val FOREST = Location(8, "Placeholder Name", listOf(Places.GROVE, Places.RED_RUINS, Places.TEMPLE),
+    val HOME = Location(HOME_ID, name(HOME_ID), listOf(Places.ATELIER, Places.CAVE, Places.OBSERVATORY))
+    val FOREST = Location(8, name(8), listOf(Places.GROVE, Places.RED_RUINS, Places.TEMPLE),
         hidden = Places.GRAND_LIBRARY, hiddenResearch = 5)
-    val SOUTH = Location(11, "Placeholder Name", listOf(Places.CARAVAN, Places.SEASIDE, Places.SKY),
+    val SOUTH = Location(11, name(11), listOf(Places.CARAVAN, Places.SEASIDE, Places.SKY),
         hidden = Places.GALAXY_DOME, hiddenResearch = 5)
     /** Only one Scene so far (Raphael, 2026-12-05); its other 3 come later. */
-    val MOUNTAIN = Location(14, "Placeholder Name", listOf(Places.UNNAMED_TEMPLE))
+    val MOUNTAIN = Location(14, name(14), listOf(Places.UNNAMED_TEMPLE))
     /** Locations that have Scenes today. The others stay in the fog. */
     val playable = listOf(HOME, FOREST, SOUTH, MOUNTAIN)
     fun byId(id: Int): Location? = playable.firstOrNull { it.id == id }

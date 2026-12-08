@@ -47,6 +47,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -293,20 +294,24 @@ fun MapPanel(
                             .forEach { id ->
                                 val pts = route(ml, o.id, id, 0.42f)
                                 leyLine(pts, k, pulse, zoom)
-                                curseShards(pts.last(), k)
+                                scale(1f / zoom, pts.last()) { curseShards(pts.last(), k) }
                             }
                     }
                 }
                 // Locations in the fog: faint rings with a question mark.
+                // Rings, names and Gogo's head keep the same size on screen at any zoom (Raphael, 2026-12-08).
                 frontier.forEach { loc ->
                     val c = ml.o(loc.pos)
+                    scale(1f / zoom, c) {
                     drawCircle(Color(0xFF6E5A46).copy(alpha = 0.8f), 26f * k, c, style = Stroke(4f * k))
                     val q = measurer.measure("?", TextStyle(color = Color(0xFF6E5A46), fontSize = 22.sp, fontWeight = FontWeight.Bold))
                     drawText(q, topLeft = Offset(c.x - q.size.width / 2f, c.y - q.size.height / 2f))
                     if (st.target == loc.id) drawCircle(RingGold.copy(alpha = 0.5f + 0.5f * pulse), 36f * k, c, style = Stroke(3f * k))
+                    }
                 }
                 st.opened.forEach { loc ->
                     val c = ml.o(loc.pos)
+                    scale(1f / zoom, c) {
                     drawCircle(Brush.radialGradient(listOf(RingGold.copy(alpha = 0.35f), Color.Transparent), c, 60f * k), 60f * k, c, blendMode = BlendMode.Screen)
                     drawCircle(RingGold, 27f * k, c, style = Stroke(6f * k))
                     if (st.target == loc.id && loc.id != st.here?.id) drawCircle(RingGold.copy(alpha = 0.4f + 0.6f * pulse), 38f * k, c, style = Stroke(3f * k))
@@ -317,6 +322,7 @@ fun MapPanel(
                     drawRoundRect(HudBrown.copy(alpha = 0.85f), Offset(lx - 8f, ly - 2f), Size(label.size.width + 16f, label.size.height + 4f),
                         androidx.compose.ui.geometry.CornerRadius(10f, 10f))
                     drawText(label, topLeft = Offset(lx, ly))
+                    }
                 }
                 // Gogo's head on the Location she is in.
                 val here = st.here
@@ -324,12 +330,14 @@ fun MapPanel(
                     val c = ml.o(here.pos)
                     val r = 24f * k
                     val bob = 3f * k * sin(t * 2f)
-                    val center = Offset(c.x, c.y + bob)
+                    val center = Offset(c.x, c.y + bob / zoom)
+                    scale(1f / zoom, center) {
                     drawCircle(Color(0xFF2A1A2E), r, center)
                     clipPath(Path().apply { addOval(androidx.compose.ui.geometry.Rect(center, r)) }) {
                         drawImage(gogoHead, IntOffset(110, 40), IntSize(340, 340),
                             IntOffset((center.x - r).roundToInt(), (center.y - r).roundToInt()), IntSize((2 * r).roundToInt(), (2 * r).roundToInt()),
                             filterQuality = FilterQuality.High)
+                    }
                     }
                 }
             }
