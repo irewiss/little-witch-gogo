@@ -158,7 +158,6 @@ private fun DrawScope.fireflies(pts: List<Offset>, t: Float, seed: Int, k: Float
     }
 }
 
-}
 
 /**
  * A thin, very bright green line edged in black so it reads on any part of the map (Raphael, 2026-12-08).
