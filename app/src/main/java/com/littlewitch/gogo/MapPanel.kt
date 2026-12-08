@@ -105,6 +105,8 @@ class MapState(
     val mode: Mode = Mode.FOCUS,
     /** Explore's idle steps are used up for today: she only walks when the phone does. */
     val legsTired: Boolean = false,
+    val freeTeleports: Int = 3,
+    val turquoise: Int = 0,
 )
 
 /** Where a ley line toward [to] starts: an open Location joined to it by a road, else home. */
@@ -448,16 +450,21 @@ private fun LocationCard(loc: Location, st: MapState, onTarget: (Int) -> Unit, o
                 }
                 if (st.legsTired) note("Her legs are tired today: she sets off as soon as you walk with your phone.")
             }
-            label(if (st.outing) "Teleport (after this walk)" else "Teleport")
+            val canPay = st.freeTeleports > 0 || st.turquoise > 0
+            label((if (st.outing) "Teleport (after this walk)" else "Teleport") + " · " + when {
+                st.freeTeleports > 0 -> "${st.freeTeleports} free left today"
+                st.turquoise > 0 -> "1 turquoise crystal each"
+                else -> "needs 1 turquoise crystal"
+            })
             loc.scenes.forEach { p ->
                 val here = p == st.currentScene
                 val stay = st.stay && p == st.stayScene
                 CardButton(p.name + (if (Places.isOutdoor(p)) " · outdoor" else " · indoor") + (if (here) " · here" else "") + (if (stay) " · stays here" else ""),
-                    enabled = !here) { onTeleport(p) }
+                    enabled = !here && canPay) { onTeleport(p) }
             }
             loc.hidden?.let { h ->
                 if (st.researchLv >= loc.hiddenResearch) {
-                    CardButton("${h.name} · hidden" + (if (h == st.currentScene) " · here" else ""), enabled = h != st.currentScene) { onTeleport(h) }
+                    CardButton("${h.name} · hidden" + (if (h == st.currentScene) " · here" else ""), enabled = h != st.currentScene && canPay) { onTeleport(h) }
                 } else {
                     Text("🔒 Hidden Scene · needs Research ${loc.hiddenResearch}", color = ink.copy(alpha = 0.7f),
                         fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
