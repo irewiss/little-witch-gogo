@@ -5,67 +5,69 @@ import org.json.JSONArray
 import kotlin.random.Random
 
 /**
- * Gogo's two levels (map doc, 2026-12-05): fast first levels, then each one costs more,
- * because the red crystal curse holds the far land.
- * Exploration grows with explorer points (steps, plus research minutes counted for the ley lines),
- * Research with lifetime research minutes.
+ * Gogo's two levels, max 100 in the demo (Raphael, 2026-12-07): very fast at first, so a player can reach
+ * level 10 on day one, then slower. Anchors, everything in between smoothed:
+ * Research (minutes of Focus): L5 1 h, L10 3 h, L20 12 h, L50 45 h, L100 135 h.
+ * Exploration (explorer points, about one per step): L5 3k, L10 10k, L20 50k, L50 200k, L100 600k.
+ * Each table holds the total needed for levels 2..100.
  */
 object Levels {
-    /** Explorer points for levels 2..5; Location 2 opens at level 5 (2,000 points). */
-    private val EXPLORE_START = longArrayOf(150, 400, 900, 2_000)
-    /** Each next Location costs this much more than the previous one, split over 3 levels. */
-    const val LOCATION_RATIO = 1.25
-    const val FIRST_LOCATION_COST = 2_000L
-    private val EXPLORE: LongArray = run {
-        val out = EXPLORE_START.toMutableList()
-        var total = FIRST_LOCATION_COST.toDouble()
-        var cost = FIRST_LOCATION_COST.toDouble()
-        repeat(60) {
-            cost *= LOCATION_RATIO
-            repeat(3) { total += cost / 3; out += Math.round(total) }
-        }
-        out.toLongArray()
-    }
-    private const val EXPLORE_STEP = 5_000_000L
-    /** Research 5 (the first Hidden Scene) after about 600 minutes: day 2 or 3. Then each level costs 15% more. */
-    private val RESEARCH: LongArray = run {
-        val out = mutableListOf(30L, 90L, 240L, 600L)
-        var total = 600.0
-        var span = 250.0
-        repeat(80) { total += span; out += Math.round(total); span *= 1.15 }
-        out.toLongArray()
-    }
-    private const val RESEARCH_STEP = 1_000_000L
+    const val MAX_LEVEL = 100
+    private val RESEARCH = longArrayOf(
+        7, 21, 39, 60, 81, 102, 124, 150, 180, 219,
+        262, 310, 362, 419, 478, 537, 598, 658, 720, 782,
+        843, 905, 966, 1028, 1089, 1151, 1212, 1274, 1335, 1397,
+        1459, 1520, 1582, 1645, 1708, 1772, 1838, 1904, 1971, 2040,
+        2109, 2179, 2251, 2323, 2397, 2471, 2546, 2623, 2700, 2782,
+        2866, 2950, 3035, 3122, 3209, 3298, 3388, 3478, 3570, 3663,
+        3757, 3851, 3947, 4044, 4142, 4241, 4342, 4443, 4545, 4648,
+        4753, 4858, 4964, 5072, 5180, 5290, 5401, 5512, 5625, 5739,
+        5854, 5969, 6086, 6204, 6323, 6443, 6565, 6687, 6810, 6934,
+        7060, 7186, 7313, 7442, 7571, 7702, 7834, 7966, 8100,
+    )
+    private val EXPLORE = longArrayOf(
+        335, 1004, 1921, 3000, 4079, 5223, 6499, 8092, 10000, 12689,
+        15761, 19214, 23050, 27268, 31704, 36195, 40742, 45343, 50000, 54657,
+        59313, 63970, 68627, 73284, 77940, 82597, 87254, 91910, 96567, 101224,
+        105881, 110552, 115272, 120040, 124867, 129767, 134738, 139781, 144896, 150083,
+        155342, 160673, 166075, 171550, 177096, 182714, 188404, 194166, 200000, 206162,
+        212400, 218712, 225100, 231562, 238100, 244712, 251400, 258162, 265000, 271912,
+        278900, 285962, 293100, 300312, 307600, 314962, 322400, 329912, 337500, 345162,
+        352900, 360712, 368600, 376562, 384600, 392712, 400900, 409162, 417500, 425912,
+        434400, 442962, 451600, 460312, 469100, 477962, 486900, 495912, 505000, 514162,
+        523400, 532712, 542100, 551562, 561100, 570712, 580400, 590162, 600000,
+    )
+
+    /** The first Location after home opens at Exploration 5, then one every 3 levels (map doc). */
+    private const val FIRST_LOCATION_LEVEL = 5
+    private const val LEVELS_PER_LOCATION = 3
 
     /** Explorer points at which the [n]th Location opens (n = 2 is the first after home). */
     fun locationCost(n: Int): Long {
         if (n <= 1) return 0L
-        var total = FIRST_LOCATION_COST.toDouble()
-        var cost = FIRST_LOCATION_COST.toDouble()
-        for (i in 3..n) { cost *= LOCATION_RATIO; total += cost }
-        return Math.round(total)
+        val lv = (FIRST_LOCATION_LEVEL + (n - 2) * LEVELS_PER_LOCATION).coerceAtMost(MAX_LEVEL)
+        return EXPLORE[lv - 2]
     }
 
     /** [level] starts at 1; [floor] and [next] are the totals where this level started and where the next one starts. */
     data class Lv(val level: Int, val value: Long, val floor: Long, val next: Long) {
-        val frac: Float get() = ((value - floor).toFloat() / (next - floor)).coerceIn(0f, 1f)
-        val intoLevel: Long get() = value - floor
-        val span: Long get() = next - floor
+        val max: Boolean get() = level >= MAX_LEVEL
+        val frac: Float get() = if (max) 1f else ((value - floor).toFloat() / (next - floor)).coerceIn(0f, 1f)
+        val intoLevel: Long get() = if (max) 0L else value - floor
+        val span: Long get() = if (max) 0L else next - floor
     }
 
-    private fun of(v: Long, t: LongArray, step: Long): Lv {
+    private fun of(v: Long, t: LongArray): Lv {
         var floor = 0L
         for ((i, th) in t.withIndex()) {
             if (v < th) return Lv(i + 1, v, floor, th)
             floor = th
         }
-        val extra = (v - t.last()) / step
-        val f = t.last() + extra * step
-        return Lv(t.size + 1 + extra.toInt(), v, f, f + step)
+        return Lv(MAX_LEVEL, v, t.last(), t.last())
     }
 
-    fun exploration(steps: Long) = of(steps, EXPLORE, EXPLORE_STEP)
-    fun research(minutes: Long) = of(minutes, RESEARCH, RESEARCH_STEP)
+    fun exploration(points: Long) = of(points, EXPLORE)
+    fun research(minutes: Long) = of(minutes, RESEARCH)
 }
 
 enum class DKind(val label: String, val plural: String) {

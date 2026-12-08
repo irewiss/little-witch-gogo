@@ -18,30 +18,53 @@ import kotlin.math.sin
 
 /**
  * The side-scrolling walk between Locations (map doc, "Trails"), from Raphael's layers (2026-12-05),
- * magenta keyed out, each repeated with a mirrored copy so it tiles forever.
+ * magenta keyed out, each layer tiling without a seam.
  * [top] is where a layer starts in Trail pixels (the Trail is 1672 x 941 like a Scene),
  * [unit] how many Trail pixels one image pixel covers (some layers are stored at lower resolution).
  */
 class TrailLayer(val img: ImageBitmap, val top: Float, val unit: Float)
-class TrailArt(val sky: TrailLayer, val far: TrailLayer, val mid: TrailLayer, val ground: TrailLayer, val front: TrailLayer,
+class TrailArt(val name: String, val sky: TrailLayer, val far: TrailLayer, val mid: TrailLayer, val ground: TrailLayer, val front: TrailLayer,
     val puddle: ImageBitmap)
 
 /**
- * Raphael (2026-12-05): Gogo 25% smaller on the Trail, the world scaled to match.
- * Far, mid and ground layers shrink around her feet line; the sky and the close foreground keep their size.
+ * Raphael (2026-12-05): Gogo 25% smaller on the Trail. The layers below are already sized for that:
+ * each one is (top, unit) in Trail pixels, with Gogo's feet on 760.
  */
 const val TRAIL_ZOOM = 0.75f
-private const val FEET_LINE = 760f
 
-fun loadTrailArt(ctx: Context): TrailArt {
-    fun l(n: String, top: Float, unit: Float) = TrailLayer(loadAssetBitmap(ctx, "trail/$n.webp"), top, unit)
-    fun z(n: String, top: Float, unit: Float) = l(n, FEET_LINE + (top - FEET_LINE) * TRAIL_ZOOM, unit * TRAIL_ZOOM)
+/**
+ * One Trail per Location (Raphael's 5-layer art, 2026-12-08), keyed and made to tile in /home/user/trail3 and trail4.
+ * The walk toward a Location uses its Trail (see [Trails.forWalk]).
+ */
+class TrailSpec(val name: String, val sky: Pair<Float, Float>, val far: Pair<Float, Float>, val mid: Pair<Float, Float>,
+    val ground: Pair<Float, Float>, val front: Pair<Float, Float>)
+
+object Trails {
+    val MOUHTSUE = TrailSpec("mouhtsue", 0f to 2f, 93f to 1.2f, 367f to 0.6f, 472f to 1.1f, 0f to 2f)
+    /** Raphael: the sea horizon sits about mid-screen so it shows above the path. */
+    val FUKUYAMOUH = TrailSpec("fukuyamouh", 0f to 2f, 149f to 1.36f, 270f to 0.8f, 452f to 1.1f, 0f to 2f)
+    /** Raphael asked whether the big crystal sat too low: its tip shows at about a quarter of the screen height. */
+    val KAMOUNARIMON = TrailSpec("kamounarimon", 0f to 2f, 100f to 0.9f, 346.4f to 0.8f, 485f to 1.1f, 0f to 2f)
+    /** The Trail drawn for a Location, or null where none exists yet. */
+    fun of(id: Int?): TrailSpec? = when (id) {
+        8 -> MOUHTSUE
+        11 -> FUKUYAMOUH
+        9 -> KAMOUNARIMON
+        else -> null
+    }
+    /** The walk toward [dest] uses its Trail; without one, the Trail of the Location she leaves. */
+    fun forWalk(dest: Int?, from: Int?): TrailSpec = of(dest) ?: of(from) ?: MOUHTSUE
+}
+
+fun loadTrailArt(ctx: Context, spec: TrailSpec = Trails.MOUHTSUE): TrailArt {
+    fun l(n: String, tu: Pair<Float, Float>) = TrailLayer(loadAssetBitmap(ctx, "trail/${spec.name}/$n.webp"), tu.first, tu.second)
     return TrailArt(
-        sky = l("sky", 0f, 2f),
-        far = z("far", 211f, 4f / 3f),
-        mid = z("mid", 204f, 1f),
-        ground = z("ground", 689f, 1f),
-        front = l("front", 0f, 2f),
+        name = spec.name,
+        sky = l("sky", spec.sky),
+        far = l("far", spec.far),
+        mid = l("mid", spec.mid),
+        ground = l("ground", spec.ground),
+        front = l("front", spec.front),
         puddle = loadAssetBitmap(ctx, "trail/puddle.webp"),
     )
 }

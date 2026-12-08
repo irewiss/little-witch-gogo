@@ -1,5 +1,11 @@
 package com.littlewitch.gogo
 
+import androidx.compose.ui.graphics.StrokeJoin
+
+import androidx.compose.ui.graphics.TransformOrigin
+
+import androidx.compose.foundation.gestures.detectTransformGestures
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -41,6 +47,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -62,12 +69,17 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-private val Ley = Color(0xFF5CFFAE)
+private val Ley = Color(0xFF39FF6A)
+private val FireflyGlow = Color(0xFFD8FF6A)
+private val FireflyCore = Color(0xFFFFFFE0)
 private val LeyCore = Color(0xFFE2FFEE)
 private val RingGold = Color(0xFFFFD45A)
 private val CurseRed = Color(0xFFE0304A)
 
 /** Map-image pixels to screen pixels; the map fills the screen like the Scenes do. */
+/** Beyond about 2x the map art (1672 px wide) starts to look soft on a phone. */
+private const val MAX_ZOOM = 3f
+
 private class MapLayout(screen: Size) {
     val scale = max(screen.width / Atlas.MAP_W, screen.height / Atlas.MAP_H)
     val dx = (screen.width - Atlas.MAP_W * scale) / 2f
@@ -94,23 +106,72 @@ class MapState(
 private fun leyOrigin(to: Location, opened: List<Location>): Location =
     opened.firstOrNull { o -> Atlas.ROADS.any { (a, b) -> (a == o.id && b == to.id) || (b == o.id && a == to.id) } } ?: Atlas.HOME
 
-/** Points of a gently waving line, as in the mock-up. */
-private fun wavy(a: Offset, b: Offset, upTo: Float, amp: Float): List<Offset> {
-    val n = 40
-    val len = hypot(b.x - a.x, b.y - a.y).coerceAtLeast(1f)
-    val nx = -(b.y - a.y) / len; val ny = (b.x - a.x) / len
-    return (0..n).map { i ->
-        val t = i / n.toFloat() * upTo
-        val w = amp * sin(t * 9f)
-        Offset(a.x + (b.x - a.x) * t + nx * w, a.y + (b.y - a.y) * t + ny * w)
+/**
+ * The ley line from Location [a] to [b] along the land (LeyRoutes), cut at [upTo] of its length.
+ * Falls back to a straight line when the two have no road.
+ */
+private fun route(ml: MapLayout, a: Int, b: Int, upTo: Float): List<Offset> {
+    val full = (LeyRoutes.between(a, b) ?: listOf(Atlas.pos(a), Atlas.pos(b))).map { ml.o(it) }
+    if (upTo >= 1f) return full
+    val seg = full.zipWithNext { p, q -> hypot(q.x - p.x, q.y - p.y) }
+    var left = seg.sum() * upTo.coerceAtLeast(0f)
+    val out = mutableListOf(full[0])
+    for ((i, l) in seg.withIndex()) {
+        if (left >= l) { out += full[i + 1]; left -= l; continue }
+        val f = if (l > 0f) left / l else 0f
+        out += Offset(full[i].x + (full[i + 1].x - full[i].x) * f, full[i].y + (full[i + 1].y - full[i].y) * f)
+        break
+    }
+    return out
+}
+
+/** The point at [s] (0..1) of the way along [pts]. */
+private fun pointAlong(pts: List<Offset>, s: Float): Offset {
+    val seg = pts.zipWithNext { p, q -> hypot(q.x - p.x, q.y - p.y) }
+    var left = seg.sum() * s.coerceIn(0f, 1f)
+    for ((i, l) in seg.withIndex()) {
+        if (left <= l) { val f = if (l > 0f) left / l else 0f; return Offset(pts[i].x + (pts[i + 1].x - pts[i].x) * f, pts[i].y + (pts[i + 1].y - pts[i].y) * f) }
+        left -= l
+    }
+    return pts.last()
+}
+
+/**
+ * Four fireflies around a ley line (Raphael, 2026-12-08): each drifts in a small circle at a spot on the line,
+ * glows up, fades out, and comes back somewhere else. Same size on screen at any zoom.
+ */
+private fun DrawScope.fireflies(pts: List<Offset>, t: Float, seed: Int, k: Float, zoom: Float) {
+    if (pts.size < 2) return
+    val u = k / zoom
+    for (i in 0 until 4) {
+        val period = 3.2f + (i * 0.7f)
+        val ph = t / period + i * 0.37f + seed * 0.13f
+        val cycle = kotlin.math.floor(ph).toInt()
+        val life = ph - cycle
+        val alpha = sin(life * Math.PI.toFloat()).coerceIn(0f, 1f)
+        val h = ((cycle * 7919 + i * 104729 + seed * 1299709) and 0x7fffffff) % 1000 / 1000f
+        val c = pointAlong(pts, 0.08f + 0.84f * h)
+        val ang = t * (1.4f + i * 0.3f) + i * 1.7f
+        val r = (9f + 4f * (i % 2)) * u
+        val p = Offset(c.x + kotlin.math.cos(ang) * r, c.y + sin(ang) * r * 0.7f)
+        drawCircle(Brush.radialGradient(0f to FireflyGlow.copy(alpha = 0.95f * alpha), 0.35f to FireflyGlow.copy(alpha = 0.45f * alpha),
+            1f to Color.Transparent, center = p, radius = 16f * u), 16f * u, p)
+        drawCircle(FireflyGlow.copy(alpha = 0.9f * alpha), 4.5f * u, p)
+        drawCircle(FireflyCore.copy(alpha = alpha), 2.8f * u, p)
     }
 }
 
-private fun DrawScope.leyLine(pts: List<Offset>, k: Float, pulse: Float) {
+
+/**
+ * A thin, very bright green line edged in black so it reads on any part of the map (Raphael, 2026-12-08).
+ * [zoom] keeps it the same width on screen however far the map is zoomed in.
+ */
+private fun DrawScope.leyLine(pts: List<Offset>, k: Float, pulse: Float, zoom: Float = 1f) {
     val path = Path().apply { moveTo(pts[0].x, pts[0].y); pts.drop(1).forEach { lineTo(it.x, it.y) } }
-    drawPath(path, Ley.copy(alpha = 0.22f + 0.1f * pulse), style = Stroke(22f * k, cap = StrokeCap.Round), blendMode = BlendMode.Screen)
-    drawPath(path, Ley.copy(alpha = 0.55f), style = Stroke(9f * k, cap = StrokeCap.Round), blendMode = BlendMode.Screen)
-    drawPath(path, LeyCore, style = Stroke(3.2f * k, cap = StrokeCap.Round))
+    val u = k / zoom
+    drawPath(path, Color.Black.copy(alpha = 0.85f), style = Stroke(11.4f * u, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    drawPath(path, Ley.copy(alpha = 0.85f + 0.15f * pulse), style = Stroke(5.95f * u, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    drawPath(path, LeyCore, style = Stroke(2.1f * u, cap = StrokeCap.Round, join = StrokeJoin.Round))
 }
 
 /** A small cluster of red crystal shards: the curse wall. */
@@ -143,6 +204,8 @@ fun MapPanel(
     var t by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) { val s0 = System.nanoTime(); while (true) withFrameNanos { t = (it - s0) / 1e9f } }
     var selected by remember { mutableStateOf<Location?>(st.here) }
+    var zoom by remember { mutableFloatStateOf(1f) }
+    var pan by remember { mutableStateOf(Offset.Zero) }
     val measurer = rememberTextMeasurer()
     val nf = remember { NumberFormat.getIntegerInstance() }
     val gogoHead = remember { SpriteBank.frames(ctx, Anim.IDLE).firstOrNull() }
@@ -160,6 +223,25 @@ fun MapPanel(
         } else {
             val (map, fog) = a
             val home = ml.o(Atlas.HOME.pos)
+            // Pinch to zoom (up to 3x) and drag to pan; the map always covers the screen.
+            fun clampOff(o: Offset, s: Float) = Offset(o.x.coerceIn(screen.width * (1 - s), 0f), o.y.coerceIn(screen.height * (1 - s), 0f))
+            fun zoomAt(c: Offset, z: Float) {
+                val ns = (zoom * z).coerceIn(1f, MAX_ZOOM)
+                val k2 = ns / zoom
+                pan = clampOff(c - (c - pan) * k2, ns)
+                zoom = ns
+            }
+            Box(Modifier.fillMaxSize().pointerInput(screen) {
+                detectTransformGestures { centroid, p, z, _ ->
+                    zoomAt(centroid, z)
+                    pan = clampOff(pan + p, zoom)
+                }
+            }) {
+            Box(Modifier.fillMaxSize().graphicsLayer {
+                transformOrigin = TransformOrigin(0f, 0f)
+                scaleX = zoom; scaleY = zoom
+                translationX = pan.x; translationY = pan.y
+            }) {
             // The map itself.
             Canvas(Modifier.fillMaxSize().pointerInput(st) {
                 detectTapGestures { p ->
@@ -181,25 +263,28 @@ fun MapPanel(
                     r, c, blendMode = BlendMode.DstOut)
                 st.opened.forEach { clear(ml.o(it.pos), 210f * k) }
                 st.opened.filter { it.id != Atlas.HOME_ID }.forEach { loc ->
-                    val from = ml.o(leyOrigin(loc, st.opened.filter { it.id != loc.id }).pos)
-                    wavy(from, ml.o(loc.pos), 1f, 0f).forEach { clear(it, 90f * k, 0.8f) }
+                    route(ml, leyOrigin(loc, st.opened.filter { it.id != loc.id }).id, loc.id, 1f).forEach { clear(it, 90f * k, 0.8f) }
                 }
                 st.next?.let { nx ->
-                    val pts = wavy(ml.o(leyOrigin(nx, st.opened).pos), ml.o(nx.pos), st.leyFrac, 0f)
-                    pts.forEach { clear(it, 75f * k, 0.55f) }
+                    route(ml, leyOrigin(nx, st.opened).id, nx.id, st.leyFrac).forEach { clear(it, 75f * k, 0.55f) }
                 }
             }
             // Ley lines, Location rings, Gogo's token and names.
             Canvas(Modifier.fillMaxSize()) {
                 val pulse = 0.5f + 0.5f * sin(t * 2.2f)
                 st.opened.filter { it.id != Atlas.HOME_ID }.forEach { loc ->
-                    leyLine(wavy(ml.o(leyOrigin(loc, st.opened.filter { it.id != loc.id }).pos), ml.o(loc.pos), 1f, 7f * k), k, pulse)
+                    val pts = route(ml, leyOrigin(loc, st.opened.filter { it.id != loc.id }).id, loc.id, 1f)
+                    leyLine(pts, k, pulse, zoom)
+                    fireflies(pts, t, loc.id, k, zoom)
                 }
                 st.next?.let { nx ->
-                    val pts = wavy(ml.o(leyOrigin(nx, st.opened).pos), ml.o(nx.pos), st.leyFrac.coerceAtLeast(0.03f), 7f * k)
-                    leyLine(pts, k, pulse)
+                    val pts = route(ml, leyOrigin(nx, st.opened).id, nx.id, st.leyFrac.coerceAtLeast(0.03f))
+                    leyLine(pts, k, pulse, zoom)
+                    fireflies(pts, t, nx.id + 50, k, zoom)
                     val tip = pts.last()
-                    drawCircle(Brush.radialGradient(listOf(LeyCore, Ley.copy(alpha = 0f)), tip, (16f + 8f * pulse) * k), (16f + 8f * pulse) * k, tip)
+                    val tr = (9f + 4f * pulse) * k / zoom
+                    drawCircle(Color.Black.copy(alpha = 0.85f), tr * 0.62f, tip)
+                    drawCircle(Brush.radialGradient(listOf(LeyCore, Ley, Ley.copy(alpha = 0f)), tip, tr), tr, tip)
                 }
                 if (capped) {
                     // The curse wall: short stubs toward every road out of the open Locations, ending in red crystal.
@@ -207,32 +292,37 @@ fun MapPanel(
                         Atlas.ROADS.mapNotNull { (x, y) -> if (x == o.id) y else if (y == o.id) x else null }
                             .filter { id -> st.opened.none { it.id == id } }
                             .forEach { id ->
-                                val pts = wavy(ml.o(o.pos), ml.o(Atlas.pos(id)), 0.42f, 5f * k)
-                                leyLine(pts, k, pulse)
-                                curseShards(pts.last(), k)
+                                val pts = route(ml, o.id, id, 0.42f)
+                                leyLine(pts, k, pulse, zoom)
+                                scale(1f / zoom, pts.last()) { curseShards(pts.last(), k) }
                             }
                     }
                 }
                 // Locations in the fog: faint rings with a question mark.
+                // Rings, names and Gogo's head keep the same size on screen at any zoom (Raphael, 2026-12-08).
                 frontier.forEach { loc ->
                     val c = ml.o(loc.pos)
+                    scale(1f / zoom, c) {
                     drawCircle(Color(0xFF6E5A46).copy(alpha = 0.8f), 26f * k, c, style = Stroke(4f * k))
                     val q = measurer.measure("?", TextStyle(color = Color(0xFF6E5A46), fontSize = 22.sp, fontWeight = FontWeight.Bold))
                     drawText(q, topLeft = Offset(c.x - q.size.width / 2f, c.y - q.size.height / 2f))
                     if (st.target == loc.id) drawCircle(RingGold.copy(alpha = 0.5f + 0.5f * pulse), 36f * k, c, style = Stroke(3f * k))
+                    }
                 }
                 st.opened.forEach { loc ->
                     val c = ml.o(loc.pos)
+                    scale(1f / zoom, c) {
                     drawCircle(Brush.radialGradient(listOf(RingGold.copy(alpha = 0.35f), Color.Transparent), c, 60f * k), 60f * k, c, blendMode = BlendMode.Screen)
                     drawCircle(RingGold, 27f * k, c, style = Stroke(6f * k))
                     if (st.target == loc.id && loc.id != st.here?.id) drawCircle(RingGold.copy(alpha = 0.4f + 0.6f * pulse), 38f * k, c, style = Stroke(3f * k))
-                    val label = measurer.measure(loc.name, TextStyle(color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp))
+                    val label = measurer.measure(loc.name, TextStyle(color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 12.75.sp))
                     // Home's name below its ring, the others above, so close neighbours don't overlap.
                     val lx = c.x - label.size.width / 2f
                     val ly = if (loc.id == Atlas.HOME_ID) c.y + 32f * k else c.y - 32f * k - label.size.height - 4f
-                    drawRoundRect(HudBrown.copy(alpha = 0.85f), Offset(lx - 8f, ly - 2f), Size(label.size.width + 16f, label.size.height + 4f),
+                    drawRoundRect(HudBrown.copy(alpha = 0.64f), Offset(lx - 8f, ly - 2f), Size(label.size.width + 16f, label.size.height + 4f),
                         androidx.compose.ui.geometry.CornerRadius(10f, 10f))
                     drawText(label, topLeft = Offset(lx, ly))
+                    }
                 }
                 // Gogo's head on the Location she is in.
                 val here = st.here
@@ -240,14 +330,26 @@ fun MapPanel(
                     val c = ml.o(here.pos)
                     val r = 24f * k
                     val bob = 3f * k * sin(t * 2f)
-                    val center = Offset(c.x, c.y + bob)
+                    val center = Offset(c.x, c.y + bob / zoom)
+                    scale(1f / zoom, center) {
                     drawCircle(Color(0xFF2A1A2E), r, center)
                     clipPath(Path().apply { addOval(androidx.compose.ui.geometry.Rect(center, r)) }) {
                         drawImage(gogoHead, IntOffset(110, 40), IntSize(340, 340),
                             IntOffset((center.x - r).roundToInt(), (center.y - r).roundToInt()), IntSize((2 * r).roundToInt(), (2 * r).roundToInt()),
                             filterQuality = FilterQuality.High)
                     }
+                    }
                 }
+            }
+            }
+            }
+            // Zoom buttons, bottom middle (pinching works too).
+            Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                MapPill("−", false) { zoomAt(Offset(screen.width / 2, screen.height / 2), 1f / 1.5f) }
+                MapPill(if (zoom > 1.01f) "${(zoom * 10).roundToInt() / 10f}×" else "1×", zoom <= 1.01f) {
+                    zoom = 1f; pan = Offset.Zero
+                }
+                MapPill("+", false) { zoomAt(Offset(screen.width / 2, screen.height / 2), 1.5f) }
             }
         }
 

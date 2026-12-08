@@ -20,6 +20,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -94,8 +96,11 @@ private val shadowStyle = TextStyle(shadow = Shadow(Color.Black.copy(alpha = 0.8
 
 /** What the debug menu can force. */
 enum class Force(val label: String) { AUTO("Auto"), IDLE("Idle"), READING("Writing"), RESEARCH_THINK("Research idea"), PURIFY("Purify"), THINKING("Thinking"),
-    SLEEPING("Sleeping"), STRETCHING("Stretching"), BREWING("Brewing"), EATING("Eating"),
+    SLEEPING("Sleeping"), STRETCHING("Stretching"), BREWING("Brewing (old)"), BREW_V2("Brewing"), BREW_V2_OK("Brew OK"), BREW_V2_FAIL("Brew fails"),
+    CRAFT("Crafting"), CRAFT_OK("Craft OK"), CRAFT_FAIL("Craft fails"), LIBRARY("Book to library"), RESEARCH_V2("Research (new)"), EATING("Eating"),
     TREASURE("Treasure"), DISCOVERY("Discovery"), CELEBRATE("Level up"), CHEST("Chest"), JUMP_RIGHT("Puddle jump"), EXPLORING("Out exploring") }
+
+private val BREW_RESULTS = setOf(Anim.BREW_V2_OK, Anim.BREW_V2_FAIL, Anim.CRAFT_OK, Anim.CRAFT_FAIL)
 
 private const val STEP_GOAL = 5000L
 private const val POUIC_LAG = 55
@@ -118,6 +123,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     var bgs by remember { mutableStateOf<Map<Place, ImageBitmap>>(emptyMap()) }
     var loaded by remember { mutableStateOf(false) }
     var trailArt by remember { mutableStateOf<TrailArt?>(null) }
+    var trailSpec by remember { mutableStateOf(Trails.MOUHTSUE) }
     LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) {
             Sound.init(ctx)
@@ -128,7 +134,11 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         loaded = true
     }
     suspend fun ensureBg(p: Place) {
-        if (p == Places.TRAIL && trailArt == null) trailArt = withContext(Dispatchers.IO) { loadTrailArt(ctx) }
+        if (p == Places.TRAIL && trailArt?.name != trailSpec.name) {
+            val spec = trailSpec
+            trailArt = null
+            trailArt = withContext(Dispatchers.IO) { loadTrailArt(ctx, spec) }
+        }
         if (p in bgs) return
         val bmp = withContext(Dispatchers.IO) { loadAssetBitmap(ctx, p.asset) }
         bgs = (bgs.filterKeys { it == place } + (p to bmp))
@@ -164,12 +174,18 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     val counterSteps = remember { ArrayDeque<Pair<Long, Long>>() }
     val detectorSteps = remember { ArrayDeque<Long>() }
     var stepEvents by remember { mutableIntStateOf(0) }
-    // Seconds in which the phone was shaken like a walking step (the step counter can lag far behind).
-    val movingSeconds = remember { ArrayDeque<Long>() }
-    var motionSecond by remember { mutableLongStateOf(0L) }
-    var motionPeak by remember { mutableFloatStateOf(0f) }
-    var motionInfo by remember { mutableStateOf("—") }
+    // Strong jolts in the last second: three of them make a shake (Explore, once her legs are tired).
+    val shakePeaks = remember { ArrayDeque<Long>() }
+    var lastShakeAt by remember { mutableLongStateOf(0L) }
+    var shakeCount by remember { mutableIntStateOf(0) }
+    var shakePending by remember { mutableStateOf(false) }
     var walking by remember { mutableStateOf(false) }
+
+    // ---- Focus / Explore switch (Raphael, 2026-12-07)
+    var mode by remember { mutableStateOf(GogoLog.mode(ctx)) }
+    var idleToday by remember { mutableLongStateOf(GogoLog.idleStepsToday(ctx)) }
+    var idleCap by remember { mutableLongStateOf(GogoLog.idleCapToday(ctx)) }
+    val idleCapped = idleToday >= idleCap
 
     // ---- walks on the world map (map doc, 2026-12-05)
     /** Out on a walk: on a Trail, or in a Scene she walked to. Ends when she goes back after you stop. */
@@ -207,17 +223,23 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     var showInventory by remember { mutableStateOf(startPanel == "inventory") }
     var showGrimoire by remember { mutableStateOf(startPanel == "grimoire") }
     var showSteps by remember { mutableStateOf(startPanel == "steps") }
+    var showCraft by remember { mutableStateOf(startPanel == "craft") }
+    /** Bumped when the cauldron or the shelf changes, so the Craft window redraws. */
+    var craftTick by remember { mutableIntStateOf(0) }
     // What each menu held the last time it was opened, for the "new" markers.
     var seenLog by remember { mutableLongStateOf(prefs.getLong("seenLog", 0L)) }
     var seenItems by remember { mutableStateOf(Seen.counts(prefs, "seenItems")) }
     var seenDisc by remember { mutableStateOf(Seen.ids(prefs, "seenDisc")) }
     var seenSteps by remember { mutableStateOf(prefs.getString("seenStepsMenu", "") ?: "") }
-    /** Items and discoveries that were new when their window opened, marked inside it. */
-    var newItemIds by remember { mutableStateOf(emptySet<String>()) }
-    var newDiscIds by remember { mutableStateOf(emptySet<String>()) }
     /** The latest discovery: shown as a card for a few seconds, and opened in the Grimoire on tap. */
     var newDiscovery by remember { mutableStateOf<Discovery?>(null) }
     var discoveryPending by remember { mutableStateOf<Discovery?>(null) }
+    /** A brew just finished: which station (cauldron or table) and whether it worked, played next. */
+    var brewResultPending by remember { mutableStateOf<Pair<Boolean, Boolean>?>(null) }
+    /** She came back with new finds: they go into her library, next time she is free at home. */
+    var libraryPending by remember { mutableStateOf(false) }
+    /** The log line being replayed in the small window. */
+    var replay by remember { mutableStateOf<LogEntry?>(null) }
     /** When the level-up sparkles started, in [seconds]; negative when none. */
     var sparkleAt by remember { mutableFloatStateOf(-100f) }
     var celebratePending by remember { mutableStateOf(false) }
@@ -270,22 +292,21 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         if (v >= liveCounter) liveCounter = v
         checkWalking(now)
     }
-    /** Phone moving like a walk for 6 of the last 8 seconds counts as walking, even before the step counter catches up. */
+    /**
+     * Shake: three strong jolts within 1.2 s. Walking is read from the step detector only;
+     * the accelerometer is just for this. A shake teleports her once her Explore legs are tired.
+     */
     fun onAccel(now: Long, x: Float, y: Float, z: Float) {
         val dev = kotlin.math.abs(kotlin.math.sqrt(x * x + y * y + z * z) - SensorManager.GRAVITY_EARTH)
-        val sec = now / 1000
-        if (sec != motionSecond) {
-            if (motionPeak > 1.3f) movingSeconds.addLast(motionSecond)
-            while (movingSeconds.isNotEmpty() && sec - movingSeconds.first() > 8) movingSeconds.removeFirst()
-            motionInfo = "moving ${movingSeconds.size}/8 s"
-            motionSecond = sec
-            motionPeak = 0f
-            if (movingSeconds.size >= 6) {
-                lastStepAt = now
-                if (!walking) { walking = true; interrupt++ }
-            }
+        if (dev < 13f) return
+        if (shakePeaks.isEmpty() || now - shakePeaks.last() > 120) shakePeaks.addLast(now)
+        while (shakePeaks.isNotEmpty() && now - shakePeaks.first() > 1_200) shakePeaks.removeFirst()
+        if (shakePeaks.size >= 3 && now - lastShakeAt > 4_000) {
+            lastShakeAt = now
+            shakePeaks.clear()
+            shakeCount++
+            if (mode == Mode.EXPLORE && idleCapped && !outing && !walking) { shakePending = true; interrupt++ }
         }
-        if (dev > motionPeak) motionPeak = dev
     }
     fun onDetectorStep(now: Long) {
         lastStepAt = now
@@ -321,6 +342,13 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         chestsPending = GogoLog.pendingChests(ctx)
         crystals = GogoLog.redCrystals(ctx) to GogoLog.turquoiseCrystals(ctx)
         entries = withContext(Dispatchers.IO) { GogoLog.entries(ctx) }
+        if (s.newEntries.any { it.kind == Kind.WALK && it.items.isNotEmpty() }) libraryPending = true
+        s.newEntries.firstOrNull { it.kind == Kind.CRAFT }?.let { e ->
+            val r = Craft.byId(e.items.firstOrNull())
+            val ok = e.items.getOrNull(1) != "fail"
+            brewResultPending = (r?.cauldron ?: true) to ok
+            interrupt++
+        }
         if (s.newEntries.any { it.kind == Kind.FRIEND }) {
             pouic = true
             sayCheckIn("An otter followed me home! I'm calling him Pouic. Can we keep him?")
@@ -403,10 +431,20 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         while (isActive) {
             delay(5_000)
             val t = System.currentTimeMillis()
-            // Gogo studies while you keep her company.
-            withContext(Dispatchers.IO) { GogoLog.addAppTime(ctx, t - tick) }
+            // Focus: she studies while you keep her company. Explore: she walks on her own (idle steps).
+            val use = when {
+                walking -> if (mode == Mode.FOCUS) AppUse.RESEARCH else AppUse.WALKING
+                mode == Mode.EXPLORE && !idleCapped && force == Force.AUTO -> AppUse.IDLE_STEPS
+                else -> AppUse.RESEARCH
+            }
+            withContext(Dispatchers.IO) { GogoLog.addAppTime(ctx, t - tick, use) }
             tick = t
             appMin = GogoLog.appMinutesToday(ctx)
+            val idleBefore = idleToday
+            idleToday = GogoLog.idleStepsToday(ctx)
+            val capBefore = idleCap
+            idleCap = GogoLog.idleCapToday(ctx)
+            if ((idleBefore < capBefore) != (idleToday < idleCap)) interrupt++
             clockNow = t
             // Some phones hold step events back: ask the counter directly too.
             if (stepPerm) withContext(Dispatchers.IO) { Signals.readStepCounter(ctx, 2_000) }?.let { onCounter(System.currentTimeMillis(), it) }
@@ -475,12 +513,24 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         val purify = if (crystals.first > 0) 16 else 0
         // The research desk stays indoors (Scene tag); outdoors she reads nothing at a desk.
         val desk = if (Places.isOutdoor(place)) 0 else 30
-        val options = listOf(Anim.READING to desk, Anim.PURIFY to purify, Anim.THINKING to 14, Anim.BREWING to 18,
+        // Something on the go: she tends it more often, at the cauldron (potions) or her little table (teas, snacks).
+        val making = Craft.brewing(ctx)
+        val brew = if (making != null) 45 else 18
+        val oldLook = Craft.oldBrewLook(ctx)
+        val station = when {
+            making != null && !making.cauldron -> Anim.CRAFT
+            oldLook -> Anim.BREWING
+            else -> Anim.BREW_V2
+        }
+        val desk2 = if (oldLook) Anim.READING else Anim.RESEARCH_V2
+        val options = listOf(desk2 to desk, Anim.PURIFY to purify, Anim.THINKING to 14, station to brew,
             Anim.EATING to 12, Anim.IDLE to 10)
             .filter { it.first != lastActivity && it.second > 0 }
         var roll = (Math.random() * options.sumOf { it.second }).toInt()
         val pick = options.first { roll -= it.second; roll < 0 }.first
         lastActivity = pick
+        // The new brewing and crafting loops play 3 or 4 times (Raphael, 2026-12-08).
+        if (pick == Anim.BREW_V2 || pick == Anim.CRAFT) return pick to pick.frames * pick.frameMs * (3 + (Math.random() * 2).toInt())
         return pick to (20_000L + (Math.random() * 10_000).toLong())
     }
 
@@ -559,6 +609,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
             else -> Atlas.nextLocation(ctx) ?: others.randomOrNull()
         }
         trailTo = dest
+        trailSpec = Trails.forWalk(dest?.id, here.id)
         trailExploring = dest == null || !Atlas.isOpen(ctx, dest)
         dest?.let { Atlas.setTrailCap(ctx, it) }
         if (teleportIn) teleport(Places.TRAIL, Trips.trailStart(trailExploring)) else { ensureBg(Places.TRAIL); place = Places.TRAIL }
@@ -608,7 +659,27 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         var sceneSteps = 0L
         while (isActive) {
             val now = System.currentTimeMillis()
-            val wantsOut = (walking && force == Force.AUTO) || force == Force.EXPLORING
+            // Out on the Trails: while you walk, in Explore until her idle steps run out (even on the charger:
+            // Explore is the player's choice, and the daily cap stops a phone left on all night), or forced.
+            val exploring = mode == Mode.EXPLORE && !idleCapped
+            val wantsOut = ((walking || exploring) && force == Force.AUTO) || force == Force.EXPLORING
+
+            // Explore, legs tired: a shake sends her to another Scene of an open Location.
+            if (shakePending) {
+                shakePending = false
+                if (!outing && mode == Mode.EXPLORE && idleCapped && force == Force.AUTO) {
+                    val lv = researchLvNow()
+                    val to = Atlas.opened(ctx).flatMap { Atlas.scenes(it, lv) }.filter { it != place && it != Places.TRAIL }.randomOrNull()
+                    if (to != null) {
+                        teleport(to, Trips.shaken())
+                        if (to in Places.WATERY) Sound.play(Sound.Sfx.SIGH)
+                        here = Atlas.locationOf(to) ?: here
+                        sayCheckIn(Trips.arrival(to))
+                        indoorSince = System.currentTimeMillis()
+                    }
+                    continue
+                }
+            }
 
             // A Scene picked on the Map (during a walk it waits until she heads back).
             val mt = mapTeleport
@@ -648,13 +719,19 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                 goBack()
                 continue
             }
-            // Phone still: she keeps walking 2 to 3 minutes, then heads back.
+            // Real walking stopped: she keeps walking 2 to 3 minutes, then heads back. Explore over (switched
+            // to Focus, or her idle steps ran out): she heads back now.
             if (outing && force == Force.AUTO) {
                 if (wantsOut) stoppedAt = 0L
                 else {
-                    if (stoppedAt == 0L) { stoppedAt = now; backAfter = 120_000L + (Math.random() * 60_000).toLong() }
+                    if (stoppedAt == 0L) {
+                        stoppedAt = now
+                        backAfter = if (now - lastStepAt < 60_000) 120_000L + (Math.random() * 60_000).toLong() else 0L
+                    }
                     if (now - stoppedAt >= backAfter) {
+                        val tired = mode == Mode.EXPLORE && idleCapped
                         goBack()
+                        if (tired) sayCheckIn(Trips.legsTired())
                         stoppedAt = 0L
                         indoorSince = System.currentTimeMillis()
                         continue
@@ -743,13 +820,15 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                         }
                     }
                     // She walks in place while the layers slide past; Pouic trots behind her.
+                    // Faster when you walk with her for real.
                     val walk = if (trailDir > 0) Anim.WALK_RIGHT else Anim.WALK_LEFT
+                    val fast = walking
                     for (f in 0 until walk.frames) {
                         anim = walk
                         frame = f
-                        trailScroll += trailDir * 7f * TRAIL_ZOOM
+                        trailScroll += trailDir * (if (fast) 10.5f else 7f) * TRAIL_ZOOM
                         pouicFrame++
-                        delay(walk.frameMs)
+                        delay(if (fast) walk.frameMs * 3 / 4 else walk.frameMs)
                     }
                     if (++wanderLoops >= 10) {
                         wanderLoops = 0
@@ -772,7 +851,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                     continue
                 }
                 // Separate left and right sheets, never mirrored, so the crystal stays on her left eye.
-                val speed = 4.5f // image pixels per frame
+                val fast = walking
+                val speed = if (fast) 6.5f else 4.5f // image pixels per frame
                 for (f in 0 until Anim.WALK_RIGHT.frames) {
                     anim = if (flip) Anim.WALK_LEFT else Anim.WALK_RIGHT
                     frame = f
@@ -788,7 +868,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                         pouicX = nx
                         pouicFrame++
                     }
-                    delay(anim!!.frameMs)
+                    delay(if (fast) anim!!.frameMs * 3 / 4 else anim!!.frameMs)
                 }
                 wanderLoops++
                 continue
@@ -806,7 +886,22 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                     discoveryPending = null
                     Sound.play(Sound.Sfx.FOUND)
                     sayCheckIn(Story.discoveryBubble(d))
-                    cycles(Anim.DISCOVERY, 1)
+                    cycles(if (Craft.oldBrewLook(ctx)) Anim.DISCOVERY else Anim.LIBRARY, 1)
+                }
+                libraryPending && !Craft.oldBrewLook(ctx) -> {
+                    // New finds from a walk go into her library (Raphael, 2026-12-08).
+                    libraryPending = false
+                    sayCheckIn(Trips.toLibrary())
+                    cycles(Anim.LIBRARY, 1)
+                }
+                brewResultPending != null -> {
+                    // One more stir, then the result: a bottle or crystal (success), or smoke and a sulk (failure).
+                    val (cauldron, ok) = brewResultPending!!
+                    brewResultPending = null
+                    val loop = if (cauldron) Anim.BREW_V2 else Anim.CRAFT
+                    playFrames(loop, 0 until loop.frames)
+                    if (ok) { Sound.play(Sound.Sfx.FOUND); sayCheckIn(Trips.brewDone()) } else sayCheckIn(Trips.brewFail(cauldron))
+                    cycles(if (cauldron) { if (ok) Anim.BREW_V2_OK else Anim.BREW_V2_FAIL } else { if (ok) Anim.CRAFT_OK else Anim.CRAFT_FAIL }, 1)
                 }
                 charging -> cycles(Anim.SLEEPING, 2)
                 stretchPending -> { stretchPending = false; cycles(Anim.STRETCHING, 1) }
@@ -823,7 +918,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                 val previous = anim
                 anim = a
                 when (a) {
-                    Anim.READING -> Sound.play(if (Math.random() < 0.5) Sound.Sfx.PAGE1 else Sound.Sfx.PAGE2)
+                    Anim.READING, Anim.RESEARCH_V2 -> Sound.play(if (Math.random() < 0.5) Sound.Sfx.PAGE1 else Sound.Sfx.PAGE2)
                     Anim.STRETCHING -> Sound.play(Sound.Sfx.YAWN)
                     else -> {}
                 }
@@ -852,8 +947,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                     delay(cur.frameMs)
                     if (interrupt != token) break@loop
                 }
-                // Purify ends on her smile: hold it before the next crystal.
-                if (cur == Anim.PURIFY) {
+                // Purify ends on her smile, a brew on its result: hold it a moment.
+                if (cur == Anim.PURIFY || cur in BREW_RESULTS) {
                     delay(1_800)
                     if (interrupt != token) break@loop
                 }
@@ -949,11 +1044,13 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
 
     // ---- derived numbers
     val s = snap
-    val stepsToday = (s?.stepsToday ?: 0L) +
-        if (s != null && s.lastCounter >= 0 && liveCounter > s.lastCounter) liveCounter - s.lastCounter else 0L
-    val phoneMin = maxOf(s?.phoneMinutesToday ?: 0L, appMin)
-    val progress = (stepsToday.toFloat() / STEP_GOAL + phoneMin.toFloat() / PHONE_GOAL_MIN).coerceIn(0f, 1f)
     val liveSinceSync = if (s != null && s.lastCounter >= 0 && liveCounter > s.lastCounter) liveCounter - s.lastCounter else 0L
+    // Steps today = real steps (synced + live) + Explore's idle steps; both count for everything.
+    val realToday = GogoLog.realStepsToday(ctx) + liveSinceSync
+    val stepsToday = realToday + idleToday
+    val phoneMin = maxOf(s?.phoneMinutesToday ?: 0L, appMin)
+    val researchToday = phoneMin.coerceAtMost(GogoLog.RESEARCH_MAX_MIN)
+    val progress = (stepsToday.toFloat() / STEP_GOAL + phoneMin.toFloat() / PHONE_GOAL_MIN).coerceIn(0f, 1f)
     val outingSteps = GogoLog.pendingSteps(ctx) + liveSinceSync
     val outside = outing
     val exploreLv = Levels.exploration(GogoLog.explorerPoints(ctx) + liveSinceSync)
@@ -961,15 +1058,22 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     val nf = remember { java.text.NumberFormat.getIntegerInstance() }
 
     // ---- "new" markers: a menu glows until it's opened after something new arrived.
-    val collection = remember(entries, crystals) { Loot.collection(ctx) }
+    val collection = remember(entries, crystals, craftTick) { Loot.collection(ctx) }
+    // Everything ever found: the collection keeps used-up ingredients, and new finds get a dot.
+    val ever = remember(entries, crystals, craftTick) { Loot.everFound(ctx) }
     val foundDisc = remember(entries) { Discoveries.found(ctx) }
     val logNew = (entries.firstOrNull()?.time ?: 0L) > seenLog
-    val invNew = collection.any { (i, n) -> n > (seenItems[i.id] ?: 0) } ||
-        crystals.first + crystals.second > (seenItems[Seen.CRYSTALS] ?: 0)
-    val grimNew = foundDisc.any { it !in seenDisc }
+    // Gacha-style dots (Raphael, 2026-12-07): an item or discovery keeps its dot until it is looked at;
+    // the menu keeps its dot while anything inside still has one.
+    val newItemIds = ever.filter { (i, n) -> n > (seenItems[i.id] ?: 0) }.keys.map { it.id }.toSet()
+    val newDiscIds = foundDisc.filter { it !in seenDisc }.toSet()
+    val invNew = newItemIds.isNotEmpty() || crystals.first + crystals.second > (seenItems[Seen.CRYSTALS] ?: 0)
+    val grimNew = newDiscIds.isNotEmpty()
     val stepsKey = "${dayKey()}:"
     val stepsNew = stepsToday > 0 && stepsToday > (seenSteps.removePrefix(stepsKey).takeIf { seenSteps.startsWith(stepsKey) }?.toLongOrNull() ?: 0L)
-    fun closeAll() { showLog = false; showSettings = false; showInventory = false; showGrimoire = false; showSteps = false; showMap = false }
+    fun closeAll() { showLog = false; showSettings = false; showInventory = false; showGrimoire = false; showSteps = false; showMap = false; showCraft = false }
+    val craftNew = remember(entries, craftTick) { Craft.fresh(ctx) }
+    fun openCraft() { Sound.play(Sound.Sfx.CLICK); closeAll(); showCraft = true; Craft.markSeen(ctx) }
     fun openLog() {
         Sound.play(Sound.Sfx.CLICK); closeAll(); showLog = true
         seenLog = entries.firstOrNull()?.time ?: seenLog
@@ -977,15 +1081,23 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     }
     fun openInventory() {
         Sound.play(Sound.Sfx.CLICK); closeAll(); showInventory = true
-        newItemIds = collection.filter { (i, n) -> n > (seenItems[i.id] ?: 0) }.keys.map { it.id }.toSet()
-        seenItems = collection.mapKeys { it.key.id } + (Seen.CRYSTALS to crystals.first + crystals.second)
+        // The crystals are in plain view on the left: seen as soon as the bag opens.
+        seenItems = seenItems + (Seen.CRYSTALS to crystals.first + crystals.second)
         Seen.saveCounts(prefs, "seenItems", seenItems)
+    }
+    fun viewItem(i: Item) {
+        val n = ever[i] ?: return
+        if ((seenItems[i.id] ?: 0) >= n) return
+        seenItems = seenItems + (i.id to n)
+        Seen.saveCounts(prefs, "seenItems", seenItems)
+    }
+    fun viewDiscovery(d: Discovery) {
+        if (d.id in seenDisc || d.id !in foundDisc) return
+        seenDisc = seenDisc + d.id
+        Seen.saveIds(prefs, "seenDisc", seenDisc)
     }
     fun openGrimoire() {
         Sound.play(Sound.Sfx.CLICK); closeAll(); showGrimoire = true
-        newDiscIds = foundDisc.filter { it !in seenDisc }.toSet()
-        seenDisc = foundDisc.toSet()
-        Seen.saveIds(prefs, "seenDisc", seenDisc)
     }
     fun openSteps() {
         Sound.play(Sound.Sfx.CLICK); closeAll(); showSteps = true
@@ -1082,7 +1194,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
             Medallion(R.drawable.ui_ic_quill, "Log", badge = logNew) { openLog() }
             Medallion(R.drawable.ui_ic_bag, "Inventory", badge = invNew) { openInventory() }
             Medallion(R.drawable.ui_ic_grimoire, "Grimoire", badge = grimNew) { openGrimoire() }
-            Medallion(R.drawable.ui_ic_craft, "Craft", dim = true) { say("Crafting comes soon! I'm still sorting my jars.") }
+            Medallion(R.drawable.ui_ic_craft, "Craft", badge = craftNew) { openCraft() }
             Medallion(R.drawable.ui_ic_settings, "Settings") { Sound.play(Sound.Sfx.CLICK); closeAll(); showSettings = true }
         }
         }
@@ -1116,10 +1228,26 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         Row(Modifier.align(Alignment.BottomStart).padding(start = 6.dp, bottom = 8.dp), verticalAlignment = Alignment.Bottom,
             horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             Distillery(researchLv.frac, "Research Lv ${researchLv.level}",
-                "${nf.format(researchLv.intoLevel)} / ${nf.format(researchLv.span)} min", active = !outside && !walking)
-            MiniStepDial(stepsToday,
-                hint = if (walking && !outside) "heading out…" else if (!walking && outside && force == Force.AUTO) "stopping…" else null,
-                badge = stepsNew) { openSteps() }
+                if (researchLv.max) "Max level" else "${nf.format(researchLv.intoLevel)} / ${nf.format(researchLv.span)} min",
+                active = !outside && !walking && mode == Mode.FOCUS)
+            val modeSub = when {
+                walking -> "Walking with you · ${nf.format(stepsToday)} steps"
+                mode == Mode.FOCUS && charging -> "Napping while the phone charges"
+                mode == Mode.FOCUS && researchToday >= GogoLog.RESEARCH_MAX_MIN -> "Research done for today (6 h)"
+                mode == Mode.FOCUS -> if (outside) "Heading home to research…" else "Researching · ${Story.duration(researchToday)} today"
+                !idleCapped -> "Exploring · ${nf.format(idleToday)} / ${nf.format(idleCap)} idle steps" +
+                    if (clockNow < GogoLog.idleFastUntil(ctx)) " · ×2" else ""
+                else -> "Legs tired · shake to teleport"
+            }
+            ModeSwitch(mode, modeSub, realToday >= GogoLog.WALK_BOOST_STEPS) { m ->
+                if (m != mode) {
+                    mode = m
+                    GogoLog.setMode(ctx, m)
+                    Sound.play(Sound.Sfx.CLICK)
+                    if (System.currentTimeMillis() > holdUntil) say(if (m == Mode.FOCUS) Trips.modeFocus() else Trips.modeExplore(idleCapped))
+                    interrupt++
+                }
+            }
         }
         }
 
@@ -1155,17 +1283,44 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
 
         if (showLog) {
             SidePanel("Gogo's log", onClose = { showLog = false }) {
-                LogList(entries)
+                LogList(entries) { replay = it; Sound.play(Sound.Sfx.CLICK) }
             }
         }
+        replay?.let { e -> LogReplay(e) { replay = null } }
         if (showInventory) {
-            InventoryPanel(collection, exploreLv, researchLv, crystals.first, crystals.second, newItemIds, onClose = { showInventory = false })
+            InventoryPanel(collection, ever.keys, exploreLv, researchLv, crystals.first, crystals.second, newItemIds, onView = { viewItem(it) },
+                onClose = { showInventory = false })
         }
         if (showSteps) {
-            StepsPanel(stepsToday, exploreLv, progress, phoneMin, chestsPending, onClose = { showSteps = false })
+            StepsPanel(stepsToday, exploreLv, progress, researchToday, chestsPending, realToday, idleToday, realToday >= GogoLog.WALK_BOOST_STEPS,
+                onClose = { showSteps = false })
+        }
+        if (showCraft) {
+            CraftPanel(craftTick, crystals.second, onBrew = { r ->
+                if (Craft.startBrew(ctx, r)) {
+                    Sound.play(Sound.Sfx.SPELL)
+                    say(Trips.brewStart(r))
+                    crystals = GogoLog.redCrystals(ctx) to GogoLog.turquoiseCrystals(ctx)
+                    craftTick++
+                    interrupt++
+                }
+            }, onUse = { r ->
+                Craft.use(ctx, r)?.let { line ->
+                    Sound.play(Sound.Sfx.FOUND)
+                    sayCheckIn(line)
+                    crystals = GogoLog.redCrystals(ctx) to GogoLog.turquoiseCrystals(ctx)
+                    idleCap = GogoLog.idleCapToday(ctx)
+                    entries = GogoLog.entries(ctx)
+                    if (r.effect == Effect.DISCOVERY) {
+                        Discoveries.found(ctx).lastOrNull()?.let { Discoveries.byId(it) }?.let { d -> newDiscovery = d; discoveryPending = d }
+                    }
+                    craftTick++
+                    interrupt++
+                }
+            }, onClose = { showCraft = false })
         }
         if (showGrimoire) {
-            GrimoirePanel(foundDisc, exploreLv, researchLv, newDiscIds,
+            GrimoirePanel(foundDisc, exploreLv, researchLv, newDiscIds, onView = { viewDiscovery(it) },
                 onClose = { showGrimoire = false; newDiscovery = null }, startOn = newDiscovery)
         }
         val toast = newDiscovery
@@ -1183,7 +1338,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                     onSteps = { askSteps() }, onUsage = { openUsageAccess() },
                     health = healthStatus, onHealth = { askHealth() },
                     snap = snap, liveCounter = liveCounter, charging = charging,
-                    liveInfo = "Live steps: ${stepEvents} events · last step ${if (lastStepAt == 0L) "never" else "${(clockNow - lastStepAt).coerceAtLeast(0) / 1000} s ago"} · $motionInfo · walking: ${if (walking) "yes" else "no"}",
+                    liveInfo = "Live steps: ${stepEvents} events · last step ${if (lastStepAt == 0L) "never" else "${(clockNow - lastStepAt).coerceAtLeast(0) / 1000} s ago"} · shakes: $shakeCount · walking: ${if (walking) "yes" else "no"} · idle today: $idleToday",
                     force = force, onForce = { force = it; interrupt++ },
                     forceTod = forceTod, onForceTod = { forceTod = it },
                     muted = muted, onMuted = { muted = it; Sound.setMuted(it) },
@@ -1196,6 +1351,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                     },
                     onTestNote = { DailyNote.send(ctx, DailyNote.line(ctx)) },
                     onOpenNext = { Atlas.forceOpenNext(ctx); atlasTick++ },
+                    onFillIdle = { GogoLog.fillIdleForTest(ctx); idleToday = GogoLog.idleStepsToday(ctx); interrupt++ },
+                    onCraftKit = { Craft.testKit(ctx); crystals = GogoLog.redCrystals(ctx) to GogoLog.turquoiseCrystals(ctx); entries = GogoLog.entries(ctx); craftTick++ },
                     onSync = { scope.launch { refresh() } },
                     onClear = {
                         GogoLog.clearAll(ctx)
@@ -1228,16 +1385,14 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
 @Composable
 private fun SidePanel(title: String, onClose: () -> Unit, content: @Composable () -> Unit) {
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f)).clickable(onClick = onClose)) {
-        Column(
-            Modifier.align(Alignment.CenterEnd).fillMaxHeight().fillMaxWidth(0.52f)
-                .background(Plum.copy(alpha = 0.96f))
-                .pointerInput(Unit) { detectTapGestures { } }
-                .padding(horizontal = 20.dp, vertical = 14.dp)
+        ScrollWindow(
+            Modifier.align(Alignment.CenterEnd).fillMaxHeight().fillMaxWidth(0.56f).pointerInput(Unit) { detectTapGestures { } },
+            roller = 26.dp, padH = 20.dp, padV = 16.dp,
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(title, color = Gold, fontSize = 26.sp, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
+                Text(title, color = Parch.Title, fontSize = 26.sp, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f))
-                Text("✕", color = Color.White, fontSize = 22.sp, modifier = Modifier.clickable(onClick = onClose).padding(8.dp))
+                Text("✕", color = Parch.Ink, fontSize = 22.sp, modifier = Modifier.clickable(onClick = onClose).padding(8.dp))
             }
             Spacer(Modifier.height(8.dp))
             content()
@@ -1246,10 +1401,10 @@ private fun SidePanel(title: String, onClose: () -> Unit, content: @Composable (
 }
 
 @Composable
-private fun LogList(entries: List<LogEntry>) {
+private fun LogList(entries: List<LogEntry>, onTap: (LogEntry) -> Unit) {
     if (entries.isEmpty()) {
         Text("Nothing yet. Walk a little or use your phone, and Gogo will write it down.",
-            color = Color.White.copy(alpha = 0.8f), fontSize = 14.sp)
+            color = Parch.Ink.copy(alpha = 0.8f), fontSize = 14.sp)
         return
     }
     val dayFmt = remember { SimpleDateFormat("EEEE d MMMM", Locale.getDefault()) }
@@ -1257,22 +1412,22 @@ private fun LogList(entries: List<LogEntry>) {
     LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         grouped.forEach { (_, list) ->
             item {
-                Text(dayFmt.format(Date(list.first().time)), color = Gold.copy(alpha = 0.9f), fontSize = 13.sp,
+                Text(dayFmt.format(Date(list.first().time)), color = Parch.Title, fontSize = 13.sp,
                     fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp))
             }
             items(list) { e ->
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.07f))
-                        .padding(10.dp)
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Parch.Ink.copy(alpha = 0.07f))
+                        .clickable { onTap(e) }.padding(10.dp)
                 ) {
                     Text(e.kind.icon, fontSize = 20.sp, modifier = Modifier.padding(end = 10.dp))
                     Column {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(GogoLog.clock(e.time), color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+                            Text(GogoLog.clock(e.time), color = Parch.Ink.copy(alpha = 0.6f), fontSize = 12.sp)
                             Spacer(Modifier.width(8.dp))
-                            Text(e.signal, color = Mint, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text(e.signal, color = Parch.Accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
-                        Text(itemText(e.story), color = Color.White, fontSize = 14.sp)
+                        Text(itemText(e.story), color = Parch.Ink, fontSize = 14.sp)
                     }
                 }
             }
@@ -1284,11 +1439,12 @@ private fun LogList(entries: List<LogEntry>) {
 private fun PermissionRow(label: String, detail: String, granted: Boolean, action: String, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(label, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-            Text(detail, color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp)
+            Text(label, color = Parch.Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Text(detail, color = Parch.Ink.copy(alpha = 0.7f), fontSize = 12.sp)
         }
+        Spacer(Modifier.width(8.dp))
         if (granted) {
-            Text("✓ On", color = Mint, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            Text("✓ On", color = Parch.Accent, fontSize = 14.sp, fontWeight = FontWeight.Bold)
         } else {
             PillButton(action, onClick)
         }
@@ -1299,12 +1455,14 @@ private fun PermissionRow(label: String, detail: String, granted: Boolean, actio
 private fun PillButton(text: String, onClick: () -> Unit, selected: Boolean = false) {
     Text(
         text,
-        color = if (selected) Ink else Color.White,
+        color = Parch.Ink,
         fontSize = 13.sp,
         fontWeight = FontWeight.Bold,
+        maxLines = 1,
+        softWrap = false,
         modifier = Modifier.clip(RoundedCornerShape(20.dp))
-            .background(if (selected) Gold else Color.White.copy(alpha = 0.12f))
-            .border(1.dp, Gold, RoundedCornerShape(20.dp))
+            .background(if (selected) Gold else Parch.Ink.copy(alpha = 0.07f))
+            .border(1.dp, Parch.Gold, RoundedCornerShape(20.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 6.dp)
     )
@@ -1320,7 +1478,7 @@ private fun SettingsContent(
     forceTod: TimeOfDay?, onForceTod: (TimeOfDay?) -> Unit,
     muted: Boolean, onMuted: (Boolean) -> Unit,
     uiScale: Float, onUiScale: (Float) -> Unit,
-    noteOn: Boolean, onNote: (Boolean) -> Unit, onTestNote: () -> Unit, onOpenNext: () -> Unit,
+    noteOn: Boolean, onNote: (Boolean) -> Unit, onTestNote: () -> Unit, onOpenNext: () -> Unit, onFillIdle: () -> Unit, onCraftKit: () -> Unit,
     onSync: () -> Unit, onClear: () -> Unit,
 ) {
     Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -1336,32 +1494,33 @@ private fun SettingsContent(
             if (health == Health.Status.UNAVAILABLE) ({}) else onHealth)
         PermissionRow("Screen time", "Gogo does her research while your screen is on. Only on/off time and unlocks, never which apps.",
             usagePerm, "Open settings", onUsage)
-        Text("Nothing leaves your phone. There is no server.", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+        Text("Nothing leaves your phone. There is no server.", color = Parch.Ink.copy(alpha = 0.6f), fontSize = 12.sp)
         Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("Sound", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Text("Sound", color = Parch.Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             PillButton(if (muted) "🔇 Off" else "🔊 On", { onMuted(!muted) }, selected = !muted)
         }
         Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("Interface size", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Text("Interface size", color = Parch.Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             val sizes = listOf("Small" to 0.72f, "Medium" to 0.85f, "Large" to 1f)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.padding(start = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 sizes.forEach { (label, v) -> PillButton(label, { onUiScale(v) }, selected = kotlin.math.abs(uiScale - v) < 0.01f) }
             }
         }
 
         Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("A note from Gogo", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                Text("At most one a day, when you haven't visited for a while.", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+                Text("A note from Gogo", color = Parch.Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Text("At most one a day, when you haven't visited for a while.", color = Parch.Ink.copy(alpha = 0.6f), fontSize = 12.sp)
             }
+            Spacer(Modifier.width(8.dp))
             PillButton(if (noteOn) "On" else "Off", { onNote(!noteOn) }, selected = noteOn)
         }
 
         Spacer(Modifier.height(14.dp))
-        Text("Test tools", color = Gold, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-        Text("Force what Gogo does:", color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+        Text("Test tools", color = Parch.Title, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        Text("Force what Gogo does:", color = Parch.Ink.copy(alpha = 0.8f), fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
         FlowButtons(Force.entries.map { it.label }, Force.entries.indexOf(force)) { onForce(Force.entries[it]) }
-        Text("Force the time of day:", color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+        Text("Force the time of day:", color = Parch.Ink.copy(alpha = 0.8f), fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
         val tods = listOf<TimeOfDay?>(null) + TimeOfDay.entries
         FlowButtons(tods.map { it?.label ?: "Auto" }, tods.indexOf(forceTod)) { onForceTod(tods[it]) }
 
@@ -1370,33 +1529,47 @@ private fun SettingsContent(
             "Step counter: ${if (liveCounter >= 0) liveCounter else snap?.lastCounter ?: "—"} since boot\n" +
                 "Steps today: ${snap?.stepsToday ?: "—"} · Screen on today: ${snap?.phoneMinutesToday ?: "—"} min · " +
                 "Unlocks: ${snap?.unlocksToday ?: "—"} · Charging: ${if (charging) "yes" else "no"}\n$liveInfo",
-            color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp
+            color = Parch.Ink.copy(alpha = 0.7f), fontSize = 12.sp
         )
-        Spacer(Modifier.height(10.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Spacer(Modifier.height(2.dp))
+        ButtonFlow {
             PillButton("Update log now", onSync)
             PillButton("Erase log", onClear)
-        }
-        Spacer(Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             PillButton("Send Gogo's note", onTestNote)
             PillButton("Open next Location", onOpenNext)
+            PillButton("Use up today's idle steps", onFillIdle)
+            PillButton("Crafting test kit", onCraftKit)
+        }
+        val ctx = LocalContext.current
+        var oldLook by remember { mutableStateOf(Craft.oldBrewLook(ctx)) }
+        Text("Look of the new animations (style test): brewing, research, discoveries", color = Parch.Ink.copy(alpha = 0.8f), fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
+        ButtonFlow {
+            PillButton("Soft (new)", { oldLook = false; Craft.setOldBrewLook(ctx, false) }, selected = !oldLook)
+            PillButton("Chibi (old)", { oldLook = true; Craft.setOldBrewLook(ctx, true) }, selected = oldLook)
+        }
+        ButtonFlow {
+            PillButton("Next brew works", { Craft.forceNext(ctx, "ok") })
+            PillButton("Next brew fails", { Craft.forceNext(ctx, "fail") })
         }
         Spacer(Modifier.height(20.dp))
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FlowButtons(labels: List<String>, selected: Int, onPick: (Int) -> Unit) {
-    // Two rows are enough for the handful of options.
-    val half = (labels.size + 1) / 2
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(vertical = 4.dp)) {
-        listOf(0 until half, half until labels.size).forEach { range ->
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                for (i in range) PillButton(labels[i], { onPick(i) }, selected = i == selected)
-            }
-        }
+    // Wraps to as many lines as the panel needs, so buttons keep their width.
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+        labels.forEachIndexed { i, l -> PillButton(l, { onPick(i) }, selected = i == selected) }
     }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ButtonFlow(content: @Composable () -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) { content() }
 }
 
 @Composable
@@ -1467,7 +1640,7 @@ fun itemText(text: String): AnnotatedString = buildAnnotatedString {
         append(text.substring(i, m.range.first))
         val item = byName[m.groupValues[1]]
         if (item != null) {
-            withStyle(SpanStyle(color = Color(item.rarity.color), fontWeight = FontWeight.Bold)) { append("[${item.name}]") }
+            withStyle(SpanStyle(color = item.rarity.ink, fontWeight = FontWeight.Bold)) { append("[${item.name}]") }
         } else {
             append(m.value)
         }

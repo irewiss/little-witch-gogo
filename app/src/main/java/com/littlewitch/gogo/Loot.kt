@@ -16,7 +16,10 @@ enum class Rarity(val label: String, val color: Long, val weight: Double) {
 
 enum class Source { WALK, STUDY }
 
-data class Item(val id: String, val name: String, val rarity: Rarity, val source: Source, val flavor: String)
+data class Item(val id: String, val name: String, val rarity: Rarity, val source: Source, val flavor: String) {
+    /** The long text, shown when you hold the item (2026-12-07). */
+    val lore: String get() = Lore.of(id) ?: flavor
+}
 
 /**
  * The loot table. Walking finds things outside; studying finds things in the books.
@@ -98,15 +101,52 @@ object Loot {
     // ---- collection, kept on the phone
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("gogo_items", Context.MODE_PRIVATE)
 
+    /** How many of each item she has now (crafting uses them up) and how many she ever found (kept for the collection). */
+    private fun totalsJson(p: android.content.SharedPreferences): JSONObject =
+        JSONObject(p.getString("totals", null) ?: p.getString("counts", "{}")!!)
+
     @Synchronized
     fun add(ctx: Context, found: List<Item>) {
         if (found.isEmpty()) return
         val p = prefs(ctx)
         val o = JSONObject(p.getString("counts", "{}")!!)
-        found.forEach { o.put(it.id, o.optInt(it.id, 0) + 1) }
-        p.edit().putString("counts", o.toString()).apply()
+        val t = totalsJson(p)
+        found.forEach { o.put(it.id, o.optInt(it.id, 0) + 1); t.put(it.id, t.optInt(it.id, 0) + 1) }
+        p.edit().putString("counts", o.toString()).putString("totals", t.toString()).apply()
     }
 
+    /** Puts ingredients back in the bag (a failed brew): usable counts only, the "ever found" totals stay. */
+    @Synchronized
+    fun giveBack(ctx: Context, what: List<Pair<String, Int>>) {
+        val p = prefs(ctx)
+        val o = JSONObject(p.getString("counts", "{}")!!)
+        val t = totalsJson(p)
+        what.forEach { (id, n) -> o.put(id, o.optInt(id, 0) + n) }
+        p.edit().putString("counts", o.toString()).putString("totals", t.toString()).apply()
+    }
+
+    /** Uses up crafting ingredients (item id to how many). */
+    @Synchronized
+    fun take(ctx: Context, what: List<Pair<String, Int>>) {
+        val p = prefs(ctx)
+        val o = JSONObject(p.getString("counts", "{}")!!)
+        val t = totalsJson(p)
+        what.forEach { (id, n) -> o.put(id, (o.optInt(id, 0) - n).coerceAtLeast(0)) }
+        p.edit().putString("counts", o.toString()).putString("totals", t.toString()).apply()
+    }
+
+    fun counts(ctx: Context): Map<String, Int> {
+        val o = JSONObject(prefs(ctx).getString("counts", "{}")!!)
+        return o.keys().asSequence().associateWith { o.optInt(it, 0) }
+    }
+
+    /** Every item ever found, with how many in total (the red dots count new finds from this). */
+    fun everFound(ctx: Context): Map<Item, Int> {
+        val o = totalsJson(prefs(ctx))
+        return items.mapNotNull { i -> o.optInt(i.id, 0).takeIf { it > 0 }?.let { i to it } }.toMap()
+    }
+
+    /** Items she has right now. */
     fun collection(ctx: Context): Map<Item, Int> {
         val o = JSONObject(prefs(ctx).getString("counts", "{}")!!)
         return items.mapNotNull { i -> o.optInt(i.id, 0).takeIf { it > 0 }?.let { i to it } }.toMap()

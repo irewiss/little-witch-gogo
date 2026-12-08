@@ -142,13 +142,12 @@ fun AwayScroll(a: AwaySummary, onClose: () -> Unit) {
         Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)).clickable(onClick = onClose),
         contentAlignment = Alignment.Center
     ) {
-        Column(
-            Modifier.widthIn(max = 620.dp).fillMaxWidth(0.72f).heightIn(max = 600.dp).fillMaxHeight(0.94f)
-                .pointerInput(Unit) { detectTapGestures { } }
-                .drawBehind { drawScroll() }
-                .padding(horizontal = 40.dp, vertical = 24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+        ScrollWindow(
+            Modifier.widthIn(max = 680.dp).fillMaxWidth(0.76f).heightIn(max = 600.dp).fillMaxHeight(0.94f)
+                .pointerInput(Unit) { detectTapGestures { } },
+            padH = 22.dp, padV = 20.dp,
         ) {
+        Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
             Text("While you were away", style = ink.copy(fontWeight = FontWeight.Bold, fontSize = 26.sp, lineHeight = 28.sp))
             Text(Story.duration(a.awayMs / 60_000), style = ink.copy(fontStyle = FontStyle.Italic, fontSize = 14.sp,
                 color = HudBrown.copy(alpha = 0.7f)))
@@ -181,6 +180,7 @@ fun AwayScroll(a: AwaySummary, onClose: () -> Unit) {
             Text("Thanks, Gogo!", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 16.sp,
                 modifier = Modifier.clip(RoundedCornerShape(50)).background(HudBrown).clickable(onClick = onClose)
                     .padding(horizontal = 18.dp, vertical = 6.dp))
+        }
         }
     }
 }

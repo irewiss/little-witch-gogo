@@ -164,7 +164,7 @@ object Places {
 
     /** Not a painting: the side-scrolling walk between Locations, drawn from layers in assets/trail. */
     val TRAIL = Place(
-        name = "The Trail", asset = "trail/far.webp", width = 1672, height = 941,
+        name = "The Trail", asset = "trail/mouhtsue/far.webp", width = 1672, height = 941,
         gogoFeet = Pt(836f, 760f), gogoScale = 0.9f * TRAIL_ZOOM,
         circle = Pt(836f, 760f), circleRx = 1f, circleRy = 1f,
         glows = emptyList(), walkRange = 0f, ambience = R.raw.amb_temple, id = "trail",

@@ -15,9 +15,15 @@ adb shell settings put system user_rotation 1
 # Hide the "Viewing full screen" tip and any "not responding" popup that covered the shots.
 adb shell settings put secure immersive_mode_confirmations confirmed || true
 
-shot() { adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true; adb exec-out screencap -p > "screens/$1.png"; }
-launch() { adb shell am force-stop $PKG; sleep 1; adb shell am start -n $ACT "$@"; }
+# ONLY (a regex, from the workflow input) shoots only the sections whose name matches, so a run takes minutes.
+SKIP=false
+section() { if [ -n "$ONLY" ] && [[ ! "$1" =~ $ONLY ]]; then SKIP=true; else SKIP=false; fi; }
+sleep() { $SKIP || command sleep "$@"; }
+adb() { if $SKIP && [ "$1" = shell ] && [ "$2" = input ]; then return 0; fi; command adb "$@"; }
+shot() { $SKIP && return 0; adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true; adb exec-out screencap -p > "screens/$1.png"; }
+launch() { $SKIP && return 0; adb shell am force-stop $PKG; sleep 1; adb shell am start -n $ACT "$@"; }
 
+section main
 launch
 sleep 25
 shot 01-title
@@ -26,9 +32,11 @@ launch --ez skipWelcome true
 sleep 20
 shot 02-atelier-studying
 
+section settings
 launch --ez skipWelcome true --ez settings true
 sleep 20
 shot 03-settings
+section main
 
 launch --ez skipWelcome true --es force EXPLORING --ez demoData true
 sleep 18
@@ -97,6 +105,7 @@ sleep 1
 shot 23-sleeping-cloud
 sleep 1
 shot 24-sleeping-cloud-later
+section map
 launch --ez skipWelcome true --es panel map
 sleep 20
 shot 25-map-day1
@@ -105,12 +114,66 @@ launch --ez skipWelcome true --es panel map --ez mapDemo true
 sleep 20
 shot 26-map-second-location
 
+section main
 launch --ez skipWelcome true --es force JUMP_RIGHT
 sleep 21
 shot 27-puddle-jump
 sleep 1
 shot 28-puddle-jump-later
 
+# Explore mode (2026-12-07): she walks the Trails with the phone still; then with today's idle steps used up.
+launch --ez skipWelcome true --es mode EXPLORE
+sleep 26
+shot 29-explore-idle
+sleep 8
+shot 30-explore-idle-later
+launch --ez skipWelcome true --es mode EXPLORE --ez idleFull true
+sleep 24
+shot 31-explore-tired
+launch --ez skipWelcome true --es mode FOCUS --es panel steps
+sleep 20
+shot 32-steps-breakdown
+
+# Evening batch (2026-12-07): crafting, holding an item, map zoom, scroll windows.
+launch --ez skipWelcome true --es mode FOCUS --ez craftKit true --es panel craft
+sleep 20
+shot 33-craft
+launch --ez skipWelcome true --ez demoData true --es panel inventory
+sleep 20
+adb shell input swipe 860 330 860 330 1500
+sleep 2
+shot 34-item-held
+section map
+launch --ez skipWelcome true --es panel map
+sleep 18
+adb shell input tap 1302 1014
+sleep 1
+adb shell input tap 1302 1014
+sleep 2
+shot 35-map-zoomed
+launch --ez skipWelcome true --es panel map --ez mapDemo true --ez idleFull true
+sleep 18
+adb shell input tap 1302 1014
+sleep 1
+adb shell input tap 1302 1014
+sleep 1
+# Drag Home Ground to the middle of the screen, so its ley lines (and their fireflies) show.
+adb shell input swipe 1000 600 1330 870 600
+sleep 2
+shot 37-map-second-zoomed
+sleep 1
+shot 38-map-fireflies-later
+section settings
+launch --ez skipWelcome true --ez settings true
+sleep 35
+adb shell input swipe 1800 950 1800 150 800
+sleep 2
+shot 36-settings-scroll
+adb shell input swipe 1800 950 1800 150 800
+sleep 2
+shot 39-settings-bottom
+
+SKIP=false
 adb logcat -d -b crash > screens/crash.txt || true
 adb shell dumpsys meminfo $PKG > screens/meminfo.txt || true
 exit 0
