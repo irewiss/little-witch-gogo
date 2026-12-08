@@ -36,13 +36,14 @@ object Atlas {
     fun pos(id: Int): Pt = POS[id - 1].let { (x, y) -> Pt(x.toFloat(), y.toFloat()) }
 
     /**
-     * Location names (Raphael, 2026-12-08): Japanese towns with a "mouh" in them, placed west to east like Japan.
-     * Spare names for later circles: Mouhtsu, Mouhshiro.
+     * Location names (Raphael, 2026-12-08): Japanese towns with a "mouh" in them, placed on the map like a loose Japan
+     * (Kyushu in the south-west, Mouhjiyama on the snowy mountain, the far north in the north-east).
+     * Spare names for later circles: Mouhshiro, Mouhtsu, Mouhkita, Kitakamouh.
      */
     private val NAMES = listOf(
         "Moutakyushu", "Mouhkuoka", "Yamouhguchi", "Kumouhmoto", "Amoukusa", "Mouhyazaki", "Mougoshima", "Mouhtsue",
-        "Kamounarimon", "Matsuyamouh", "Fukuyamouh", "Mouhgata", "Mouhsaka", "Himouhji", "Aomouhri", "Mouhkita",
-        "Mouhporo", "Mounhdai", "Fukushimouh", "Hamouhmouhtsu", "Okayamouh", "Wakayamouh", "Kitakamouh", "Mouhrioka",
+        "Kamounarimon", "Matsuyamouh", "Fukuyamouh", "Mouhjiyama", "Mouhsaka", "Himouhji", "Mouhkkasho", "Aomouhri",
+        "Mouhporo", "Mouhgata", "Fukushimouh", "Hamouhmouhtsu", "Okayamouh", "Wakayamouh", "Mouhrioka", "Mounhdai",
     )
     fun name(id: Int): String = NAMES[id - 1]
 
