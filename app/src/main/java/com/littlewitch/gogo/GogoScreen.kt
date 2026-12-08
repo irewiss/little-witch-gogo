@@ -1253,7 +1253,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
 
         if (showMap) {
             val points = GogoLog.explorerPoints(ctx) + liveSinceSync
-            val st = remember(atlasTick, entries, here, place, outing, researchLv.level) {
+            val st = remember(atlasTick, entries, here, place, outing, researchLv.level, mode) {
                 MapState(
                     opened = Atlas.opened(ctx), here = here, target = Atlas.target(ctx), next = Atlas.nextLocation(ctx),
                     leyFrac = Atlas.leyFrac(ctx, points), toNext = Atlas.pointsToNext(ctx, points),
