@@ -95,7 +95,7 @@ private val shadowStyle = TextStyle(shadow = Shadow(Color.Black.copy(alpha = 0.8
 /** What the debug menu can force. */
 enum class Force(val label: String) { AUTO("Auto"), IDLE("Idle"), READING("Writing"), RESEARCH_THINK("Research idea"), PURIFY("Purify"), THINKING("Thinking"),
     SLEEPING("Sleeping"), STRETCHING("Stretching"), BREWING("Brewing (old)"), BREW_V2("Brewing"), BREW_V2_OK("Brew OK"), BREW_V2_FAIL("Brew fails"),
-    CRAFT("Crafting"), CRAFT_OK("Craft OK"), CRAFT_FAIL("Craft fails"), EATING("Eating"),
+    CRAFT("Crafting"), CRAFT_OK("Craft OK"), CRAFT_FAIL("Craft fails"), LIBRARY("Book to library"), RESEARCH_V2("Research (new)"), EATING("Eating"),
     TREASURE("Treasure"), DISCOVERY("Discovery"), CELEBRATE("Level up"), CHEST("Chest"), JUMP_RIGHT("Puddle jump"), EXPLORING("Out exploring") }
 
 private val BREW_RESULTS = setOf(Anim.BREW_V2_OK, Anim.BREW_V2_FAIL, Anim.CRAFT_OK, Anim.CRAFT_FAIL)
@@ -229,6 +229,10 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     var discoveryPending by remember { mutableStateOf<Discovery?>(null) }
     /** A brew just finished: which station (cauldron or table) and whether it worked, played next. */
     var brewResultPending by remember { mutableStateOf<Pair<Boolean, Boolean>?>(null) }
+    /** She came back with new finds: they go into her library, next time she is free at home. */
+    var libraryPending by remember { mutableStateOf(false) }
+    /** The log line being replayed in the small window. */
+    var replay by remember { mutableStateOf<LogEntry?>(null) }
     /** When the level-up sparkles started, in [seconds]; negative when none. */
     var sparkleAt by remember { mutableFloatStateOf(-100f) }
     var celebratePending by remember { mutableStateOf(false) }
@@ -331,6 +335,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         chestsPending = GogoLog.pendingChests(ctx)
         crystals = GogoLog.redCrystals(ctx) to GogoLog.turquoiseCrystals(ctx)
         entries = withContext(Dispatchers.IO) { GogoLog.entries(ctx) }
+        if (s.newEntries.any { it.kind == Kind.WALK && it.items.isNotEmpty() }) libraryPending = true
         s.newEntries.firstOrNull { it.kind == Kind.CRAFT }?.let { e ->
             val r = Craft.byId(e.items.firstOrNull())
             val ok = e.items.getOrNull(1) != "fail"
@@ -510,7 +515,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
             oldLook -> Anim.BREWING
             else -> Anim.BREW_V2
         }
-        val options = listOf(Anim.READING to desk, Anim.PURIFY to purify, Anim.THINKING to 14, station to brew,
+        val desk2 = if (oldLook) Anim.READING else Anim.RESEARCH_V2
+        val options = listOf(desk2 to desk, Anim.PURIFY to purify, Anim.THINKING to 14, station to brew,
             Anim.EATING to 12, Anim.IDLE to 10)
             .filter { it.first != lastActivity && it.second > 0 }
         var roll = (Math.random() * options.sumOf { it.second }).toInt()
@@ -872,7 +878,13 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                     discoveryPending = null
                     Sound.play(Sound.Sfx.FOUND)
                     sayCheckIn(Story.discoveryBubble(d))
-                    cycles(Anim.DISCOVERY, 1)
+                    cycles(if (Craft.oldBrewLook(ctx)) Anim.DISCOVERY else Anim.LIBRARY, 1)
+                }
+                libraryPending && !Craft.oldBrewLook(ctx) -> {
+                    // New finds from a walk go into her library (Raphael, 2026-12-08).
+                    libraryPending = false
+                    sayCheckIn(Trips.toLibrary())
+                    cycles(Anim.LIBRARY, 1)
                 }
                 brewResultPending != null -> {
                     // One more stir, then the result: a bottle or crystal (success), or smoke and a sulk (failure).
@@ -898,7 +910,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                 val previous = anim
                 anim = a
                 when (a) {
-                    Anim.READING -> Sound.play(if (Math.random() < 0.5) Sound.Sfx.PAGE1 else Sound.Sfx.PAGE2)
+                    Anim.READING, Anim.RESEARCH_V2 -> Sound.play(if (Math.random() < 0.5) Sound.Sfx.PAGE1 else Sound.Sfx.PAGE2)
                     Anim.STRETCHING -> Sound.play(Sound.Sfx.YAWN)
                     else -> {}
                 }
@@ -1263,9 +1275,10 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
 
         if (showLog) {
             SidePanel("Gogo's log", onClose = { showLog = false }) {
-                LogList(entries)
+                LogList(entries) { replay = it; Sound.play(Sound.Sfx.CLICK) }
             }
         }
+        replay?.let { e -> LogReplay(e) { replay = null } }
         if (showInventory) {
             InventoryPanel(collection, ever.keys, exploreLv, researchLv, crystals.first, crystals.second, newItemIds, onView = { viewItem(it) },
                 onClose = { showInventory = false })
@@ -1380,7 +1393,7 @@ private fun SidePanel(title: String, onClose: () -> Unit, content: @Composable (
 }
 
 @Composable
-private fun LogList(entries: List<LogEntry>) {
+private fun LogList(entries: List<LogEntry>, onTap: (LogEntry) -> Unit) {
     if (entries.isEmpty()) {
         Text("Nothing yet. Walk a little or use your phone, and Gogo will write it down.",
             color = Parch.Ink.copy(alpha = 0.8f), fontSize = 14.sp)
@@ -1397,7 +1410,7 @@ private fun LogList(entries: List<LogEntry>) {
             items(list) { e ->
                 Row(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Parch.Ink.copy(alpha = 0.07f))
-                        .padding(10.dp)
+                        .clickable { onTap(e) }.padding(10.dp)
                 ) {
                     Text(e.kind.icon, fontSize = 20.sp, modifier = Modifier.padding(end = 10.dp))
                     Column {
@@ -1523,7 +1536,7 @@ private fun SettingsContent(
         }
         val ctx = LocalContext.current
         var oldLook by remember { mutableStateOf(Craft.oldBrewLook(ctx)) }
-        Text("Brewing look (style test):", color = Parch.Ink.copy(alpha = 0.8f), fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
+        Text("Look of the new animations (style test): brewing, research, discoveries", color = Parch.Ink.copy(alpha = 0.8f), fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             PillButton("Soft (new)", { oldLook = false; Craft.setOldBrewLook(ctx, false) }, selected = !oldLook)
             PillButton("Chibi (old)", { oldLook = true; Craft.setOldBrewLook(ctx, true) }, selected = oldLook)

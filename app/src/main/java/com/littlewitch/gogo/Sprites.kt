@@ -41,6 +41,10 @@ enum class Anim(
     BREW_V2_OK("brew_v2_ok", 8, 475, frameMs = 230),
     /** The cauldron brew went wrong: black smoke, dizzy Gogo. */
     BREW_V2_FAIL("brew_v2_fail", 8, 474, frameMs = 230),
+    /** Soft style: she makes a book glow and vanish into her library, then stands proud (one 16-frame sheet). 512 x 640. */
+    LIBRARY("library", 16, 607, frameMs = 170, frameH = 640),
+    /** Soft style research: writing with a quill at a low table. */
+    RESEARCH_V2("research_v2", 8, 477, frameMs = 220),
     /** Crafting at her little table with a turquoise crystal, in a loop. */
     CRAFT("craft", 8, 476, frameMs = 200),
     /** The craft worked: the crystal glows, hearts. */

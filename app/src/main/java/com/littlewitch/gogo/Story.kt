@@ -93,7 +93,7 @@ object Story {
         null -> ""
         Anim.JUMP_RIGHT, Anim.JUMP_LEFT -> Trips.puddle()
         Anim.SLEEPING -> listOf("Zzz… five more minutes…", "(snore) …more tea…", "Zzz… no puddles… Zzz").pick()
-        Anim.READING -> listOf(
+        Anim.READING, Anim.RESEARCH_V2 -> listOf(
             "Shh, this chapter is getting good.", "Page 112… crystals can hum?!",
             "I do my research while you're on your phone!", "This book smells like old tea.",
         ).pick()
@@ -123,7 +123,7 @@ object Story {
             "Shh. The crystal is listening.").pick()
         Anim.TREASURE -> listOf("Ooh! Something shiny!", "A chest! I'll open it at home.",
             "Treasure! Thank you for walking with me!").pick()
-        Anim.BREW_V2_OK, Anim.BREW_V2_FAIL, Anim.CRAFT_OK, Anim.CRAFT_FAIL,
+        Anim.BREW_V2_OK, Anim.BREW_V2_FAIL, Anim.CRAFT_OK, Anim.CRAFT_FAIL, Anim.LIBRARY,
         Anim.TELEPORTING, Anim.POUIC_WALK_LEFT, Anim.POUIC_WALK_RIGHT, Anim.POUIC_IDLE, Anim.POUIC_SLEEP, Anim.DISCOVERY, Anim.CELEBRATE, Anim.CHEST -> ""
     }
 

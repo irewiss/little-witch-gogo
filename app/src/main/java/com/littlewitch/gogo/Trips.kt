@@ -213,6 +213,12 @@ object Trips {
         "Pieces everywhere. At least I got my ingredients back.",
     )).pick()
 
+    fun toLibrary(): String = listOf(
+        "Into the library you go! ...Library, catch!",
+        "Filed under: shiny things I found. Poof!",
+        "One more for the shelves. The library ate it. Politely.",
+    ).pick()
+
     fun brewDone(): String = listOf(
         "Something's ready in the cauldron! Come and see!",
         "Ding! Well, bloop. The brew is done!",
