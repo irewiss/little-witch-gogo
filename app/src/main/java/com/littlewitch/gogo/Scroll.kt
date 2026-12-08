@@ -1,10 +1,25 @@
 package com.littlewitch.gogo
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.remember
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -56,4 +71,42 @@ fun ScrollWindow(
             Modifier.align(Alignment.CenterEnd).width(roller).fillMaxHeight(), contentScale = ContentScale.FillBounds)
         Column(Modifier.fillMaxSize().padding(horizontal = roller + padH, vertical = padV), content = content)
     }
+}
+
+/**
+ * A small yes/no question on a scroll, over a dimmed screen. Tapping outside counts as [no].
+ * [yes] is the main button; [no] cancels.
+ */
+@Composable
+fun ConfirmScroll(question: String, detail: String?, yes: String, no: String, onYes: () -> Unit, onNo: () -> Unit) {
+    Box(
+        Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f))
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onNo),
+        contentAlignment = Alignment.Center,
+    ) {
+        ScrollWindow(Modifier.width(460.dp).height(if (detail != null) 210.dp else 170.dp)
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}) {
+            Text(question, color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp,
+                textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            if (detail != null) {
+                Spacer(Modifier.height(6.dp))
+                Text(detail, color = Parch.Ink.copy(alpha = 0.75f), fontSize = 13.sp, textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth())
+            }
+            Spacer(Modifier.weight(1f))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)) {
+                ScrollButton(no, main = false, onClick = onNo)
+                ScrollButton(yes, main = true, onClick = onYes)
+            }
+        }
+    }
+}
+
+@Composable
+fun ScrollButton(text: String, main: Boolean, onClick: () -> Unit) {
+    Text(text, color = if (main) HudCream else Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp,
+        modifier = Modifier.clip(RoundedCornerShape(18.dp))
+            .background(if (main) HudBrown else Parch.Ink.copy(alpha = 0.1f))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 18.dp, vertical = 7.dp))
 }

@@ -238,6 +238,10 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     var brewResultPending by remember { mutableStateOf<Pair<Boolean, Boolean>?>(null) }
     /** She came back with new finds: they go into her library, next time she is free at home. */
     var libraryPending by remember { mutableStateOf(false) }
+    /** A recipe picked while exploring, waiting for "Stop exploring and craft in Focus mode?". */
+    var brewAsk by remember { mutableStateOf<Recipe?>(null) }
+    /** The discovery a log line asked the Grimoire to open on. */
+    var grimoireOn by remember { mutableStateOf<Discovery?>(null) }
     /** The log line being replayed in the small window. */
     var replay by remember { mutableStateOf<LogEntry?>(null) }
     /** When the level-up sparkles started, in [seconds]; negative when none. */
@@ -1096,6 +1100,15 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         seenDisc = seenDisc + d.id
         Seen.saveIds(prefs, "seenDisc", seenDisc)
     }
+    fun startBrew(r: Recipe) {
+        if (Craft.startBrew(ctx, r)) {
+            Sound.play(Sound.Sfx.SPELL)
+            say(Trips.brewStart(r))
+            crystals = GogoLog.redCrystals(ctx) to GogoLog.turquoiseCrystals(ctx)
+            craftTick++
+            interrupt++
+        }
+    }
     fun openGrimoire() {
         Sound.play(Sound.Sfx.CLICK); closeAll(); showGrimoire = true
     }
@@ -1296,10 +1309,27 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
 
         if (showLog) {
             SidePanel("Gogo's log", onClose = { showLog = false }) {
-                LogList(entries) { replay = it; Sound.play(Sound.Sfx.CLICK) }
+                LogList(entries) { e ->
+                    Sound.play(Sound.Sfx.CLICK)
+                    // A discovery line opens the Grimoire on that page; closing it comes back to the log (Raphael, 2026-12-08).
+                    val d = if (e.kind == Kind.DISCOVERY) e.items.firstOrNull()?.let { Discoveries.byId(it) } else null
+                    if (d != null) { grimoireOn = d; showGrimoire = true } else replay = e
+                }
             }
         }
         replay?.let { e -> LogReplay(e) { replay = null } }
+        brewAsk?.let { r ->
+            ConfirmScroll("Stop exploring and craft in Focus mode?",
+                "The ${if (r.cauldron) "cauldron" else "kettle"} only bubbles while Gogo researches at home.",
+                yes = "Craft in Focus", no = "Keep exploring",
+                onYes = {
+                    brewAsk = null
+                    mode = Mode.FOCUS
+                    GogoLog.setMode(ctx, Mode.FOCUS)
+                    startBrew(r)
+                },
+                onNo = { brewAsk = null })
+        }
         if (showInventory) {
             InventoryPanel(collection, ever.keys, exploreLv, researchLv, crystals.first, crystals.second, newItemIds, onView = { viewItem(it) },
                 onClose = { showInventory = false })
@@ -1310,13 +1340,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         }
         if (showCraft) {
             CraftPanel(craftTick, crystals.second, onBrew = { r ->
-                if (Craft.startBrew(ctx, r)) {
-                    Sound.play(Sound.Sfx.SPELL)
-                    say(Trips.brewStart(r))
-                    crystals = GogoLog.redCrystals(ctx) to GogoLog.turquoiseCrystals(ctx)
-                    craftTick++
-                    interrupt++
-                }
+                // Brews only bubble in Focus: in Explore, ask first (Raphael, 2026-12-08).
+                if (mode == Mode.EXPLORE) { Sound.play(Sound.Sfx.CLICK); brewAsk = r } else startBrew(r)
             }, onUse = { r ->
                 Craft.use(ctx, r)?.let { line ->
                     Sound.play(Sound.Sfx.FOUND)
@@ -1334,7 +1359,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         }
         if (showGrimoire) {
             GrimoirePanel(foundDisc, exploreLv, researchLv, newDiscIds, onView = { viewDiscovery(it) },
-                onClose = { showGrimoire = false; newDiscovery = null }, startOn = newDiscovery)
+                onClose = { showGrimoire = false; newDiscovery = null; grimoireOn = null }, startOn = grimoireOn ?: newDiscovery)
         }
         val toast = newDiscovery
         if (toast != null && !showGrimoire && !showInventory && !showSettings && !showLog && !showSteps && !showMap && away == null) {
