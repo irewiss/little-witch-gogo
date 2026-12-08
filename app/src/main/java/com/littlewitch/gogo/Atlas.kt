@@ -123,21 +123,6 @@ object Atlas {
     fun setTarget(ctx: Context, id: Int) = prefs(ctx).edit().putInt("target", id).apply()
 
     /** Stay (true): after walks she goes back to the Scene picked on the Map. Roam: she moves around. */
-    // ---- teleports from the Map (proposal 2026-12-08, awaiting Raphael's pick): 3 free a day, then 1 turquoise each
-    const val FREE_TELEPORTS = 3
-    private fun today() = java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US).format(java.util.Date())
-    fun freeTeleportsLeft(ctx: Context): Int {
-        val p = prefs(ctx)
-        return if (p.getString("tpDay", "") == today()) (FREE_TELEPORTS - p.getInt("tpUsed", 0)).coerceAtLeast(0) else FREE_TELEPORTS
-    }
-    /** Pays for one teleport: a free one if any is left today, else 1 turquoise. False when she can't afford it. */
-    fun payTeleport(ctx: Context): Boolean {
-        val p = prefs(ctx)
-        val used = if (p.getString("tpDay", "") == today()) p.getInt("tpUsed", 0) else 0
-        if (used < FREE_TELEPORTS) { p.edit().putString("tpDay", today()).putInt("tpUsed", used + 1).apply(); return true }
-        return GogoLog.spendTurquoise(ctx, 1)
-    }
-
     fun stay(ctx: Context): Boolean = prefs(ctx).getBoolean("stay", false)
     fun setStay(ctx: Context, on: Boolean) = prefs(ctx).edit().putBoolean("stay", on).apply()
     fun stayScene(ctx: Context): Place? = Places.byId(prefs(ctx).getString("stayScene", null))

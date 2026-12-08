@@ -1253,7 +1253,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
 
         if (showMap) {
             val points = GogoLog.explorerPoints(ctx) + liveSinceSync
-            val st = remember(atlasTick, entries, here, place, outing, researchLv.level, mode, crystals) {
+            val st = remember(atlasTick, entries, here, place, outing, researchLv.level) {
                 MapState(
                     opened = Atlas.opened(ctx), here = here, target = Atlas.target(ctx), next = Atlas.nextLocation(ctx),
                     leyFrac = Atlas.leyFrac(ctx, points), toNext = Atlas.pointsToNext(ctx, points),
@@ -1261,7 +1261,6 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                     stay = Atlas.stay(ctx), stayScene = Atlas.stayScene(ctx),
                     currentScene = place.takeIf { it != Places.TRAIL }, outing = outing,
                     mode = mode, legsTired = mode == Mode.EXPLORE && idleCapped,
-                    freeTeleports = Atlas.freeTeleportsLeft(ctx), turquoise = crystals.second,
                 )
             }
             MapPanel(
@@ -1279,10 +1278,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                     interrupt++
                     showMap = false
                 },
-                onTeleport = onTeleport@{ p ->
-                    if (!Atlas.payTeleport(ctx)) return@onTeleport
-                    crystals = GogoLog.redCrystals(ctx) to GogoLog.turquoiseCrystals(ctx)
-                    atlasTick++
+                onTeleport = { p ->
                     Sound.play(Sound.Sfx.CLICK)
                     if (Atlas.stay(ctx)) Atlas.setStayScene(ctx, p)
                     mapTeleport = p
