@@ -168,9 +168,9 @@ private fun DrawScope.fireflies(pts: List<Offset>, t: Float, seed: Int, k: Float
 private fun DrawScope.leyLine(pts: List<Offset>, k: Float, pulse: Float, zoom: Float = 1f) {
     val path = Path().apply { moveTo(pts[0].x, pts[0].y); pts.drop(1).forEach { lineTo(it.x, it.y) } }
     val u = k / zoom
-    drawPath(path, Color.Black.copy(alpha = 0.85f), style = Stroke(6.5f * u, cap = StrokeCap.Round, join = StrokeJoin.Round))
-    drawPath(path, Ley.copy(alpha = 0.85f + 0.15f * pulse), style = Stroke(3.4f * u, cap = StrokeCap.Round, join = StrokeJoin.Round))
-    drawPath(path, LeyCore, style = Stroke(1.2f * u, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    drawPath(path, Color.Black.copy(alpha = 0.85f), style = Stroke(11.4f * u, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    drawPath(path, Ley.copy(alpha = 0.85f + 0.15f * pulse), style = Stroke(5.95f * u, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    drawPath(path, LeyCore, style = Stroke(2.1f * u, cap = StrokeCap.Round, join = StrokeJoin.Round))
 }
 
 /** A small cluster of red crystal shards: the curse wall. */
