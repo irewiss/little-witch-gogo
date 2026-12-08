@@ -2,6 +2,11 @@ name: Emulator screenshots
 
 on:
   workflow_dispatch:
+    inputs:
+      only:
+        description: "Regex of sections to shoot (main, map). Empty = all."
+        required: false
+        default: ""
   push:
     branches: [main]
 
@@ -34,7 +39,7 @@ jobs:
           profile: pixel_6
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          script: bash .github/scripts/screens.sh app/build/outputs/apk/debug/app-debug.apk
+          script: ONLY="${{ github.event.inputs.only }}" bash .github/scripts/screens.sh app/build/outputs/apk/debug/app-debug.apk
       - uses: actions/upload-artifact@v4
         if: always()
         with:

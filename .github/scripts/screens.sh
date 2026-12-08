@@ -15,9 +15,15 @@ adb shell settings put system user_rotation 1
 # Hide the "Viewing full screen" tip and any "not responding" popup that covered the shots.
 adb shell settings put secure immersive_mode_confirmations confirmed || true
 
-shot() { adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true; adb exec-out screencap -p > "screens/$1.png"; }
-launch() { adb shell am force-stop $PKG; sleep 1; adb shell am start -n $ACT "$@"; }
+# ONLY (a regex, from the workflow input) shoots only the sections whose name matches, so a run takes minutes.
+SKIP=false
+section() { if [ -n "$ONLY" ] && [[ ! "$1" =~ $ONLY ]]; then SKIP=true; else SKIP=false; fi; }
+sleep() { $SKIP || command sleep "$@"; }
+adb() { if $SKIP && [ "$1" = shell ] && [ "$2" = input ]; then return 0; fi; command adb "$@"; }
+shot() { $SKIP && return 0; adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true; adb exec-out screencap -p > "screens/$1.png"; }
+launch() { $SKIP && return 0; adb shell am force-stop $PKG; sleep 1; adb shell am start -n $ACT "$@"; }
 
+section main
 launch
 sleep 25
 shot 01-title
@@ -26,6 +32,7 @@ launch --ez skipWelcome true
 sleep 20
 shot 02-atelier-studying
 
+section main
 launch --ez skipWelcome true --ez settings true
 sleep 20
 shot 03-settings
@@ -97,6 +104,7 @@ sleep 1
 shot 23-sleeping-cloud
 sleep 1
 shot 24-sleeping-cloud-later
+section map
 launch --ez skipWelcome true --es panel map
 sleep 20
 shot 25-map-day1
@@ -105,6 +113,7 @@ launch --ez skipWelcome true --es panel map --ez mapDemo true
 sleep 20
 shot 26-map-second-location
 
+section main
 launch --ez skipWelcome true --es force JUMP_RIGHT
 sleep 21
 shot 27-puddle-jump
@@ -133,6 +142,7 @@ sleep 20
 adb shell input swipe 860 330 860 330 1500
 sleep 2
 shot 34-item-held
+section map
 launch --ez skipWelcome true --es panel map
 sleep 18
 adb shell input tap 1302 1014
@@ -149,6 +159,7 @@ launch --ez skipWelcome true --ez settings true
 sleep 18
 shot 36-settings-scroll
 
+SKIP=false
 adb logcat -d -b crash > screens/crash.txt || true
 adb shell dumpsys meminfo $PKG > screens/meminfo.txt || true
 exit 0
