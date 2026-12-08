@@ -1119,7 +1119,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
             for (f in 0 until CLOUD_FRAMES) {
                 if (anim != Anim.SLEEPING) break
                 cloudFrame = f
-                delay(if (f < 5) 420L else 130L)
+                delay(if (f < 5) 525L else 163L) // 25% slower with the animations (2026-12-08)
             }
             cloudFrame = -1
         }
@@ -1189,34 +1189,34 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     val grimNew = newDiscIds.isNotEmpty()
     val stepsKey = "${dayKey()}:"
     val stepsNew = stepsToday > 0 && stepsToday > (seenSteps.removePrefix(stepsKey).takeIf { seenSteps.startsWith(stepsKey) }?.toLongOrNull() ?: 0L)
+    // Gacha-style dots (Raphael, 2026-12-08): what is new keeps its dot while its window is open,
+    // and counts as seen once the window closes. Every window works the same way.
+    fun seeInventory() {
+        seenItems = seenItems + ever.entries.associate { (i, n) -> i.id to n } + (Seen.CRYSTALS to crystals.first + crystals.second)
+        Seen.saveCounts(prefs, "seenItems", seenItems)
+    }
+    fun seeGrimoire() { seenDisc = seenDisc + foundDisc; Seen.saveIds(prefs, "seenDisc", seenDisc) }
+    fun seeLog() { seenLog = entries.firstOrNull()?.time ?: seenLog; prefs.edit().putLong("seenLog", seenLog).apply() }
+    fun seeSteps() { seenSteps = stepsKey + stepsToday; prefs.edit().putString("seenStepsMenu", seenSteps).apply() }
+    fun closeLog() { showLog = false; seeLog() }
+    fun closeSteps() { showSteps = false; seeSteps() }
     fun closeAll() {
+        if (showLog) seeLog()
+        if (showInventory) seeInventory()
+        if (showGrimoire) seeGrimoire()
+        if (showSteps) seeSteps()
+        if (showCraft) Craft.markSeen(ctx)
         showLog = false; showSettings = false; showInventory = false; showGrimoire = false; showSteps = false; showMap = false; showCraft = false
         invOn = null; craftOn = null; grimoireOn = null
         prevWindows.clear()
     }
     val craftNew = remember(entries, craftTick) { Craft.fresh(ctx) }
-    fun openCraft() { Sound.play(Sound.Sfx.CLICK); closeAll(); showCraft = true; Craft.markSeen(ctx) }
+    fun openCraft() { Sound.play(Sound.Sfx.CLICK); closeAll(); showCraft = true }
     fun openLog() {
         Sound.play(Sound.Sfx.CLICK); closeAll(); showLog = true
-        seenLog = entries.firstOrNull()?.time ?: seenLog
-        prefs.edit().putLong("seenLog", seenLog).apply()
     }
     fun openInventory() {
         Sound.play(Sound.Sfx.CLICK); closeAll(); showInventory = true
-        // The crystals are in plain view on the left: seen as soon as the bag opens.
-        seenItems = seenItems + (Seen.CRYSTALS to crystals.first + crystals.second)
-        Seen.saveCounts(prefs, "seenItems", seenItems)
-    }
-    fun viewItem(i: Item) {
-        val n = ever[i] ?: return
-        if ((seenItems[i.id] ?: 0) >= n) return
-        seenItems = seenItems + (i.id to n)
-        Seen.saveCounts(prefs, "seenItems", seenItems)
-    }
-    fun viewDiscovery(d: Discovery) {
-        if (d.id in seenDisc || d.id !in foundDisc) return
-        seenDisc = seenDisc + d.id
-        Seen.saveIds(prefs, "seenDisc", seenDisc)
     }
     fun startBrew(r: Recipe) {
         if (Craft.startBrew(ctx, r)) {
@@ -1233,27 +1233,25 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     }
     fun openSteps() {
         Sound.play(Sound.Sfx.CLICK); closeAll(); showSteps = true
-        seenSteps = stepsKey + stepsToday
-        prefs.edit().putString("seenStepsMenu", seenSteps).apply()
     }
     fun reopenPrevious() { prevWindows.removeLastOrNull()?.invoke() }
-    fun closeInventory() { showInventory = false; invOn = null; reopenPrevious() }
-    fun closeCraft() { showCraft = false; craftOn = null; reopenPrevious() }
-    fun closeGrimoire() { showGrimoire = false; newDiscovery = null; grimoireOn = null; reopenPrevious() }
+    fun closeInventory() { showInventory = false; invOn = null; seeInventory(); reopenPrevious() }
+    fun closeCraft() { showCraft = false; craftOn = null; Craft.markSeen(ctx); reopenPrevious() }
+    fun closeGrimoire() { showGrimoire = false; newDiscovery = null; grimoireOn = null; seeGrimoire(); reopenPrevious() }
     /** Grimoire tea or potion page → its recipe in the Craft window; closing Craft comes back to the page. */
     fun grimoireToCraft(r: Recipe) {
         val page = r.unlock?.let { Discoveries.byId(it) }
         Sound.play(Sound.Sfx.CLICK)
-        showGrimoire = false; grimoireOn = null; newDiscovery = null
+        showGrimoire = false; grimoireOn = null; newDiscovery = null; seeGrimoire()
         prevWindows.add { grimoireOn = page; showGrimoire = true }
-        craftOn = r; showCraft = true; Craft.markSeen(ctx)
+        craftOn = r; showCraft = true
     }
     /** Craft ingredient → that item in the Inventory; closing it comes back to Craft. */
     fun craftToItem(id: String) {
         val item = Loot.items.firstOrNull { it.id == id } ?: return
         val back = craftOn
         Sound.play(Sound.Sfx.CLICK)
-        showCraft = false; craftOn = null
+        showCraft = false; craftOn = null; Craft.markSeen(ctx)
         prevWindows.add { craftOn = back; showCraft = true }
         invOn = item; showInventory = true
     }
@@ -1295,10 +1293,10 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
             showGrimoire -> closeGrimoire()
             showCraft -> closeCraft()
             showInventory -> closeInventory()
-            showSteps -> showSteps = false
+            showSteps -> closeSteps()
             showSettings -> showSettings = false
             showMap -> { showMap = false; mapFocus = null }
-            showLog -> showLog = false
+            showLog -> closeLog()
             // Main screen: leaving stops research, so it takes a second press (Raphael, 2026-12-08).
             System.currentTimeMillis() - backArmedAt < 2_500 -> { backArmedAt = 0L; (ctx as? android.app.Activity)?.moveTaskToBack(true) }
             else -> { backArmedAt = System.currentTimeMillis(); showBanner("Press Back again to leave Gogo", always = true) }
@@ -1514,8 +1512,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         }
 
         if (showLog) {
-            SidePanel("Gogo's log", onClose = { showLog = false }) {
-                LogList(entries) { e ->
+            SidePanel("Gogo's log", onClose = { closeLog() }) {
+                LogList(entries, seenLog) { e ->
                     Sound.play(Sound.Sfx.CLICK)
                     // A line opens what it is about, over the log; closing it comes back to the log (Raphael, 2026-12-08).
                     // Discovery → its Grimoire page, finds → the best one in the Inventory, a brew → Craft, a chest → the crystals.
@@ -1526,7 +1524,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                     when {
                         d != null -> { grimoireOn = d; showGrimoire = true }
                         finds.isNotEmpty() -> { invOn = finds.maxByOrNull { it.rarity }; showInventory = true }
-                        e.kind == Kind.CRAFT -> { craftOn = Craft.byId(e.items.firstOrNull()); showCraft = true; Craft.markSeen(ctx) }
+                        e.kind == Kind.CRAFT -> { craftOn = Craft.byId(e.items.firstOrNull()); showCraft = true }
                         e.kind == Kind.CHEST && !e.signal.contains("research") -> { invOn = null; showInventory = true }
                         e.kind == Kind.LEVEL && e.signal.startsWith("New Location: ") -> {
                             mapFocus = Atlas.playable.firstOrNull { it.name == e.signal.removePrefix("New Location: ") }
@@ -1539,12 +1537,13 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         }
         replay?.let { e -> LogReplay(e) { replay = null } }
         if (showInventory) {
-            InventoryPanel(collection, ever.keys, exploreLv, researchLv, crystals.first, crystals.second, newItemIds, onView = { viewItem(it) },
-                onClose = { closeInventory() }, startOn = invOn)
+            InventoryPanel(collection, ever.keys, exploreLv, researchLv, crystals.first, crystals.second, newItemIds,
+                onClose = { closeInventory() }, startOn = invOn,
+                crystalsNew = crystals.first + crystals.second > (seenItems[Seen.CRYSTALS] ?: 0))
         }
         if (showSteps) {
             StepsPanel(stepsToday, exploreLv, progress, researchToday, chestsPending, realToday, idleToday, realToday >= GogoLog.WALK_BOOST_STEPS,
-                onClose = { showSteps = false }, research = researchLv)
+                onClose = { closeSteps() }, research = researchLv)
         }
         if (showCraft) {
             CraftPanel(craftTick, crystals.second, onBrew = { r ->
@@ -1565,7 +1564,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
             }, onClose = { closeCraft() }, focus = craftOn, onItem = { craftToItem(it) })
         }
         if (showGrimoire) {
-            GrimoirePanel(foundDisc, exploreLv, researchLv, newDiscIds, onView = { viewDiscovery(it) },
+            GrimoirePanel(foundDisc, exploreLv, researchLv, newDiscIds,
                 onClose = { closeGrimoire() }, startOn = grimoireOn ?: newDiscovery, onBrew = { grimoireToCraft(it) })
         }
         val toast = newDiscovery
@@ -1721,7 +1720,7 @@ private fun SidePanel(title: String, onClose: () -> Unit, onTitleTap: (() -> Uni
 }
 
 @Composable
-private fun LogList(entries: List<LogEntry>, onTap: (LogEntry) -> Unit) {
+private fun LogList(entries: List<LogEntry>, seenUntil: Long, onTap: (LogEntry) -> Unit) {
     if (entries.isEmpty()) {
         Text("Nothing yet. Walk a little or use your phone, and Gogo will write it down.",
             color = Parch.Ink.copy(alpha = 0.8f), fontSize = 14.sp)
@@ -1741,7 +1740,7 @@ private fun LogList(entries: List<LogEntry>, onTap: (LogEntry) -> Unit) {
                         .clickable { onTap(e) }.padding(10.dp)
                 ) {
                     Text(e.kind.icon, fontSize = 20.sp, modifier = Modifier.padding(end = 10.dp))
-                    Column {
+                    Column(Modifier.weight(1f)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(GogoLog.clock(e.time), color = Parch.Ink.copy(alpha = 0.6f), fontSize = 12.sp)
                             Spacer(Modifier.width(8.dp))
@@ -1749,6 +1748,8 @@ private fun LogList(entries: List<LogEntry>, onTap: (LogEntry) -> Unit) {
                         }
                         Text(itemText(e.story), color = Parch.Ink, fontSize = 14.sp)
                     }
+                    // New since the log was last closed.
+                    if (e.time > seenUntil) NewDot(Modifier.padding(start = 6.dp), size = 12.dp)
                 }
             }
         }
