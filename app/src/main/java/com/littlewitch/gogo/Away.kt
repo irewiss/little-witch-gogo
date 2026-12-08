@@ -134,7 +134,7 @@ private fun DrawScope.drawScroll() {
 }
 
 @Composable
-fun AwayScroll(a: AwaySummary, onClose: () -> Unit) {
+fun AwayScroll(a: AwaySummary, onClose: () -> Unit, onDiscovery: (Discovery) -> Unit = {}, onItem: (Item) -> Unit = {}) {
     val nf = NumberFormat.getIntegerInstance()
     val ink = TextStyle(color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 16.sp,
         lineHeight = 19.sp, fontFeatureSettings = "lnum")
@@ -158,12 +158,14 @@ fun AwayScroll(a: AwaySummary, onClose: () -> Unit) {
                 if (a.researchMin > 0) Text("• She did ${Story.duration(a.researchMin)} of research.", style = ink)
                 if (a.naps > 0) Text(if (a.naps == 1) "• She napped while your phone charged." else "• She napped ${a.naps} times while your phone charged.", style = ink)
                 if (a.levels.isNotEmpty()) Text("• Reached " + a.levels.joinToString(", ") { it.replaceFirstChar { c -> c.lowercase() } } + "!", style = ink)
-                a.discoveries.forEach { d -> Text("• Discovered a ${d.kind.label.lowercase()}: ${d.title}", style = ink.copy(fontWeight = FontWeight.Bold)) }
+                // Tap a discovery or a find to open it (Grimoire, Inventory).
+                a.discoveries.forEach { d -> Text("• Discovered a ${d.kind.label.lowercase()}: ${d.title}  ›", style = ink.copy(fontWeight = FontWeight.Bold),
+                    modifier = Modifier.clickable { onDiscovery(d) }) }
                 if (a.found.isNotEmpty()) {
                     Text("• Found:", style = ink)
                     Row(Modifier.fillMaxWidth().padding(start = 10.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         a.found.take(8).forEach { (item, n) ->
-                            Box(Modifier.size(38.dp).clip(RoundedCornerShape(8.dp)).background(HudBrown.copy(alpha = 0.10f))) {
+                            Box(Modifier.size(38.dp).clip(RoundedCornerShape(8.dp)).background(HudBrown.copy(alpha = 0.10f)).clickable { onItem(item) }) {
                                 Image(painterResource(itemIcon(item.id)), item.name, Modifier.fillMaxSize().padding(3.dp))
                                 if (n > 1) Text("×$n", style = ink.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold),
                                     modifier = Modifier.align(Alignment.BottomEnd).padding(end = 2.dp))

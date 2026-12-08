@@ -1,5 +1,6 @@
 package com.littlewitch.gogo
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.ui.graphics.StrokeJoin
 
 import androidx.compose.ui.graphics.TransformOrigin
@@ -218,6 +219,8 @@ fun MapPanel(
     val gogoHead = remember { SpriteBank.frames(ctx, Anim.IDLE).firstOrNull() }
     val capped = st.opened.size >= Atlas.DEMO_CAP
     val frontier = Atlas.playable.filter { p -> st.opened.none { it.id == p.id } }.takeIf { !capped } ?: emptyList()
+    // Back closes the Location window first, then the map.
+    BackHandler(enabled = selected != null) { selected = null }
 
     BoxWithConstraints(Modifier.fillMaxSize().background(Color(0xFF1B1410)).pointerInput(Unit) { detectTapGestures { } }) {
         val density = LocalDensity.current
@@ -357,6 +360,15 @@ fun MapPanel(
                     zoom = 1f; pan = Offset.Zero
                 }
                 MapPill("+", false) { zoomAt(Offset(screen.width / 2, screen.height / 2), 1.5f) }
+                st.here?.let { h ->
+                    // Centre the map on Gogo, zoomed in, and open her Location.
+                    MapPill("Find Gogo", false) {
+                        val z = maxOf(zoom, 2f)
+                        pan = clampOff(Offset(screen.width / 2, screen.height / 2) - ml.o(h.pos) * z, z)
+                        zoom = z
+                        selected = h
+                    }
+                }
             }
         }
 
