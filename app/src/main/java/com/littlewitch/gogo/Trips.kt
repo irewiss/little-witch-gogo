@@ -203,6 +203,16 @@ object Trips {
         "Stir, stir, read a page, stir. That's the recipe for every recipe.",
     ).pick()
 
+    fun brewFail(cauldron: Boolean): String = (if (cauldron) listOf(
+        "*cough* That was... a learning experience. Everything's back in the bag.",
+        "It was supposed to be green. It was supposed to stay IN the cauldron.",
+        "The smoke spelled something rude. I'll try again later.",
+    ) else listOf(
+        "Crack. ...I meant to do that. No I didn't.",
+        "The crystal didn't like that. Neither did I. Try again later.",
+        "Pieces everywhere. At least I got my ingredients back.",
+    )).pick()
+
     fun brewDone(): String = listOf(
         "Something's ready in the cauldron! Come and see!",
         "Ding! Well, bloop. The brew is done!",

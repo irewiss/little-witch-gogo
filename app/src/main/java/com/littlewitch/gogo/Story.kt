@@ -117,8 +117,13 @@ object Story {
         Anim.BREWING -> listOf("Moonleaf, two spoons. Science.", "Tea first. The curse can wait five minutes.",
             "Stir clockwise... or was it the other way?").pick()
         Anim.EATING -> listOf("Research burns calories.", "Brain food!", "Mmh! Still warm.").pick()
+        Anim.BREW_V2 -> listOf("Moonleaf, two spoons. Science.", "Stir clockwise... or was it the other way?",
+            "Bubble, bubble... please don't explode.").pick()
+        Anim.CRAFT -> listOf("Steady hands, steady hands...", "Just a tiny bit more polish.",
+            "Shh. The crystal is listening.").pick()
         Anim.TREASURE -> listOf("Ooh! Something shiny!", "A chest! I'll open it at home.",
             "Treasure! Thank you for walking with me!").pick()
+        Anim.BREW_V2_OK, Anim.BREW_V2_FAIL, Anim.CRAFT_OK, Anim.CRAFT_FAIL,
         Anim.TELEPORTING, Anim.POUIC_WALK_LEFT, Anim.POUIC_WALK_RIGHT, Anim.POUIC_IDLE, Anim.POUIC_SLEEP, Anim.DISCOVERY, Anim.CELEBRATE, Anim.CHEST -> ""
     }
 
@@ -213,9 +218,24 @@ object Story {
     }
 
     /** Log line when a brew finishes. */
-    fun brewed(r: Recipe): String = "Gogo brewed ${r.name}. " + listOf(
+    fun brewed(r: Recipe): String = (if (r.cauldron) "Gogo brewed ${r.name}. " else "Gogo made ${r.name}. ") + listOf(
         "The kitchen smells wonderful and only slightly singed.",
         "She tasted a drop to check. Then another, to be sure.",
         "It's on the shelf, labelled in her best handwriting.",
     ).random()
+
+    /** Log line when a brew goes wrong. Nothing is lost but the time: the ingredients go back in the bag. */
+    fun botched(r: Recipe): String = if (r.cauldron) {
+        "The ${r.name} went black, then purple, then out the window as smoke. " + listOf(
+            "Gogo put the ingredients back in the bag and opened every window. She'll try again.",
+            "Everything she put in came back out, a little sooty. The cauldron is sulking.",
+            "She blames the cauldron. The cauldron blames the moon. The ingredients are back in the bag.",
+        ).random()
+    } else {
+        "The crystal cracked right as she finished the ${r.name}. " + listOf(
+            "Gogo swept the pieces into a jar, labelled it \"art\", and put the ingredients back in the bag.",
+            "She sulked on the table for one full minute, then put everything back in the bag.",
+            "Nothing is wasted, she says. The ingredients are back in the bag and she has learnt what not to do.",
+        ).random()
+    }
 }

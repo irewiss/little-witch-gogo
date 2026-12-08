@@ -419,8 +419,15 @@ object GogoLog {
         }
         e.putLong("purifyMin", purifyMin)
         // The cauldron bubbles while she researches.
-        Craft.stir(ctx, research - researchBefore)?.let { r ->
-            out += LogEntry(now, Kind.CRAFT, "Brewed in the cauldron", Story.brewed(r))
+        Craft.stir(ctx, research - researchBefore, Levels.research(research).level)?.let { b ->
+            val r = b.recipe
+            if (b.ok) {
+                out += LogEntry(now, Kind.CRAFT, if (r.cauldron) "Brewed in the cauldron" else "Made at the table", Story.brewed(r), listOf(r.id, "ok"))
+            } else {
+                // Everything goes back: the ingredients (in Craft.stir) and the turquoise crystals (here, in this edit).
+                if (r.turquoise > 0) e.putInt("turquoise", p.getInt("turquoise", 0) + purified + r.turquoise)
+                out += LogEntry(now, Kind.CRAFT, if (r.cauldron) "The cauldron went bloop" else "The crystal went crack", Story.botched(r), listOf(r.id, "fail"))
+            }
         }
 
         // Level ups. Each Research level gives a discovery for the Grimoire.

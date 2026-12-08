@@ -35,6 +35,18 @@ enum class Anim(
     WALK_RIGHT("walk_right", 8, 483, frameMs = 110, directional = true),
     TELEPORTING("teleporting", 7, 467),
     BREWING("brewing", 7, 458),
+    /** Soft-illustration style (Raphael, 2026-12-08), to compare with the chibi sets: the cauldron, stirred in a loop. */
+    BREW_V2("brew_v2", 8, 475, frameMs = 200),
+    /** The cauldron brew worked: a bottle pops out. Played once after a few [BREW_V2] loops. */
+    BREW_V2_OK("brew_v2_ok", 8, 475, frameMs = 230),
+    /** The cauldron brew went wrong: black smoke, dizzy Gogo. */
+    BREW_V2_FAIL("brew_v2_fail", 8, 474, frameMs = 230),
+    /** Crafting at her little table with a turquoise crystal, in a loop. */
+    CRAFT("craft", 8, 476, frameMs = 200),
+    /** The craft worked: the crystal glows, hearts. */
+    CRAFT_OK("craft_ok", 8, 476, frameMs = 230),
+    /** The craft failed: the crystal shatters and she sulks on the table. */
+    CRAFT_FAIL("craft_fail", 8, 476, frameMs = 230),
     EATING("eating", 7, 480, frameMs = 260),
     /** Finds a chest outdoors: notices, crouches, lifts it, hugs it. Frame 7 is a jump. */
     TREASURE("treasure", 8, 483, frameMs = 240),

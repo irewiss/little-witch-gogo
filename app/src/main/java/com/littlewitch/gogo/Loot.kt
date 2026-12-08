@@ -115,6 +115,16 @@ object Loot {
         p.edit().putString("counts", o.toString()).putString("totals", t.toString()).apply()
     }
 
+    /** Puts ingredients back in the bag (a failed brew): usable counts only, the "ever found" totals stay. */
+    @Synchronized
+    fun giveBack(ctx: Context, what: List<Pair<String, Int>>) {
+        val p = prefs(ctx)
+        val o = JSONObject(p.getString("counts", "{}")!!)
+        val t = totalsJson(p)
+        what.forEach { (id, n) -> o.put(id, o.optInt(id, 0) + n) }
+        p.edit().putString("counts", o.toString()).putString("totals", t.toString()).apply()
+    }
+
     /** Uses up crafting ingredients (item id to how many). */
     @Synchronized
     fun take(ctx: Context, what: List<Pair<String, Int>>) {

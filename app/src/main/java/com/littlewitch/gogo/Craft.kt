@@ -6,6 +6,9 @@ import org.json.JSONObject
 /** What a brew does once Gogo drinks or uses it. */
 enum class Effect { RESEARCH_BOOST, IDLE_CAP, IDLE_SPEED, PURIFY, DISCOVERY }
 
+/** How a finished brew turned out. A failed one goes back into the bag: Gogo only loses the time. */
+data class BrewResult(val recipe: Recipe, val ok: Boolean)
+
 data class Recipe(
     val id: String,
     val name: String,
@@ -21,6 +24,9 @@ data class Recipe(
     val minutes: Int = 0,
     val note: String,
 ) {
+    /** Potions bubble in the cauldron; teas and snacks are put together at her little table. */
+    val cauldron: Boolean get() = kind == "Potion"
+
     val effectText: String get() = when (effect) {
         Effect.RESEARCH_BOOST -> "Research +$amount% for the next ${Story.duration(minutes.toLong())} of Focus"
         Effect.IDLE_CAP -> "Explore: +${amount} idle steps today"
@@ -86,18 +92,40 @@ object Craft {
         return true
     }
 
-    /** Research minutes stir the cauldron. Returns the brew that just finished, if any. */
+    /**
+     * Chance (percent) that a brew goes wrong (2026-12-08): 12% at first, one point less every 10 Research levels,
+     * never under 4%. Raphael's rule: spells go wrong only for fun, so a failure gives everything back.
+     */
+    fun failChance(researchLv: Int): Int = (12 - researchLv / 10).coerceAtLeast(4)
+
+    /**
+     * Research minutes stir the cauldron. Returns the brew that just finished, if any.
+     * A failed brew puts its ingredients back in the bag; the caller refunds the turquoise crystals.
+     */
     @Synchronized
-    fun stir(ctx: Context, minutes: Long): Recipe? {
+    fun stir(ctx: Context, minutes: Long, researchLv: Int = 1): BrewResult? {
         val r = brewing(ctx) ?: return null
         if (minutes <= 0) return null
         val left = brewLeft(ctx) - minutes
         if (left > 0) { prefs(ctx).edit().putLong("brewLeft", left).apply(); return null }
-        val shelf = shelfJson(ctx).apply { put(r.id, optInt(r.id, 0) + 1) }
-        prefs(ctx).edit().remove("brewing").putLong("brewLeft", 0).putString("shelf", shelf.toString())
-            .putBoolean("fresh", true).apply()
-        return r
+        val forced = prefs(ctx).getString("forceResult", null)
+        val ok = when (forced) { "ok" -> true; "fail" -> false; else -> Math.random() * 100 >= failChance(researchLv) }
+        val e = prefs(ctx).edit().remove("brewing").putLong("brewLeft", 0).putBoolean("fresh", true).remove("forceResult")
+        if (ok) {
+            e.putString("shelf", shelfJson(ctx).apply { put(r.id, optInt(r.id, 0) + 1) }.toString())
+        } else {
+            Loot.giveBack(ctx, r.ingredients)
+        }
+        e.apply()
+        return BrewResult(r, ok)
     }
+
+    /** Test tool: the next brew to finish succeeds ("ok") or fails ("fail"). */
+    fun forceNext(ctx: Context, result: String) = prefs(ctx).edit().putString("forceResult", result).apply()
+
+    /** Brewing style for the style comparison: the new soft illustration (default) or the old chibi cauldron. */
+    fun oldBrewLook(ctx: Context): Boolean = prefs(ctx).getBoolean("oldBrewLook", false)
+    fun setOldBrewLook(ctx: Context, old: Boolean) = prefs(ctx).edit().putBoolean("oldBrewLook", old).apply()
 
     private fun shelfJson(ctx: Context) = JSONObject(prefs(ctx).getString("shelf", "{}")!!)
     fun shelf(ctx: Context): Map<Recipe, Int> {
@@ -139,5 +167,8 @@ object Craft {
         prefs(ctx).edit().putBoolean("allKnown", true).apply()
     }
 
-    fun clear(ctx: Context) = prefs(ctx).edit().clear().apply()
+    fun clear(ctx: Context) {
+        val old = oldBrewLook(ctx)
+        prefs(ctx).edit().clear().putBoolean("oldBrewLook", old).apply()
+    }
 }

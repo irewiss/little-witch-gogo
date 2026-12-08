@@ -94,8 +94,11 @@ private val shadowStyle = TextStyle(shadow = Shadow(Color.Black.copy(alpha = 0.8
 
 /** What the debug menu can force. */
 enum class Force(val label: String) { AUTO("Auto"), IDLE("Idle"), READING("Writing"), RESEARCH_THINK("Research idea"), PURIFY("Purify"), THINKING("Thinking"),
-    SLEEPING("Sleeping"), STRETCHING("Stretching"), BREWING("Brewing"), EATING("Eating"),
+    SLEEPING("Sleeping"), STRETCHING("Stretching"), BREWING("Brewing (old)"), BREW_V2("Brewing"), BREW_V2_OK("Brew OK"), BREW_V2_FAIL("Brew fails"),
+    CRAFT("Crafting"), CRAFT_OK("Craft OK"), CRAFT_FAIL("Craft fails"), EATING("Eating"),
     TREASURE("Treasure"), DISCOVERY("Discovery"), CELEBRATE("Level up"), CHEST("Chest"), JUMP_RIGHT("Puddle jump"), EXPLORING("Out exploring") }
+
+private val BREW_RESULTS = setOf(Anim.BREW_V2_OK, Anim.BREW_V2_FAIL, Anim.CRAFT_OK, Anim.CRAFT_FAIL)
 
 private const val STEP_GOAL = 5000L
 private const val POUIC_LAG = 55
@@ -224,6 +227,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     /** The latest discovery: shown as a card for a few seconds, and opened in the Grimoire on tap. */
     var newDiscovery by remember { mutableStateOf<Discovery?>(null) }
     var discoveryPending by remember { mutableStateOf<Discovery?>(null) }
+    /** A brew just finished: which station (cauldron or table) and whether it worked, played next. */
+    var brewResultPending by remember { mutableStateOf<Pair<Boolean, Boolean>?>(null) }
     /** When the level-up sparkles started, in [seconds]; negative when none. */
     var sparkleAt by remember { mutableFloatStateOf(-100f) }
     var celebratePending by remember { mutableStateOf(false) }
@@ -326,9 +331,11 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         chestsPending = GogoLog.pendingChests(ctx)
         crystals = GogoLog.redCrystals(ctx) to GogoLog.turquoiseCrystals(ctx)
         entries = withContext(Dispatchers.IO) { GogoLog.entries(ctx) }
-        s.newEntries.firstOrNull { it.kind == Kind.CRAFT }?.let {
-            sayCheckIn(Trips.brewDone())
-            Sound.play(Sound.Sfx.FOUND)
+        s.newEntries.firstOrNull { it.kind == Kind.CRAFT }?.let { e ->
+            val r = Craft.byId(e.items.firstOrNull())
+            val ok = e.items.getOrNull(1) != "fail"
+            brewResultPending = (r?.cauldron ?: true) to ok
+            interrupt++
         }
         if (s.newEntries.any { it.kind == Kind.FRIEND }) {
             pouic = true
@@ -494,14 +501,23 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         val purify = if (crystals.first > 0) 16 else 0
         // The research desk stays indoors (Scene tag); outdoors she reads nothing at a desk.
         val desk = if (Places.isOutdoor(place)) 0 else 30
-        // The cauldron bubbles: she tends it more often.
-        val brew = if (Craft.brewing(ctx) != null) 45 else 18
-        val options = listOf(Anim.READING to desk, Anim.PURIFY to purify, Anim.THINKING to 14, Anim.BREWING to brew,
+        // Something on the go: she tends it more often, at the cauldron (potions) or her little table (teas, snacks).
+        val making = Craft.brewing(ctx)
+        val brew = if (making != null) 45 else 18
+        val oldLook = Craft.oldBrewLook(ctx)
+        val station = when {
+            making != null && !making.cauldron -> Anim.CRAFT
+            oldLook -> Anim.BREWING
+            else -> Anim.BREW_V2
+        }
+        val options = listOf(Anim.READING to desk, Anim.PURIFY to purify, Anim.THINKING to 14, station to brew,
             Anim.EATING to 12, Anim.IDLE to 10)
             .filter { it.first != lastActivity && it.second > 0 }
         var roll = (Math.random() * options.sumOf { it.second }).toInt()
         val pick = options.first { roll -= it.second; roll < 0 }.first
         lastActivity = pick
+        // The new brewing and crafting loops play 3 or 4 times (Raphael, 2026-12-08).
+        if (pick == Anim.BREW_V2 || pick == Anim.CRAFT) return pick to pick.frames * pick.frameMs * (3 + (Math.random() * 2).toInt())
         return pick to (20_000L + (Math.random() * 10_000).toLong())
     }
 
@@ -858,6 +874,15 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                     sayCheckIn(Story.discoveryBubble(d))
                     cycles(Anim.DISCOVERY, 1)
                 }
+                brewResultPending != null -> {
+                    // One more stir, then the result: a bottle or crystal (success), or smoke and a sulk (failure).
+                    val (cauldron, ok) = brewResultPending!!
+                    brewResultPending = null
+                    val loop = if (cauldron) Anim.BREW_V2 else Anim.CRAFT
+                    playFrames(loop, 0 until loop.frames)
+                    if (ok) { Sound.play(Sound.Sfx.FOUND); sayCheckIn(Trips.brewDone()) } else sayCheckIn(Trips.brewFail(cauldron))
+                    cycles(if (cauldron) { if (ok) Anim.BREW_V2_OK else Anim.BREW_V2_FAIL } else { if (ok) Anim.CRAFT_OK else Anim.CRAFT_FAIL }, 1)
+                }
                 charging -> cycles(Anim.SLEEPING, 2)
                 stretchPending -> { stretchPending = false; cycles(Anim.STRETCHING, 1) }
                 tapPending -> { tapPending = false; cycles(Anim.THINKING, 1) }
@@ -902,8 +927,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                     delay(cur.frameMs)
                     if (interrupt != token) break@loop
                 }
-                // Purify ends on her smile: hold it before the next crystal.
-                if (cur == Anim.PURIFY) {
+                // Purify ends on her smile, a brew on its result: hold it a moment.
+                if (cur == Anim.PURIFY || cur in BREW_RESULTS) {
                     delay(1_800)
                     if (interrupt != token) break@loop
                 }
@@ -1496,16 +1521,28 @@ private fun SettingsContent(
             PillButton("Use up today's idle steps", onFillIdle)
             PillButton("Crafting test kit", onCraftKit)
         }
+        val ctx = LocalContext.current
+        var oldLook by remember { mutableStateOf(Craft.oldBrewLook(ctx)) }
+        Text("Brewing look (style test):", color = Parch.Ink.copy(alpha = 0.8f), fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PillButton("Soft (new)", { oldLook = false; Craft.setOldBrewLook(ctx, false) }, selected = !oldLook)
+            PillButton("Chibi (old)", { oldLook = true; Craft.setOldBrewLook(ctx, true) }, selected = oldLook)
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PillButton("Next brew works", { Craft.forceNext(ctx, "ok") })
+            PillButton("Next brew fails", { Craft.forceNext(ctx, "fail") })
+        }
         Spacer(Modifier.height(20.dp))
     }
 }
 
 @Composable
 private fun FlowButtons(labels: List<String>, selected: Int, onPick: (Int) -> Unit) {
-    // Two rows are enough for the handful of options.
-    val half = (labels.size + 1) / 2
+    // Rows of at most 8 buttons, so they fit across the panel.
+    val perRow = 8
     Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(vertical = 4.dp)) {
-        listOf(0 until half, half until labels.size).forEach { range ->
+        (labels.indices step perRow).map { it until minOf(it + perRow, labels.size) }.forEach { range ->
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (i in range) PillButton(labels[i], { onPick(i) }, selected = i == selected)
             }
