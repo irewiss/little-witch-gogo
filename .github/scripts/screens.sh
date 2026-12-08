@@ -150,11 +150,18 @@ sleep 1
 adb shell input tap 1302 1014
 sleep 2
 shot 35-map-zoomed
-launch --ez skipWelcome true --es panel map --ez mapDemo true
+launch --ez skipWelcome true --es panel map --ez mapDemo true --ez idleFull true
 sleep 18
 adb shell input tap 1302 1014
+sleep 1
+adb shell input tap 1302 1014
+sleep 1
+# Drag Home Ground to the middle of the screen, so its ley lines (and their fireflies) show.
+adb shell input swipe 1000 600 1330 870 600
 sleep 2
 shot 37-map-second-zoomed
+sleep 1
+shot 38-map-fireflies-later
 section main
 launch --ez skipWelcome true --ez settings true
 sleep 18
