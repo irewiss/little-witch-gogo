@@ -34,7 +34,7 @@ const val TRAIL_ZOOM = 0.75f
 
 /**
  * One Trail per Location (Raphael's 5-layer art, 2026-12-08), keyed and made to tile in /home/user/trail3 and trail4.
- * The walk toward a Location uses its Trail; the others use Mouhtsue's until their art exists.
+ * The walk toward a Location uses its Trail (see [Trails.forWalk]).
  */
 class TrailSpec(val name: String, val sky: Pair<Float, Float>, val far: Pair<Float, Float>, val mid: Pair<Float, Float>,
     val ground: Pair<Float, Float>, val front: Pair<Float, Float>)
@@ -43,10 +43,17 @@ object Trails {
     val MOUHTSUE = TrailSpec("mouhtsue", 0f to 2f, 93f to 1.2f, 367f to 0.6f, 472f to 1.1f, 0f to 2f)
     /** Raphael: the sea horizon sits about mid-screen so it shows above the path. */
     val FUKUYAMOUH = TrailSpec("fukuyamouh", 0f to 2f, 149f to 1.36f, 270f to 0.8f, 452f to 1.1f, 0f to 2f)
-    fun forLocation(id: Int?): TrailSpec = when (id) {
+    /** Raphael asked whether the big crystal sat too low: its tip shows at about a quarter of the screen height. */
+    val KAMOUNARIMON = TrailSpec("kamounarimon", 0f to 2f, 100f to 0.9f, 346.4f to 0.8f, 485f to 1.1f, 0f to 2f)
+    /** The Trail drawn for a Location, or null where none exists yet. */
+    fun of(id: Int?): TrailSpec? = when (id) {
+        8 -> MOUHTSUE
         11 -> FUKUYAMOUH
-        else -> MOUHTSUE
+        9 -> KAMOUNARIMON
+        else -> null
     }
+    /** The walk toward [dest] uses its Trail; without one, the Trail of the Location she leaves. */
+    fun forWalk(dest: Int?, from: Int?): TrailSpec = of(dest) ?: of(from) ?: MOUHTSUE
 }
 
 fun loadTrailArt(ctx: Context, spec: TrailSpec = Trails.MOUHTSUE): TrailArt {

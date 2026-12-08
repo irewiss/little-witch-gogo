@@ -609,7 +609,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
             else -> Atlas.nextLocation(ctx) ?: others.randomOrNull()
         }
         trailTo = dest
-        trailSpec = Trails.forLocation(dest?.id)
+        trailSpec = Trails.forWalk(dest?.id, here.id)
         trailExploring = dest == null || !Atlas.isOpen(ctx, dest)
         dest?.let { Atlas.setTrailCap(ctx, it) }
         if (teleportIn) teleport(Places.TRAIL, Trips.trailStart(trailExploring)) else { ensureBg(Places.TRAIL); place = Places.TRAIL }
