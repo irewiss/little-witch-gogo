@@ -315,11 +315,11 @@ fun MapPanel(
                     drawCircle(Brush.radialGradient(listOf(RingGold.copy(alpha = 0.35f), Color.Transparent), c, 60f * k), 60f * k, c, blendMode = BlendMode.Screen)
                     drawCircle(RingGold, 27f * k, c, style = Stroke(6f * k))
                     if (st.target == loc.id && loc.id != st.here?.id) drawCircle(RingGold.copy(alpha = 0.4f + 0.6f * pulse), 38f * k, c, style = Stroke(3f * k))
-                    val label = measurer.measure(loc.name, TextStyle(color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp))
+                    val label = measurer.measure(loc.name, TextStyle(color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 12.75.sp))
                     // Home's name below its ring, the others above, so close neighbours don't overlap.
                     val lx = c.x - label.size.width / 2f
                     val ly = if (loc.id == Atlas.HOME_ID) c.y + 32f * k else c.y - 32f * k - label.size.height - 4f
-                    drawRoundRect(HudBrown.copy(alpha = 0.85f), Offset(lx - 8f, ly - 2f), Size(label.size.width + 16f, label.size.height + 4f),
+                    drawRoundRect(HudBrown.copy(alpha = 0.64f), Offset(lx - 8f, ly - 2f), Size(label.size.width + 16f, label.size.height + 4f),
                         androidx.compose.ui.geometry.CornerRadius(10f, 10f))
                     drawText(label, topLeft = Offset(lx, ly))
                     }
