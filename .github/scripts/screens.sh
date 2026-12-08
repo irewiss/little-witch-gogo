@@ -165,10 +165,13 @@ sleep 1
 shot 38-map-fireflies-later
 section settings
 launch --ez skipWelcome true --ez settings true
-sleep 18
-adb shell input swipe 1800 900 1800 150 500
+sleep 35
+adb shell input swipe 1800 950 1800 150 800
 sleep 2
 shot 36-settings-scroll
+adb shell input swipe 1800 950 1800 150 800
+sleep 2
+shot 39-settings-bottom
 
 SKIP=false
 adb logcat -d -b crash > screens/crash.txt || true
