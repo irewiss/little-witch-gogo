@@ -147,14 +147,16 @@ private fun DrawScope.fireflies(pts: List<Offset>, t: Float, seed: Int, k: Float
         val ph = t / period + i * 0.37f + seed * 0.13f
         val cycle = kotlin.math.floor(ph).toInt()
         val life = ph - cycle
-        val alpha = sin(life * Math.PI.toFloat()).let { it * it }
+        val alpha = sin(life * Math.PI.toFloat()).coerceIn(0f, 1f)
         val h = ((cycle * 7919 + i * 104729 + seed * 1299709) and 0x7fffffff) % 1000 / 1000f
         val c = pointAlong(pts, 0.08f + 0.84f * h)
         val ang = t * (1.4f + i * 0.3f) + i * 1.7f
         val r = (9f + 4f * (i % 2)) * u
         val p = Offset(c.x + kotlin.math.cos(ang) * r, c.y + sin(ang) * r * 0.7f)
-        drawCircle(Brush.radialGradient(listOf(FireflyGlow.copy(alpha = 0.85f * alpha), FireflyGlow.copy(alpha = 0.3f * alpha), Color.Transparent), p, 11f * u), 11f * u, p)
-        drawCircle(FireflyCore.copy(alpha = alpha), 2.4f * u, p)
+        drawCircle(Brush.radialGradient(0f to FireflyGlow.copy(alpha = 0.95f * alpha), 0.35f to FireflyGlow.copy(alpha = 0.45f * alpha),
+            1f to Color.Transparent, center = p, radius = 16f * u), 16f * u, p)
+        drawCircle(FireflyGlow.copy(alpha = 0.9f * alpha), 4.5f * u, p)
+        drawCircle(FireflyCore.copy(alpha = alpha), 2.8f * u, p)
     }
 }
 
