@@ -32,10 +32,11 @@ launch --ez skipWelcome true
 sleep 20
 shot 02-atelier-studying
 
-section main
+section settings
 launch --ez skipWelcome true --ez settings true
 sleep 20
 shot 03-settings
+section main
 
 launch --ez skipWelcome true --es force EXPLORING --ez demoData true
 sleep 18
@@ -162,7 +163,7 @@ sleep 2
 shot 37-map-second-zoomed
 sleep 1
 shot 38-map-fireflies-later
-section main
+section settings
 launch --ez skipWelcome true --ez settings true
 sleep 18
 shot 36-settings-scroll

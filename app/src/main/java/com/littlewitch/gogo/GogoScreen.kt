@@ -20,6 +20,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -1434,6 +1436,7 @@ private fun PermissionRow(label: String, detail: String, granted: Boolean, actio
             Text(label, color = Parch.Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
             Text(detail, color = Parch.Ink.copy(alpha = 0.7f), fontSize = 12.sp)
         }
+        Spacer(Modifier.width(8.dp))
         if (granted) {
             Text("✓ On", color = Parch.Accent, fontSize = 14.sp, fontWeight = FontWeight.Bold)
         } else {
@@ -1449,6 +1452,8 @@ private fun PillButton(text: String, onClick: () -> Unit, selected: Boolean = fa
         color = Parch.Ink,
         fontSize = 13.sp,
         fontWeight = FontWeight.Bold,
+        maxLines = 1,
+        softWrap = false,
         modifier = Modifier.clip(RoundedCornerShape(20.dp))
             .background(if (selected) Gold else Parch.Ink.copy(alpha = 0.07f))
             .border(1.dp, Parch.Gold, RoundedCornerShape(20.dp))
@@ -1491,7 +1496,7 @@ private fun SettingsContent(
         Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Interface size", color = Parch.Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             val sizes = listOf("Small" to 0.72f, "Medium" to 0.85f, "Large" to 1f)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.padding(start = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 sizes.forEach { (label, v) -> PillButton(label, { onUiScale(v) }, selected = kotlin.math.abs(uiScale - v) < 0.01f) }
             }
         }
@@ -1501,6 +1506,7 @@ private fun SettingsContent(
                 Text("A note from Gogo", color = Parch.Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                 Text("At most one a day, when you haven't visited for a while.", color = Parch.Ink.copy(alpha = 0.6f), fontSize = 12.sp)
             }
+            Spacer(Modifier.width(8.dp))
             PillButton(if (noteOn) "On" else "Off", { onNote(!noteOn) }, selected = noteOn)
         }
 
@@ -1519,30 +1525,23 @@ private fun SettingsContent(
                 "Unlocks: ${snap?.unlocksToday ?: "—"} · Charging: ${if (charging) "yes" else "no"}\n$liveInfo",
             color = Parch.Ink.copy(alpha = 0.7f), fontSize = 12.sp
         )
-        Spacer(Modifier.height(10.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Spacer(Modifier.height(2.dp))
+        ButtonFlow {
             PillButton("Update log now", onSync)
             PillButton("Erase log", onClear)
-        }
-        Spacer(Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             PillButton("Send Gogo's note", onTestNote)
             PillButton("Open next Location", onOpenNext)
-        }
-        Spacer(Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             PillButton("Use up today's idle steps", onFillIdle)
             PillButton("Crafting test kit", onCraftKit)
         }
         val ctx = LocalContext.current
         var oldLook by remember { mutableStateOf(Craft.oldBrewLook(ctx)) }
         Text("Look of the new animations (style test): brewing, research, discoveries", color = Parch.Ink.copy(alpha = 0.8f), fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ButtonFlow {
             PillButton("Soft (new)", { oldLook = false; Craft.setOldBrewLook(ctx, false) }, selected = !oldLook)
             PillButton("Chibi (old)", { oldLook = true; Craft.setOldBrewLook(ctx, true) }, selected = oldLook)
         }
-        Spacer(Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ButtonFlow {
             PillButton("Next brew works", { Craft.forceNext(ctx, "ok") })
             PillButton("Next brew fails", { Craft.forceNext(ctx, "fail") })
         }
@@ -1550,17 +1549,21 @@ private fun SettingsContent(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FlowButtons(labels: List<String>, selected: Int, onPick: (Int) -> Unit) {
-    // Rows of at most 8 buttons, so they fit across the panel.
-    val perRow = 8
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(vertical = 4.dp)) {
-        (labels.indices step perRow).map { it until minOf(it + perRow, labels.size) }.forEach { range ->
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                for (i in range) PillButton(labels[i], { onPick(i) }, selected = i == selected)
-            }
-        }
+    // Wraps to as many lines as the panel needs, so buttons keep their width.
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+        labels.forEachIndexed { i, l -> PillButton(l, { onPick(i) }, selected = i == selected) }
     }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ButtonFlow(content: @Composable () -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) { content() }
 }
 
 @Composable
