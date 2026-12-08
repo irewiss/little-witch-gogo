@@ -144,6 +144,13 @@ object Story {
 
     fun tapped(): String = listOf("Hey! That tickles.", "Yes? I'm listening!", "Boop. Hi!", "Careful, my hat!").pick()
 
+    /** Tapped while she naps on the charger: she stirs and sleeps on. */
+    fun sleepyTap(): String = listOf("Mmh… five more minutes…", "Zzz… not the kettle… zzz", "Mm? Still charging… so am I.").pick()
+
+    /** Unplugged after a long nap. */
+    fun wokeUp(): String = listOf("*yawn* That was a proper nap. Where were we?", "Unplugged! Fully charged, both of us.",
+        "Awake! I dreamt the kettle boiled itself.").pick()
+
     fun back(steps: Long): String = "I'm back! ${steps(steps)} of exploring. Look in the log!"
 
     fun exploreLevel(lv: Int): String = listOf(

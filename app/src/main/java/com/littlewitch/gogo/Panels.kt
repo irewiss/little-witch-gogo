@@ -501,3 +501,23 @@ fun BrewReadyToast(r: Recipe, onOpen: () -> Unit, modifier: Modifier = Modifier)
         }
     }
 }
+
+/** Small card when a new Location or Hidden Scene opens; tap to see it on the map. */
+@Composable
+fun PlaceToast(loc: Location, headline: String, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        modifier.clip(RoundedCornerShape(14.dp)).background(PanelBg.copy(alpha = 0.95f))
+            .border(2.dp, PanelGold, RoundedCornerShape(14.dp))
+            .clickable(onClick = onOpen)
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Image(painterResource(R.drawable.item_map_corner), null, Modifier.size(34.dp))
+        Spacer(Modifier.width(10.dp))
+        Column {
+            Text(headline, color = PanelGold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text(loc.name, color = Color.White, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 19.sp, style = Lnum)
+            Text("Tap to see it on the map", color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp)
+        }
+    }
+}

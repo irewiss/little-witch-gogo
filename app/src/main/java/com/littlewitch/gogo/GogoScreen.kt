@@ -148,6 +148,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     }
     LaunchedEffect(place) { withContext(Dispatchers.IO) { Atlas.setScene(ctx, place) } }
     var muted by remember { mutableStateOf(Sound.muted) }
+    var onSilent by remember { mutableStateOf(prefs.getBoolean("playOnSilent", false)) }
     /** "Interface size" setting: Small 0.72, Medium 0.85 (default), Large 1.0. */
     var uiScale by remember { mutableFloatStateOf(prefs.getFloat("uiScale", 0.85f)) }
     // Ambience follows the place, and stops while the app is in the background.
@@ -195,6 +196,13 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
      */
     var autoExplore by remember { mutableStateOf(prefs.getBoolean("autoExplore", false)) }
     fun setAutoExplore(on: Boolean) { autoExplore = on; prefs.edit().putBoolean("autoExplore", on).apply() }
+    /**
+     * A short note at the top of the screen, over any open window (her bubble is hidden behind windows).
+     * [second] true: show it even with no window open (the "press Back again" hint).
+     */
+    var banner by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
+    var bannerId by remember { mutableIntStateOf(0) }
+    fun showBanner(text: String, always: Boolean = false) { banner = text to always; bannerId++ }
     /** The "felt your steps" line waits until the Trail's destination is known. */
     var autoLinePending by remember { mutableStateOf(false) }
     fun autoSwitchToExplore() {
@@ -203,7 +211,21 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         GogoLog.setMode(ctx, Mode.EXPLORE)
         setAutoExplore(true)
         autoLinePending = true
+        showBanner("Felt your steps: Explore is on")
     }
+    /** She uses a brew from the shelf: a sip or a bite, even if it wakes her from a nap. */
+    var drinkPending by remember { mutableStateOf(false) }
+    /** Tapped while napping: she stirs, mumbles, and sleeps on. */
+    var stirPending by remember { mutableStateOf(false) }
+    /** When the current nap on the charger began (0 when not napping). */
+    var napSince by remember { mutableLongStateOf(0L) }
+    /** A new Location (or Hidden Scene) just opened: a card offers to show it on the map. */
+    var newPlace by remember { mutableStateOf<Pair<Location, String>?>(null) }
+    var mapFocus by remember { mutableStateOf<Location?>(null) }
+    /** First time Explore is picked without the step permission: ask once. */
+    var askStepsForExplore by remember { mutableStateOf(false) }
+    /** Back pressed once on the main screen: a second press within 2.5 s leaves. */
+    var backArmedAt by remember { mutableLongStateOf(0L) }
     /** Brew tapped: she leaves her nap (or whatever she does) and tends it for a few loops. */
     var brewWake by remember { mutableStateOf(false) }
 
@@ -389,6 +411,23 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
             if (ok && r != null) brewReady = r
             interrupt++
         }
+        // A Location opened (ley line complete) or a Hidden Scene became reachable: a card offers the map.
+        s.newEntries.lastOrNull { it.kind == Kind.LEVEL && it.signal.startsWith("New Location: ") }?.let { e ->
+            Atlas.playable.firstOrNull { it.name == e.signal.removePrefix("New Location: ") }?.let { newPlace = it to "New Location" }
+        }
+        run {
+            val lv = Levels.research(GogoLog.researchMinutes(ctx, maxOf(s.phoneMinutesToday, appMin))).level
+            val reachable = Atlas.opened(ctx).filter { it.hidden != null && lv >= it.hiddenResearch }.map { it.id }.toSet()
+            val known = prefs.getStringSet("hiddenSeen", null)
+            if (known == null) prefs.edit().putStringSet("hiddenSeen", reachable.map { it.toString() }.toSet()).apply()
+            else {
+                val fresh = reachable.filter { it.toString() !in known }
+                if (fresh.isNotEmpty()) {
+                    Atlas.byId(fresh.first())?.let { newPlace = it to "Hidden Scene found: ${it.hidden?.name}" }
+                    prefs.edit().putStringSet("hiddenSeen", reachable.map { it.toString() }.toSet()).apply()
+                }
+            }
+        }
         if (s.newEntries.any { it.kind == Kind.FRIEND }) {
             pouic = true
             sayCheckIn("An otter followed me home! I'm calling him Pouic. Can we keep him?")
@@ -490,7 +529,13 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
             // Some phones hold step events back: ask the counter directly too.
             if (stepPerm) withContext(Dispatchers.IO) { Signals.readStepCounter(ctx, 2_000) }?.let { onCounter(System.currentTimeMillis(), it) }
             val c = Signals.isCharging(ctx)
-            if (c != charging) { charging = c; interrupt++ }
+            if (c != charging) {
+                // Unplugged after a nap of 10 minutes or more: she wakes with a stretch.
+                if (!c && napSince > 0 && t - napSince >= 10 * 60_000L) { stretchPending = true; say(Story.wokeUp()) }
+                napSince = if (c) t else 0L
+                charging = c
+                interrupt++
+            }
             // Stopped for 20 seconds: the outing is over.
             if (walking && System.currentTimeMillis() - lastStepAt > 20_000) {
                 walking = false
@@ -696,6 +741,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
             setAutoExplore(false)
             if (mode == Mode.EXPLORE) { mode = Mode.FOCUS; GogoLog.setMode(ctx, Mode.FOCUS) }
             sayCheckIn(Trips.backToFocus(Craft.brewing(ctx) != null))
+            showBanner("Walk over: back to Focus")
         }
         refresh(liveCounter.takeIf { it >= 0 }, holdWalk = false)
     }
@@ -967,6 +1013,14 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                     val loop = when { r != null && !r.cauldron -> Anim.CRAFT; Craft.oldBrewLook(ctx) -> Anim.BREWING; else -> Anim.BREW_V2 }
                     cycles(loop, 3)
                 }
+                drinkPending -> { drinkPending = false; cycles(Anim.EATING, 1) }
+                stirPending && charging -> {
+                    // A sleepy stir (the start of her stretch, and back), then she sleeps on.
+                    stirPending = false
+                    playFrames(Anim.STRETCHING, 0 until 3)
+                    playFrames(Anim.STRETCHING, 2 downTo 0)
+                    cycles(Anim.SLEEPING, 2)
+                }
                 charging -> cycles(Anim.SLEEPING, 2)
                 stretchPending -> { stretchPending = false; cycles(Anim.STRETCHING, 1) }
                 tapPending -> { tapPending = false; cycles(Anim.THINKING, 1) }
@@ -1214,15 +1268,25 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                 Discoveries.found(ctx).lastOrNull()?.let { Discoveries.byId(it) }?.let { d -> newDiscovery = d; discoveryPending = d }
             }
             if (brewReady == r) brewReady = null
+            drinkPending = true
             craftTick++
             interrupt++
         }
     }
 
     // Android Back closes the window on top (Map and Inventory close their own small windows first); on the main screen it leaves.
-    BackHandler(enabled = !showWelcome && (brewAsk != null || useAsk != null || eraseAsk || replay != null || away != null ||
-        showGrimoire || showCraft || showInventory || showSteps || showSettings || showLog || showMap)) {
+    // The screen stays awake while she researches or explores with you watching, and may sleep while you walk:
+    // a phone in a pocket must not press buttons (Raphael, 2026-12-08).
+    LaunchedEffect(walking) {
+        (ctx as? android.app.Activity)?.window?.let { w ->
+            val flag = android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+            if (walking) w.clearFlags(flag) else w.addFlags(flag)
+        }
+    }
+
+    BackHandler(enabled = !showWelcome) {
         when {
+            askStepsForExplore -> askStepsForExplore = false
             brewAsk != null -> brewAsk = null
             useAsk != null -> useAsk = null
             eraseAsk -> eraseAsk = false
@@ -1233,8 +1297,11 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
             showInventory -> closeInventory()
             showSteps -> showSteps = false
             showSettings -> showSettings = false
-            showMap -> showMap = false
+            showMap -> { showMap = false; mapFocus = null }
             showLog -> showLog = false
+            // Main screen: leaving stops research, so it takes a second press (Raphael, 2026-12-08).
+            System.currentTimeMillis() - backArmedAt < 2_500 -> { backArmedAt = 0L; (ctx as? android.app.Activity)?.moveTaskToBack(true) }
+            else -> { backArmedAt = System.currentTimeMillis(); showBanner("Press Back again to leave Gogo", always = true) }
         }
     }
 
@@ -1267,8 +1334,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                     detectTapGestures { p ->
                         if (a != null && a != Anim.TELEPORTING && scene.spriteRect(a, offsetX).contains(p)) {
                             Sound.play(Sound.Sfx.TAP)
-                            say(Story.tapped())
-                            tapPending = true
+                            if (a == Anim.SLEEPING) { say(Story.sleepyTap()); stirPending = charging }
+                            else { say(Story.tapped()); tapPending = true }
                             interrupt++
                         }
                     }
@@ -1385,7 +1452,17 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                     mode = m
                     GogoLog.setMode(ctx, m)
                     Sound.play(Sound.Sfx.CLICK)
-                    if (System.currentTimeMillis() > holdUntil) say(if (m == Mode.FOCUS) Trips.modeFocus() else Trips.modeExplore(idleCapped))
+                    val brewing = Craft.brewing(ctx) != null
+                    if (System.currentTimeMillis() > holdUntil) say(when {
+                        m == Mode.FOCUS -> Trips.modeFocus()
+                        brewing -> Trips.brewWaits()
+                        else -> Trips.modeExplore(idleCapped)
+                    })
+                    // First Explore without step permission: ask once, with the reason.
+                    if (m == Mode.EXPLORE && !stepPerm && Signals.hasStepSensor(ctx) && !prefs.getBoolean("askedStepsExplore", false)) {
+                        prefs.edit().putBoolean("askedStepsExplore", true).apply()
+                        askStepsForExplore = true
+                    }
                     interrupt++
                 }
             }
@@ -1406,7 +1483,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                 )
             }
             MapPanel(
-                st,
+                st, focus = mapFocus,
                 onTarget = { Atlas.setTarget(ctx, it); atlasTick++ },
                 onWalkThere = { id ->
                     Sound.play(Sound.Sfx.CLICK)
@@ -1432,7 +1509,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                     if (on && Atlas.stayScene(ctx) == null) Atlas.setStayScene(ctx, place.takeIf { it != Places.TRAIL } ?: Places.ATELIER)
                     atlasTick++
                 },
-                onClose = { showMap = false },
+                onClose = { showMap = false; mapFocus = null },
             )
         }
 
@@ -1451,6 +1528,10 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                         finds.isNotEmpty() -> { invOn = finds.maxByOrNull { it.rarity }; showInventory = true }
                         e.kind == Kind.CRAFT -> { craftOn = Craft.byId(e.items.firstOrNull()); showCraft = true; Craft.markSeen(ctx) }
                         e.kind == Kind.CHEST && !e.signal.contains("research") -> { invOn = null; showInventory = true }
+                        e.kind == Kind.LEVEL && e.signal.startsWith("New Location: ") -> {
+                            mapFocus = Atlas.playable.firstOrNull { it.name == e.signal.removePrefix("New Location: ") }
+                            closeAll(); showMap = true
+                        }
                         else -> replay = e
                     }
                 }
@@ -1495,9 +1576,18 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                     Modifier.align(Alignment.TopCenter).padding(top = 12.dp))
             }
         }
-        // A brew is ready (after any discovery card): tap to open Craft and use it.
+        // A new Location or Hidden Scene (after any discovery card): tap to see it on the map.
+        val np = newPlace
+        if (np != null && toast == null && !showGrimoire && !showInventory && !showSettings && !showLog && !showSteps && !showMap && !showCraft && away == null) {
+            LaunchedEffect(np) { delay(12_000); if (newPlace == np) newPlace = null }
+            CompositionLocalProvider(LocalDensity provides hudDensity) {
+                PlaceToast(np.first, np.second, onOpen = { newPlace = null; Sound.play(Sound.Sfx.CLICK); closeAll(); mapFocus = np.first; showMap = true },
+                    Modifier.align(Alignment.TopCenter).padding(top = 12.dp))
+            }
+        }
+        // A brew is ready (after any discovery or place card): tap to open Craft and use it.
         val ready = brewReady
-        if (ready != null && toast == null && !showGrimoire && !showInventory && !showSettings && !showLog && !showSteps && !showMap && !showCraft && away == null) {
+        if (ready != null && toast == null && np == null && !showGrimoire && !showInventory && !showSettings && !showLog && !showSteps && !showMap && !showCraft && away == null) {
             LaunchedEffect(ready) { delay(12_000); if (brewReady == ready) brewReady = null }
             CompositionLocalProvider(LocalDensity provides hudDensity) {
                 BrewReadyToast(ready, onOpen = { brewReady = null; openCraft() },
@@ -1523,6 +1613,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                     force = force, onForce = { force = it; interrupt++ },
                     forceTod = forceTod, onForceTod = { forceTod = it },
                     muted = muted, onMuted = { muted = it; Sound.setMuted(it) },
+                    onSilent = onSilent, onOnSilent = { onSilent = it; Sound.setPlayOnSilent(it) },
                     uiScale = uiScale, onUiScale = { uiScale = it; prefs.edit().putFloat("uiScale", it).apply() },
                     noteOn = noteOn,
                     onNote = { on ->
@@ -1554,6 +1645,12 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                 },
                 onNo = { brewAsk = null })
         }
+        if (askStepsForExplore) {
+            ConfirmScroll("Let Gogo feel your steps?",
+                "Explore works without it, but then only idle steps count. With it, your real steps count 25% more and send her out as soon as you walk.",
+                yes = "Allow", no = "Not now",
+                onYes = { askStepsForExplore = false; askSteps() }, onNo = { askStepsForExplore = false })
+        }
         useAsk?.let { (r, q) ->
             ConfirmScroll(q, null, yes = "Use it", no = "Keep it",
                 onYes = { useAsk = null; useBrew(r) }, onNo = { useAsk = null })
@@ -1568,6 +1665,17 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                     scope.launch { refresh() }
                 },
                 onNo = { eraseAsk = false })
+        }
+
+        // The note at the top: over windows (her bubble is hidden there), or always for the Back hint.
+        val bn = banner
+        val windowOpen = showGrimoire || showCraft || showInventory || showSteps || showSettings || showLog || showMap || away != null
+        if (bn != null && (bn.second || windowOpen)) {
+            LaunchedEffect(bannerId) { delay(3_500); banner = null }
+            Text(bn.first, color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 16.sp,
+                modifier = Modifier.align(Alignment.TopCenter).padding(top = 10.dp).clip(RoundedCornerShape(20.dp))
+                    .background(HudBrown.copy(alpha = 0.94f)).border(1.5.dp, Gold, RoundedCornerShape(20.dp))
+                    .padding(horizontal = 16.dp, vertical = 6.dp))
         }
 
         val aw = away
@@ -1689,6 +1797,7 @@ private fun SettingsContent(
     force: Force, onForce: (Force) -> Unit,
     forceTod: TimeOfDay?, onForceTod: (TimeOfDay?) -> Unit,
     muted: Boolean, onMuted: (Boolean) -> Unit,
+    onSilent: Boolean, onOnSilent: (Boolean) -> Unit,
     uiScale: Float, onUiScale: (Float) -> Unit,
     noteOn: Boolean, onNote: (Boolean) -> Unit, onTestNote: () -> Unit, onOpenNext: () -> Unit, onFillIdle: () -> Unit, onCraftKit: () -> Unit,
     onSync: () -> Unit, onClear: () -> Unit, devTools: Boolean,
@@ -1710,6 +1819,17 @@ private fun SettingsContent(
         Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Sound", color = Parch.Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             PillButton(if (muted) "🔇 Off" else "🔊 On", { onMuted(!muted) }, selected = !muted)
+        }
+        Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("When the phone is on silent", color = Parch.Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Text("Gogo keeps quiet on silent or vibrate, unless you let her play.", color = Parch.Ink.copy(alpha = 0.6f), fontSize = 12.sp)
+            }
+            Spacer(Modifier.width(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                PillButton("Quiet", { onOnSilent(false) }, selected = !onSilent)
+                PillButton("Play", { onOnSilent(true) }, selected = onSilent)
+            }
         }
         Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Interface size", color = Parch.Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))

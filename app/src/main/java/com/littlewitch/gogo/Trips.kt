@@ -170,6 +170,12 @@ object Trips {
         "Books down, boots on. $dest, here we come.",
     ).pick()
 
+    /** Explore picked by hand while something brews. */
+    fun brewWaits(): String = listOf(
+        "Off exploring! The brew will wait for me.",
+        "The cauldron can simmer down. It'll wait till I'm back in Focus.",
+    ).pick()
+
     /** The walk that switched Explore on is over: back to Focus. */
     fun backToFocus(brewing: Boolean): String = if (brewing) listOf(
         "Good walk! Back to my books, and my brew is bubbling again.",

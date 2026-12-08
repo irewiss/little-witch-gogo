@@ -205,6 +205,8 @@ fun MapPanel(
     onWalkThere: (Int) -> Unit,
     onStay: (Boolean) -> Unit,
     onClose: () -> Unit,
+    /** Open with this Location's window (a new Location card or log line). */
+    focus: Location? = null,
 ) {
     val ctx = LocalContext.current
     var art by remember { mutableStateOf<Pair<ImageBitmap, ImageBitmap>?>(null) }
@@ -213,7 +215,7 @@ fun MapPanel(
     }
     var t by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) { val s0 = System.nanoTime(); while (true) withFrameNanos { t = (it - s0) / 1e9f } }
-    var selected by remember { mutableStateOf<Location?>(st.here) }
+    var selected by remember { mutableStateOf<Location?>(focus ?: st.here) }
     var zoom by remember { mutableFloatStateOf(1f) }
     var pan by remember { mutableStateOf(Offset.Zero) }
     val measurer = rememberTextMeasurer()
