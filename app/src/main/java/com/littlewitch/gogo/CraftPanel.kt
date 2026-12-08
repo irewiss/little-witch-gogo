@@ -133,7 +133,9 @@ private fun SmallButton(text: String, enabled: Boolean, onClick: () -> Unit) {
 @Composable
 private fun RecipeCard(r: Recipe, known: Boolean, have: Map<String, Int>, turquoise: Int, cauldronFree: Boolean, focused: Boolean,
                        onItem: (String) -> Unit, onBrew: () -> Unit) {
-    val short = r.ingredients.any { (id, n) -> (have[id] ?: 0) < n } || turquoise < r.turquoise
+    val ctx = LocalContext.current
+    val left = remember(r, have, cauldronFree) { Craft.leftToday(ctx, r) }
+    val short = r.ingredients.any { (id, n) -> (have[id] ?: 0) < n } || turquoise < r.turquoise || left == 0
     /** The greyed Brew button was tapped: say what's missing. */
     var why by remember(r, have, turquoise, cauldronFree) { mutableStateOf(false) }
     Row(
@@ -154,7 +156,8 @@ private fun RecipeCard(r: Recipe, known: Boolean, have: Map<String, Int>, turquo
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(r.name, color = Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                 Spacer(Modifier.width(6.dp))
-                Text("${r.kind} · ${Story.duration(r.brewMin.toLong())} to brew", color = Parch.Ink.copy(alpha = 0.55f), fontSize = 11.sp, style = Lnum)
+                Text("${r.kind} · ${Story.duration(r.brewMin.toLong())} to brew" + (left?.let { " · $it of ${r.perDay} left today" } ?: ""),
+                    color = Parch.Ink.copy(alpha = 0.55f), fontSize = 11.sp, style = Lnum)
             }
             Text(r.effectText, color = Parch.Accent, fontSize = 12.sp, fontWeight = FontWeight.Bold, style = Lnum)
             Text(r.note, color = Parch.Ink.copy(alpha = 0.7f), fontSize = 11.sp, fontStyle = FontStyle.Italic, maxLines = 2)
@@ -180,6 +183,7 @@ private fun RecipeCard(r: Recipe, known: Boolean, have: Map<String, Int>, turquo
                 } + listOfNotNull((r.turquoise - turquoise).takeIf { it > 0 }?.let { "$it more turquoise crystal${if (it > 1) "s" else ""}" })
                 Text(
                     if (!cauldronFree) "The cauldron is busy. Wait for the current brew to finish."
+                    else if (left == 0) "That's ${r.perDay} today already. More tomorrow!"
                     else "Needs " + missing.joinToString(", ") + ".",
                     color = Short, fontSize = 12.sp, fontWeight = FontWeight.Bold, style = Lnum)
             }
