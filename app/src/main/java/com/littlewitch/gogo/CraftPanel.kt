@@ -55,6 +55,7 @@ fun CraftPanel(tick: Int, turquoise: Int, onBrew: (Recipe) -> Unit, onUse: (Reci
     val found = remember(tick) { Discoveries.found(ctx) }
     val have = remember(tick) { Loot.counts(ctx) }
     val boost = remember(tick) { GogoLog.brewBoost(ctx) }
+    val fresh = remember(tick) { Craft.fresh(ctx) }
     BigPanel("Crafting", onClose) {
         Row(Modifier.fillMaxSize()) {
             // Left: cauldron, crystals, shelf, active effects.
@@ -77,7 +78,11 @@ fun CraftPanel(tick: Int, turquoise: Int, onBrew: (Recipe) -> Unit, onUse: (Reci
                 Text("Explore finds the ingredients and the red crystals; Focus purifies them and brews.",
                     color = Parch.Ink.copy(alpha = 0.6f), fontSize = 11.sp, fontStyle = FontStyle.Italic)
                 Spacer(Modifier.height(4.dp))
-                Heading("The shelf")
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Heading("The shelf")
+                    // A brew finished since Craft was last closed.
+                    if (fresh) { Spacer(Modifier.width(6.dp)); NewDot(size = 12.dp) }
+                }
                 if (shelf.isEmpty()) {
                     Text("Nothing brewed yet.", color = Parch.Ink.copy(alpha = 0.6f), fontSize = 13.sp)
                 }

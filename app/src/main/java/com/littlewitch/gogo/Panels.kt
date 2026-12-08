@@ -198,12 +198,11 @@ private fun CrystalRow(@DrawableRes icon: Int, filter: ColorFilter?, n: Int, lab
 
 @Composable
 fun InventoryPanel(found: Map<Item, Int>, known: Set<Item>, explore: Levels.Lv, research: Levels.Lv, reds: Int, turquoise: Int, newIds: Set<String>,
-                   onView: (Item) -> Unit, onClose: () -> Unit, startOn: Item? = null) {
+                   onClose: () -> Unit, startOn: Item? = null, crystalsNew: Boolean = false) {
     var selected by remember { mutableStateOf<Item?>(startOn ?: known.filter { it.id in newIds }.maxByOrNull { it.rarity } ?: known.maxByOrNull { it.rarity }) }
     /** Filter tabs: everything, recipe ingredients, or the finds from her books. */
     var tab by remember { mutableStateOf(0) }
-    // Looking at an item clears its dot.
-    LaunchedEffect(selected) { selected?.let(onView) }
+    // Dots stay on while the Inventory is open; they clear when it closes (GogoScreen.seeInventory).
     /** The item held down: shown big, with its story on a small scroll. */
     var held by remember { mutableStateOf<Item?>(null) }
     BackHandler(enabled = held != null) { held = null }
@@ -213,6 +212,10 @@ fun InventoryPanel(found: Map<Item, Int>, known: Set<Item>, explore: Levels.Lv, 
             Column(Modifier.width(178.dp).fillMaxHeight().verticalScroll(rememberScrollState())) {
                 GogoPortrait(explore, research, Modifier.fillMaxWidth())
                 Spacer(Modifier.height(6.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Crystals", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    if (crystalsNew) { Spacer(Modifier.width(6.dp)); NewDot(size = 12.dp) }
+                }
                 CrystalRow(R.drawable.ui_ic_crystal, RedCrystal, reds, "red, to purify")
                 CrystalRow(R.drawable.ui_ic_crystal, null, turquoise, "purified")
                 Text("Research purifies one red crystal every 10 min.", color = Parch.Ink.copy(alpha = 0.55f), fontSize = 11.sp)
@@ -362,14 +365,13 @@ private fun loadThumb(ctx: Context, path: String): ImageBitmap? = try {
 } catch (e: Exception) { null }
 
 @Composable
-fun GrimoirePanel(foundIds: List<String>, explore: Levels.Lv, research: Levels.Lv, newIds: Set<String>, onView: (Discovery) -> Unit,
+fun GrimoirePanel(foundIds: List<String>, explore: Levels.Lv, research: Levels.Lv, newIds: Set<String>,
                   onClose: () -> Unit, startOn: Discovery? = null, onBrew: (Recipe) -> Unit = {}) {
     val have = remember(foundIds) { foundIds.toSet() }
     val firstNew = foundIds.lastOrNull { it in newIds }?.let { Discoveries.byId(it) }
     var kind by remember { mutableStateOf(startOn?.kind ?: firstNew?.kind ?: foundIds.lastOrNull()?.let { Discoveries.byId(it)?.kind } ?: DKind.SPELL) }
     var selected by remember { mutableStateOf(startOn ?: firstNew ?: foundIds.lastOrNull()?.let { Discoveries.byId(it) }) }
-    // Reading a discovery clears its dot.
-    LaunchedEffect(selected) { selected?.takeIf { it.id in have }?.let(onView) }
+    // Dots stay on while the Grimoire is open; they clear when it closes (GogoScreen.seeGrimoire).
     BigPanel("Grimoire", onClose) {
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             DKind.entries.forEach { k ->
