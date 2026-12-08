@@ -22,6 +22,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -100,6 +102,9 @@ class MapState(
     val stayScene: Place?,
     val currentScene: Place?,
     val outing: Boolean,
+    val mode: Mode = Mode.FOCUS,
+    /** Explore's idle steps are used up for today: she only walks when the phone does. */
+    val legsTired: Boolean = false,
 )
 
 /** Where a ley line toward [to] starts: an open Location joined to it by a road, else home. */
@@ -193,6 +198,8 @@ fun MapPanel(
     st: MapState,
     onTarget: (Int) -> Unit,
     onTeleport: (Place) -> Unit,
+    /** Walk to a Location now: Explore mode on, that Location as her destination. */
+    onWalkThere: (Int) -> Unit,
     onStay: (Boolean) -> Unit,
     onClose: () -> Unit,
 ) {
@@ -381,7 +388,8 @@ fun MapPanel(
         // The tapped Location.
         val sel = selected
         if (sel != null) {
-            LocationCard(sel, st, onTarget, onTeleport, Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = 12.dp))
+            LocationCard(sel, st, onTarget, onTeleport, onWalkThere, { selected = null },
+                Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = 8.dp))
         }
     }
 }
@@ -393,45 +401,68 @@ private fun MapPill(text: String, selected: Boolean, onClick: () -> Unit) {
             .border(1.dp, HudGoldLine, RoundedCornerShape(20.dp)).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 4.dp))
 }
 
+/**
+ * Raphael (2026-12-08): tapping a Location opens a small scroll with the two ways to get there:
+ * walk (Focus switches to Explore, the Location becomes her destination) or teleport, only to Scenes already unlocked.
+ */
 @Composable
-private fun LocationCard(loc: Location, st: MapState, onTarget: (Int) -> Unit, onTeleport: (Place) -> Unit, modifier: Modifier) {
+private fun LocationCard(loc: Location, st: MapState, onTarget: (Int) -> Unit, onTeleport: (Place) -> Unit,
+    onWalkThere: (Int) -> Unit, onDismiss: () -> Unit, modifier: Modifier) {
     val open = st.opened.any { it.id == loc.id }
     val nf = remember { NumberFormat.getIntegerInstance() }
-    Column(
-        modifier.widthIn(max = 330.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFFFFF4E2).copy(alpha = 0.96f))
-            .border(2.dp, HudGoldLine, RoundedCornerShape(14.dp)).padding(horizontal = 14.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(5.dp)
-    ) {
-        Text(loc.name, color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 20.sp)
-        if (!open) {
-            val isNext = st.next?.id == loc.id
-            Text(if (isNext && st.toNext != null) "Still in the fog. The ley line needs ${nf.format(st.toNext)} more steps."
-                else "Still in the fog.", color = HudBrown, fontFamily = Cormorant, fontSize = 15.sp)
-            if (!isNext) {
-                CardButton("Grow the ley line this way") { onTarget(loc.id) }
+    val ink = Parch.Ink
+    @Composable fun label(text: String) = Text(text, color = ink.copy(alpha = 0.75f), fontFamily = Cormorant,
+        fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp))
+    @Composable fun note(text: String) = Text(text, color = ink, fontFamily = Cormorant, fontSize = 15.sp)
+    val scenes = if (open) loc.scenes.size + (if (loc.hidden != null) 1 else 0) else 0
+    val tall = when {
+        !open -> 170
+        loc.id == st.here?.id -> 120 + scenes * 34
+        else -> 220 + scenes * 34
+    }.coerceAtMost(330)
+    ScrollWindow(modifier.width(380.dp).height(tall.dp).pointerInput(Unit) { detectTapGestures { } },
+        roller = 22.dp, padH = 14.dp, padV = 14.dp) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(loc.name, color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 21.sp,
+                modifier = Modifier.weight(1f))
+            Text("✕", color = ink, fontSize = 17.sp, modifier = Modifier.clickable(onClick = onDismiss).padding(6.dp))
+        }
+        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            if (!open) {
+                val isNext = st.next?.id == loc.id
+                note(if (isNext && st.toNext != null) "Still in the fog. The ley line needs ${nf.format(st.toNext)} more steps."
+                    else "Still in the fog. Nobody can teleport into a place they have never seen.")
+                if (!isNext) CardButton("Grow the ley line this way") { onTarget(loc.id) }
+                return@Column
             }
-            return@Column
-        }
-        Text(if (st.outing) "Tap a Scene: she'll go there after this walk." else "Tap a Scene and Gogo goes there.",
-            color = HudBrown.copy(alpha = 0.8f), fontFamily = Cormorant, fontSize = 14.sp)
-        loc.scenes.forEach { p ->
-            val here = p == st.currentScene
-            val stay = st.stay && p == st.stayScene
-            CardButton(p.name + (if (Places.isOutdoor(p)) " · outdoor" else " · indoor") + (if (here) " · here" else "") + (if (stay) " · stays here" else ""),
-                enabled = !here) { onTeleport(p) }
-        }
-        loc.hidden?.let { h ->
-            if (st.researchLv >= loc.hiddenResearch) {
-                CardButton("${h.name} · hidden" + (if (h == st.currentScene) " · here" else ""), enabled = h != st.currentScene) { onTeleport(h) }
-            } else {
-                Text("🔒 Hidden Scene · needs Research ${loc.hiddenResearch}", color = HudBrown.copy(alpha = 0.7f),
-                    fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+            if (loc.id != st.here?.id) {
+                label("Walk there")
+                when {
+                    st.outing && st.target == loc.id -> note("On her way ✓")
+                    st.target == loc.id && st.mode == Mode.EXPLORE -> note("She heads there on her next walk ✓")
+                    else -> CardButton(when {
+                        st.mode == Mode.FOCUS -> "Leave Focus and walk there"
+                        st.outing -> "Walk there next"
+                        else -> "Walk there"
+                    }) { onWalkThere(loc.id) }
+                }
+                if (st.legsTired) note("Her legs are tired today: she sets off as soon as you walk with your phone.")
             }
-        }
-        if (loc.id != st.here?.id) {
-            Spacer(Modifier.height(2.dp))
-            if (st.target == loc.id) CardButton("Walking here next ✓ (tap to wander instead)") { onTarget(0) }
-            else CardButton("Walk here next") { onTarget(loc.id) }
+            label(if (st.outing) "Teleport (after this walk)" else "Teleport")
+            loc.scenes.forEach { p ->
+                val here = p == st.currentScene
+                val stay = st.stay && p == st.stayScene
+                CardButton(p.name + (if (Places.isOutdoor(p)) " · outdoor" else " · indoor") + (if (here) " · here" else "") + (if (stay) " · stays here" else ""),
+                    enabled = !here) { onTeleport(p) }
+            }
+            loc.hidden?.let { h ->
+                if (st.researchLv >= loc.hiddenResearch) {
+                    CardButton("${h.name} · hidden" + (if (h == st.currentScene) " · here" else ""), enabled = h != st.currentScene) { onTeleport(h) }
+                } else {
+                    Text("🔒 Hidden Scene · needs Research ${loc.hiddenResearch}", color = ink.copy(alpha = 0.7f),
+                        fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                }
+            }
         }
     }
 }

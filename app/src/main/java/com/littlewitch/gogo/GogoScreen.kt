@@ -1260,11 +1260,24 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                     explorerLv = exploreLv.level, researchLv = researchLv.level,
                     stay = Atlas.stay(ctx), stayScene = Atlas.stayScene(ctx),
                     currentScene = place.takeIf { it != Places.TRAIL }, outing = outing,
+                    mode = mode, legsTired = mode == Mode.EXPLORE && idleCapped,
                 )
             }
             MapPanel(
                 st,
                 onTarget = { Atlas.setTarget(ctx, it); atlasTick++ },
+                onWalkThere = { id ->
+                    Sound.play(Sound.Sfx.CLICK)
+                    Atlas.setTarget(ctx, id)
+                    atlasTick++
+                    if (mode != Mode.EXPLORE) {
+                        mode = Mode.EXPLORE
+                        GogoLog.setMode(ctx, Mode.EXPLORE)
+                    }
+                    Atlas.byId(id)?.let { if (System.currentTimeMillis() > holdUntil) say(Trips.walkThere(it.name, idleCapped)) }
+                    interrupt++
+                    showMap = false
+                },
                 onTeleport = { p ->
                     Sound.play(Sound.Sfx.CLICK)
                     if (Atlas.stay(ctx)) Atlas.setStayScene(ctx, p)

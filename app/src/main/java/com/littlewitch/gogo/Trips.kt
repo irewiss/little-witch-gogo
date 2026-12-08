@@ -159,6 +159,16 @@ object Trips {
         "Off to ${p.name}! Circle, do your thing.",
     ).pick()
 
+    /** Picked on the Map: walk to [name] now. */
+    fun walkThere(name: String, tired: Boolean): String = if (tired) listOf(
+        "$name? Yes. My legs say tomorrow, unless you walk with me.",
+        "Boots on. If you take a few steps, I'll take mine.",
+    ).pick() else listOf(
+        "To $name, then! Books can wait.",
+        "Closing the book. $name, here I come.",
+        "Walking to $name. Pouic, keep up.",
+    ).pick()
+
     fun goingHome(): String = listOf(
         "You stopped! Time to go home, my pockets are full.",
         "Back to the Atelier! The kettle is waiting.",
