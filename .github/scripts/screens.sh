@@ -135,11 +135,16 @@ sleep 2
 shot 34-item-held
 launch --ez skipWelcome true --es panel map
 sleep 18
-adb shell input tap 1260 1030
+adb shell input tap 1302 1014
 sleep 1
-adb shell input tap 1260 1030
+adb shell input tap 1302 1014
 sleep 2
 shot 35-map-zoomed
+launch --ez skipWelcome true --es panel map --ez mapDemo true
+sleep 18
+adb shell input tap 1302 1014
+sleep 2
+shot 37-map-second-zoomed
 launch --ez skipWelcome true --ez settings true
 sleep 18
 shot 36-settings-scroll

@@ -27,14 +27,13 @@ object Atlas {
     const val DEMO_CAP = 4
     const val MAP_W = 1672f
     const val MAP_H = 941f
-    private const val K = 1672f / 1400f
-    /** Circle centres 1..24, measured on a 1400-wide copy of the map. */
+    /** Circle centres 1..24 on Raphael's painted map (2026-12-08), in its own 1672 x 941 pixels. Same circles and numbers as before. */
     private val POS = listOf(
-        340 to 180, 207 to 277, 320 to 377, 265 to 489, 168 to 558, 360 to 557, 200 to 683, 505 to 292,
-        584 to 320, 424 to 411, 586 to 450, 858 to 183, 754 to 262, 700 to 321, 1110 to 116, 1095 to 240,
-        1222 to 222, 1002 to 286, 990 to 384, 866 to 401, 700 to 477, 787 to 535, 1191 to 516, 1090 to 606,
+        403 to 202, 245 to 316, 382 to 439, 316 to 567, 201 to 649, 427 to 649, 235 to 790, 601 to 332,
+        698 to 367, 504 to 475, 700 to 520, 1024 to 214, 903 to 298, 847 to 369, 1326 to 131, 1306 to 272,
+        1465 to 256, 1199 to 327, 1184 to 445, 1037 to 466, 834 to 555, 945 to 622, 1419 to 597, 1303 to 706,
     )
-    fun pos(id: Int): Pt = POS[id - 1].let { (x, y) -> Pt(x * K, y * K) }
+    fun pos(id: Int): Pt = POS[id - 1].let { (x, y) -> Pt(x.toFloat(), y.toFloat()) }
 
     /** Land roads between circles; the second flag marks a Sky Bridge. */
     val ROADS = listOf(

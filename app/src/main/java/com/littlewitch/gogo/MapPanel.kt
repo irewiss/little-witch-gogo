@@ -1,5 +1,7 @@
 package com.littlewitch.gogo
 
+import androidx.compose.ui.graphics.StrokeJoin
+
 import androidx.compose.ui.graphics.TransformOrigin
 
 import androidx.compose.foundation.gestures.detectTransformGestures
@@ -66,7 +68,7 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-private val Ley = Color(0xFF5CFFAE)
+private val Ley = Color(0xFF39FF6A)
 private val LeyCore = Color(0xFFE2FFEE)
 private val RingGold = Color(0xFFFFD45A)
 private val CurseRed = Color(0xFFE0304A)
@@ -113,11 +115,16 @@ private fun wavy(a: Offset, b: Offset, upTo: Float, amp: Float): List<Offset> {
     }
 }
 
-private fun DrawScope.leyLine(pts: List<Offset>, k: Float, pulse: Float) {
+/**
+ * A thin, very bright green line edged in black so it reads on any part of the map (Raphael, 2026-12-08).
+ * [zoom] keeps it the same width on screen however far the map is zoomed in.
+ */
+private fun DrawScope.leyLine(pts: List<Offset>, k: Float, pulse: Float, zoom: Float = 1f) {
     val path = Path().apply { moveTo(pts[0].x, pts[0].y); pts.drop(1).forEach { lineTo(it.x, it.y) } }
-    drawPath(path, Ley.copy(alpha = 0.22f + 0.1f * pulse), style = Stroke(22f * k, cap = StrokeCap.Round), blendMode = BlendMode.Screen)
-    drawPath(path, Ley.copy(alpha = 0.55f), style = Stroke(9f * k, cap = StrokeCap.Round), blendMode = BlendMode.Screen)
-    drawPath(path, LeyCore, style = Stroke(3.2f * k, cap = StrokeCap.Round))
+    val u = k / zoom
+    drawPath(path, Color.Black.copy(alpha = 0.85f), style = Stroke(6.5f * u, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    drawPath(path, Ley.copy(alpha = 0.85f + 0.15f * pulse), style = Stroke(3.4f * u, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    drawPath(path, LeyCore, style = Stroke(1.2f * u, cap = StrokeCap.Round, join = StrokeJoin.Round))
 }
 
 /** A small cluster of red crystal shards: the curse wall. */
@@ -221,13 +228,15 @@ fun MapPanel(
             Canvas(Modifier.fillMaxSize()) {
                 val pulse = 0.5f + 0.5f * sin(t * 2.2f)
                 st.opened.filter { it.id != Atlas.HOME_ID }.forEach { loc ->
-                    leyLine(wavy(ml.o(leyOrigin(loc, st.opened.filter { it.id != loc.id }).pos), ml.o(loc.pos), 1f, 7f * k), k, pulse)
+                    leyLine(wavy(ml.o(leyOrigin(loc, st.opened.filter { it.id != loc.id }).pos), ml.o(loc.pos), 1f, 7f * k), k, pulse, zoom)
                 }
                 st.next?.let { nx ->
                     val pts = wavy(ml.o(leyOrigin(nx, st.opened).pos), ml.o(nx.pos), st.leyFrac.coerceAtLeast(0.03f), 7f * k)
-                    leyLine(pts, k, pulse)
+                    leyLine(pts, k, pulse, zoom)
                     val tip = pts.last()
-                    drawCircle(Brush.radialGradient(listOf(LeyCore, Ley.copy(alpha = 0f)), tip, (16f + 8f * pulse) * k), (16f + 8f * pulse) * k, tip)
+                    val tr = (9f + 4f * pulse) * k / zoom
+                    drawCircle(Color.Black.copy(alpha = 0.85f), tr * 0.62f, tip)
+                    drawCircle(Brush.radialGradient(listOf(LeyCore, Ley, Ley.copy(alpha = 0f)), tip, tr), tr, tip)
                 }
                 if (capped) {
                     // The curse wall: short stubs toward every road out of the open Locations, ending in red crystal.
@@ -236,7 +245,7 @@ fun MapPanel(
                             .filter { id -> st.opened.none { it.id == id } }
                             .forEach { id ->
                                 val pts = wavy(ml.o(o.pos), ml.o(Atlas.pos(id)), 0.42f, 5f * k)
-                                leyLine(pts, k, pulse)
+                                leyLine(pts, k, pulse, zoom)
                                 curseShards(pts.last(), k)
                             }
                     }
