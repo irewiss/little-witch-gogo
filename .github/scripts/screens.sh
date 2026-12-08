@@ -166,6 +166,8 @@ shot 38-map-fireflies-later
 section settings
 launch --ez skipWelcome true --ez settings true
 sleep 18
+adb shell input swipe 1800 900 1800 150 500
+sleep 2
 shot 36-settings-scroll
 
 SKIP=false
