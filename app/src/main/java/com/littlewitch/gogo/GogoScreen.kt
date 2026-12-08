@@ -189,6 +189,23 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     var idleToday by remember { mutableLongStateOf(GogoLog.idleStepsToday(ctx)) }
     var idleCap by remember { mutableLongStateOf(GogoLog.idleCapToday(ctx)) }
     val idleCapped = idleToday >= idleCap
+    /**
+     * Real walking switched Explore on by itself (Raphael, 2026-12-08: no prompt, in every app state).
+     * When that walk is over she goes back to Focus, and the brew bubbles again.
+     */
+    var autoExplore by remember { mutableStateOf(prefs.getBoolean("autoExplore", false)) }
+    fun setAutoExplore(on: Boolean) { autoExplore = on; prefs.edit().putBoolean("autoExplore", on).apply() }
+    /** The "felt your steps" line waits until the Trail's destination is known. */
+    var autoLinePending by remember { mutableStateOf(false) }
+    fun autoSwitchToExplore() {
+        if (mode != Mode.FOCUS) return
+        mode = Mode.EXPLORE
+        GogoLog.setMode(ctx, Mode.EXPLORE)
+        setAutoExplore(true)
+        autoLinePending = true
+    }
+    /** Brew tapped: she leaves her nap (or whatever she does) and tends it for a few loops. */
+    var brewWake by remember { mutableStateOf(false) }
 
     // ---- walks on the world map (map doc, 2026-12-05)
     /** Out on a walk: on a Trail, or in a Scene she walked to. Ends when she goes back after you stop. */
@@ -302,6 +319,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         val gained = maxOf(fromCounter, detectorSteps.size.toLong())
         if (!walking && gained >= 10 && now - lastStepAt < 10_000) {
             walking = true
+            autoSwitchToExplore()
             interrupt++
         }
     }
@@ -412,6 +430,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         if (walkedAway >= 150 && !outing && !s.charging && !showWelcome && startForce == Force.AUTO) {
             // Back from a walk with the app closed: she is still on the Trail, and heads back 2 to 3 minutes later.
             returnAfterWalk = true
+            autoSwitchToExplore()
             interrupt++
         } else if (!outing) {
             s = refresh(holdWalk = false)
@@ -456,7 +475,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
             // Focus: she studies while you keep her company. Explore: she walks on her own (idle steps).
             val use = when {
                 walking -> if (mode == Mode.FOCUS) AppUse.RESEARCH else AppUse.WALKING
-                mode == Mode.EXPLORE && !idleCapped && force == Force.AUTO -> AppUse.IDLE_STEPS
+                mode == Mode.EXPLORE && !idleCapped && !autoExplore && force == Force.AUTO -> AppUse.IDLE_STEPS
                 else -> AppUse.RESEARCH
             }
             withContext(Dispatchers.IO) { GogoLog.addAppTime(ctx, t - tick, use) }
@@ -634,7 +653,16 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         trailSpec = Trails.forWalk(dest?.id, here.id)
         trailExploring = dest == null || !Atlas.isOpen(ctx, dest)
         dest?.let { Atlas.setTrailCap(ctx, it) }
-        if (teleportIn) teleport(Places.TRAIL, Trips.trailStart(trailExploring)) else { ensureBg(Places.TRAIL); place = Places.TRAIL }
+        // Explore switched on by your steps: say so, and write it in the log.
+        val felt = if (autoLinePending) {
+            autoLinePending = false
+            Trips.feltSteps(dest?.name).also { line ->
+                withContext(Dispatchers.IO) { GogoLog.log(ctx, LogEntry(System.currentTimeMillis(), Kind.WALK, "Explore mode on", line)) }
+                entries = withContext(Dispatchers.IO) { GogoLog.entries(ctx) }
+            }
+        } else null
+        if (teleportIn) teleport(Places.TRAIL, felt ?: Trips.trailStart(trailExploring))
+        else { ensureBg(Places.TRAIL); place = Places.TRAIL; felt?.let { sayCheckIn(it) } }
         offsetX = 0f
         trailDir = if (Math.random() < 0.5) 1f else -1f
         puddleAt = null
@@ -663,6 +691,12 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         here = Atlas.locationOf(to) ?: here
         outing = false
         trailTo = null
+        // The walk switched Explore on: back to Focus, and the brew goes on.
+        if (autoExplore) {
+            setAutoExplore(false)
+            if (mode == Mode.EXPLORE) { mode = Mode.FOCUS; GogoLog.setMode(ctx, Mode.FOCUS) }
+            sayCheckIn(Trips.backToFocus(Craft.brewing(ctx) != null))
+        }
         refresh(liveCounter.takeIf { it >= 0 }, holdWalk = false)
     }
 
@@ -683,7 +717,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
             val now = System.currentTimeMillis()
             // Out on the Trails: while you walk, in Explore until her idle steps run out (even on the charger:
             // Explore is the player's choice, and the daily cap stops a phone left on all night), or forced.
-            val exploring = mode == Mode.EXPLORE && !idleCapped
+            // A walk that switched Explore on ends with the walking (plus her 2 to 3 minutes).
+            val exploring = mode == Mode.EXPLORE && !idleCapped && !autoExplore
             val wantsOut = ((walking || exploring) && force == Force.AUTO) || force == Force.EXPLORING
 
             // Explore, legs tired: a shake sends her to another Scene of an open Location.
@@ -751,7 +786,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                         backAfter = if (now - lastStepAt < 60_000) 120_000L + (Math.random() * 60_000).toLong() else 0L
                     }
                     if (now - stoppedAt >= backAfter) {
-                        val tired = mode == Mode.EXPLORE && idleCapped
+                        val tired = mode == Mode.EXPLORE && idleCapped && !autoExplore
                         goBack()
                         if (tired) sayCheckIn(Trips.legsTired())
                         stoppedAt = 0L
@@ -924,6 +959,13 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                     playFrames(loop, 0 until loop.frames)
                     if (ok) { Sound.play(Sound.Sfx.FOUND); sayCheckIn(Trips.brewDone()) } else sayCheckIn(Trips.brewFail(cauldron))
                     cycles(if (cauldron) { if (ok) Anim.BREW_V2_OK else Anim.BREW_V2_FAIL } else { if (ok) Anim.CRAFT_OK else Anim.CRAFT_FAIL }, 1)
+                }
+                brewWake -> {
+                    // Brew tapped: she gets up (even from a nap on the charger) and tends it, then carries on.
+                    brewWake = false
+                    val r = Craft.brewing(ctx)
+                    val loop = when { r != null && !r.cauldron -> Anim.CRAFT; Craft.oldBrewLook(ctx) -> Anim.BREWING; else -> Anim.BREW_V2 }
+                    cycles(loop, 3)
                 }
                 charging -> cycles(Anim.SLEEPING, 2)
                 stretchPending -> { stretchPending = false; cycles(Anim.STRETCHING, 1) }
@@ -1126,6 +1168,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         if (Craft.startBrew(ctx, r)) {
             Sound.play(Sound.Sfx.SPELL)
             say(Trips.brewStart(r))
+            brewWake = true
             crystals = GogoLog.redCrystals(ctx) to GogoLog.turquoiseCrystals(ctx)
             craftTick++
             interrupt++
@@ -1322,6 +1365,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                 active = !outside && !walking && mode == Mode.FOCUS, onClick = { openSteps() })
             val modeSub = when {
                 walking -> "Walking with you · ${nf.format(stepsToday)} steps"
+                autoExplore -> "Finishing the walk, then back to Focus"
                 mode == Mode.FOCUS && charging -> "Napping while the phone charges"
                 mode == Mode.FOCUS && researchToday >= GogoLog.RESEARCH_MAX_MIN -> "Research done for today (6 h)"
                 mode == Mode.FOCUS -> if (outside) "Heading home to research…" else "Researching · ${Story.duration(researchToday)} today"
@@ -1330,7 +1374,14 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                 else -> "Legs tired · shake to teleport"
             }
             ModeSwitch(mode, modeSub, realToday >= GogoLog.WALK_BOOST_STEPS) { m ->
-                if (m != mode) {
+                if (m == mode && autoExplore) {
+                    // Explore tapped during a walk that switched it on: stay in Explore afterwards.
+                    setAutoExplore(false)
+                    Sound.play(Sound.Sfx.CLICK)
+                    say("Then I'll keep exploring after this walk!")
+                    interrupt++
+                } else if (m != mode) {
+                    setAutoExplore(false)
                     mode = m
                     GogoLog.setMode(ctx, m)
                     Sound.play(Sound.Sfx.CLICK)
@@ -1343,7 +1394,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
 
         if (showMap) {
             val points = GogoLog.explorerPoints(ctx) + liveSinceSync
-            val st = remember(atlasTick, entries, here, place, outing, researchLv.level, mode) {
+            val st = remember(atlasTick, entries, here, place, outing, researchLv.level, mode, trailTo) {
                 MapState(
                     opened = Atlas.opened(ctx), here = here, target = Atlas.target(ctx), next = Atlas.nextLocation(ctx),
                     leyFrac = Atlas.leyFrac(ctx, points), toNext = Atlas.pointsToNext(ctx, points),
@@ -1351,6 +1402,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                     stay = Atlas.stay(ctx), stayScene = Atlas.stayScene(ctx),
                     currentScene = place.takeIf { it != Places.TRAIL }, outing = outing,
                     mode = mode, legsTired = mode == Mode.EXPLORE && idleCapped,
+                    heading = trailTo?.takeIf { outing && !trailExploring } ?: Atlas.byId(Atlas.target(ctx))?.takeIf { it.id != here.id },
                 )
             }
             MapPanel(

@@ -63,7 +63,8 @@ fun CraftPanel(tick: Int, turquoise: Int, onBrew: (Recipe) -> Unit, onUse: (Reci
                 if (brewing != null) {
                     Text(brewing.name, color = Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp)
                     GoldBar(1f - left.toFloat() / brewing.brewMin, BarColor.TEAL, height = 10.dp)
-                    Text("${Story.duration(left)} of Focus left. It only bubbles while Gogo researches.",
+                    Text("${Story.duration(left)} of Focus left. " +
+                        if (GogoLog.mode(ctx) == Mode.EXPLORE) "Paused while Gogo explores: it bubbles again in Focus." else "It only bubbles while Gogo researches.",
                         color = Parch.Ink.copy(alpha = 0.7f), fontSize = 12.sp, style = Lnum)
                 } else {
                     Text("Empty and a little sad. Pick a recipe on the right.", color = Parch.Ink.copy(alpha = 0.7f), fontSize = 13.sp)

@@ -106,6 +106,8 @@ class MapState(
     val mode: Mode = Mode.FOCUS,
     /** Explore's idle steps are used up for today: she only walks when the phone does. */
     val legsTired: Boolean = false,
+    /** Where she is walking to, or will on her next walk: the blinking Pouic marker. */
+    val heading: Location? = null,
 )
 
 /** Where a ley line toward [to] starts: an open Location joined to it by a road, else home. */
@@ -217,6 +219,7 @@ fun MapPanel(
     val measurer = rememberTextMeasurer()
     val nf = remember { NumberFormat.getIntegerInstance() }
     val gogoHead = remember { SpriteBank.frames(ctx, Anim.IDLE).firstOrNull() }
+    val pouicMark = remember { SpriteBank.frames(ctx, Anim.POUIC_IDLE).firstOrNull() }
     val capped = st.opened.size >= Atlas.DEMO_CAP
     val frontier = Atlas.playable.filter { p -> st.opened.none { it.id == p.id } }.takeIf { !capped } ?: emptyList()
     // Back closes the Location window first, then the map.
@@ -334,6 +337,27 @@ fun MapPanel(
                     drawText(label, topLeft = Offset(lx, ly))
                     }
                 }
+                // Destination locked in: a small Pouic blinks over it, with a label (Raphael, 2026-12-08).
+                val hd = st.heading
+                if (hd != null && pouicMark != null) {
+                    val c = ml.o(hd.pos)
+                    scale(1f / zoom, c) {
+                        val blink = 0.35f + 0.65f * (0.5f + 0.5f * sin(t * 4f))
+                        val w = 58f * k
+                        val h = w * 162f / 265f
+                        val top = c.y - 34f * k - h - (if (hd.id == Atlas.HOME_ID) 0f else 26f * k)
+                        drawImage(pouicMark, IntOffset(120, 316), IntSize(265, 162),
+                            IntOffset((c.x - w / 2).roundToInt(), top.roundToInt()), IntSize(w.roundToInt(), h.roundToInt()),
+                            alpha = blink, filterQuality = FilterQuality.High)
+                        val tag = measurer.measure("Destination locked in", TextStyle(color = HudBrown, fontFamily = Cormorant,
+                            fontWeight = FontWeight.Bold, fontSize = 11.sp))
+                        val tx = c.x - tag.size.width / 2f
+                        val ty = top - tag.size.height - 4f
+                        drawRoundRect(RingGold.copy(alpha = 0.9f), Offset(tx - 7f, ty - 2f), Size(tag.size.width + 14f, tag.size.height + 4f),
+                            androidx.compose.ui.geometry.CornerRadius(9f, 9f))
+                        drawText(tag, topLeft = Offset(tx, ty))
+                    }
+                }
                 // Gogo's head on the Location she is in.
                 val here = st.here
                 if (here != null && gogoHead != null) {
@@ -385,14 +409,14 @@ fun MapPanel(
         }
 
         // Ley line status, bottom left.
-        val status = when {
+        val status = (st.heading?.let { "Destination locked in: ${it.name}.\n" } ?: "") + when {
             capped -> "The ley lines hit a wall of red crystal. The curse blocks the way… for now."
             st.next != null && st.toNext != null ->
                 "Ley line to ${st.next.name}: ${nf.format(st.toNext)} more steps (research counts too)."
             else -> ""
         }
-        if (status.isNotEmpty()) {
-            Text(status, color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 15.sp,
+        if (status.isNotBlank()) {
+            Text(status.trimEnd(), color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 15.sp,
                 modifier = Modifier.align(Alignment.BottomStart).padding(start = 14.dp, bottom = 12.dp).widthIn(max = 330.dp)
                     .clip(RoundedCornerShape(12.dp)).background(HudBrown.copy(alpha = 0.85f)).padding(horizontal = 12.dp, vertical = 6.dp))
         }
@@ -450,8 +474,8 @@ private fun LocationCard(loc: Location, st: MapState, onTarget: (Int) -> Unit, o
             if (loc.id != st.here?.id) {
                 label("Walk there")
                 when {
-                    st.outing && st.target == loc.id -> note("On her way ✓")
-                    st.target == loc.id && st.mode == Mode.EXPLORE -> note("She heads there on her next walk ✓")
+                    st.heading?.id == loc.id && st.outing -> note("Destination locked in ✓ She's on her way.")
+                    st.heading?.id == loc.id -> note("Destination locked in ✓ She heads there as soon as you walk (or in Explore).")
                     else -> CardButton(when {
                         st.mode == Mode.FOCUS -> "Leave Focus and walk there"
                         st.outing -> "Walk there next"
