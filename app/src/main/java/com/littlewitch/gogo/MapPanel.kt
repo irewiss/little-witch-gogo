@@ -153,8 +153,8 @@ private fun DrawScope.fireflies(pts: List<Offset>, t: Float, seed: Int, k: Float
         val ang = t * (1.4f + i * 0.3f) + i * 1.7f
         val r = (9f + 4f * (i % 2)) * u
         val p = Offset(c.x + kotlin.math.cos(ang) * r, c.y + sin(ang) * r * 0.7f)
-        drawCircle(Brush.radialGradient(listOf(FireflyGlow.copy(alpha = 0.6f * alpha), Color.Transparent), p, 7f * u), 7f * u, p)
-        drawCircle(FireflyCore.copy(alpha = alpha), 1.7f * u, p)
+        drawCircle(Brush.radialGradient(listOf(FireflyGlow.copy(alpha = 0.85f * alpha), FireflyGlow.copy(alpha = 0.3f * alpha), Color.Transparent), p, 11f * u), 11f * u, p)
+        drawCircle(FireflyCore.copy(alpha = alpha), 2.4f * u, p)
     }
 }
 

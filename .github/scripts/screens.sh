@@ -155,6 +155,7 @@ sleep 18
 adb shell input tap 1302 1014
 sleep 2
 shot 37-map-second-zoomed
+section main
 launch --ez skipWelcome true --ez settings true
 sleep 18
 shot 36-settings-scroll
