@@ -69,6 +69,8 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 private val Ley = Color(0xFF39FF6A)
+private val FireflyGlow = Color(0xFFD8FF6A)
+private val FireflyCore = Color(0xFFFFFFE0)
 private val LeyCore = Color(0xFFE2FFEE)
 private val RingGold = Color(0xFFFFD45A)
 private val CurseRed = Color(0xFFE0304A)
@@ -103,16 +105,59 @@ class MapState(
 private fun leyOrigin(to: Location, opened: List<Location>): Location =
     opened.firstOrNull { o -> Atlas.ROADS.any { (a, b) -> (a == o.id && b == to.id) || (b == o.id && a == to.id) } } ?: Atlas.HOME
 
-/** Points of a gently waving line, as in the mock-up. */
-private fun wavy(a: Offset, b: Offset, upTo: Float, amp: Float): List<Offset> {
-    val n = 40
-    val len = hypot(b.x - a.x, b.y - a.y).coerceAtLeast(1f)
-    val nx = -(b.y - a.y) / len; val ny = (b.x - a.x) / len
-    return (0..n).map { i ->
-        val t = i / n.toFloat() * upTo
-        val w = amp * sin(t * 9f)
-        Offset(a.x + (b.x - a.x) * t + nx * w, a.y + (b.y - a.y) * t + ny * w)
+/**
+ * The ley line from Location [a] to [b] along the land (LeyRoutes), cut at [upTo] of its length.
+ * Falls back to a straight line when the two have no road.
+ */
+private fun route(ml: MapLayout, a: Int, b: Int, upTo: Float): List<Offset> {
+    val full = (LeyRoutes.between(a, b) ?: listOf(Atlas.pos(a), Atlas.pos(b))).map { ml.o(it) }
+    if (upTo >= 1f) return full
+    val seg = full.zipWithNext { p, q -> hypot(q.x - p.x, q.y - p.y) }
+    var left = seg.sum() * upTo.coerceAtLeast(0f)
+    val out = mutableListOf(full[0])
+    for ((i, l) in seg.withIndex()) {
+        if (left >= l) { out += full[i + 1]; left -= l; continue }
+        val f = if (l > 0f) left / l else 0f
+        out += Offset(full[i].x + (full[i + 1].x - full[i].x) * f, full[i].y + (full[i + 1].y - full[i].y) * f)
+        break
     }
+    return out
+}
+
+/** The point at [s] (0..1) of the way along [pts]. */
+private fun pointAlong(pts: List<Offset>, s: Float): Offset {
+    val seg = pts.zipWithNext { p, q -> hypot(q.x - p.x, q.y - p.y) }
+    var left = seg.sum() * s.coerceIn(0f, 1f)
+    for ((i, l) in seg.withIndex()) {
+        if (left <= l) { val f = if (l > 0f) left / l else 0f; return Offset(pts[i].x + (pts[i + 1].x - pts[i].x) * f, pts[i].y + (pts[i + 1].y - pts[i].y) * f) }
+        left -= l
+    }
+    return pts.last()
+}
+
+/**
+ * Four fireflies around a ley line (Raphael, 2026-12-08): each drifts in a small circle at a spot on the line,
+ * glows up, fades out, and comes back somewhere else. Same size on screen at any zoom.
+ */
+private fun DrawScope.fireflies(pts: List<Offset>, t: Float, seed: Int, k: Float, zoom: Float) {
+    if (pts.size < 2) return
+    val u = k / zoom
+    for (i in 0 until 4) {
+        val period = 3.2f + (i * 0.7f)
+        val ph = t / period + i * 0.37f + seed * 0.13f
+        val cycle = kotlin.math.floor(ph).toInt()
+        val life = ph - cycle
+        val alpha = sin(life * Math.PI.toFloat()).let { it * it }
+        val h = ((cycle * 7919 + i * 104729 + seed * 1299709) and 0x7fffffff) % 1000 / 1000f
+        val c = pointAlong(pts, 0.08f + 0.84f * h)
+        val ang = t * (1.4f + i * 0.3f) + i * 1.7f
+        val r = (9f + 4f * (i % 2)) * u
+        val p = Offset(c.x + kotlin.math.cos(ang) * r, c.y + sin(ang) * r * 0.7f)
+        drawCircle(Brush.radialGradient(listOf(FireflyGlow.copy(alpha = 0.6f * alpha), Color.Transparent), p, 7f * u), 7f * u, p)
+        drawCircle(FireflyCore.copy(alpha = alpha), 1.7f * u, p)
+    }
+}
+
 }
 
 /**
@@ -216,23 +261,24 @@ fun MapPanel(
                     r, c, blendMode = BlendMode.DstOut)
                 st.opened.forEach { clear(ml.o(it.pos), 210f * k) }
                 st.opened.filter { it.id != Atlas.HOME_ID }.forEach { loc ->
-                    val from = ml.o(leyOrigin(loc, st.opened.filter { it.id != loc.id }).pos)
-                    wavy(from, ml.o(loc.pos), 1f, 0f).forEach { clear(it, 90f * k, 0.8f) }
+                    route(ml, leyOrigin(loc, st.opened.filter { it.id != loc.id }).id, loc.id, 1f).forEach { clear(it, 90f * k, 0.8f) }
                 }
                 st.next?.let { nx ->
-                    val pts = wavy(ml.o(leyOrigin(nx, st.opened).pos), ml.o(nx.pos), st.leyFrac, 0f)
-                    pts.forEach { clear(it, 75f * k, 0.55f) }
+                    route(ml, leyOrigin(nx, st.opened).id, nx.id, st.leyFrac).forEach { clear(it, 75f * k, 0.55f) }
                 }
             }
             // Ley lines, Location rings, Gogo's token and names.
             Canvas(Modifier.fillMaxSize()) {
                 val pulse = 0.5f + 0.5f * sin(t * 2.2f)
                 st.opened.filter { it.id != Atlas.HOME_ID }.forEach { loc ->
-                    leyLine(wavy(ml.o(leyOrigin(loc, st.opened.filter { it.id != loc.id }).pos), ml.o(loc.pos), 1f, 7f * k), k, pulse, zoom)
+                    val pts = route(ml, leyOrigin(loc, st.opened.filter { it.id != loc.id }).id, loc.id, 1f)
+                    leyLine(pts, k, pulse, zoom)
+                    fireflies(pts, t, loc.id, k, zoom)
                 }
                 st.next?.let { nx ->
-                    val pts = wavy(ml.o(leyOrigin(nx, st.opened).pos), ml.o(nx.pos), st.leyFrac.coerceAtLeast(0.03f), 7f * k)
+                    val pts = route(ml, leyOrigin(nx, st.opened).id, nx.id, st.leyFrac.coerceAtLeast(0.03f))
                     leyLine(pts, k, pulse, zoom)
+                    fireflies(pts, t, nx.id + 50, k, zoom)
                     val tip = pts.last()
                     val tr = (9f + 4f * pulse) * k / zoom
                     drawCircle(Color.Black.copy(alpha = 0.85f), tr * 0.62f, tip)
@@ -244,7 +290,7 @@ fun MapPanel(
                         Atlas.ROADS.mapNotNull { (x, y) -> if (x == o.id) y else if (y == o.id) x else null }
                             .filter { id -> st.opened.none { it.id == id } }
                             .forEach { id ->
-                                val pts = wavy(ml.o(o.pos), ml.o(Atlas.pos(id)), 0.42f, 5f * k)
+                                val pts = route(ml, o.id, id, 0.42f)
                                 leyLine(pts, k, pulse, zoom)
                                 curseShards(pts.last(), k)
                             }
