@@ -1,5 +1,9 @@
 package com.littlewitch.gogo
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.draw.scale
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -133,8 +137,11 @@ fun Compass(modifier: Modifier = Modifier) {
 @Composable
 fun Medallion(@DrawableRes icon: Int, label: String, size: androidx.compose.ui.unit.Dp = 64.dp, dim: Boolean = false, badge: Boolean = false, onClick: () -> Unit) {
     val src = remember { MutableInteractionSource() }
+    // Pressed: the medallion sinks in a little, like a real button.
+    val pressed by src.collectIsPressedAsState()
+    val press by animateFloatAsState(if (pressed) 0.9f else 1f, label = "press")
     Box(
-        Modifier.size(size).alpha(if (dim) 0.72f else 1f)
+        Modifier.size(size).scale(press).alpha(if (dim) 0.72f else 1f)
             .clickable(interactionSource = src, indication = null, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {

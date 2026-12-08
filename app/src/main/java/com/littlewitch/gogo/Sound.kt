@@ -1,6 +1,10 @@
 package com.littlewitch.gogo
 
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.media.AudioManager
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.media.SoundPool
@@ -28,6 +32,17 @@ object Sound {
     var muted: Boolean = false
         private set
 
+    /** Play even when the phone is on silent or vibrate (Settings; off by default: Gogo follows the phone). */
+    var playOnSilent: Boolean = false
+        private set
+
+    /** The phone is on silent or vibrate, and Gogo follows it. */
+    private fun silenced(): Boolean {
+        if (playOnSilent || !::appCtx.isInitialized) return false
+        val am = appCtx.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return false
+        return am.ringerMode != AudioManager.RINGER_MODE_NORMAL
+    }
+
     /** False while the app is in the background: no effects play then (page turns, sighs...). */
     @Volatile var foreground: Boolean = true
 
@@ -35,6 +50,11 @@ object Sound {
         if (pool != null) return
         appCtx = ctx.applicationContext
         muted = appCtx.getSharedPreferences("gogo_ui", Context.MODE_PRIVATE).getBoolean("muted", false)
+        playOnSilent = appCtx.getSharedPreferences("gogo_ui", Context.MODE_PRIVATE).getBoolean("playOnSilent", false)
+        // The ringer switch flipped: the ambience follows at once.
+        androidx.core.content.ContextCompat.registerReceiver(appCtx, object : BroadcastReceiver() {
+            override fun onReceive(c: Context?, i: Intent?) { if (silenced()) ambience?.pause() else resumeAmbience() }
+        }, IntentFilter(AudioManager.RINGER_MODE_CHANGED_ACTION), androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED)
         val attrs = AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_GAME)
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
@@ -45,7 +65,7 @@ object Sound {
     }
 
     fun play(s: Sfx) {
-        if (muted || !foreground) return
+        if (muted || !foreground || silenced()) return
         val id = ids[s] ?: return
         pool?.play(id, s.volume, s.volume, 1, 0, 1f)
     }
@@ -53,13 +73,19 @@ object Sound {
     fun setMuted(m: Boolean) {
         muted = m
         appCtx.getSharedPreferences("gogo_ui", Context.MODE_PRIVATE).edit().putBoolean("muted", m).apply()
-        if (m) ambience?.pause() else ambience?.start()
+        if (m || silenced()) ambience?.pause() else ambience?.start()
+    }
+
+    fun setPlayOnSilent(on: Boolean) {
+        playOnSilent = on
+        appCtx.getSharedPreferences("gogo_ui", Context.MODE_PRIVATE).edit().putBoolean("playOnSilent", on).apply()
+        if (silenced()) ambience?.pause() else resumeAmbience()
     }
 
     /** Switches the background loop; 0 stops it. */
     fun ambience(res: Int) {
         if (res == ambienceRes && ambience != null) {
-            if (!muted && ambience?.isPlaying == false) ambience?.start()
+            if (!muted && !silenced() && ambience?.isPlaying == false) ambience?.start()
             return
         }
         ambience?.release()
@@ -69,10 +95,10 @@ object Sound {
         ambience = MediaPlayer.create(appCtx, res)?.apply {
             isLooping = true
             setVolume(0.45f, 0.45f)
-            if (!muted) start()
+            if (!muted && !silenced()) start()
         }
     }
 
     fun pauseAmbience() { ambience?.pause() }
-    fun resumeAmbience() { if (!muted) ambience?.start() }
+    fun resumeAmbience() { if (!muted && !silenced() && foreground) ambience?.start() }
 }

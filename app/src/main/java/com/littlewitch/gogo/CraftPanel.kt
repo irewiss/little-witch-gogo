@@ -16,13 +16,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -41,7 +46,8 @@ private val Short = Color(0xFFB3261E)
 
 /** The cauldron, the shelf of finished brews, and the recipe book. [tick] changes whenever any of it does. */
 @Composable
-fun CraftPanel(tick: Int, turquoise: Int, onBrew: (Recipe) -> Unit, onUse: (Recipe) -> Unit, onClose: () -> Unit) {
+fun CraftPanel(tick: Int, turquoise: Int, onBrew: (Recipe) -> Unit, onUse: (Recipe) -> Unit, onClose: () -> Unit,
+               focus: Recipe? = null, onItem: (String) -> Unit = {}) {
     val ctx = LocalContext.current
     val brewing = remember(tick) { Craft.brewing(ctx) }
     val left = remember(tick) { Craft.brewLeft(ctx) }
@@ -57,7 +63,8 @@ fun CraftPanel(tick: Int, turquoise: Int, onBrew: (Recipe) -> Unit, onUse: (Reci
                 if (brewing != null) {
                     Text(brewing.name, color = Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp)
                     GoldBar(1f - left.toFloat() / brewing.brewMin, BarColor.TEAL, height = 10.dp)
-                    Text("${Story.duration(left)} of Focus left. It only bubbles while Gogo researches.",
+                    Text("${Story.duration(left)} of Focus left. " +
+                        if (GogoLog.mode(ctx) == Mode.EXPLORE) "Paused while Gogo explores: it bubbles again in Focus." else "It only bubbles while Gogo researches.",
                         color = Parch.Ink.copy(alpha = 0.7f), fontSize = 12.sp, style = Lnum)
                 } else {
                     Text("Empty and a little sad. Pick a recipe on the right.", color = Parch.Ink.copy(alpha = 0.7f), fontSize = 13.sp)
@@ -96,9 +103,12 @@ fun CraftPanel(tick: Int, turquoise: Int, onBrew: (Recipe) -> Unit, onUse: (Reci
                 Text("New recipes come from Research: tea blends and potion recipes in the Grimoire.",
                     color = Parch.Ink.copy(alpha = 0.6f), fontSize = 11.sp)
                 Spacer(Modifier.height(4.dp))
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    items(Craft.recipes) { r ->
-                        RecipeCard(r, Craft.known(ctx, r, found), have, turquoise, brewing == null) { onBrew(r) }
+                // Opened from the Grimoire: scroll to that recipe and outline it.
+                val list = rememberLazyListState()
+                LaunchedEffect(focus) { focus?.let { f -> Craft.recipes.indexOf(f).takeIf { it >= 0 }?.let { list.scrollToItem(it) } } }
+                LazyColumn(state = list, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    itemsIndexed(Craft.recipes) { _, r ->
+                        RecipeCard(r, Craft.known(ctx, r, found), have, turquoise, brewing == null, r == focus, onItem) { onBrew(r) }
                     }
                 }
             }
@@ -116,16 +126,21 @@ private fun SmallButton(text: String, enabled: Boolean, onClick: () -> Unit) {
     Text(text, color = if (enabled) HudCream else Parch.Ink.copy(alpha = 0.4f), fontSize = 13.sp, fontWeight = FontWeight.Bold,
         modifier = Modifier.clip(RoundedCornerShape(16.dp))
             .background(if (enabled) HudBrown else Parch.Ink.copy(alpha = 0.08f))
-            .clickable(enabled = enabled, onClick = onClick)
+            .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 5.dp))
 }
 
 @Composable
-private fun RecipeCard(r: Recipe, known: Boolean, have: Map<String, Int>, turquoise: Int, cauldronFree: Boolean, onBrew: () -> Unit) {
-    val short = r.ingredients.any { (id, n) -> (have[id] ?: 0) < n } || turquoise < r.turquoise
+private fun RecipeCard(r: Recipe, known: Boolean, have: Map<String, Int>, turquoise: Int, cauldronFree: Boolean, focused: Boolean,
+                       onItem: (String) -> Unit, onBrew: () -> Unit) {
+    val ctx = LocalContext.current
+    val left = remember(r, have, cauldronFree) { Craft.leftToday(ctx, r) }
+    val short = r.ingredients.any { (id, n) -> (have[id] ?: 0) < n } || turquoise < r.turquoise || left == 0
+    /** The greyed Brew button was tapped: say what's missing. */
+    var why by remember(r, have, turquoise, cauldronFree) { mutableStateOf(false) }
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Parch.Ink.copy(alpha = 0.06f))
-            .border(1.dp, Parch.Gold.copy(alpha = 0.5f), RoundedCornerShape(10.dp)).padding(8.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Parch.Ink.copy(alpha = if (focused) 0.13f else 0.06f))
+            .border(if (focused) 2.dp else 1.dp, if (focused) Parch.Title else Parch.Gold.copy(alpha = 0.5f), RoundedCornerShape(10.dp)).padding(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Image(painterResource(if (r.kind == "Tea") R.drawable.item_moonmint else if (r.kind == "Snack") R.drawable.item_acorn else R.drawable.ui_ic_craft),
@@ -134,13 +149,15 @@ private fun RecipeCard(r: Recipe, known: Boolean, have: Map<String, Int>, turquo
         Column(Modifier.weight(1f)) {
             if (!known) {
                 Text("??? · ${r.kind}", color = Parch.Ink.copy(alpha = 0.5f), fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                Text("Gogo hasn't discovered this recipe yet. Keep researching!", color = Parch.Ink.copy(alpha = 0.5f), fontSize = 12.sp)
+                Text("A ${r.kind.lowercase()} discovery in the Grimoire will teach it. Research levels bring discoveries.",
+                    color = Parch.Ink.copy(alpha = 0.5f), fontSize = 12.sp)
                 return@Column
             }
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(r.name, color = Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                 Spacer(Modifier.width(6.dp))
-                Text("${r.kind} · ${Story.duration(r.brewMin.toLong())} to brew", color = Parch.Ink.copy(alpha = 0.55f), fontSize = 11.sp, style = Lnum)
+                Text("${r.kind} · ${Story.duration(r.brewMin.toLong())} to brew" + (left?.let { " · $it of ${r.perDay} left today" } ?: ""),
+                    color = Parch.Ink.copy(alpha = 0.55f), fontSize = 11.sp, style = Lnum)
             }
             Text(r.effectText, color = Parch.Accent, fontSize = 12.sp, fontWeight = FontWeight.Bold, style = Lnum)
             Text(r.note, color = Parch.Ink.copy(alpha = 0.7f), fontSize = 11.sp, fontStyle = FontStyle.Italic, maxLines = 2)
@@ -148,7 +165,8 @@ private fun RecipeCard(r: Recipe, known: Boolean, have: Map<String, Int>, turquo
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 r.ingredients.forEach { (id, n) ->
                     val h = have[id] ?: 0
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    // Tap an ingredient to see it in the Inventory.
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable { onItem(id) }) {
                         Image(painterResource(itemIcon(id)), null, Modifier.size(24.dp))
                         Text("$h/$n", color = if (h >= n) Parch.Ink else Short, fontSize = 12.sp, fontWeight = FontWeight.Bold, style = Lnum)
                     }
@@ -159,10 +177,21 @@ private fun RecipeCard(r: Recipe, known: Boolean, have: Map<String, Int>, turquo
                         fontWeight = FontWeight.Bold, style = Lnum)
                 }
             }
+            if (why) {
+                val missing = r.ingredients.mapNotNull { (id, n) ->
+                    (n - (have[id] ?: 0)).takeIf { it > 0 }?.let { k -> "$k more ${Loot.items.firstOrNull { it.id == id }?.name ?: id}" }
+                } + listOfNotNull((r.turquoise - turquoise).takeIf { it > 0 }?.let { "$it more turquoise crystal${if (it > 1) "s" else ""}" })
+                Text(
+                    if (!cauldronFree) "The cauldron is busy. Wait for the current brew to finish."
+                    else if (left == 0) "That's ${r.perDay} today already. More tomorrow!"
+                    else "Needs " + missing.joinToString(", ") + ".",
+                    color = Short, fontSize = 12.sp, fontWeight = FontWeight.Bold, style = Lnum)
+            }
         }
         if (known) {
             Spacer(Modifier.width(6.dp))
-            SmallButton(if (!cauldronFree) "Busy" else "Brew", cauldronFree && !short, onBrew)
+            val can = cauldronFree && !short
+            SmallButton(if (!cauldronFree) "Busy" else "Brew", can) { if (can) onBrew() else why = true }
         }
     }
 }

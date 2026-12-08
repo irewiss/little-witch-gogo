@@ -1,5 +1,6 @@
 package com.littlewitch.gogo
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.ui.graphics.StrokeJoin
 
 import androidx.compose.ui.graphics.TransformOrigin
@@ -22,6 +23,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -100,6 +103,11 @@ class MapState(
     val stayScene: Place?,
     val currentScene: Place?,
     val outing: Boolean,
+    val mode: Mode = Mode.FOCUS,
+    /** Explore's idle steps are used up for today: she only walks when the phone does. */
+    val legsTired: Boolean = false,
+    /** Where she is walking to, or will on her next walk: the blinking Pouic marker. */
+    val heading: Location? = null,
 )
 
 /** Where a ley line toward [to] starts: an open Location joined to it by a road, else home. */
@@ -193,8 +201,12 @@ fun MapPanel(
     st: MapState,
     onTarget: (Int) -> Unit,
     onTeleport: (Place) -> Unit,
+    /** Walk to a Location now: Explore mode on, that Location as her destination. */
+    onWalkThere: (Int) -> Unit,
     onStay: (Boolean) -> Unit,
     onClose: () -> Unit,
+    /** Open with this Location's window (a new Location card or log line). */
+    focus: Location? = null,
 ) {
     val ctx = LocalContext.current
     var art by remember { mutableStateOf<Pair<ImageBitmap, ImageBitmap>?>(null) }
@@ -203,14 +215,17 @@ fun MapPanel(
     }
     var t by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) { val s0 = System.nanoTime(); while (true) withFrameNanos { t = (it - s0) / 1e9f } }
-    var selected by remember { mutableStateOf<Location?>(st.here) }
+    var selected by remember { mutableStateOf<Location?>(focus ?: st.here) }
     var zoom by remember { mutableFloatStateOf(1f) }
     var pan by remember { mutableStateOf(Offset.Zero) }
     val measurer = rememberTextMeasurer()
     val nf = remember { NumberFormat.getIntegerInstance() }
     val gogoHead = remember { SpriteBank.frames(ctx, Anim.IDLE).firstOrNull() }
+    val pouicMark = remember { SpriteBank.frames(ctx, Anim.POUIC_IDLE).firstOrNull() }
     val capped = st.opened.size >= Atlas.DEMO_CAP
     val frontier = Atlas.playable.filter { p -> st.opened.none { it.id == p.id } }.takeIf { !capped } ?: emptyList()
+    // Back closes the Location window first, then the map.
+    BackHandler(enabled = selected != null) { selected = null }
 
     BoxWithConstraints(Modifier.fillMaxSize().background(Color(0xFF1B1410)).pointerInput(Unit) { detectTapGestures { } }) {
         val density = LocalDensity.current
@@ -324,6 +339,27 @@ fun MapPanel(
                     drawText(label, topLeft = Offset(lx, ly))
                     }
                 }
+                // Destination locked in: a small Pouic blinks over it, with a label (Raphael, 2026-12-08).
+                val hd = st.heading
+                if (hd != null && pouicMark != null) {
+                    val c = ml.o(hd.pos)
+                    scale(1f / zoom, c) {
+                        val blink = 0.35f + 0.65f * (0.5f + 0.5f * sin(t * 4f))
+                        val w = 58f * k
+                        val h = w * 162f / 265f
+                        val top = c.y - 34f * k - h - (if (hd.id == Atlas.HOME_ID) 0f else 26f * k)
+                        drawImage(pouicMark, IntOffset(120, 316), IntSize(265, 162),
+                            IntOffset((c.x - w / 2).roundToInt(), top.roundToInt()), IntSize(w.roundToInt(), h.roundToInt()),
+                            alpha = blink, filterQuality = FilterQuality.High)
+                        val tag = measurer.measure("Destination locked in", TextStyle(color = HudBrown, fontFamily = Cormorant,
+                            fontWeight = FontWeight.Bold, fontSize = 11.sp))
+                        val tx = c.x - tag.size.width / 2f
+                        val ty = top - tag.size.height - 4f
+                        drawRoundRect(RingGold.copy(alpha = 0.9f), Offset(tx - 7f, ty - 2f), Size(tag.size.width + 14f, tag.size.height + 4f),
+                            androidx.compose.ui.geometry.CornerRadius(9f, 9f))
+                        drawText(tag, topLeft = Offset(tx, ty))
+                    }
+                }
                 // Gogo's head on the Location she is in.
                 val here = st.here
                 if (here != null && gogoHead != null) {
@@ -350,6 +386,15 @@ fun MapPanel(
                     zoom = 1f; pan = Offset.Zero
                 }
                 MapPill("+", false) { zoomAt(Offset(screen.width / 2, screen.height / 2), 1.5f) }
+                st.here?.let { h ->
+                    // Centre the map on Gogo, zoomed in, and open her Location.
+                    MapPill("Find Gogo", false) {
+                        val z = maxOf(zoom, 2f)
+                        pan = clampOff(Offset(screen.width / 2, screen.height / 2) - ml.o(h.pos) * z, z)
+                        zoom = z
+                        selected = h
+                    }
+                }
             }
         }
 
@@ -366,14 +411,14 @@ fun MapPanel(
         }
 
         // Ley line status, bottom left.
-        val status = when {
+        val status = (st.heading?.let { "Destination locked in: ${it.name}.\n" } ?: "") + when {
             capped -> "The ley lines hit a wall of red crystal. The curse blocks the way… for now."
             st.next != null && st.toNext != null ->
                 "Ley line to ${st.next.name}: ${nf.format(st.toNext)} more steps (research counts too)."
             else -> ""
         }
-        if (status.isNotEmpty()) {
-            Text(status, color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 15.sp,
+        if (status.isNotBlank()) {
+            Text(status.trimEnd(), color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 15.sp,
                 modifier = Modifier.align(Alignment.BottomStart).padding(start = 14.dp, bottom = 12.dp).widthIn(max = 330.dp)
                     .clip(RoundedCornerShape(12.dp)).background(HudBrown.copy(alpha = 0.85f)).padding(horizontal = 12.dp, vertical = 6.dp))
         }
@@ -381,7 +426,8 @@ fun MapPanel(
         // The tapped Location.
         val sel = selected
         if (sel != null) {
-            LocationCard(sel, st, onTarget, onTeleport, Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = 12.dp))
+            LocationCard(sel, st, onTarget, onTeleport, onWalkThere, { selected = null },
+                Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = 8.dp))
         }
     }
 }
@@ -393,45 +439,68 @@ private fun MapPill(text: String, selected: Boolean, onClick: () -> Unit) {
             .border(1.dp, HudGoldLine, RoundedCornerShape(20.dp)).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 4.dp))
 }
 
+/**
+ * Raphael (2026-12-08): tapping a Location opens a small scroll with the two ways to get there:
+ * walk (Focus switches to Explore, the Location becomes her destination) or teleport, only to Scenes already unlocked.
+ */
 @Composable
-private fun LocationCard(loc: Location, st: MapState, onTarget: (Int) -> Unit, onTeleport: (Place) -> Unit, modifier: Modifier) {
+private fun LocationCard(loc: Location, st: MapState, onTarget: (Int) -> Unit, onTeleport: (Place) -> Unit,
+    onWalkThere: (Int) -> Unit, onDismiss: () -> Unit, modifier: Modifier) {
     val open = st.opened.any { it.id == loc.id }
     val nf = remember { NumberFormat.getIntegerInstance() }
-    Column(
-        modifier.widthIn(max = 330.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFFFFF4E2).copy(alpha = 0.96f))
-            .border(2.dp, HudGoldLine, RoundedCornerShape(14.dp)).padding(horizontal = 14.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(5.dp)
-    ) {
-        Text(loc.name, color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 20.sp)
-        if (!open) {
-            val isNext = st.next?.id == loc.id
-            Text(if (isNext && st.toNext != null) "Still in the fog. The ley line needs ${nf.format(st.toNext)} more steps."
-                else "Still in the fog.", color = HudBrown, fontFamily = Cormorant, fontSize = 15.sp)
-            if (!isNext) {
-                CardButton("Grow the ley line this way") { onTarget(loc.id) }
+    val ink = Parch.Ink
+    @Composable fun label(text: String) = Text(text, color = ink.copy(alpha = 0.75f), fontFamily = Cormorant,
+        fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp))
+    @Composable fun note(text: String) = Text(text, color = ink, fontFamily = Cormorant, fontSize = 15.sp)
+    val scenes = if (open) loc.scenes.size + (if (loc.hidden != null) 1 else 0) else 0
+    val tall = when {
+        !open -> 170
+        loc.id == st.here?.id -> 120 + scenes * 34
+        else -> 220 + scenes * 34
+    }.coerceAtMost(330)
+    ScrollWindow(modifier.width(380.dp).height(tall.dp).pointerInput(Unit) { detectTapGestures { } },
+        roller = 22.dp, padH = 14.dp, padV = 14.dp) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(loc.name, color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 21.sp,
+                modifier = Modifier.weight(1f))
+            Text("✕", color = ink, fontSize = 17.sp, modifier = Modifier.clickable(onClick = onDismiss).padding(6.dp))
+        }
+        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            if (!open) {
+                val isNext = st.next?.id == loc.id
+                note(if (isNext && st.toNext != null) "Still in the fog. The ley line needs ${nf.format(st.toNext)} more steps."
+                    else "Still in the fog. Nobody can teleport into a place they have never seen.")
+                if (!isNext) CardButton("Grow the ley line this way") { onTarget(loc.id) }
+                return@Column
             }
-            return@Column
-        }
-        Text(if (st.outing) "Tap a Scene: she'll go there after this walk." else "Tap a Scene and Gogo goes there.",
-            color = HudBrown.copy(alpha = 0.8f), fontFamily = Cormorant, fontSize = 14.sp)
-        loc.scenes.forEach { p ->
-            val here = p == st.currentScene
-            val stay = st.stay && p == st.stayScene
-            CardButton(p.name + (if (Places.isOutdoor(p)) " · outdoor" else " · indoor") + (if (here) " · here" else "") + (if (stay) " · stays here" else ""),
-                enabled = !here) { onTeleport(p) }
-        }
-        loc.hidden?.let { h ->
-            if (st.researchLv >= loc.hiddenResearch) {
-                CardButton("${h.name} · hidden" + (if (h == st.currentScene) " · here" else ""), enabled = h != st.currentScene) { onTeleport(h) }
-            } else {
-                Text("🔒 Hidden Scene · needs Research ${loc.hiddenResearch}", color = HudBrown.copy(alpha = 0.7f),
-                    fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+            if (loc.id != st.here?.id) {
+                label("Walk there")
+                when {
+                    st.heading?.id == loc.id && st.outing -> note("Destination locked in ✓ She's on her way.")
+                    st.heading?.id == loc.id -> note("Destination locked in ✓ She heads there as soon as you walk (or in Explore).")
+                    else -> CardButton(when {
+                        st.mode == Mode.FOCUS -> "Leave Focus and walk there"
+                        st.outing -> "Walk there next"
+                        else -> "Walk there"
+                    }) { onWalkThere(loc.id) }
+                }
+                if (st.legsTired) note("Her legs are tired today: she sets off as soon as you walk with your phone.")
             }
-        }
-        if (loc.id != st.here?.id) {
-            Spacer(Modifier.height(2.dp))
-            if (st.target == loc.id) CardButton("Walking here next ✓ (tap to wander instead)") { onTarget(0) }
-            else CardButton("Walk here next") { onTarget(loc.id) }
+            label(if (st.outing) "Teleport (after this walk)" else "Teleport")
+            loc.scenes.forEach { p ->
+                val here = p == st.currentScene
+                val stay = st.stay && p == st.stayScene
+                CardButton(p.name + (if (Places.isOutdoor(p)) " · outdoor" else " · indoor") + (if (here) " · here" else "") + (if (stay) " · stays here" else ""),
+                    enabled = !here) { onTeleport(p) }
+            }
+            loc.hidden?.let { h ->
+                if (st.researchLv >= loc.hiddenResearch) {
+                    CardButton("${h.name} · hidden" + (if (h == st.currentScene) " · here" else ""), enabled = h != st.currentScene) { onTeleport(h) }
+                } else {
+                    Text("🔒 Hidden Scene · needs Research ${loc.hiddenResearch}", color = ink.copy(alpha = 0.7f),
+                        fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                }
+            }
         }
     }
 }

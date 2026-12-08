@@ -7,6 +7,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -197,12 +198,15 @@ private fun CrystalRow(@DrawableRes icon: Int, filter: ColorFilter?, n: Int, lab
 
 @Composable
 fun InventoryPanel(found: Map<Item, Int>, known: Set<Item>, explore: Levels.Lv, research: Levels.Lv, reds: Int, turquoise: Int, newIds: Set<String>,
-                   onView: (Item) -> Unit, onClose: () -> Unit) {
-    var selected by remember { mutableStateOf<Item?>(known.filter { it.id in newIds }.maxByOrNull { it.rarity } ?: known.maxByOrNull { it.rarity }) }
+                   onView: (Item) -> Unit, onClose: () -> Unit, startOn: Item? = null) {
+    var selected by remember { mutableStateOf<Item?>(startOn ?: known.filter { it.id in newIds }.maxByOrNull { it.rarity } ?: known.maxByOrNull { it.rarity }) }
+    /** Filter tabs: everything, recipe ingredients, or the finds from her books. */
+    var tab by remember { mutableStateOf(0) }
     // Looking at an item clears its dot.
     LaunchedEffect(selected) { selected?.let(onView) }
     /** The item held down: shown big, with its story on a small scroll. */
     var held by remember { mutableStateOf<Item?>(null) }
+    BackHandler(enabled = held != null) { held = null }
     Box(Modifier.fillMaxSize()) {
     BigPanel("Inventory", onClose) {
         Row(Modifier.fillMaxSize()) {
@@ -215,10 +219,24 @@ fun InventoryPanel(found: Map<Item, Int>, known: Set<Item>, explore: Levels.Lv, 
             }
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f).fillMaxHeight()) {
-                Text("${known.size} of ${Loot.items.size} found · tap an item, hold it to look closer", color = Parch.Ink.copy(alpha = 0.7f),
-                    fontSize = 12.sp, style = Lnum)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf("All", "Ingredients", "Books").forEachIndexed { i, label ->
+                        val on = i == tab
+                        Text(label, color = if (on) HudCream else Parch.Ink, fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                            modifier = Modifier.clip(RoundedCornerShape(50)).background(if (on) Parch.Title else Parch.Ink.copy(alpha = 0.1f))
+                                .clickable { tab = i }.padding(horizontal = 10.dp, vertical = 3.dp))
+                    }
+                    Spacer(Modifier.width(4.dp))
+                    Text("${known.size} of ${Loot.items.size} found · hold an item to look closer", color = Parch.Ink.copy(alpha = 0.7f),
+                        fontSize = 12.sp, style = Lnum, maxLines = 1)
+                }
                 Spacer(Modifier.height(4.dp))
-                val ordered = remember { Loot.items.sortedWith(compareBy<Item> { it.source }.thenBy { it.rarity }) }
+                val ingredients = remember { Craft.recipes.flatMap { r -> r.ingredients.map { it.first } }.toSet() }
+                val ordered = remember(tab) {
+                    Loot.items.sortedWith(compareBy<Item> { it.source }.thenBy { it.rarity }).filter {
+                        when (tab) { 1 -> it.id in ingredients; 2 -> it.source != Source.WALK; else -> true }
+                    }
+                }
                 LazyVerticalGrid(
                     GridCells.Adaptive(58.dp),
                     Modifier.weight(1f).fillMaxWidth(),
@@ -320,8 +338,17 @@ private fun ItemDetail(item: Item?, count: Int, known: Boolean) {
             Text(item.rarity.label + (if (item.source == Source.WALK) " · found outside" else " · found in a book") +
                 (if (count > 1) " · ×$count" else "") + " · hold an item to read its story",
                 color = Parch.Ink.copy(alpha = 0.55f), fontSize = 11.sp, style = Lnum, maxLines = 1)
+            // Ingredients say what they go into (secret recipes stay secret).
+            val ctx = LocalContext.current
+            val usedIn = remember(item) {
+                Craft.recipes.filter { r -> r.ingredients.any { it.first == item.id } }
+                    .map { r -> if (Craft.known(ctx, r)) r.name else "a recipe not yet found" }.distinct()
+            }
+            if (usedIn.isNotEmpty()) {
+                Text("Used in: " + usedIn.joinToString(", "), color = Parch.Accent, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+            }
             Text(if (have) item.flavor else if (item.source == Source.WALK) "Not found yet. Keep walking!" else "Not found yet. Gogo needs more research time.",
-                color = Parch.Ink.copy(alpha = 0.85f), fontSize = 13.sp, maxLines = 2)
+                color = Parch.Ink.copy(alpha = 0.85f), fontSize = 13.sp, maxLines = if (usedIn.isNotEmpty()) 1 else 2)
         }
     }
 }
@@ -336,7 +363,7 @@ private fun loadThumb(ctx: Context, path: String): ImageBitmap? = try {
 
 @Composable
 fun GrimoirePanel(foundIds: List<String>, explore: Levels.Lv, research: Levels.Lv, newIds: Set<String>, onView: (Discovery) -> Unit,
-                  onClose: () -> Unit, startOn: Discovery? = null) {
+                  onClose: () -> Unit, startOn: Discovery? = null, onBrew: (Recipe) -> Unit = {}) {
     val have = remember(foundIds) { foundIds.toSet() }
     val firstNew = foundIds.lastOrNull { it in newIds }?.let { Discoveries.byId(it) }
     var kind by remember { mutableStateOf(startOn?.kind ?: firstNew?.kind ?: foundIds.lastOrNull()?.let { Discoveries.byId(it)?.kind } ?: DKind.SPELL) }
@@ -421,6 +448,13 @@ fun GrimoirePanel(foundIds: List<String>, explore: Levels.Lv, research: Levels.L
                 }
                 Text(d.text, color = Parch.Ink, fontSize = 15.sp, lineHeight = 21.sp,
                     fontStyle = if (d.kind == DKind.MEMORY) FontStyle.Italic else FontStyle.Normal)
+                // A tea or potion page: straight to the recipe in the Craft window.
+                Craft.recipes.firstOrNull { it.unlock == d.id }?.let { r ->
+                    Spacer(Modifier.height(8.dp))
+                    Text("Brew it · ${r.name}", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 16.sp,
+                        modifier = Modifier.clip(RoundedCornerShape(16.dp)).background(HudBrown).clickable { onBrew(r) }
+                            .padding(horizontal = 14.dp, vertical = 5.dp))
+                }
             }
         }
     }
@@ -443,6 +477,47 @@ fun DiscoveryToast(d: Discovery, onOpen: () -> Unit, modifier: Modifier = Modifi
             Text(d.title, color = Color.White, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 19.sp,
                 textAlign = TextAlign.Start, style = Lnum)
             Text("Tap to open the Grimoire", color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp)
+        }
+    }
+}
+
+/** Small card when a brew is ready on the shelf; tap to open the Craft window. */
+@Composable
+fun BrewReadyToast(r: Recipe, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        modifier.clip(RoundedCornerShape(14.dp)).background(PanelBg.copy(alpha = 0.95f))
+            .border(2.dp, PanelGold, RoundedCornerShape(14.dp))
+            .clickable(onClick = onOpen)
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Image(painterResource(if (r.kind == "Tea") R.drawable.item_moonmint else if (r.kind == "Snack") R.drawable.item_acorn else R.drawable.ui_ic_craft),
+            null, Modifier.size(34.dp))
+        Spacer(Modifier.width(10.dp))
+        Column {
+            Text("Ready on the shelf · ${r.kind}", color = PanelGold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text(r.name, color = Color.White, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 19.sp, style = Lnum)
+            Text("Tap to use it", color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp)
+        }
+    }
+}
+
+/** Small card when a new Location or Hidden Scene opens; tap to see it on the map. */
+@Composable
+fun PlaceToast(loc: Location, headline: String, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        modifier.clip(RoundedCornerShape(14.dp)).background(PanelBg.copy(alpha = 0.95f))
+            .border(2.dp, PanelGold, RoundedCornerShape(14.dp))
+            .clickable(onClick = onOpen)
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Image(painterResource(R.drawable.item_map_corner), null, Modifier.size(34.dp))
+        Spacer(Modifier.width(10.dp))
+        Column {
+            Text(headline, color = PanelGold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text(loc.name, color = Color.White, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 19.sp, style = Lnum)
+            Text("Tap to see it on the map", color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp)
         }
     }
 }

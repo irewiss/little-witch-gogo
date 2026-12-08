@@ -159,6 +159,41 @@ object Trips {
         "Off to ${p.name}! Circle, do your thing.",
     ).pick()
 
+    /** Picked on the Map: walk to [name] now. */
+    /** You started walking while she was in Focus: Explore switches on by itself (Raphael, 2026-12-08). */
+    fun feltSteps(dest: String?): String = if (dest == null) listOf(
+        "Felt your steps! Off to the edge of the fog.",
+        "You're walking? Then so am I. Into the fog!",
+    ).pick() else listOf(
+        "Felt your steps! Off to $dest.",
+        "You're walking? Then so am I. To $dest!",
+        "Books down, boots on. $dest, here we come.",
+    ).pick()
+
+    /** Explore picked by hand while something brews. */
+    fun brewWaits(): String = listOf(
+        "Off exploring! The brew will wait for me.",
+        "The cauldron can simmer down. It'll wait till I'm back in Focus.",
+    ).pick()
+
+    /** The walk that switched Explore on is over: back to Focus. */
+    fun backToFocus(brewing: Boolean): String = if (brewing) listOf(
+        "Good walk! Back to my books, and my brew is bubbling again.",
+        "Home. The cauldron missed me. Back to Focus.",
+    ).pick() else listOf(
+        "Good walk! Back to my books.",
+        "Home again. Quill out, Focus on.",
+    ).pick()
+
+    fun walkThere(name: String, tired: Boolean): String = if (tired) listOf(
+        "$name? Yes. My legs say tomorrow, unless you walk with me.",
+        "Boots on. If you take a few steps, I'll take mine.",
+    ).pick() else listOf(
+        "To $name, then! Books can wait.",
+        "Closing the book. $name, here I come.",
+        "Walking to $name. Pouic, keep up.",
+    ).pick()
+
     fun goingHome(): String = listOf(
         "You stopped! Time to go home, my pockets are full.",
         "Back to the Atelier! The kettle is waiting.",

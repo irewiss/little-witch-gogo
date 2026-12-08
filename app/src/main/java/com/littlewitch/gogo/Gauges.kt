@@ -391,7 +391,7 @@ private fun ChestSlot(threshold: Long, reached: Boolean) {
 @Composable
 fun StepsPanel(
     steps: Long, explore: Levels.Lv, dayProgress: Float, phoneMin: Long, chestsWaiting: Int,
-    realSteps: Long, idleSteps: Long, boost: Boolean, onClose: () -> Unit,
+    realSteps: Long, idleSteps: Long, boost: Boolean, onClose: () -> Unit, research: Levels.Lv? = null,
 ) {
     val ctx = LocalContext.current
     val nf = remember { NumberFormat.getIntegerInstance() }
@@ -402,7 +402,7 @@ fun StepsPanel(
     val f by anim.animateFloat(0f, 8f, infiniteRepeatable(tween(8 * 110, easing = LinearEasing)), label = "f")
     // The gauge sweeps up to today's steps when the screen opens.
     val sweep by androidx.compose.animation.core.animateFloatAsState(1f, tween(1_200), label = "sweep")
-    BigPanel("Steps", onClose) {
+    BigPanel(if (research != null) "Steps and levels" else "Steps", onClose) {
         Row(Modifier.fillMaxSize()) {
             BoxWithConstraints(Modifier.fillMaxHeight().aspectRatio(1f), contentAlignment = Alignment.Center) {
                 Canvas(Modifier.fillMaxSize()) {
@@ -439,6 +439,17 @@ fun StepsPanel(
                 GoldBar(explore.frac, BarColor.TEAL, height = 10.dp)
                 Text(if (explore.max) "Max level for the demo!" else "${nf.format(explore.intoLevel)} / ${nf.format(explore.span)} points to level ${explore.level + 1}",
                     color = Parch.Ink.copy(alpha = 0.65f), fontSize = 11.sp, style = TextStyle(fontFeatureSettings = "lnum"))
+                if (research != null) {
+                    Spacer(Modifier.height(4.dp))
+                    Row(verticalAlignment = Alignment.Bottom) {
+                        Text("Research", color = Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp, modifier = Modifier.weight(1f))
+                        Text("Lv ${research.level}", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp,
+                            style = TextStyle(fontFeatureSettings = "lnum"))
+                    }
+                    GoldBar(research.frac, BarColor.AMBER, height = 10.dp)
+                    Text(if (research.max) "Max level for the demo!" else "${nf.format(research.intoLevel)} / ${nf.format(research.span)} min of research to level ${research.level + 1}. Each level brings a discovery.",
+                        color = Parch.Ink.copy(alpha = 0.65f), fontSize = 11.sp, style = TextStyle(fontFeatureSettings = "lnum"))
+                }
                 Spacer(Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.Bottom) {
                     Text("Progress of the day", color = Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp, modifier = Modifier.weight(1f))

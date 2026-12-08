@@ -23,6 +23,8 @@ data class Recipe(
     val amount: Int,
     val minutes: Int = 0,
     val note: String,
+    /** How many can be made a day (0: no limit). */
+    val perDay: Int = 0,
 ) {
     /** Potions bubble in the cauldron; teas and snacks are put together at her little table. */
     val cauldron: Boolean get() = kind == "Potion"
@@ -47,7 +49,8 @@ object Craft {
         Recipe("rainyTea", "Rainy-day tea", "Tea", null, listOf("moonmint" to 1, "leaf" to 2), 1, 10,
             Effect.RESEARCH_BOOST, 25, 60, "Best drunk with the window shut."),
         Recipe("trailSnack", "Pebble-and-moss trail snack", "Snack", null, listOf("acorn" to 1, "moss" to 1, "pebble" to 1), 0, 5,
-            Effect.IDLE_CAP, 500, note = "The pebble is for flavour. Gogo spits it out. Usually."),
+            Effect.IDLE_CAP, 500, note = "The pebble is for flavour. Gogo spits it out. Usually.",
+            perDay = 3), // more would let Explore's idle steps run all day (Raphael, 2026-12-08)
         Recipe("teaMoonmint", "Moonmint and honey", "Tea", "teaMoonmint", listOf("moonmint" to 2, "starAnise" to 1), 2, 15,
             Effect.RESEARCH_BOOST, 25, 120, "Cool like a summer night, sweet like a good excuse to sit down."),
         Recipe("teaStorm", "Storm-day black", "Tea", "teaStorm", listOf("leaf" to 3, "acorn" to 1), 2, 15,
@@ -82,12 +85,31 @@ object Craft {
     fun brewing(ctx: Context): Recipe? = byId(prefs(ctx).getString("brewing", null))
     fun brewLeft(ctx: Context): Long = prefs(ctx).getLong("brewLeft", 0)
 
+    private fun today() = java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US).format(java.util.Date())
+
+    /** How many more of [r] can be started today, or null when it has no daily limit. */
+    fun leftToday(ctx: Context, r: Recipe): Int? {
+        if (r.perDay <= 0) return null
+        val p = prefs(ctx)
+        val made = if (p.getString("dayOf_${r.id}", null) == today()) p.getInt("madeToday_${r.id}", 0) else 0
+        return (r.perDay - made).coerceAtLeast(0)
+    }
+
+    private fun countToday(ctx: Context, r: Recipe, delta: Int) {
+        if (r.perDay <= 0) return
+        val p = prefs(ctx)
+        val made = if (p.getString("dayOf_${r.id}", null) == today()) p.getInt("madeToday_${r.id}", 0) else 0
+        p.edit().putString("dayOf_${r.id}", today()).putInt("madeToday_${r.id}", (made + delta).coerceAtLeast(0)).apply()
+    }
+
     /** Puts [r] in the cauldron: the ingredients and crystals are used now. False when something is missing. */
     @Synchronized
     fun startBrew(ctx: Context, r: Recipe): Boolean {
         if (brewing(ctx) != null || missing(ctx, r).isNotEmpty() || !known(ctx, r)) return false
+        if (leftToday(ctx, r) == 0) return false
         if (!GogoLog.spendTurquoise(ctx, r.turquoise)) return false
         Loot.take(ctx, r.ingredients)
+        countToday(ctx, r, 1)
         prefs(ctx).edit().putString("brewing", r.id).putLong("brewLeft", r.brewMin.toLong()).apply()
         return true
     }
@@ -115,6 +137,7 @@ object Craft {
             e.putString("shelf", shelfJson(ctx).apply { put(r.id, optInt(r.id, 0) + 1) }.toString())
         } else {
             Loot.giveBack(ctx, r.ingredients)
+            countToday(ctx, r, -1) // a failed one doesn't count toward the daily limit either
         }
         e.apply()
         return BrewResult(r, ok)

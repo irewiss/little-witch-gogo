@@ -419,7 +419,8 @@ object GogoLog {
         }
         e.putLong("purifyMin", purifyMin)
         // The cauldron bubbles while she researches.
-        Craft.stir(ctx, research - researchBefore, Levels.research(research).level)?.let { b ->
+        // Paused while she explores: brewing only goes on in Focus (Raphael, 2026-12-08).
+        (if (mode(ctx) == Mode.FOCUS) Craft.stir(ctx, research - researchBefore, Levels.research(research).level) else null)?.let { b ->
             val r = b.recipe
             if (b.ok) {
                 out += LogEntry(now, Kind.CRAFT, if (r.cauldron) "Brewed in the cauldron" else "Made at the table", Story.brewed(r), listOf(r.id, "ok"))
