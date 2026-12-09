@@ -560,6 +560,7 @@ private fun LocationCard(loc: Location, st: MapState, onTarget: (Int) -> Unit, o
                                     ?.let { "Search ${it.name.replaceFirst("The ", "the ")} to open" } ?: "Not found yet"
                                 here -> "Gogo is here"
                                 st.outing -> "After this walk"
+                                Mend.mendable(p) && !Mend.full(ctx, p) -> "Teleport · mended ${Mend.stage(ctx, p)}/${Mend.STAGES}"
                                 else -> "Teleport"
                             },
                             onTap = { onTeleport(p) }, onPin = { onPin(if (pinned) null else p) },

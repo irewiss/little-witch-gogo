@@ -245,16 +245,8 @@ fun GoalList(tick: Int, onGive: () -> Unit) {
     Goal(complete || Chapter.done(ctx, "9s"), "Sky tea cutting (Fukuyamouh)")
     Goal(complete || Chapter.done(ctx, "10"), "Temple tea cutting (Himouhji)")
     Goal(Chapter.peopleRemembered(ctx) == 2, "Remember two people (${Chapter.peopleRemembered(ctx)}/2)")
-    Goal(given >= Chapter.TURQUOISE_GOAL, "Work ${Chapter.TURQUOISE_GOAL} turquoise crystals into the soil ($given/${Chapter.TURQUOISE_GOAL})") {
-        if (given < Chapter.TURQUOISE_GOAL) {
-            val can = turq >= Chapter.TURQUOISE_GOAL
-            Text(if (can) "Give to the garden" else "$turq/${Chapter.TURQUOISE_GOAL} in the purse",
-                color = if (can) HudCream else Parch.Ink.copy(alpha = 0.6f), fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp,
-                style = Lnum,
-                modifier = Modifier.clip(RoundedCornerShape(16.dp)).background(if (can) HudBrown else Parch.Ink.copy(alpha = 0.08f))
-                    .clickable(enabled = can, onClick = onGive).padding(horizontal = 12.dp, vertical = 4.dp))
-        }
-    }
+    // The turquoise goes in through the Tea Garden's Magic Circle (Mending Circle, 2026-12-09).
+    Goal(given >= Chapter.TURQUOISE_GOAL, "Mend the Tea Garden at its Magic Circle ($given/${Chapter.TURQUOISE_GOAL} turquoise, $turq in the purse)")
     if (!complete && Chapter.goalsDone(ctx)) Body("Everything is ready. Gogo will brew the first pot as soon as she is home.", italic = true)
 }
 

@@ -220,8 +220,10 @@ object Atlas {
     fun setScene(ctx: Context, p: Place) {
         if (p == Places.TRAIL) return
         val loc = locationOf(p) ?: return
-        prefs(ctx).edit().putString("scene", p.id).putInt("lootLoc", loc.id)
-            .putInt("lootCap", (if (p == loc.hidden) loc.hiddenCap else loc.cap).ordinal).apply()
+        // A fully mended Scene gives finds one rarity better (Mending Circle, 2026-12-09).
+        val base = (if (p == loc.hidden) loc.hiddenCap else loc.cap).ordinal
+        val cap = if (Mend.mendable(p) && Mend.full(ctx, p)) (base + 1).coerceAtMost(Rarity.entries.size - 1) else base
+        prefs(ctx).edit().putString("scene", p.id).putInt("lootLoc", loc.id).putInt("lootCap", cap).apply()
     }
 
     /** On a Trail, finds use the caps of the Location she walks toward. */

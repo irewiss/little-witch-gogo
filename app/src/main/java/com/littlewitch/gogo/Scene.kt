@@ -10,6 +10,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.unit.IntOffset
@@ -60,6 +63,8 @@ fun DrawScope.drawScene(
     companion: ImageBitmap? = null,
     companionAnim: Anim? = null,
     companionX: Float = 0f,
+    /** Ash over the painting until the Scene is mended (Mending Circle, 2026-12-09). */
+    ash: AshLayer? = null,
 ) {
     val place = layout.place
     val s = layout.scale
@@ -74,6 +79,9 @@ fun DrawScope.drawScene(
         colorFilter = ColorFilter.colorMatrix(sceneMatrix(tod, place.paintedAtNight)),
         filterQuality = FilterQuality.High,
     )
+
+    // 1b. Ash: Raphael's ash painting (or a grey placeholder), cleared outward from the Magic Circle.
+    ash?.let { drawAsh(layout, bg, tod, it) }
 
     // 2. Daylight through the window.
     place.window?.let { w ->
@@ -224,4 +232,39 @@ fun DrawScope.drawActors(
         }
     }
 
+}
+
+
+/** The ash over a Scene: [art] is the ash painting (null: the painting greyed out), [reach] how far it is cleared. */
+class AshLayer(val art: ImageBitmap?, val reach: Float)
+
+private fun DrawScope.drawAsh(layout: SceneLayout, bg: ImageBitmap, tod: TimeOfDay, ash: AshLayer) {
+    val place = layout.place
+    val s = layout.scale
+    val dstOff = IntOffset(layout.dx.roundToInt(), layout.dy.roundToInt())
+    val dstSize = IntSize((place.width * s).roundToInt(), (place.height * s).roundToInt())
+    drawIntoCanvas { it.saveLayer(Rect(0f, 0f, size.width, size.height), Paint()) }
+    val art = ash.art
+    if (art != null) {
+        drawImage(art, IntOffset.Zero, IntSize(art.width, art.height), dstOff, dstSize,
+            colorFilter = ColorFilter.colorMatrix(sceneMatrix(tod, place.paintedAtNight)), filterQuality = FilterQuality.High)
+    } else {
+        val m = ColorMatrix().apply { setToSaturation(0.12f) }
+        m.timesAssign(sceneMatrix(tod, place.paintedAtNight))
+        drawImage(bg, IntOffset.Zero, IntSize(bg.width, bg.height), dstOff, dstSize,
+            colorFilter = ColorFilter.colorMatrix(m), filterQuality = FilterQuality.Low)
+        drawRect(Color(0xFF5E5852).copy(alpha = 0.42f), Offset(dstOff.x.toFloat(), dstOff.y.toFloat()),
+            Size(dstSize.width.toFloat(), dstSize.height.toFloat()))
+    }
+    if (ash.reach > 0f) {
+        // The cleared ground: an ellipse around the circle, flattened like the circle on the floor, soft at the edge.
+        val c = layout.pt(place.circle)
+        val rx = place.circleRx * ash.reach * s
+        val flat = (place.circleRy / place.circleRx).coerceIn(0.25f, 1f) * 1.8f
+        withTransform({ scale(1f, flat.coerceAtMost(1f), c) }) {
+            drawCircle(Brush.radialGradient(0f to Color.Black, 0.72f to Color.Black, 1f to Color.Transparent, center = c, radius = rx),
+                rx, c, blendMode = BlendMode.DstOut)
+        }
+    }
+    drawIntoCanvas { it.restore() }
 }

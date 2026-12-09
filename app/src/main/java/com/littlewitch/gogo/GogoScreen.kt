@@ -59,6 +59,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -279,6 +281,14 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     var tutTick by remember { mutableIntStateOf(0) }
     /** When she set off on the Trail she is on (for the first Trail's story beat). */
     var trailSince by remember { mutableLongStateOf(0L) }
+    // The Mending Circle (2026-12-09): the ash on this Scene, its painting, and how far it is cleared.
+    var mendTick by remember { mutableIntStateOf(0) }
+    var mendOpen by remember { mutableStateOf(false) }
+    var mendPending by remember { mutableStateOf(false) }
+    var ashArt by remember { mutableStateOf<Pair<Place, ImageBitmap?>?>(null) }
+    val ashReach = remember(place) { Animatable(Mend.clearReach(Mend.stage(ctx, place)) ?: 8f) }
+    LaunchedEffect(place) { ashArt = place to withContext(Dispatchers.IO) { Mend.loadAshArt(ctx, place) } }
+    LaunchedEffect(place, mendTick) { ashReach.animateTo(Mend.clearReach(Mend.stage(ctx, place)) ?: 8f, tween(2_600)) }
     var showMap by remember { mutableStateOf(startPanel == "map") }
     /** A Scene picked on the Map, waiting for the director. */
     var mapTeleport by remember { mutableStateOf<Place?>(null) }
@@ -942,6 +952,18 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     wanderLoops = 0
                     continue
                 }
+            }
+            // Crystals set into the Magic Circle: she works the spell, and the ash pulls back.
+            if (mendPending && !outing) {
+                mendPending = false
+                Sound.play(Sound.Sfx.SPELL)
+                mendTick++
+                playFrames(Anim.PURIFY, 0 until Anim.PURIFY.frames)
+                sayCheckIn(Mend.line(place, Mend.stage(ctx, place)))
+                if (place == Places.TEA_GARDEN) { storyTick++; ensureBg(place) }
+                tutTick++
+                delay(1_500)
+                continue
             }
             // The tutorial's first Focus: she purifies one red crystal at once (Raphael, 2026-12-09).
             if (purifyPending && !outing) {
@@ -1631,7 +1653,9 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 drawTrail(scene, ta, tod, seconds, trailScroll, sprite, a, pouicSprite, pouicAnim, pouicDrawX,
                     puddleAt?.let { it - trailScroll })
             } else {
-                drawScene(scene, b, tod, sprite, a, seconds, offsetX, flip, pouicSprite, pouicAnim, pouicDrawX)
+                val ashOn = Mend.mendable(place) && place != Places.TEA_GARDEN && ashReach.value < 7.9f
+                drawScene(scene, b, tod, sprite, a, seconds, offsetX, flip, pouicSprite, pouicAnim, pouicDrawX,
+                    ash = if (ashOn) AshLayer(ashArt?.takeIf { it.first == place }?.second, ashReach.value) else null)
             }
             if (a == Anim.SLEEPING && cloudFrame >= 0) {
                 drawDreamCloud(scene, SpriteBank.cloud(ctx)[cloudFrame], offsetX, tod)
@@ -1666,6 +1690,16 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1)
                 Spacer(Modifier.height(4.dp))
                 GoldBar(searchFrac, BarColor.TEAL, height = 9.dp)
+            }
+        }
+        // The Mending Circle: a small button under the title while this Scene still has ash.
+        if (place != Places.TRAIL && !outing && Mend.mendable(place)) {
+            val ms = remember(place, mendTick, storyTick, crystals) { Mend.stage(ctx, place) }
+            if (ms < Mend.STAGES) {
+                Text("✦ Mend this place · $ms/${Mend.STAGES}", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
+                    fontSize = 15.sp, modifier = Modifier.align(Alignment.TopStart).padding(start = 22.dp, top = 112.dp)
+                        .tutorialTarget("mend").clip(RoundedCornerShape(14.dp)).background(HudBrown.copy(alpha = 0.88f))
+                        .clickable { Sound.play(Sound.Sfx.CLICK); mendOpen = true }.padding(horizontal = 12.dp, vertical = 4.dp))
             }
         }
         // On a Trail: where she's going, and how far.
@@ -2158,8 +2192,29 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             }
         }
 
+        if (mendOpen) {
+            val blocked = Mend.blocker(ctx, place)
+            val cost = Mend.cost(ctx, place)
+            val st = Mend.stage(ctx, place)
+            val reward = if (place == Places.TEA_GARDEN) "The tea bushes are under this ash." else "Fully mended, finds here are one rarity better."
+            ConfirmScroll("Mend ${place.name}?",
+                (if (cost != null) "Stage ${st + 1} of ${Mend.STAGES}: $cost turquoise crystals set into the Magic Circle. " else "") +
+                    (blocked ?: "You have ${GogoLog.turquoiseCrystals(ctx)}.") + " " + reward,
+                yes = if (blocked == null && cost != null) "Mend ($cost)" else "OK", no = "Not now",
+                onYes = {
+                    mendOpen = false
+                    if (blocked == null && Mend.mend(ctx, place) != null) {
+                        crystals = GogoLog.redCrystals(ctx) to GogoLog.turquoiseCrystals(ctx)
+                        entries = GogoLog.entries(ctx)
+                        mendPending = true
+                        interrupt++
+                    }
+                },
+                onNo = { mendOpen = false })
+        }
+
         // The tutorial's finger and window (scene-unlock loop, 2026-12-09): over the map too, never over another window.
-        val otherWindow = showGrimoire || showCraft || showInventory || showSteps || showSettings || showLog || away != null
+        val otherWindow = showGrimoire || showCraft || showInventory || showSteps || showSettings || showLog || away != null || mendOpen
         val tutFree = !showWelcome && !titleUp && isResumed && replay == null && !otherWindow && brewAsk == null && useAsk == null &&
             !eraseAsk && !askStepsForExplore && narrText == null && talkLine == null && storyShown == null && !chapterCard &&
             findsShown == null

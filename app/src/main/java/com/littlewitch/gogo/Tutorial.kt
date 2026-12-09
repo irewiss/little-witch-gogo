@@ -56,6 +56,7 @@ object Tutorial {
         val p = prefs(ctx)
         if (!p.contains("done")) p.edit().putBoolean("done", Chapter.started(ctx)).apply()
         Atlas.migrateScenes(ctx)
+        Mend.migrate(ctx)
     }
 
     fun done(ctx: Context): Boolean = prefs(ctx).getBoolean("done", false) || Chapter.done(ctx, "t1")
@@ -127,6 +128,17 @@ object Tutorial {
             if (mapOpen) return null
             return Hint(null, "Focus is when I study. It raises my Research, and every 10 minutes of Focus purifies one red crystal.",
                 ok = "I see")
+        }
+        // Mend the Tea Garden's first stage with the crystal just purified (design doc, step 8).
+        val tea = Places.TEA_GARDEN
+        if (Mend.stage(ctx, tea) == 0 && GogoLog.turquoiseCrystals(ctx) >= 1 && place != Places.TRAIL) {
+            if (place != tea) {
+                return if (mapOpen) Hint("scene:${tea.id}", "Let's take the turquoise crystal to the old tea garden.", "Tap the Tea Garden to go there.")
+                else Hint("map", "That turquoise crystal can do more than sit in my purse. Let's take it to the old tea garden.", "Open the map.")
+            }
+            if (mapOpen) return null
+            return Hint("mend", "This was the tea garden. Set the turquoise crystal into the Magic Circle, and watch the ground around it.",
+                "Tap Mend this place.")
         }
         if (place != Places.TRAIL) {
             return if (mapOpen) Hint("walk", "Mouhtsue is still in the fog. Walking there grows the ley line, and red crystal grows thick along it.",

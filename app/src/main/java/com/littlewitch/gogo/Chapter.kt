@@ -231,6 +231,9 @@ object Chapter {
     fun flag(ctx: Context, f: String) = prefs(ctx).getBoolean("f_$f", false)
     private fun setFlag(ctx: Context, f: String) { if (!flag(ctx, f)) prefs(ctx).edit().putBoolean("f_$f", true).apply() }
 
+    /** The Tea Garden's Mending Circle stages (Mend) record the turquoise given here. */
+    fun setTurquoiseGiven(ctx: Context, n: Int) = prefs(ctx).edit().putInt("turqGiven", n.coerceIn(0, TURQUOISE_GOAL)).apply()
+
     /** "Give to the garden": 10 turquoise crystals from the purse. */
     @Synchronized
     fun giveTurquoise(ctx: Context): Boolean {
