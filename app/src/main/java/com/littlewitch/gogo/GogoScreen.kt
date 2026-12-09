@@ -277,6 +277,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     var talkLine by remember { mutableStateOf<String?>(null) }
     /** Taps that move the story on. */
     var talkTap by remember { mutableIntStateOf(0) }
+    /** Skip in the story window: ends the beat on show (its Journal entry keeps every line). */
+    var talkSkip by remember { mutableIntStateOf(0) }
     /** The quest card, and the label it was opened from ("New quest", "Quest updated"), if any. */
     var chapterCard by remember { mutableStateOf(false) }
     var cardLabel by remember { mutableStateOf<String?>(null) }
@@ -1405,7 +1407,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             away != null -> away = null
             findsShown != null -> closeFinds()
             chapterCard -> chapterCard = false
-            storyShown != null -> talkTap++
+            storyShown != null -> talkSkip++
             narrText != null -> talkTap++
             showGrimoire -> closeGrimoire()
             showCraft -> closeCraft()
@@ -1867,15 +1869,24 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     storyBeat = t.beat
                     storyShown = storyDone + steps.take(start)
                     var i = start
+                    var skipped = false
                     while (i < steps.size) {
                         storyShown = storyShown.orEmpty() + steps[i]
                         val next = withContext(Dispatchers.IO) { Chapter.nextTalk(ctx) }
                         storyLast = i == steps.lastIndex && !(next?.story == true && next.beat == t.beat)
                         holdUntil = System.currentTimeMillis() + 60_000L
                         val tap0 = talkTap
-                        snapshotFlow { talkTap }.first { it != tap0 }
+                        val skip0 = talkSkip
+                        snapshotFlow { talkTap != tap0 || talkSkip != skip0 }.first { it }
+                        if (talkSkip != skip0) { skipped = true; break }
                         i++
                         Chapter.setTalkIndex(ctx, i)
+                    }
+                    if (skipped) {
+                        withContext(Dispatchers.IO) { Chapter.skipBeat(ctx, t.beat) }
+                        storyShown = null; storyBeat = null; storyDone = emptyList(); holdUntil = 0L
+                        delay(700)
+                        continue
                     }
                     Chapter.finishTalk(ctx)
                     storyDone = storyDone + steps
@@ -1917,7 +1928,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         }
         storyShown?.let { shown ->
             StoryScroll(storyBeat?.let { StoryText.beat(ctx, if (it == "9s") "9" else if (it == "7b") "7" else if (it == "14t") "14" else it)?.title },
-                shown, storyLast, onTap = { talkTap++ })
+                (place.takeIf { it != Places.TRAIL } ?: Places.ATELIER).asset,
+                shown, storyLast, onNext = { talkTap++ }, onSkip = { talkSkip++ })
         }
         // The quest tag: as soon as the story on screen is over, until the player opens it.
         val qt = questTag
