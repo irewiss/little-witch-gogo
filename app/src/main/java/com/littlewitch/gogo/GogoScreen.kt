@@ -281,6 +281,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     var searchFrac by remember { mutableFloatStateOf(0f) }
     /** The tutorial's first Focus: one red crystal purified at once. */
     var purifyPending by remember { mutableStateOf(false) }
+    /** The tutorial's purification on screen: how far it has got, or null. */
+    var tutPurify by remember { mutableStateOf<Float?>(null) }
     var tutTick by remember { mutableIntStateOf(0) }
     /** When she set off on the Trail she is on (for the first Trail's story beat). */
     var trailSince by remember { mutableLongStateOf(0L) }
@@ -981,9 +983,6 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 delay(1_500)
                 continue
             }
-            // The tutorial's first Focus: she purifies one red crystal at once (Raphael, 2026-12-09). Also when Focus
-            // came back by itself after a walk, since then there is no Focus button left to press.
-            if (!purifyPending && mode == Mode.FOCUS && !outing && force == Force.AUTO && Tutorial.instantPurify(ctx)) purifyPending = true
             if (purifyPending && !outing) {
                 purifyPending = false
                 playFrames(Anim.PURIFY, 0 until Anim.PURIFY.frames)
@@ -995,12 +994,80 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 tutTick++
                 continue
             }
+            // The tutorial is the whole of Kamouhnarimon (Raphael, 2026-12-09): in each Scene, Explore finds its red
+            // crystal, then Focus purifies it right there, and that cleans the Scene.
+            val tstep = if (!outing && here.id == Atlas.HOME_ID && force == Force.AUTO) Tutorial.step(ctx) else null
+            if (tstep is Tutorial.Step.Purify && mode == Mode.FOCUS && place == tstep.at) {
+                val p = tstep.at
+                Sound.play(Sound.Sfx.SPELL)
+                withContext(Dispatchers.IO) { SpriteBank.frames(ctx, Anim.PURIFY) }
+                val start = System.currentTimeMillis()
+                tutPurify = 0f
+                tutTick++
+                var fi = 0
+                var finished = false
+                while (isActive) {
+                    val fr = ((System.currentTimeMillis() - start).toFloat() / Tutorial.PURIFY_MS).coerceIn(0f, 1f)
+                    tutPurify = fr
+                    if (fr >= 1f) { finished = true; break }
+                    if (mode != Mode.FOCUS || place != p) break
+                    anim = Anim.PURIFY
+                    frame = fi % Anim.PURIFY.frames
+                    fi++
+                    delay(Anim.PURIFY.frameMs)
+                }
+                tutPurify = null
+                if (finished) {
+                    withContext(Dispatchers.IO) { Tutorial.cleanWithCrystal(ctx, p) }
+                    Sound.play(Sound.Sfx.FOUND)
+                    crystals = GogoLog.redCrystals(ctx) to GogoLog.turquoiseCrystals(ctx)
+                    entries = withContext(Dispatchers.IO) { GogoLog.entries(ctx) }
+                    mendTick++
+                    if (p == Places.TEA_GARDEN) { storyTick++; ensureBg(p) }
+                    showBanner("${p.name} is clean again.", always = true)
+                    atlasTick++
+                    delay(2_600) // the clean ring spreads out from the circle
+                    storyCheck()
+                }
+                tutTick++
+                continue
+            }
+            if (tstep is Tutorial.Step.Search && mode == Mode.EXPLORE && place == tstep.at) {
+                val at = tstep.at
+                val f = Atlas.searchProgress(ctx, at, pointsNow())
+                searchAt = at
+                searchFrac = f
+                if (f >= 1f) {
+                    Sound.play(Sound.Sfx.FOUND)
+                    playFrames(Anim.DIG, 0 until Anim.DIG.frames)
+                    val opened = withContext(Dispatchers.IO) {
+                        GogoLog.addRed(ctx, 1)
+                        Tutorial.setFound(ctx, at)
+                        Atlas.finishSearch(ctx, at).also { nx ->
+                            GogoLog.log(ctx, LogEntry(System.currentTimeMillis(), Kind.CHEST, "1 red crystal",
+                                "Gogo dug a red crystal out of the ground in ${at.inText}." +
+                                    (nx?.let { " It had grown over the way to ${it.inText}. The way is open." } ?: "")))
+                        }
+                    }
+                    searchAt = null; searchFrac = 0f
+                    crystals = GogoLog.redCrystals(ctx) to GogoLog.turquoiseCrystals(ctx)
+                    entries = withContext(Dispatchers.IO) { GogoLog.entries(ctx) }
+                    atlasTick++
+                    tutTick++
+                    showBanner(if (opened != null) "Red crystal found. The way to ${opened.inText} is open." else "Red crystal found.", always = true)
+                    delay(1_200)
+                } else {
+                    val a = if (Math.random() < 0.35) Anim.DIG else Anim.THINKING
+                    playFrames(a, 0 until a.frames)
+                    delay(400)
+                }
+                continue
+            }
             // Explore searches this Location first: the red crystal grown over the link to its next Scene
-            // (scene-unlock loop, 2026-12-09). A destination elsewhere on the map goes first, except in the tutorial.
+            // (scene-unlock loop, 2026-12-09). A destination elsewhere on the map goes first. Not in the tutorial,
+            // which has its own searches above.
             val tgtId = Atlas.target(ctx)
-            // The tutorial's searches in Kamouhnarimon run on time, so Explore finds them even when her legs are tired.
-            val tutSearch = mode == Mode.EXPLORE && force == Force.AUTO && here.id == Atlas.HOME_ID && Tutorial.questActive(ctx)
-            val key = if ((wantsOut || tutSearch) && !outing && (tgtId == 0 || tgtId == here.id || Tutorial.holdsTrail(ctx)))
+            val key = if (wantsOut && !outing && tstep == null && (tgtId == 0 || tgtId == here.id))
                 Atlas.searchScene(ctx, here) else null
             if (key == null || key != place) { if (searchAt != null) { searchAt = null; searchFrac = 0f } }
             if (key != null && key != place && !Tutorial.holdsTeleport(ctx)) {
@@ -1747,7 +1814,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             }
         }
         // The Mending Circle: a small button under the title while this Scene still has ash.
-        if (place != Places.TRAIL && !outing && Mend.mendable(place)) {
+        if (place != Places.TRAIL && !outing && Mend.mendable(place) &&
+            !(Tutorial.questActive(ctx) && Atlas.locationOf(place)?.id == Atlas.HOME_ID)) {
             val ms = remember(place, mendTick, storyTick, crystals) { Mend.stage(ctx, place) }
             if (ms < Mend.STAGES) {
                 Text("✦ ${Mend.damage(place).action} · $ms/${Mend.STAGES}", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
@@ -1839,7 +1907,17 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 outing -> "Legs tired · heading back"
                 else -> "Legs tired · shake to teleport"
             }
-            ModeSwitch(mode, modeSub, realToday >= GogoLog.WALK_BOOST_STEPS) { m ->
+            // Purification on show (Raphael, 2026-12-09: "a clear progress bar"): the tutorial's, or Focus turning
+            // research minutes into the next turquoise crystal.
+            val tp = tutPurify
+            val purifyMin = remember(clockNow, crystals) { GogoLog.purifyMinutes(ctx).coerceIn(0, GogoLog.PURIFY_MIN) }
+            val purifyBar = when {
+                tp != null -> "Purifying the red crystal" to tp
+                mode == Mode.FOCUS && crystals.first > 0 && !Tutorial.questActive(ctx) ->
+                    "Purifying a red crystal · $purifyMin / ${GogoLog.PURIFY_MIN} min" to purifyMin / GogoLog.PURIFY_MIN.toFloat()
+                else -> null
+            }
+            ModeSwitch(mode, modeSub, realToday >= GogoLog.WALK_BOOST_STEPS, progress = purifyBar) { m ->
                 if (m == mode && autoExplore) {
                     // Explore tapped during a walk that switched it on: stay in Explore afterwards.
                     setAutoExplore(false)
@@ -1850,7 +1928,6 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     setAutoExplore(false)
                     mode = m
                     GogoLog.setMode(ctx, m)
-                    if (m == Mode.FOCUS && Tutorial.instantPurify(ctx)) purifyPending = true
                     tutTick++
                     Sound.play(Sound.Sfx.CLICK)
                     val brewing = Craft.brewing(ctx) != null
@@ -2299,10 +2376,10 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             !eraseAsk && !askStepsForExplore && narrText == null && talkLine == null && storyShown == null && !chapterCard &&
             findsShown == null
         if (tutFree) {
-            val h = remember(tutTick, place, mode, outing, showMap, searchAt != null, storyTick, atlasTick, crystals) {
-                Tutorial.hint(ctx, place, mode, outing, showMap, searchAt != null)
+            val h = remember(tutTick, place, mode, outing, showMap, searchAt != null, storyTick, atlasTick, crystals, tutPurify != null) {
+                Tutorial.hint(ctx, place, mode, outing, showMap, searchAt != null, tutPurify != null)
             }
-            if (h != null) TutorialOverlay(h, onOk = { Tutorial.setFlag(ctx, "focusInfo"); tutTick++ })
+            if (h != null) TutorialOverlay(h, onOk = { tutTick++ })
         }
 
         if (showWelcome) {

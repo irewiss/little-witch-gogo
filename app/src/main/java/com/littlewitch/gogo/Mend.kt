@@ -64,6 +64,15 @@ object Mend {
 
     fun full(ctx: Context, p: Place) = stage(ctx, p) >= STAGES
 
+    /** Sets a Scene's stage directly (the tutorial: purifying the Scene's own red crystal cleans it). */
+    fun setStage(ctx: Context, p: Place, stage: Int) {
+        if (!mendable(p)) return
+        val st = stage.coerceIn(0, STAGES)
+        if (p == Places.TEA_GARDEN) Chapter.setTurquoiseGiven(ctx, maxOf(Chapter.turquoiseGiven(ctx), TEA_GIVEN[st]))
+        else prefs(ctx).edit().putInt(p.id, maxOf(st, prefs(ctx).getInt(p.id, 0))).apply()
+        if (Atlas.lastScene(ctx) == p) Atlas.setScene(ctx, p)
+    }
+
     /** Turquoise for the next stage, or null when the Scene is mended. */
     fun cost(ctx: Context, p: Place): Int? {
         val s = stage(ctx, p)

@@ -180,12 +180,8 @@ object Atlas {
         val i = opened(ctx).indexOfFirst { it.id == loc.id }.coerceAtLeast(1)
         return (5 + 5 * i) * GogoLog.IDLE_STEPS_PER_MIN
     }
-    /** The tutorial searches: 2 seconds in the Atelier, 1 minute in the other Scenes of Kamouhnarimon. */
-    fun searchMinMs(at: Place): Long = when {
-        at == Places.ATELIER -> 2_000L
-        locationOf(at)?.id == HOME_ID -> 60_000L
-        else -> 0L
-    }
+    /** The tutorial searches in Kamouhnarimon run on time ([Tutorial.searchMs]). */
+    fun searchMinMs(at: Place): Long = if (locationOf(at)?.id == HOME_ID) Tutorial.searchMs(at) else 0L
 
     /** How far the search in [at] has got, 0..1. The first call for a Scene starts its search. */
     fun searchProgress(ctx: Context, at: Place, points: Long, now: Long = System.currentTimeMillis()): Float {
@@ -202,6 +198,7 @@ object Atlas {
 
     /** The search in [at] is over: the next Scene opens. Returns it. */
     fun finishSearch(ctx: Context, at: Place): Place? {
+        prefs(ctx).edit().remove("searchAt").apply()
         val loc = locationOf(at) ?: return null
         val next = nextLocked(ctx, loc) ?: return null
         openScene(ctx, next)

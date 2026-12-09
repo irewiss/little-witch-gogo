@@ -241,13 +241,24 @@ private fun GaugeLabel(title: String, sub: String) {
  * tap a half or swipe the knob. [sub] sits under it (idle steps left, or what she does now).
  */
 @Composable
-fun ModeSwitch(mode: Mode, sub: String, boost: Boolean, modifier: Modifier = Modifier, onMode: (Mode) -> Unit) {
+fun ModeSwitch(mode: Mode, sub: String, boost: Boolean, modifier: Modifier = Modifier,
+               progress: Pair<String, Float>? = null, onMode: (Mode) -> Unit) {
     val pos by animateFloatAsState(if (mode == Mode.EXPLORE) 1f else 0f, tween(280), label = "mode")
     Column(modifier.padding(bottom = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         if (boost) {
             Text("Walk boost +25%", color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 13.sp,
                 modifier = Modifier.padding(bottom = 3.dp).clip(RoundedCornerShape(8.dp)).background(StepTealLight.copy(alpha = 0.95f))
                     .padding(horizontal = 8.dp, vertical = 1.dp))
+        }
+        // A purification under way: what it is, and a bar.
+        if (progress != null) {
+            Column(Modifier.padding(bottom = 4.dp).width(212.dp).clip(RoundedCornerShape(10.dp))
+                .background(HudBrown.copy(alpha = 0.9f)).padding(horizontal = 10.dp, vertical = 4.dp)) {
+                Text(progress.first, color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 13.sp,
+                    maxLines = 1, style = TextStyle(fontFeatureSettings = "lnum", lineHeight = 14.sp))
+                Spacer(Modifier.height(3.dp))
+                GoldBar(progress.second, BarColor.TEAL, height = 8.dp)
+            }
         }
         BoxWithConstraints(
             Modifier.width(212.dp).height(48.dp).tutorialTarget("mode")
