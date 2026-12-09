@@ -423,6 +423,14 @@ object Chapter {
         if (q.length() > 0) q.remove(0)
         p.edit().putString("talk", q.toString()).putInt("talkIdx", 0).apply()
     }
+    /** Skip: drops what is left of this beat from the queue (the Journal still has all of it). */
+    @Synchronized
+    fun skipBeat(ctx: Context, beat: String?) {
+        val p = prefs(ctx)
+        val q = JSONArray(p.getString("talk", "[]")!!)
+        while (q.length() > 0 && talkAt(q, 0).let { it.story && it.beat == beat }) q.remove(0)
+        p.edit().putString("talk", q.toString()).putInt("talkIdx", 0).apply()
+    }
     fun talking(ctx: Context) = JSONArray(prefs(ctx).getString("talk", "[]")!!).length() > 0
 
     /** Which questions are open, and which are solved, right now. */

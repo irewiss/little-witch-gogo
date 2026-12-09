@@ -6,6 +6,17 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -41,53 +52,106 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 
 private val Lnum = TextStyle(fontFeatureSettings = "lnum")
 private val GogoTeal = Color(0xFF1F8F86)
 private val GogoEdge = Color(0xFF9FD3CB)
 private val TagGold = Color(0xFFF2C46D)
+// The Journal mock-up's colours.
+private val Page = Color(0xFFF1E4C6)
+private val Ink = Color(0xFF3A2A1C)
+private val Soft = Color(0xFF6D5A45)
+private val Rule = Color(0xFFD3BD92)
+private val Bubble = Color(0xFFFFFAF0)
+private val FrameGold = Color(0xFFD9B878)
+private val FrameLight = Color(0xFFA27A46)
+private val FrameDark = Color(0xFF6B4D2A)
 
 /**
- * The story window (Raphael, 2026-12-09): important story beats play on a scroll, apart from her everyday
- * bubbles. The narrator's lines are in italics; Gogo's lines carry her name. Each tap shows the next line,
- * and the earlier ones stay on the page so the player can read back.
+ * The story window (Raphael, 2026-12-09): important story beats play in a book page styled after the Grimoire
+ * Journal mock-up. The place's painting fades into the parchment at the top, then the entry's title, the
+ * chapter in italics and a thin rule. The narrator's lines are paragraphs; Gogo's lines are her bubbles. Each
+ * tap or Next shows the next line, and earlier lines stay on the page. Skip ends the beat (the Journal keeps it).
+ * It sits right of centre, so Gogo stays in sight on the left.
  *
- * [steps] are the lines shown so far (text, true for narration). [last] turns the button into "Close".
+ * [steps] are the lines shown so far (text, true for narration). [last] turns Next into "Close".
  */
 @Composable
-fun StoryScroll(title: String?, steps: List<Pair<String, Boolean>>, last: Boolean, onTap: () -> Unit) {
+fun StoryScroll(title: String?, heroAsset: String?, steps: List<Pair<String, Boolean>>, last: Boolean,
+                onNext: () -> Unit, onSkip: () -> Unit) {
+    val ctx = LocalContext.current
     val tap = remember { MutableInteractionSource() }
-    Box(
-        Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)).clickable(tap, null, onClick = onTap),
-        contentAlignment = Alignment.Center,
+    val hero by produceState<ImageBitmap?>(null, heroAsset) {
+        value = heroAsset?.let { withContext(Dispatchers.IO) { loadThumb(ctx, it) } }
+    }
+    Row(
+        Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f)).clickable(tap, null, onClick = onNext),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        ScrollWindow(Modifier.widthIn(max = 640.dp).fillMaxWidth(0.76f).fillMaxHeight(0.9f), padH = 20.dp, padV = 16.dp) {
-            Text(Chapter.TITLE.uppercase(), color = Parch.Ink.copy(alpha = 0.55f), fontSize = 11.sp, letterSpacing = 1.5.sp,
-                fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-            if (title != null) {
-                Text(title, color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 24.sp,
-                    textAlign = TextAlign.Center, style = Lnum, modifier = Modifier.fillMaxWidth())
-            }
-            Spacer(Modifier.height(6.dp))
-            Box(Modifier.fillMaxWidth().height(1.dp).background(Parch.Ink.copy(alpha = 0.2f)))
-            val scroll = rememberScrollState()
-            LaunchedEffect(steps.size) {
-                delay(60) // let the new line be measured first
-                scroll.animateScrollTo(scroll.maxValue)
-            }
-            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll).padding(vertical = 8.dp)) {
-                steps.forEachIndexed { i, (text, narration) ->
-                    key(i) { FadeIn { if (narration) Narration(text) else GogoSays(text, firstOfRun = i == 0 || steps[i - 1].second) } }
+        Spacer(Modifier.weight(0.17f))
+        Box(Modifier.weight(0.8f).fillMaxHeight(0.92f)) {
+            // The frame: dark wood, a gold rim, then the page.
+            Box(Modifier.fillMaxSize().shadow(14.dp, RoundedCornerShape(10.dp)).clip(RoundedCornerShape(10.dp))
+                .background(Brush.verticalGradient(listOf(FrameLight, FrameDark, FrameLight))).padding(6.dp)
+                .border(2.dp, FrameGold, RoundedCornerShape(6.dp)).padding(2.dp).clip(RoundedCornerShape(5.dp))
+                .background(Page)) {
+                Column(Modifier.fillMaxSize()) {
+                    val scroll = rememberScrollState()
+                    LaunchedEffect(steps.size) {
+                        delay(60) // let the new line be measured first
+                        scroll.animateScrollTo(scroll.maxValue)
+                    }
+                    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll)) {
+                        // The painting, fading into the paper; the title sits on the fade.
+                        Box(Modifier.fillMaxWidth().height(96.dp)) {
+                            hero?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+                            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color.Transparent, 0.35f to Color.Transparent, 1f to Page)))
+                            if (title != null) {
+                                Text(title, color = Ink, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 32.sp,
+                                    lineHeight = 34.sp, style = Lnum, maxLines = 2,
+                                    modifier = Modifier.align(Alignment.BottomStart).padding(horizontal = 18.dp))
+                            }
+                        }
+                        Column(Modifier.padding(horizontal = 18.dp)) {
+                            Text(Chapter.TITLE, color = Soft, fontFamily = Cormorant, fontStyle = FontStyle.Italic, fontSize = 18.sp)
+                            Spacer(Modifier.height(6.dp))
+                            Box(Modifier.fillMaxWidth().height(1.dp).background(Rule))
+                            Spacer(Modifier.height(10.dp))
+                            steps.forEachIndexed { i, (text, narration) ->
+                                key(i) {
+                                    FadeIn {
+                                        if (narration) Narration(text)
+                                        else GogoSays(text, lastOfRun = i == steps.lastIndex || steps[i + 1].second)
+                                    }
+                                }
+                            }
+                            Spacer(Modifier.height(8.dp))
+                        }
+                    }
+                    Box(Modifier.fillMaxWidth().height(1.dp).background(Rule))
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        ScrollButton("Skip", main = false, onClick = onSkip)
+                        Spacer(Modifier.weight(1f))
+                        ScrollButton(if (last) "Close" else "Next ▸", main = true, onClick = onNext)
+                    }
                 }
             }
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("Tap anywhere to go on", color = Parch.Ink.copy(alpha = 0.5f), fontSize = 12.sp)
-                ScrollButton(if (last) "Close" else "Next ▸", main = true, onClick = onTap)
-            }
+            // The book's spindles, left and right, as in the mock-up.
+            Spindle(Modifier.align(Alignment.CenterStart).offset(x = (-6).dp))
+            Spindle(Modifier.align(Alignment.CenterEnd).offset(x = 6.dp))
         }
+        Spacer(Modifier.weight(0.03f))
     }
+}
+
+@Composable
+private fun Spindle(modifier: Modifier) {
+    Box(modifier.width(12.dp).fillMaxHeight(1f).padding(vertical = 0.dp).clip(RoundedCornerShape(6.dp))
+        .background(Brush.horizontalGradient(listOf(Color(0xFF5A3D20), Color(0xFFA27A46), Color(0xFF5A3D20)))))
 }
 
 @Composable
@@ -99,21 +163,19 @@ private fun FadeIn(content: @Composable () -> Unit) {
 
 @Composable
 private fun Narration(text: String) {
-    Text(text, color = Parch.Ink.copy(alpha = 0.85f), fontFamily = Cormorant, fontStyle = FontStyle.Italic, fontSize = 19.sp,
-        lineHeight = 26.sp, textAlign = TextAlign.Center, style = Lnum,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp))
+    Text(text, color = Ink, fontSize = 16.sp, lineHeight = 25.sp, style = Lnum, modifier = Modifier.padding(bottom = 12.dp))
 }
 
+/** One of Gogo's lines: her bubble with a little tail on the left; the last of a run gets the teal edge. */
 @Composable
-private fun GogoSays(text: String, firstOfRun: Boolean) {
-    Column(Modifier.fillMaxWidth().padding(top = if (firstOfRun) 6.dp else 2.dp, bottom = 4.dp)) {
-        if (firstOfRun) {
-            Text("Gogo", color = GogoTeal, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp,
-                modifier = Modifier.padding(start = 6.dp, bottom = 2.dp))
-        }
-        Text(text, color = Parch.Ink, fontSize = 15.5.sp, lineHeight = 21.sp, style = Lnum,
-            modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(Color(0xFFFFFAF0))
-                .border(1.5.dp, GogoEdge, RoundedCornerShape(14.dp))
+private fun GogoSays(text: String, lastOfRun: Boolean) {
+    val edge = if (lastOfRun) GogoTeal else GogoEdge
+    Box(Modifier.padding(start = 12.dp, bottom = 7.dp)) {
+        Box(Modifier.offset(x = (-5).dp, y = 13.dp).size(10.dp).rotate(45f).background(Bubble)
+            .border(if (lastOfRun) 2.dp else 1.5.dp, edge))
+        Text(text, color = Ink, fontSize = 15.sp, lineHeight = 21.sp, style = Lnum,
+            modifier = Modifier.widthIn(max = 560.dp).clip(RoundedCornerShape(14.dp)).background(Bubble)
+                .border(if (lastOfRun) 2.dp else 1.5.dp, edge, RoundedCornerShape(14.dp))
                 .padding(horizontal = 12.dp, vertical = 8.dp))
     }
 }
