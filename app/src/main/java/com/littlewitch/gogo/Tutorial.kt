@@ -54,10 +54,16 @@ object Tutorial {
     /** Saves from before the tutorial (the story already started) never see it. Call before the first story check. */
     fun migrate(ctx: Context) {
         val p = prefs(ctx)
-        if (!p.contains("done")) p.edit().putBoolean("done", Chapter.started(ctx)).apply()
+        if (!p.contains("done")) p.edit().putBoolean("done", oldSave(ctx)).apply()
         Atlas.migrateScenes(ctx)
         Mend.migrate(ctx)
     }
+
+    /**
+     * A save from before the scene-unlock loop: the story has started, or (an update straight from a build before
+     * Chapter 1) Gogo has already walked. A new game has neither when the screen first opens.
+     */
+    fun oldSave(ctx: Context): Boolean = Chapter.started(ctx) || GogoLog.lifetimeSteps(ctx) > 0
 
     fun done(ctx: Context): Boolean = prefs(ctx).getBoolean("done", false) || Chapter.done(ctx, "t1")
 
@@ -134,7 +140,7 @@ object Tutorial {
         if (Mend.stage(ctx, tea) == 0 && GogoLog.turquoiseCrystals(ctx) >= 1 && place != Places.TRAIL) {
             if (place != tea) {
                 return if (mapOpen) Hint("scene:${tea.id}", "Let's take the turquoise crystal to the old tea garden.", "Tap the Tea Garden to go there.")
-                else Hint("map", "That turquoise crystal can do more than sit in my purse. Let's take it to the old tea garden.", "Open the map.")
+                else Hint("map", "A turquoise crystal can clear some of the ash in the old tea garden. Let's take it there.", "Open the map.")
             }
             if (mapOpen) return null
             return Hint("mend", "This was the tea garden, before the Kettle erupted and buried it in ash. Set the turquoise crystal into the Magic Circle, and watch the ground around it.",

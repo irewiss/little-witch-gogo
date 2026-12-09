@@ -236,7 +236,7 @@ fun GoalList(tick: Int, onGive: () -> Unit) {
     Goal(first, "Purify your first red crystal")
     if (!first) {
         // The rest of the quest opens once Gogo has told the player about the garden (beat 2).
-        Text("Research at home purifies one red crystal every 10 minutes. More goals appear as the story goes on.",
+        Text("Every 10 minutes of Focus purifies one red crystal. More goals appear as the story goes on.",
             color = Parch.Ink.copy(alpha = 0.7f), fontSize = 13.5.sp, lineHeight = 18.sp, style = Lnum,
             fontStyle = FontStyle.Italic, modifier = Modifier.padding(start = 24.dp, top = 2.dp))
         return

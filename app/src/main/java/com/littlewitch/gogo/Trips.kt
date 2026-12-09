@@ -155,14 +155,14 @@ object Trips {
 
     /** Explore in a Location with a locked Scene: she goes to the Scene she must search (scene-unlock loop). */
     fun goSearch(p: Place): String = listOf(
-        "There's a red crystal near ${p.name}. I can feel it from here. Let's go and dig it out.",
-        "Something is blocking the way past ${p.name}. I'm going to look.",
+        "There's a red crystal near ${p.inText}. I can feel it from here. Let's go and dig it out.",
+        "Something is blocking the way past ${p.inText}. I'm going to look.",
     ).pick()
 
     /** She dug out the red crystal that had grown over the link to [opened]. */
     fun searchFound(opened: Place): String = listOf(
-        "Found it! It had grown right over the circle. The way to ${opened.name} is open, and I'm keeping the crystal.",
-        "Got it! One red crystal for my bag, and the way to ${opened.name} is clear.",
+        "Found it! It had grown right over the circle. The way to ${opened.inText} is open, and I'm keeping the crystal.",
+        "Got it! One red crystal for my bag, and the way to ${opened.inText} is clear.",
     ).pick()
 
     /** A Scene picked on the Map. */

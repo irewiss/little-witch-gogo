@@ -135,7 +135,7 @@ object Atlas {
         val p = prefs(ctx)
         if (!p.contains("scenesOpen")) {
             // Saves from before the scene locks keep every Scene they could already reach.
-            val all = if (Chapter.started(ctx)) playable.flatMap { it.scenes }.map { it.id }.toSet() else emptySet()
+            val all = if (Tutorial.oldSave(ctx)) playable.flatMap { it.scenes }.map { it.id }.toSet() else emptySet()
             p.edit().putStringSet("scenesOpen", all).apply()
             return all
         }
@@ -170,17 +170,22 @@ object Atlas {
     }
 
     /**
-     * Explorer points a search needs (idle Explore gives 67 a minute; real steps count one each).
-     * Home is the tutorial: 1 minute (the Atelier's search is 2 seconds, see [searchMinMs]).
-     * Then 10, 15, 20 minutes in the second, third and fourth Location.
+     * Explorer points a search needs (idle Explore gives 67 a minute; real steps count one each):
+     * 10, 15, 20 minutes in the second, third and fourth Location.
+     * Home is the tutorial and runs on time instead ([searchMinMs]), so it works even when her idle steps are used up.
      */
     fun searchNeed(ctx: Context, at: Place): Long {
         val loc = locationOf(at) ?: return 0
-        if (loc.id == HOME_ID) return if (at == Places.ATELIER) 0 else GogoLog.IDLE_STEPS_PER_MIN
+        if (loc.id == HOME_ID) return 0
         val i = opened(ctx).indexOfFirst { it.id == loc.id }.coerceAtLeast(1)
         return (5 + 5 * i) * GogoLog.IDLE_STEPS_PER_MIN
     }
-    fun searchMinMs(at: Place): Long = if (at == Places.ATELIER) 2_000L else 0L
+    /** The tutorial searches: 2 seconds in the Atelier, 1 minute in the other Scenes of Kamouhnarimon. */
+    fun searchMinMs(at: Place): Long = when {
+        at == Places.ATELIER -> 2_000L
+        locationOf(at)?.id == HOME_ID -> 60_000L
+        else -> 0L
+    }
 
     /** How far the search in [at] has got, 0..1. The first call for a Scene starts its search. */
     fun searchProgress(ctx: Context, at: Place, points: Long, now: Long = System.currentTimeMillis()): Float {

@@ -208,3 +208,6 @@ object Places {
     val ALL = OUTDOOR + INDOOR
     fun byId(id: String?): Place? = ALL.firstOrNull { it.id == id }
 }
+
+/** The name inside a sentence: "the Glowing Cave", not "The Glowing Cave". */
+val Place.inText: String get() = name.replaceFirst("The ", "the ")

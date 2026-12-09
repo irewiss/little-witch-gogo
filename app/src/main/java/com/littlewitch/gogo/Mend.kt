@@ -38,7 +38,7 @@ object Mend {
     /** Saves from before the ash keep their Scenes clean (the Tea Garden still follows the story). */
     fun migrate(ctx: Context) {
         val p = prefs(ctx)
-        if (!p.contains("oldSave")) p.edit().putBoolean("oldSave", Chapter.started(ctx)).apply()
+        if (!p.contains("oldSave")) p.edit().putBoolean("oldSave", Tutorial.oldSave(ctx)).apply()
     }
 
     fun reset(ctx: Context) = prefs(ctx).edit().clear().putBoolean("oldSave", false).apply()
@@ -105,8 +105,8 @@ object Mend {
             Damage.LIVING -> if (next >= STAGES) "Every branch is green again." else "Green came back to the roots and branches around the circle"
         }
         GogoLog.log(ctx, LogEntry(now, Kind.CHEST, "$c turquoise crystals",
-            if (next >= STAGES) "Gogo set $c turquoise crystals into the Magic Circle of ${p.name}. $what ${p.name} is ${damage(p).done}."
-            else "Gogo set $c turquoise crystals into the Magic Circle of ${p.name}. $what (stage $next of $STAGES)."))
+            if (next >= STAGES) "Gogo set $c turquoise crystals into the Magic Circle of ${p.inText}. $what ${p.name} is ${damage(p).done}."
+            else "Gogo set $c turquoise crystals into the Magic Circle of ${p.inText}. $what (stage $next of $STAGES)."))
         // Loot caps follow the mended state.
         if (Atlas.lastScene(ctx) == p) Atlas.setScene(ctx, p)
         return next
@@ -133,7 +133,7 @@ object Mend {
         if (stage >= STAGES) return when (damage(p)) {
             Damage.LIVING -> "Listen. The leaves are moving again. This grove is alive, and it's going to stay that way."
             else -> listOf(
-                "Look at it. This is what ${p.name} looked like before. I'd almost forgotten.",
+                "Look at it. This is what ${p.inText} looked like before. I'd almost forgotten.",
                 "There. ${p.name} is ${damage(p).done}. It feels like the place can breathe again.",
             ).random()
         }
