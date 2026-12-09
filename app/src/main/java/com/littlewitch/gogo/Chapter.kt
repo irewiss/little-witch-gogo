@@ -174,7 +174,10 @@ object Chapter {
     fun linesOf(id: String): List<List<String>> = LINES[id].orEmpty()
 
     /** Everything the story has written so far, for the Grimoire's "new" dots: beats, and "frag1".."frag10". */
-    fun storyKeys(ctx: Context): Set<String> = doneSet(ctx) + (1..fragments(ctx)).map { "frag$it" }
+    fun storyKeys(ctx: Context): Set<String> = doneSet(ctx) + (1..fragments(ctx)).map { "frag$it" } +
+        PAGE_BEATS.filter { done(ctx, it.value) }.keys.map { "page:$it" }
+    /** The beat that writes each story page. */
+    val PAGE_BEATS: Map<String, String> by lazy { mapOf(PAGE_MENDING.id to "2", PAGE_CARVING.id to "10", PAGE_TEA.id to "13") }
 
     // ---- state
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("gogo_story", Context.MODE_PRIVATE)

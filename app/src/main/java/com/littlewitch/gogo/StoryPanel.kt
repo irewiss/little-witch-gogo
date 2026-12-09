@@ -81,7 +81,8 @@ private val PLACE_BEAT = mapOf(9 to "1", 8 to "5", 11 to "8", 14 to "10")
 
 /** The Story section of the Grimoire: chapter goals, Journal, pages, people, questions, dreams and places. */
 @Composable
-fun StoryBook(startKey: String?, storyNew: Set<String>, onReplay: (String) -> Unit, tick: Int, onGive: () -> Unit) {
+fun StoryBook(startKey: String?, storyNew: Set<String>, onReplay: (String) -> Unit, tick: Int, onGive: () -> Unit,
+              onSeen: (Set<String>) -> Unit = {}) {
     val ctx = LocalContext.current
     val tier = remember(tick) { Chapter.tier(ctx) }
     fun d(id: String) = Chapter.done(ctx, id)
@@ -102,12 +103,16 @@ fun StoryBook(startKey: String?, storyNew: Set<String>, onReplay: (String) -> Un
         }
     }
     var sel by remember { mutableStateOf(nodes.firstOrNull { it.key == startKey } ?: if (d("1")) StoryNode.Journal else StoryNode.Card) }
-    fun isNew(n: StoryNode): Boolean = when (n) {
-        is StoryNode.Journal -> storyNew.any { !it.startsWith("frag") }
-        is StoryNode.Page -> PAGE_BEAT[n.d.id] in storyNew
-        is StoryNode.Person -> storyNew.any { it.startsWith("frag") && (it.removePrefix("frag").toIntOrNull() ?: 0).let { f -> if (n.p == Chapter.TOMO) f <= 5 else f > 5 } }
-        else -> false
+    /** The "new" keys behind each entry's dot: beats for the Journal, "page:id" for a page, fragments for a person. */
+    fun newKeys(n: StoryNode): Set<String> = when (n) {
+        is StoryNode.Journal -> storyNew.filter { !it.startsWith("frag") && !it.startsWith("page:") }.toSet()
+        is StoryNode.Page -> storyNew.filter { it == "page:${n.d.id}" }.toSet()
+        is StoryNode.Person -> storyNew.filter { it.startsWith("frag") && (it.removePrefix("frag").toIntOrNull() ?: 0).let { f -> if (n.p == Chapter.TOMO) f <= 5 else f > 5 } }.toSet()
+        else -> emptySet()
     }
+    fun isNew(n: StoryNode) = newKeys(n).isNotEmpty()
+    // An entry's dot clears as soon as it is opened (Raphael, 2026-12-09).
+    LaunchedEffect(sel.key, storyNew) { newKeys(sel).takeIf { it.isNotEmpty() }?.let(onSeen) }
     Row(Modifier.fillMaxSize()) {
         LazyColumn(Modifier.width(200.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             items(nodes, key = { it.key }) { n ->

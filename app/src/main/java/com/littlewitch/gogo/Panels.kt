@@ -209,7 +209,7 @@ private fun CrystalRow(@DrawableRes icon: Int, filter: ColorFilter?, n: Int, lab
 
 @Composable
 fun InventoryPanel(found: Map<Item, Int>, known: Set<Item>, explore: Levels.Lv, research: Levels.Lv, reds: Int, turquoise: Int, newIds: Set<String>,
-                   onClose: () -> Unit, startOn: Item? = null, crystalsNew: Boolean = false) {
+                   onClose: () -> Unit, startOn: Item? = null, crystalsNew: Boolean = false, onSeen: (String) -> Unit = {}) {
     var selected by remember { mutableStateOf<Item?>(startOn ?: known.filter { it.id in newIds }.maxByOrNull { it.rarity } ?: known.maxByOrNull { it.rarity }) }
     /** Filter tabs: everything, recipe ingredients, or the finds from her books. */
     var tab by remember { mutableStateOf(0) }
@@ -217,6 +217,8 @@ fun InventoryPanel(found: Map<Item, Int>, known: Set<Item>, explore: Levels.Lv, 
     /** The item held down: shown big, with its story on a small scroll. */
     var held by remember { mutableStateOf<Item?>(null) }
     BackHandler(enabled = held != null) { held = null }
+    // The item on show loses its dot at once (Raphael, 2026-12-09); the others keep theirs until the window closes.
+    LaunchedEffect(selected, newIds) { selected?.id?.takeIf { it in newIds }?.let(onSeen) }
     Box(Modifier.fillMaxSize()) {
     BigPanel("Inventory", onClose) {
         Row(Modifier.fillMaxSize()) {
@@ -376,7 +378,8 @@ fun GrimoirePanel(foundIds: List<String>, explore: Levels.Lv, research: Levels.L
                   onClose: () -> Unit, startOn: Discovery? = null, onBrew: (Recipe) -> Unit = {},
                   /** Chapter 1: the Story section (2026-12-09). */
                   storyNew: Set<String> = emptySet(), storyTick: Int = 0, startStory: String? = null,
-                  onReplay: (String) -> Unit = {}, onGive: () -> Unit = {}) {
+                  onReplay: (String) -> Unit = {}, onGive: () -> Unit = {},
+                  onSeen: (String) -> Unit = {}, onSeenStory: (Set<String>) -> Unit = {}) {
     val ctx0 = LocalContext.current
     val have = remember(foundIds) { foundIds.toSet() }
     // The Story tab opens first when the story has something new (or a chapter page was asked for).
@@ -387,7 +390,8 @@ fun GrimoirePanel(foundIds: List<String>, explore: Levels.Lv, research: Levels.L
     val firstNew = foundIds.lastOrNull { it in newIds }?.let { Discoveries.byId(it) }
     var kind by remember { mutableStateOf(startOn?.kind ?: firstNew?.kind ?: foundIds.lastOrNull()?.let { Discoveries.byId(it)?.kind } ?: DKind.SPELL) }
     var selected by remember { mutableStateOf(startOn ?: firstNew ?: foundIds.lastOrNull()?.let { Discoveries.byId(it) }) }
-    // Dots stay on while the Grimoire is open; they clear when it closes (GogoScreen.seeGrimoire).
+    // The page on show loses its dot at once (Raphael, 2026-12-09); the others keep theirs until the window closes.
+    LaunchedEffect(selected, story, newIds) { if (!story) selected?.id?.takeIf { it in newIds }?.let(onSeen) }
     BigPanel("Grimoire", onClose) {
         val tabs = buildList {
             if (Chapter.started(ctx0)) add(FileTab("story", "Story", R.drawable.ui_ic_book_open, storyNew.isNotEmpty()))
@@ -405,7 +409,7 @@ fun GrimoirePanel(foundIds: List<String>, explore: Levels.Lv, research: Levels.L
         })
         Spacer(Modifier.height(6.dp))
         if (story) {
-            StoryBook(startStory ?: startOn?.takeIf { it.kind == DKind.STORY }?.id, storyNew, onReplay, storyTick, onGive)
+            StoryBook(startStory ?: startOn?.takeIf { it.kind == DKind.STORY }?.id, storyNew, onReplay, storyTick, onGive, onSeenStory)
             return@BigPanel
         }
         if (have.isEmpty()) {
