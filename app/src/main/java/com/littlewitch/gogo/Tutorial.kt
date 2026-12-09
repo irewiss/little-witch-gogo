@@ -137,7 +137,7 @@ object Tutorial {
                 else Hint("map", "That turquoise crystal can do more than sit in my purse. Let's take it to the old tea garden.", "Open the map.")
             }
             if (mapOpen) return null
-            return Hint("mend", "This was the tea garden. Set the turquoise crystal into the Magic Circle, and watch the ground around it.",
+            return Hint("mend", "This was the tea garden, before the Kettle erupted and buried it in ash. Set the turquoise crystal into the Magic Circle, and watch the ground around it.",
                 "Tap Mend this place.")
         }
         if (place != Places.TRAIL) {

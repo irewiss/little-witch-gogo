@@ -417,8 +417,8 @@ fun MapPanel(
             }
             }
             }
-            // Zoom buttons, bottom middle (pinching works too).
-            Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            // Zoom buttons, bottom left above the ley line bar, clear of the Location card (pinching works too).
+            Row(Modifier.align(Alignment.BottomStart).padding(start = 14.dp, bottom = 92.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 MapPill("−", false) { zoomAt(Offset(screen.width / 2, screen.height / 2), 1f / 1.5f) }
                 MapPill(if (zoom > 1.01f) "${(zoom * 10).roundToInt() / 10f}×" else "1×", zoom <= 1.01f) {
                     zoom = 1f; pan = Offset.Zero
@@ -517,7 +517,7 @@ private fun LocationCard(loc: Location, st: MapState, onTarget: (Int) -> Unit, o
     val rows = (scenes.size + 1) / 2
     val tall = when {
         !open -> 200
-        else -> 112 + rows * 62 + (if (gogoHere) 0 else 46) + (if (st.outing) 20 else 0) + (if (st.legsTired && !gogoHere) 20 else 0)
+        else -> 100 + rows * 62 + (if (gogoHere) 0 else 46) + (if (st.outing) 20 else 0) + (if (st.legsTired && !gogoHere) 20 else 0)
     }.coerceAtMost(360)
     ScrollWindow(modifier.width(if (open) 480.dp else 380.dp).height(tall.dp).pointerInput(Unit) { detectTapGestures { } },
         roller = 22.dp, padH = 14.dp, padV = 14.dp) {

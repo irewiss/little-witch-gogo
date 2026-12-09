@@ -105,8 +105,10 @@ object Mend {
     fun loadAshArt(ctx: Context, p: Place): ImageBitmap? =
         runCatching { loadAssetBitmap(ctx, "places/ash/${p.id}.webp") }.getOrNull()
 
-    /** Gogo's line after a stage. */
+    /** Gogo's line after a stage. In Kamouhnarimon the ash came from the Kettle when it erupted (Raphael, 2026-12-09: Book 1). */
     fun line(p: Place, stage: Int): String = when {
+        Atlas.locationOf(p)?.id == Atlas.HOME_ID && stage == 1 ->
+            "This ash came down when the Kettle erupted. I never found the time to clear it. Now we're clearing it together."
         stage >= STAGES -> listOf(
             "Look at it. This is what ${p.name} looked like before. I'd almost forgotten.",
             "There. ${p.name} is mended. It feels like the place can breathe again.",
