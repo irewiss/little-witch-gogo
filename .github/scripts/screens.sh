@@ -62,6 +62,12 @@ launch --ez skipWelcome true --es panel grimoire
 sleep 20
 shot 11-grimoire
 
+section log
+launch --ez skipWelcome true --ez demoData true --es panel log
+sleep 20
+shot 40-log
+section main
+
 launch --ez skipWelcome true --es panel away
 sleep 20
 shot 12-away
