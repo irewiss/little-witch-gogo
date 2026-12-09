@@ -356,9 +356,9 @@ fun MapPanel(
                     scale(1f / zoom, c) {
                         val blink = 0.35f + 0.65f * (0.5f + 0.5f * sin(t * 4f))
                         val w = 58f * k
-                        val h = w * 162f / 265f
+                        val h = w * 144f / 208f
                         val top = c.y - 34f * k - h - (if (hd.id == Atlas.HOME_ID) 0f else 26f * k)
-                        drawImage(pouicMark, IntOffset(120, 316), IntSize(265, 162),
+                        drawImage(pouicMark, IntOffset(168, 343), IntSize(208, 144),
                             IntOffset((c.x - w / 2).roundToInt(), top.roundToInt()), IntSize(w.roundToInt(), h.roundToInt()),
                             alpha = blink, filterQuality = FilterQuality.High)
                         val tag = measurer.measure("Destination locked in", TextStyle(color = HudBrown, fontFamily = Cormorant,
@@ -380,7 +380,7 @@ fun MapPanel(
                     scale(1f / zoom, center) {
                     drawCircle(Color(0xFF2A1A2E), r, center)
                     clipPath(Path().apply { addOval(androidx.compose.ui.geometry.Rect(center, r)) }) {
-                        drawImage(gogoHead, IntOffset(110, 40), IntSize(340, 340),
+                        drawImage(gogoHead, IntOffset(80, 10), IntSize(380, 380),
                             IntOffset((center.x - r).roundToInt(), (center.y - r).roundToInt()), IntSize((2 * r).roundToInt(), (2 * r).roundToInt()),
                             filterQuality = FilterQuality.High)
                     }

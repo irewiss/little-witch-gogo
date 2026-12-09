@@ -217,6 +217,16 @@ object Trips {
     ).pick()
 
     /** Her idle steps for the day are used up: she heads home. */
+    /** A short rest on a Trail: what she says for each kind of rest. */
+    fun trailRest(a: Anim): String = when (a) {
+        Anim.TEA2 -> listOf("Second flask. Different tea.", "Tea on a rock with a view. Perfect.").pick()
+        Anim.EATING -> listOf("Tea break. I brought a flask.", "Warm tea, cold wind. That's a good walk.").pick()
+        Anim.THINKING -> listOf("Did you hear that?", "Which way now? This way, I think.", "Hm. Something moved in the grass.").pick()
+        Anim.CAST_SPELL -> listOf("A little light for the road.", "Let me practise while we walk.").pick()
+        Anim.FLOAT -> listOf("Look, I'm floating! Only for a moment.", "My feet need a rest. So I float.").pick()
+        else -> ""
+    }
+
     /** She tripped on the Trail and fell flat. */
     fun tripped(): String = listOf(
         "Ow! I'm fine. I tripped on a root.",

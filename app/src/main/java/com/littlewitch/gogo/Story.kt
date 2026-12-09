@@ -129,7 +129,7 @@ object Story {
     fun bubble(anim: Anim?, tod: TimeOfDay): String = when (anim) {
         null -> ""
         Anim.JUMP_RIGHT, Anim.JUMP_LEFT -> Trips.puddle()
-        Anim.SLEEPING -> listOf("Zzz… five more minutes…", "(snore) …more tea…", "Zzz… no puddles… Zzz").pick()
+        Anim.SLEEPING, Anim.SLEEP_LIE -> listOf("Zzz… five more minutes…", "(snore) …more tea…", "Zzz… no puddles… Zzz").pick()
         Anim.READING, Anim.WRITE -> listOf(
             "Shh, this chapter is getting good.", "Page 112… crystals can hum?!",
             "I do my research while you're on your phone!", "This book smells like old tea.",
@@ -158,7 +158,10 @@ object Story {
         Anim.WALK_LEFT, Anim.WALK_RIGHT -> listOf("Left foot, right foot...", "Hop, hop, no puddles.").pick()
         Anim.BREWING -> listOf("Moonleaf, two spoons. Science.", "Tea first. The curse can wait five minutes.",
             "Stir clockwise... or was it the other way?").pick()
-        Anim.EATING -> listOf("Research burns calories.", "Brain food!", "Mmh! Still warm.").pick()
+        Anim.TEA2 -> listOf("This one is the good tea.", "Ahh. Warm all the way down.", "Tea with you is my favourite tea.").pick()
+        Anim.DIG -> listOf("Something's buried here! Let me dig.", "A chest! Who hides a chest on a path?",
+            "Dig, dig... found it!").pick()
+        Anim.EATING -> listOf("Research goes better with tea.", "Mmh! Still warm.", "Hot tea. The only water I trust.").pick()
         Anim.BREW_V2 -> listOf("Moonleaf, two spoons. Science.", "Stir clockwise... or was it the other way?",
             "Bubble, bubble... please don't explode.").pick()
         Anim.CRAFT -> listOf("Steady hands, steady hands...", "Just a tiny bit more polish.",
@@ -167,7 +170,7 @@ object Story {
             "Treasure! Thank you for walking with me!").pick()
         Anim.BREW_V2_OK, Anim.BREW_V2_FAIL, Anim.CRAFT_OK, Anim.CRAFT_FAIL, Anim.BOOK_SPELL, Anim.CIRCLE_SPELL, Anim.CHEER,
         Anim.TRIP, Anim.RUN, Anim.HOP_RUN, Anim.FLOAT, Anim.MIX_POTION_OK, Anim.MIX_POTION_FAIL,
-        Anim.TELEPORTING, Anim.POUIC_WALK_LEFT, Anim.POUIC_WALK_RIGHT, Anim.POUIC_IDLE, Anim.POUIC_SLEEP, Anim.DISCOVERY, Anim.CELEBRATE, Anim.CHEST -> ""
+        Anim.TELEPORTING, Anim.POUIC_WALK_LEFT, Anim.POUIC_WALK_RIGHT, Anim.POUIC_IDLE, Anim.POUIC_SLEEP, Anim.POUIC_EAT, Anim.POUIC_POUNCE, Anim.DISCOVERY, Anim.CELEBRATE, Anim.CHEST -> ""
     }
 
     fun chest(reds: Int): String = listOf(

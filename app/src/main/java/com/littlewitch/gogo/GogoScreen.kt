@@ -109,9 +109,15 @@ enum class Force(val label: String) { AUTO("Auto"), IDLE("Idle"), WRITE("Writing
     MIX_POTION("Mixing a potion"), MIX_POTION_OK("Potion OK"), MIX_POTION_FAIL("Potion fails"),
     BREWING("Cauldron (old)"), BREW_V2("Cauldron (soft)"), BREW_V2_OK("Cauldron OK"), BREW_V2_FAIL("Cauldron fails"),
     CRAFT("Crafting"), CRAFT_OK("Craft OK"), CRAFT_FAIL("Craft fails"), BOOK_SPELL("Book spell"), CIRCLE_SPELL("Spell circle"),
-    CAST_SPELL("Casting a spell"), CHEER("Cheer"), SWEEP("Sweeping"), TRIP("Trip and fall"), RUN("Run (unused)"), HOP_RUN("Hop-run (unused)"),
-    FLOAT("Float (unused)"), EATING("Eating"),
-    TREASURE("Treasure"), DISCOVERY("Discovery"), CELEBRATE("Level up"), CHEST("Chest"), JUMP_RIGHT("Puddle jump"), EXPLORING("Out exploring") }
+    CAST_SPELL("Casting a spell"), CHEER("Cheer"), SWEEP("Sweeping"), TRIP("Trip and fall"), RUN("Run (unused)"), HOP_RUN("Hop-run (puddle jump)"),
+    FLOAT("Float"), EATING("Tea"), TEA2("Tea (second)"), SLEEP_LIE("Sleeping, lying"), DIG("Digging"),
+    TREASURE("Treasure"), DISCOVERY("Discovery"), CELEBRATE("Level up"), CHEST("Chest"), JUMP_RIGHT("Puddle jump (old)"), EXPLORING("Out exploring") }
+
+/** Either of her two sleeping sheets. */
+private val Anim?.asleep: Boolean get() = this == Anim.SLEEPING || this == Anim.SLEEP_LIE
+
+/** She sleeps curled up or lying on her arms, switching every 20 minutes (Raphael's sheet 6, 2026-12-09). */
+private fun sleepAnim(): Anim = if ((System.currentTimeMillis() / 1_200_000L) % 2L == 0L) Anim.SLEEPING else Anim.SLEEP_LIE
 
 private val BREW_RESULTS = setOf(Anim.BREW_V2_OK, Anim.BREW_V2_FAIL, Anim.CRAFT_OK, Anim.CRAFT_FAIL, Anim.MIX_POTION_OK, Anim.MIX_POTION_FAIL)
 
@@ -232,6 +238,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     }
     /** She uses a brew from the shelf: a sip or a bite, even if it wakes her from a nap. */
     var drinkPending by remember { mutableStateOf(false) }
+    /** Which tea she drinks: each recipe always plays the same one of the two tea sheets. */
+    var drinkAnim by remember { mutableStateOf(Anim.EATING) }
     /** Tapped while napping: she stirs, mumbles, and sleeps on. */
     var stirPending by remember { mutableStateOf(false) }
     /** When the current nap on the charger began (0 when not napping). */
@@ -435,6 +443,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     var pouicRight by remember { mutableStateOf(true) }
     val pouicTrail = remember { ArrayDeque<Float>() }
     var pouicHomeFrame by remember { mutableIntStateOf(0) }
+    /** What Pouic does at home when he isn't asleep: sits, or now and then eats a fish or pounces. */
+    var pouicHomeAnim by remember { mutableStateOf(Anim.POUIC_IDLE) }
     /** Frame of the dream cloud over sleeping Gogo, or -1 when there is none. */
     var cloudFrame by remember { mutableIntStateOf(-1) }
     fun pouicStart(fromX: Float) {
@@ -702,7 +712,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         val practice = if (!oldLook && !Places.isOutdoor(place)) 8 else 0
         val sweep = if (place == Places.TEA_GARDEN) 45 else 0
         val options = listOf(desk2 to desk, Anim.PURIFY to purify, Anim.THINKING to 14, station to brew,
-            Anim.EATING to 12, Anim.IDLE to 10, Anim.CAST_SPELL to practice, Anim.SWEEP to sweep)
+            Anim.EATING to 6, Anim.TEA2 to 6, Anim.IDLE to 10, Anim.CAST_SPELL to practice, Anim.SWEEP to sweep)
             .filter { it.first != lastActivity && it.second > 0 }
         var roll = (Math.random() * options.sumOf { it.second }).toInt()
         val pick = options.first { roll -= it.second; roll < 0 }.first
@@ -763,8 +773,10 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     /** One find on screen: she spots a chest and lifts it, then holds the hug pose a moment. */
     suspend fun findTreasure() {
         Sound.play(Sound.Sfx.FOUND)
-        say(Story.bubble(Anim.TREASURE, forceTod ?: timeOfDayNow()))
-        playFrames(Anim.TREASURE, 0 until Anim.TREASURE.frames)
+        // Soft look: she digs it up (Raphael's sheet 6); the chibi look keeps its old find.
+        val find = if (Craft.oldBrewLook(ctx)) Anim.TREASURE else Anim.DIG
+        say(Story.bubble(find, forceTod ?: timeOfDayNow()))
+        playFrames(find, 0 until find.frames)
         delay(1_000) // hold the hug
     }
 
@@ -845,6 +857,9 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     LaunchedEffect(loaded) {
         if (!loaded) return@LaunchedEffect
         var wanderLoops = 0
+        // On a Trail she stops now and then for something else: tea, a look around, a small spell (Raphael, 2026-12-09).
+        var trailWalks = 0
+        var trailRestAt = 8
         // Finds shown during this outing (one per 400 steps, at most 5, as in the loot rules).
         var findBucket = outingStepsNow() / 400
         var findsShown = 0
@@ -1003,11 +1018,14 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                         val ahead = (pa - trailScroll - 836f) * trailDir
                         if (ahead < -700f) puddleAt = null
                         else if (ahead in 0f..140f * TRAIL_ZOOM) {
-                            val jump = if (trailDir > 0) Anim.JUMP_RIGHT else Anim.JUMP_LEFT
+                            // Going right she hop-runs over it (Raphael's sheet 4, 2026-12-09); going left keeps the old
+                            // jump until a left hop exists (she is never mirrored).
+                            val jump = if (trailDir > 0) Anim.HOP_RUN else Anim.JUMP_LEFT
                             withContext(Dispatchers.IO) { SpriteBank.frames(ctx, jump) }
                             if (System.currentTimeMillis() > holdUntil) say(Trips.puddle())
                             if (pouic) storyWater = true // Pouic went in first (Chapter 1, beat 7)
-                            val push = floatArrayOf(4f, 0f, 0f, 45f, 80f, 75f, 40f, 8f)
+                            val push = if (jump == Anim.HOP_RUN) floatArrayOf(10f, 4f, 30f, 80f, 80f, 40f, 12f)
+                                else floatArrayOf(4f, 0f, 0f, 45f, 80f, 75f, 40f, 8f)
                             for (f in 0 until jump.frames) {
                                 anim = jump
                                 frame = f
@@ -1031,6 +1049,17 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                             frame = f
                             delay(Anim.TRIP.frameMs / 2)
                         }
+                        continue
+                    }
+                    // A short rest on the Trail, every 8 to 13 walk cycles.
+                    if (force == Force.AUTO && ++trailWalks >= trailRestAt) {
+                        trailWalks = 0
+                        trailRestAt = 8 + (Math.random() * 6).toInt()
+                        val rests = listOf(Anim.THINKING to 40, Anim.EATING to 15, Anim.TEA2 to 15, Anim.CAST_SPELL to 15, Anim.FLOAT to 15)
+                        var roll = (Math.random() * rests.sumOf { it.second }).toInt()
+                        val rest = rests.first { roll -= it.second; roll < 0 }.first
+                        if (System.currentTimeMillis() > holdUntil && Math.random() < 0.6) say(Trips.trailRest(rest))
+                        playFrames(rest, 0 until rest.frames)
                         continue
                     }
                     // She walks in place while the layers slide past; Pouic trots behind her.
@@ -1065,7 +1094,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     if (place == Places.TEA_GARDEN && Math.random() < 0.6) {
                         // Her chore in the Tea Garden: a few strokes of the broom.
                         repeat(2) { playFrames(Anim.SWEEP, 0 until Anim.SWEEP.frames) }
-                    } else playFrames(if (Math.random() < 0.5) Anim.THINKING else Anim.IDLE, 0 until 7)
+                    } else (if (Math.random() < 0.5) Anim.THINKING else Anim.IDLE).let { playFrames(it, 0 until it.frames) }
                     continue
                 }
                 // Separate left and right sheets, never mirrored, so the crystal stays on her left eye.
@@ -1074,7 +1103,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 for (f in 0 until Anim.WALK_RIGHT.frames) {
                     val w = if (flip) Anim.WALK_LEFT else Anim.WALK_RIGHT
                     anim = w
-                    // The left and right sheets differ in length (old left sheet, new right sheet).
+                    // Keeps the frame in range if the two walk sheets ever differ in length.
                     frame = f % w.frames
                     val dir = if (flip) -1f else 1f
                     offsetX += dir * speed * w.baseMs / 110f
@@ -1139,15 +1168,15 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     val loop = when { r != null && !r.cauldron -> Anim.CRAFT; Craft.oldBrewLook(ctx) -> Anim.BREWING; else -> Anim.MIX_POTION }
                     cycles(loop, if (loop == Anim.MIX_POTION) 6 else 3)
                 }
-                drinkPending -> { drinkPending = false; cycles(Anim.EATING, 1) }
+                drinkPending -> { drinkPending = false; cycles(drinkAnim, 1) }
                 stirPending && charging -> {
                     // A sleepy stir (the start of her stretch, and back), then she sleeps on.
                     stirPending = false
-                    playFrames(Anim.STRETCHING, 0 until 3)
-                    playFrames(Anim.STRETCHING, 2 downTo 0)
-                    cycles(Anim.SLEEPING, 2)
+                    playFrames(Anim.STRETCHING, 0 until 2)
+                    playFrames(Anim.STRETCHING, 1 downTo 0)
+                    cycles(sleepAnim(), 2)
                 }
-                charging -> cycles(Anim.SLEEPING, 2)
+                charging -> cycles(sleepAnim(), 2)
                 stretchPending -> { stretchPending = false; cycles(Anim.STRETCHING, 1) }
                 tapPending -> { tapPending = false; cycles(Anim.THINKING, 1) }
                 else -> pickActivity()
@@ -1168,7 +1197,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 }
                 // Speak on the important changes, sometimes on the others.
                 val free = System.currentTimeMillis() > holdUntil
-                if (free && (a == Anim.SLEEPING || a == Anim.STRETCHING || previous == null ||
+                if (free && (a.asleep || a == Anim.STRETCHING || previous == null ||
                     (a != null && bubble == null && Math.random() < 0.35))
                 ) {
                     if (a != null) say(Story.bubble(a, forceTod ?: timeOfDayNow()))
@@ -1216,22 +1245,29 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         }
     }
 
-    // Pouic at home: asleep while Gogo sleeps, otherwise a crouch-and-stand now and then.
+    // Pouic at home: asleep while Gogo sleeps; otherwise he sits and squeaks now and then,
+    // and sometimes eats a fish or pounces instead (Raphael's Pouic sheet, 2026-12-09).
     LaunchedEffect(loaded) {
         if (!loaded) return@LaunchedEffect
         while (isActive) {
-            if (anim == Anim.SLEEPING) {
+            if (anim.asleep) {
                 pouicHomeFrame = (pouicHomeFrame + 1) % Anim.POUIC_SLEEP.frames
                 delay(Anim.POUIC_SLEEP.frameMs)
             } else {
                 pouicHomeFrame = 0
+                pouicHomeAnim = Anim.POUIC_IDLE
                 delay(2_000L + (Math.random() * 3_000).toLong())
-                for (f in 0 until Anim.POUIC_IDLE.frames) {
-                    if (anim == Anim.SLEEPING) break
+                val roll = Math.random()
+                val move = when { roll < 0.15 -> Anim.POUIC_EAT; roll < 0.25 -> Anim.POUIC_POUNCE; else -> Anim.POUIC_IDLE }
+                withContext(Dispatchers.IO) { SpriteBank.frames(ctx, move) }
+                pouicHomeAnim = move
+                for (f in 0 until move.frames) {
+                    if (anim.asleep) break
                     pouicHomeFrame = f
-                    delay(Anim.POUIC_IDLE.frameMs)
+                    delay(move.frameMs)
                 }
                 pouicHomeFrame = 0
+                pouicHomeAnim = Anim.POUIC_IDLE
             }
         }
     }
@@ -1425,6 +1461,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 Discoveries.found(ctx).lastOrNull()?.let { Discoveries.byId(it) }?.let { d -> newDiscovery = d; discoveryPending = d }
             }
             if (brewReady == r) brewReady = null
+            drinkAnim = if (Math.floorMod(r.id.hashCode(), 2) == 0) Anim.EATING else Anim.TEA2
             drinkPending = true
             craftTick++
             interrupt++
@@ -1481,8 +1518,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         val sprite = if (a != null) SpriteBank.frames(ctx, a).let { it[frame % it.size] } else null
         val pouicAnim = when {
             outside -> if (pouicRight) Anim.POUIC_WALK_RIGHT else Anim.POUIC_WALK_LEFT
-            a == Anim.SLEEPING -> Anim.POUIC_SLEEP
-            else -> Anim.POUIC_IDLE
+            a.asleep -> Anim.POUIC_SLEEP
+            else -> pouicHomeAnim
         }
         val pouicSprite = if (pouic && a != null && a != Anim.TELEPORTING) {
             SpriteBank.frames(ctx, pouicAnim).let { it[(if (outside) pouicFrame else pouicHomeFrame) % it.size] }
@@ -1497,7 +1534,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                         if (talkLine != null) { talkTap++; return@detectTapGestures }
                         if (a != null && a != Anim.TELEPORTING && scene.spriteRect(a, offsetX).contains(p)) {
                             Sound.play(Sound.Sfx.TAP)
-                            if (a == Anim.SLEEPING) { say(Story.sleepyTap()); stirPending = charging }
+                            if (a.asleep) { say(Story.sleepyTap()); stirPending = charging }
                             else { say(Story.tapped()); tapPending = true }
                             interrupt++
                         }
