@@ -81,7 +81,8 @@ private val PLACE_BEAT = mapOf(9 to "1", 8 to "5", 11 to "8", 14 to "10")
 
 /** The Story section of the Grimoire: chapter goals, Journal, pages, people, questions, dreams and places. */
 @Composable
-fun StoryBook(startKey: String?, storyNew: Set<String>, onReplay: (List<List<String>>) -> Unit, tick: Int, onGive: () -> Unit) {
+fun StoryBook(startKey: String?, storyNew: Set<String>, onReplay: (String) -> Unit, tick: Int, onGive: () -> Unit,
+              onSeen: (Set<String>) -> Unit = {}) {
     val ctx = LocalContext.current
     val tier = remember(tick) { Chapter.tier(ctx) }
     fun d(id: String) = Chapter.done(ctx, id)
@@ -102,12 +103,16 @@ fun StoryBook(startKey: String?, storyNew: Set<String>, onReplay: (List<List<Str
         }
     }
     var sel by remember { mutableStateOf(nodes.firstOrNull { it.key == startKey } ?: if (d("1")) StoryNode.Journal else StoryNode.Card) }
-    fun isNew(n: StoryNode): Boolean = when (n) {
-        is StoryNode.Journal -> storyNew.any { !it.startsWith("frag") }
-        is StoryNode.Page -> PAGE_BEAT[n.d.id] in storyNew
-        is StoryNode.Person -> storyNew.any { it.startsWith("frag") && (it.removePrefix("frag").toIntOrNull() ?: 0).let { f -> if (n.p == Chapter.TOMO) f <= 5 else f > 5 } }
-        else -> false
+    /** The "new" keys behind each entry's dot: beats for the Journal, "page:id" for a page, fragments for a person. */
+    fun newKeys(n: StoryNode): Set<String> = when (n) {
+        is StoryNode.Journal -> storyNew.filter { !it.startsWith("frag") && !it.startsWith("page:") }.toSet()
+        is StoryNode.Page -> storyNew.filter { it == "page:${n.d.id}" }.toSet()
+        is StoryNode.Person -> storyNew.filter { it.startsWith("frag") && (it.removePrefix("frag").toIntOrNull() ?: 0).let { f -> if (n.p == Chapter.TOMO) f <= 5 else f > 5 } }.toSet()
+        else -> emptySet()
     }
+    fun isNew(n: StoryNode) = newKeys(n).isNotEmpty()
+    // An entry's dot clears as soon as it is opened (Raphael, 2026-12-09).
+    LaunchedEffect(sel.key, storyNew) { newKeys(sel).takeIf { it.isNotEmpty() }?.let(onSeen) }
     Row(Modifier.fillMaxSize()) {
         LazyColumn(Modifier.width(200.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             items(nodes, key = { it.key }) { n ->
@@ -205,10 +210,6 @@ private fun Locked(title: String, hint: String) {
 fun ChapterGoals(tick: Int, onGive: () -> Unit) {
     val ctx = LocalContext.current
     Heading(Chapter.TITLE, Chapter.GOAL)
-    if (!Chapter.done(ctx, "2")) {
-        Body("The chapter begins when Gogo purifies her first red crystal. Research at home purifies one every 10 minutes.")
-        return
-    }
     GoalList(tick, onGive)
     if (Chapter.complete(ctx)) {
         Spacer(Modifier.height(8.dp))
@@ -231,6 +232,15 @@ fun GoalList(tick: Int, onGive: () -> Unit) {
         }
     }
     val complete = Chapter.complete(ctx)
+    val first = Chapter.done(ctx, "2")
+    Goal(first, "Purify the red crystal on the windowsill")
+    if (!first) {
+        // The rest of the quest opens once Gogo has told the player about the garden (beat 2).
+        Text("Research at home purifies one red crystal every 10 minutes. More goals appear as the story goes on.",
+            color = Parch.Ink.copy(alpha = 0.7f), fontSize = 13.5.sp, lineHeight = 18.sp, style = Lnum,
+            fontStyle = FontStyle.Italic, modifier = Modifier.padding(start = 24.dp, top = 2.dp))
+        return
+    }
     Goal(complete || Chapter.done(ctx, "6"), "Grove tea cutting (Mouhtsue)")
     Goal(complete || Chapter.done(ctx, "9s"), "Sky tea cutting (Fukuyamouh)")
     Goal(complete || Chapter.done(ctx, "10"), "Temple tea cutting (Himouhji)")
@@ -339,7 +349,7 @@ private fun layerOpen(ctx: android.content.Context, loc: Location, layer: StoryT
 }
 
 @Composable
-private fun PlaceView(loc: Location, tier: Int, onReplay: (List<List<String>>) -> Unit) {
+private fun PlaceView(loc: Location, tier: Int, onReplay: (String) -> Unit) {
     val ctx = LocalContext.current
     val page = remember(loc) { StoryText.place(ctx, loc.name) }
     val hero = loc.scenes.firstOrNull()
@@ -372,7 +382,7 @@ private fun PlaceView(loc: Location, tier: Int, onReplay: (List<List<String>>) -
                 Text(StoryText.beat(ctx, when (id) { "9s" -> "9"; "7b" -> "7"; "14t" -> "14"; else -> id })?.title ?: "",
                     color = Parch.Ink.copy(alpha = 0.65f), fontSize = 12.5.sp, modifier = Modifier.weight(1f))
                 Text("Replay", color = SayLast, fontSize = 12.sp, fontWeight = FontWeight.Bold,
-                    modifier = Modifier.clickable { onReplay(groups) }.padding(6.dp))
+                    modifier = Modifier.clickable { onReplay(id) }.padding(6.dp))
             }
             groups.forEach { g -> g.forEachIndexed { i, s -> Say(s, i == g.lastIndex) } }
         }

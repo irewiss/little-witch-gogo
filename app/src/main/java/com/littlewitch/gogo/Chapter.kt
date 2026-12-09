@@ -174,7 +174,10 @@ object Chapter {
     fun linesOf(id: String): List<List<String>> = LINES[id].orEmpty()
 
     /** Everything the story has written so far, for the Grimoire's "new" dots: beats, and "frag1".."frag10". */
-    fun storyKeys(ctx: Context): Set<String> = doneSet(ctx) + (1..fragments(ctx)).map { "frag$it" }
+    fun storyKeys(ctx: Context): Set<String> = doneSet(ctx) + (1..fragments(ctx)).map { "frag$it" } +
+        PAGE_BEATS.filter { done(ctx, it.value) }.keys.map { "page:$it" }
+    /** The beat that writes each story page. */
+    val PAGE_BEATS: Map<String, String> by lazy { mapOf(PAGE_MENDING.id to "2", PAGE_CARVING.id to "10", PAGE_TEA.id to "13") }
 
     // ---- state
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("gogo_story", Context.MODE_PRIVATE)
@@ -269,7 +272,8 @@ object Chapter {
         val narration: List<String>,
         val groups: List<List<String>>,
         val page: Discovery? = null,
-        val chapterCard: Boolean = false,
+        /** "New quest" or "Quest updated": a tag on the main screen that opens the quest. */
+        val quest: String? = null,
         val brew: Boolean = false,
         val mapCrack: Boolean = false,
     )
@@ -284,6 +288,11 @@ object Chapter {
         }
         val p = prefs(ctx)
         val now = System.currentTimeMillis()
+        // Players who started before the quest tag existed (build 66) get it once, if the quest has not opened yet.
+        if (done(ctx, "1") && !flag(ctx, "questGiven")) {
+            setFlag(ctx, "questGiven")
+            if (!done(ctx, "2")) setQuestNote(ctx, NEW_QUEST)
+        }
         if (done(ctx, "1") && now - p.getLong("lastBeat", 0) < BEAT_GAP_MS) return null
         fun d(id: String) = done(ctx, id)
         val inLoc = { id: Int -> loc?.id == id && n.place != Places.TRAIL }
@@ -293,13 +302,14 @@ object Chapter {
             GogoLog.addRed(ctx, 1)
             GogoLog.log(ctx, LogEntry(now, Kind.HELLO, "Something answered", "Something answered Gogo's reaching spell: you. She made tea for two, just in case."))
             GogoLog.log(ctx, LogEntry(now, Kind.CHEST, "1 red crystal", "On the windowsill: one red crystal, humming. Gogo wants to show you something."))
-            return fire(ctx, "1")
+            setFlag(ctx, "questGiven")
+            return fire(ctx, "1", quest = NEW_QUEST)
         }
-        if (!d("2") && purified(ctx) >= 1) { mark(ctx, "2"); return fire(ctx, "2", page = PAGE_MENDING, card = true) }
+        if (!d("2") && purified(ctx) >= 1) { mark(ctx, "2"); return fire(ctx, "2", page = PAGE_MENDING, quest = UPDATED) }
         if (!d("3") && d("2") && fragments(ctx) >= 1) { mark(ctx, "3"); return fire(ctx, "3") }
         // Remembered: the names come back.
-        if (!d("11") && d("3") && fragments(ctx) >= 5) { mark(ctx, "11"); return fire(ctx, "11") }
-        if (!d("12") && d("11") && fragments(ctx) >= 10) { mark(ctx, "12"); return fire(ctx, "12") }
+        if (!d("11") && d("3") && fragments(ctx) >= 5) { mark(ctx, "11"); return fire(ctx, "11", quest = UPDATED) }
+        if (!d("12") && d("11") && fragments(ctx) >= 10) { mark(ctx, "12"); return fire(ctx, "12", quest = UPDATED) }
         if (!d("4") && n.place == Places.CAVE && n.tod != TimeOfDay.DAY) { mark(ctx, "4"); return fire(ctx, "4") }
         if (!d("5") && inLoc(Atlas.FOREST.id)) {
             mark(ctx, "5")
@@ -311,14 +321,14 @@ object Chapter {
             Discoveries.learn(ctx, "lanternCall")
             GogoLog.log(ctx, LogEntry(now, Kind.PHONE, "Lantern call", "Gogo whistled the Lantern call twice. Thirty-nine lanterns steadied. Two lit her hat. She calls that a success."))
             give(ctx, "cuttingGrove")
-            return fire(ctx, "6")
+            return fire(ctx, "6", quest = UPDATED)
         }
         if (!d("7") && d("1") && n.pouicHere) { mark(ctx, "7"); return fire(ctx, "7") }
         if (!d("7b") && d("7") && (n.water || n.place == Places.SEASIDE || now - doneAt(ctx, "7") > 20 * 3_600_000L)) {
             mark(ctx, "7b"); return fire(ctx, "7b")
         }
         if (!d("8") && inLoc(Atlas.SOUTH.id)) { mark(ctx, "8"); return fire(ctx, "8") }
-        if (!d("9s") && d("8") && n.place == Places.SKY) { mark(ctx, "9s"); give(ctx, "cuttingSky"); return fire(ctx, "9s") }
+        if (!d("9s") && d("8") && n.place == Places.SKY) { mark(ctx, "9s"); give(ctx, "cuttingSky"); return fire(ctx, "9s", quest = UPDATED) }
         if (!d("9") && d("8") && n.place == Places.GALAXY_DOME) {
             mark(ctx, "9")
             Discoveries.learn(ctx, "lore8")
@@ -327,13 +337,13 @@ object Chapter {
         if (!d("10") && inLoc(Atlas.MOUNTAIN.id)) {
             mark(ctx, "10")
             give(ctx, "cuttingTemple"); give(ctx, "nameStone")
-            return fire(ctx, "10", page = PAGE_CARVING)
+            return fire(ctx, "10", page = PAGE_CARVING, quest = UPDATED)
         }
         if (!d("13") && goalsDone(ctx) && loc?.id == Atlas.HOME_ID && n.place != Places.TRAIL) {
             mark(ctx, "13")
             Loot.take(ctx, listOf("cuttingGrove" to 1, "cuttingSky" to 1, "cuttingTemple" to 1))
             GogoLog.log(ctx, LogEntry(now, Kind.CRAFT, "The first pot", "Gogo brewed the first pot from the old garden. She poured two cups and drank both, for you."))
-            return fire(ctx, "13", page = PAGE_TEA, brew = true)
+            return fire(ctx, "13", page = PAGE_TEA, brew = true, quest = UPDATED)
         }
         if (!d("9b") && d("13") && n.place == Places.GRAND_LIBRARY) { mark(ctx, "9b"); return fire(ctx, "9b") }
         // The dream: the first night or nap on the charger after the reveal (or the next morning's first open).
@@ -351,25 +361,39 @@ object Chapter {
 
     private fun give(ctx: Context, id: String) { Loot.byId(id)?.let { Loot.add(ctx, listOf(it)) } }
 
-    private fun fire(ctx: Context, id: String, page: Discovery? = null, card: Boolean = false, brew: Boolean = false,
+    private fun fire(ctx: Context, id: String, page: Discovery? = null, quest: String? = null, brew: Boolean = false,
                      crack: Boolean = false, more: List<List<String>> = emptyList(), talk: Boolean = true): Fired {
         val narr = if (talk) StoryText.beat(ctx, id)?.narration.orEmpty() else emptyList()
         val groups = if (talk) LINES[id].orEmpty() + more else emptyList()
-        if (narr.isNotEmpty() || groups.isNotEmpty()) enqueue(ctx, narr, groups)
-        return Fired(id, narr, groups, page, card, brew, crack)
+        if (narr.isNotEmpty() || groups.isNotEmpty()) enqueue(ctx, narr, groups, story = true, beat = id)
+        // An unopened "New quest" stays "New quest" when the quest moves on before the player looks.
+        if (quest != null && !(quest == UPDATED && questNote(ctx) == NEW_QUEST)) setQuestNote(ctx, quest)
+        return Fired(id, narr, groups, page, quest, brew, crack)
     }
 
+    /** Plays a beat again from the Grimoire ("What Gogo said here"), in the story window. */
+    fun replay(ctx: Context, id: String) {
+        enqueue(ctx, StoryText.beat(ctx, id)?.narration.orEmpty(), LINES[id].orEmpty(), story = true, beat = id)
+    }
+
+    // ---- the quest tag: waits on the main screen (even across app restarts) until the player opens the quest
+    const val NEW_QUEST = "New quest"
+    const val UPDATED = "Quest updated"
+    fun questNote(ctx: Context): String? = prefs(ctx).getString("questNote", null)
+    fun setQuestNote(ctx: Context, s: String?) { prefs(ctx).edit().putString("questNote", s).apply() }
+
     // ---- what Gogo still has to say: kept on the phone so a story moment survives the app closing halfway
-    data class Talk(val narration: List<String>, val lines: List<String>)
+    /** One group of the talk queue. [story] groups play in the story window; the others are ordinary bubbles. */
+    data class Talk(val narration: List<String>, val lines: List<String>, val story: Boolean = false, val beat: String? = null)
 
     @Synchronized
-    fun enqueue(ctx: Context, narration: List<String>, groups: List<List<String>>) {
+    fun enqueue(ctx: Context, narration: List<String>, groups: List<List<String>>, story: Boolean = false, beat: String? = null) {
         val p = prefs(ctx)
         val q = JSONArray(p.getString("talk", "[]")!!)
-        groups.forEachIndexed { i, g ->
-            q.put(JSONObject().put("n", JSONArray(if (i == 0) narration else emptyList<String>())).put("l", JSONArray(g)))
-        }
-        if (groups.isEmpty() && narration.isNotEmpty()) q.put(JSONObject().put("n", JSONArray(narration)).put("l", JSONArray()))
+        fun item(n: List<String>, l: List<String>) = JSONObject().put("n", JSONArray(n)).put("l", JSONArray(l))
+            .put("s", story).put("b", beat ?: "")
+        groups.forEachIndexed { i, g -> q.put(item(if (i == 0) narration else emptyList(), g)) }
+        if (groups.isEmpty() && narration.isNotEmpty()) q.put(item(narration, emptyList()))
         p.edit().putString("talk", q.toString()).apply()
     }
 
@@ -378,9 +402,18 @@ object Chapter {
         val p = prefs(ctx)
         val q = JSONArray(p.getString("talk", "[]")!!)
         if (q.length() == 0) return null
-        val o = q.getJSONObject(0)
+        return talkAt(q, 0) to p.getInt("talkIdx", 0)
+    }
+    /** The group after the current one, if any (the story window keeps going while it is the same beat). */
+    fun nextTalk(ctx: Context): Talk? {
+        val q = JSONArray(prefs(ctx).getString("talk", "[]")!!)
+        return if (q.length() > 1) talkAt(q, 1) else null
+    }
+    private fun talkAt(q: JSONArray, i: Int): Talk {
+        val o = q.getJSONObject(i)
         fun list(a: JSONArray) = (0 until a.length()).map { a.getString(it) }
-        return Talk(list(o.getJSONArray("n")), list(o.getJSONArray("l"))) to p.getInt("talkIdx", 0)
+        return Talk(list(o.getJSONArray("n")), list(o.getJSONArray("l")), o.optBoolean("s", false),
+            o.optString("b", "").ifEmpty { null })
     }
     fun setTalkIndex(ctx: Context, i: Int) = prefs(ctx).edit().putInt("talkIdx", i).apply()
     @Synchronized

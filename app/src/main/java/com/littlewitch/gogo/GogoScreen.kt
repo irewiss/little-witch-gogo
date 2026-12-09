@@ -277,12 +277,23 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     var talkLine by remember { mutableStateOf<String?>(null) }
     /** Taps that move the story on. */
     var talkTap by remember { mutableIntStateOf(0) }
-    /** The chapter card (beat 2): shown once her lines are over. */
-    var chapterCardPending by remember { mutableStateOf(false) }
+    /** The quest card, and the label it was opened from ("New quest", "Quest updated"), if any. */
     var chapterCard by remember { mutableStateOf(false) }
+    var cardLabel by remember { mutableStateOf<String?>(null) }
+    /** The quest tag waiting on the main screen; it opens the quest card. */
+    var questTag by remember { mutableStateOf(Chapter.questNote(ctx)) }
+    /** The story window: lines shown so far (text, narration?), its beat, and whether the next tap closes it. */
+    var storyShown by remember { mutableStateOf<List<Pair<String, Boolean>>?>(null) }
+    var storyBeat by remember { mutableStateOf<String?>(null) }
+    var storyLast by remember { mutableStateOf(false) }
+    /** Lines from the finished groups of the beat on the page; the quest tag already chimed for. */
+    var storyDone by remember { mutableStateOf(emptyList<Pair<String, Boolean>>()) }
+    var questChimed by remember { mutableStateOf<String?>(null) }
     /** Something with water happened since the last story check (a puddle jump). */
     var storyWater by remember { mutableStateOf(false) }
-    var seenStory by remember { mutableStateOf(Seen.ids(prefs, "seenStory")) }
+    // Story pages got their own "page:" keys (2026-12-09): a page already read under its beat counts as seen.
+    var seenStory by remember { mutableStateOf(Seen.ids(prefs, "seenStory").let { s ->
+        s + Chapter.PAGE_BEATS.filter { it.value in s }.keys.map { "page:$it" } }) }
     /** A page of the Grimoire's Story to open on (place page, journal...). */
     var storyOn by remember { mutableStateOf<String?>(null) }
     var stretchPending by remember { mutableStateOf(false) }
@@ -297,6 +308,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     var craftTick by remember { mutableIntStateOf(0) }
     // What each menu held the last time it was opened, for the "new" markers.
     var seenLog by remember { mutableLongStateOf(prefs.getLong("seenLog", 0L)) }
+    /** Log lines tapped while the log is open: their dots go at once, the rest when it closes. */
+    var logTapped by remember { mutableStateOf(emptySet<Pair<Long, String>>()) }
     var seenItems by remember { mutableStateOf(Seen.counts(prefs, "seenItems")) }
     var seenDisc by remember { mutableStateOf(Seen.ids(prefs, "seenDisc")) }
     var seenSteps by remember { mutableStateOf(prefs.getString("seenStepsMenu", "") ?: "") }
@@ -506,7 +519,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         entries = withContext(Dispatchers.IO) { GogoLog.entries(ctx) }
         crystals = GogoLog.redCrystals(ctx) to GogoLog.turquoiseCrystals(ctx)
         f.page?.let { newDiscovery = it }
-        if (f.chapterCard) chapterCardPending = true
+        questTag = Chapter.questNote(ctx)
         if (f.brew) { brewResultPending = true to true; interrupt++ }
         storyTick++
         return true
@@ -1247,7 +1260,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     // Everything ever found: the collection keeps used-up ingredients, and new finds get a dot.
     val ever = remember(entries, crystals, craftTick) { Loot.everFound(ctx) }
     val foundDisc = remember(entries) { Discoveries.found(ctx) }
-    val logNew = (entries.firstOrNull()?.time ?: 0L) > seenLog
+    fun logIsNew(e: LogEntry) = e.time > seenLog && (e.time to e.signal) !in logTapped
+    val logNew = entries.any { logIsNew(it) }
     // Gacha-style dots (Raphael, 2026-12-07): an item or discovery keeps its dot until it is looked at;
     // the menu keeps its dot while anything inside still has one.
     val newItemIds = ever.filter { (i, n) -> n > (seenItems[i.id] ?: 0) }.keys.map { it.id }.toSet()
@@ -1268,7 +1282,15 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         seenStory = Chapter.storyKeys(ctx); Seen.saveIds(prefs, "seenStory", seenStory)
         storyOn = null
     }
-    fun seeLog() { seenLog = entries.firstOrNull()?.time ?: seenLog; prefs.edit().putLong("seenLog", seenLog).apply() }
+    fun seeLog() { seenLog = entries.firstOrNull()?.time ?: seenLog; logTapped = emptySet(); prefs.edit().putLong("seenLog", seenLog).apply() }
+    // An entry's dot clears as soon as it is tapped or opened (Raphael, 2026-12-09); a tab's or a menu's dot
+    // clears once none of its entries has one left, since they are all worked out from the same sets.
+    fun seeItem(id: String) {
+        val n = ever.entries.firstOrNull { it.key.id == id }?.value ?: return
+        seenItems = seenItems + (id to n); Seen.saveCounts(prefs, "seenItems", seenItems)
+    }
+    fun seeDisc(id: String) { seenDisc = seenDisc + id; Seen.saveIds(prefs, "seenDisc", seenDisc) }
+    fun seeStoryKeys(keys: Set<String>) { seenStory = seenStory + keys; Seen.saveIds(prefs, "seenStory", seenStory) }
     fun seeSteps() { seenSteps = stepsKey + stepsToday; prefs.edit().putString("seenStepsMenu", seenSteps).apply() }
     fun closeLog() { showLog = false; seeLog() }
     fun closeSteps() { showSteps = false; seeSteps() }
@@ -1383,6 +1405,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             away != null -> away = null
             findsShown != null -> closeFinds()
             chapterCard -> chapterCard = false
+            storyShown != null -> talkTap++
             narrText != null -> talkTap++
             showGrimoire -> closeGrimoire()
             showCraft -> closeCraft()
@@ -1487,7 +1510,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             Medallion(R.drawable.ui_ic_steps, "Steps", badge = stepsNew) { openSteps() }
             Medallion(R.drawable.ui_ic_quill, "Log", badge = logNew) { openLog() }
             Medallion(R.drawable.ui_ic_bag, "Inventory", badge = invNew) { openInventory() }
-            Medallion(R.drawable.ui_ic_grimoire, "Grimoire", badge = grimNew) { openGrimoire() }
+            // From the menu the Grimoire opens on its Story tab, even right after a discovery (its tab keeps the dot).
+            Medallion(R.drawable.ui_ic_grimoire, "Grimoire", badge = grimNew) { newDiscovery = null; openGrimoire() }
             Medallion(R.drawable.ui_ic_craft, "Craft", badge = craftNew) { openCraft() }
             Medallion(R.drawable.ui_ic_settings, "Settings") { Sound.play(Sound.Sfx.CLICK); closeAll(); showSettings = true }
         }
@@ -1614,8 +1638,13 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
 
         if (showLog) {
             SidePanel("Gogo's log", onClose = { closeLog() }) {
-                LogList(entries, seenLog) { e ->
+                var logTab by remember { mutableStateOf(LogTab.ALL) }
+                FileTabs(LogTab.entries.map { t -> FileTab(t.name, t.label, dot = entries.any { logIsNew(it) && t.has(it) }) },
+                    logTab.name, onSelect = { logTab = LogTab.valueOf(it) })
+                Spacer(Modifier.height(6.dp))
+                LogList(remember(entries, logTab) { entries.filter { logTab.has(it) } }, logTab, ::logIsNew) { e ->
                     Sound.play(Sound.Sfx.CLICK)
+                    logTapped = logTapped + (e.time to e.signal)
                     // A line opens what it is about, over the log; closing it comes back to the log (Raphael, 2026-12-08).
                     // Discovery → its Grimoire page, finds → the best one in the Inventory, a brew → Craft, a chest → the crystals.
                     // Walks without finds, naps, research and the rest replay their animation.
@@ -1640,7 +1669,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         if (showInventory) {
             InventoryPanel(collection, ever.keys, exploreLv, researchLv, crystals.first, crystals.second, newItemIds,
                 onClose = { closeInventory() }, startOn = invOn,
-                crystalsNew = crystals.first + crystals.second > (seenItems[Seen.CRYSTALS] ?: 0))
+                crystalsNew = crystals.first + crystals.second > (seenItems[Seen.CRYSTALS] ?: 0), onSeen = { seeItem(it) })
         }
         if (showSteps) {
             StepsPanel(stepsToday, exploreLv, progress, researchToday, chestsPending, realToday, idleToday, realToday >= GogoLog.WALK_BOOST_STEPS,
@@ -1668,8 +1697,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             GrimoirePanel(foundDisc, exploreLv, researchLv, newDiscIds,
                 onClose = { closeGrimoire() }, startOn = grimoireOn ?: newDiscovery, onBrew = { grimoireToCraft(it) },
                 storyNew = storyNew, storyTick = storyTick, startStory = storyOn,
-                onReplay = { g -> closeGrimoire(); Chapter.enqueue(ctx, emptyList(), g); storyTick++ },
-                onGive = { giveToGarden() })
+                onReplay = { id -> closeGrimoire(); Chapter.replay(ctx, id); storyTick++ },
+                onGive = { giveToGarden() }, onSeen = { seeDisc(it) }, onSeenStory = { seeStoryKeys(it) })
         }
         val toast = newDiscovery
         if (toast != null && !showGrimoire && !showInventory && !showSettings && !showLog && !showSteps && !showMap && away == null) {
@@ -1733,11 +1762,11 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                         crystals = GogoLog.redCrystals(ctx) to GogoLog.turquoiseCrystals(ctx); entries = GogoLog.entries(ctx)
                         findsWaiting = findsWaiting + Loot.takeAnnounced(ctx)
                         f?.page?.let { newDiscovery = it }
-                        if (f?.chapterCard == true) chapterCardPending = true
+                        questTag = Chapter.questNote(ctx)
                         if (f?.brew == true) { brewResultPending = true to true; interrupt++ }
                         storyTick++
                     },
-                    onStoryReset = { Chapter.reset(ctx); storyTick++ },
+                    onStoryReset = { Chapter.reset(ctx); questTag = null; storyShown = null; storyTick++ },
                     onTestFind = { n ->
                         // Test: n items found now; the pop-up shows once Settings is closed.
                         Loot.add(ctx, List(n) { Loot.forWalk(0).first() })
@@ -1808,7 +1837,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         // never two at once. Closing it gives one line and one animation for everything in it.
         val screenFree = !showWelcome && !titleUp && isResumed && away == null && replay == null && !windowOpen &&
             brewAsk == null && useAsk == null && !eraseAsk && !askStepsForExplore
-        val storyBusy = narrText != null || talkLine != null || chapterCard
+        val storyBusy = narrText != null || talkLine != null || storyShown != null || chapterCard
         LaunchedEffect(screenFree, findsWaiting, findsShown, storyBusy) {
             if (screenFree && !storyBusy && findsShown == null && findsWaiting.isNotEmpty()) {
                 delay(600) // let the screen settle after a window closes
@@ -1827,10 +1856,36 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         // (even after the app was closed).
         val talkFree = screenFree && findsShown == null && !chapterCard
         LaunchedEffect(talkFree, storyTick) {
-            if (!talkFree) { narrText = null; talkLine = null; return@LaunchedEffect }
+            if (!talkFree) { narrText = null; talkLine = null; storyShown = null; return@LaunchedEffect }
             while (true) {
                 val (t, start) = withContext(Dispatchers.IO) { Chapter.currentTalk(ctx) } ?: break
                 val steps = t.narration.map { it to true } + t.lines.map { it to false }
+                if (t.story) {
+                    // A story beat: the scroll window. It waits for the player (no timer), and the groups of
+                    // one beat share the same page.
+                    if (storyBeat != t.beat) storyDone = emptyList()
+                    storyBeat = t.beat
+                    storyShown = storyDone + steps.take(start)
+                    var i = start
+                    while (i < steps.size) {
+                        storyShown = storyShown.orEmpty() + steps[i]
+                        val next = withContext(Dispatchers.IO) { Chapter.nextTalk(ctx) }
+                        storyLast = i == steps.lastIndex && !(next?.story == true && next.beat == t.beat)
+                        holdUntil = System.currentTimeMillis() + 60_000L
+                        val tap0 = talkTap
+                        snapshotFlow { talkTap }.first { it != tap0 }
+                        i++
+                        Chapter.setTalkIndex(ctx, i)
+                    }
+                    Chapter.finishTalk(ctx)
+                    storyDone = storyDone + steps
+                    val next = withContext(Dispatchers.IO) { Chapter.currentTalk(ctx) }?.first
+                    if (!(next?.story == true && next.beat == t.beat)) {
+                        storyShown = null; storyBeat = null; storyDone = emptyList(); holdUntil = 0L
+                        delay(700)
+                    }
+                    continue
+                }
                 var i = start
                 while (i < steps.size) {
                     val (text, isNarr) = steps[i]
@@ -1847,7 +1902,6 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 holdUntil = 0L
                 delay(700)
             }
-            if (chapterCardPending) { chapterCardPending = false; chapterCard = true }
         }
         narrText?.let { t ->
             Box(
@@ -1861,6 +1915,22 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp))
             }
         }
+        storyShown?.let { shown ->
+            StoryScroll(storyBeat?.let { StoryText.beat(ctx, if (it == "9s") "9" else if (it == "7b") "7" else if (it == "14t") "14" else it)?.title },
+                shown, storyLast, onTap = { talkTap++ })
+        }
+        // The quest tag: as soon as the story on screen is over, until the player opens it.
+        val qt = questTag
+        if (qt != null && talkFree && narrText == null && talkLine == null && storyShown == null) {
+            LaunchedEffect(qt) { if (questChimed != qt) { questChimed = qt; Sound.play(Sound.Sfx.FOUND) } }
+            QuestTag(qt, Modifier.align(Alignment.TopCenter).padding(top = if (place == Places.TRAIL) 78.dp else 14.dp)) {
+                Sound.play(Sound.Sfx.CLICK)
+                Chapter.setQuestNote(ctx, null)
+                questTag = null
+                cardLabel = qt
+                chapterCard = true
+            }
+        }
         if (chapterCard) {
             Box(
                 Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f))
@@ -1869,11 +1939,15 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             ) {
                 ScrollWindow(Modifier.widthIn(max = 560.dp).fillMaxWidth(0.7f).fillMaxHeight(0.88f)
                     .clickable(remember { MutableInteractionSource() }, null) {}, padH = 18.dp, padV = 16.dp) {
+                    cardLabel?.let {
+                        Text(it.uppercase(), color = Parch.Ink.copy(alpha = 0.55f), fontSize = 11.sp, letterSpacing = 1.5.sp,
+                            fontWeight = FontWeight.Bold)
+                    }
                     Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                         ChapterGoals(storyTick, onGive = { giveToGarden() })
                     }
                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        ScrollButton("Let's begin", main = true) { chapterCard = false }
+                        ScrollButton(if (cardLabel == Chapter.NEW_QUEST) "Let's begin" else "Close", main = true) { chapterCard = false }
                     }
                 }
             }
@@ -1892,6 +1966,34 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 }
             )
         }
+    }
+}
+
+/** The Log's tabs (Raphael, 2026-12-09). One line can sit in two tabs: a walk with finds is in Walks and in Loot. */
+private enum class LogTab(val label: String, val empty: String) {
+    ALL("All", "Nothing yet. Walk a little or use your phone, and Gogo will write it down."),
+    LOOT("Loot", "No finds yet. Walking and Research both find things."),
+    CHESTS("Chests", "No chests yet. Walking fills the daily step chest."),
+    RESEARCH("Research", "No research yet. In Focus, Gogo studies at home."),
+    WALKS("Walks", "No walks yet. Walking, or Explore mode, sends Gogo out on the Trails."),
+    EVENTS("Events", "Nothing has happened yet.");
+
+    fun has(e: LogEntry): Boolean = when (this) {
+        ALL -> true
+        LOOT -> e.items.any { Loot.byId(it) != null }
+        CHESTS -> e.kind == Kind.CHEST && e.signal.contains("chest", ignoreCase = true)
+        RESEARCH -> !story(e) && (e.kind == Kind.PHONE || e.kind == Kind.DISCOVERY || e.kind == Kind.CRAFT ||
+            (e.kind == Kind.CHEST && e.signal.contains("research")) || (e.kind == Kind.LEVEL && e.signal.startsWith("Research")))
+        WALKS -> e.kind == Kind.WALK || e.kind == Kind.FRIEND ||
+            (e.kind == Kind.LEVEL && !e.signal.startsWith("Research"))
+        EVENTS -> story(e) || e.kind == Kind.HELLO || e.kind == Kind.CHARGE || e.kind == Kind.WAKE || e.kind == Kind.DAY
+    }
+
+    companion object {
+        /** Chapter 1's own lines (the story, the memory fragments, the garden) go under Events. */
+        private val STORY_SIGNALS = setOf("Something answered", "1 red crystal", "Lantern call", "The first pot", "A dream",
+            "10 turquoise crystals")
+        fun story(e: LogEntry) = e.signal in STORY_SIGNALS || e.signal.startsWith("Memory fragment")
     }
 }
 
@@ -1916,10 +2018,9 @@ private fun SidePanel(title: String, onClose: () -> Unit, onTitleTap: (() -> Uni
 }
 
 @Composable
-private fun LogList(entries: List<LogEntry>, seenUntil: Long, onTap: (LogEntry) -> Unit) {
+private fun LogList(entries: List<LogEntry>, tab: LogTab, isNew: (LogEntry) -> Boolean, onTap: (LogEntry) -> Unit) {
     if (entries.isEmpty()) {
-        Text("Nothing yet. Walk a little or use your phone, and Gogo will write it down.",
-            color = Parch.Ink.copy(alpha = 0.8f), fontSize = 14.sp)
+        Text(tab.empty, color = Parch.Ink.copy(alpha = 0.8f), fontSize = 14.sp)
         return
     }
     val dayFmt = remember { SimpleDateFormat("EEEE d MMMM", Locale.getDefault()) }
@@ -1945,7 +2046,7 @@ private fun LogList(entries: List<LogEntry>, seenUntil: Long, onTap: (LogEntry) 
                         Text(itemText(e.story), color = Parch.Ink, fontSize = 14.sp)
                     }
                     // New since the log was last closed.
-                    if (e.time > seenUntil) NewDot(Modifier.padding(start = 6.dp), size = 12.dp)
+                    if (isNew(e)) NewDot(Modifier.padding(start = 6.dp), size = 12.dp)
                 }
             }
         }
