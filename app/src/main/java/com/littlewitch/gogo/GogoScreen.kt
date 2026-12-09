@@ -59,6 +59,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -269,6 +271,24 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     var puddleAt by remember { mutableStateOf<Float?>(null) }
     /** The Location she is in (or set off from). */
     var here by remember { mutableStateOf(Atlas.locationOf(place) ?: Atlas.HOME) }
+    // The first session (scene-unlock loop, 2026-12-09): old saves skip it; Scenes lock for new games.
+    remember { Tutorial.migrate(ctx); 0 }
+    /** Explore searching this Scene for the red crystal that blocks the next one, and how far it has got. */
+    var searchAt by remember { mutableStateOf<Place?>(null) }
+    var searchFrac by remember { mutableFloatStateOf(0f) }
+    /** The tutorial's first Focus: one red crystal purified at once. */
+    var purifyPending by remember { mutableStateOf(false) }
+    var tutTick by remember { mutableIntStateOf(0) }
+    /** When she set off on the Trail she is on (for the first Trail's story beat). */
+    var trailSince by remember { mutableLongStateOf(0L) }
+    // The Mending Circle (2026-12-09): the ash on this Scene, its painting, and how far it is cleared.
+    var mendTick by remember { mutableIntStateOf(0) }
+    var mendOpen by remember { mutableStateOf(false) }
+    var mendPending by remember { mutableStateOf(false) }
+    var ashArt by remember { mutableStateOf<Pair<Place, ImageBitmap?>?>(null) }
+    val ashReach = remember(place) { Animatable(Mend.clearReach(Mend.stage(ctx, place)) ?: 8f) }
+    LaunchedEffect(place) { ashArt = place to withContext(Dispatchers.IO) { Mend.loadAshArt(ctx, place) } }
+    LaunchedEffect(place, mendTick) { ashReach.animateTo(Mend.clearReach(Mend.stage(ctx, place)) ?: 8f, tween(2_600)) }
     var showMap by remember { mutableStateOf(startPanel == "map") }
     /** A Scene picked on the Map, waiting for the director. */
     var mapTeleport by remember { mutableStateOf<Place?>(null) }
@@ -532,7 +552,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         if (showWelcome || Chapter.talking(ctx)) return false
         val lv = Levels.research(GogoLog.researchMinutes(ctx, maxOf(snap?.phoneMinutesToday ?: 0L, appMin))).level
         val f = withContext(Dispatchers.IO) {
-            Chapter.check(ctx, Chapter.Now(place, forceTod ?: timeOfDayNow(), lv, pouic && !charging, charging, storyWater, opened))
+            Chapter.check(ctx, Chapter.Now(place, forceTod ?: timeOfDayNow(), lv, pouic && !charging, charging, storyWater, opened,
+                trailSecs = if (place == Places.TRAIL && trailSince > 0) (System.currentTimeMillis() - trailSince) / 1000 else 0))
         }
         storyWater = false
         if (f == null) return false
@@ -545,6 +566,11 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         return true
     }
 
+    // On a Trail the story looks again every 30 seconds (the first Trail's beat comes 30 seconds in).
+    LaunchedEffect(place) {
+        if (place != Places.TRAIL) return@LaunchedEffect
+        while (true) { delay(31_000); if (storyCheck()) tutTick++ }
+    }
     // Arriving somewhere can start a story beat; the Tea Garden repaints as the chapter moves on.
     LaunchedEffect(place, storyTick) {
         if (place == Places.TEA_GARDEN && loaded && gardenShown != gardenStage(ctx)) ensureBg(place)
@@ -755,6 +781,13 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         return GogoLog.pendingSteps(ctx) + live
     }
 
+    /** Explorer points read live inside the director (searches count them). */
+    fun pointsNow(): Long {
+        val sn = snap
+        val live = if (sn != null && sn.lastCounter >= 0 && liveCounter > sn.lastCounter) liveCounter - sn.lastCounter else 0L
+        return GogoLog.explorerPoints(ctx) + live
+    }
+
     /** A daily step chest: dig, open, count the red crystals. */
     suspend fun openChest() {
         playFrames(Anim.CHEST, 0 until Anim.CHEST.frames - 1)
@@ -786,7 +819,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     /** Where she rests in [loc]: often the Atelier at home, else an indoor Scene, else she stays where she is. */
     fun restScene(loc: Location): Place {
         if (loc == Atlas.HOME && Math.random() < 0.5) return Places.ATELIER
-        val sc = Atlas.scenes(loc, researchLvNow())
+        val sc = Atlas.scenes(ctx, loc, researchLvNow())
         val indoor = sc.filter { !Places.isOutdoor(it) }
         return indoor.randomOrNull() ?: place.takeIf { it in sc } ?: sc.random()
     }
@@ -820,6 +853,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         tripped = false
         puddleAt = null
         trailStartSteps = outingStepsNow()
+        trailSince = System.currentTimeMillis()
         outing = true
         pouicX = -260f * TRAIL_ZOOM * trailDir
         pouicRight = trailDir > 0
@@ -883,7 +917,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 shakePending = false
                 if (!outing && mode == Mode.EXPLORE && idleCapped && force == Force.AUTO) {
                     val lv = researchLvNow()
-                    val to = Atlas.opened(ctx).flatMap { Atlas.scenes(it, lv) }.filter { it != place && it != Places.TRAIL }.randomOrNull()
+                    val to = Atlas.opened(ctx).flatMap { Atlas.scenes(ctx, it, lv) }.filter { it != place && it != Places.TRAIL }.randomOrNull()
                     if (to != null) {
                         teleport(to, Trips.shaken())
                         if (to in Places.WATERY) Sound.play(Sound.Sfx.SIGH)
@@ -919,8 +953,79 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     continue
                 }
             }
+            // Crystals set into the Magic Circle: she works the spell, and the ash pulls back.
+            if (mendPending && !outing) {
+                mendPending = false
+                Sound.play(Sound.Sfx.SPELL)
+                mendTick++
+                val ma = Mend.damage(place).anim
+                playFrames(ma, 0 until ma.frames)
+                sayCheckIn(Mend.line(place, Mend.stage(ctx, place)))
+                if (place == Places.TEA_GARDEN) { storyTick++; ensureBg(place) }
+                tutTick++
+                delay(1_500)
+                continue
+            }
+            // The tutorial's first Focus: she purifies one red crystal at once (Raphael, 2026-12-09).
+            if (purifyPending && !outing) {
+                purifyPending = false
+                playFrames(Anim.PURIFY, 0 until Anim.PURIFY.frames)
+                withContext(Dispatchers.IO) { GogoLog.purifyNow(ctx, 1) }
+                Sound.play(Sound.Sfx.SPELL)
+                crystals = GogoLog.redCrystals(ctx) to GogoLog.turquoiseCrystals(ctx)
+                entries = withContext(Dispatchers.IO) { GogoLog.entries(ctx) }
+                storyCheck()
+                tutTick++
+                continue
+            }
+            // Explore searches this Location first: the red crystal grown over the link to its next Scene
+            // (scene-unlock loop, 2026-12-09). A destination elsewhere on the map goes first, except in the tutorial.
+            val tgtId = Atlas.target(ctx)
+            val key = if (wantsOut && !outing && (tgtId == 0 || tgtId == here.id || Tutorial.holdsTrail(ctx)))
+                Atlas.searchScene(ctx, here) else null
+            if (key == null || key != place) { if (searchAt != null) { searchAt = null; searchFrac = 0f } }
+            if (key != null && key != place && !Tutorial.holdsTeleport(ctx)) {
+                teleport(key, Trips.goSearch(key))
+                here = Atlas.locationOf(key) ?: here
+                indoorSince = System.currentTimeMillis()
+                continue
+            }
+            if (key != null && key == place) {
+                val f = Atlas.searchProgress(ctx, key, pointsNow())
+                searchAt = key
+                searchFrac = f
+                if (f >= 1f) {
+                    Sound.play(Sound.Sfx.FOUND)
+                    playFrames(Anim.DIG, 0 until Anim.DIG.frames)
+                    val opened = withContext(Dispatchers.IO) {
+                        GogoLog.addRed(ctx, 1)
+                        Atlas.finishSearch(ctx, key)?.also { nx ->
+                            GogoLog.log(ctx, LogEntry(System.currentTimeMillis(), Kind.CHEST, "1 red crystal",
+                                "Gogo dug a red crystal out of the Magic Circle in ${key.name}. It had grown over the way to ${nx.name}. The way is open, and she kept the crystal."))
+                        }
+                    }
+                    searchAt = null; searchFrac = 0f
+                    crystals = GogoLog.redCrystals(ctx) to GogoLog.turquoiseCrystals(ctx)
+                    entries = withContext(Dispatchers.IO) { GogoLog.entries(ctx) }
+                    atlasTick++
+                    tutTick++
+                    if (opened != null) {
+                        sayCheckIn(Trips.searchFound(opened))
+                        showBanner("The way to ${opened.name} is open.")
+                    }
+                    delay(1_200)
+                } else {
+                    // Searching: she looks around, and digs now and then.
+                    val a = if (Math.random() < 0.35) Anim.DIG else Anim.THINKING
+                    playFrames(a, 0 until a.frames)
+                    delay(400)
+                }
+                continue
+            }
+            // Tutorial: no Trail before the first purification; she waits in Kamouhnarimon.
+            val held = wantsOut && !outing && Tutorial.holdsTrail(ctx)
             // Walking with the phone: set off on a Trail.
-            if (wantsOut && !outing) {
+            if (wantsOut && !outing && !held) {
                 startTrail(teleportIn = true)
                 wanderLoops = 0
                 findBucket = outingStepsNow() / 400
@@ -957,7 +1062,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 now - indoorSince > 60_000 && anim != null && Math.random() < 0.4
             ) {
                 indoorSince = now
-                val to = Atlas.scenes(here, researchLvNow()).filter { it != place && !Places.isOutdoor(it) }.randomOrNull()
+                val to = Atlas.scenes(ctx, here, researchLvNow()).filter { it != place && !Places.isOutdoor(it) }.randomOrNull()
                 if (to != null) {
                     teleport(to, Trips.researchTrip(to))
                     if (to in Places.WATERY) Sound.play(Sound.Sfx.SIGH)
@@ -998,7 +1103,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     if (dest != null && !trailExploring && wantsOut && force == Force.AUTO &&
                         outingStepsNow() - trailStartSteps >= TRAIL_STEPS
                     ) {
-                        val sc = Atlas.scenes(dest, researchLvNow())
+                        val sc = Atlas.scenes(ctx, dest, researchLvNow())
                         val to = sc.filter { Places.isOutdoor(it) }.ifEmpty { sc }.random()
                         teleport(to, "We made it! ${dest.name}!")
                         if (to in Places.WATERY) Sound.play(Sound.Sfx.SIGH)
@@ -1549,7 +1654,10 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 drawTrail(scene, ta, tod, seconds, trailScroll, sprite, a, pouicSprite, pouicAnim, pouicDrawX,
                     puddleAt?.let { it - trailScroll })
             } else {
-                drawScene(scene, b, tod, sprite, a, seconds, offsetX, flip, pouicSprite, pouicAnim, pouicDrawX)
+                val ashOn = Mend.mendable(place) && place != Places.TEA_GARDEN && ashReach.value < 7.9f
+                drawScene(scene, b, tod, sprite, a, seconds, offsetX, flip, pouicSprite, pouicAnim, pouicDrawX,
+                    ash = if (ashOn) AshLayer(ashArt?.takeIf { it.first == place }?.second, ashReach.value, Color(Mend.damage(place).tint),
+                        unlit = if (Mend.damage(place) == Mend.Damage.ASH) 0.5f else 0f) else null)
             }
             if (a == Anim.SLEEPING && cloudFrame >= 0) {
                 drawDreamCloud(scene, SpriteBank.cloud(ctx)[cloudFrame], offsetX, tod)
@@ -1567,8 +1675,35 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             if (place != Places.TRAIL) place.name else if (dest == null || trailExploring) "Into the Fog" else "On the Trail",
             "Chapter 1 · ${tod.label} · ${SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(clockNow))}",
             Modifier.align(Alignment.TopStart).padding(start = 14.dp, top = 10.dp),
-            onMap = { Sound.play(Sound.Sfx.CLICK); closeAll(); showMap = true },
+            onMap = {
+                Sound.play(Sound.Sfx.CLICK); closeAll()
+                if (Tutorial.wantsMouhtsue(ctx)) mapFocus = Atlas.FOREST
+                showMap = true
+            },
         )
+        // Searching a Scene: what she's looking for, and how far she has got.
+        val sa = searchAt
+        if (sa != null && sa == place && !outing) {
+            val nx = Atlas.locationOf(sa)?.let { Atlas.nextLocked(ctx, it) }
+            Column(Modifier.align(Alignment.TopCenter).padding(top = 14.dp).width(260.dp)
+                .clip(RoundedCornerShape(12.dp)).background(HudBrown.copy(alpha = 0.85f)).padding(horizontal = 12.dp, vertical = 6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(if (nx != null) "Searching for the way to ${nx.name.replaceFirst("The ", "the ")}" else "Searching",
+                    color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1)
+                Spacer(Modifier.height(4.dp))
+                GoldBar(searchFrac, BarColor.TEAL, height = 9.dp)
+            }
+        }
+        // The Mending Circle: a small button under the title while this Scene still has ash.
+        if (place != Places.TRAIL && !outing && Mend.mendable(place)) {
+            val ms = remember(place, mendTick, storyTick, crystals) { Mend.stage(ctx, place) }
+            if (ms < Mend.STAGES) {
+                Text("✦ ${Mend.damage(place).action} · $ms/${Mend.STAGES}", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
+                    fontSize = 15.sp, modifier = Modifier.align(Alignment.TopStart).padding(start = 22.dp, top = 112.dp)
+                        .tutorialTarget("mend").clip(RoundedCornerShape(14.dp)).background(HudBrown.copy(alpha = 0.88f))
+                        .clickable { Sound.play(Sound.Sfx.CLICK); mendOpen = true }.padding(horizontal = 12.dp, vertical = 4.dp))
+            }
+        }
         // On a Trail: where she's going, and how far.
         if (place == Places.TRAIL) {
             val frac = if (dest != null && !trailExploring) ((outingSteps - trailStartSteps).toFloat() / TRAIL_STEPS).coerceIn(0f, 1f)
@@ -1660,6 +1795,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     setAutoExplore(false)
                     mode = m
                     GogoLog.setMode(ctx, m)
+                    if (m == Mode.FOCUS && Tutorial.instantPurify(ctx)) purifyPending = true
+                    tutTick++
                     Sound.play(Sound.Sfx.CLICK)
                     val brewing = Craft.brewing(ctx) != null
                     if (System.currentTimeMillis() > holdUntil) say(when {
@@ -1680,7 +1817,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
 
         if (showMap) {
             val points = GogoLog.explorerPoints(ctx) + liveSinceSync
-            val st = remember(atlasTick, entries, here, place, outing, researchLv.level, mode, trailTo) {
+            val trailFrac = if (trailTo != null && !trailExploring) ((outingSteps - trailStartSteps).toFloat() / TRAIL_STEPS).coerceIn(0f, 1f) else 0f
+            val st = remember(atlasTick, entries, here, place, outing, researchLv.level, mode, trailTo, (trailFrac * 50).toInt(), (points / 25)) {
                 MapState(
                     opened = Atlas.opened(ctx), here = here, target = Atlas.target(ctx), next = Atlas.nextLocation(ctx),
                     leyFrac = Atlas.leyFrac(ctx, points), toNext = Atlas.pointsToNext(ctx, points),
@@ -1689,6 +1827,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     currentScene = place.takeIf { it != Places.TRAIL }, outing = outing,
                     mode = mode, legsTired = mode == Mode.EXPLORE && idleCapped,
                     heading = trailTo?.takeIf { outing && !trailExploring } ?: Atlas.byId(Atlas.target(ctx))?.takeIf { it.id != here.id },
+                    onTrail = place == Places.TRAIL, trailFrom = here, trailTo = trailTo, trailFrac = trailFrac,
+                    trailExploring = trailExploring, leySpan = Atlas.leySpan(ctx),
                 )
             }
             MapPanel(
@@ -1708,14 +1848,14 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 },
                 onTeleport = { p ->
                     Sound.play(Sound.Sfx.CLICK)
-                    if (Atlas.stay(ctx)) Atlas.setStayScene(ctx, p)
                     mapTeleport = p
                     interrupt++
                     showMap = false
                 },
-                onStay = { on ->
-                    Atlas.setStay(ctx, on)
-                    if (on && Atlas.stayScene(ctx) == null) Atlas.setStayScene(ctx, place.takeIf { it != Places.TRAIL } ?: Places.ATELIER)
+                onPin = { p ->
+                    Sound.play(Sound.Sfx.CLICK)
+                    Atlas.setStay(ctx, p != null)
+                    if (p != null) Atlas.setStayScene(ctx, p)
                     atlasTick++
                 },
                 onClose = { showMap = false; mapFocus = null },
@@ -1860,6 +2000,11 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     },
                     onCraftKit = { Craft.testKit(ctx); crystals = GogoLog.redCrystals(ctx) to GogoLog.turquoiseCrystals(ctx); entries = GogoLog.entries(ctx); craftTick++ },
                     onSync = { scope.launch { refresh() } },
+                    onSkipTutorial = if (Tutorial.done(ctx)) null else ({
+                        Tutorial.skip(ctx)
+                        crystals = GogoLog.redCrystals(ctx) to GogoLog.turquoiseCrystals(ctx)
+                        atlasTick++; tutTick++; interrupt++
+                    }),
                     onClear = { eraseAsk = true },
                     devTools = devTools,
                 )
@@ -2040,13 +2185,47 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                             fontWeight = FontWeight.Bold)
                     }
                     Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-                        ChapterGoals(storyTick, onGive = { giveToGarden() })
+                        if (Tutorial.questActive(ctx)) TutorialQuest(ctx) else ChapterGoals(storyTick, onGive = { giveToGarden() })
                     }
                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                         ScrollButton(if (cardLabel == Chapter.NEW_QUEST) "Let's begin" else "Close", main = true) { chapterCard = false }
                     }
                 }
             }
+        }
+
+        if (mendOpen) {
+            val blocked = Mend.blocker(ctx, place)
+            val cost = Mend.cost(ctx, place)
+            val st = Mend.stage(ctx, place)
+            val dmg = Mend.damage(place)
+            val reward = if (place == Places.TEA_GARDEN) "The tea bushes are under this ash." else "Fully ${dmg.done}, finds here are one rarity better."
+            ConfirmScroll("${dmg.action}: ${place.name.replaceFirst("The ", "the ")}?",
+                (if (cost != null) "Stage ${st + 1} of ${Mend.STAGES}: $cost turquoise crystals set into the Magic Circle. " else "") +
+                    (blocked ?: "You have ${GogoLog.turquoiseCrystals(ctx)}.") + " " + reward,
+                yes = if (blocked == null && cost != null) "Use $cost turquoise" else "OK", no = "Not now",
+                onYes = {
+                    mendOpen = false
+                    if (blocked == null && Mend.mend(ctx, place) != null) {
+                        crystals = GogoLog.redCrystals(ctx) to GogoLog.turquoiseCrystals(ctx)
+                        entries = GogoLog.entries(ctx)
+                        mendPending = true
+                        interrupt++
+                    }
+                },
+                onNo = { mendOpen = false })
+        }
+
+        // The tutorial's finger and window (scene-unlock loop, 2026-12-09): over the map too, never over another window.
+        val otherWindow = showGrimoire || showCraft || showInventory || showSteps || showSettings || showLog || away != null || mendOpen
+        val tutFree = !showWelcome && !titleUp && isResumed && replay == null && !otherWindow && brewAsk == null && useAsk == null &&
+            !eraseAsk && !askStepsForExplore && narrText == null && talkLine == null && storyShown == null && !chapterCard &&
+            findsShown == null
+        if (tutFree) {
+            val h = remember(tutTick, place, mode, outing, showMap, searchAt != null, storyTick, atlasTick) {
+                Tutorial.hint(ctx, place, mode, outing, showMap, searchAt != null)
+            }
+            if (h != null) TutorialOverlay(h, onOk = { Tutorial.setFlag(ctx, "focusInfo"); tutTick++ })
         }
 
         if (showWelcome) {
@@ -2213,6 +2392,7 @@ private fun SettingsContent(
     noteOn: Boolean, onNote: (Boolean) -> Unit, onTestNote: () -> Unit, onOpenNext: () -> Unit, onFillIdle: () -> Unit, onTestFind: (Int) -> Unit, onCraftKit: () -> Unit,
     onStoryNext: () -> Unit, onStoryReset: () -> Unit,
     onSync: () -> Unit, onClear: () -> Unit, devTools: Boolean,
+    onSkipTutorial: (() -> Unit)? = null,
 ) {
     Column(Modifier.verticalScroll(rememberScrollState())) {
         PermissionRow("Steps", if (hasSensor) "Gogo explores when you walk." else "This phone has no step counter.",
@@ -2260,7 +2440,10 @@ private fun SettingsContent(
             PillButton(if (noteOn) "On" else "Off", { onNote(!noteOn) }, selected = noteOn)
         }
 
-        ButtonFlow { PillButton("Start over (erase everything)", onClear) }
+        ButtonFlow {
+            onSkipTutorial?.let { PillButton("Skip the tutorial", it) }
+            PillButton("Start over (erase everything)", onClear)
+        }
         // Test tools: hidden for players; 5 taps on the Settings title show them.
         if (!devTools) { Spacer(Modifier.height(20.dp)); return@Column }
         Spacer(Modifier.height(14.dp))
