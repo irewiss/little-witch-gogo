@@ -217,6 +217,13 @@ object Trips {
     ).pick()
 
     /** Her idle steps for the day are used up: she heads home. */
+    /** She tripped on the Trail and fell flat. */
+    fun tripped(): String = listOf(
+        "Ow! I'm fine. I tripped on a root.",
+        "I'm okay! Nothing broken. Let's keep going.",
+        "Ouch. Don't laugh. Okay, you can laugh a little.",
+    ).pick()
+
     fun legsTired(): String = listOf(
         "Phew. That's all my legs can do today. Shake the phone if you want me somewhere else!",
         "Six thousand steps! My boots are smoking. Shake me to another place if you like.",

@@ -130,7 +130,7 @@ object Story {
         null -> ""
         Anim.JUMP_RIGHT, Anim.JUMP_LEFT -> Trips.puddle()
         Anim.SLEEPING -> listOf("Zzz… five more minutes…", "(snore) …more tea…", "Zzz… no puddles… Zzz").pick()
-        Anim.READING, Anim.RESEARCH_V2 -> listOf(
+        Anim.READING, Anim.WRITE -> listOf(
             "Shh, this chapter is getting good.", "Page 112… crystals can hum?!",
             "I do my research while you're on your phone!", "This book smells like old tea.",
         ).pick()
@@ -143,6 +143,11 @@ object Story {
             "There, there. Nobody's trading you anymore.", "One more crystal set free!",
         ).pick()
         Anim.THINKING -> listOf("Hmm… what if I add more cinnamon?", "Oh! I have an idea!", "Wait, wait, I almost got it…").pick()
+        Anim.SWEEP -> listOf("All this ash has to go somewhere.", "A clean garden grows better. My teacher said that.",
+            "Sweep, sweep. One more corner.").pick()
+        Anim.CAST_SPELL -> listOf("Practice time. Step one, step two… careful with step two.", "Little spells first. Then the big ones.").pick()
+        Anim.MIX_POTION -> listOf("Two drops of moonleaf. No, three.", "Grind it fine, then stir slowly.",
+            "If it turns green, that's good. I think.").pick()
         Anim.STRETCHING -> listOf("Mmmh… good morning!", "Morning! Did you sleep well?").pick()
         Anim.IDLE -> if (tod == TimeOfDay.NIGHT) {
             listOf("It's late… shouldn't we sleep?", "The candles are getting short.").pick()
@@ -160,7 +165,8 @@ object Story {
             "Shh. The crystal is listening.").pick()
         Anim.TREASURE -> listOf("Ooh! Something shiny!", "A chest! I'll open it at home.",
             "Treasure! Thank you for walking with me!").pick()
-        Anim.BREW_V2_OK, Anim.BREW_V2_FAIL, Anim.CRAFT_OK, Anim.CRAFT_FAIL, Anim.LIBRARY,
+        Anim.BREW_V2_OK, Anim.BREW_V2_FAIL, Anim.CRAFT_OK, Anim.CRAFT_FAIL, Anim.BOOK_SPELL, Anim.CIRCLE_SPELL, Anim.CHEER,
+        Anim.TRIP, Anim.RUN, Anim.HOP_RUN, Anim.FLOAT, Anim.MIX_POTION_OK, Anim.MIX_POTION_FAIL,
         Anim.TELEPORTING, Anim.POUIC_WALK_LEFT, Anim.POUIC_WALK_RIGHT, Anim.POUIC_IDLE, Anim.POUIC_SLEEP, Anim.DISCOVERY, Anim.CELEBRATE, Anim.CHEST -> ""
     }
 

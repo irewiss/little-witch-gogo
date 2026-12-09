@@ -104,14 +104,20 @@ private val Lilac = Color(0xFFC9A7FF)
 private val shadowStyle = TextStyle(shadow = Shadow(Color.Black.copy(alpha = 0.8f), Offset(0f, 2f), 6f))
 
 /** What the debug menu can force. */
-enum class Force(val label: String) { AUTO("Auto"), IDLE("Idle"), READING("Writing"), RESEARCH_THINK("Research idea"), PURIFY("Purify"), THINKING("Thinking"),
-    SLEEPING("Sleeping"), STRETCHING("Stretching"), BREWING("Brewing (old)"), BREW_V2("Brewing"), BREW_V2_OK("Brew OK"), BREW_V2_FAIL("Brew fails"),
-    CRAFT("Crafting"), CRAFT_OK("Craft OK"), CRAFT_FAIL("Craft fails"), LIBRARY("Book to library"), RESEARCH_V2("Research (new)"), EATING("Eating"),
+enum class Force(val label: String) { AUTO("Auto"), IDLE("Idle"), WRITE("Writing"), READING("Writing (old)"), RESEARCH_THINK("Research idea (old)"),
+    PURIFY("Purify"), THINKING("Looking around"), SLEEPING("Sleeping"), STRETCHING("Stretching"),
+    MIX_POTION("Mixing a potion"), MIX_POTION_OK("Potion OK"), MIX_POTION_FAIL("Potion fails"),
+    BREWING("Cauldron (old)"), BREW_V2("Cauldron (soft)"), BREW_V2_OK("Cauldron OK"), BREW_V2_FAIL("Cauldron fails"),
+    CRAFT("Crafting"), CRAFT_OK("Craft OK"), CRAFT_FAIL("Craft fails"), BOOK_SPELL("Book spell"), CIRCLE_SPELL("Spell circle"),
+    CAST_SPELL("Casting a spell"), CHEER("Cheer"), SWEEP("Sweeping"), TRIP("Trip and fall"), RUN("Run (unused)"), HOP_RUN("Hop-run (unused)"),
+    FLOAT("Float (unused)"), EATING("Eating"),
     TREASURE("Treasure"), DISCOVERY("Discovery"), CELEBRATE("Level up"), CHEST("Chest"), JUMP_RIGHT("Puddle jump"), EXPLORING("Out exploring") }
 
-private val BREW_RESULTS = setOf(Anim.BREW_V2_OK, Anim.BREW_V2_FAIL, Anim.CRAFT_OK, Anim.CRAFT_FAIL)
+private val BREW_RESULTS = setOf(Anim.BREW_V2_OK, Anim.BREW_V2_FAIL, Anim.CRAFT_OK, Anim.CRAFT_FAIL, Anim.MIX_POTION_OK, Anim.MIX_POTION_FAIL)
 
 private const val STEP_GOAL = 5000L
+/** Teleport frames up to her vanishing; the rest is her arrival. */
+private const val TELEPORT_GONE = 18
 private const val POUIC_LAG = 55
 /** Indoors Pouic stays this far to Gogo's left (image pixels), facing her. */
 private const val POUIC_HOME_DX = -250f
@@ -247,6 +253,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     var trailTo by remember { mutableStateOf<Location?>(null) }
     var trailExploring by remember { mutableStateOf(false) }
     var trailDir by remember { mutableFloatStateOf(1f) }
+    /** She already tripped on this Trail (once per Trail at most). */
+    var tripped by remember { mutableStateOf(false) }
     var trailScroll by remember { mutableFloatStateOf(0f) }
     var trailStartSteps by remember { mutableLongStateOf(0L) }
     /** A puddle on the Trail, in ground coordinates (it scrolls with the path), or null. */
@@ -687,17 +695,22 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         val station = when {
             making != null && !making.cauldron -> Anim.CRAFT
             oldLook -> Anim.BREWING
-            else -> Anim.BREW_V2
+            else -> Anim.MIX_POTION
         }
-        val desk2 = if (oldLook) Anim.READING else Anim.RESEARCH_V2
+        val desk2 = if (oldLook) Anim.READING else Anim.WRITE
+        // New activities (Raphael's sheets, 2026-12-09): spell practice at home, sweeping in the Tea Garden.
+        val practice = if (!oldLook && !Places.isOutdoor(place)) 8 else 0
+        val sweep = if (place == Places.TEA_GARDEN) 45 else 0
         val options = listOf(desk2 to desk, Anim.PURIFY to purify, Anim.THINKING to 14, station to brew,
-            Anim.EATING to 12, Anim.IDLE to 10)
+            Anim.EATING to 12, Anim.IDLE to 10, Anim.CAST_SPELL to practice, Anim.SWEEP to sweep)
             .filter { it.first != lastActivity && it.second > 0 }
         var roll = (Math.random() * options.sumOf { it.second }).toInt()
         val pick = options.first { roll -= it.second; roll < 0 }.first
         lastActivity = pick
         // The new brewing and crafting loops play 3 or 4 times (Raphael, 2026-12-08).
         if (pick == Anim.BREW_V2 || pick == Anim.CRAFT) return pick to pick.frames * pick.frameMs * (3 + (Math.random() * 2).toInt())
+        // The potion loop is 4 frames: about the same few seconds.
+        if (pick == Anim.MIX_POTION) return pick to pick.frames * pick.frameMs * (6 + (Math.random() * 3).toInt())
         return pick to (20_000L + (Math.random() * 10_000).toLong())
     }
 
@@ -718,10 +731,11 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         sayCheckIn(line)
         playFrames(Anim.THINKING, 0 until Anim.THINKING.frames)
         Sound.play(Sound.Sfx.WHOOSH)
-        playFrames(Anim.TELEPORTING, 0 until Anim.TELEPORTING.frames)
+        // The 24-frame sheet: 1-18 she casts and vanishes, 19-24 she arrives.
+        playFrames(Anim.TELEPORTING, 0 until TELEPORT_GONE)
         place = to
         Sound.play(Sound.Sfx.SPELL)
-        playFrames(Anim.TELEPORTING, Anim.TELEPORTING.frames - 1 downTo 0)
+        playFrames(Anim.TELEPORTING, TELEPORT_GONE until Anim.TELEPORTING.frames)
     }
 
     /** Steps walked since she last came home, read live inside the director. */
@@ -791,6 +805,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         else { ensureBg(Places.TRAIL); place = Places.TRAIL; felt?.let { sayCheckIn(it) } }
         offsetX = 0f
         trailDir = if (Math.random() < 0.5) 1f else -1f
+        tripped = false
         puddleAt = null
         trailStartSteps = outingStepsNow()
         outing = true
@@ -1004,6 +1019,20 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                             continue
                         }
                     }
+                    // Now and then she trips (once per Trail at most; the sheet faces right): she falls flat,
+                    // lies there a moment, then gets up (the fall played backwards, quickly).
+                    if (!tripped && trailDir > 0 && force == Force.AUTO && Math.random() < 0.02) {
+                        tripped = true
+                        playFrames(Anim.TRIP, 0 until Anim.TRIP.frames)
+                        Sound.play(Sound.Sfx.SIGH)
+                        if (System.currentTimeMillis() > holdUntil) say(Trips.tripped())
+                        delay(1_600)
+                        for (f in Anim.TRIP.frames - 3 downTo 0) {
+                            frame = f
+                            delay(Anim.TRIP.frameMs / 2)
+                        }
+                        continue
+                    }
                     // She walks in place while the layers slide past; Pouic trots behind her.
                     // Faster when you walk with her for real.
                     val walk = if (trailDir > 0) Anim.WALK_RIGHT else Anim.WALK_LEFT
@@ -1011,7 +1040,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     for (f in 0 until walk.frames) {
                         anim = walk
                         frame = f
-                        trailScroll += trailDir * (if (fast) 10.5f else 7f) * TRAIL_ZOOM
+                        // Speeds were set for the 110 ms frames of the first walk sheet.
+                        trailScroll += trailDir * (if (fast) 10.5f else 7f) * TRAIL_ZOOM * walk.baseMs / 110f
                         pouicFrame++
                         delay(if (fast) walk.frameMs * 3 / 4 else walk.frameMs)
                     }
@@ -1032,17 +1062,22 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     wanderLoops = 0
                     if (System.currentTimeMillis() > holdUntil) say(Trips.wandering(place))
                     pouicFrame = 0
-                    playFrames(if (Math.random() < 0.5) Anim.THINKING else Anim.IDLE, 0 until 7)
+                    if (place == Places.TEA_GARDEN && Math.random() < 0.6) {
+                        // Her chore in the Tea Garden: a few strokes of the broom.
+                        repeat(2) { playFrames(Anim.SWEEP, 0 until Anim.SWEEP.frames) }
+                    } else playFrames(if (Math.random() < 0.5) Anim.THINKING else Anim.IDLE, 0 until 7)
                     continue
                 }
                 // Separate left and right sheets, never mirrored, so the crystal stays on her left eye.
                 val fast = walking
                 val speed = if (fast) 6.5f else 4.5f // image pixels per frame
                 for (f in 0 until Anim.WALK_RIGHT.frames) {
-                    anim = if (flip) Anim.WALK_LEFT else Anim.WALK_RIGHT
-                    frame = f
+                    val w = if (flip) Anim.WALK_LEFT else Anim.WALK_RIGHT
+                    anim = w
+                    // The left and right sheets differ in length (old left sheet, new right sheet).
+                    frame = f % w.frames
                     val dir = if (flip) -1f else 1f
-                    offsetX += dir * speed
+                    offsetX += dir * speed * w.baseMs / 110f
                     if (offsetX > place.walkRange) flip = true
                     if (offsetX < -place.walkRange) flip = false
                     if (pouicTrail.isEmpty()) pouicStart(offsetX)
@@ -1071,29 +1106,38 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     discoveryPending = null
                     Sound.play(Sound.Sfx.FOUND)
                     sayCheckIn(Story.discoveryBubble(d))
-                    cycles(if (Craft.oldBrewLook(ctx)) Anim.DISCOVERY else Anim.LIBRARY, 1)
+                    cycles(when {
+                        Craft.oldBrewLook(ctx) -> Anim.DISCOVERY
+                        d.kind == DKind.SPELL -> Anim.CIRCLE_SPELL
+                        else -> Anim.BOOK_SPELL
+                    }, 1)
                 }
                 libraryPending -> {
                     // After the "Found!" pop-up: new finds go into her library (Raphael, 2026-12-08 and 12-09).
                     // Her line was said when the pop-up closed.
                     libraryPending = false
-                    cycles(if (Craft.oldBrewLook(ctx)) Anim.TREASURE else Anim.LIBRARY, 1)
+                    cycles(if (Craft.oldBrewLook(ctx)) Anim.TREASURE else Anim.CHEER, 1)
                 }
                 brewResultPending != null -> {
                     // One more stir, then the result: a bottle or crystal (success), or smoke and a sulk (failure).
                     val (cauldron, ok) = brewResultPending!!
                     brewResultPending = null
-                    val loop = if (cauldron) Anim.BREW_V2 else Anim.CRAFT
+                    val old = Craft.oldBrewLook(ctx)
+                    val loop = when { !cauldron -> Anim.CRAFT; old -> Anim.BREW_V2; else -> Anim.MIX_POTION }
                     playFrames(loop, 0 until loop.frames)
                     if (ok) { Sound.play(Sound.Sfx.FOUND); sayCheckIn(Trips.brewDone()) } else sayCheckIn(Trips.brewFail(cauldron))
-                    cycles(if (cauldron) { if (ok) Anim.BREW_V2_OK else Anim.BREW_V2_FAIL } else { if (ok) Anim.CRAFT_OK else Anim.CRAFT_FAIL }, 1)
+                    cycles(when {
+                        !cauldron -> if (ok) Anim.CRAFT_OK else Anim.CRAFT_FAIL
+                        old -> if (ok) Anim.BREW_V2_OK else Anim.BREW_V2_FAIL
+                        else -> if (ok) Anim.MIX_POTION_OK else Anim.MIX_POTION_FAIL
+                    }, 1)
                 }
                 brewWake -> {
                     // Brew tapped: she gets up (even from a nap on the charger) and tends it, then carries on.
                     brewWake = false
                     val r = Craft.brewing(ctx)
-                    val loop = when { r != null && !r.cauldron -> Anim.CRAFT; Craft.oldBrewLook(ctx) -> Anim.BREWING; else -> Anim.BREW_V2 }
-                    cycles(loop, 3)
+                    val loop = when { r != null && !r.cauldron -> Anim.CRAFT; Craft.oldBrewLook(ctx) -> Anim.BREWING; else -> Anim.MIX_POTION }
+                    cycles(loop, if (loop == Anim.MIX_POTION) 6 else 3)
                 }
                 drinkPending -> { drinkPending = false; cycles(Anim.EATING, 1) }
                 stirPending && charging -> {
@@ -1118,7 +1162,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 val previous = anim
                 anim = a
                 when (a) {
-                    Anim.READING, Anim.RESEARCH_V2 -> Sound.play(if (Math.random() < 0.5) Sound.Sfx.PAGE1 else Sound.Sfx.PAGE2)
+                    Anim.READING, Anim.WRITE -> Sound.play(if (Math.random() < 0.5) Sound.Sfx.PAGE1 else Sound.Sfx.PAGE2)
                     Anim.STRETCHING -> Sound.play(Sound.Sfx.YAWN)
                     else -> {}
                 }

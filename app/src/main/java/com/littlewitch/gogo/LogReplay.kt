@@ -44,9 +44,9 @@ import kotlinx.coroutines.withContext
 fun replayAnim(ctx: Context, e: LogEntry): Anim {
     val soft = !Craft.oldBrewLook(ctx)
     return when (e.kind) {
-        Kind.DISCOVERY -> if (soft) Anim.LIBRARY else Anim.DISCOVERY
-        Kind.WALK -> if (e.items.isNotEmpty()) (if (soft) Anim.LIBRARY else Anim.TREASURE) else Anim.WALK_RIGHT
-        Kind.PHONE, Kind.DAY -> if (soft) Anim.RESEARCH_V2 else Anim.READING
+        Kind.DISCOVERY -> if (soft) Anim.BOOK_SPELL else Anim.DISCOVERY
+        Kind.WALK -> if (e.items.isNotEmpty()) (if (soft) Anim.CHEER else Anim.TREASURE) else Anim.WALK_RIGHT
+        Kind.PHONE, Kind.DAY -> if (soft) Anim.WRITE else Anim.READING
         Kind.CHARGE -> Anim.SLEEPING
         Kind.WAKE -> Anim.STRETCHING
         Kind.HELLO -> Anim.IDLE
@@ -56,7 +56,11 @@ fun replayAnim(ctx: Context, e: LogEntry): Anim {
         Kind.CRAFT -> {
             val cauldron = Craft.byId(e.items.firstOrNull())?.cauldron ?: true
             val ok = e.items.getOrNull(1) != "fail"
-            if (cauldron) { if (ok) Anim.BREW_V2_OK else Anim.BREW_V2_FAIL } else { if (ok) Anim.CRAFT_OK else Anim.CRAFT_FAIL }
+            when {
+                !cauldron -> if (ok) Anim.CRAFT_OK else Anim.CRAFT_FAIL
+                soft -> if (ok) Anim.MIX_POTION_OK else Anim.MIX_POTION_FAIL
+                else -> if (ok) Anim.BREW_V2_OK else Anim.BREW_V2_FAIL
+            }
         }
     }
 }

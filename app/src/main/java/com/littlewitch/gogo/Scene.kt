@@ -33,9 +33,9 @@ class SceneLayout(screen: Size, val place: Place) {
 
     fun spriteRect(anim: Anim, offsetX: Float = 0f): Rect {
         val k = spriteK
-        val left = x(place.gogoFeet.x + offsetX) - FRAME_SIZE / 2f * k
+        val left = x(place.gogoFeet.x + offsetX) - anim.frameW / 2f * k
         val top = y(place.gogoFeet.y) - anim.floorY * k
-        return Rect(left, top, left + FRAME_SIZE * k, top + anim.frameH * k)
+        return Rect(left, top, left + anim.frameW * k, top + anim.frameH * k)
     }
 
     /** Top of Gogo's hat on screen, for the speech bubble. */
