@@ -1,5 +1,6 @@
 package com.littlewitch.gogo
 
+import kotlin.math.roundToInt
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.runtime.mutableStateListOf
@@ -84,6 +85,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.flow.first
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.style.TextAlign
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -124,6 +130,11 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
 
     // ---- assets
     var bgs by remember { mutableStateOf<Map<Place, ImageBitmap>>(emptyMap()) }
+    /** The Tea Garden painting is a blend that follows Chapter 1; this is the stage it was drawn at. */
+    var gardenShown by remember { mutableIntStateOf(-1) }
+    fun loadBg(c: Context, p: Place): ImageBitmap =
+        if (p == Places.TEA_GARDEN) gardenStage(c).let { st -> gardenShown = st; loadGardenBitmap(c, st / 20f) }
+        else loadAssetBitmap(c, p.asset)
     var loaded by remember { mutableStateOf(false) }
     var trailArt by remember { mutableStateOf<TrailArt?>(null) }
     var trailSpec by remember { mutableStateOf(Trails.MOUHTSUE) }
@@ -131,7 +142,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         withContext(Dispatchers.IO) {
             Sound.init(ctx)
             // Only the current place is kept in memory; the next one loads during the teleport.
-            bgs = mapOf(place to loadAssetBitmap(ctx, place.asset))
+            bgs = mapOf(place to loadBg(ctx, place))
             SpriteBank.loadAll(ctx)
         }
         loaded = true
@@ -142,8 +153,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             trailArt = null
             trailArt = withContext(Dispatchers.IO) { loadTrailArt(ctx, spec) }
         }
-        if (p in bgs) return
-        val bmp = withContext(Dispatchers.IO) { loadAssetBitmap(ctx, p.asset) }
+        if (p in bgs && !(p == Places.TEA_GARDEN && gardenShown != gardenStage(ctx))) return
+        val bmp = withContext(Dispatchers.IO) { loadBg(ctx, p) }
         bgs = (bgs.filterKeys { it == place } + (p to bmp))
     }
     LaunchedEffect(place) { withContext(Dispatchers.IO) { Atlas.setScene(ctx, place) } }
@@ -258,6 +269,22 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     var frame by remember { mutableIntStateOf(0) }
     var bubble by remember { mutableStateOf<String?>(null) }
     var bubbleId by remember { mutableIntStateOf(0) }
+    // ---- Chapter 1 (2026-12-09): story beats play as narration screens, then Gogo's bubbles one after another.
+    /** Bumped when the story moves, so the Grimoire, the garden and the talk player look again. */
+    var storyTick by remember { mutableIntStateOf(0) }
+    /** The narration screen on show, or the story bubble on show (they take the place of her usual bubble). */
+    var narrText by remember { mutableStateOf<String?>(null) }
+    var talkLine by remember { mutableStateOf<String?>(null) }
+    /** Taps that move the story on. */
+    var talkTap by remember { mutableIntStateOf(0) }
+    /** The chapter card (beat 2): shown once her lines are over. */
+    var chapterCardPending by remember { mutableStateOf(false) }
+    var chapterCard by remember { mutableStateOf(false) }
+    /** Something with water happened since the last story check (a puddle jump). */
+    var storyWater by remember { mutableStateOf(false) }
+    var seenStory by remember { mutableStateOf(Seen.ids(prefs, "seenStory")) }
+    /** A page of the Grimoire's Story to open on (place page, journal...). */
+    var storyOn by remember { mutableStateOf<String?>(null) }
     var stretchPending by remember { mutableStateOf(false) }
     var tapPending by remember { mutableStateOf(false) }
     var interrupt by remember { mutableIntStateOf(0) }
@@ -464,6 +491,34 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         return s
     }
 
+    /**
+     * Chapter 1: fires the next story beat whose time has come (on open, on arriving somewhere, every minute).
+     * Returns true when one fired; its narration and bubbles are then waiting in the talk queue.
+     */
+    suspend fun storyCheck(opened: Boolean = false): Boolean {
+        if (showWelcome || Chapter.talking(ctx)) return false
+        val lv = Levels.research(GogoLog.researchMinutes(ctx, maxOf(snap?.phoneMinutesToday ?: 0L, appMin))).level
+        val f = withContext(Dispatchers.IO) {
+            Chapter.check(ctx, Chapter.Now(place, forceTod ?: timeOfDayNow(), lv, pouic && !charging, charging, storyWater, opened))
+        }
+        storyWater = false
+        if (f == null) return false
+        entries = withContext(Dispatchers.IO) { GogoLog.entries(ctx) }
+        crystals = GogoLog.redCrystals(ctx) to GogoLog.turquoiseCrystals(ctx)
+        f.page?.let { newDiscovery = it }
+        if (f.chapterCard) chapterCardPending = true
+        if (f.brew) { brewResultPending = true to true; interrupt++ }
+        storyTick++
+        return true
+    }
+
+    // Arriving somewhere can start a story beat; the Tea Garden repaints as the chapter moves on.
+    LaunchedEffect(place, storyTick) {
+        if (place == Places.TEA_GARDEN && loaded && gardenShown != gardenStage(ctx)) ensureBg(place)
+        delay(2_500)
+        storyCheck()
+    }
+
     // On every resume: re-read the counters, maybe stretch.
     LaunchedEffect(resumeCount) {
         val seenAt = prefs.getLong("lastSeen", 0L)
@@ -488,7 +543,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             stretchPending = true
             interrupt++
         }
-        if (!showWelcome) {
+        // A story beat waiting to happen comes first; the usual hello waits for the next visit.
+        if (!showWelcome && !storyCheck(opened = true) && !Chapter.talking(ctx)) {
             val visit = CheckIn.Visit(
                 charging = s.charging,
                 walkedSinceLast = maxOf(s.walkedSinceLast, if (returnAfterWalk) walkedAway else 0L),
@@ -496,7 +552,10 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 tod = forceTod ?: timeOfDayNow(),
                 phoneMinutesToday = s.phoneMinutesToday,
             )
-            withContext(Dispatchers.IO) { CheckIn.lineFor(ctx, visit) }?.let { sayCheckIn(it) }
+            withContext(Dispatchers.IO) { CheckIn.lineFor(ctx, visit) }?.let { g ->
+                // Longer check-ins (Chapter 1) are several bubbles, played one after another.
+                if (g.size == 1) sayCheckIn(g[0]) else { Chapter.enqueue(ctx, emptyList(), listOf(g)); storyTick++ }
+            }
         }
     }
 
@@ -550,6 +609,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             if (++n % 12 == 0) {
                 refresh(liveCounter.takeIf { it >= 0 }, holdWalk = walking || outing || returnAfterWalk)
                 markSeen()
+                storyCheck()
             }
         }
     }
@@ -916,6 +976,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                             val jump = if (trailDir > 0) Anim.JUMP_RIGHT else Anim.JUMP_LEFT
                             withContext(Dispatchers.IO) { SpriteBank.frames(ctx, jump) }
                             if (System.currentTimeMillis() > holdUntil) say(Trips.puddle())
+                            if (pouic) storyWater = true // Pouic went in first (Chapter 1, beat 7)
                             val push = floatArrayOf(4f, 0f, 0f, 45f, 80f, 75f, 40f, 8f)
                             for (f in 0 until jump.frames) {
                                 anim = jump
@@ -1191,8 +1252,9 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     // the menu keeps its dot while anything inside still has one.
     val newItemIds = ever.filter { (i, n) -> n > (seenItems[i.id] ?: 0) }.keys.map { it.id }.toSet()
     val newDiscIds = foundDisc.filter { it !in seenDisc }.toSet()
+    val storyNew = remember(storyTick, entries, seenStory) { Chapter.storyKeys(ctx) - seenStory }
     val invNew = newItemIds.isNotEmpty() || crystals.first + crystals.second > (seenItems[Seen.CRYSTALS] ?: 0)
-    val grimNew = newDiscIds.isNotEmpty()
+    val grimNew = newDiscIds.isNotEmpty() || storyNew.isNotEmpty()
     val stepsKey = "${dayKey()}:"
     val stepsNew = stepsToday > 0 && stepsToday > (seenSteps.removePrefix(stepsKey).takeIf { seenSteps.startsWith(stepsKey) }?.toLongOrNull() ?: 0L)
     // Gacha-style dots (Raphael, 2026-12-08): what is new keeps its dot while its window is open,
@@ -1201,11 +1263,25 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         seenItems = seenItems + ever.entries.associate { (i, n) -> i.id to n } + (Seen.CRYSTALS to crystals.first + crystals.second)
         Seen.saveCounts(prefs, "seenItems", seenItems)
     }
-    fun seeGrimoire() { seenDisc = seenDisc + foundDisc; Seen.saveIds(prefs, "seenDisc", seenDisc) }
+    fun seeGrimoire() {
+        seenDisc = seenDisc + foundDisc; Seen.saveIds(prefs, "seenDisc", seenDisc)
+        seenStory = Chapter.storyKeys(ctx); Seen.saveIds(prefs, "seenStory", seenStory)
+        storyOn = null
+    }
     fun seeLog() { seenLog = entries.firstOrNull()?.time ?: seenLog; prefs.edit().putLong("seenLog", seenLog).apply() }
     fun seeSteps() { seenSteps = stepsKey + stepsToday; prefs.edit().putString("seenStepsMenu", seenSteps).apply() }
     fun closeLog() { showLog = false; seeLog() }
     fun closeSteps() { showSteps = false; seeSteps() }
+    /** Chapter 1: ten turquoise crystals for the tea garden. */
+    fun giveToGarden() {
+        if (!Chapter.giveTurquoise(ctx)) return
+        Sound.play(Sound.Sfx.SPELL)
+        crystals = GogoLog.redCrystals(ctx) to GogoLog.turquoiseCrystals(ctx)
+        entries = GogoLog.entries(ctx)
+        storyTick++
+        showBanner("Ten turquoise crystals, worked into the ash. The ground feels warmer already.")
+    }
+
     /** "Found!" closed: one line from Gogo, then the library moment (Raphael, 2026-12-09). */
     fun closeFinds() {
         val f = findsShown ?: return
@@ -1306,6 +1382,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             replay != null -> replay = null
             away != null -> away = null
             findsShown != null -> closeFinds()
+            chapterCard -> chapterCard = false
+            narrText != null -> talkTap++
             showGrimoire -> closeGrimoire()
             showCraft -> closeCraft()
             showInventory -> closeInventory()
@@ -1346,6 +1424,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 .fillMaxSize()
                 .pointerInput(a, scene, offsetX) {
                     detectTapGestures { p ->
+                        // While she tells the story, a tap anywhere on the scene moves it on.
+                        if (talkLine != null) { talkTap++; return@detectTapGestures }
                         if (a != null && a != Anim.TELEPORTING && scene.spriteRect(a, offsetX).contains(p)) {
                             Sound.play(Sound.Sfx.TAP)
                             if (a == Anim.SLEEPING) { say(Story.sleepyTap()); stirPending = charging }
@@ -1414,11 +1494,13 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         }
 
         // Speech bubble above Gogo's hat
-        val bubbleText = bubble
+        val storyLine = talkLine
+        val bubbleText = storyLine ?: bubble
         if (bubbleText != null && a != null && a != Anim.TELEPORTING) {
             val cx = scene.feetX(offsetX)
             val top = scene.headTop(a)
-            val maxW = with(density) { 240.dp.roundToPx() }
+            // Story lines are longer: a wider bubble, with a small arrow to say "tap for more".
+            val maxW = with(density) { (if (storyLine != null) 340.dp else 240.dp).roundToPx() }
             Box(
                 Modifier
                     .layout { m, c ->
@@ -1432,8 +1514,11 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     .border(1.5.dp, Gold, RoundedCornerShape(16.dp))
                     .padding(horizontal = 14.dp, vertical = 9.dp)
             ) {
-                Text(bubbleText, color = HudBrown, fontSize = 17.sp, fontFamily = Cormorant, fontWeight = FontWeight.SemiBold,
-                    lineHeight = 19.sp, style = TextStyle(fontFeatureSettings = "lnum"))
+                Column {
+                    Text(bubbleText, color = HudBrown, fontSize = 17.sp, fontFamily = Cormorant, fontWeight = FontWeight.SemiBold,
+                        lineHeight = 19.sp, style = TextStyle(fontFeatureSettings = "lnum"))
+                    if (storyLine != null) Text("▸", color = Gold, fontSize = 14.sp, modifier = Modifier.align(Alignment.End))
+                }
             }
         }
 
@@ -1581,7 +1666,10 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         }
         if (showGrimoire) {
             GrimoirePanel(foundDisc, exploreLv, researchLv, newDiscIds,
-                onClose = { closeGrimoire() }, startOn = grimoireOn ?: newDiscovery, onBrew = { grimoireToCraft(it) })
+                onClose = { closeGrimoire() }, startOn = grimoireOn ?: newDiscovery, onBrew = { grimoireToCraft(it) },
+                storyNew = storyNew, storyTick = storyTick, startStory = storyOn,
+                onReplay = { g -> closeGrimoire(); Chapter.enqueue(ctx, emptyList(), g); storyTick++ },
+                onGive = { giveToGarden() })
         }
         val toast = newDiscovery
         if (toast != null && !showGrimoire && !showInventory && !showSettings && !showLog && !showSteps && !showMap && away == null) {
@@ -1639,6 +1727,17 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     onTestNote = { DailyNote.send(ctx, DailyNote.line(ctx)) },
                     onOpenNext = { Atlas.forceOpenNext(ctx); atlasTick++ },
                     onFillIdle = { GogoLog.fillIdleForTest(ctx); idleToday = GogoLog.idleStepsToday(ctx); interrupt++ },
+                    onStoryNext = {
+                        // Test: the next beat now, whatever its condition; it plays once Settings is closed.
+                        val f = Chapter.forceNext(ctx)
+                        crystals = GogoLog.redCrystals(ctx) to GogoLog.turquoiseCrystals(ctx); entries = GogoLog.entries(ctx)
+                        findsWaiting = findsWaiting + Loot.takeAnnounced(ctx)
+                        f?.page?.let { newDiscovery = it }
+                        if (f?.chapterCard == true) chapterCardPending = true
+                        if (f?.brew == true) { brewResultPending = true to true; interrupt++ }
+                        storyTick++
+                    },
+                    onStoryReset = { Chapter.reset(ctx); storyTick++ },
                     onTestFind = { n ->
                         // Test: n items found now; the pop-up shows once Settings is closed.
                         Loot.add(ctx, List(n) { Loot.forWalk(0).first() })
@@ -1709,8 +1808,9 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         // never two at once. Closing it gives one line and one animation for everything in it.
         val screenFree = !showWelcome && !titleUp && isResumed && away == null && replay == null && !windowOpen &&
             brewAsk == null && useAsk == null && !eraseAsk && !askStepsForExplore
-        LaunchedEffect(screenFree, findsWaiting, findsShown) {
-            if (screenFree && findsShown == null && findsWaiting.isNotEmpty()) {
+        val storyBusy = narrText != null || talkLine != null || chapterCard
+        LaunchedEffect(screenFree, findsWaiting, findsShown, storyBusy) {
+            if (screenFree && !storyBusy && findsShown == null && findsWaiting.isNotEmpty()) {
                 delay(600) // let the screen settle after a window closes
                 if (findsShown == null && findsWaiting.isNotEmpty()) {
                     findsShown = findsWaiting
@@ -1722,6 +1822,63 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             FindScroll(f, onClose = { closeFinds() }, onItem = { i -> closeFinds(); closeAll(); invOn = i; showInventory = true })
         }
 
+        // Chapter 1: the story player. Narration screens first, then Gogo's bubbles, each on a tap or after a
+        // reading pause. It waits while a window, a question or a pop-up is open, and picks up where it stopped
+        // (even after the app was closed).
+        val talkFree = screenFree && findsShown == null && !chapterCard
+        LaunchedEffect(talkFree, storyTick) {
+            if (!talkFree) { narrText = null; talkLine = null; return@LaunchedEffect }
+            while (true) {
+                val (t, start) = withContext(Dispatchers.IO) { Chapter.currentTalk(ctx) } ?: break
+                val steps = t.narration.map { it to true } + t.lines.map { it to false }
+                var i = start
+                while (i < steps.size) {
+                    val (text, isNarr) = steps[i]
+                    if (isNarr) { talkLine = null; narrText = text } else { narrText = null; talkLine = text }
+                    holdUntil = System.currentTimeMillis() + 20_000L
+                    val tap0 = talkTap
+                    val wait = if (isNarr) 14_000L else (2_500L + text.length * 55L).coerceIn(4_000L, 11_000L)
+                    withTimeoutOrNull(wait) { snapshotFlow { talkTap }.first { it != tap0 } }
+                    i++
+                    Chapter.setTalkIndex(ctx, i)
+                }
+                narrText = null; talkLine = null
+                Chapter.finishTalk(ctx)
+                holdUntil = 0L
+                delay(700)
+            }
+            if (chapterCardPending) { chapterCardPending = false; chapterCard = true }
+        }
+        narrText?.let { t ->
+            Box(
+                Modifier.fillMaxSize().background(Color(0xEE05070B))
+                    .clickable(remember { MutableInteractionSource() }, null) { talkTap++ },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(t, color = Color(0xFFEFE3C8), fontFamily = Cormorant, fontStyle = FontStyle.Italic, fontSize = 24.sp,
+                    lineHeight = 33.sp, textAlign = TextAlign.Center, modifier = Modifier.widthIn(max = 640.dp).padding(32.dp))
+                Text("Tap to go on", color = Color(0x99EFE3C8), fontSize = 12.sp,
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp))
+            }
+        }
+        if (chapterCard) {
+            Box(
+                Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f))
+                    .clickable(remember { MutableInteractionSource() }, null) { chapterCard = false },
+                contentAlignment = Alignment.Center,
+            ) {
+                ScrollWindow(Modifier.widthIn(max = 560.dp).fillMaxWidth(0.7f).fillMaxHeight(0.88f)
+                    .clickable(remember { MutableInteractionSource() }, null) {}, padH = 18.dp, padV = 16.dp) {
+                    Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                        ChapterGoals(storyTick, onGive = { giveToGarden() })
+                    }
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        ScrollButton("Let's begin", main = true) { chapterCard = false }
+                    }
+                }
+            }
+        }
+
         if (showWelcome) {
             Welcome(
                 stepPerm = stepPerm, usagePerm = usagePerm,
@@ -1730,7 +1887,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 onDone = {
                     prefs.edit().putBoolean("welcomed", true).apply()
                     showWelcome = false
-                    say("Hi! I can see you through my crystal eye.")
+                    // New players meet her through Chapter 1's first beat.
+                    scope.launch { if (!storyCheck(opened = true)) say("Hi! I can see you through my crystal eye.") }
                 }
             )
         }
@@ -1839,6 +1997,7 @@ private fun SettingsContent(
     onSilent: Boolean, onOnSilent: (Boolean) -> Unit,
     uiScale: Float, onUiScale: (Float) -> Unit,
     noteOn: Boolean, onNote: (Boolean) -> Unit, onTestNote: () -> Unit, onOpenNext: () -> Unit, onFillIdle: () -> Unit, onTestFind: (Int) -> Unit, onCraftKit: () -> Unit,
+    onStoryNext: () -> Unit, onStoryReset: () -> Unit,
     onSync: () -> Unit, onClear: () -> Unit, devTools: Boolean,
 ) {
     Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -1912,6 +2071,8 @@ private fun SettingsContent(
             PillButton("Open next Location", onOpenNext)
             PillButton("Use up today's idle steps", onFillIdle)
             PillButton("Crafting test kit", onCraftKit)
+            PillButton("Story: next beat", onStoryNext)
+            PillButton("Story: reset chapter", onStoryReset)
             PillButton("Find 1 item (pop-up test)", { onTestFind(1) })
             PillButton("Find 6 items (pop-up test)", { onTestFind(6) })
         }
@@ -2023,3 +2184,6 @@ fun itemText(text: String): AnnotatedString = buildAnnotatedString {
     }
     append(text.substring(i))
 }
+
+/** The Tea Garden's look in 20 steps, from ash (0) to restored (20). */
+fun gardenStage(ctx: Context): Int = (Chapter.gardenProgress(ctx) * 20).roundToInt()

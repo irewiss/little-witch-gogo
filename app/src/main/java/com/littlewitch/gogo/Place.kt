@@ -183,8 +183,20 @@ object Places {
         walkRange = 330f, ambience = R.raw.amb_sky, id = "unnamed_temple",
     )
 
+    /**
+     * Chapter 1 (2026-12-09): the old tea garden behind the Observatory. Three paintings (ash, halfway, restored)
+     * are blended by the chapter's progress ([Chapter.gardenProgress], see [loadGardenBitmap]).
+     */
+    val TEA_GARDEN = Place(
+        name = "The Tea Garden", asset = "places/tea_garden_ash.webp", width = 1672, height = 941,
+        gogoFeet = Pt(860f, 775f), gogoScale = 0.9f,
+        circle = Pt(860f, 728f), circleRx = 380f, circleRy = 80f,
+        glows = listOf(Glow(Pt(460f, 367f), 45f, warm = false), Glow(Pt(920f, 420f), 40f, warm = false), Glow(Pt(1500f, 320f), 55f, warm = false)),
+        walkRange = 320f, ambience = R.raw.amb_sky, id = "tea_garden",
+    )
+
     /** Where Gogo goes while you walk. */
-    val OUTDOOR = listOf(TEMPLE, SKY, GROVE, RED_RUINS, SEASIDE, UNNAMED_TEMPLE)
+    val OUTDOOR = listOf(TEMPLE, SKY, GROVE, RED_RUINS, SEASIDE, UNNAMED_TEMPLE, TEA_GARDEN)
     /** Where she does her research while the phone stays still. */
     val INDOOR = listOf(ATELIER, CAVE, CARAVAN, OBSERVATORY, GALAXY_DOME, GRAND_LIBRARY)
     /** Places with water: she still goes, but she isn't happy about it. */

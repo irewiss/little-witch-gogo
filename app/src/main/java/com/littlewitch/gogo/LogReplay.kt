@@ -52,7 +52,7 @@ fun replayAnim(ctx: Context, e: LogEntry): Anim {
         Kind.HELLO -> Anim.IDLE
         Kind.FRIEND -> Anim.POUIC_IDLE
         Kind.LEVEL -> Anim.CELEBRATE
-        Kind.CHEST -> if (e.signal.contains("research")) Anim.PURIFY else Anim.CHEST
+        Kind.CHEST -> if (e.signal.contains("research") || e.signal.startsWith("Memory fragment")) Anim.PURIFY else Anim.CHEST
         Kind.CRAFT -> {
             val cauldron = Craft.byId(e.items.firstOrNull())?.cauldron ?: true
             val ok = e.items.getOrNull(1) != "fail"

@@ -1,0 +1,537 @@
+LITTLE WITCH GOGO - CHAPTER 1: TEA FOR TWO
+Grimoire Story texts: in-game narration, Journal entries, place pages
+Written by Claude, 9 December 2026. Goes with game plan v5 (chapter1-tea-for-two.txt). Matches novel Chapter 1, draft 4.
+
+HOW TO READ THIS FILE
+- "N:" lines are the in-game narration. Each N: line is one dark screen of text, shown before Gogo's bubbles for that beat. Tap to go on.
+- Gogo's bubbles for each beat are in the game plan; they are not repeated here, except inside the Journal entries.
+- JOURNAL is the full entry written into the Grimoire when the beat plays. Lines starting with ">" are Gogo's own words and are drawn as her speech bubbles inside the entry. Paragraph breaks are blank lines.
+- "Locked teaser" is what the Journal shows for the next entry before it is written.
+- Tiers follow the game plan: Tier 0 from the start, Tier 1 only after beat 13. Amasu is never named before beat 13; before that he is "her teacher".
+- Tone: cozy, about four parts warmth to one part unease. The threat stays offstage. Every entry has the senses, a small open question, a choice Gogo makes, and ends on an image or a first time.
+
+
+======================================================================
+JOURNAL - CHAPTER 1: TEA FOR TWO
+======================================================================
+
+----------------------------------------------------------------------
+BEAT 1 - The voice in the ether [Tier 0]
+----------------------------------------------------------------------
+N: You have heard a voice calling you through the ether. Maybe it was in a dream. Maybe you were awake. Maybe a little of both.
+N: Tonight, it doesn't fade. It comes closer, warm as a cup held in both hands, until she is right beside you.
+
+JOURNAL: "The voice in the ether"
+You had heard it before. A voice, calling you through the ether. Maybe it was in a dream. Maybe you were awake, doing something ordinary, and it slipped in between two thoughts the way a draught slips under a door. Maybe it was a little of both.
+
+At first it was barely a voice at all: a warmth at the edge of hearing, like someone saying your name in the next room. You would turn your head, and there would be nothing there but the ordinary sounds of your own life.
+
+Tonight, it doesn't fade. It comes closer, the way a lantern comes closer along a dark path, slowly and then all at once, until it is as clear and as near as if she were sitting across the table from you.
+
+> Oh! Oh, it worked. Hello. Please don't be afraid.
+
+You can smell her room before you can see it. Tea leaves, black and a little smoky. Old paper, and the soft grey dust that only lives in libraries. Candle wax. And under all of it, something you have never smelled before and have no name for, cool and green and faintly mineral, like rain on a stone that has never once been rained on.
+
+Later, you will learn that it is the smell of her eye.
+
+> My name is Gogo. I'm a witch. Well, an apprentice witch. Well... the only witch.
+> It's complicated, and I promise I'll explain everything. After tea.
+
+Her voice is young and quick and a little out of breath, as if she ran to answer the door. When she says "the only witch", her voice stops for half a heartbeat. Then she carries on, brightly, the way you carry on after tripping on a step in front of someone.
+
+> I've been reaching out through my eye every night for months. All I ever touched was rock, and roots, and once, I think, a very surprised mole.
+> And now there's you. You're definitely not a dragon. That's good news. I've been trying to talk to one for months, and they're terrible at conversation.
+
+Somewhere behind her voice, a kettle begins to sing. A cupboard opens. Two cups are set down on wood. She counts them out loud, under her breath, as if she wants to be sure. Beyond the kettle and beyond her walls, something else is humming, low and steady and very far away. She doesn't seem to notice it. Perhaps she stopped noticing it long ago, the way you stop hearing a clock in a room you live in.
+
+> I'm going to make tea for two, and you're going to let me pretend you're drinking yours.
+
+Where she is, why she is alone, what she means by "the only witch": all of that can wait. A stranger, very far away, has just poured you a cup of tea, and she is waiting, with great politeness and very little patience, to see whether you will stay.
+
+You stay. And for the first time in a long time, a little witch drinks her tea in company.
+
+Locked teaser: "Mending. Written when Gogo purifies her first red crystal."
+
+
+----------------------------------------------------------------------
+BEAT 2 - Mending [Tier 0]
+----------------------------------------------------------------------
+N: On her windowsill, a red crystal glows, warm as a coal, brighter than the candle beside it.
+N: Gogo picks it up in both hands, closes her ordinary eye, and looks at it with the other one.
+
+JOURNAL: "Mending"
+It is late, and the candle has burned down to a stub, so the brightest thing in the atelier is the red crystal on the windowsill. It is no bigger than a plum stone. It throws more light than the candle does, a warm, rosy light that makes the room feel cosier than it is, and it hums faintly, the way they all do at night.
+
+Gogo sits cross-legged on the floor with the crystal in her cupped hands. She closes her ordinary eye. Her other eye, the green one, glows softly in the dark, the colour of shallow sea water with the sun on it.
+
+You feel it before you see it: a pull, like a knot being worked loose. The red light flickers. It holds on. Gogo frowns, and does not pull harder. She waits, patiently, the way you wait for a cat to decide to come to you. Little by little, the light lets go. The red drains out of the stone like tea out of a cup, and what is left behind is turquoise, cool and clear and quiet.
+
+> Look. It stopped humming.
+> All this time it was holding on to something, and now it has let go, and it's just a pretty stone. I didn't know a stone could look relieved.
+
+She holds it up to the candle. The room smells of hot wax and, very faintly, of rain. She turns the stone this way and that, and laughs once, softly, as if she can hardly believe it worked twice in one evening: first you, and now this.
+
+Then she goes quiet, and looks out of the window at the dark, where the Observatory stands against the stars with half its roof missing.
+
+> Can I tell you what I miss? Real tea. Leaves I picked myself, from bushes I watered myself, badly, with my eyes shut.
+> There was a garden behind the Observatory. It's under a foot of ash now. But the bushes are still in there somewhere, I'm sure of it. Tea is stubborn. So am I.
+> I'd like to bring it back. Will you help me?
+
+You don't know yet why the garden is under ash, or what happened to the Observatory roof. You know that she asked, and that she is holding the turquoise stone very tightly while she waits.
+
+You say yes. She writes "Tea for Two" at the top of a clean page, and underlines it twice.
+
+Locked teaser: "Someone in the crystal. Written when Gogo purifies her second red crystal."
+
+
+----------------------------------------------------------------------
+BEAT 3 - Someone in the crystal [Tier 0]
+----------------------------------------------------------------------
+N: The second crystal lets go more easily than the first. Then something else slips out with the light.
+N: A smell of wax. A pair of hands. Gogo goes very still.
+
+JOURNAL: "Someone in the crystal"
+The second red crystal is easier. Gogo knows the trick of it now: be patient, don't pull, let the stone decide. She hums while she works, tunelessly, and the kettle ticks on the stove.
+
+The red drains out. The stone turns turquoise. And then, just as it lets go, something else comes with it.
+
+For a moment the atelier smells of candle wax and pine resin. You see hands, an old man's hands, broad and careful, with wax under the fingernails, holding a taper up to something high above. Then it is gone, and there is only the turquoise stone and the stub of Gogo's candle.
+
+> Oh. There was someone in that crystal.
+> Only a little of them. A smell of wax, a pair of hands. Like a coat left behind on a chair, still holding the shape of whoever wore it.
+
+She does not drop the stone. She holds it more gently, as if it might bruise.
+
+You can see her thinking. You can see her deciding whether to be frightened. She decides not to be.
+
+> I'll keep it safe. If I find enough pieces, maybe I'll find out who they were. And then they won't be lost any more. Not completely.
+
+She takes a fresh page in the Grimoire and writes at the top, in her best handwriting, "Remembered". Underneath, she draws a small pair of hands holding a light. She does not know whose they are yet. She leaves plenty of room.
+
+Who was he, and why was a piece of him inside a stone? She doesn't know. But for the first time since you met her, she says goodnight to someone who isn't you.
+
+Locked teaser: "The cave glows. Written the first time Gogo visits the Glowing Cave after dark."
+
+
+----------------------------------------------------------------------
+BEAT 4 - The cave glows [Tier 0]
+----------------------------------------------------------------------
+N: The Glowing Cave after dark: blue mushrooms, dripping water, and Gogo standing as far from the water as the cave allows.
+N: It is brighter than last night. She is almost sure of it.
+
+JOURNAL: "The cave glows"
+The Glowing Cave is two minutes from Gogo's door and, she says, the best place in the world to think, apart from all the water. The water is the problem. It drips from the ceiling in slow, cold drops, and gathers in a pool at the back where something small and silver turns over now and then. Gogo stays on the dry rock by the entrance, with her hat pulled down and her arms wrapped round her knees.
+
+The mushrooms glow blue. They cover the walls in soft clusters, and their light moves when the air moves, so the whole cave seems to breathe. It smells of cold stone, wet moss, and something sweet, like pears left in a cupboard.
+
+> Is it me, or is the cave brighter tonight than it was last night?
+> And last night was brighter than the night before. I keep telling myself it's the mushrooms. The mushrooms keep looking innocent.
+
+She holds her hand out flat, palm down, and you can see the blue light on her fingers. Last week, she tells you, she could barely see her hand in here at night. Tonight she could read by it.
+
+She thinks about it for a long while. You can hear water dripping. You can hear Gogo trying very hard not to notice the water dripping.
+
+> I'm writing it down. The things that change slowly are the ones worth watching.
+
+She takes a stub of pencil from her hat and writes the date and one word, "brighter", on the back of her hand, because she forgot to bring paper. Then she draws a small mushroom next to it, so that she will remember why.
+
+Something is changing in the rock. It isn't frightening yet. It is only a little more light than there should be, in a place she loves, and she has decided to keep watch over it. She has kept watch over things before.
+
+Locked teaser: "Lanterns for nobody. Written when Gogo first reaches Mouhtsue."
+
+
+----------------------------------------------------------------------
+BEAT 5 - Lanterns for nobody [Tier 0]
+----------------------------------------------------------------------
+N: Mouhtsue. A forest of red leaves, and in every tree, a lantern.
+N: Every lantern is lit. There is nobody here to light them.
+
+JOURNAL: "Lanterns for nobody"
+The path to Mouhtsue climbs through red-leafed trees that rustle like paper. Pouic, if he is with her, runs ahead and back and ahead again, three times further than she walks. The air smells of pine resin and leaf mould and, as the light goes, of candle smoke.
+
+Then the forest opens, and the lanterns are there.
+
+They hang from every branch of the Grove: paper lanterns, tin lanterns, glass lanterns with brass caps, round ones and long ones and one shaped like a fish. Every single one is lit. Their light is warm and yellow and steady, and it falls in soft pools on a path that nobody has walked for a long time. Moss has grown over the stepping stones. The bench under the biggest tree is covered in fallen leaves.
+
+> The lanterns are lit.
+> Every one of them, all through the forest, and there's nobody left to light them. Nobody to walk beneath them, either. They just burn, night after night, over an empty path.
+
+Gogo stands at the edge of the Grove for a long moment without going in, as if it would be rude to walk in without knocking. Then she takes off her hat and holds it against her chest.
+
+> Somebody must have loved this place very much, to make it keep going without them.
+
+She walks slowly under the lanterns, counting under her breath. She loses count at twenty-six, because a moth lands on her nose, and starts again. A few of the lanterns flicker, the way a candle flickers when it is nearly out. Most of them burn as if someone lit them five minutes ago.
+
+Who lit them, and how are they still burning? She has no idea. She sits down on the leafy bench, puts her hat beside her, and stays until it is fully dark, so that the lanterns have someone to shine for, just for one night.
+
+Locked teaser: "Relighting the grove. Written when Gogo has studied enough to try the Lantern call."
+
+
+----------------------------------------------------------------------
+BEAT 6 - Relighting the grove [Tier 0]
+----------------------------------------------------------------------
+N: Gogo puts two fingers to her lips and whistles the Lantern call, twice.
+N: Thirty-nine lanterns steady. Two catch her hat. She counts that as a success.
+
+JOURNAL: "Relighting the grove"
+Gogo has been practising the Lantern call for days. It is an old spell, a whistle in two notes, one high and one low, and the book says a lantern-keeper would use it at dusk to wake every light in a grove at once. Gogo's whistle is more of a hopeful squeak. She has been practising on Pouic, who now leaves the room whenever she purses her lips.
+
+She stands under the biggest tree in the Grove, takes a deep breath that smells of pine and smoke, and whistles twice.
+
+The flickering lanterns stop flickering. All along the branches, one after another, the lights grow steady and bright, like a row of people sitting up straight when the teacher comes in. Two of them, over-excited, send up a little puff of flame that lands on the brim of her hat.
+
+There is a short interval of hat-patting.
+
+> Look at the biggest tree. Right underneath it, where the lantern light falls warmest, someone planted a tea bush.
+
+It is small and dark-leaved and very neat, as if someone trimmed it every week for years. Its leaves smell green and a little smoky when she rubs one between her fingers.
+
+> Whoever looked after these lanterns looked after this too. Of course they did. You don't keep a light burning for thirty years without wanting a cup of something while you do it.
+
+She kneels beside it. She could take a whole branch. She could take three. She takes out the little knife she uses for herbs, and chooses one shoot, and asks the tree's permission out loud before she cuts it.
+
+> I'm taking one cutting. Just one, and politely. I'll tell the tree it's going somewhere it will be loved.
+
+She wraps the cutting in damp moss and a handkerchief, and carries it home inside her hat, held in both hands, so that nothing can happen to it. It is the first thing she has ever planted for someone she has never met.
+
+Locked teaser: "The water scout. Written when Pouic comes to stay."
+
+
+----------------------------------------------------------------------
+BEAT 7 - The water scout [Tier 0]
+----------------------------------------------------------------------
+N: A small brown otter has decided that he lives here now. His name is Pouic.
+N: He has just jumped into a puddle. On purpose. With his whole body.
+
+JOURNAL: "The water scout"
+Pouic arrived the way otters do, without asking. One morning there was a small wet otter sitting on Gogo's doorstep, eating something that had recently been a fish, and he looked at her as if she were the one who had turned up uninvited. By the evening he had a name, a basket by the stove, and opinions about which chair was his.
+
+Today it rained in the night, and the path outside the atelier is full of puddles that shine like dropped coins.
+
+Pouic jumps into the biggest one.
+
+> Did you see that? He jumped into the puddle. On purpose. With his whole body.
+> Then he came out again, perfectly fine, shook himself, and looked at me as if I were the strange one.
+
+He shakes himself again, thoroughly, beside her. Gogo stands very still with her eyes shut while cold water drips off her nose.
+
+When she opens them, she has made a decision.
+
+> I've decided he's my water scout. Wherever there's water, he goes first and tells me if it's safe. I'll take care of everything else.
+
+That evening, by the stove, with a towel round her shoulders and a cup of tea steaming in her hands, she tells you about the river. You did not ask. She tells you anyway, quietly, while Pouic sleeps in his basket.
+
+> When I was six, I fell into the river in spring, when it was full of melted snow. I still remember how cold it was. It squeezed all the air out of me, so I couldn't even scream.
+> Someone jumped in and pulled me out. A man in a dark green robe. He made sure I was warm, and then he left before anyone could ask his name. I never found out who he was.
+
+She holds the cup closer. The tea smells of smoke and honey.
+
+> It's cold water I'm afraid of. Hot water is a completely different thing. Hot water comes in a teacup, or in a bath with a towel warming by the fire.
+
+Who was the man in the green robe? She has wondered all her life. Tonight, for the first time, she doesn't have to wonder alone. Pouic snores. The kettle ticks as it cools.
+
+Locked teaser: "Parked the same way. Written when Gogo first reaches Fukuyamouh."
+
+
+----------------------------------------------------------------------
+BEAT 8 - Parked the same way [Tier 0]
+----------------------------------------------------------------------
+N: Fukuyamouh, on the coast. Gulls, salt wind, and a long road full of empty caravans.
+N: Every single wagon has stopped facing the same way.
+
+JOURNAL: "Parked the same way"
+You can smell Fukuyamouh before you see it: salt, seaweed, warm tar, and the sharp clean smell of wind that has come a very long way over water. Gogo smells it too, and pulls her hat down firmly, as if the sea might come up the road to meet her.
+
+The coast road runs along the cliffs above the beach. It was a busy road once, you can tell. There are caravans all along it: painted wagons with bright wheels, covered carts, a flower-seller's barrow, a big green wagon with a stove-pipe chimney. Their curtains flap in the wind. Their ponies and oxen are long gone, wandered off into the fields, and the grass has grown up round the wheels.
+
+Gogo walks along the line of wagons, reading the painted names on their sides, until she stops.
+
+> All the caravans are parked facing the same way.
+> Nobody parks like that. People stop where there's shade, or near the well, or wherever the pony gave up. These all turned, every single one, and stopped.
+
+She is right. Every wagon on the road has turned off at an angle, all together, and stopped with its front pointing north-east, out over the sea, towards nothing at all.
+
+> Like a field of sunflowers. Except there's no sun where they're looking.
+
+The wind blows. A loose shutter bangs somewhere. Gulls cry over the beach. Gogo stands where the wagons are looking, and looks too, with her hand above her eyes. She sees grey sea and grey sky and a line where they meet. Nothing else.
+
+What did they turn towards? She doesn't know, and for once she doesn't guess. She takes out her pencil and draws a small arrow in the Grimoire, pointing north-east, and writes underneath it: "Everyone at once."
+
+Then she chooses the yellow wagon at the end of the line to sit in out of the wind, eats a biscuit, and listens to the sea from a very safe distance.
+
+Locked teaser: "The far north-east. Written when Gogo finds what the caravans were facing."
+
+
+----------------------------------------------------------------------
+BEAT 9 - The far north-east [Tier 0]
+----------------------------------------------------------------------
+N: High above the coast, a little island floats in the sky, and on it grows a tea bush.
+N: Later, under the painted ceiling of the Galaxy Dome, Gogo finds a small red mark.
+
+JOURNAL: "The far north-east"
+The Sky Garden floats above Fukuyamouh on a raft of rock and roots, joined to the cliff by a rope bridge that sways when the wind blows. Gogo crosses it with her eyes on her boots and both hands on the ropes. The garden at the other end is small and bright and full of the smell of warm grass and wild thyme, and in the middle of it, tilting its leaves towards the sun, grows a tea bush.
+
+> Tea grows up here. On a floating island. In the sky.
+> This must be the furthest tea in the world from any lake, river, pond or puddle. I think I've found the most perfect place there is.
+
+She lies on her back in the grass for a while, with Pouic asleep on her stomach, and watches the clouds go past below her. Then she takes her cutting, politely, and wraps it in her handkerchief with the other one.
+
+Days later, when she has studied enough to open the old doors of the Galaxy Dome, she goes in with a lantern and a question.
+
+The Dome is cool and dark and smells of dust and old brass. Its ceiling is painted with a star map, deep blue and gold, every constellation drawn as a creature with a name. Gogo turns slowly in the middle of the floor with her lantern held high, following the stars to the north-east, the way the caravans were facing.
+
+> I found where they were all facing. It's on the old star map, painted on the ceiling.
+> Far to the north-east, past the edge of every map I own, someone painted one small red mark, and next to it, one word: Endless.
+
+The red paint is newer than the rest. It is a tiny dot, no bigger than a fingernail. Somebody climbed all the way up there to add it.
+
+> I don't know what's there. I don't know why the caravans turned towards it at the very end, all of them together. But now I know which way to look.
+
+She stands under the red mark for a long time, with her lantern held up. Then she lowers it, and the Dome goes dark again, and the painted stars glitter over her head as if nothing had happened.
+
+Locked teaser: "The temple with no name. Written when Gogo first reaches Himouhji."
+
+
+----------------------------------------------------------------------
+BEAT 9b - The Great Library [Tier 1, only after beat 13]
+----------------------------------------------------------------------
+N: The Great Library of Mouhtsue: a hundred thousand books, and dust lit gold by the high windows.
+N: Gogo knows someone who walked ten days to come here.
+
+JOURNAL: "The Great Library"
+The Great Library is the largest room Gogo has ever stood in. The shelves go up and up into the dark, with ladders on rails, and narrow galleries, and little brass plates on every row. It is very quiet. It smells of old leather and paper and the dry sweet dust that you only find in places where people have been thinking for a very long time.
+
+Gogo walks slowly down the middle aisle with her hands behind her back, the way her teacher taught her to walk in libraries, so that you never touch a book without meaning to.
+
+> Amasu came here once. He walked ten days along the coast road, in the middle of the night, to read these books.
+> He was looking for the answer to a question I helped him ask: where does red crystal get its power from? He never told me what he found here.
+
+She stops at a long reading table under a window. There are still books on it, open, with slips of paper marking the pages, and a candle burned all the way down to the holder. She does not move anything. She sits down on the other side of the table and looks at the open books for a long time without touching them.
+
+You wonder whether he sat here. She is wondering the same thing. Neither of you says it.
+
+> I'm going to read every book on these shelves until I find it myself. It might take a while. I've brought tea.
+
+She has. She takes the flask out of her bag, pours a cup, and sets it on the table. Then, after a moment, she pours a second cup and sets it opposite her, in front of the open books.
+
+Locked teaser: none (this entry appears between beats 9 and 10 in the Journal once written).
+
+
+----------------------------------------------------------------------
+BEAT 10 - The temple with no name [Tier 0]
+----------------------------------------------------------------------
+N: Himouhji, high on the mountain. A white temple, and over its gate, a name that someone carefully took away.
+N: Inside, on the back wall, a carving of a small figure with one green eye.
+
+JOURNAL: "The temple with no name"
+The way up to Himouhji is steep and cold, and the air gets thinner and cleaner with every turn of the path, until it tastes of snow even in summer. The temple sits on a ledge at the top, white-walled and quiet, with a courtyard of raked gravel and a gate of dark old wood.
+
+Over the gate there was a name. You can see where it was. Someone has taken a chisel to every letter.
+
+> Someone took a chisel to the temple's name.
+> Whoever did it was calm about it. Look how neat it is. Every letter, one by one, taken away so carefully that you can still see the shape of the stone where the words used to be.
+
+Gogo runs her fingers along the scars in the wood. They are smooth with age. Whoever did this did it a very long time ago, long before red crystal, long before anyone she knew.
+
+Inside, it is dim and cool and smells of cold incense and stone. The names have been scratched off the beams, off the little plaques by the doors, off the stone lanterns in the courtyard. On the back wall there is a carving that no one touched. People stand on one side of it. On the other side lies a great sleeping shape, too big to fit on the wall, so that only part of it shows. Between them stands one small figure with a single eye picked out in green stone.
+
+Gogo stands in front of it for a long time. Her own green eye feels warm.
+
+In the courtyard, she finds a tea bush older than any tree she has ever seen, gnarled and grey, still putting out bright new leaves.
+
+> Its leaves are exactly the same shape as the ones from our garden at home. I think ours came from here, a very long time ago. Someone carried a cutting down the mountain, the way I'm about to carry one back.
+
+Who erased the temple's name, and why did they leave the carving? She doesn't know. She chooses not to guess. She takes her cutting, bows to the bush, and carries it down the mountain in both hands.
+
+Locked teaser: "Remembered: Tomo. Written when the lantern keeper's name comes back."
+
+
+----------------------------------------------------------------------
+BEAT 11 - Remembered: Tomo [Tier 0]
+----------------------------------------------------------------------
+N: Five pieces of one man, freed one crystal at a time: wax, a ladder, forty-one lanterns, terrible singing, one last evening.
+N: Then, all at once, his name.
+
+JOURNAL: "Tomo"
+It comes back on an ordinary evening, while Gogo is purifying a crystal at the kitchen table with her sleeves rolled up and her tea going cold beside her. The red light lets go, the stone turns turquoise, and the last piece slips out with the light: a bench under a big tree, an old man sitting on it with all the lanterns lit above him, holding a red stone up to the light, smiling at how warm it is.
+
+And with the last piece comes the name, the way a word you have been trying to remember all day suddenly arrives while you are thinking about something else.
+
+> Tomo. His name was Tomo.
+
+She sits back in her chair. Her eyes are bright. She does not cry, quite.
+
+That night she walks all the way to Mouhtsue in the dark, with a lantern of her own, and Pouic trotting behind. The Grove is just as she left it: forty-one lanterns, steady and warm, the moths circling, the leafy bench, the little tea bush under the biggest tree. It smells of pine and smoke.
+
+She stands in the middle of the path and takes off her hat.
+
+> I'm going to say it out loud, so the forest can hear it. The forest has been waiting for him every evening since he stopped coming, and it deserves to know.
+> Tomo, your lanterns are still burning. I made sure.
+
+Nothing happens. The lanterns do not flare up. The trees do not bow. An owl calls, somewhere far off, and a moth lands on her hat.
+
+But Gogo sits down on the bench, his bench, and stays there until the sky goes grey, and when she gets home she writes his name at the top of her list. It is the first name on it.
+
+Locked teaser: "Remembered: Kaede. Written when the trader's name comes back."
+
+
+----------------------------------------------------------------------
+BEAT 12 - Remembered: Kaede [Tier 0]
+----------------------------------------------------------------------
+N: A yellow wagon, a pony called Biscuit, a heap of gold on a counter.
+N: The second name comes back, and this time Gogo knows the face that goes with it.
+
+JOURNAL: "Kaede"
+The pieces of the second person come faster, and they are harder to hold. A yellow wagon on a road by the sea. A pony with a white blaze, eating apples out of a basket. Two children waving from a doorway. A man in a grey coat pouring gold onto a counter, more gold than you have ever seen, and a woman deciding.
+
+When the last piece comes, Gogo puts down the stone and covers her mouth with her hand.
+
+> Kaede. I knew her, you know.
+
+She tells you about the market in Kamon, every second week: the yellow wagon by the fountain, the black velvet shelves, the crowd. She tells you that Kaede sold her parents the stone they gave her for her apprentice ceremony.
+
+> And once, in front of the whole village, she had to choose between keeping her word to me and more gold than she had ever seen.
+> She chose the gold, for her children, and she said sorry to me with tears in her eyes. I was angry for about a day. I forgave her a long time ago.
+
+She is quiet for a while. The kitchen smells of cold tea and the oil in the lamp. Outside, the wind is getting up.
+
+Then she remembers something, and brightens all at once.
+
+> Her pony is fine, by the way. Biscuit. I found him in a field by the coast road, very round and very happy. Somebody should tell her. I suppose that somebody is me.
+
+The next day she walks to the field above Fukuyamouh with an apple in her pocket. Biscuit is there, fat as a barrel, up to his knees in clover. He takes the apple. He does not remember her at all. Gogo tells him, very seriously, that Kaede is remembered now, and that her name is written down where it can't be lost.
+
+Biscuit eats the apple. It is, Gogo decides, a perfectly good answer.
+
+Locked teaser: "Tea for two. Written when the old garden is green again."
+
+
+----------------------------------------------------------------------
+BEAT 13 - Tea for two [Tier 1, the chapter's reveal]
+----------------------------------------------------------------------
+N: Three cuttings, ten turquoise crystals worked into the ash, and a great deal of watering, done with her eyes closed.
+N: Behind the Observatory, for the first time in a year, something is green.
+
+JOURNAL: "Tea for two"
+The garden behind the Observatory was grey for a year: grey ash, grey stones, grey stumps where the bushes used to be. Gogo has spent days out there on her knees, with her sleeves rolled up and ash up to her elbows, digging down to the soil and working the turquoise crystals into it one by one, the way her teacher showed her once, a long time ago, with something else.
+
+She planted the three cuttings in a row: the one from the Grove, the one from the sky, the one from the temple. She watered them every morning, standing as far back as the watering can allowed, with her eyes shut.
+
+This morning, the garden is green.
+
+Not all of it. Three small bushes, bright and new, with ash still drifting round their roots. But their leaves are open, and the bees have found them, and when the wind blows the whole garden smells of green tea and wet earth.
+
+She picks the first leaves with great care, and dries them, and brews the first pot in the atelier. It is too sweet. She drinks it anyway, and pours a second cup, and carries it up the steps to the Observatory.
+
+> His name is Amasu. He was my teacher.
+> He taught me how to read the little lines of magic inside a crystal, how to listen to old spells, and how to tell when a book is lying. He tried to teach me tidiness too. That one never took.
+
+He is still there, in the workroom, standing beside the bench where he stood when the crystal took him: tall and thin and very still, softened and shining, like a figure made of frosted glass. His spectacles are still on his nose. She has never cleaned them.
+
+> I brought him a cup of the first tea from the garden. I know he can't drink it. I wanted him to have it anyway.
+
+She sets it down on the bench by his hand. It steams in the cool air. The workroom smells of tea and dust and, under that, of the old books he left open a year ago.
+
+> Thank you for staying with me through all of this. Same time tomorrow? I'll make it less sweet. Probably.
+
+She sits on the bench beside him and drinks her own cup slowly, and for the first time she tells him about you.
+
+Locked teaser: "The ground breathes. Written the night after."
+
+
+----------------------------------------------------------------------
+BEAT 14 - The ground breathes [Tier 1]
+----------------------------------------------------------------------
+N: That night, Gogo dreams that the ground is breathing.
+N: Very far down, something opens one green eye, looks at her, and goes back to sleep.
+
+JOURNAL: "The ground breathes"
+That night Gogo sleeps with the window open, because the garden smells so good. You can hear the wind in the new tea bushes, and Pouic snoring, and far off, the sea.
+
+She dreams.
+
+In the dream, she is lying on the floor of the atelier with her ear to the boards, and the ground underneath is breathing. Slowly. Deeply. The way a big house breathes on a winter night, when everyone inside is asleep and the walls creak as they settle. Each breath takes a very long time to go in, and a very long time to come out.
+
+She is not afraid. In the dream, she is surprised by that.
+
+Far below, further down than any cellar or any mine, something opens one eye. It is green, the same green as hers, the green of shallow sea water with the sun on it. It is as big as a lake. It looks at her, kindly, the way you look at a small animal you have found in your garden. Then it closes again, and the breathing goes on.
+
+She wakes with the sun on her face and the taste of tea still in her mouth.
+
+> I had the strangest dream last night.
+> The ground was breathing, slowly, the way a house breathes in winter. And somewhere very far down, something opened one green eye and looked at me. I wasn't afraid. I don't know why I wasn't afraid.
+
+She sits up in bed with the blanket round her shoulders. Her own green eye feels warm, the way it did in the temple.
+
+> Then it closed its eye and went back to sleep. And when I woke up... come and look at the map.
+
+On the map, at the edge of everything Gogo knows, where the red crystal wall has stood unbroken for a year, there is a crack. A thin one, no wider than a hair. But the light comes through it, green.
+
+Gogo looks at it for a long time. Then she goes to put the kettle on, because whatever comes next, it will go better with tea.
+
+Locked teaser: "Chapter 2: The Unnamed. Coming soon."
+
+
+======================================================================
+PLACE PAGES
+======================================================================
+Each place page has: a title, one line of description, "Before" (unlocks on the first arrival), extra layers that unlock later (locked entries show only their trigger), then the automatic parts from the game plan (What Gogo said here, Remembered, Open questions).
+
+----------------------------------------------------------------------
+KAMOUNARIMON
+----------------------------------------------------------------------
+Subtitle: "Home. The village under the Observatory steps."
+
+Before [Tier 0, first open]
+Before the red stones came, Kamounarimon was a market village at the foot of a steaming mountain. It had a fountain in the square, a canal with a little bridge, a bakery that sold honey cakes, and above it all, at the top of two hundred and twelve stone steps, the Observatory, the best building in the village. Every second week a trader's yellow wagon came and parked by the fountain, and half the village came out to look at what was on its shelves. The mountain steamed gently above the roofs, like a kettle left on a low fire, and everybody called it the Kettle. Gogo grew up here. She knows every bad step on the stairs by heart, and which ones are slippery with moss in the morning.
+
+The Kettle at night [Tier 0, locked until: Gogo is home after dark]
+At night you can see the Kettle from every window in the village, a black shape against the stars. Once, the elder mages climbed it every season and camped on its sides for three nights, and their small fires burned on the mountainside where everyone could see them. Gogo still looks for those fires every night, out of habit. There haven't been any for a long time. The mountain is quiet now, and the ash on its slopes has started to grow grass.
+
+The steps [Tier 1, locked until: after "Tea for two"]
+Halfway up the Observatory steps there is a cracked stone with a gap beside it, and next to it an old iron railing, rough with rust. Gogo nearly fell there once, on the morning everything began. The same night she climbed the steps again, alone, after saying goodbye to her teacher at the bottom, and held that railing for a long time before she went on up. She pats it every time she passes. Her father's bakery is at the bottom of the steps. His purse still hangs on its nail behind the counter, with a few coins in it that he never knew came from her.
+
+----------------------------------------------------------------------
+MOUHTSUE
+----------------------------------------------------------------------
+Subtitle: "The lantern forest, a morning's walk north-west of home."
+
+Before [Tier 0, first arrival] (approved in the mock-up)
+Before the red stones came, Mouhtsue was a town of candle-makers and lantern-smiths. People walked a whole day from the coast to buy light here, and walked home in the dark, carrying it. Every family kept one lantern in the Grove, hung from a branch above their name, and on the shortest night of the year they lit them all at once, so that anyone who had wandered far away could find the way home.
+
+One more paragraph [Tier 0, locked until: Tomo is remembered] (approved in the mock-up)
+Tomo kept the Grove for thirty years. He used to say there were forty-one lanterns because forty-one families stayed when the young ones left for the coast, and that every lantern still burning was a promise somebody had kept. They are all still burning. Gogo has decided that counts as forty-one promises kept, and she means to keep the forty-second herself.
+
+The Grove at night [Tier 0, locked until: Gogo is in the Grove after dark] (approved in the mock-up)
+At night the Grove is the brightest place for a day's walk in any direction, and the animals have worked that out. Foxes sleep under the lowest branches. Moths come from the whole valley to circle the lanterns until morning, and the owls come for the moths. Tomo's lanterns feed half the forest now. He never planned that, Gogo thinks. He would have liked it.
+
+The Great Library [Tier 1, locked until: Gogo visits the Grand Library after "Tea for two"]
+At the far end of Mouhtsue stands the Great Library, the largest collection of books on the island. Scholars walked for weeks to read here. Gogo's teacher walked ten days along the coast road to reach it, the night he left her to keep watch over three red stones. On a reading table under a high window there are still books lying open, with slips of paper between the pages. Gogo has not moved them. She reads at the other end of the table.
+
+----------------------------------------------------------------------
+FUKUYAMOUH
+----------------------------------------------------------------------
+Subtitle: "The coast road, a long day's walk west of home."
+
+Before [Tier 0, first arrival]
+Before the red stones came, Fukuyamouh was a fishing town that smelled of tar and salt and frying fish. Then red crystal began turning up in the cliffs along the shore, and the town filled with cutters: men and women with fine saws and polishing wheels, who bought the rough stones straight from the diggers and turned them into rings and lamps and oven slabs. Every road on the island seemed to lead here. Caravans came from everywhere to buy, and left heavy, along the coast road above the beach. It was the busiest place Gogo had ever heard of. She had never been, because of the sea.
+
+The coast road at night [Tier 0, locked until: Gogo is in Fukuyamouh after dark]
+At night the caravans on the coast road stand in a long dark line above the sea, all turned the same way. The wind blows through their open doors and plays with the curtains. If you sit very still in the yellow wagon at the end of the line, you can hear the sea on the beach below, slow and heavy, and the gulls settling on the wagon roofs for the night. Gogo sat there once until the moon came up. She says it was nearly peaceful. She says the "nearly" was the sea's fault.
+
+Biscuit's field [Tier 0, locked until: Kaede is remembered]
+Above the coast road there is a field of clover with a broken fence, and in it lives a pony with a white blaze, very round and very content. His name is Biscuit. He used to pull a yellow wagon to Kamon and back every second week. Now he has all the clover in the world and nowhere he has to be. Gogo visits him with apples. He has never once remembered her, and she has never once minded.
+
+----------------------------------------------------------------------
+HIMOUHJI
+----------------------------------------------------------------------
+Subtitle: "The temple on the mountain, a long climb east of home."
+
+Before [Tier 0, first arrival]
+Nobody in Kamon knew much about the temple on the mountain. It was older than the village, older than the Observatory, older than any book Gogo's teacher owned. A few pilgrims climbed up every summer and came back with sore legs and not much to say. Its name had been taken off its gate long before any of them were born, so people simply called it the temple with no name, and after a while that became its name. The climb takes most of a day. The air at the top tastes of snow, even in summer.
+
+The courtyard at night [Tier 0, locked until: Gogo is in Himouhji after dark]
+At night the courtyard is so quiet that you can hear the gravel cooling. The stars come down very close up here, closer than anywhere else Gogo has been, and the old tea bush in the corner throws a long shadow across the stones. Inside, the carving on the back wall is too dark to see. But Gogo says her eye stays warm all night when she sleeps here, the way a hand stays warm when someone has been holding it.
+
+The carving [Tier 1, locked until: after "The ground breathes"]
+Gogo has drawn the carving on the back wall eleven times now. People on one side. A great sleeping shape on the other, too big for the wall. Between them, one small figure with a single green eye. In her first drawings the sleeping shape was only a hill. Since the dream, she draws it breathing.

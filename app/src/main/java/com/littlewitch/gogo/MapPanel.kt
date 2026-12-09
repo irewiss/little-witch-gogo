@@ -183,7 +183,7 @@ private fun DrawScope.leyLine(pts: List<Offset>, k: Float, pulse: Float, zoom: F
 }
 
 /** A small cluster of red crystal shards: the curse wall. */
-private fun DrawScope.curseShards(c: Offset, k: Float) {
+private fun DrawScope.curseShards(c: Offset, k: Float, cracked: Boolean = false) {
     val shards = listOf(Triple(-14f, 0f, 30f), Triple(0f, -6f, 44f), Triple(13f, 2f, 26f), Triple(-4f, 6f, 20f))
     shards.forEach { (ox, oy, h) ->
         val base = Offset(c.x + ox * k, c.y + oy * k + 14f * k)
@@ -194,6 +194,15 @@ private fun DrawScope.curseShards(c: Offset, k: Float) {
         drawPath(p, Color(0xFFFF9AA8), style = Stroke(1.2f * k))
     }
     drawCircle(Brush.radialGradient(listOf(CurseRed.copy(alpha = 0.45f), Color.Transparent), c, 48f * k), 48f * k, c, blendMode = BlendMode.Screen)
+    if (cracked) {
+        // Chapter 1, after the dream (beat 14): a crack runs down the wall, with a green light inside it.
+        val crack = Path().apply {
+            moveTo(c.x + 1f * k, c.y - 26f * k); lineTo(c.x - 3f * k, c.y - 15f * k); lineTo(c.x + 4f * k, c.y - 6f * k)
+            lineTo(c.x - 2f * k, c.y + 4f * k); lineTo(c.x + 3f * k, c.y + 13f * k)
+        }
+        drawPath(crack, Color(0xFF1B0A0E), style = Stroke(3.2f * k, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        drawPath(crack, Color(0xFF7CFFC4), style = Stroke(1.1f * k, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    }
 }
 
 @Composable
@@ -209,6 +218,7 @@ fun MapPanel(
     focus: Location? = null,
 ) {
     val ctx = LocalContext.current
+    val cracked = remember { Chapter.done(ctx, "14t") }
     var art by remember { mutableStateOf<Pair<ImageBitmap, ImageBitmap>?>(null) }
     LaunchedEffect(Unit) {
         art = withContext(Dispatchers.IO) { loadAssetBitmap(ctx, "map/map.webp") to loadAssetBitmap(ctx, "map/map_fog.webp") }
@@ -309,7 +319,7 @@ fun MapPanel(
                             .forEach { id ->
                                 val pts = route(ml, o.id, id, 0.42f)
                                 leyLine(pts, k, pulse, zoom)
-                                scale(1f / zoom, pts.last()) { curseShards(pts.last(), k) }
+                                scale(1f / zoom, pts.last()) { curseShards(pts.last(), k, cracked) }
                             }
                     }
                 }

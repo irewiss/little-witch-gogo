@@ -54,7 +54,7 @@ object Atlas {
         22 to 24, 24 to 23,
     )
 
-    val HOME = Location(HOME_ID, name(HOME_ID), listOf(Places.ATELIER, Places.CAVE, Places.OBSERVATORY))
+    val HOME = Location(HOME_ID, name(HOME_ID), listOf(Places.ATELIER, Places.CAVE, Places.OBSERVATORY, Places.TEA_GARDEN))
     val FOREST = Location(8, name(8), listOf(Places.GROVE, Places.RED_RUINS, Places.TEMPLE),
         hidden = Places.GRAND_LIBRARY, hiddenResearch = 5)
     val SOUTH = Location(11, name(11), listOf(Places.CARAVAN, Places.SEASIDE, Places.SKY),
@@ -133,13 +133,16 @@ object Atlas {
     fun setScene(ctx: Context, p: Place) {
         if (p == Places.TRAIL) return
         val loc = locationOf(p) ?: return
-        prefs(ctx).edit().putString("scene", p.id)
+        prefs(ctx).edit().putString("scene", p.id).putInt("lootLoc", loc.id)
             .putInt("lootCap", (if (p == loc.hidden) loc.hiddenCap else loc.cap).ordinal).apply()
     }
 
     /** On a Trail, finds use the caps of the Location she walks toward. */
     fun setTrailCap(ctx: Context, toward: Location) =
-        prefs(ctx).edit().putInt("lootCap", toward.cap.ordinal).apply()
+        prefs(ctx).edit().putInt("lootCap", toward.cap.ordinal).putInt("lootLoc", toward.id).apply()
+
+    /** The Location whose finds she gets now (where she is, or where her Trail leads): signature items (Chapter 1). */
+    fun lootLocation(ctx: Context): Int = prefs(ctx).getInt("lootLoc", HOME_ID)
 
     fun lootCap(ctx: Context): Rarity = Rarity.entries[prefs(ctx).getInt("lootCap", Rarity.UNCOMMON.ordinal)]
 
