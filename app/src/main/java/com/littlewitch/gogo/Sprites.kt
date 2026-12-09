@@ -133,3 +133,25 @@ object SpriteBank {
 
 fun loadAssetBitmap(context: Context, path: String): ImageBitmap =
     context.assets.open(path).use { BitmapFactory.decodeStream(it).asImageBitmap() }
+
+/**
+ * The Tea Garden at [progress] (0 ash, 0.5 halfway, 1 restored): the two nearest paintings, cross-faded.
+ * The three paintings line up within a couple of pixels.
+ */
+fun loadGardenBitmap(context: Context, progress: Float): ImageBitmap {
+    val states = listOf("places/tea_garden_ash.webp", "places/tea_garden_halfway.webp", "places/tea_garden_restored.webp")
+    val x = progress.coerceIn(0f, 1f) * 2f
+    val i = x.toInt().coerceAtMost(1)
+    val t = x - i
+    fun load(p: String) = context.assets.open(p).use {
+        BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inMutable = true })!!
+    }
+    if (t < 0.02f) return load(states[i]).asImageBitmap()
+    if (t > 0.98f) return load(states[i + 1]).asImageBitmap()
+    val base = load(states[i])
+    val top = load(states[i + 1])
+    android.graphics.Canvas(base).drawBitmap(top, null,
+        android.graphics.Rect(0, 0, base.width, base.height), android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG).apply { alpha = (t * 255).toInt() })
+    top.recycle()
+    return base.asImageBitmap()
+}

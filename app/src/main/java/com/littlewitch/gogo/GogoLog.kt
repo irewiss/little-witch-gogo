@@ -106,6 +106,7 @@ object GogoLog {
         Discoveries.clear(ctx)
         Atlas.clear(ctx)
         Craft.clear(ctx)
+        Chapter.reset(ctx)
     }
 
     @Synchronized
@@ -147,9 +148,15 @@ object GogoLog {
     fun purifyNow(ctx: Context, n: Int): Int {
         val p = prefs(ctx)
         val k = minOf(n, p.getInt("redCrystals", 0))
-        if (k > 0) p.edit().putInt("redCrystals", p.getInt("redCrystals", 0) - k).putInt("turquoise", p.getInt("turquoise", 0) + k).apply()
+        if (k > 0) {
+            p.edit().putInt("redCrystals", p.getInt("redCrystals", 0) - k).putInt("turquoise", p.getInt("turquoise", 0) + k).apply()
+            Chapter.onPurified(ctx, k).forEach { log(ctx, it) }
+        }
         return k
     }
+    /** Red crystals given by the story (Chapter 1, beat 1). */
+    @Synchronized
+    fun addRed(ctx: Context, n: Int) = prefs(ctx).let { it.edit().putInt("redCrystals", it.getInt("redCrystals", 0) + n).apply() }
 
     fun mode(ctx: Context): Mode = if (prefs(ctx).getString("mode", null) == Mode.EXPLORE.name) Mode.EXPLORE else Mode.FOCUS
     fun setMode(ctx: Context, m: Mode) = prefs(ctx).edit().putString("mode", m.name).apply()
@@ -223,13 +230,13 @@ object GogoLog {
     fun walkBoost(ctx: Context): Boolean = realStepsToday(ctx) >= WALK_BOOST_STEPS
 
     private fun walkEntry(ctx: Context, t: Long, steps: Long): LogEntry {
-        val found = Loot.forWalk(steps, Atlas.lootCap(ctx))
+        val found = Loot.forWalk(steps, Atlas.lootCap(ctx), ctx, Atlas.lootLocation(ctx))
         Loot.add(ctx, found)
         return LogEntry(t, Kind.WALK, Story.steps(steps), Story.walk(steps, found), found.map { it.id })
     }
 
     private fun studyEntry(ctx: Context, t: Long, minutes: Long, signal: String): LogEntry {
-        val found = Loot.forStudy(Atlas.lootCap(ctx))
+        val found = Loot.forStudy(Atlas.lootCap(ctx), ctx, Atlas.lootLocation(ctx))
         Loot.add(ctx, found)
         return LogEntry(t, Kind.PHONE, signal, Story.phone(minutes, found), found.map { it.id })
     }
@@ -416,6 +423,8 @@ object GogoLog {
         if (purified > 0) {
             e.putInt("redCrystals", reds).putInt("turquoise", p.getInt("turquoise", 0) + purified)
             out += LogEntry(now, Kind.CHEST, "${Story.duration(PURIFY_MIN * purified)} of research", Story.purified(purified))
+            // Chapter 1: every second purified crystal frees a memory fragment.
+            out += Chapter.onPurified(ctx, purified, now)
         }
         e.putLong("purifyMin", purifyMin)
         // The cauldron bubbles while she researches.

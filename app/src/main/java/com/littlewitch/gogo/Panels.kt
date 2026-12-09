@@ -108,6 +108,16 @@ fun itemIcon(id: String): Int = when (id) {
     "letter" -> R.drawable.item_letter
     "tradeLedger" -> R.drawable.item_trade_ledger
     "lostSpell" -> R.drawable.item_lost_spell
+    "spectacles" -> R.drawable.item_spectacles
+    "ashBead" -> R.drawable.item_ash_bead
+    "wick" -> R.drawable.item_wick
+    "seaGlass" -> R.drawable.item_sea_glass
+    "nameStone" -> R.drawable.item_name_stone
+    "readingLens" -> R.drawable.item_reading_lens
+    "redPieces" -> R.drawable.item_red_pieces
+    "cuttingGrove" -> R.drawable.item_cutting_grove
+    "cuttingSky" -> R.drawable.item_cutting_sky
+    "cuttingTemple" -> R.drawable.item_cutting_temple
     else -> R.drawable.ui_ic_book_open
 }
 
@@ -123,6 +133,7 @@ fun discoveryIcon(k: DKind): Int = when (k) {
     DKind.TEA -> R.drawable.item_moonmint
     DKind.CREATURE -> R.drawable.item_feather
     DKind.CONSTELLATION -> R.drawable.ui_ic_star
+    DKind.STORY -> R.drawable.ui_ic_book_open
 }
 
 /** Large centred window used by the Inventory and the Grimoire. */
@@ -230,13 +241,15 @@ fun InventoryPanel(found: Map<Item, Int>, known: Set<Item>, explore: Levels.Lv, 
                                 .clickable { tab = i }.padding(horizontal = 10.dp, vertical = 3.dp))
                     }
                     Spacer(Modifier.width(4.dp))
-                    Text("${known.size} of ${Loot.items.size} found · hold an item to look closer", color = Parch.Ink.copy(alpha = 0.7f),
+                    Text("${known.size} of ${Loot.items.count { it.tier == 0 || it in known }} found · hold an item to look closer", color = Parch.Ink.copy(alpha = 0.7f),
                         fontSize = 12.sp, style = Lnum, maxLines = 1)
                 }
                 Spacer(Modifier.height(4.dp))
                 val ingredients = remember { Craft.recipes.flatMap { r -> r.ingredients.map { it.first } }.toSet() }
                 val ordered = remember(tab) {
                     Loot.items.sortedWith(compareBy<Item> { it.source }.thenBy { it.rarity }).filter {
+                        // Items from later in the story stay off the shelf until found.
+                        (it.tier == 0 || it in known) &&
                         when (tab) { 1 -> it.id in ingredients; 2 -> it.source != Source.WALK; else -> true }
                     }
                 }
@@ -358,7 +371,7 @@ private fun ItemDetail(item: Item?, count: Int, known: Boolean) {
 
 // ---------------------------------------------------------------- Grimoire (discoveries)
 
-private fun loadThumb(ctx: Context, path: String): ImageBitmap? = try {
+internal fun loadThumb(ctx: Context, path: String): ImageBitmap? = try {
     ctx.assets.open(path).use {
         BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = 4 })?.asImageBitmap()
     }
@@ -366,22 +379,41 @@ private fun loadThumb(ctx: Context, path: String): ImageBitmap? = try {
 
 @Composable
 fun GrimoirePanel(foundIds: List<String>, explore: Levels.Lv, research: Levels.Lv, newIds: Set<String>,
-                  onClose: () -> Unit, startOn: Discovery? = null, onBrew: (Recipe) -> Unit = {}) {
+                  onClose: () -> Unit, startOn: Discovery? = null, onBrew: (Recipe) -> Unit = {},
+                  /** Chapter 1: the Story section (2026-12-09). */
+                  storyNew: Set<String> = emptySet(), storyTick: Int = 0, startStory: String? = null,
+                  onReplay: (List<List<String>>) -> Unit = {}, onGive: () -> Unit = {}) {
+    val ctx0 = LocalContext.current
     val have = remember(foundIds) { foundIds.toSet() }
+    // The Story tab opens first when the story has something new (or a chapter page was asked for).
+    var story by remember {
+        mutableStateOf(startOn?.kind == DKind.STORY || startStory != null ||
+            (startOn == null && foundIds.none { it in newIds } && Chapter.started(ctx0) && storyNew.isNotEmpty()))
+    }
     val firstNew = foundIds.lastOrNull { it in newIds }?.let { Discoveries.byId(it) }
     var kind by remember { mutableStateOf(startOn?.kind ?: firstNew?.kind ?: foundIds.lastOrNull()?.let { Discoveries.byId(it)?.kind } ?: DKind.SPELL) }
     var selected by remember { mutableStateOf(startOn ?: firstNew ?: foundIds.lastOrNull()?.let { Discoveries.byId(it) }) }
     // Dots stay on while the Grimoire is open; they clear when it closes (GogoScreen.seeGrimoire).
     BigPanel("Grimoire", onClose) {
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            DKind.entries.forEach { k ->
+            if (Chapter.started(ctx0)) Row(
+                Modifier.clip(RoundedCornerShape(50)).background(if (story) Parch.Title else Parch.Ink.copy(alpha = 0.1f))
+                    .clickable { story = true }.padding(horizontal = 10.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Image(painterResource(R.drawable.ui_ic_book_open), null, Modifier.size(18.dp))
+                Spacer(Modifier.width(4.dp))
+                Text("Story", color = if (story) HudCream else Parch.Ink, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                if (storyNew.isNotEmpty()) { Spacer(Modifier.width(4.dp)); NewDot(size = 12.dp) }
+            }
+            DKind.entries.filter { it != DKind.STORY }.forEach { k ->
                 val list = Discoveries.all.filter { it.kind == k }
                 val n = list.count { it.id in have }
                 val hasNew = list.any { it.id in newIds }
-                val on = k == kind
+                val on = k == kind && !story
                 Row(
                     Modifier.clip(RoundedCornerShape(50)).background(if (on) Parch.Title else Parch.Ink.copy(alpha = 0.1f))
-                        .clickable { kind = k; selected = list.lastOrNull { it.id in newIds } ?: list.lastOrNull { it.id in have } }
+                        .clickable { story = false; kind = k; selected = list.lastOrNull { it.id in newIds } ?: list.lastOrNull { it.id in have } }
                         .padding(horizontal = 10.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -394,6 +426,10 @@ fun GrimoirePanel(foundIds: List<String>, explore: Levels.Lv, research: Levels.L
             }
         }
         Spacer(Modifier.height(6.dp))
+        if (story) {
+            StoryBook(startStory ?: startOn?.takeIf { it.kind == DKind.STORY }?.id, storyNew, onReplay, storyTick, onGive)
+            return@BigPanel
+        }
         if (have.isEmpty()) {
             Text(
                 "Nothing here yet. Each time Gogo's Research level goes up (Research Lv ${research.level} now, " +

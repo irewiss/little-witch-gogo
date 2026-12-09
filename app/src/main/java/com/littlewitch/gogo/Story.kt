@@ -136,7 +136,7 @@ object Story {
         ).pick()
         Anim.RESEARCH_THINK -> listOf(
             "Wait… if crystals hum, can they hear?", "Hmm. That footnote is lying.",
-            "So THAT's why the statues face east…", "Note to self: never trust page 40.",
+            "So THAT's how the Observatory telescope was built…", "Note to self: never trust page 40.",
         ).pick()
         Anim.PURIFY -> listOf(
             "Shh… I'm calming this one down.", "Red means angry. Let's fix that.",
@@ -215,6 +215,7 @@ object Story {
         DKind.TEA -> "Gogo invented a tea blend: \"${d.title}\". It's in the Grimoire."
         DKind.CREATURE -> "Gogo wrote a creature note: \"${d.title}\". It's in the Grimoire."
         DKind.CONSTELLATION -> "Gogo mapped a constellation: \"${d.title}\". It's in the Grimoire."
+        DKind.STORY -> "Gogo wrote a new page of her story: \"${d.title}\". It's in the Grimoire."
     }
 
     /** What she says on screen when a discovery happens. */
@@ -229,6 +230,7 @@ object Story {
         DKind.TEA -> "New tea blend! This is the best discovery. Don't argue."
         DKind.CREATURE -> "I met someone new! Well, an animal. Still counts."
         DKind.CONSTELLATION -> "I mapped a new constellation. Look up tonight!"
+        DKind.STORY -> "I wrote it all down. It's in the Grimoire, if you want to read it."
     }
 
     /** Level-up lines: a shuffled bag, so the same line never comes back until all of them have been used. */

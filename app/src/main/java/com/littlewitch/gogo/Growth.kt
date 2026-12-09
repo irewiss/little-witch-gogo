@@ -81,6 +81,8 @@ enum class DKind(val label: String, val plural: String) {
     TEA("Tea blend", "Teas"),
     CREATURE("Creature note", "Creatures"),
     CONSTELLATION("Constellation", "Stars"),
+    /** Chapter pages (Chapter 1: Tea for Two). Written by the story, never found at random; shown in the Story tab. */
+    STORY("Chapter page", "Chapter pages"),
 }
 
 data class Discovery(val id: String, val kind: DKind, val title: String, val text: String, val place: Place? = null)
@@ -110,21 +112,21 @@ object Discoveries {
 
         // Lore, in order
         Discovery("lore1", DKind.LORE, "Page 1: Pretty stones",
-            "At first the crystals were only pretty. People wore them, sold them, swapped them for bread. The merchants said they brought luck. They hummed at night, softly, and nobody minded."),
+            "Less than ten years ago, red crystals began to appear everywhere at once: in fields, riverbanks, cellars and cliffs. Nobody had ever seen one before. At first they were only pretty. People dug them up, wore them, sold them, swapped them for bread. The merchants said they brought luck. They hummed at night, softly, and nobody minded."),
         Discovery("lore2", DKind.LORE, "Page 2: The trade",
-            "Everyone wanted more. The ledgers say the price doubled every week. Nobody asked where the crystals came from, or why they kept growing in the shop windows."),
+            "Everyone wanted more, and there was always more to dig. The price doubled every week anyway. The elders and the mages agreed on only one thing: the crystal was new. Not one old book mentioned it. Nobody could explain why a stone would start growing everywhere at once, and after a while, nobody wanted to ask."),
         Discovery("lore3", DKind.LORE, "Page 3: Forgetting",
             "First people forgot small things: a name, a song, where the kettle was. Then they forgot why they cared. The crystals were drinking memories, and everyone was too tired to notice."),
         Discovery("lore4", DKind.LORE, "Page 4: The statues",
-            "Then people stood still in the market and never moved again. Their faces stayed kind. Gogo tells herself they are only sleeping."),
+            "Then, in a single week, people stood still in the market and never moved again. Their faces stayed kind. Gogo tells herself they are only sleeping."),
         Discovery("lore5", DKind.LORE, "Page 5: Step two",
-            "She was casting a protection spell. She got step two wrong. She always gets step two wrong. There was a flash, and the crystal went into her eye instead of her heart."),
+            "Her teacher was casting the great protection spell, and she was helping. She got step two wrong. She always gets step two wrong. There was a flash, and a green crystal went into her eye instead of her heart."),
         Discovery("lore6", DKind.LORE, "Page 6: The quiet town",
             "When she woke up, the birds were singing and the cats were fine. Every person was crystal. She made tea, because she didn't know what else to do."),
         Discovery("lore7", DKind.LORE, "Page 7: The eye",
-            "The crystal eye sees things: old glows in stones, hidden paths, and you. She can see you and hear you. She doesn't know how. She's glad."),
-        Discovery("lore8", DKind.LORE, "Page 8: One note",
-            "Every crystal hums the same note, and the note points somewhere far away. The old maps call it the Endless Crystal. If the curse has a heart, it's there."),
+            "The green crystal in her eye is an emerald. It sees things: old glows in stones, hidden paths, and you. She can see you and hear you. She doesn't know how. She's glad."),
+        Discovery("lore8", DKind.LORE, "Page 8: The empty stone",
+            "Every crystal holds a little magic, and under a lens you can see it: fine lines of light gathered around the flaws inside. Red crystal has none. It gives off more light and heat than anything, and there is nothing inside it to show where its power comes from. Gogo doesn't know where it comes from either. She is going to find out."),
 
         // Memories freed from purified crystals
         Discovery("memBaker", DKind.MEMORY, "A baker's morning",
@@ -149,7 +151,7 @@ object Discoveries {
         Discovery("pcRuins", DKind.POSTCARD, "The Red Ivy Ruins", "Red ivy, old statues, and too many puddles.", Places.RED_RUINS),
         Discovery("pcSeaside", DKind.POSTCARD, "The Seaside Pavilion", "A lovely view of a terrifying amount of water.", Places.SEASIDE),
         Discovery("pcCaravan", DKind.POSTCARD, "The Caravan", "A home on wheels that smells of lavender and old maps.", Places.CARAVAN),
-        Discovery("pcObservatory", DKind.POSTCARD, "The Observatory", "Where the stars get read like books.", Places.OBSERVATORY),
+        Discovery("pcObservatory", DKind.POSTCARD, "The Observatory", "Half of it fell. She put the half with the telescope back together.", Places.OBSERVATORY),
         Discovery("pcGalaxy", DKind.POSTCARD, "The Galaxy Dome", "Under this many stars, the curse feels small.", Places.GALAXY_DOME),
         Discovery("pcLibrary", DKind.POSTCARD, "The Grand Library", "Every book she needs, right next to a pool. Typical.", Places.GRAND_LIBRARY),
 
@@ -203,7 +205,7 @@ object Discoveries {
         Discovery("crCrab", DKind.CREATURE, "The pavilion crab",
             "Walks sideways out of the sea to say hello. Gogo says hello back from a bench, standing on it."),
         Discovery("crDragon", DKind.CREATURE, "Something very large",
-            "A shadow crossed the sky garden. Crystal wings, and a sound like a bell. Gogo hasn't slept well since. She wants to see it again."),
+            "The ground under the sky garden hummed, low and slow, like something very large breathing in its sleep. The birds didn't mind. Gogo minded a little. She wants to hear it again."),
 
         // Constellations, mapped at the observatory
         Discovery("stTeapot", DKind.CONSTELLATION, "The Teapot",
@@ -213,9 +215,11 @@ object Discoveries {
         Discovery("stEye", DKind.CONSTELLATION, "The Open Eye",
             "One bright star that blinks when she looks at it with her crystal eye."),
         Discovery("stWanderer", DKind.CONSTELLATION, "The Wanderer",
-            "A traveller with a hat, pointing toward the far north. Toward the Endless Crystal, maybe."),
+            "A traveller with a hat, pointing toward the far north-east. Gogo doesn't know what is out there. She would like to."),
     )
     private val byId = all.associateBy { it.id }
+    /** Kept for players who found them, never rolled again: "The trader's doubt" is now Kaede's memory (Chapter 1). */
+    private val retired = setOf("memTrader")
     fun byId(id: String) = byId[id]
 
     private val weights = mapOf(
@@ -237,7 +241,7 @@ object Discoveries {
     @Synchronized
     fun discover(ctx: Context): Discovery? {
         val have = found(ctx).toSet()
-        val left = all.filter { it.id !in have }
+        val left = all.filter { it.id !in have && it.id !in retired }
         if (left.isEmpty()) return null
         val byKind = left.groupBy { it.kind }
         val kinds = weights.filterKeys { it in byKind }
@@ -246,6 +250,16 @@ object Discoveries {
         val pool = byKind.getValue(kind)
         val d = if (kind in ordered) pool.first() else pool[Random.nextInt(pool.size)]
         val arr = JSONArray(prefs(ctx).getString("found", "[]")!!).put(d.id)
+        prefs(ctx).edit().putString("found", arr.toString()).apply()
+        return d
+    }
+
+    /** Records [id] as found (the story teaches it), if it isn't already. */
+    @Synchronized
+    fun learn(ctx: Context, id: String): Discovery? {
+        val d = byId[id] ?: return null
+        if (id in found(ctx)) return null
+        val arr = JSONArray(prefs(ctx).getString("found", "[]")!!).put(id)
         prefs(ctx).edit().putString("found", arr.toString()).apply()
         return d
     }
