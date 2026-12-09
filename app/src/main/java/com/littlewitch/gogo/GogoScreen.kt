@@ -301,7 +301,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     var stretchPending by remember { mutableStateOf(false) }
     var tapPending by remember { mutableStateOf(false) }
     var interrupt by remember { mutableIntStateOf(0) }
-    var showLog by remember { mutableStateOf(false) }
+    var showLog by remember { mutableStateOf(startPanel == "log") }
     var showInventory by remember { mutableStateOf(startPanel == "inventory") }
     var showGrimoire by remember { mutableStateOf(startPanel == "grimoire") }
     var showSteps by remember { mutableStateOf(startPanel == "steps") }
@@ -1981,6 +1981,16 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     }
 }
 
+/** What tapping a log line does, in one word under its chevron (the same choice as the Log's onTap). */
+private fun logAction(e: LogEntry): String = when {
+    e.kind == Kind.DISCOVERY && e.items.isNotEmpty() -> "Read"
+    (e.kind == Kind.WALK || e.kind == Kind.PHONE || e.kind == Kind.DAY) && e.items.any { Loot.byId(it) != null } -> "See"
+    e.kind == Kind.CRAFT -> "Open"
+    e.kind == Kind.CHEST && !e.signal.contains("research") -> "See"
+    e.kind == Kind.LEVEL && e.signal.startsWith("New Location: ") -> "Map"
+    else -> "Replay"
+}
+
 /** The Log's tabs (Raphael, 2026-12-09). One line can sit in two tabs: a walk with finds is in Walks and in Loot. */
 private enum class LogTab(val label: String, val empty: String) {
     ALL("All", "Nothing yet. Walk a little or use your phone, and Gogo will write it down."),
@@ -2037,6 +2047,9 @@ private fun LogList(entries: List<LogEntry>, tab: LogTab, isNew: (LogEntry) -> B
     }
     val dayFmt = remember { SimpleDateFormat("EEEE d MMMM", Locale.getDefault()) }
     val grouped = remember(entries) { entries.groupBy { dayKey(it.time) } }
+    // Each line is a button (Raphael, 2026-12-09): the hint says so, and every row ends in a "See more" chevron.
+    Text("Tap an entry to see it: the find, the page, the brew, or Gogo doing it again.",
+        color = Parch.Ink.copy(alpha = 0.6f), fontSize = 12.sp, fontStyle = FontStyle.Italic)
     LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         grouped.forEach { (_, list) ->
             item {
@@ -2057,8 +2070,12 @@ private fun LogList(entries: List<LogEntry>, tab: LogTab, isNew: (LogEntry) -> B
                         }
                         Text(itemText(e.story), color = Parch.Ink, fontSize = 14.sp)
                     }
-                    // New since the log was last closed.
-                    if (isNew(e)) NewDot(Modifier.padding(start = 6.dp), size = 12.dp)
+                    Column(Modifier.align(Alignment.CenterVertically).padding(start = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        // New since the log was last closed.
+                        if (isNew(e)) NewDot(size = 12.dp)
+                        Text(logAction(e), color = Parch.Accent, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                        Text("›", color = Parch.Accent, fontSize = 26.sp, fontWeight = FontWeight.Bold, lineHeight = 26.sp)
+                    }
                 }
             }
         }
