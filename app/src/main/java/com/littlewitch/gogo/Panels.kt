@@ -233,17 +233,11 @@ fun InventoryPanel(found: Map<Item, Int>, known: Set<Item>, explore: Levels.Lv, 
             }
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f).fillMaxHeight()) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf("All", "Ingredients", "Books").forEachIndexed { i, label ->
-                        val on = i == tab
-                        Text(label, color = if (on) HudCream else Parch.Ink, fontSize = 13.sp, fontWeight = FontWeight.Bold,
-                            modifier = Modifier.clip(RoundedCornerShape(50)).background(if (on) Parch.Title else Parch.Ink.copy(alpha = 0.1f))
-                                .clickable { tab = i }.padding(horizontal = 10.dp, vertical = 3.dp))
-                    }
-                    Spacer(Modifier.width(4.dp))
-                    Text("${known.size} of ${Loot.items.count { it.tier == 0 || it in known }} found · hold an item to look closer", color = Parch.Ink.copy(alpha = 0.7f),
-                        fontSize = 12.sp, style = Lnum, maxLines = 1)
-                }
+                val tabNames = listOf("All", "Ingredients", "Books")
+                FileTabs(tabNames.map { FileTab(it, it) }, tabNames[tab], onSelect = { tab = tabNames.indexOf(it) })
+                Spacer(Modifier.height(4.dp))
+                Text("${known.size} of ${Loot.items.count { it.tier == 0 || it in known }} found · hold an item to look closer", color = Parch.Ink.copy(alpha = 0.7f),
+                    fontSize = 12.sp, style = Lnum, maxLines = 1)
                 Spacer(Modifier.height(4.dp))
                 val ingredients = remember { Craft.recipes.flatMap { r -> r.ingredients.map { it.first } }.toSet() }
                 val ordered = remember(tab) {
@@ -386,45 +380,29 @@ fun GrimoirePanel(foundIds: List<String>, explore: Levels.Lv, research: Levels.L
     val ctx0 = LocalContext.current
     val have = remember(foundIds) { foundIds.toSet() }
     // The Story tab opens first when the story has something new (or a chapter page was asked for).
+    // The Story tab is the default once the chapter has started (Raphael, 2026-12-09); a page asked for by name wins.
     var story by remember {
-        mutableStateOf(startOn?.kind == DKind.STORY || startStory != null ||
-            (startOn == null && foundIds.none { it in newIds } && Chapter.started(ctx0) && storyNew.isNotEmpty()))
+        mutableStateOf(startStory != null || (startOn?.let { it.kind == DKind.STORY } ?: Chapter.started(ctx0)))
     }
     val firstNew = foundIds.lastOrNull { it in newIds }?.let { Discoveries.byId(it) }
     var kind by remember { mutableStateOf(startOn?.kind ?: firstNew?.kind ?: foundIds.lastOrNull()?.let { Discoveries.byId(it)?.kind } ?: DKind.SPELL) }
     var selected by remember { mutableStateOf(startOn ?: firstNew ?: foundIds.lastOrNull()?.let { Discoveries.byId(it) }) }
     // Dots stay on while the Grimoire is open; they clear when it closes (GogoScreen.seeGrimoire).
     BigPanel("Grimoire", onClose) {
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            if (Chapter.started(ctx0)) Row(
-                Modifier.clip(RoundedCornerShape(50)).background(if (story) Parch.Title else Parch.Ink.copy(alpha = 0.1f))
-                    .clickable { story = true }.padding(horizontal = 10.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Image(painterResource(R.drawable.ui_ic_book_open), null, Modifier.size(18.dp))
-                Spacer(Modifier.width(4.dp))
-                Text("Story", color = if (story) HudCream else Parch.Ink, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                if (storyNew.isNotEmpty()) { Spacer(Modifier.width(4.dp)); NewDot(size = 12.dp) }
-            }
+        val tabs = buildList {
+            if (Chapter.started(ctx0)) add(FileTab("story", "Story", R.drawable.ui_ic_book_open, storyNew.isNotEmpty()))
             DKind.entries.filter { it != DKind.STORY }.forEach { k ->
                 val list = Discoveries.all.filter { it.kind == k }
-                val n = list.count { it.id in have }
-                val hasNew = list.any { it.id in newIds }
-                val on = k == kind && !story
-                Row(
-                    Modifier.clip(RoundedCornerShape(50)).background(if (on) Parch.Title else Parch.Ink.copy(alpha = 0.1f))
-                        .clickable { story = false; kind = k; selected = list.lastOrNull { it.id in newIds } ?: list.lastOrNull { it.id in have } }
-                        .padding(horizontal = 10.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Image(painterResource(discoveryIcon(k)), null, Modifier.size(18.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text("${k.plural} $n/${list.size}", color = if (on) HudCream else Parch.Ink, fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold, style = Lnum)
-                    if (hasNew) { Spacer(Modifier.width(4.dp)); NewDot(size = 12.dp) }
-                }
+                add(FileTab(k.name, "${k.plural} ${list.count { it.id in have }}/${list.size}", discoveryIcon(k), list.any { it.id in newIds }))
             }
         }
+        FileTabs(tabs, if (story) "story" else kind.name, onSelect = { key ->
+            if (key == "story") story = true else {
+                val k = DKind.valueOf(key)
+                val list = Discoveries.all.filter { it.kind == k }
+                story = false; kind = k; selected = list.lastOrNull { it.id in newIds } ?: list.lastOrNull { it.id in have }
+            }
+        })
         Spacer(Modifier.height(6.dp))
         if (story) {
             StoryBook(startStory ?: startOn?.takeIf { it.kind == DKind.STORY }?.id, storyNew, onReplay, storyTick, onGive)

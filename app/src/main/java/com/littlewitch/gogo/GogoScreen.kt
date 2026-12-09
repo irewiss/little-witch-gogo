@@ -1497,7 +1497,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             Medallion(R.drawable.ui_ic_steps, "Steps", badge = stepsNew) { openSteps() }
             Medallion(R.drawable.ui_ic_quill, "Log", badge = logNew) { openLog() }
             Medallion(R.drawable.ui_ic_bag, "Inventory", badge = invNew) { openInventory() }
-            Medallion(R.drawable.ui_ic_grimoire, "Grimoire", badge = grimNew) { openGrimoire() }
+            // From the menu the Grimoire opens on its Story tab, even right after a discovery (its tab keeps the dot).
+            Medallion(R.drawable.ui_ic_grimoire, "Grimoire", badge = grimNew) { newDiscovery = null; openGrimoire() }
             Medallion(R.drawable.ui_ic_craft, "Craft", badge = craftNew) { openCraft() }
             Medallion(R.drawable.ui_ic_settings, "Settings") { Sound.play(Sound.Sfx.CLICK); closeAll(); showSettings = true }
         }
@@ -1624,7 +1625,11 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
 
         if (showLog) {
             SidePanel("Gogo's log", onClose = { closeLog() }) {
-                LogList(entries, seenLog) { e ->
+                var logTab by remember { mutableStateOf(LogTab.ALL) }
+                FileTabs(LogTab.entries.map { t -> FileTab(t.name, t.label, dot = entries.any { it.time > seenLog && t.has(it) }) },
+                    logTab.name, onSelect = { logTab = LogTab.valueOf(it) })
+                Spacer(Modifier.height(6.dp))
+                LogList(remember(entries, logTab) { entries.filter { logTab.has(it) } }, seenLog, logTab) { e ->
                     Sound.play(Sound.Sfx.CLICK)
                     // A line opens what it is about, over the log; closing it comes back to the log (Raphael, 2026-12-08).
                     // Discovery → its Grimoire page, finds → the best one in the Inventory, a brew → Craft, a chest → the crystals.
@@ -1950,6 +1955,34 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     }
 }
 
+/** The Log's tabs (Raphael, 2026-12-09). One line can sit in two tabs: a walk with finds is in Walks and in Loot. */
+private enum class LogTab(val label: String, val empty: String) {
+    ALL("All", "Nothing yet. Walk a little or use your phone, and Gogo will write it down."),
+    LOOT("Loot", "No finds yet. Walking and Research both find things."),
+    CHESTS("Chests", "No chests yet. Walking fills the daily step chest."),
+    RESEARCH("Research", "No research yet. In Focus, Gogo studies at home."),
+    WALKS("Walks", "No walks yet. Walking, or Explore mode, sends Gogo out on the Trails."),
+    EVENTS("Events", "Nothing has happened yet.");
+
+    fun has(e: LogEntry): Boolean = when (this) {
+        ALL -> true
+        LOOT -> e.items.any { Loot.byId(it) != null }
+        CHESTS -> e.kind == Kind.CHEST && e.signal.contains("chest", ignoreCase = true)
+        RESEARCH -> !story(e) && (e.kind == Kind.PHONE || e.kind == Kind.DISCOVERY || e.kind == Kind.CRAFT ||
+            (e.kind == Kind.CHEST && e.signal.contains("research")) || (e.kind == Kind.LEVEL && e.signal.startsWith("Research")))
+        WALKS -> e.kind == Kind.WALK || e.kind == Kind.FRIEND ||
+            (e.kind == Kind.LEVEL && !e.signal.startsWith("Research"))
+        EVENTS -> story(e) || e.kind == Kind.HELLO || e.kind == Kind.CHARGE || e.kind == Kind.WAKE || e.kind == Kind.DAY
+    }
+
+    companion object {
+        /** Chapter 1's own lines (the story, the memory fragments, the garden) go under Events. */
+        private val STORY_SIGNALS = setOf("Something answered", "1 red crystal", "Lantern call", "The first pot", "A dream",
+            "10 turquoise crystals")
+        fun story(e: LogEntry) = e.signal in STORY_SIGNALS || e.signal.startsWith("Memory fragment")
+    }
+}
+
 @Composable
 private fun SidePanel(title: String, onClose: () -> Unit, onTitleTap: (() -> Unit)? = null, content: @Composable () -> Unit) {
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f)).clickable(onClick = onClose)) {
@@ -1971,10 +2004,9 @@ private fun SidePanel(title: String, onClose: () -> Unit, onTitleTap: (() -> Uni
 }
 
 @Composable
-private fun LogList(entries: List<LogEntry>, seenUntil: Long, onTap: (LogEntry) -> Unit) {
+private fun LogList(entries: List<LogEntry>, seenUntil: Long, tab: LogTab, onTap: (LogEntry) -> Unit) {
     if (entries.isEmpty()) {
-        Text("Nothing yet. Walk a little or use your phone, and Gogo will write it down.",
-            color = Parch.Ink.copy(alpha = 0.8f), fontSize = 14.sp)
+        Text(tab.empty, color = Parch.Ink.copy(alpha = 0.8f), fontSize = 14.sp)
         return
     }
     val dayFmt = remember { SimpleDateFormat("EEEE d MMMM", Locale.getDefault()) }
