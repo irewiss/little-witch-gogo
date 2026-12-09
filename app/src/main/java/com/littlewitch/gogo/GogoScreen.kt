@@ -1973,6 +1973,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     heading = trailTo?.takeIf { outing && !trailExploring } ?: Atlas.byId(Atlas.target(ctx))?.takeIf { it.id != here.id },
                     onTrail = place == Places.TRAIL, trailFrom = here, trailTo = trailTo, trailFrac = trailFrac,
                     trailExploring = trailExploring, leySpan = Atlas.leySpan(ctx), homeLocked = Tutorial.holdsTrail(ctx),
+                    quest = if (Tutorial.questActive(ctx)) emptyMap() else Guide.locations(ctx, researchLv.level)
+                        .associateWith { Guide.at(ctx, it, researchLv.level) },
                 )
             }
             MapPanel(
