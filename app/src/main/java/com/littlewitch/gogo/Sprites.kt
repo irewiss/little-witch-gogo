@@ -20,23 +20,37 @@ enum class Anim(
     val baseMs: Long = FRAME_MS,
     /** Drawn as-is in both directions: the crystal eye must never swap sides, so these are never mirrored. */
     val directional: Boolean = false,
-    /** Frame height; taller than [FRAME_SIZE] when she needs headroom (the level-up jump). Width is always [FRAME_SIZE]. */
+    /** Frame height; taller than [FRAME_SIZE] when she needs headroom (the level-up jump). */
     val frameH: Int = FRAME_SIZE,
     /** Walking (and the puddle hop, which rides the walk): kept at its speed when everything else slows down. */
     val walk: Boolean = false,
+    /** Frame width; wider than [FRAME_SIZE] when a broom, a desk or a spell needs the room. She stands in the middle. */
+    val frameW: Int = FRAME_SIZE,
+    /** First file of the folder this animation plays (several animations can share one sheet). */
+    val first: Int = 1,
 ) {
-    IDLE("idle", 7, 481),
+    /** Standing, facing you, blinking (Raphael's sheet 6, 2026-12-09). The portraits use frame 1. */
+    IDLE("idle", 8, 483),
     /** Research at her desk, writing (Raphael's sheet, 2026-12-05). Alternates with [RESEARCH_THINK]. */
     READING("research_write", 8, 474, baseMs = 200),
     /** Research at her desk: she lifts her head and thinks, then goes back to the book. */
     RESEARCH_THINK("research_think", 8, 474, baseMs = 220),
-    THINKING("thinking", 12, 464),
+    /** She looks around, curious: "!" then "?" (Raphael's sheet 5, 2026-12-09). Replaces the old thinking sheet. */
+    THINKING("look_around", 7, 483),
     /** Asleep hugging her knees, on her own: Pouic sleeps beside her on his own sheet (2026-12-05). */
     SLEEPING("sleeping", 8, 474, baseMs = 300),
-    STRETCHING("stretching", 7, 461),
-    WALK_LEFT("walk_left", 8, 483, baseMs = 110, directional = true, walk = true),
-    WALK_RIGHT("walk_right", 8, 483, baseMs = 110, directional = true, walk = true),
-    TELEPORTING("teleporting", 7, 467),
+    /** Asleep lying on her arms, with her own "Zzz" (sheet 6). Alternates with [SLEEPING] every 20 minutes. */
+    SLEEP_LIE("sleep_lie", 8, 483, baseMs = 400, frameW = 576),
+    /** Yawns, stretches, wakes up bright (sheet 6). Frames 1-2 are the sleepy stir. */
+    STRETCHING("stretch", 8, 483),
+    /**
+     * 8 frames, 2 steps each (Raphael's walk sheets, 2026-12-09 14:40). Anchored on her brooch so her body stays put;
+     * the right walk gets a small added bob, the left walk's little hop is softened.
+     */
+    WALK_LEFT("walk_left", 8, 483, baseMs = 140, directional = true, walk = true),
+    WALK_RIGHT("walk_right", 8, 483, baseMs = 140, directional = true, walk = true),
+    /** 24 frames (2026-12-09): 1-18 she casts and vanishes in a column of light, 19-24 she arrives. 512 x 544. */
+    TELEPORTING("teleporting", 24, 497, baseMs = 90, frameH = 544),
     BREWING("brewing", 7, 458),
     /** Soft-illustration style (Raphael, 2026-12-08), to compare with the chibi sets: the cauldron, stirred in a loop. */
     BREW_V2("brew_v2", 8, 475, baseMs = 200),
@@ -44,37 +58,68 @@ enum class Anim(
     BREW_V2_OK("brew_v2_ok", 8, 475, baseMs = 230),
     /** The cauldron brew went wrong: black smoke, dizzy Gogo. */
     BREW_V2_FAIL("brew_v2_fail", 8, 474, baseMs = 230),
-    /** Soft style: she makes a book glow and vanish into her library, then stands proud (one 16-frame sheet). 512 x 640. */
-    LIBRARY("library", 16, 607, baseMs = 170, frameH = 640),
-    /** Soft style research: writing with a quill at a low table. */
-    RESEARCH_V2("research_v2", 8, 477, baseMs = 220),
+    /** A book spell: she reads, the book glows and vanishes in a flash (2026-12-09). Replaces the soft "book to library". */
+    BOOK_SPELL("book_spell", 7, 483, baseMs = 200, frameW = 544),
+    /** Writing at her desk; on frame 5 she gets an idea (2026-12-09). Replaces the soft research sheet. */
+    WRITE("desk_write", 7, 483, baseMs = 240, frameW = 640),
     /** Crafting at her little table with a turquoise crystal, in a loop. */
     CRAFT("craft", 8, 476, baseMs = 200),
     /** The craft worked: the crystal glows, hearts. */
     CRAFT_OK("craft_ok", 8, 476, baseMs = 230),
     /** The craft failed: the crystal shatters and she sulks on the table. */
     CRAFT_FAIL("craft_fail", 8, 476, baseMs = 230),
-    EATING("eating", 7, 480, baseMs = 260),
+    /** Drinking tea, 16 frames (2026-12-09; frame 6 had no crystal eye, so frame 5 plays twice). Was "eating". */
+    EATING("tea", 16, 483, baseMs = 170),
+    /** A second tea, with a little sigh of steam and a heart (sheet 6): some recipes play this one. */
+    TEA2("tea2", 8, 483, baseMs = 200),
     /** Finds a chest outdoors: notices, crouches, lifts it, hugs it. Frame 7 is a jump. */
     TREASURE("treasure", 8, 483, baseMs = 240),
+    /** Digs with a little shovel and finds a chest that glows when she opens it (sheet 6): finds on a walk. */
+    DIG("dig", 8, 483, baseMs = 220),
     /** Research level-up reward: she finds a crystal, lifts it, hugs it (Raphael, 2026-12-04). */
     DISCOVERY("discovery", 8, 474, baseMs = 260),
-    /** Purifies a red crystal: it turns turquoise, she opens her eyes and smiles on the last frame. */
-    PURIFY("purify", 8, 474, baseMs = 380),
+    /** Purify (Raphael's sheet, 2026-12-09): the red crystal turns turquoise in her hands; she smiles on the last frame. */
+    PURIFY("purify", 8, 483, baseMs = 300),
     /** Daily step chest: she digs, finds the chest, opens it on red crystals (Raphael's sheet, frames 7-8 dropped). */
     CHEST("chest", 8, 474, baseMs = 230),
-    /** Level-up: crouch, jump with a fist pump, land. 512 x 640 frames, feet at 605, for the jump's headroom. */
-    CELEBRATE("celebrate", 8, 605, baseMs = 150, frameH = 640),
+    /** Level-up: crouch, jump for joy, land (Raphael's sheet 5 "Cheer (to victory)", 2026-12-09). */
+    CELEBRATE("victory", 7, 483, baseMs = 170),
     /** On a Trail: she spots a puddle, startles, and hops over it (Raphael's sheets, 2026-12-05). 512 x 640 frames. */
     JUMP_RIGHT("jump_right", 8, 606, baseMs = 130, directional = true, frameH = 640, walk = true),
     JUMP_LEFT("jump_left", 8, 606, baseMs = 130, directional = true, frameH = 640, walk = true),
-    /** Pouic the otter, trotting after Gogo outdoors (Raphael's sheets, 2026-12-04). Drawn on Gogo's floor line. */
-    POUIC_WALK_LEFT("pouic_walk_left", 7, 480, baseMs = 110, directional = true, walk = true),
-    POUIC_WALK_RIGHT("pouic_walk_right", 7, 480, baseMs = 110, directional = true, walk = true),
-    /** Pouic at home: crouches and gets up, with pauses in between. Faces right, toward Gogo. */
-    POUIC_IDLE("pouic_idle", 7, 480, baseMs = 140, directional = true),
-    /** Pouic asleep next to Gogo while she naps. */
-    POUIC_SLEEP("pouic_sleep", 7, 480, baseMs = 260, directional = true),
+    /** Sweeping with a broom: her chore in the Tea Garden (2026-12-09). */
+    SWEEP("sweep", 7, 483, baseMs = 200, frameW = 672),
+    /** Happy, arms up: after the "Found!" pop-up closes (2026-12-09). */
+    CHEER("cheer", 7, 483, baseMs = 170),
+    /** On a Trail, now and then: she trips and lands flat, dizzy. Played backwards, fast, she gets up. */
+    TRIP("trip", 7, 483, baseMs = 150, frameW = 608),
+    /** Running to the right. Not used yet. */
+    RUN("run", 7, 483, baseMs = 90, directional = true, walk = true, frameW = 544),
+    /** Hop-running to the right: her puddle jump on Trails going right (Raphael, 2026-12-09). */
+    HOP_RUN("hop_run", 7, 513, baseMs = 110, directional = true, walk = true, frameW = 608, frameH = 544),
+    /** A spell circle at her feet, light rising: when she learns a spell. */
+    CIRCLE_SPELL("circle_spell", 7, 483, baseMs = 200, frameW = 608),
+    /** Practising a small spell at home. */
+    CAST_SPELL("cast_spell", 7, 483, baseMs = 200),
+    /** Mixing a potion at her table, in a loop (frames 1-4 of the sheet). */
+    MIX_POTION("mix_potion", 4, 483, baseMs = 220),
+    /** The potion worked: she holds up the green bottle (the whole sheet). */
+    MIX_POTION_OK("mix_potion", 7, 483, baseMs = 230),
+    /** The potion went wrong: it stops on the puff of smoke (frames 1-6) until a failure sheet exists. */
+    MIX_POTION_FAIL("mix_potion", 6, 483, baseMs = 230),
+    /** Floating above a ring of light. Not used yet. */
+    FLOAT("float", 7, 513, baseMs = 200, frameH = 576),
+    /** Pouic the otter, trotting after Gogo outdoors (Raphael's new Pouic sheet, 2026-12-09). Drawn on Gogo's floor line. */
+    POUIC_WALK_LEFT("pouic_walk_left", 8, 483, baseMs = 110, directional = true, walk = true),
+    POUIC_WALK_RIGHT("pouic_walk_right", 8, 483, baseMs = 110, directional = true, walk = true),
+    /** Pouic at home: sits, looks up and squeaks, with pauses in between. Faces right, toward Gogo. */
+    POUIC_IDLE("pouic_idle", 8, 483, baseMs = 140, directional = true),
+    /** Pouic asleep next to Gogo while she sleeps. */
+    POUIC_SLEEP("pouic_sleep", 4, 483, baseMs = 400, directional = true),
+    /** Pouic eats a fish, with hearts: now and then at home. */
+    POUIC_EAT("pouic_eat", 8, 483, baseMs = 170, directional = true),
+    /** Pouic spots something, pounces and lands with a sparkle: now and then at home. */
+    POUIC_POUNCE("pouic_pounce", 8, 483, baseMs = 130, directional = true),
     ;
 
     /** All animations but the walks play 25% slower (Raphael, 2026-12-08). */
@@ -99,7 +144,7 @@ object SpriteBank {
     @Synchronized
     fun frames(context: Context, anim: Anim): List<ImageBitmap> {
         cache[anim]?.let { return it }
-        val list = (1..anim.frames).map { i ->
+        val list = (anim.first until anim.first + anim.frames).map { i ->
             val path = "gogo/${anim.folder}/%02d.webp".format(i)
             context.assets.open(path).use { BitmapFactory.decodeStream(it).asImageBitmap() }
         }
@@ -117,7 +162,7 @@ object SpriteBank {
 
     /** Loads the animations she starts with; the others load the first time they play. */
     fun loadAll(context: Context) {
-        listOf(Anim.IDLE, Anim.READING, Anim.RESEARCH_THINK, Anim.SLEEPING, Anim.POUIC_IDLE).forEach { frames(context, it) }
+        listOf(Anim.IDLE, Anim.WRITE, Anim.SLEEPING, Anim.POUIC_IDLE).forEach { frames(context, it) }
         cloud(context)
     }
 
