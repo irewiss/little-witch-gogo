@@ -1807,7 +1807,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             Column(Modifier.align(Alignment.TopCenter).padding(top = 14.dp).width(260.dp)
                 .clip(RoundedCornerShape(12.dp)).background(HudBrown.copy(alpha = 0.85f)).padding(horizontal = 12.dp, vertical = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(if (nx != null) "Searching for the way to ${nx.name.replaceFirst("The ", "the ")}" else "Searching",
+                Text(if (nx != null) "Searching for the way to ${nx.inText}" else "Searching for the red crystal",
                     color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1)
                 Spacer(Modifier.height(4.dp))
                 GoldBar(searchFrac, BarColor.TEAL, height = 9.dp)
