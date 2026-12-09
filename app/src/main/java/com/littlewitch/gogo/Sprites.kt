@@ -43,9 +43,13 @@ enum class Anim(
     SLEEP_LIE("sleep_lie", 8, 483, baseMs = 300, frameW = 576),
     /** Yawns, stretches, wakes up bright (sheet 6). Frames 1-2 are the sleepy stir. */
     STRETCHING("stretch", 8, 483),
-    /** 16 frames, 4 steps (Raphael's sheets, 2026-12-09 11:31). */
+    /** 16 frames, 4 steps (Raphael's sheet, 2026-12-09 11:31). */
     WALK_LEFT("walk_left", 16, 483, baseMs = 110, directional = true, walk = true),
-    WALK_RIGHT("walk_right", 16, 483, baseMs = 110, directional = true, walk = true),
+    /**
+     * 12 frames (Raphael's first walk sheet, 2026-12-09: the turn in frames 13-24 swaps her crystal eye, so it is left out).
+     * The 16-frame walk right from the second batch was dropped: her head barely moves and the steps are uneven.
+     */
+    WALK_RIGHT("walk_right", 12, 483, baseMs = 120, directional = true, walk = true),
     /** 24 frames (2026-12-09): 1-18 she casts and vanishes in a column of light, 19-24 she arrives. 512 x 544. */
     TELEPORTING("teleporting", 24, 497, baseMs = 90, frameH = 544),
     BREWING("brewing", 7, 458),
