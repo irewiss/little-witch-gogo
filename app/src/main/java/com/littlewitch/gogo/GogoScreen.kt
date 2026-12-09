@@ -345,6 +345,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     var showGrimoire by remember { mutableStateOf(startPanel == "grimoire") }
     var showSteps by remember { mutableStateOf(startPanel == "steps") }
     var showCraft by remember { mutableStateOf(startPanel == "craft") }
+    /** The "?" beside the switch: what Focus and Explore do. */
+    var showModes by remember { mutableStateOf(false) }
     /** Bumped when the cauldron or the shelf changes, so the Craft window redraws. */
     var craftTick by remember { mutableIntStateOf(0) }
     // What each menu held the last time it was opened, for the "new" markers.
@@ -407,6 +409,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     var bubbleMs by remember { mutableLongStateOf(4_500L) }
     var holdUntil by remember { mutableLongStateOf(0L) }
     fun say(text: String, ms: Long = 4_500L) {
+        // No bubbles during the tutorial: its window covers them, and the player should read the tutorial first.
+        if (Tutorial.quiet(ctx)) return
         bubble = text
         bubbleMs = ms
         bubbleId++
@@ -614,7 +618,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 tod = forceTod ?: timeOfDayNow(),
                 phoneMinutesToday = s.phoneMinutesToday,
             )
-            withContext(Dispatchers.IO) { CheckIn.lineFor(ctx, visit) }?.let { g ->
+            if (!Tutorial.quiet(ctx)) withContext(Dispatchers.IO) { CheckIn.lineFor(ctx, visit) }?.let { g ->
                 // Longer check-ins (Chapter 1) are several bubbles, played one after another.
                 if (g.size == 1) sayCheckIn(g[0]) else { Chapter.enqueue(ctx, emptyList(), listOf(g)); storyTick++ }
             }
@@ -1620,6 +1624,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             brewAsk != null -> brewAsk = null
             useAsk != null -> useAsk = null
             eraseAsk -> eraseAsk = false
+            showModes -> showModes = false
             replay != null -> replay = null
             away != null -> away = null
             findsShown != null -> closeFinds()
@@ -1706,8 +1711,18 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             onMap = {
                 Sound.play(Sound.Sfx.CLICK); closeAll()
                 if (Tutorial.wantsMouhtsue(ctx)) mapFocus = Atlas.FOREST
+                else if (Tutorial.wantsHome(ctx)) mapFocus = Atlas.HOME
                 showMap = true
             },
+            // The quest scroll: what the current quest asks, and the goals reached so far.
+            onQuest = if (!Chapter.started(ctx)) null else ({
+                Sound.play(Sound.Sfx.CLICK); closeAll()
+                Chapter.setQuestNote(ctx, null)
+                cardLabel = questTag
+                questTag = null
+                chapterCard = true
+            }),
+            questNew = questTag != null,
         )
         // Searching a Scene: what she's looking for, and how far she has got.
         val sa = searchAt
@@ -1840,11 +1855,23 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                         prefs.edit().putBoolean("askedStepsExplore", true).apply()
                         askStepsForExplore = true
                     }
+                    // The first mode change after the tutorial opens the explanation once.
+                    if (Tutorial.done(ctx) && !prefs.getBoolean("modesHelpSeen", false)) {
+                        prefs.edit().putBoolean("modesHelpSeen", true).apply()
+                        showModes = true
+                    }
                     interrupt++
                 }
             }
+            ModesHelpButton(Modifier.padding(bottom = 30.dp)) {
+                Sound.play(Sound.Sfx.CLICK)
+                prefs.edit().putBoolean("modesHelpSeen", true).apply()
+                showModes = true
+            }
         }
         }
+
+        if (showModes) ModesHelp(mode) { showModes = false }
 
         if (showMap) {
             val points = GogoLog.explorerPoints(ctx) + liveSinceSync
@@ -1859,7 +1886,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     mode = mode, legsTired = mode == Mode.EXPLORE && idleCapped,
                     heading = trailTo?.takeIf { outing && !trailExploring } ?: Atlas.byId(Atlas.target(ctx))?.takeIf { it.id != here.id },
                     onTrail = place == Places.TRAIL, trailFrom = here, trailTo = trailTo, trailFrac = trailFrac,
-                    trailExploring = trailExploring, leySpan = Atlas.leySpan(ctx),
+                    trailExploring = trailExploring, leySpan = Atlas.leySpan(ctx), homeLocked = Tutorial.holdsTrail(ctx),
                 )
             }
             MapPanel(
@@ -2087,7 +2114,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
 
         // The note at the top: over windows (her bubble is hidden there), or always for the Back hint.
         val bn = banner
-        val windowOpen = showGrimoire || showCraft || showInventory || showSteps || showSettings || showLog || showMap || away != null
+        val windowOpen = showGrimoire || showCraft || showInventory || showSteps || showSettings || showLog || showMap || away != null || showModes
         if (bn != null && (bn.second || windowOpen)) {
             LaunchedEffect(bannerId) { delay(3_500); banner = null }
             Text(bn.first, color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 16.sp,
@@ -2256,7 +2283,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         }
 
         // The tutorial's finger and window (scene-unlock loop, 2026-12-09): over the map too, never over another window.
-        val otherWindow = showGrimoire || showCraft || showInventory || showSteps || showSettings || showLog || away != null || mendOpen
+        val otherWindow = showGrimoire || showCraft || showInventory || showSteps || showSettings || showLog || away != null || mendOpen || showModes
         val tutFree = !showWelcome && !titleUp && isResumed && replay == null && !otherWindow && brewAsk == null && useAsk == null &&
             !eraseAsk && !askStepsForExplore && narrText == null && talkLine == null && storyShown == null && !chapterCard &&
             findsShown == null

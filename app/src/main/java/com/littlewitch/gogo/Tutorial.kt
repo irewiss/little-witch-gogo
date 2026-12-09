@@ -81,20 +81,32 @@ object Tutorial {
 
     fun homeOpen(ctx: Context) = Atlas.nextLocked(ctx, Atlas.HOME) == null
 
-    /** While the tutorial runs, Explore stays in Kamouhnarimon until Gogo has purified her first crystal. */
-    fun holdsTrail(ctx: Context) = !done(ctx) && !Chapter.done(ctx, "2")
+    /** The tutorial's Tea Garden step is done: the first stage of its ash is cleared. */
+    fun teaCleared(ctx: Context) = Mend.stage(ctx, Places.TEA_GARDEN) >= 1
+
+    /**
+     * While the tutorial runs, the player stays in Kamouhnarimon until the first stage of the Tea Garden is cleared
+     * (Raphael, 2026-12-09): no Trail, and the Map offers no walk.
+     */
+    fun holdsTrail(ctx: Context) = !done(ctx) && !teaCleared(ctx)
 
     /** While Kamouhnarimon still has locked Scenes, she waits for the player to take her there by the map. */
     fun holdsTeleport(ctx: Context) = !done(ctx) && !homeOpen(ctx)
 
-    /** The "New quest" card shows the tutorial quest until every Scene of Kamouhnarimon is open. */
-    fun questActive(ctx: Context) = !done(ctx) && !homeOpen(ctx)
+    /** The quest card shows the tutorial quest until the Tea Garden's first stage is cleared. */
+    fun questActive(ctx: Context) = !done(ctx) && !(homeOpen(ctx) && teaCleared(ctx))
 
     /** The first Focus of the tutorial purifies one crystal at once. */
     fun instantPurify(ctx: Context) = !done(ctx) && homeOpen(ctx) && Chapter.purified(ctx) == 0 && GogoLog.redCrystals(ctx) > 0
 
-    /** The Map opens on Mouhtsue for the first Trail. */
-    fun wantsMouhtsue(ctx: Context) = !done(ctx) && Chapter.done(ctx, "2")
+    /** The Map opens on Mouhtsue for the first Trail, once the Tea Garden step is done. */
+    fun wantsMouhtsue(ctx: Context) = !done(ctx) && teaCleared(ctx)
+
+    /** Before that, it opens on Kamouhnarimon, where the tutorial's Scenes are. */
+    fun wantsHome(ctx: Context) = !done(ctx) && !teaCleared(ctx)
+
+    /** Gogo's bubbles wait while the tutorial window is up, so the player can read it (Raphael, 2026-12-09). */
+    fun quiet(ctx: Context) = !done(ctx)
 
     fun flag(ctx: Context, f: String) = prefs(ctx).getBoolean("f_$f", false)
     fun setFlag(ctx: Context, f: String) = prefs(ctx).edit().putBoolean("f_$f", true).apply()
@@ -118,7 +130,7 @@ object Tutorial {
             if (mode != Mode.EXPLORE) return Hint("mode",
                 if (key == Places.ATELIER) "There's a red crystal somewhere in this room. I can feel it humming."
                 else "Another red crystal is hiding in here. I can feel it.",
-                "Press Explore.", atX = 0.75f)
+                "Press Explore. In Explore, Gogo searches and walks.", atX = 0.75f)
             if (searching && key != Places.ATELIER) return Hint(null,
                 "I'm searching ${short(key)}. It takes about a minute. I keep searching while you do something else.")
             return null
@@ -127,7 +139,7 @@ object Tutorial {
             if (mapOpen) return null
             if (mode != Mode.FOCUS) return Hint("mode",
                 "Every Scene in Kamouhnarimon is open. Now let me show you what my eye can do with these crystals.",
-                "Press Focus.", atX = 0.25f)
+                "Press Focus. In Focus, Gogo studies and purifies red crystals.", atX = 0.25f)
             return null
         }
         if (!flag(ctx, "focusInfo")) {
@@ -209,17 +221,18 @@ fun TutorialOverlay(hint: Tutorial.Hint, onOk: () -> Unit) {
     }
 }
 
-/** The tutorial quest, in the quest card while Kamouhnarimon still has locked Scenes. */
+/** The tutorial quest, in the quest card until the Tea Garden's first stage is cleared. */
 @Composable
 fun TutorialQuest(ctx: Context) {
-    Text("Open every Scene of Kamouhnarimon", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp)
+    Text("Explore Kamouhnarimon", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp)
     Spacer(Modifier.height(4.dp))
-    Text("A red crystal has grown over the link between each Magic Circle and the next. Explore to dig it out, and the way opens. Gogo keeps every crystal she finds.",
+    Text("A red crystal has grown over the link between each Magic Circle and the next. In Explore, Gogo searches for it and digs it out, and the way opens. She keeps every crystal she finds. Then she purifies one in Focus, and uses it to clear the ash in the old tea garden. Until then she stays in Kamouhnarimon.",
         color = Parch.Ink, fontFamily = Cormorant, fontSize = 16.sp, lineHeight = 19.sp)
     Spacer(Modifier.height(8.dp))
-    Atlas.HOME.scenes.forEach { p ->
-        val open = Atlas.sceneOpen(ctx, p)
-        Text((if (open) "✓  " else "○  ") + p.name, color = Parch.Ink.copy(alpha = if (open) 0.65f else 1f),
+    @Composable fun goal(done: Boolean, text: String) =
+        Text((if (done) "✓  " else "○  ") + text, color = Parch.Ink.copy(alpha = if (done) 0.65f else 1f),
             fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, modifier = Modifier.padding(vertical = 2.dp))
-    }
+    Atlas.HOME.scenes.drop(1).forEach { p -> goal(Atlas.sceneOpen(ctx, p), "Open ${p.inText}") }
+    goal(Chapter.purified(ctx) > 0, "Purify a red crystal in Focus")
+    goal(Tutorial.teaCleared(ctx), "Clear the first ash in the Tea Garden")
 }

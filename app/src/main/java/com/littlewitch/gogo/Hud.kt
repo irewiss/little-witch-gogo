@@ -11,6 +11,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -68,7 +69,8 @@ enum class BarColor(val top: Color, val mid: Color, val bottom: Color) {
 
 /** Title plaque, top left: book icon, place name, chapter line. With [onMap], a small "Open map" tab hangs below it. */
 @Composable
-fun TitlePlaque(title: String, subtitle: String, modifier: Modifier = Modifier, onMap: (() -> Unit)? = null) {
+fun TitlePlaque(title: String, subtitle: String, modifier: Modifier = Modifier, onMap: (() -> Unit)? = null,
+                onQuest: (() -> Unit)? = null, questNew: Boolean = false) {
     val src = remember { MutableInteractionSource() }
     Column(if (onMap != null) modifier.clickable(interactionSource = src, indication = null, onClick = onMap) else modifier) {
     Box(Modifier.width(300.dp).aspectRatio(720f / 200f)) {
@@ -97,19 +99,50 @@ fun TitlePlaque(title: String, subtitle: String, modifier: Modifier = Modifier, 
         }
     }
     if (onMap != null) {
-        Row(
-            Modifier.offset(x = 112.dp, y = (-7).dp).tutorialTarget("map")
-                .clip(androidx.compose.foundation.shape.RoundedCornerShape(bottomStart = 10.dp, bottomEnd = 10.dp))
-                .background(HudBrown.copy(alpha = 0.92f))
-                .padding(start = 8.dp, end = 10.dp, top = 3.dp, bottom = 3.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Compass(Modifier.size(15.dp))
-            Spacer(Modifier.width(5.dp))
-            Text("Open map", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontStyle = FontStyle.Italic,
-                fontSize = 12.sp, style = TextStyle(lineHeight = 13.sp))
+        val tabShape = androidx.compose.foundation.shape.RoundedCornerShape(bottomStart = 10.dp, bottomEnd = 10.dp)
+        Row(Modifier.offset(x = 112.dp, y = (-7).dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(
+                Modifier.tutorialTarget("map").clip(tabShape).background(HudBrown.copy(alpha = 0.92f))
+                    .padding(start = 8.dp, end = 10.dp, top = 3.dp, bottom = 3.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Compass(Modifier.size(15.dp))
+                Spacer(Modifier.width(5.dp))
+                Text("Open map", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontStyle = FontStyle.Italic,
+                    fontSize = 12.sp, style = TextStyle(lineHeight = 13.sp))
+            }
+            // The quest, always one tap away (Raphael, 2026-12-09): a small scroll beside the map tab.
+            if (onQuest != null) Row(
+                Modifier.tutorialTarget("quest").clip(tabShape).background(HudBrown.copy(alpha = 0.92f))
+                    .clickable(onClick = onQuest).padding(start = 8.dp, end = 10.dp, top = 3.dp, bottom = 3.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                QuestScrollIcon(Modifier.size(15.dp))
+                Spacer(Modifier.width(5.dp))
+                Text("Quest", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontStyle = FontStyle.Italic,
+                    fontSize = 12.sp, style = TextStyle(lineHeight = 13.sp))
+                if (questNew) {
+                    Spacer(Modifier.width(4.dp))
+                    Box(Modifier.size(7.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color(0xFFE5483B)))
+                }
+            }
         }
     }
+    }
+}
+
+/** A tiny rolled parchment for the "Quest" tab. */
+@Composable
+fun QuestScrollIcon(modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val w = size.width; val h = size.height
+        val paper = Color(0xFFF1E2BF)
+        drawRect(paper, Offset(w * 0.2f, h * 0.18f), androidx.compose.ui.geometry.Size(w * 0.6f, h * 0.64f))
+        drawRoundRect(GoldMid, Offset(w * 0.1f, h * 0.08f), androidx.compose.ui.geometry.Size(w * 0.8f, h * 0.16f),
+            androidx.compose.ui.geometry.CornerRadius(h * 0.08f))
+        drawRoundRect(GoldMid, Offset(w * 0.1f, h * 0.76f), androidx.compose.ui.geometry.Size(w * 0.8f, h * 0.16f),
+            androidx.compose.ui.geometry.CornerRadius(h * 0.08f))
+        for (i in 0..2) drawLine(Color(0xFF8A7558), Offset(w * 0.3f, h * (0.36f + i * 0.13f)), Offset(w * 0.7f, h * (0.36f + i * 0.13f)), h * 0.05f)
     }
 }
 

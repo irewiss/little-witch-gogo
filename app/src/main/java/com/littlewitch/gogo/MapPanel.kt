@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -124,6 +125,8 @@ class MapState(
     val trailFrac: Float = 0f,
     /** The Trail grows the ley line into the fog: her head sits on its growing end. */
     val trailExploring: Boolean = false,
+    /** The tutorial keeps her in Kamouhnarimon until the Tea Garden's first ash is cleared: no walks offered. */
+    val homeLocked: Boolean = false,
     /** Points the whole current ley line needs (for "1,240 / 3,000 steps"). */
     val leySpan: Long? = null,
 )
@@ -537,6 +540,10 @@ private fun LocationCard(loc: Location, st: MapState, onTarget: (Int) -> Unit, o
                     note("Ley line: ${nf.format((span - toNext).coerceAtLeast(0))} / ${nf.format(span)} steps. Research counts too.")
                 }
                 note("Nobody can teleport into a place they have never seen.")
+                if (st.homeLocked) {
+                    note("First, clear the ash in the Tea Garden. Gogo stays in Kamouhnarimon until then.")
+                    return@Column
+                }
                 when {
                     heading -> CardButton("Destination ✓", enabled = false) {}
                     isNext -> CardButton("Walk toward it", modifier = Modifier.tutorialTarget("walk")) { onWalkThere(loc.id) }
@@ -569,8 +576,8 @@ private fun LocationCard(loc: Location, st: MapState, onTarget: (Int) -> Unit, o
                     if (pair.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
-            note("📌 marks where she comes back after walks. With no pin, she roams.")
-            if (!gogoHere) {
+            note("Tap the emerald on a Scene to make it her home base: she comes back there after walks. With none chosen, she moves between Scenes.")
+            if (!gogoHere && !st.homeLocked) {
                 if (heading) note(if (st.outing) "Destination ✓ She's on her way." else "Destination ✓ She heads there on her next walk.")
                 else CardButton(when {
                     st.mode == Mode.FOCUS -> "Leave Focus and walk here"
@@ -605,8 +612,30 @@ private fun SceneTile(p: Place, thumb: ImageBitmap?, here: Boolean, locked: Bool
             Text(sub, color = ink.copy(alpha = 0.75f), fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 15.sp,
                 lineHeight = 16.sp, maxLines = 2)
         }
-        if (!locked) Text("📌", fontSize = 17.sp, modifier = Modifier.alpha(if (pinned) 1f else 0.25f)
-            .clip(RoundedCornerShape(12.dp)).clickable(onClick = onPin).padding(4.dp))
+        // Her home base (Raphael, 2026-12-09: a discreet emerald instead of a red pin): lit when chosen, faint otherwise.
+        if (!locked) Box(Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = onPin).padding(5.dp)) {
+            EmeraldGem(pinned, Modifier.size(16.dp, 18.dp))
+        }
+    }
+}
+
+/** A small cut emerald: filled and glinting when [on], a faint outline when off. */
+@Composable
+private fun EmeraldGem(on: Boolean, modifier: Modifier) {
+    androidx.compose.foundation.Canvas(modifier) {
+        val w = size.width; val h = size.height
+        val outline = androidx.compose.ui.graphics.Path().apply {
+            moveTo(w * 0.3f, 0f); lineTo(w * 0.7f, 0f); lineTo(w, h * 0.3f); lineTo(w, h * 0.7f)
+            lineTo(w * 0.7f, h); lineTo(w * 0.3f, h); lineTo(0f, h * 0.7f); lineTo(0f, h * 0.3f); close()
+        }
+        val dark = Color(0xFF0E6B45)
+        if (on) {
+            drawPath(outline, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFF7FE6B0), Color(0xFF1FA463), dark)))
+            drawRect(Color.White.copy(alpha = 0.35f), Offset(w * 0.3f, h * 0.22f), androidx.compose.ui.geometry.Size(w * 0.4f, h * 0.56f))
+            drawPath(outline, dark, style = androidx.compose.ui.graphics.drawscope.Stroke(w * 0.08f))
+        } else {
+            drawPath(outline, dark.copy(alpha = 0.45f), style = androidx.compose.ui.graphics.drawscope.Stroke(w * 0.09f))
+        }
     }
 }
 
