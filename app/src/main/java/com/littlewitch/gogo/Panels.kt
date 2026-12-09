@@ -382,7 +382,7 @@ fun GrimoirePanel(foundIds: List<String>, explore: Levels.Lv, research: Levels.L
                   onClose: () -> Unit, startOn: Discovery? = null, onBrew: (Recipe) -> Unit = {},
                   /** Chapter 1: the Story section (2026-12-09). */
                   storyNew: Set<String> = emptySet(), storyTick: Int = 0, startStory: String? = null,
-                  onReplay: (List<List<String>>) -> Unit = {}, onGive: () -> Unit = {}) {
+                  onReplay: (String) -> Unit = {}, onGive: () -> Unit = {}) {
     val ctx0 = LocalContext.current
     val have = remember(foundIds) { foundIds.toSet() }
     // The Story tab opens first when the story has something new (or a chapter page was asked for).
