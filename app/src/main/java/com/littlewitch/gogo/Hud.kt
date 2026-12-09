@@ -98,7 +98,7 @@ fun TitlePlaque(title: String, subtitle: String, modifier: Modifier = Modifier, 
     }
     if (onMap != null) {
         Row(
-            Modifier.offset(x = 112.dp, y = (-7).dp)
+            Modifier.offset(x = 112.dp, y = (-7).dp).tutorialTarget("map")
                 .clip(androidx.compose.foundation.shape.RoundedCornerShape(bottomStart = 10.dp, bottomEnd = 10.dp))
                 .background(HudBrown.copy(alpha = 0.92f))
                 .padding(start = 8.dp, end = 10.dp, top = 3.dp, bottom = 3.dp),

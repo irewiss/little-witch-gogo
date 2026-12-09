@@ -16,39 +16,34 @@ JOURNAL - CHAPTER 1: TEA FOR TWO
 ======================================================================
 
 ----------------------------------------------------------------------
-BEAT 1 - The voice in the ether [Tier 0]
+BEAT 1 - Someone answered [Tier 0]
 ----------------------------------------------------------------------
-N: You have heard a voice calling you through the ether. Maybe it was in a dream. Maybe you were awake. Maybe a little of both.
-N: Tonight, it doesn't fade. It comes closer, warm as a cup held in both hands, until she is right beside you.
+N: Every night for months, Gogo has sent a small spell out through her crystal eye, looking for anyone who might still be there. Every night, nothing answered.
+N: Tonight, something does. It is you.
 
-JOURNAL: "The voice in the ether"
-You had heard it before. A voice, calling you through the ether. Maybe it was in a dream. Maybe you were awake, doing something ordinary, and it slipped in between two thoughts the way a draught slips under a door. Maybe it was a little of both.
+JOURNAL: "Someone answered"
+You had heard it before: a voice calling you from very far away. You heard it at night, mostly, between sleeping and waking, and you never knew who it was.
 
-At first it was barely a voice at all: a warmth at the edge of hearing, like someone saying your name in the next room. You would turn your head, and there would be nothing there but the ordinary sounds of your own life.
+Tonight the voice doesn't fade. It grows closer and clearer, until you can hear a girl breathing hard, as if she had run to answer a door.
 
-Tonight, it doesn't fade. It comes closer, the way a lantern comes closer along a dark path, slowly and then all at once, until it is as clear and as near as if she were sitting across the table from you.
+> Hello? Is someone there?
+> You are. You can hear me. And I can see you, through my eye.
 
-> Oh! Oh, it worked. Hello. Please don't be afraid.
+You can smell her room before you can see it: black tea, old paper, candle wax. Under all of it there is a cool, green smell, like rain on stone. Later, you will learn that it is the smell of her eye. It is a crystal, green as an emerald, and it glows a little when she uses it.
 
-You can smell her room before you can see it. Tea leaves, black and a little smoky. Old paper, and the soft grey dust that only lives in libraries. Candle wax. And under all of it, something you have never smelled before and have no name for, cool and green and faintly mineral, like rain on a stone that has never once been rained on.
+> I'm sorry. Give me a moment. I've called out every night for a very long time, and nobody ever answered. I stopped counting the days, because the number was getting too big.
 
-Later, you will learn that it is the smell of her eye.
+She is quiet for a while. You hear her wipe her face with her sleeve. When she speaks again, her voice is steady.
 
-> My name is Gogo. I'm a witch. Well, an apprentice witch. Well... the only witch.
-> It's complicated, and I promise I'll explain everything. After tea.
+> My name is Gogo. I'm a witch. A clumsy one, and the only one left in Kamouhnarimon. The red crystals took everyone else.
+> I'm going to find out why the red crystal began to grow, and then I'm going to undo what it did to this village and to everyone in it. I decided that on my first night alone here, and I haven't changed my mind since.
+> I can't do it by myself. I've tried. But you can see me and hear me, and that is more help than I've had in a long time. Will you help me?
 
-Her voice is young and quick and a little out of breath, as if she ran to answer the door. When she says "the only witch", her voice stops for half a heartbeat. Then she carries on, brightly, the way you carry on after tripping on a step in front of someone.
+You say yes. She lets out a long breath. Behind her, a kettle begins to sing. She sets two cups on the table and counts them out loud, as if she wants to be sure.
 
-> I've been reaching out through my eye every night for months. All I ever touched was rock, and roots, and once, I think, a very surprised mole.
-> And now there's you. You're definitely not a dragon. That's good news. I've been trying to talk to one for months, and they're terrible at conversation.
+> Thank you. I'm going to make tea for two. You don't have to drink yours.
 
-Somewhere behind her voice, a kettle begins to sing. A cupboard opens. Two cups are set down on wood. She counts them out loud, under her breath, as if she wants to be sure. Beyond the kettle and beyond her walls, something else is humming, low and steady and very far away. She doesn't seem to notice it. Perhaps she stopped noticing it long ago, the way you stop hearing a clock in a room you live in.
-
-> I'm going to make tea for two, and you're going to let me pretend you're drinking yours.
-
-Where she is, why she is alone, what she means by "the only witch": all of that can wait. A stranger, very far away, has just poured you a cup of tea, and she is waiting, with great politeness and very little patience, to see whether you will stay.
-
-You stay. And for the first time in a long time, a little witch drinks her tea in company.
+Far off, beyond the walls of her atelier, something hums, low and steady. She doesn't seem to hear it any more. She tells you that a red crystal is hidden somewhere in the atelier, that she can feel it, and that she wants to find it with you.
 
 Locked teaser: "Mending. Written when Gogo purifies her first red crystal."
 
@@ -56,11 +51,11 @@ Locked teaser: "Mending. Written when Gogo purifies her first red crystal."
 ----------------------------------------------------------------------
 BEAT 2 - Mending [Tier 0]
 ----------------------------------------------------------------------
-N: On her windowsill, a red crystal glows, warm as a coal, brighter than the candle beside it.
+N: On her desk, a red crystal from the Magic Circle glows, warm as a coal, brighter than the candle beside it.
 N: Gogo picks it up in both hands, closes her ordinary eye, and looks at it with the other one.
 
 JOURNAL: "Mending"
-It is late, and the candle has burned down to a stub, so the brightest thing in the atelier is the red crystal on the windowsill. It is no bigger than a plum stone. It throws more light than the candle does, a warm, rosy light that makes the room feel cosier than it is, and it hums faintly, the way they all do at night.
+It is late, and the candle has burned down to a stub, so the brightest thing in the atelier is the red crystal she dug out of the Magic Circle. It is no bigger than a plum stone. It throws more light than the candle does, a warm, rosy light that makes the room feel cosier than it is, and it hums faintly, the way they all do at night.
 
 Gogo sits cross-legged on the floor with the crystal in her cupped hands. She closes her ordinary eye. Her other eye, the green one, glows softly in the dark, the colour of shallow sea water with the sun on it.
 
@@ -80,6 +75,29 @@ Then she goes quiet, and looks out of the window at the dark, where the Observat
 You don't know yet why the garden is under ash, or what happened to the Observatory roof. You know that she asked, and that she is holding the turquoise stone very tightly while she waits.
 
 You say yes. She writes "Tea for Two" at the top of a clean page, and underlines it twice.
+
+Locked teaser: "The road to Mouhtsue. Written on the first Trail."
+
+
+----------------------------------------------------------------------
+BEAT t1 - The road to Mouhtsue [Tier 0]
+----------------------------------------------------------------------
+N: For the first time in a long while, Gogo walks out of Kamouhnarimon. The road climbs toward the forest.
+
+JOURNAL: "The road to Mouhtsue"
+The road out of Kamouhnarimon climbs between pine trees, and Gogo walks it quickly, with her bag bumping against her hip. She has not been this far from home in a long time. She keeps looking back at the roofs of the village, and then she stops looking back.
+
+> We're going to Mouhtsue. It's a forest town, two valleys from here.
+> Red crystal grows thick along this road. It follows the old ley lines. We should find some on the way, and every crystal we find is one more we can purify.
+
+Along the edge of the road, small red points glint in the moss, the way frost glints in the morning. She stops at the first one and digs it out with her fingers.
+
+> In the middle of Mouhtsue there's an old temple, overgrown now. The forest people kept their records there: births, harvests, storms, everything. If anyone wrote down what happened in the year the red crystal began to grow, it will be in that temple.
+> That's where we start looking for answers.
+
+She walks on. Somewhere below the road, a stream runs over stones, and she walks a little faster.
+
+> And if there's a river on the way, tell me before I step in it. Please.
 
 Locked teaser: "Someone in the crystal. Written when Gogo purifies her second red crystal."
 

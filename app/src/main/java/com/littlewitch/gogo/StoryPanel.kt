@@ -71,7 +71,7 @@ sealed class StoryNode(val key: String, val label: String) {
 /** The Location each beat happened in, for "What Gogo said here" on the place pages. */
 private val BEAT_LOC = mapOf(
     "1" to 9, "2" to 9, "3" to 9, "4" to 9, "7" to 9, "7b" to 9, "13" to 9, "14t" to 9,
-    "5" to 8, "6" to 8, "11" to 8, "9b" to 8,
+    "5" to 8, "6" to 8, "11" to 8, "9b" to 8, "t1" to 8,
     "8" to 11, "9s" to 11, "9" to 11, "12" to 11,
     "10" to 14,
 )
@@ -233,7 +233,7 @@ fun GoalList(tick: Int, onGive: () -> Unit) {
     }
     val complete = Chapter.complete(ctx)
     val first = Chapter.done(ctx, "2")
-    Goal(first, "Purify the red crystal on the windowsill")
+    Goal(first, "Purify your first red crystal")
     if (!first) {
         // The rest of the quest opens once Gogo has told the player about the garden (beat 2).
         Text("Research at home purifies one red crystal every 10 minutes. More goals appear as the story goes on.",

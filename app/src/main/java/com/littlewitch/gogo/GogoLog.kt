@@ -107,6 +107,8 @@ object GogoLog {
         Atlas.clear(ctx)
         Craft.clear(ctx)
         Chapter.reset(ctx)
+        Atlas.resetScenes(ctx)
+        Tutorial.reset(ctx)
     }
 
     @Synchronized

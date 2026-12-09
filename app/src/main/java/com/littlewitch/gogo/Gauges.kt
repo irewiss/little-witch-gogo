@@ -250,7 +250,7 @@ fun ModeSwitch(mode: Mode, sub: String, boost: Boolean, modifier: Modifier = Mod
                     .padding(horizontal = 8.dp, vertical = 1.dp))
         }
         BoxWithConstraints(
-            Modifier.width(212.dp).height(48.dp)
+            Modifier.width(212.dp).height(48.dp).tutorialTarget("mode")
                 .clip(RoundedCornerShape(24.dp)).background(HudBrown.copy(alpha = 0.93f))
                 .border(2.dp, Brush.verticalGradient(listOf(Brass1, Brass3)), RoundedCornerShape(24.dp))
                 .pointerInput(mode) {

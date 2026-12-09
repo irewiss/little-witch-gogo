@@ -123,9 +123,86 @@ object Atlas {
 
     fun locationOf(p: Place): Location? = playable.firstOrNull { p in it.scenes || p == it.hidden }
 
-    /** Open Scenes of a Location: the 3 open ones, plus the Hidden one once Research is high enough. */
-    fun scenes(loc: Location, researchLv: Int): List<Place> =
-        loc.scenes + listOfNotNull(loc.hidden?.takeIf { researchLv >= loc.hiddenResearch })
+    /** Open Scenes of a Location: the ones found so far, plus the Hidden one once Research is high enough. */
+    fun scenes(ctx: Context, loc: Location, researchLv: Int): List<Place> =
+        loc.scenes.filter { sceneOpen(ctx, it) } + listOfNotNull(loc.hidden?.takeIf { researchLv >= loc.hiddenResearch })
+
+    // ---- Scene locks (scene-unlock loop, Raphael 2026-12-09)
+    // Arriving in a Location opens its first Scene. Explore in the last open Scene searches for the red crystal
+    // that has grown over the link to the next one; digging it out opens that Scene, and Gogo keeps the crystal.
+
+    private fun openSet(ctx: Context): Set<String> {
+        val p = prefs(ctx)
+        if (!p.contains("scenesOpen")) {
+            // Saves from before the scene locks keep every Scene they could already reach.
+            val all = if (Chapter.started(ctx)) playable.flatMap { it.scenes }.map { it.id }.toSet() else emptySet()
+            p.edit().putStringSet("scenesOpen", all).apply()
+            return all
+        }
+        return p.getStringSet("scenesOpen", emptySet()) ?: emptySet()
+    }
+
+    /** The first Scene of a Location is open whenever the Location is; the others once found. */
+    fun sceneOpen(ctx: Context, p: Place): Boolean {
+        val loc = locationOf(p) ?: return true
+        if (p == loc.hidden || p == loc.scenes.firstOrNull()) return true
+        return p.id in openSet(ctx)
+    }
+
+    fun openScene(ctx: Context, p: Place) {
+        val s = openSet(ctx) + p.id
+        prefs(ctx).edit().putStringSet("scenesOpen", s).apply()
+    }
+
+    /** Runs the save migration now (before the first story beat can fire). */
+    fun migrateScenes(ctx: Context) { openSet(ctx) }
+
+    /** A new game: only the first Scene of each Location is open. */
+    fun resetScenes(ctx: Context) = prefs(ctx).edit().putStringSet("scenesOpen", emptySet()).remove("searchAt").apply()
+
+    /** The first locked Scene of [loc], or null when all are open. */
+    fun nextLocked(ctx: Context, loc: Location): Place? = loc.scenes.firstOrNull { !sceneOpen(ctx, it) }
+
+    /** Where Explore searches in [loc]: the Scene just before its first locked one. Null when every Scene is open. */
+    fun searchScene(ctx: Context, loc: Location): Place? {
+        val i = loc.scenes.indexOfFirst { !sceneOpen(ctx, it) }
+        return if (i <= 0) null else loc.scenes[i - 1]
+    }
+
+    /**
+     * Explorer points a search needs (idle Explore gives 67 a minute; real steps count one each).
+     * Home is the tutorial: 1 minute (the Atelier's search is 2 seconds, see [searchMinMs]).
+     * Then 10, 15, 20 minutes in the second, third and fourth Location.
+     */
+    fun searchNeed(ctx: Context, at: Place): Long {
+        val loc = locationOf(at) ?: return 0
+        if (loc.id == HOME_ID) return if (at == Places.ATELIER) 0 else GogoLog.IDLE_STEPS_PER_MIN
+        val i = opened(ctx).indexOfFirst { it.id == loc.id }.coerceAtLeast(1)
+        return (5 + 5 * i) * GogoLog.IDLE_STEPS_PER_MIN
+    }
+    fun searchMinMs(at: Place): Long = if (at == Places.ATELIER) 2_000L else 0L
+
+    /** How far the search in [at] has got, 0..1. The first call for a Scene starts its search. */
+    fun searchProgress(ctx: Context, at: Place, points: Long, now: Long = System.currentTimeMillis()): Float {
+        val p = prefs(ctx)
+        if (p.getString("searchAt", null) != at.id) {
+            p.edit().putString("searchAt", at.id).putLong("searchBase", points).putLong("searchStart", now).apply()
+        }
+        val need = searchNeed(ctx, at)
+        val minMs = searchMinMs(at)
+        val byPts = if (need <= 0) 1f else (points - p.getLong("searchBase", points)).toFloat() / need
+        val byTime = if (minMs <= 0) 1f else (now - p.getLong("searchStart", now)).toFloat() / minMs
+        return minOf(byPts, byTime).coerceIn(0f, 1f)
+    }
+
+    /** The search in [at] is over: the next Scene opens. Returns it. */
+    fun finishSearch(ctx: Context, at: Place): Place? {
+        val loc = locationOf(at) ?: return null
+        val next = nextLocked(ctx, loc) ?: return null
+        openScene(ctx, next)
+        prefs(ctx).edit().remove("searchAt").apply()
+        return next
+    }
 
     // ---- player choices
     /** A Location tapped on the Map: walks head there (or the ley line grows there). 0 = none, she wanders. */

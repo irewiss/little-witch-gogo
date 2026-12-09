@@ -69,11 +69,27 @@ object Chapter {
 
     // ---- Gogo's lines for each beat (plan v5). Each inner list is one group of bubbles.
     private val LINES: Map<String, List<List<String>>> = mapOf(
+        // The first meeting (Raphael, 2026-12-09: more emotional, never cringe; she is set on mending the world and thinks you can help).
         "1" to listOf(listOf(
-            "Hello? Is someone... there?",
-            "It worked. It actually worked. I've been reaching out through my eye every night for months, and all I ever touched was rock, and roots, and once, I think, a very surprised mole.",
-            "And now there's you. You're definitely not a dragon. That's good news. I've been trying to talk to one for months, and they're terrible at conversation.",
-            "I'm Gogo. I don't get many visitors. I'm going to make tea for two, and you're going to let me pretend you're drinking yours.",
+            "Hello? Is someone there?",
+            "You are. You can hear me. And I can see you, through my eye.",
+            "I'm sorry. Give me a moment. I've called out every night for a very long time, and nobody ever answered. I stopped counting the days, because the number was getting too big.",
+        ), listOf(
+            "My name is Gogo. I'm a witch. A clumsy one, and the only one left in Kamouhnarimon. The red crystals took everyone else.",
+            "I'm going to find out why the red crystal began to grow, and then I'm going to undo what it did to this village and to everyone in it. I decided that on my first night alone here, and I haven't changed my mind since.",
+            "I can't do it by myself. I've tried. But you can see me and hear me, and that is more help than I've had in a long time. Will you help me?",
+        ), listOf(
+            "Thank you. I'm going to make tea for two. You don't have to drink yours.",
+            "Let's start right here. There's a red crystal somewhere in this room. I can feel it humming. Press Explore, and I'll find it.",
+        )),
+        // The first Trail, 30 seconds after setting off (Raphael, 2026-12-09).
+        "t1" to listOf(listOf(
+            "We're going to Mouhtsue. It's a forest town, two valleys from here.",
+            "Red crystal grows thick along this road. It follows the old ley lines. We should find some on the way, and every crystal we find is one more we can purify.",
+        ), listOf(
+            "In the middle of Mouhtsue there's an old temple, overgrown now. The forest people kept their records there: births, harvests, storms, everything. If anyone wrote down what happened in the year the red crystal began to grow, it will be in that temple.",
+            "That's where we start looking for answers.",
+            "And if there's a river on the way, tell me before I step in it. Please.",
         )),
         "2" to listOf(listOf(
             "Look. It stopped humming.",
@@ -167,7 +183,7 @@ object Chapter {
     private const val TOMO_LANTERNS = "Wait. I know these lanterns. I saw them in one of the memories: the ladder, the hands that smelled of wax. They were his."
 
     /** The order of the Journal (9b sits between 9 and 10 once written). */
-    val JOURNAL_ORDER = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "9b", "10", "11", "12", "13", "14")
+    val JOURNAL_ORDER = listOf("1", "2", "t1", "3", "4", "5", "6", "7", "8", "9", "9b", "10", "11", "12", "13", "14")
     /** Spoiler tier of each Journal entry. */
     fun beatTier(id: String) = if (id in setOf("13", "14", "14t", "9b")) 1 else 0
     /** Gogo's bubbles for a beat (for replays in the Grimoire). */
@@ -264,6 +280,8 @@ object Chapter {
         val water: Boolean = false,
         /** True on the check right after the app was opened. */
         val opened: Boolean = false,
+        /** Seconds since she set off on the Trail she is on (0 when not on a Trail). */
+        val trailSecs: Long = 0,
     )
 
     /** One beat that just fired: the UI plays its narration and bubbles, and shows any page or card. */
@@ -293,19 +311,20 @@ object Chapter {
             setFlag(ctx, "questGiven")
             if (!done(ctx, "2")) setQuestNote(ctx, NEW_QUEST)
         }
+        // The tutorial's two beats play at once, whatever the gap: the first purification, then the first Trail.
+        if (done(ctx, "1") && !done(ctx, "2") && purified(ctx) >= 1) { mark(ctx, "2"); return fire(ctx, "2", page = PAGE_MENDING, quest = NEW_QUEST) }
+        if (!done(ctx, "t1") && done(ctx, "2") && n.place == Places.TRAIL && n.trailSecs >= 30 && !Atlas.isOpen(ctx, Atlas.FOREST)) { mark(ctx, "t1"); return fire(ctx, "t1") }
         if (done(ctx, "1") && now - p.getLong("lastBeat", 0) < BEAT_GAP_MS) return null
         fun d(id: String) = done(ctx, id)
         val inLoc = { id: Int -> loc?.id == id && n.place != Places.TRAIL }
 
         if (!d("1")) {
             mark(ctx, "1")
-            GogoLog.addRed(ctx, 1)
-            GogoLog.log(ctx, LogEntry(now, Kind.HELLO, "Something answered", "Something answered Gogo's reaching spell: you. She made tea for two, just in case."))
-            GogoLog.log(ctx, LogEntry(now, Kind.CHEST, "1 red crystal", "On the windowsill: one red crystal, humming. Gogo wants to show you something."))
+            GogoLog.log(ctx, LogEntry(now, Kind.HELLO, "Someone answered", "After months of calling every night, Gogo's spell reached someone: you. She made tea for two."))
             setFlag(ctx, "questGiven")
+            // The first quest is the tutorial's: open every Scene of Kamouhnarimon. Tea for Two starts at beat 2.
             return fire(ctx, "1", quest = NEW_QUEST)
         }
-        if (!d("2") && purified(ctx) >= 1) { mark(ctx, "2"); return fire(ctx, "2", page = PAGE_MENDING, quest = UPDATED) }
         if (!d("3") && d("2") && fragments(ctx) >= 1) { mark(ctx, "3"); return fire(ctx, "3") }
         // Remembered: the names come back.
         if (!d("11") && d("3") && fragments(ctx) >= 5) { mark(ctx, "11"); return fire(ctx, "11", quest = UPDATED) }
@@ -441,7 +460,7 @@ object Chapter {
     // ---- test tools
     /** Fires the next beat now, whatever its condition (Settings, developer tools). */
     fun forceNext(ctx: Context): Fired? {
-        val order = listOf("1", "2", "3", "4", "5", "6", "7", "7b", "8", "9s", "9", "10", "11", "12", "13", "9b", "14", "14t")
+        val order = listOf("1", "2", "t1", "3", "4", "5", "6", "7", "7b", "8", "9s", "9", "10", "11", "12", "13", "9b", "14", "14t")
         val next = order.firstOrNull { !done(ctx, it) } ?: return null
         val p = prefs(ctx)
         when (next) {
@@ -458,10 +477,11 @@ object Chapter {
         val place = when (next) {
             "4" -> Places.CAVE; "5" -> Places.GROVE; "6" -> Places.GROVE; "7b" -> Places.SEASIDE; "8" -> Places.CARAVAN
             "9s" -> Places.SKY; "9" -> Places.GALAXY_DOME; "10" -> Places.UNNAMED_TEMPLE; "9b" -> Places.GRAND_LIBRARY
+            "t1" -> Places.TRAIL
             else -> Places.ATELIER
         }
         if (next == "14t") p.edit().putString("times", JSONObject(p.getString("times", "{}")!!).put("14", 0L).toString()).apply()
-        return check(ctx, Now(place, if (next == "4") TimeOfDay.NIGHT else TimeOfDay.DAY, 10, next == "7", next == "14", water = next == "7b", opened = true))
+        return check(ctx, Now(place, if (next == "4") TimeOfDay.NIGHT else TimeOfDay.DAY, 10, next == "7", next == "14", water = next == "7b", opened = true, trailSecs = 60))
     }
 
     fun reset(ctx: Context) = prefs(ctx).edit().clear().apply()

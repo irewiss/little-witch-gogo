@@ -539,7 +539,7 @@ private fun LocationCard(loc: Location, st: MapState, onTarget: (Int) -> Unit, o
                 note("Nobody can teleport into a place they have never seen.")
                 when {
                     heading -> CardButton("Destination ✓", enabled = false) {}
-                    isNext -> CardButton("Walk toward it") { onWalkThere(loc.id) }
+                    isNext -> CardButton("Walk toward it", modifier = Modifier.tutorialTarget("walk")) { onWalkThere(loc.id) }
                     else -> CardButton("Set as destination") { onTarget(loc.id) }
                 }
                 return@Column
@@ -548,18 +548,22 @@ private fun LocationCard(loc: Location, st: MapState, onTarget: (Int) -> Unit, o
             scenes.chunked(2).forEach { pair ->
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     pair.forEach { p ->
-                        val locked = p == loc.hidden && st.researchLv < loc.hiddenResearch
+                        val hiddenLocked = p == loc.hidden && st.researchLv < loc.hiddenResearch
+                        val unfound = !Atlas.sceneOpen(ctx, p)
+                        val locked = hiddenLocked || unfound
                         val here = p == st.currentScene
                         val pinned = st.stay && p == st.stayScene
                         SceneTile(p, thumbs[p], here, locked, pinned,
                             sub = when {
-                                locked -> "Research ${loc.hiddenResearch}"
+                                hiddenLocked -> "Research ${loc.hiddenResearch}"
+                                unfound -> Atlas.searchScene(ctx, loc)?.takeIf { Atlas.nextLocked(ctx, loc) == p }
+                                    ?.let { "Search ${it.name.replaceFirst("The ", "the ")} to open" } ?: "Not found yet"
                                 here -> "Gogo is here"
                                 st.outing -> "After this walk"
                                 else -> "Teleport"
                             },
                             onTap = { onTeleport(p) }, onPin = { onPin(if (pinned) null else p) },
-                            modifier = Modifier.weight(1f))
+                            modifier = Modifier.weight(1f).tutorialTarget("scene:${p.id}"))
                     }
                     if (pair.size == 1) Spacer(Modifier.weight(1f))
                 }
@@ -598,7 +602,7 @@ private fun SceneTile(p: Place, thumb: ImageBitmap?, here: Boolean, locked: Bool
             Text(p.name.removePrefix("The "), color = ink, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp,
                 lineHeight = 16.sp, maxLines = 2)
             Text(sub, color = ink.copy(alpha = 0.75f), fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 15.sp,
-                lineHeight = 16.sp, maxLines = 1)
+                lineHeight = 16.sp, maxLines = 2)
         }
         if (!locked) Text("📌", fontSize = 17.sp, modifier = Modifier.alpha(if (pinned) 1f else 0.25f)
             .clip(RoundedCornerShape(12.dp)).clickable(onClick = onPin).padding(4.dp))
@@ -606,8 +610,8 @@ private fun SceneTile(p: Place, thumb: ImageBitmap?, here: Boolean, locked: Bool
 }
 
 @Composable
-private fun CardButton(text: String, enabled: Boolean = true, onClick: () -> Unit) {
+private fun CardButton(text: String, enabled: Boolean = true, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Text(text, color = if (enabled) HudCream else HudCream.copy(alpha = 0.75f), fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 16.sp,
-        modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(if (enabled) HudBrown else HudBrown.copy(alpha = 0.55f))
+        modifier = modifier.clip(RoundedCornerShape(10.dp)).background(if (enabled) HudBrown else HudBrown.copy(alpha = 0.55f))
             .clickable(enabled = enabled, onClick = onClick).padding(horizontal = 14.dp, vertical = 7.dp))
 }
