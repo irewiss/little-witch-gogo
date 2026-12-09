@@ -2197,7 +2197,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             val cost = Mend.cost(ctx, place)
             val st = Mend.stage(ctx, place)
             val reward = if (place == Places.TEA_GARDEN) "The tea bushes are under this ash." else "Fully mended, finds here are one rarity better."
-            ConfirmScroll("Mend ${place.name}?",
+            ConfirmScroll("Mend ${place.name.replaceFirst("The ", "the ")}?",
                 (if (cost != null) "Stage ${st + 1} of ${Mend.STAGES}: $cost turquoise crystals set into the Magic Circle. " else "") +
                     (blocked ?: "You have ${GogoLog.turquoiseCrystals(ctx)}.") + " " + reward,
                 yes = if (blocked == null && cost != null) "Mend ($cost)" else "OK", no = "Not now",
