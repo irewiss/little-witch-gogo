@@ -65,7 +65,10 @@ object Tutorial {
      */
     fun oldSave(ctx: Context): Boolean = Chapter.started(ctx) || GogoLog.lifetimeSteps(ctx) > 0
 
-    fun done(ctx: Context): Boolean = prefs(ctx).getBoolean("done", false) || Chapter.done(ctx, "t1")
+    // Also over once the Tea Garden step is done and the ley line opened a second Location before the first Trail
+    // (research grows ley lines too): the "t1" beat only fires while Mouhtsue is still in the fog.
+    fun done(ctx: Context): Boolean = prefs(ctx).getBoolean("done", false) || Chapter.done(ctx, "t1") ||
+        (Atlas.opened(ctx).size > 1 && teaCleared(ctx))
 
     /** Settings: skip it. Every Scene of Kamouhnarimon opens, with the red crystals the searches would have given. */
     fun skip(ctx: Context) {
@@ -149,7 +152,14 @@ object Tutorial {
         }
         // Mend the Tea Garden's first stage with the crystal just purified (design doc, step 8).
         val tea = Places.TEA_GARDEN
-        if (Mend.stage(ctx, tea) == 0 && GogoLog.turquoiseCrystals(ctx) >= 1 && place != Places.TRAIL) {
+        if (!teaCleared(ctx) && GogoLog.turquoiseCrystals(ctx) < 1) {
+            // Spent elsewhere, or not purified yet: Focus makes the next one.
+            if (mapOpen) return null
+            return if (mode != Mode.FOCUS) Hint("mode", "I need one turquoise crystal for the tea garden. I purify one every 10 minutes of Focus.",
+                "Press Focus.", atX = 0.25f)
+            else Hint(null, "I need one turquoise crystal for the tea garden. I'm purifying one now: it takes 10 minutes of Focus.")
+        }
+        if (!teaCleared(ctx) && place != Places.TRAIL) {
             if (place != tea) {
                 return if (mapOpen) Hint("scene:${tea.id}", "Let's take the turquoise crystal to the old tea garden.", "Tap the Tea Garden to go there.")
                 else Hint("map", "A turquoise crystal can clear some of the ash in the old tea garden. Let's take it there.", "Open the map.")

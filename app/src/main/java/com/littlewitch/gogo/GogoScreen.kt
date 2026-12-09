@@ -1227,6 +1227,15 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     }
                     continue
                 }
+                // Arrived in a Location with a Scene still locked: the search there comes before the next Trail
+                // (scene-unlock loop). The walk ends here, without a teleport home, and the search takes over.
+                val tgtNow = Atlas.target(ctx)
+                if (wantsOut && force == Force.AUTO && (tgtNow == 0 || tgtNow == here.id) && Atlas.searchScene(ctx, here) != null) {
+                    outing = false
+                    trailTo = null
+                    refresh(liveCounter.takeIf { it >= 0 }, holdWalk = false)
+                    continue
+                }
                 // In a Scene she walked to: after another 600 steps, on to the next Trail.
                 if (wantsOut && force == Force.AUTO && outingStepsNow() - sceneSteps >= 2 * TRAIL_STEPS) {
                     startTrail(teleportIn = true)

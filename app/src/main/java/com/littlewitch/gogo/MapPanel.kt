@@ -551,6 +551,10 @@ private fun LocationCard(loc: Location, st: MapState, onTarget: (Int) -> Unit, o
                 }
                 return@Column
             }
+            if (st.homeLocked && loc.id != Atlas.HOME_ID) {
+                note("First, clear the ash in the Tea Garden. Gogo stays in Kamouhnarimon until then.")
+                return@Column
+            }
             if (st.outing) note("She's on a walk: she teleports when it ends.")
             scenes.chunked(2).forEach { pair ->
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
