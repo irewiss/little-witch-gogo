@@ -2144,8 +2144,10 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         val screenFree = !showWelcome && !titleUp && isResumed && away == null && replay == null && !windowOpen &&
             brewAsk == null && useAsk == null && !eraseAsk && !askStepsForExplore
         val storyBusy = narrText != null || talkLine != null || storyShown != null || chapterCard
-        LaunchedEffect(screenFree, findsWaiting, findsShown, storyBusy) {
-            if (screenFree && !storyBusy && findsShown == null && findsWaiting.isNotEmpty()) {
+        // The tutorial comes first: finds made during it wait until it is over.
+        val tutQuiet = remember(tutTick, storyTick, atlasTick, mendTick) { Tutorial.quiet(ctx) }
+        LaunchedEffect(screenFree, findsWaiting, findsShown, storyBusy, tutQuiet) {
+            if (screenFree && !storyBusy && !tutQuiet && findsShown == null && findsWaiting.isNotEmpty()) {
                 delay(600) // let the screen settle after a window closes
                 if (findsShown == null && findsWaiting.isNotEmpty()) {
                     findsShown = findsWaiting
@@ -2297,7 +2299,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             !eraseAsk && !askStepsForExplore && narrText == null && talkLine == null && storyShown == null && !chapterCard &&
             findsShown == null
         if (tutFree) {
-            val h = remember(tutTick, place, mode, outing, showMap, searchAt != null, storyTick, atlasTick) {
+            val h = remember(tutTick, place, mode, outing, showMap, searchAt != null, storyTick, atlasTick, crystals) {
                 Tutorial.hint(ctx, place, mode, outing, showMap, searchAt != null)
             }
             if (h != null) TutorialOverlay(h, onOk = { Tutorial.setFlag(ctx, "focusInfo"); tutTick++ })
