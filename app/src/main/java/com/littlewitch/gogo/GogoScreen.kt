@@ -1170,10 +1170,13 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 }
                 drinkPending -> { drinkPending = false; cycles(drinkAnim, 1) }
                 stirPending && charging -> {
-                    // A sleepy stir (the start of her stretch, and back), then she sleeps on.
+                    // Tapped while asleep: she wakes for a moment (yawn, rubs her eye, opens it and looks at you),
+                    // then dozes off again (Raphael, 2026-12-09).
                     stirPending = false
-                    playFrames(Anim.STRETCHING, 0 until 2)
+                    playFrames(Anim.STRETCHING, 0 until 3)
+                    delay(1_500)
                     playFrames(Anim.STRETCHING, 1 downTo 0)
+                    delay(Anim.STRETCHING.frameMs)
                     cycles(sleepAnim(), 2)
                 }
                 charging -> cycles(sleepAnim(), 2)

@@ -40,7 +40,7 @@ enum class Anim(
     /** Asleep hugging her knees, on her own: Pouic sleeps beside her on his own sheet (2026-12-05). */
     SLEEPING("sleeping", 8, 474, baseMs = 300),
     /** Asleep lying on her arms, with her own "Zzz" (sheet 6). Alternates with [SLEEPING] every 20 minutes. */
-    SLEEP_LIE("sleep_lie", 8, 483, baseMs = 300, frameW = 576),
+    SLEEP_LIE("sleep_lie", 8, 483, baseMs = 400, frameW = 576),
     /** Yawns, stretches, wakes up bright (sheet 6). Frames 1-2 are the sleepy stir. */
     STRETCHING("stretch", 8, 483),
     /** 16 frames, 4 steps (Raphael's sheet, 2026-12-09 11:31). */
@@ -116,7 +116,7 @@ enum class Anim(
     /** Pouic at home: sits, looks up and squeaks, with pauses in between. Faces right, toward Gogo. */
     POUIC_IDLE("pouic_idle", 8, 483, baseMs = 140, directional = true),
     /** Pouic asleep next to Gogo while she sleeps. */
-    POUIC_SLEEP("pouic_sleep", 4, 483, baseMs = 260, directional = true),
+    POUIC_SLEEP("pouic_sleep", 4, 483, baseMs = 400, directional = true),
     /** Pouic eats a fish, with hearts: now and then at home. */
     POUIC_EAT("pouic_eat", 8, 483, baseMs = 170, directional = true),
     /** Pouic spots something, pounces and lands with a sparkle: now and then at home. */
