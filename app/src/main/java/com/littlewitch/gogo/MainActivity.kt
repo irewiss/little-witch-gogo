@@ -48,7 +48,7 @@ class MainActivity : ComponentActivity() {
         if (intent.getBooleanExtra("demoData", false)) GogoLog.setPouic(this, true)
         if (intent.getBooleanExtra("mapDemo", false) && Atlas.opened(this).size < 2) Atlas.forceOpenNext(this)
         if (intent.getBooleanExtra("demoData", false) && Loot.collection(this).isEmpty()) {
-            Loot.add(this, Loot.items.filterIndexed { i, _ -> i % 3 != 1 })
+            Loot.add(this, Loot.items.filterIndexed { i, _ -> i % 3 != 1 }, announce = false)
             repeat(9) { Discoveries.discover(this) }
         }
         val skipTitle = intent.getBooleanExtra("skipWelcome", false)
@@ -56,7 +56,7 @@ class MainActivity : ComponentActivity() {
             // The game composes (and loads) under the title screen; START lifts the title away.
             var started by rememberSaveable { mutableStateOf(skipTitle) }
             Box(Modifier.fillMaxSize()) {
-                GogoScreen(resumes.intValue, resumed.value, startForce ?: Force.AUTO, startSettings, startPanel)
+                GogoScreen(resumes.intValue, resumed.value, !started, startForce ?: Force.AUTO, startSettings, startPanel)
                 if (!started) TitleScreen(onStart = { started = true })
             }
         }

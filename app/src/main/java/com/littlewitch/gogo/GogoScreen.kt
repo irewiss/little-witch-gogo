@@ -114,7 +114,7 @@ private const val PHONE_GOAL_MIN = 120L
 private const val TRAIL_STEPS = 300L
 
 @Composable
-fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = Force.AUTO, startSettings: Boolean = false, startPanel: String? = null) {
+fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = false, startForce: Force = Force.AUTO, startSettings: Boolean = false, startPanel: String? = null) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var place by remember { mutableStateOf(Atlas.lastScene(ctx) ?: Places.ATELIER) }
@@ -280,6 +280,9 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     var brewResultPending by remember { mutableStateOf<Pair<Boolean, Boolean>?>(null) }
     /** She came back with new finds: they go into her library, next time she is free at home. */
     var libraryPending by remember { mutableStateOf(false) }
+    /** Items gained and not shown yet (each with "first one ever"), and the ones in the open "Found!" pop-up. */
+    var findsWaiting by remember { mutableStateOf<List<Pair<Item, Boolean>>>(emptyList()) }
+    var findsShown by remember { mutableStateOf<List<Pair<Item, Boolean>>?>(null) }
     /** A recipe picked while exploring, waiting for "Stop exploring and craft in Focus mode?". */
     var brewAsk by remember { mutableStateOf<Recipe?>(null) }
     /** "Erase log" tapped in Settings, waiting for a yes. */
@@ -403,7 +406,15 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
         chestsPending = GogoLog.pendingChests(ctx)
         crystals = GogoLog.redCrystals(ctx) to GogoLog.turquoiseCrystals(ctx)
         entries = withContext(Dispatchers.IO) { GogoLog.entries(ctx) }
-        if (s.newEntries.any { it.kind == Kind.WALK && it.items.isNotEmpty() }) libraryPending = true
+        // New items wait for the "Found!" pop-up (the queue is kept on the phone, so finds made in the
+        // background or with the app closed show up on return). The library moment follows the pop-up.
+        withContext(Dispatchers.IO) { Loot.takeAnnounced(ctx) }.let { got ->
+            if (got.isNotEmpty()) {
+                // Never a second pop-up on top: new finds join the open one, or wait for the next.
+                val open = findsShown
+                if (open != null) findsShown = open + got else findsWaiting = findsWaiting + got
+            }
+        }
         s.newEntries.firstOrNull { it.kind == Kind.CRAFT }?.let { e ->
             val r = Craft.byId(e.items.firstOrNull())
             val ok = e.items.getOrNull(1) != "fail"
@@ -446,12 +457,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
             interrupt++
         }
         if (s.walkedSinceLast > 0 && !walking) {
-            val best = s.newEntries.filter { it.kind == Kind.WALK }.flatMap { it.items }
-                .mapNotNull { id -> Loot.items.firstOrNull { it.id == id } }.maxByOrNull { it.rarity }
-            if (best != null) {
-                sayCheckIn("Look what I found: ${best.name}!")
-                Sound.play(Sound.Sfx.FOUND)
-            }
+            // Her finds now come in the "Found!" pop-up, and she talks about them once it's closed.
             tapPending = true // a little "thinking about my finds" moment
             interrupt++
         }
@@ -991,11 +997,11 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                     sayCheckIn(Story.discoveryBubble(d))
                     cycles(if (Craft.oldBrewLook(ctx)) Anim.DISCOVERY else Anim.LIBRARY, 1)
                 }
-                libraryPending && !Craft.oldBrewLook(ctx) -> {
-                    // New finds from a walk go into her library (Raphael, 2026-12-08).
+                libraryPending -> {
+                    // After the "Found!" pop-up: new finds go into her library (Raphael, 2026-12-08 and 12-09).
+                    // Her line was said when the pop-up closed.
                     libraryPending = false
-                    sayCheckIn(Trips.toLibrary())
-                    cycles(Anim.LIBRARY, 1)
+                    cycles(if (Craft.oldBrewLook(ctx)) Anim.TREASURE else Anim.LIBRARY, 1)
                 }
                 brewResultPending != null -> {
                     // One more stir, then the result: a bottle or crystal (success), or smoke and a sulk (failure).
@@ -1200,6 +1206,15 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
     fun seeSteps() { seenSteps = stepsKey + stepsToday; prefs.edit().putString("seenStepsMenu", seenSteps).apply() }
     fun closeLog() { showLog = false; seeLog() }
     fun closeSteps() { showSteps = false; seeSteps() }
+    /** "Found!" closed: one line from Gogo, then the library moment (Raphael, 2026-12-09). */
+    fun closeFinds() {
+        val f = findsShown ?: return
+        findsShown = null
+        sayCheckIn(Story.afterFind(f))
+        libraryPending = true
+        interrupt++
+    }
+
     fun closeAll() {
         if (showLog) seeLog()
         if (showInventory) seeInventory()
@@ -1290,6 +1305,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
             eraseAsk -> eraseAsk = false
             replay != null -> replay = null
             away != null -> away = null
+            findsShown != null -> closeFinds()
             showGrimoire -> closeGrimoire()
             showCraft -> closeCraft()
             showInventory -> closeInventory()
@@ -1623,6 +1639,11 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
                     onTestNote = { DailyNote.send(ctx, DailyNote.line(ctx)) },
                     onOpenNext = { Atlas.forceOpenNext(ctx); atlasTick++ },
                     onFillIdle = { GogoLog.fillIdleForTest(ctx); idleToday = GogoLog.idleStepsToday(ctx); interrupt++ },
+                    onTestFind = { n ->
+                        // Test: n items found now; the pop-up shows once Settings is closed.
+                        Loot.add(ctx, List(n) { Loot.forWalk(0).first() })
+                        findsWaiting = findsWaiting + Loot.takeAnnounced(ctx)
+                    },
                     onCraftKit = { Craft.testKit(ctx); crystals = GogoLog.redCrystals(ctx) to GogoLog.turquoiseCrystals(ctx); entries = GogoLog.entries(ctx); craftTick++ },
                     onSync = { scope.launch { refresh() } },
                     onClear = { eraseAsk = true },
@@ -1682,6 +1703,23 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, startForce: Force = 
             AwayScroll(aw, onClose = { away = null },
                 onDiscovery = { d -> away = null; closeAll(); grimoireOn = d; showGrimoire = true },
                 onItem = { i -> away = null; closeAll(); invOn = i; showInventory = true })
+        }
+
+        // The "Found!" pop-up: only when the screen is free (no window, question, summary, replay or title),
+        // never two at once. Closing it gives one line and one animation for everything in it.
+        val screenFree = !showWelcome && !titleUp && isResumed && away == null && replay == null && !windowOpen &&
+            brewAsk == null && useAsk == null && !eraseAsk && !askStepsForExplore
+        LaunchedEffect(screenFree, findsWaiting, findsShown) {
+            if (screenFree && findsShown == null && findsWaiting.isNotEmpty()) {
+                delay(600) // let the screen settle after a window closes
+                if (findsShown == null && findsWaiting.isNotEmpty()) {
+                    findsShown = findsWaiting
+                    findsWaiting = emptyList()
+                }
+            }
+        }
+        findsShown?.let { f ->
+            FindScroll(f, onClose = { closeFinds() }, onItem = { i -> closeFinds(); closeAll(); invOn = i; showInventory = true })
         }
 
         if (showWelcome) {
@@ -1800,7 +1838,7 @@ private fun SettingsContent(
     muted: Boolean, onMuted: (Boolean) -> Unit,
     onSilent: Boolean, onOnSilent: (Boolean) -> Unit,
     uiScale: Float, onUiScale: (Float) -> Unit,
-    noteOn: Boolean, onNote: (Boolean) -> Unit, onTestNote: () -> Unit, onOpenNext: () -> Unit, onFillIdle: () -> Unit, onCraftKit: () -> Unit,
+    noteOn: Boolean, onNote: (Boolean) -> Unit, onTestNote: () -> Unit, onOpenNext: () -> Unit, onFillIdle: () -> Unit, onTestFind: (Int) -> Unit, onCraftKit: () -> Unit,
     onSync: () -> Unit, onClear: () -> Unit, devTools: Boolean,
 ) {
     Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -1874,6 +1912,8 @@ private fun SettingsContent(
             PillButton("Open next Location", onOpenNext)
             PillButton("Use up today's idle steps", onFillIdle)
             PillButton("Crafting test kit", onCraftKit)
+            PillButton("Find 1 item (pop-up test)", { onTestFind(1) })
+            PillButton("Find 6 items (pop-up test)", { onTestFind(6) })
         }
         val ctx = LocalContext.current
         var oldLook by remember { mutableStateOf(Craft.oldBrewLook(ctx)) }
