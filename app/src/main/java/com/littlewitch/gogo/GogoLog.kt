@@ -57,7 +57,7 @@ object GogoLog {
     val CHEST_STEPS = longArrayOf(500, 1_000, 1_500, 2_000, 3_000, 4_000, 5_000, 7_500, 10_000)
     private const val MAX_PENDING_CHESTS = 20
     /** Research minutes to purify one red crystal into a turquoise one. */
-    private const val PURIFY_MIN = 10L
+    const val PURIFY_MIN = 10L
 
     fun chestsFor(steps: Long): Int = CHEST_STEPS.count { steps >= it }
     /** Today's next chest threshold, or null when all nine are earned. */
@@ -506,6 +506,9 @@ object GogoLog {
         val life = p.getLong("lifetimeSteps", 0)
         life + (if (p.contains("realLifetime")) p.getLong("realLifetime", 0) else life) / 4 + p.getLong("leyMin", 0) * LEY_STEPS_PER_MIN
     }
+
+    /** Research minutes already put toward the next red crystal (one purifies every [PURIFY_MIN]). */
+    fun purifyMinutes(ctx: Context): Long = prefs(ctx).getLong("purifyMin", 0)
 
     fun pendingChests(ctx: Context): Int = prefs(ctx).getInt("chestsPending", 0)
     fun redCrystals(ctx: Context): Int = prefs(ctx).getInt("redCrystals", 0)

@@ -234,17 +234,6 @@ object Chapter {
     /** The Tea Garden's Mending Circle stages (Mend) record the turquoise given here. */
     fun setTurquoiseGiven(ctx: Context, n: Int) = prefs(ctx).edit().putInt("turqGiven", n.coerceIn(0, TURQUOISE_GOAL)).apply()
 
-    /** "Give to the garden": 10 turquoise crystals from the purse. */
-    @Synchronized
-    fun giveTurquoise(ctx: Context): Boolean {
-        if (!done(ctx, "2") || turquoiseGiven(ctx) >= TURQUOISE_GOAL) return false
-        if (!GogoLog.spendTurquoise(ctx, TURQUOISE_GOAL)) return false
-        prefs(ctx).edit().putInt("turqGiven", TURQUOISE_GOAL).apply()
-        GogoLog.log(ctx, LogEntry(System.currentTimeMillis(), Kind.CHEST, "10 turquoise crystals",
-            "Gogo worked ten turquoise crystals into the ash of the old tea garden. The ground felt warmer under her hands."))
-        return true
-    }
-
     /**
      * Red crystals purified (by research or a potion): every second one frees the next memory fragment,
      * at most 2 a day. Returns the log lines to add.
