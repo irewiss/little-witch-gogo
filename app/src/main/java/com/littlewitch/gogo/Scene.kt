@@ -111,9 +111,12 @@ fun DrawScope.drawScene(
         val c = layout.pt(g.at)
         val radius = g.radius * s * 1.6f
         val col = if (g.warm) WARM else COOL
+        // Under the ash or the mess, lamps and candles are out (indoor) or dimmed (outdoor) until the ring reaches them.
+        val lit = ash?.let { a -> a.unlit + (1f - a.unlit) * ashClear(layout, a, c) } ?: 1f
+        if (lit <= 0.01f) return@forEachIndexed
         drawCircle(
             brush = Brush.radialGradient(
-                listOf(col.copy(alpha = glowStrength * flicker), Color.Transparent), c, radius
+                listOf(col.copy(alpha = glowStrength * flicker * lit), Color.Transparent), c, radius
             ),
             radius = radius,
             center = c,
@@ -236,7 +239,20 @@ fun DrawScope.drawActors(
 
 
 /** The ash over a Scene: [art] is the ash painting (null: the painting greyed out), [reach] how far it is cleared. */
-class AshLayer(val art: ImageBitmap?, val reach: Float, val tint: Color = Color(0xFF5E5852))
+class AshLayer(val art: ImageBitmap?, val reach: Float, val tint: Color = Color(0xFF5E5852), val unlit: Float = 0.5f)
+
+/** How clean the ground is at [p]: 1 inside the cleared ring, 0 under the ash, soft at the edge (same shape as [drawAsh]'s hole). */
+private fun ashClear(layout: SceneLayout, ash: AshLayer, p: Offset): Float {
+    if (ash.reach <= 0f) return 0f
+    val place = layout.place
+    val c = layout.pt(place.circle)
+    val rx = place.circleRx * ash.reach * layout.scale
+    val ry = rx * ((place.circleRy / place.circleRx).coerceIn(0.25f, 1f) * 1.8f).coerceAtMost(1f)
+    val dx = (p.x - c.x) / rx
+    val dy = (p.y - c.y) / ry
+    val d = kotlin.math.sqrt(dx * dx + dy * dy)
+    return ((1f - d) / 0.28f).coerceIn(0f, 1f)
+}
 
 private fun DrawScope.drawAsh(layout: SceneLayout, bg: ImageBitmap, tod: TimeOfDay, ash: AshLayer) {
     val place = layout.place

@@ -1656,7 +1656,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             } else {
                 val ashOn = Mend.mendable(place) && place != Places.TEA_GARDEN && ashReach.value < 7.9f
                 drawScene(scene, b, tod, sprite, a, seconds, offsetX, flip, pouicSprite, pouicAnim, pouicDrawX,
-                    ash = if (ashOn) AshLayer(ashArt?.takeIf { it.first == place }?.second, ashReach.value, Color(Mend.damage(place).tint)) else null)
+                    ash = if (ashOn) AshLayer(ashArt?.takeIf { it.first == place }?.second, ashReach.value, Color(Mend.damage(place).tint),
+                        unlit = if (Mend.damage(place) == Mend.Damage.ASH) 0.5f else 0f) else null)
             }
             if (a == Anim.SLEEPING && cloudFrame >= 0) {
                 drawDreamCloud(scene, SpriteBank.cloud(ctx)[cloudFrame], offsetX, tod)
