@@ -1,6 +1,7 @@
 package com.littlewitch.gogo
 
 import android.content.Context
+import org.json.JSONArray
 import org.json.JSONObject
 import kotlin.random.Random
 
@@ -105,14 +106,36 @@ object Loot {
     private fun totalsJson(p: android.content.SharedPreferences): JSONObject =
         JSONObject(p.getString("totals", null) ?: p.getString("counts", "{}")!!)
 
+    /**
+     * [announce]: the finds wait in a queue for the "Found!" pop-up (Raphael, 2026-12-09).
+     * Test kits pass false. A queued "!id" is the first one ever found.
+     */
     @Synchronized
-    fun add(ctx: Context, found: List<Item>) {
+    fun add(ctx: Context, found: List<Item>, announce: Boolean = true) {
         if (found.isEmpty()) return
         val p = prefs(ctx)
         val o = JSONObject(p.getString("counts", "{}")!!)
         val t = totalsJson(p)
-        found.forEach { o.put(it.id, o.optInt(it.id, 0) + 1); t.put(it.id, t.optInt(it.id, 0) + 1) }
-        p.edit().putString("counts", o.toString()).putString("totals", t.toString()).apply()
+        val q = JSONArray(p.getString("announce", "[]")!!)
+        found.forEach {
+            if (announce) q.put((if (t.optInt(it.id, 0) == 0) "!" else "") + it.id)
+            o.put(it.id, o.optInt(it.id, 0) + 1); t.put(it.id, t.optInt(it.id, 0) + 1)
+        }
+        p.edit().putString("counts", o.toString()).putString("totals", t.toString()).putString("announce", q.toString()).apply()
+    }
+
+    /** Takes the finds waiting for the pop-up: each item, and whether it was the first one ever. */
+    @Synchronized
+    fun takeAnnounced(ctx: Context): List<Pair<Item, Boolean>> {
+        val p = prefs(ctx)
+        val q = JSONArray(p.getString("announce", "[]")!!)
+        if (q.length() == 0) return emptyList()
+        p.edit().remove("announce").apply()
+        return (0 until q.length()).mapNotNull { i ->
+            val s = q.optString(i)
+            val id = s.removePrefix("!")
+            items.firstOrNull { it.id == id }?.let { it to s.startsWith("!") }
+        }
     }
 
     /** Puts ingredients back in the bag (a failed brew): usable counts only, the "ever found" totals stay. */

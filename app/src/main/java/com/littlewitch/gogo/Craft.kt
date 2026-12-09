@@ -185,7 +185,7 @@ object Craft {
 
     /** Test tool: three of each outdoor ingredient, ten turquoise crystals, every recipe known. */
     fun testKit(ctx: Context) {
-        Loot.add(ctx, Loot.items.filter { it.source == Source.WALK }.flatMap { listOf(it, it, it) })
+        Loot.add(ctx, Loot.items.filter { it.source == Source.WALK }.flatMap { listOf(it, it, it) }, announce = false)
         GogoLog.addTurquoise(ctx, 10)
         prefs(ctx).edit().putBoolean("allKnown", true).apply()
     }

@@ -63,6 +63,43 @@ object Story {
         return if (found.isEmpty()) base else "$base Tucked between the pages: ${Loot.describe(found)}." + rarityShout(found)
     }
 
+    /** What Gogo says once the "Found!" pop-up is closed: one line for everything in it. */
+    fun afterFind(finds: List<Pair<Item, Boolean>>): String {
+        val best = finds.maxByOrNull { it.first.rarity }?.first ?: return ""
+        val anyNew = finds.any { it.second }
+        return when {
+            best.rarity == Rarity.LEGENDARY -> listOf(
+                "I can't believe we found this. I'm putting it somewhere very safe.",
+                "My hands are shaking. Look at it! Thank you for walking with me.",
+            )
+            best.rarity == Rarity.EPIC -> listOf(
+                "This one is special. I'll give it its own shelf.",
+                "I did a little dance. Don't tell anyone.",
+            )
+            best.rarity == Rarity.RARE -> listOf(
+                "A rare one! I'll write down where we found it.",
+                "Oh, this one is good. Careful, careful... on the shelf it goes.",
+            )
+            anyNew -> listOf(
+                "I've never found one of these before! I'll read about it tonight.",
+                "Something new for the collection! I'm making a label for it.",
+            )
+            finds.size >= 3 -> listOf(
+                "My pockets were full! Everything goes on the shelves now.",
+                "So many things! I'll sort them after tea.",
+            )
+            best.source == Source.STUDY -> listOf(
+                "It was tucked between the pages. I'll keep it with my notes.",
+                "Someone left this in the book for a reason. I'm keeping it.",
+            )
+            else -> listOf(
+                "Another one for the shelves. Thank you!",
+                "Into the library you go!",
+                "I'll find a good spot for it.",
+            )
+        }.pick()
+    }
+
     private fun rarityShout(found: List<Item>): String = when (found.maxOfOrNull { it.rarity }) {
         Rarity.LEGENDARY -> " LEGENDARY! Gogo dropped her tea."
         Rarity.EPIC -> " Epic find! She did a little dance."
