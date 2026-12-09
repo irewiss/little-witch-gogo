@@ -388,7 +388,7 @@ When the last piece comes, Gogo puts down the stone and covers her mouth with he
 
 > Kaede. I knew her, you know.
 
-She tells you about the market in Kamon, every second week: the yellow wagon by the fountain, the black velvet shelves, the crowd. She tells you that Kaede sold her parents the stone they gave her for her apprentice ceremony.
+She tells you about the market in Kamouhnarimon, every second week: the yellow wagon by the fountain, the black velvet shelves, the crowd. She tells you that Kaede sold her parents the stone they gave her for her apprentice ceremony.
 
 > And once, in front of the whole village, she had to choose between keeping her word to me and more gold than she had ever seen.
 > She chose the gold, for her children, and she said sorry to me with tears in her eyes. I was angry for about a day. I forgave her a long time ago.
@@ -483,7 +483,7 @@ KAMOUNARIMON
 Subtitle: "Home. The village under the Observatory steps."
 
 Before [Tier 0, first open]
-Before the red stones came, Kamounarimon was a market village at the foot of a steaming mountain. It had a fountain in the square, a canal with a little bridge, a bakery that sold honey cakes, and above it all, at the top of two hundred and twelve stone steps, the Observatory, the best building in the village. Every second week a trader's yellow wagon came and parked by the fountain, and half the village came out to look at what was on its shelves. The mountain steamed gently above the roofs, like a kettle left on a low fire, and everybody called it the Kettle. Gogo grew up here. She knows every bad step on the stairs by heart, and which ones are slippery with moss in the morning.
+Before the red stones came, Kamouhnarimon was a market village at the foot of a steaming mountain. It had a fountain in the square, a canal with a little bridge, a bakery that sold honey cakes, and above it all, at the top of two hundred and twelve stone steps, the Observatory, the best building in the village. Every second week a trader's yellow wagon came and parked by the fountain, and half the village came out to look at what was on its shelves. The mountain steamed gently above the roofs, like a kettle left on a low fire, and everybody called it the Kettle. Gogo grew up here. She knows every bad step on the stairs by heart, and which ones are slippery with moss in the morning.
 
 The Kettle at night [Tier 0, locked until: Gogo is home after dark]
 At night you can see the Kettle from every window in the village, a black shape against the stars. Once, the elder mages climbed it every season and camped on its sides for three nights, and their small fires burned on the mountainside where everyone could see them. Gogo still looks for those fires every night, out of habit. There haven't been any for a long time. The mountain is quiet now, and the ash on its slopes has started to grow grass.
@@ -520,7 +520,7 @@ The coast road at night [Tier 0, locked until: Gogo is in Fukuyamouh after dark]
 At night the caravans on the coast road stand in a long dark line above the sea, all turned the same way. The wind blows through their open doors and plays with the curtains. If you sit very still in the yellow wagon at the end of the line, you can hear the sea on the beach below, slow and heavy, and the gulls settling on the wagon roofs for the night. Gogo sat there once until the moon came up. She says it was nearly peaceful. She says the "nearly" was the sea's fault.
 
 Biscuit's field [Tier 0, locked until: Kaede is remembered]
-Above the coast road there is a field of clover with a broken fence, and in it lives a pony with a white blaze, very round and very content. His name is Biscuit. He used to pull a yellow wagon to Kamon and back every second week. Now he has all the clover in the world and nowhere he has to be. Gogo visits him with apples. He has never once remembered her, and she has never once minded.
+Above the coast road there is a field of clover with a broken fence, and in it lives a pony with a white blaze, very round and very content. His name is Biscuit. He used to pull a yellow wagon to Kamouhnarimon and back every second week. Now he has all the clover in the world and nowhere he has to be. Gogo visits him with apples. He has never once remembered her, and she has never once minded.
 
 ----------------------------------------------------------------------
 HIMOUHJI
@@ -528,7 +528,7 @@ HIMOUHJI
 Subtitle: "The temple on the mountain, a long climb east of home."
 
 Before [Tier 0, first arrival]
-Nobody in Kamon knew much about the temple on the mountain. It was older than the village, older than the Observatory, older than any book Gogo's teacher owned. A few pilgrims climbed up every summer and came back with sore legs and not much to say. Its name had been taken off its gate long before any of them were born, so people simply called it the temple with no name, and after a while that became its name. The climb takes most of a day. The air at the top tastes of snow, even in summer.
+Nobody in Kamouhnarimon knew much about the temple on the mountain. It was older than the village, older than the Observatory, older than any book Gogo's teacher owned. A few pilgrims climbed up every summer and came back with sore legs and not much to say. Its name had been taken off its gate long before any of them were born, so people simply called it the temple with no name, and after a while that became its name. The climb takes most of a day. The air at the top tastes of snow, even in summer.
 
 The courtyard at night [Tier 0, locked until: Gogo is in Himouhji after dark]
 At night the courtyard is so quiet that you can hear the gravel cooling. The stars come down very close up here, closer than anywhere else Gogo has been, and the old tea bush in the corner throws a long shadow across the stones. Inside, the carving on the back wall is too dark to see. But Gogo says her eye stays warm all night when she sleeps here, the way a hand stays warm when someone has been holding it.

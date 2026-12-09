@@ -42,7 +42,7 @@ object Atlas {
      */
     private val NAMES = listOf(
         "Moutakyushu", "Mouhkuoka", "Yamouhguchi", "Kumouhmoto", "Amoukusa", "Mouhyazaki", "Mougoshima", "Mouhtsue",
-        "Kamounarimon", "Matsuyamouh", "Fukuyamouh", "Mouhjiyama", "Mouhsaka", "Himouhji", "Mouhkkasho", "Aomouhri",
+        "Kamouhnarimon", "Matsuyamouh", "Fukuyamouh", "Mouhjiyama", "Mouhsaka", "Himouhji", "Mouhkkasho", "Aomouhri",
         "Mouhporo", "Mouhgata", "Fukushimouh", "Hamouhmouhtsu", "Okayamouh", "Wakayamouh", "Mouhrioka", "Mounhdai",
     )
     fun name(id: Int): String = NAMES[id - 1]
@@ -73,10 +73,7 @@ object Atlas {
     fun isOpen(ctx: Context, loc: Location) = opened(ctx).any { it.id == loc.id }
 
     /** Closed Locations a ley line can grow toward (none once the demo cap is reached). */
-    fun frontier(ctx: Context): List<Location> {
-        val o = opened(ctx)
-        return if (o.size >= DEMO_CAP) emptyList() else playable.filter { p -> o.none { it.id == p.id } }
-    }
+    fun frontier(ctx: Context): List<Location> = visibleFrontier(opened(ctx))
 
     /** The Location the ley line grows toward: the player's pick if it's in the fog, else the first one. */
     fun nextLocation(ctx: Context): Location? {
@@ -109,6 +106,19 @@ object Atlas {
     fun pointsToNext(ctx: Context, points: Long): Long? {
         val n = opened(ctx).size
         return if (n >= DEMO_CAP) null else (Levels.locationCost(n + 1) - points).coerceAtLeast(0)
+    }
+
+    /** Points the whole current ley line needs, from the last Location opened to the next one. */
+    fun leySpan(ctx: Context): Long? {
+        val n = opened(ctx).size
+        return if (n >= DEMO_CAP) null else Levels.locationCost(n + 1) - Levels.locationCost(n)
+    }
+
+    /** The fog Locations that show a "?" on the map: only the first Trail's goal (Mouhtsue) until she has been there. */
+    fun visibleFrontier(opened: List<Location>): List<Location> {
+        if (opened.size >= DEMO_CAP) return emptyList()
+        val fog = playable.filter { p -> opened.none { it.id == p.id } }
+        return if (opened.size <= 1) fog.filter { it.id == FOREST.id } else fog
     }
 
     fun locationOf(p: Place): Location? = playable.firstOrNull { p in it.scenes || p == it.hidden }

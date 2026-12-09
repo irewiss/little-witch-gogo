@@ -34,7 +34,7 @@ object Chapter {
         "A man in a grey coat pours a heap of gold on her counter for her whole wagon. She takes it. She tells herself it's for the children, and it is.",
         "She holds a shard to the light and thinks: this one hums like it's hungry. She sells it anyway.",
         "The caravans stop all at once on the coast road, every wagon turned the same way. She doesn't remember turning hers.",
-    ), "A yellow wagon, a pony called Biscuit, two children waiting at home. For twelve years she came to Kamon every second week and kept her word, until the day somebody offered her more gold than anyone could refuse.")
+    ), "A yellow wagon, a pony called Biscuit, two children waiting at home. For twelve years she came to Kamouhnarimon every second week and kept her word, until the day somebody offered her more gold than anyone could refuse.")
     val PEOPLE = listOf(TOMO, KAEDE)
 
     // ---- open questions

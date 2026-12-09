@@ -1680,7 +1680,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
 
         if (showMap) {
             val points = GogoLog.explorerPoints(ctx) + liveSinceSync
-            val st = remember(atlasTick, entries, here, place, outing, researchLv.level, mode, trailTo) {
+            val trailFrac = if (trailTo != null && !trailExploring) ((outingSteps - trailStartSteps).toFloat() / TRAIL_STEPS).coerceIn(0f, 1f) else 0f
+            val st = remember(atlasTick, entries, here, place, outing, researchLv.level, mode, trailTo, (trailFrac * 50).toInt(), (points / 25)) {
                 MapState(
                     opened = Atlas.opened(ctx), here = here, target = Atlas.target(ctx), next = Atlas.nextLocation(ctx),
                     leyFrac = Atlas.leyFrac(ctx, points), toNext = Atlas.pointsToNext(ctx, points),
@@ -1689,6 +1690,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     currentScene = place.takeIf { it != Places.TRAIL }, outing = outing,
                     mode = mode, legsTired = mode == Mode.EXPLORE && idleCapped,
                     heading = trailTo?.takeIf { outing && !trailExploring } ?: Atlas.byId(Atlas.target(ctx))?.takeIf { it.id != here.id },
+                    onTrail = place == Places.TRAIL, trailFrom = here, trailTo = trailTo, trailFrac = trailFrac,
+                    trailExploring = trailExploring, leySpan = Atlas.leySpan(ctx),
                 )
             }
             MapPanel(
@@ -1708,14 +1711,14 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 },
                 onTeleport = { p ->
                     Sound.play(Sound.Sfx.CLICK)
-                    if (Atlas.stay(ctx)) Atlas.setStayScene(ctx, p)
                     mapTeleport = p
                     interrupt++
                     showMap = false
                 },
-                onStay = { on ->
-                    Atlas.setStay(ctx, on)
-                    if (on && Atlas.stayScene(ctx) == null) Atlas.setStayScene(ctx, place.takeIf { it != Places.TRAIL } ?: Places.ATELIER)
+                onPin = { p ->
+                    Sound.play(Sound.Sfx.CLICK)
+                    Atlas.setStay(ctx, p != null)
+                    if (p != null) Atlas.setStayScene(ctx, p)
                     atlasTick++
                 },
                 onClose = { showMap = false; mapFocus = null },
