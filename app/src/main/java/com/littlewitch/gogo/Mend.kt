@@ -18,6 +18,23 @@ object Mend {
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("gogo_mend", Context.MODE_PRIVATE)
 
+    /**
+     * What happened to a Scene (Raphael, 2026-12-09): outdoor Scenes are under ash, indoor Scenes are a mess
+     * (dust, rubble, broken things), and the grove is a living place that has wilted. Same circle, same stages:
+     * only the art, the words and Gogo's animation change.
+     */
+    enum class Damage(val action: String, val done: String, val noun: String, val anim: Anim, val tint: Long) {
+        ASH("Sweep away the ash", "swept clean", "ash", Anim.PURIFY, 0xFF5E5852),
+        MESS("Tidy and repair", "repaired", "mess", Anim.SWEEP, 0xFF6B5E50),
+        LIVING("Heal the grove", "healed", "wilting", Anim.CIRCLE_SPELL, 0xFF6E5A2E),
+    }
+
+    fun damage(p: Place): Damage = when {
+        p == Places.GROVE -> Damage.LIVING
+        Places.isOutdoor(p) -> Damage.ASH
+        else -> Damage.MESS
+    }
+
     /** Saves from before the ash keep their Scenes clean (the Tea Garden still follows the story). */
     fun migrate(ctx: Context) {
         val p = prefs(ctx)
@@ -56,7 +73,7 @@ object Mend {
 
     /** What stops the next stage, in plain words, or null when Gogo can do it now. */
     fun blocker(ctx: Context, p: Place): String? {
-        val c = cost(ctx, p) ?: return "This place is mended."
+        val c = cost(ctx, p) ?: return "This place is already restored."
         if (p == Places.TEA_GARDEN) {
             if (!Chapter.done(ctx, "2")) return "Gogo hasn't told you about the garden yet."
             if (stage(ctx, p) == STAGES - 1 && !(Chapter.cuttings(ctx) == 3 && Chapter.peopleRemembered(ctx) == 2))
@@ -82,9 +99,14 @@ object Mend {
             next = stage(ctx, p) + 1
             prefs(ctx).edit().putInt(p.id, next).apply()
         }
+        val what = when (damage(p)) {
+            Damage.ASH -> if (next >= STAGES) "The last of the ash is gone." else "The ash pulled back from the circle"
+            Damage.MESS -> if (next >= STAGES) "The last of the rubble and dust is gone, and the broken things are whole again." else "The rubble and dust around the circle are cleared, and what was broken there is mended"
+            Damage.LIVING -> if (next >= STAGES) "Every branch is green again." else "Green came back to the roots and branches around the circle"
+        }
         GogoLog.log(ctx, LogEntry(now, Kind.CHEST, "$c turquoise crystals",
-            if (next >= STAGES) "Gogo set $c turquoise crystals into the Magic Circle of ${p.name}. The last of the ash is gone. The place is mended."
-            else "Gogo set $c turquoise crystals into the Magic Circle of ${p.name}. The ash pulled back from the circle (stage $next of $STAGES)."))
+            if (next >= STAGES) "Gogo set $c turquoise crystals into the Magic Circle of ${p.name}. $what ${p.name} is ${damage(p).done}."
+            else "Gogo set $c turquoise crystals into the Magic Circle of ${p.name}. $what (stage $next of $STAGES)."))
         // Loot caps follow the mended state.
         if (Atlas.lastScene(ctx) == p) Atlas.setScene(ctx, p)
         return next
@@ -106,16 +128,32 @@ object Mend {
         runCatching { loadAssetBitmap(ctx, "places/ash/${p.id}.webp") }.getOrNull()
 
     /** Gogo's line after a stage. In Kamouhnarimon the ash came from the Kettle when it erupted (Raphael, 2026-12-09: Book 1). */
-    fun line(p: Place, stage: Int): String = when {
-        Atlas.locationOf(p)?.id == Atlas.HOME_ID && stage == 1 ->
-            "This ash came down when the Kettle erupted. I never found the time to clear it. Now we're clearing it together."
-        stage >= STAGES -> listOf(
-            "Look at it. This is what ${p.name} looked like before. I'd almost forgotten.",
-            "There. ${p.name} is mended. It feels like the place can breathe again.",
-        ).random()
-        else -> listOf(
-            "The ash is pulling back. There's still a lot of it, but we've started.",
-            "See the ground around the circle? That's the real colour. More turquoise, and it keeps going.",
-        ).random()
+    fun line(p: Place, stage: Int): String {
+        val home = Atlas.locationOf(p)?.id == Atlas.HOME_ID
+        if (stage >= STAGES) return when (damage(p)) {
+            Damage.LIVING -> "Listen. The leaves are moving again. This grove is alive, and it's going to stay that way."
+            else -> listOf(
+                "Look at it. This is what ${p.name} looked like before. I'd almost forgotten.",
+                "There. ${p.name} is ${damage(p).done}. It feels like the place can breathe again.",
+            ).random()
+        }
+        return when (damage(p)) {
+            Damage.ASH -> if (home && stage == 1)
+                "This ash came down when the Kettle erupted. I never found the time to clear it. Now we're clearing it together."
+            else listOf(
+                "The ash is pulling back. There's still a lot of it, but we've started.",
+                "See the ground around the circle? That's the real colour. More turquoise, and it keeps going.",
+            ).random()
+            Damage.MESS -> if (home && stage == 1)
+                "Nobody has tidied in here since everyone was taken. I kept meaning to. It felt wrong to do it alone."
+            else listOf(
+                "One corner done. The turquoise mends what's broken; I do the sweeping.",
+                "Less dust, fewer broken pieces. It's starting to look like somebody lives here.",
+            ).random()
+            Damage.LIVING -> listOf(
+                "The roots near the circle are drinking again. I can feel it in the ground.",
+                "Green leaves, right around the circle. The rest of the grove is watching.",
+            ).random()
+        }
     }
 }

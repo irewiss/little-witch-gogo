@@ -236,7 +236,7 @@ fun DrawScope.drawActors(
 
 
 /** The ash over a Scene: [art] is the ash painting (null: the painting greyed out), [reach] how far it is cleared. */
-class AshLayer(val art: ImageBitmap?, val reach: Float)
+class AshLayer(val art: ImageBitmap?, val reach: Float, val tint: Color = Color(0xFF5E5852))
 
 private fun DrawScope.drawAsh(layout: SceneLayout, bg: ImageBitmap, tod: TimeOfDay, ash: AshLayer) {
     val place = layout.place
@@ -253,7 +253,7 @@ private fun DrawScope.drawAsh(layout: SceneLayout, bg: ImageBitmap, tod: TimeOfD
         m.timesAssign(sceneMatrix(tod, place.paintedAtNight))
         drawImage(bg, IntOffset.Zero, IntSize(bg.width, bg.height), dstOff, dstSize,
             colorFilter = ColorFilter.colorMatrix(m), filterQuality = FilterQuality.Low)
-        drawRect(Color(0xFF5E5852).copy(alpha = 0.42f), Offset(dstOff.x.toFloat(), dstOff.y.toFloat()),
+        drawRect(ash.tint.copy(alpha = 0.42f), Offset(dstOff.x.toFloat(), dstOff.y.toFloat()),
             Size(dstSize.width.toFloat(), dstSize.height.toFloat()))
     }
     if (ash.reach > 0f) {

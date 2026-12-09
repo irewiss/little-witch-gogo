@@ -958,7 +958,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 mendPending = false
                 Sound.play(Sound.Sfx.SPELL)
                 mendTick++
-                playFrames(Anim.PURIFY, 0 until Anim.PURIFY.frames)
+                val ma = Mend.damage(place).anim
+                playFrames(ma, 0 until ma.frames)
                 sayCheckIn(Mend.line(place, Mend.stage(ctx, place)))
                 if (place == Places.TEA_GARDEN) { storyTick++; ensureBg(place) }
                 tutTick++
@@ -1655,7 +1656,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             } else {
                 val ashOn = Mend.mendable(place) && place != Places.TEA_GARDEN && ashReach.value < 7.9f
                 drawScene(scene, b, tod, sprite, a, seconds, offsetX, flip, pouicSprite, pouicAnim, pouicDrawX,
-                    ash = if (ashOn) AshLayer(ashArt?.takeIf { it.first == place }?.second, ashReach.value) else null)
+                    ash = if (ashOn) AshLayer(ashArt?.takeIf { it.first == place }?.second, ashReach.value, Color(Mend.damage(place).tint)) else null)
             }
             if (a == Anim.SLEEPING && cloudFrame >= 0) {
                 drawDreamCloud(scene, SpriteBank.cloud(ctx)[cloudFrame], offsetX, tod)
@@ -1696,7 +1697,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         if (place != Places.TRAIL && !outing && Mend.mendable(place)) {
             val ms = remember(place, mendTick, storyTick, crystals) { Mend.stage(ctx, place) }
             if (ms < Mend.STAGES) {
-                Text("✦ Mend this place · $ms/${Mend.STAGES}", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
+                Text("✦ ${Mend.damage(place).action} · $ms/${Mend.STAGES}", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
                     fontSize = 15.sp, modifier = Modifier.align(Alignment.TopStart).padding(start = 22.dp, top = 112.dp)
                         .tutorialTarget("mend").clip(RoundedCornerShape(14.dp)).background(HudBrown.copy(alpha = 0.88f))
                         .clickable { Sound.play(Sound.Sfx.CLICK); mendOpen = true }.padding(horizontal = 12.dp, vertical = 4.dp))
@@ -2196,11 +2197,12 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             val blocked = Mend.blocker(ctx, place)
             val cost = Mend.cost(ctx, place)
             val st = Mend.stage(ctx, place)
-            val reward = if (place == Places.TEA_GARDEN) "The tea bushes are under this ash." else "Fully mended, finds here are one rarity better."
-            ConfirmScroll("Mend ${place.name.replaceFirst("The ", "the ")}?",
+            val dmg = Mend.damage(place)
+            val reward = if (place == Places.TEA_GARDEN) "The tea bushes are under this ash." else "Fully ${dmg.done}, finds here are one rarity better."
+            ConfirmScroll("${dmg.action}: ${place.name.replaceFirst("The ", "the ")}?",
                 (if (cost != null) "Stage ${st + 1} of ${Mend.STAGES}: $cost turquoise crystals set into the Magic Circle. " else "") +
                     (blocked ?: "You have ${GogoLog.turquoiseCrystals(ctx)}.") + " " + reward,
-                yes = if (blocked == null && cost != null) "Mend ($cost)" else "OK", no = "Not now",
+                yes = if (blocked == null && cost != null) "Use $cost turquoise" else "OK", no = "Not now",
                 onYes = {
                     mendOpen = false
                     if (blocked == null && Mend.mend(ctx, place) != null) {

@@ -138,7 +138,7 @@ object Tutorial {
             }
             if (mapOpen) return null
             return Hint("mend", "This was the tea garden, before the Kettle erupted and buried it in ash. Set the turquoise crystal into the Magic Circle, and watch the ground around it.",
-                "Tap Mend this place.")
+                "Tap Sweep away the ash.")
         }
         if (place != Places.TRAIL) {
             return if (mapOpen) Hint("walk", "Mouhtsue is still in the fog. Walking there grows the ley line, and red crystal grows thick along it.",
