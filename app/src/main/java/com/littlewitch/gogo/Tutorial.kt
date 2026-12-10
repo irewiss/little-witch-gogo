@@ -430,7 +430,17 @@ fun TutorialOverlay(hint: Tutorial.Hint, gogoX: Float? = null, onMap: Boolean = 
         // Narrower (down to 250 dp) before it slides over the menu, for big interface or display sizes.
         val w = (menuLeft - gap - minLeft).coerceIn(240 * dp, 300 * dp)
         val winMod = if (onMap) Modifier.offset { IntOffset((16 * dp).roundToInt(), (96 * dp).roundToInt()) }.width(300.dp)
-        else {
+        else if (hint.first == null) {
+            // Small windows sit top left, under the Open map and Quest tabs and under the mending card when there is one
+            // (Raphael, 2026-12-10). If the finger points at something up there, the window moves to its right instead.
+            val tabs = TutorialTargets.rects["map"]?.bottom ?: (100 * dp)
+            val under = maxOf(tabs, TutorialTargets.rects["mend"]?.bottom ?: 0f) + 10 * dp
+            val tr = hint.target?.let { TutorialTargets.rects[it] }
+            val upLeft = tr != null && tr.top < under + 40 * dp && tr.left < 16 * dp + 280 * dp
+            val x = if (upLeft) tr!!.right + 56 * dp else 16 * dp
+            val y = if (upLeft) 64 * dp else under
+            Modifier.offset { IntOffset(x.roundToInt(), y.roundToInt()) }.width(280.dp)
+        } else {
             val right = maxOf(menuLeft - gap, minLeft + w).coerceAtMost(screenW - 8 * dp)
             Modifier.offset { IntOffset((right - w).roundToInt(), (64 * dp).roundToInt()) }.width(with(density) { w.toDp() })
         }

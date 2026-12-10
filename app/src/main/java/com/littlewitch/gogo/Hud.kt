@@ -102,7 +102,7 @@ fun TitlePlaque(title: String, subtitle: String, modifier: Modifier = Modifier, 
     if (onMap != null) {
         val tabShape = androidx.compose.foundation.shape.RoundedCornerShape(bottomStart = 10.dp, bottomEnd = 10.dp)
         // A little bigger (Raphael, 2026-12-10): easier to read and to tap.
-        Row(Modifier.offset(x = 100.dp, y = (-7).dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.offset(x = 76.dp, y = (-7).dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
                 Modifier.tutorialTarget("map").clip(tabShape).background(HudBrown.copy(alpha = 0.92f))
                     .border(1.5.dp, TabGold, tabShape)
