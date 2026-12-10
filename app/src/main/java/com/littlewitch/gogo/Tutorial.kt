@@ -234,7 +234,8 @@ fun TutorialOverlay(hint: Tutorial.Hint, onOk: () -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val screenH = with(density) { maxHeight.toPx() }
         // The window.
-        Box(Modifier.align(Alignment.TopCenter).padding(top = 64.dp).width(340.dp)) {
+        // A little right of centre, so it clears the title plaque and the quest tag under it on the left.
+        Box(Modifier.align(Alignment.TopCenter).padding(top = 64.dp, start = 120.dp).width(340.dp)) {
             Image(painterResource(R.drawable.ui_scroll_sheet), null, Modifier.matchParentSize(), contentScale = ContentScale.FillBounds)
             Column(Modifier.padding(horizontal = 22.dp, vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(hint.words, color = Parch.Ink, fontFamily = Cormorant, fontSize = 16.sp, lineHeight = 19.sp)

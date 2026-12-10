@@ -182,7 +182,7 @@ private fun GogoSays(text: String, lastOfRun: Boolean) {
 
 /** "New quest" / "Quest updated": waits on the main screen, glowing, until the player taps it to read the quest. */
 @Composable
-fun QuestTag(label: String, modifier: Modifier, onOpen: () -> Unit) {
+fun QuestTag(label: String, modifier: Modifier, sub: String = "Tea for Two · tap to read", onOpen: () -> Unit) {
     val glow by rememberInfiniteTransition(label = "quest").animateFloat(
         0.35f, 1f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "questGlow")
     Column(
@@ -192,6 +192,6 @@ fun QuestTag(label: String, modifier: Modifier, onOpen: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text("✦ $label ✦", color = TagGold, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 19.sp)
-        Text("Tea for Two · tap to read", color = HudCream, fontSize = 12.sp)
+        Text(sub, color = HudCream, fontSize = 12.sp)
     }
 }

@@ -1819,7 +1819,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             val ms = remember(place, mendTick, storyTick, crystals) { Mend.stage(ctx, place) }
             if (ms < Mend.STAGES) {
                 Text("✦ ${Mend.damage(place).action} · $ms/${Mend.STAGES}", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
-                    fontSize = 15.sp, modifier = Modifier.align(Alignment.TopStart).padding(start = 22.dp, top = 112.dp)
+                    fontSize = 15.sp, modifier = Modifier.align(Alignment.TopStart).padding(start = 22.dp, top = if (questTag != null) 172.dp else 112.dp)
                         .tutorialTarget("mend").clip(RoundedCornerShape(14.dp)).background(HudBrown.copy(alpha = 0.88f))
                         .clickable { Sound.play(Sound.Sfx.CLICK); mendOpen = true }.padding(horizontal = 12.dp, vertical = 4.dp))
             }
@@ -2320,12 +2320,17 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         val qt = questTag
         if (qt != null && talkFree && narrText == null && talkLine == null && storyShown == null) {
             LaunchedEffect(qt) { if (questChimed != qt) { questChimed = qt; Sound.play(Sound.Sfx.FOUND) } }
-            QuestTag(qt, Modifier.align(Alignment.TopCenter).padding(top = if (place == Places.TRAIL) 78.dp else 14.dp)) {
-                Sound.play(Sound.Sfx.CLICK)
-                Chapter.setQuestNote(ctx, null)
-                questTag = null
-                cardLabel = qt
-                chapterCard = true
+            // Under the title plaque, beside the Quest tab it belongs to: the top centre is kept for the search bar
+            // and the tutorial window (Raphael, 2026-12-10: the tag covered the search bar).
+            CompositionLocalProvider(LocalDensity provides hudDensity) {
+                QuestTag(qt, Modifier.align(Alignment.TopStart).padding(start = 22.dp, top = 112.dp),
+                    sub = (if (Tutorial.questActive(ctx)) "Clean up Kamouhnarimon" else Chapter.TITLE.substringAfter(": ")) + " · tap to read") {
+                    Sound.play(Sound.Sfx.CLICK)
+                    Chapter.setQuestNote(ctx, null)
+                    questTag = null
+                    cardLabel = qt
+                    chapterCard = true
+                }
             }
         }
         if (chapterCard) {
