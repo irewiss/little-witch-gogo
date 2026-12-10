@@ -849,6 +849,26 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         }
     }
 
+    /**
+     * One pose of the magnifying-glass search: shows the next frame for its long hold, checking every half second
+     * how far the search has got, and stops as soon as it is done (the Atelier search takes 2 s).
+     */
+    val magnifyAt = remember { intArrayOf(0) }
+    suspend fun magnifyPose(progress: () -> Float) {
+        withContext(Dispatchers.IO) { SpriteBank.frames(ctx, Anim.MAGNIFY) }
+        anim = Anim.MAGNIFY
+        val f = magnifyAt[0] % Anim.MAGNIFY.frames
+        magnifyAt[0]++
+        frame = f
+        var left = Anim.MAGNIFY.ms(f)
+        while (left > 0) {
+            if (progress() >= 1f) return
+            val d = minOf(500L, left)
+            delay(d)
+            left -= d
+        }
+    }
+
     /** Think, announce, vanish, change place, appear. */
     suspend fun teleport(to: Place, line: String) {
         teleActive = true
@@ -1155,7 +1175,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 searchFrac = f
                 if (f >= 1f) {
                     Sound.play(Sound.Sfx.FOUND)
-                    playFrames(Anim.DIG, 0 until Anim.DIG.frames)
+                    // Found the red crystal in this Scene: she picks it up (Raphael's GIF, 2026-12-10).
+                    playFrames(Anim.FIND_RED, 0 until Anim.FIND_RED.frames)
                     val opened = withContext(Dispatchers.IO) {
                         GogoLog.addRed(ctx, 1)
                         Tutorial.setFound(ctx, at)
@@ -1175,9 +1196,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     questDot = true
                     delay(1_200)
                 } else {
-                    val a = if (Math.random() < 0.35) Anim.DIG else Anim.THINKING
-                    playFrames(a, 0 until a.frames)
-                    delay(400)
+                    // Searching: her magnifying glass (Raphael, 2026-12-10), one long pose per pass, cut short when found.
+                    magnifyPose { Atlas.searchProgress(ctx, searchAt ?: place, pointsNow()).also { searchFrac = it } }
                 }
                 continue
             }
@@ -1200,7 +1220,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 searchFrac = f
                 if (f >= 1f) {
                     Sound.play(Sound.Sfx.FOUND)
-                    playFrames(Anim.DIG, 0 until Anim.DIG.frames)
+                    // Found the red crystal in this Scene: she picks it up (Raphael's GIF, 2026-12-10).
+                    playFrames(Anim.FIND_RED, 0 until Anim.FIND_RED.frames)
                     val opened = withContext(Dispatchers.IO) {
                         GogoLog.addRed(ctx, 1)
                         Atlas.finishSearch(ctx, key)?.also { nx ->
@@ -1219,10 +1240,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     }
                     delay(1_200)
                 } else {
-                    // Searching: she looks around, and digs now and then.
-                    val a = if (Math.random() < 0.35) Anim.DIG else Anim.THINKING
-                    playFrames(a, 0 until a.frames)
-                    delay(400)
+                    // Searching: her magnifying glass (Raphael, 2026-12-10), one long pose per pass, cut short when found.
+                    magnifyPose { Atlas.searchProgress(ctx, searchAt ?: place, pointsNow()).also { searchFrac = it } }
                 }
                 continue
             }
@@ -1603,13 +1622,20 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 pouicHomeAnim = Anim.POUIC_IDLE
                 delay(2_000L + (Math.random() * 3_000).toLong())
                 val roll = Math.random()
-                val move = when { roll < 0.15 -> Anim.POUIC_EAT; roll < 0.25 -> Anim.POUIC_POUNCE; else -> Anim.POUIC_IDLE }
+                // In Focus with the phone still, in a Scene, she sometimes dances (Raphael, 2026-12-10).
+                val danceOk = mode == Mode.FOCUS && !walking && place != Places.TRAIL && !outing
+                val move = when {
+                    roll < 0.15 -> Anim.POUIC_EAT
+                    roll < 0.25 -> Anim.POUIC_POUNCE
+                    danceOk && roll < 0.45 -> Anim.POUIC_DANCE
+                    else -> Anim.POUIC_IDLE
+                }
                 withContext(Dispatchers.IO) { SpriteBank.frames(ctx, move) }
                 pouicHomeAnim = move
                 for (f in 0 until move.frames) {
                     if (anim.asleep) break
                     pouicHomeFrame = f
-                    delay(move.frameMs)
+                    delay(move.ms(f))
                 }
                 pouicHomeFrame = 0
                 pouicHomeAnim = Anim.POUIC_IDLE

@@ -41,6 +41,14 @@ enum class Anim(
     /** Research at her desk: she lifts her head and thinks, then goes back to the book. */
     RESEARCH_THINK("research_think", 8, 474, baseMs = 220, holds = doubleArrayOf(1.0, 1.0, 1.2, 4.0, 2.0, 1.0, 1.0, 1.5)),
     /** She looks around, curious: "!" then "?" (Raphael's sheet 5, 2026-12-09). Replaces the old thinking sheet. */
+    /**
+     * Searching a Scene with her magnifying glass (Raphael's GIF, 2026-12-10). Long holds on the look-down (1) and
+     * look-up (3, 6) poses, quick in-betweens, and the "?" at the end. Never mirrored.
+     * Raphael, 2026-12-10: every pose about 5.5 s, the "?" a bit shorter (an experiment). Holds are in frameMs: 220 ms x 27/16 = 371 ms, so 15 = 5.6 s.
+     */
+    MAGNIFY("magnify", 7, 483, baseMs = 220, directional = true, holds = doubleArrayOf(15.0, 15.0, 15.0, 15.0, 15.0, 15.0, 9.0)),
+    /** She spots a red crystal, picks it up and beams (Raphael's GIF, 2026-12-10): one quick movement, a held smile. */
+    FIND_RED("find_red", 8, 483, baseMs = 180, directional = true, holds = doubleArrayOf(1.6, 1.0, 1.0, 1.0, 1.0, 1.0, 1.2, 5.0)),
     THINKING("look_around", 7, 483, holds = doubleArrayOf(2.5, 4.0, 1.5, 4.0, 1.2, 0.8, 0.7)),
     /** Asleep hugging her knees, on her own: Pouic sleeps beside her on his own sheet (2026-12-05). */
     SLEEPING("sleeping", 8, 474, baseMs = 300),
@@ -120,12 +128,18 @@ enum class Anim(
     /** Pouic at home: sits, looks up and squeaks, with pauses in between. Faces right, toward Gogo. */
     POUIC_IDLE("pouic_idle", 8, 483, baseMs = 140, directional = true),
     /** Pouic asleep next to Gogo while she sleeps. */
+    /** A little dance (Raphael's sheet, 2026-12-10): played now and then at home while Gogo is in Focus and the phone is still. */
+    POUIC_DANCE("pouic_dance", 16, 483, baseMs = 140, directional = true,
+        holds = doubleArrayOf(4.0, 1.0, 1.0, 1.0, 1.5, 1.5, 2.0, 3.0, 1.0, 1.0, 1.0, 1.2, 1.2, 2.0, 1.5, 3.0)),
     POUIC_SLEEP("pouic_sleep", 4, 483, baseMs = 400, directional = true),
     /** Pouic eats a fish, with hearts: now and then at home. */
     POUIC_EAT("pouic_eat", 8, 483, baseMs = 170, directional = true),
     /** Pouic spots something, pounces and lands with a sparkle: now and then at home. */
     POUIC_POUNCE("pouic_pounce", 8, 483, baseMs = 130, directional = true),
     ;
+
+    /** Long holds breathe: a slight bob from the feet while the pose waits (drawn in Scene.drawActors). */
+    val breathes: Boolean get() = this == MAGNIFY
 
     /**
      * All animations but the walks play slower: 25% (Raphael, 2026-12-08), then 35% slower again (2026-12-10).

@@ -37,6 +37,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -427,9 +428,19 @@ fun TutorialOverlay(hint: Tutorial.Hint, gogoX: Float? = null, onMap: Boolean = 
         val gap = if (hint.first != null) 52 * dp else 6 * dp
         val minLeft = (gogoX ?: 0f) + 60 * dp // clear of her hair and hat
         // Narrower (down to 250 dp) before it slides over the menu, for big interface or display sizes.
-        val w = (menuLeft - gap - minLeft).coerceIn(250 * dp, 330 * dp)
+        val w = (menuLeft - gap - minLeft).coerceIn(240 * dp, 300 * dp)
         val winMod = if (onMap) Modifier.offset { IntOffset((16 * dp).roundToInt(), (96 * dp).roundToInt()) }.width(300.dp)
-        else {
+        else if (hint.first == null) {
+            // Small windows sit top left, under the Open map and Quest tabs and under the mending card when there is one
+            // (Raphael, 2026-12-10). If the finger points at something up there, the window moves to its right instead.
+            val tabs = TutorialTargets.rects["map"]?.bottom ?: (100 * dp)
+            val under = maxOf(tabs, TutorialTargets.rects["mend"]?.bottom ?: 0f) + 10 * dp
+            val tr = hint.target?.let { TutorialTargets.rects[it] }
+            val upLeft = tr != null && tr.top < under + 40 * dp && tr.left < 16 * dp + 280 * dp
+            val x = if (upLeft) tr!!.right + 56 * dp else 16 * dp
+            val y = if (upLeft) 64 * dp else under
+            Modifier.offset { IntOffset(x.roundToInt(), y.roundToInt()) }.width(280.dp)
+        } else {
             val right = maxOf(menuLeft - gap, minLeft + w).coerceAtMost(screenW - 8 * dp)
             Modifier.offset { IntOffset((right - w).roundToInt(), (64 * dp).roundToInt()) }.width(with(density) { w.toDp() })
         }
@@ -438,32 +449,40 @@ fun TutorialOverlay(hint: Tutorial.Hint, gogoX: Float? = null, onMap: Boolean = 
         Box(winMod.tutorialTarget("tutwin").clip(RoundedCornerShape(14.dp)).background(HudBrown)
             .padding(3.dp).clip(RoundedCornerShape(11.dp)).background(androidx.compose.ui.graphics.Color(0xFFF6EAD0))
             .border(1.5.dp, androidx.compose.ui.graphics.Color(0xFFC9963A), RoundedCornerShape(11.dp))) {
-            Column(Modifier.padding(horizontal = 22.dp, vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                hint.mode?.let { m ->
-                    Text((if (m == Mode.EXPLORE) "EXPLORE" else "FOCUS") + " · THE CORE OF THE GAME", color = Parch.Ink.copy(alpha = 0.6f),
-                        fontSize = 11.sp, letterSpacing = 1.4.sp, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.height(4.dp))
+            // Small pages of one or two sentences, with Next; a tap on the window also turns the page, Back goes back
+            // (Raphael, 2026-12-10: no big blocks of text, key words in bold).
+            val pages = remember(hint) { tutorialPages(hint) }
+            var page by remember(hint) { androidx.compose.runtime.mutableIntStateOf(0) }
+            val last = page >= pages.lastIndex
+            androidx.activity.compose.BackHandler(enabled = page > 0) { page-- }
+            Column(Modifier.clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) {
+                    if (!last) page++
+                }.padding(horizontal = 18.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(hint.mode?.let { (if (it == Mode.EXPLORE) "EXPLORE" else "FOCUS") + " · THE CORE OF THE GAME" } ?: "",
+                        color = Parch.Ink.copy(alpha = 0.6f), fontSize = 10.sp, letterSpacing = 1.2.sp, fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f))
+                    if (pages.size > 1) Text("${page + 1} / ${pages.size}", color = Parch.Ink.copy(alpha = 0.55f), fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold)
                 }
-                Text(hint.words, color = Parch.Ink, fontFamily = Cormorant, fontSize = 16.sp, lineHeight = 19.sp)
-                if (hint.action.isNotEmpty()) {
+                Spacer(Modifier.height(4.dp))
+                val pg = pages[page]
+                Text(keyWords(pg.text), color = if (pg.core) Parch.Title else Parch.Ink, fontFamily = Cormorant,
+                    fontWeight = if (pg.core) FontWeight.SemiBold else FontWeight.Normal,
+                    fontStyle = if (pg.core) androidx.compose.ui.text.font.FontStyle.Italic else null,
+                    fontSize = 17.sp, lineHeight = 20.sp,
+                    textAlign = if (pg.core) androidx.compose.ui.text.style.TextAlign.Center else null,
+                    modifier = Modifier.fillMaxWidth())
+                if (last && hint.action.isNotEmpty()) {
                     Spacer(Modifier.height(4.dp))
                     Text(hint.action, color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                 }
-                if (hint.explain.isNotEmpty()) {
-                    Spacer(Modifier.height(4.dp))
-                    Text(hint.explain, color = Parch.Ink, fontFamily = Cormorant, fontSize = 15.sp, lineHeight = 18.sp)
-                }
-                if (hint.mode != null) {
-                    Spacer(Modifier.height(5.dp))
-                    Text(Tutorial.CORE, color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.SemiBold,
-                        fontStyle = androidx.compose.ui.text.font.FontStyle.Italic, fontSize = 15.sp, lineHeight = 18.sp,
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                }
-                hint.ok?.let { label ->
+                if (!last) {
                     Spacer(Modifier.height(6.dp))
-                    Text(label, color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 16.sp,
-                        modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(HudBrown).clickable(onClick = onOk)
-                            .padding(horizontal = 16.dp, vertical = 5.dp))
+                    ScrollButton("Next", main = true) { page++ }
+                } else hint.ok?.let { label ->
+                    Spacer(Modifier.height(6.dp))
+                    ScrollButton(label, main = true, onClick = onOk)
                 }
             }
         }
@@ -610,4 +629,37 @@ fun WalkLesson(page: Int, onNext: () -> Unit) {
             }
         }
     }
+}
+
+/** One small page of a tutorial window. [core] is the italic core-of-the-game line. */
+class TutPage(val text: String, val core: Boolean = false)
+
+/** Splits a hint into pages of one or two short sentences: what to do, what the mode does, then the core line. */
+fun tutorialPages(h: Tutorial.Hint): List<TutPage> {
+    fun chunks(t: String): List<String> {
+        val sentences = t.trim().split(Regex("(?<=[.!?])\\s+")).filter { it.isNotBlank() }
+        val out = mutableListOf<String>()
+        for (sn in sentences) {
+            val cur = out.lastOrNull()
+            if (cur != null && cur.length + sn.length < 120 && !cur.contains(". ")) out[out.lastIndex] = "$cur $sn" else out += sn
+        }
+        return out
+    }
+    val pages = chunks(h.words).map { TutPage(it) } + chunks(h.explain).map { TutPage(it) }
+    return (if (h.mode != null) pages + TutPage(Tutorial.CORE, core = true) else pages).ifEmpty { listOf(TutPage("")) }
+}
+
+/** The game's key words, in bold amber, so the eye finds them (Raphael, 2026-12-10). Used sparingly: names only. */
+private val KEY_WORDS = Regex("\\b(Explore|Focus|red crystals?|turquoise crystals?|Magic Circle|ley lines?|trail snacks?|Inventory|Grimoire|Craft|Steps|Log|Open map|Quest)\\b")
+
+fun keyWords(text: String): androidx.compose.ui.text.AnnotatedString = androidx.compose.ui.text.buildAnnotatedString {
+    var i = 0
+    for (m in KEY_WORDS.findAll(text)) {
+        append(text.substring(i, m.range.first))
+        withStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold, color = androidx.compose.ui.graphics.Color(0xFF9A5B12))) {
+            append(m.value)
+        }
+        i = m.range.last + 1
+    }
+    append(text.substring(i))
 }

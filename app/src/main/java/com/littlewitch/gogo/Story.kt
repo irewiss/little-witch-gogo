@@ -142,6 +142,8 @@ object Story {
             "Shh… I'm calming this one down.", "Red means angry. Let's fix that.",
             "There, there. Nobody's trading you anymore.", "One more crystal set free!",
         ).pick()
+        Anim.FIND_RED -> listOf("Got you!", "A red crystal. Right here all along.", "Found it!").pick()
+        Anim.MAGNIFY -> listOf("Where are you, little crystal?", "There is something here. I can feel it.", "Closer… closer…").pick()
         Anim.THINKING -> listOf("Hmm… what if I add more cinnamon?", "Oh! I have an idea!", "Wait, wait, I almost got it…").pick()
         Anim.SWEEP -> listOf("All this ash has to go somewhere.", "A clean garden grows better. My teacher said that.",
             "Sweep, sweep. One more corner.").pick()
@@ -170,7 +172,7 @@ object Story {
             "Treasure! Thank you for walking with me!").pick()
         Anim.BREW_V2_OK, Anim.BREW_V2_FAIL, Anim.CRAFT_OK, Anim.CRAFT_FAIL, Anim.BOOK_SPELL, Anim.CIRCLE_SPELL, Anim.CHEER,
         Anim.TRIP, Anim.RUN, Anim.HOP_RUN, Anim.FLOAT, Anim.MIX_POTION_OK, Anim.MIX_POTION_FAIL,
-        Anim.TELEPORTING, Anim.POUIC_WALK_LEFT, Anim.POUIC_WALK_RIGHT, Anim.POUIC_IDLE, Anim.POUIC_SLEEP, Anim.POUIC_EAT, Anim.POUIC_POUNCE, Anim.DISCOVERY, Anim.CELEBRATE, Anim.CHEST -> ""
+        Anim.TELEPORTING, Anim.POUIC_WALK_LEFT, Anim.POUIC_WALK_RIGHT, Anim.POUIC_IDLE, Anim.POUIC_SLEEP, Anim.POUIC_EAT, Anim.POUIC_POUNCE, Anim.POUIC_DANCE, Anim.DISCOVERY, Anim.CELEBRATE, Anim.CHEST -> ""
     }
 
     fun chest(reds: Int): String = listOf(
