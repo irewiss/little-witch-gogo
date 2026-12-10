@@ -47,7 +47,9 @@ private val Short = Color(0xFFB3261E)
 /** The cauldron, the shelf of finished brews, and the recipe book. [tick] changes whenever any of it does. */
 @Composable
 fun CraftPanel(tick: Int, turquoise: Int, onBrew: (Recipe) -> Unit, onUse: (Recipe) -> Unit, onClose: () -> Unit,
-               focus: Recipe? = null, onItem: (String) -> Unit = {}) {
+               focus: Recipe? = null, onItem: (String) -> Unit = {},
+               /** The crafting lesson's line, shown at the top of the recipes, and the recipe it is about. */
+               tutorialNote: String? = null, tutorialFocus: Recipe? = null) {
     val ctx = LocalContext.current
     val brewing = remember(tick) { Craft.brewing(ctx) }
     val left = remember(tick) { Craft.brewLeft(ctx) }
@@ -92,7 +94,7 @@ fun CraftPanel(tick: Int, turquoise: Int, onBrew: (Recipe) -> Unit, onUse: (Reci
                             Text("${r.name}${if (n > 1) " ×$n" else ""}", color = Parch.Ink, fontSize = 13.sp, fontWeight = FontWeight.Bold, style = Lnum)
                             Text(r.effectText, color = Parch.Accent, fontSize = 11.sp, style = Lnum)
                         }
-                        SmallButton("Use", true) { onUse(r) }
+                        SmallButton("Use", true, glow = r == tutorialFocus) { onUse(r) }
                     }
                 }
                 if (boost != null) {
@@ -105,16 +107,30 @@ fun CraftPanel(tick: Int, turquoise: Int, onBrew: (Recipe) -> Unit, onUse: (Reci
             // Right: the recipe book.
             Column(Modifier.weight(1f).fillMaxHeight()) {
                 Heading("Recipes")
-                Text("New recipes come from Research: tea blends and potion recipes in the Grimoire.",
+                Text("New recipes come from Research: tea blends and potion recipes in the Grimoire. The ones still locked are listed at the bottom.",
                     color = Parch.Ink.copy(alpha = 0.6f), fontSize = 11.sp)
                 Spacer(Modifier.height(4.dp))
+                tutorialNote?.let { note ->
+                    Text(note, color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 18.sp,
+                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(HudBrown.copy(alpha = 0.92f))
+                            .border(1.5.dp, Parch.Gold, RoundedCornerShape(10.dp)).padding(horizontal = 10.dp, vertical = 6.dp))
+                    Spacer(Modifier.height(6.dp))
+                }
+                // The trail snack first (Raphael, 2026-12-10), then what Gogo knows, then the locked ones.
+                val order = remember(found) {
+                    Craft.recipes.sortedBy { r -> if (r.id == "trailSnack") 0 else if (Craft.known(ctx, r, found)) 1 else 2 }
+                }
                 // Opened from the Grimoire: scroll to that recipe and outline it.
                 val list = rememberLazyListState()
-                LaunchedEffect(focus) { focus?.let { f -> Craft.recipes.indexOf(f).takeIf { it >= 0 }?.let { list.scrollToItem(it) } } }
-                LazyColumn(state = list, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    itemsIndexed(Craft.recipes) { _, r ->
-                        RecipeCard(r, Craft.known(ctx, r, found), have, turquoise, brewing == null, r == focus, onItem) { onBrew(r) }
+                LaunchedEffect(focus) { focus?.let { f -> order.indexOf(f).takeIf { it >= 0 }?.let { list.scrollToItem(it) } } }
+                androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
+                    LazyColumn(state = list, verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(end = 10.dp)) {
+                        itemsIndexed(order) { _, r ->
+                            RecipeCard(r, Craft.known(ctx, r, found), have, turquoise, brewing == null, r == focus || r == tutorialFocus, onItem,
+                                tutorial = r == tutorialFocus) { onBrew(r) }
+                        }
                     }
+                    ScrollBar(list, Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(5.dp))
                 }
             }
         }
@@ -126,10 +142,29 @@ private fun Heading(text: String) {
     Text(text, color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 19.sp)
 }
 
+/** A thin scroll bar beside a list: the thumb's size and place follow the visible part. Hidden when all of it fits. */
 @Composable
-private fun SmallButton(text: String, enabled: Boolean, onClick: () -> Unit) {
+private fun ScrollBar(list: androidx.compose.foundation.lazy.LazyListState, modifier: Modifier) {
+    val info = list.layoutInfo
+    val total = info.totalItemsCount
+    val visible = info.visibleItemsInfo.size
+    if (total == 0 || visible >= total) return
+    androidx.compose.foundation.Canvas(modifier) {
+        val track = size.height
+        val thumb = (track * visible / total).coerceAtLeast(24.dp.toPx())
+        val first = list.firstVisibleItemIndex + (info.visibleItemsInfo.firstOrNull()?.let { -it.offset.toFloat() / it.size.coerceAtLeast(1) } ?: 0f)
+        val top = ((track - thumb) * (first / (total - visible).coerceAtLeast(1))).coerceIn(0f, track - thumb)
+        drawRoundRect(Parch.Ink.copy(alpha = 0.12f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.width / 2))
+        drawRoundRect(Parch.Gold, topLeft = androidx.compose.ui.geometry.Offset(0f, top),
+            size = androidx.compose.ui.geometry.Size(size.width, thumb), cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.width / 2))
+    }
+}
+
+@Composable
+private fun SmallButton(text: String, enabled: Boolean, glow: Boolean = false, onClick: () -> Unit) {
     Text(text, color = if (enabled) HudCream else Parch.Ink.copy(alpha = 0.4f), fontSize = 13.sp, fontWeight = FontWeight.Bold,
         modifier = Modifier.clip(RoundedCornerShape(16.dp))
+            .then(if (glow && enabled) Modifier.border(2.dp, Color(0xFFFFD45A), RoundedCornerShape(16.dp)) else Modifier)
             .background(if (enabled) HudBrown else Parch.Ink.copy(alpha = 0.08f))
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 5.dp))
@@ -137,15 +172,16 @@ private fun SmallButton(text: String, enabled: Boolean, onClick: () -> Unit) {
 
 @Composable
 private fun RecipeCard(r: Recipe, known: Boolean, have: Map<String, Int>, turquoise: Int, cauldronFree: Boolean, focused: Boolean,
-                       onItem: (String) -> Unit, onBrew: () -> Unit) {
+                       onItem: (String) -> Unit, tutorial: Boolean = false, onBrew: () -> Unit) {
     val ctx = LocalContext.current
     val left = remember(r, have, cauldronFree) { Craft.leftToday(ctx, r) }
-    val short = r.ingredients.any { (id, n) -> (have[id] ?: 0) < n } || turquoise < r.turquoise || left == 0
+    val short = r.ingredients.any { (id, n) -> (have[id] ?: 0) < n } || turquoise < r.turquoise || (left == 0 && !tutorial)
     /** The greyed Brew button was tapped: say what's missing. */
     var why by remember(r, have, turquoise, cauldronFree) { mutableStateOf(false) }
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Parch.Ink.copy(alpha = if (focused) 0.13f else 0.06f))
-            .border(if (focused) 2.dp else 1.dp, if (focused) Parch.Title else Parch.Gold.copy(alpha = 0.5f), RoundedCornerShape(10.dp)).padding(8.dp),
+        // A little darker than the parchment, so each card stands out (Raphael, 2026-12-10).
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Parch.Ink.copy(alpha = if (focused) 0.18f else 0.11f))
+            .border(if (focused) 2.dp else 1.dp, if (focused) Parch.Title else Parch.Gold.copy(alpha = 0.75f), RoundedCornerShape(10.dp)).padding(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Image(painterResource(if (r.kind == "Tea") R.drawable.item_moonmint else if (r.kind == "Snack") R.drawable.item_acorn else R.drawable.ui_ic_craft),
@@ -196,7 +232,7 @@ private fun RecipeCard(r: Recipe, known: Boolean, have: Map<String, Int>, turquo
         if (known) {
             Spacer(Modifier.width(6.dp))
             val can = cauldronFree && !short
-            SmallButton(if (!cauldronFree) "Busy" else "Brew", can) { if (can) onBrew() else why = true }
+            SmallButton(if (!cauldronFree) "Busy" else "Brew", can, glow = tutorial) { if (can) onBrew() else why = true }
         }
     }
 }

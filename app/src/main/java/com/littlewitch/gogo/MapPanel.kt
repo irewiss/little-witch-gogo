@@ -127,6 +127,8 @@ class MapState(
     val trailExploring: Boolean = false,
     /** The tutorial keeps her in Kamouhnarimon until the Tea Garden's first ash is cleared: no walks offered. */
     val homeLocked: Boolean = false,
+    /** The tutorial: no walking from the map (she travels by teleport; the snacks carry her to Mouhtsue). */
+    val noWalk: Boolean = false,
     /** What the quest or a story waits for in each Location (Guide): a gold "!" on the map, and lines on its card. */
     val quest: Map<Int, List<String>> = emptyMap(),
     /** Points the whole current ley line needs (for "1,240 / 3,000 steps"). */
@@ -543,7 +545,7 @@ private fun LocationCard(loc: Location, st: MapState, onTarget: (Int) -> Unit, o
     val tall = when {
         !open -> 200 + questLines
         // The home-base note is one line now (24), and hidden while the tutorial holds her in Kamouhnarimon.
-        else -> 104 + rows * 74 + (if (st.homeLocked) 0 else 26) + (if (gogoHere) 0 else 46) + (if (st.outing) 20 else 0) + (if (st.legsTired && !gogoHere) 20 else 0) + questLines
+        else -> 104 + rows * 74 + (if (st.homeLocked || st.noWalk) 0 else 26) + (if (gogoHere || st.noWalk) 0 else 46) + (if (st.outing) 20 else 0) + (if (st.legsTired && !gogoHere) 20 else 0) + questLines
     }.coerceAtMost(360)
     ScrollWindow(modifier.width(if (open) 480.dp else 380.dp).height(tall.dp).pointerInput(Unit) { detectTapGestures { } },
         roller = 22.dp, padH = 14.dp, padV = 14.dp) {
@@ -605,8 +607,8 @@ private fun LocationCard(loc: Location, st: MapState, onTarget: (Int) -> Unit, o
                     if (pair.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
-            if (!st.homeLocked) note("Tap a Scene's emerald to make it her home base.")
-            if (!gogoHere && !st.homeLocked) {
+            if (!st.homeLocked && !st.noWalk) note("Tap a Scene's emerald to make it her home base.")
+            if (!gogoHere && !st.homeLocked && !st.noWalk) {
                 if (heading) note(if (st.outing) "Destination ✓ She's on her way." else "Destination ✓ She heads there on her next walk.")
                 else CardButton(when {
                     st.mode == Mode.FOCUS -> "Leave Focus and walk here"

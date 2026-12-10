@@ -589,7 +589,12 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
      */
     fun closeCard() {
         chapterCard = false
-        if (cardLabel == Tutorial.QUEST_DONE && Tutorial.rewardDue(ctx)) {
+        // Kamouhnarimon's "Quest complete": the road quest starts, with the snack ingredients in her bag.
+        if (cardLabel == Tutorial.QUEST_DONE && Tutorial.kamonCardDue(ctx)) {
+            Tutorial.startRoad(ctx)
+            craftTick++; tutTick++
+        }
+        if (cardLabel == Tutorial.TUT_DONE && Tutorial.rewardDue(ctx)) {
             Tutorial.collectReward(ctx)
             tutPaused = false
             tutTick++
@@ -601,7 +606,9 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     }
     // Kamouhnarimon is clean but the reward wasn't collected (the app closed): the scroll opens again.
     LaunchedEffect(loaded) {
-        if (loaded && Tutorial.rewardDue(ctx)) { delay(1_500); cardLabel = Tutorial.QUEST_DONE; chapterCard = true }
+        if (!loaded) return@LaunchedEffect
+        if (Tutorial.rewardDue(ctx)) { delay(1_500); cardLabel = Tutorial.TUT_DONE; chapterCard = true }
+        else if (Tutorial.kamonCardDue(ctx)) { delay(1_500); cardLabel = Tutorial.QUEST_DONE; chapterCard = true }
     }
 
     // On a Trail the story looks again every 30 seconds (the first Trail's beat comes 30 seconds in).
@@ -1031,7 +1038,9 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             }
             // The tutorial is the whole of Kamouhnarimon (Raphael, 2026-12-09): in each Scene, Explore finds its red
             // crystal, then Focus purifies it right there, and that cleans the Scene.
-            val tstep = if (!outing && here.id == Atlas.HOME_ID && force == Force.AUTO) Tutorial.step(ctx) else null
+            // Kamouhnarimon, then the first Scene of Mouhtsue (the road quest, 2026-12-10).
+            if (here.id == Atlas.FOREST.id && !Tutorial.done(ctx) && !Tutorial.flag(ctx, "mArrived")) { Tutorial.setFlag(ctx, "mArrived"); tutTick++ }
+            val tstep = if (!outing && (here.id == Atlas.HOME_ID || here.id == Atlas.FOREST.id) && force == Force.AUTO) Tutorial.step(ctx) else null
             if (tstep is Tutorial.Step.Purify && mode == Mode.FOCUS && place == tstep.at) {
                 val p = tstep.at
                 Sound.play(Sound.Sfx.SPELL)
@@ -1060,11 +1069,15 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     mendTick++
                     if (p == Places.TEA_GARDEN) { storyTick++; ensureBg(p) }
                     // A small toast, not the quest scroll (Raphael, 2026-12-10): the scroll comes back when it's all done.
-                    showBanner(Tutorial.stepToast(ctx, Tutorial.Goal(true, "Purify it to clean ${p.inText}")), always = true)
+                    showBanner(Tutorial.stepToast(ctx, Tutorial.Goal(true,
+                        if (p == Tutorial.MOUHTSUE_FIRST) "Purify it to open the way" else "Purify it to clean ${p.inText}")), always = true)
                     questDot = true
                     atlasTick++
                     delay(2_600) // the clean ring spreads out from the circle
-                    if (Tutorial.rewardDue(ctx)) { questDot = false; cardLabel = Tutorial.QUEST_DONE; chapterCard = true }
+                    when {
+                        Tutorial.rewardDue(ctx) -> { questDot = false; cardLabel = Tutorial.TUT_DONE; chapterCard = true }
+                        Tutorial.kamonCardDue(ctx) -> { questDot = false; cardLabel = Tutorial.QUEST_DONE; chapterCard = true }
+                    }
                     storyCheck()
                 }
                 tutTick++
@@ -1081,7 +1094,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     val opened = withContext(Dispatchers.IO) {
                         GogoLog.addRed(ctx, 1)
                         Tutorial.setFound(ctx, at)
-                        Atlas.finishSearch(ctx, at).also { nx ->
+                        // In Mouhtsue the way opens when the crystal is purified, not when it is found.
+                        (if (at == Tutorial.MOUHTSUE_FIRST) { Atlas.clearSearch(ctx); null } else Atlas.finishSearch(ctx, at)).also { nx ->
                             GogoLog.log(ctx, LogEntry(System.currentTimeMillis(), Kind.CHEST, "1 red crystal",
                                 "Gogo dug a red crystal out of the ground in ${at.inText}." +
                                     (nx?.let { " It had grown over the way to ${it.inText}. The way is open." } ?: "")))
@@ -1833,7 +1847,11 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             onQuest = if (!Chapter.started(ctx)) null else ({
                 Sound.play(Sound.Sfx.CLICK); closeAll()
                 Chapter.setQuestNote(ctx, null)
-                cardLabel = if (Tutorial.rewardDue(ctx)) Tutorial.QUEST_DONE else questTag
+                cardLabel = when {
+                    Tutorial.rewardDue(ctx) -> Tutorial.TUT_DONE
+                    Tutorial.kamonCardDue(ctx) -> Tutorial.QUEST_DONE
+                    else -> questTag
+                }
                 questTag = null
                 questDot = false
                 chapterCard = true
@@ -1860,7 +1878,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         }
         // The Mending Circle: a small button under the title while this Scene still has ash.
         if (place != Places.TRAIL && !outing && Mend.mendable(place) &&
-            !(Tutorial.questActive(ctx) && Atlas.locationOf(place)?.id == Atlas.HOME_ID)) {
+            !(Tutorial.kamonLocked(ctx) && Atlas.locationOf(place)?.id == Atlas.HOME_ID)) {
             val ms = remember(place, mendTick, storyTick, crystals) { Mend.stage(ctx, place) }
             if (ms < Mend.STAGES) {
                 Text("✦ ${Mend.damage(place).action} · $ms/${Mend.STAGES}", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
@@ -1899,7 +1917,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             Medallion(R.drawable.ui_ic_bag, "Inventory", badge = invNew && !tutPaused) { openInventory() }
             // From the menu the Grimoire opens on its Story tab, even right after a discovery (its tab keeps the dot).
             Medallion(R.drawable.ui_ic_grimoire, "Grimoire", badge = grimNew && !tutPaused) { newDiscovery = null; openGrimoire() }
-            Medallion(R.drawable.ui_ic_craft, "Craft", badge = craftNew && !tutPaused) { openCraft() }
+            Box(Modifier.tutorialTarget("craft")) { Medallion(R.drawable.ui_ic_craft, "Craft", badge = craftNew && !tutPaused) { openCraft() } }
             Medallion(R.drawable.ui_ic_settings, "Settings") { Sound.play(Sound.Sfx.CLICK); closeAll(); showSettings = true }
         }
         }
@@ -1959,7 +1977,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             val purifyMin = remember(clockNow, crystals) { GogoLog.purifyMinutes(ctx).coerceIn(0, GogoLog.PURIFY_MIN) }
             val purifyBar = when {
                 tp != null -> "Purifying the red crystal" to tp
-                mode == Mode.FOCUS && crystals.first > 0 && !Tutorial.questActive(ctx) ->
+                mode == Mode.FOCUS && crystals.first > 0 && !Tutorial.paused(ctx) ->
                     "Purifying a red crystal · $purifyMin / ${GogoLog.PURIFY_MIN} min" to purifyMin / GogoLog.PURIFY_MIN.toFloat()
                 else -> null
             }
@@ -2022,7 +2040,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     mode = mode, legsTired = mode == Mode.EXPLORE && idleCapped,
                     heading = trailTo?.takeIf { outing && !trailExploring } ?: Atlas.byId(Atlas.target(ctx))?.takeIf { it.id != here.id },
                     onTrail = place == Places.TRAIL, trailFrom = here, trailTo = trailTo, trailFrac = trailFrac,
-                    trailExploring = trailExploring, leySpan = Atlas.leySpan(ctx), homeLocked = Tutorial.holdsTrail(ctx),
+                    trailExploring = trailExploring, leySpan = Atlas.leySpan(ctx), homeLocked = Tutorial.kamonLocked(ctx), noWalk = !Tutorial.done(ctx),
                     quest = if (Tutorial.questActive(ctx)) emptyMap() else Guide.locations(ctx, researchLv.level)
                         .associateWith { Guide.at(ctx, it, researchLv.level) },
                 )
@@ -2100,10 +2118,39 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 onClose = { closeSteps() }, research = researchLv)
         }
         if (showCraft) {
+            val tutCraft = remember(craftTick, tutTick) { Tutorial.step(ctx) }
             CraftPanel(craftTick, crystals.second, onBrew = { r ->
+                if (tutCraft == Tutorial.Step.Craft && r.id == "trailSnack") {
+                    // The crafting lesson: each snack is ready at once, and doesn't count in the day's three.
+                    if (Tutorial.brewSnack(ctx)) {
+                        Sound.play(Sound.Sfx.FOUND)
+                        val n = Tutorial.snacksMade(ctx)
+                        showBanner(if (n >= Tutorial.SNACKS) Tutorial.stepToast(ctx, Tutorial.Goal(true, "Make 3 trail snacks in Craft ($n of ${Tutorial.SNACKS})"))
+                            else "✓ Trail snack made · $n of ${Tutorial.SNACKS}", always = true)
+                        if (n >= Tutorial.SNACKS) questDot = true
+                        craftTick++; tutTick++
+                    }
+                    return@CraftPanel
+                }
                 // Brews only bubble in Focus: in Explore, ask first (Raphael, 2026-12-08).
                 if (mode == Mode.EXPLORE) { Sound.play(Sound.Sfx.CLICK); brewAsk = r } else startBrew(r)
-            }, onUse = { r ->
+            }, tutorialNote = remember(craftTick, tutTick, atlasTick) { Tutorial.craftNote(ctx) },
+            tutorialFocus = if (tutCraft == Tutorial.Step.Craft || tutCraft == Tutorial.Step.Eat) Craft.byId("trailSnack") else null,
+            onUse = { r ->
+                if (tutCraft == Tutorial.Step.Eat && r.id == "trailSnack") {
+                    val walked = Tutorial.eatSnack(ctx)
+                    if (walked > 0) {
+                        Sound.play(Sound.Sfx.FOUND)
+                        drinkAnim = Anim.EATING; drinkPending = true; interrupt++
+                        val n = Tutorial.snacksEaten(ctx)
+                        showBanner(if (n >= Tutorial.SNACKS) "✓ Gogo ate the last snack and reached Mouhtsue · it is open"
+                            else "✓ Gogo ate a snack and walked ${java.text.NumberFormat.getIntegerInstance().format(walked)} steps toward Mouhtsue · $n of ${Tutorial.SNACKS}", always = true)
+                        questDot = true
+                        craftTick++; tutTick++; atlasTick++
+                        scope.launch { refresh(liveCounter.takeIf { it >= 0 }) }
+                    }
+                    return@CraftPanel
+                }
                 // Ask first when the brew would be wasted: same effect still running, or nothing to purify.
                 val boost = GogoLog.brewBoost(ctx)
                 val q = when {
@@ -2390,7 +2437,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 // Lower left, just above the distillery (Raphael, 2026-12-10): away from the Open map and Quest tabs, so
                 // reaching for the map never hits it. Anchored to the bottom so it stays above the distillery on any screen.
                 QuestTag(qt, Modifier.align(Alignment.BottomStart).padding(start = 22.dp, bottom = 178.dp),
-                    sub = (if (Tutorial.questActive(ctx)) "Clean up Kamouhnarimon" else Chapter.TITLE.substringAfter(": ")) + " · tap to read") {
+                    sub = (if (Tutorial.onRoad(ctx)) "The road to Mouhtsue" else if (Tutorial.questActive(ctx)) "Clean up Kamouhnarimon" else Chapter.TITLE.substringAfter(": ")) + " · tap to read") {
                     Sound.play(Sound.Sfx.CLICK)
                     Chapter.setQuestNote(ctx, null)
                     questTag = null
@@ -2413,9 +2460,12 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                             fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp))
                         Spacer(Modifier.height(6.dp))
                     }
-                    val done = cardLabel == Tutorial.QUEST_DONE
+                    val done = cardLabel == Tutorial.TUT_DONE
+                    val kamonDone = cardLabel == Tutorial.QUEST_DONE
                     Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                         if (done) TutorialQuestDone(ctx)
+                        else if (kamonDone) TutorialKamonDone(ctx)
+                        else if (Tutorial.onRoad(ctx)) TutorialRoad(ctx)
                         else if (Tutorial.questActive(ctx)) TutorialQuest(ctx)
                         else ChapterGoals(storyTick, onGive = {})
                     }
@@ -2423,7 +2473,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                         ScrollButton(when {
                             done -> "Collect the reward"
-                            cardLabel == Chapter.NEW_QUEST -> "Let's begin"
+                            cardLabel == Chapter.NEW_QUEST || kamonDone -> "Let's begin"
                             else -> "Close"
                         }, main = true) { closeCard() }
                     }
@@ -2465,7 +2515,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 if (moving) null else Tutorial.hint(ctx, place, mode, outing, showMap, searchAt != null, tutPurify != null)
             }
             // A window that waits for the player holds her in her slow front idle (Raphael, 2026-12-10).
-            val hold = h?.target != null && remember(tutTick, atlasTick, mendTick) { Tutorial.step(ctx) !is Tutorial.Step.Trail }
+            val hold = h?.target != null
             LaunchedEffect(hold) { tutHold = hold }
             if (h != null) TutorialOverlay(h, gogoX = if (place == Places.TRAIL) null else scene.feetX(offsetX), onMap = showMap, onOk = { tutTick++ })
         } else {

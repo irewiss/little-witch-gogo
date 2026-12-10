@@ -462,7 +462,8 @@ object GogoLog {
             out += LogEntry(now, Kind.LEVEL, "Exploration level $lv", Story.exploreLevel(lv))
         }
         // The ley line reaches a new Location.
-        if (!held) Atlas.unlock(ctx, points()).forEach { loc ->
+        // On the tutorial's road to Mouhtsue the ley line may open it: that is the lesson.
+        if (!held || Tutorial.onRoad(ctx)) Atlas.unlock(ctx, points()).forEach { loc ->
             out += LogEntry(now, Kind.LEVEL, "New Location: ${loc.name}", Story.locationOpened(loc))
         }
         val heldResearchLv = p.getInt("heldResearchLv", -1)
@@ -517,6 +518,12 @@ object GogoLog {
     }
 
     fun lifetimeSteps(ctx: Context): Long = prefs(ctx).getLong("lifetimeSteps", 0)
+    /** Steps given at once (the tutorial's trail snacks): they count like idle steps, for the ley line too. */
+    @Synchronized
+    fun addSteps(ctx: Context, n: Long) {
+        val p = prefs(ctx)
+        p.edit().putLong("lifetimeSteps", p.getLong("lifetimeSteps", 0) + n).putLong("pending", p.getLong("pending", 0) + n).apply()
+    }
     fun lifetimeResearch(ctx: Context): Long = prefs(ctx).getLong("lifetimeResearch", 0)
     /** Chests waiting, with those the tutorial held back (today's steps passed them, the chest isn't given yet). */
     fun chestsHeld(ctx: Context): Int {

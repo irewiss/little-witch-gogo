@@ -176,12 +176,16 @@ object Atlas {
      */
     fun searchNeed(ctx: Context, at: Place): Long {
         val loc = locationOf(at) ?: return 0
-        if (loc.id == HOME_ID) return 0
+        if (loc.id == HOME_ID || tutorialSearch(ctx, at)) return 0
         val i = opened(ctx).indexOfFirst { it.id == loc.id }.coerceAtLeast(1)
         return (5 + 5 * i) * GogoLog.IDLE_STEPS_PER_MIN
     }
     /** The tutorial searches in Kamouhnarimon run on time ([Tutorial.searchMs]). */
     fun searchMinMs(at: Place): Long = if (locationOf(at)?.id == HOME_ID) Tutorial.searchMs(at) else 0L
+    /** The tutorial's search in Mouhtsue's first Scene runs on time too (half a minute). */
+    fun tutorialSearch(ctx: Context, at: Place) = at == Tutorial.MOUHTSUE_FIRST && !Tutorial.done(ctx)
+    /** A search that ends without opening anything (the tutorial's, in Mouhtsue: the purification opens the way). */
+    fun clearSearch(ctx: Context) = prefs(ctx).edit().remove("searchAt").apply()
 
     /** How far the search in [at] has got, 0..1. The first call for a Scene starts its search. */
     fun searchProgress(ctx: Context, at: Place, points: Long, now: Long = System.currentTimeMillis()): Float {
@@ -190,7 +194,7 @@ object Atlas {
             p.edit().putString("searchAt", at.id).putLong("searchBase", points).putLong("searchStart", now).apply()
         }
         val need = searchNeed(ctx, at)
-        val minMs = searchMinMs(at)
+        val minMs = if (tutorialSearch(ctx, at)) Tutorial.searchMs(at) else searchMinMs(at)
         val byPts = if (need <= 0) 1f else (points - p.getLong("searchBase", points)).toFloat() / need
         val byTime = if (minMs <= 0) 1f else (now - p.getLong("searchStart", now)).toFloat() / minMs
         return minOf(byPts, byTime).coerceIn(0f, 1f)
