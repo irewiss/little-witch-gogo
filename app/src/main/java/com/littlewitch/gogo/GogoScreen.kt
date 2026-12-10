@@ -1773,6 +1773,11 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         }
     }
 
+    // The top centre has one bar at a time (the Trail's ley line or a search), and the cards and notes that pop up
+    // there go under it, never on it (Raphael, 2026-12-10: a discovery card covered the ley line bar).
+    val topBarUp = (place == Places.TRAIL && !(showGrimoire || showCraft || showInventory || showSteps || showSettings || showLog || showMap)) ||
+        (searchAt != null && searchAt == place && !outing)
+    val belowBar = if (topBarUp) 58.dp else 0.dp
     BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black)) {
         val density = LocalDensity.current
         val screen = with(density) { Size(maxWidth.toPx(), maxHeight.toPx()) }
@@ -1861,8 +1866,6 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         // The top centre has one bar at a time (the Trail's ley line or a search), and the cards and notes that pop up
         // there go under it, never on it (Raphael, 2026-12-10: a discovery card covered the ley line bar).
         val panelOpen = showGrimoire || showCraft || showInventory || showSteps || showSettings || showLog || showMap
-        val topBarUp = (place == Places.TRAIL && !panelOpen) || (searchAt != null && searchAt == place && !outing)
-        val belowBar = if (topBarUp) 58.dp else 0.dp
         // Searching a Scene: what she's looking for, and how far she has got.
         val sa = searchAt
         if (sa != null && sa == place && !outing) {

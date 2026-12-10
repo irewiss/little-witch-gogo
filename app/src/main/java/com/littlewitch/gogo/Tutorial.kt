@@ -358,8 +358,6 @@ object Tutorial {
         is Step.Search -> if (!flag(ctx, "mArrived")) "Mouhtsue is open! Close Craft and open the map to go there." else null
         else -> null
     }
-        }
-    }
 }
 
 /** Where each tutorial target is on screen, in root pixels. */
