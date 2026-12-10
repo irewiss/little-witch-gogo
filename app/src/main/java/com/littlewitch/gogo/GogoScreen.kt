@@ -1946,7 +1946,10 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             // Bottom, right of the switch and its "?", left of the menu (Raphael, 2026-12-10: Gogo's head slides along it).
             // Both edges are measured, so it holds at every interface size, display size and font size (Raphael, 2026-12-10).
             val menuL = with(density) { (TutorialTargets.rects["menu"]?.left ?: (maxWidth - 96.dp).toPx()).toDp() }
-            val trackStart = with(density) { hudRight.toDp() } + 10.dp
+            // After the Focus/Explore switch (its finger target is measured) and the "?" beside it (54 dp at interface size).
+            val modeR = TutorialTargets.rects["mode"]?.right
+            val trackStart = if (modeR != null) with(density) { modeR.toDp() } + 58.dp * uiScale + 10.dp
+                else maxOf(with(density) { hudRight.toDp() } + 10.dp, 360.dp)
             val trackW = (menuL - 14.dp - trackStart).coerceIn(120.dp, 380.dp)
             SearchTrack(if (nx != null) "Searching for the way to ${nx.inText}" else "Searching for the red crystal",
                 if (TestHooks.searchDemo) 0.4f else searchFrac,
