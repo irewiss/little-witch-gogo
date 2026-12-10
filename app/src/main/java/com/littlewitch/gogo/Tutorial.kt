@@ -308,7 +308,7 @@ fun TutorialOverlay(hint: Tutorial.Hint, gogoX: Float? = null, onMap: Boolean = 
             val right = maxOf(menuLeft - 6 * dp, minLeft + w).coerceAtMost(screenW - 8 * dp)
             Modifier.offset { IntOffset((right - w).roundToInt(), (64 * dp).roundToInt()) }.width(with(density) { w.toDp() })
         }
-        Box(winMod) {
+        Box(winMod.tutorialTarget("tutwin")) {
             Image(painterResource(R.drawable.ui_scroll_sheet), null, Modifier.matchParentSize(), contentScale = ContentScale.FillBounds)
             Column(Modifier.padding(horizontal = 22.dp, vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 hint.mode?.let { m ->

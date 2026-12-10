@@ -1840,6 +1840,11 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             }),
             questNew = questTag != null || questDot,
         )
+        // The top centre has one bar at a time (the Trail's ley line or a search), and the cards and notes that pop up
+        // there go under it, never on it (Raphael, 2026-12-10: a discovery card covered the ley line bar).
+        val panelOpen = showGrimoire || showCraft || showInventory || showSteps || showSettings || showLog || showMap
+        val topBarUp = (place == Places.TRAIL && !panelOpen) || (searchAt != null && searchAt == place && !outing)
+        val belowBar = if (topBarUp) 58.dp else 0.dp
         // Searching a Scene: what she's looking for, and how far she has got.
         val sa = searchAt
         if (sa != null && sa == place && !outing) {
@@ -1865,7 +1870,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             }
         }
         // On a Trail: where she's going, and how far. Hidden behind open windows (it peeked over the Crafting scroll).
-        if (place == Places.TRAIL && !(showGrimoire || showCraft || showInventory || showSteps || showSettings || showLog || showMap)) {
+        if (place == Places.TRAIL && !panelOpen) {
             val frac = if (dest != null && !trailExploring) ((outingSteps - trailStartSteps).toFloat() / TRAIL_STEPS).coerceIn(0f, 1f)
                 else Atlas.leyFrac(ctx, GogoLog.explorerPoints(ctx) + liveSinceSync)
             val label = when {
@@ -2124,7 +2129,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             LaunchedEffect(toast) { delay(12_000); if (newDiscovery == toast) newDiscovery = null }
             CompositionLocalProvider(LocalDensity provides hudDensity) {
                 DiscoveryToast(toast, onOpen = { openGrimoire() },
-                    Modifier.align(Alignment.TopCenter).padding(top = 12.dp))
+                    Modifier.align(Alignment.TopCenter).padding(top = 12.dp + belowBar / uiScale))
             }
         }
         // A new Location or Hidden Scene (after any discovery card): tap to see it on the map.
@@ -2133,16 +2138,16 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             LaunchedEffect(np) { delay(12_000); if (newPlace == np) newPlace = null }
             CompositionLocalProvider(LocalDensity provides hudDensity) {
                 PlaceToast(np.first, np.second, onOpen = { newPlace = null; Sound.play(Sound.Sfx.CLICK); closeAll(); mapFocus = np.first; showMap = true },
-                    Modifier.align(Alignment.TopCenter).padding(top = 12.dp))
+                    Modifier.align(Alignment.TopCenter).padding(top = 12.dp + belowBar / uiScale))
             }
         }
         // A brew is ready (after any discovery or place card): tap to open Craft and use it.
         val ready = brewReady
-        if (ready != null && toast == null && np == null && !showGrimoire && !showInventory && !showSettings && !showLog && !showSteps && !showMap && !showCraft && away == null) {
+        if (ready != null && !tutPaused && toast == null && np == null && !showGrimoire && !showInventory && !showSettings && !showLog && !showSteps && !showMap && !showCraft && away == null) {
             LaunchedEffect(ready) { delay(12_000); if (brewReady == ready) brewReady = null }
             CompositionLocalProvider(LocalDensity provides hudDensity) {
                 BrewReadyToast(ready, onOpen = { brewReady = null; openCraft() },
-                    Modifier.align(Alignment.TopCenter).padding(top = 12.dp))
+                    Modifier.align(Alignment.TopCenter).padding(top = 12.dp + belowBar / uiScale))
             }
         }
         if (showSettings) {
@@ -2253,8 +2258,19 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         val windowOpen = showGrimoire || showCraft || showInventory || showSteps || showSettings || showLog || showMap || away != null || showModes
         if (bn != null && (bn.second || windowOpen)) {
             LaunchedEffect(bannerId) { delay(3_500); banner = null }
+            // Under the top bar, and under a card if one is up. While a tutorial window is on the right, the note sits
+            // between the title plaque and that window.
+            val cardUp = newDiscovery != null || newPlace != null || brewReady != null
+            val tw = TutorialTargets.rects["tutwin"]
+            val bnTop = 10.dp + belowBar + (if (cardUp) 64.dp else 0.dp)
+            val bnMod = if (tw != null) {
+                val leftEdge = 262.dp
+                val room = with(LocalDensity.current) { tw.left.toDp() } - leftEdge - 8.dp
+                Modifier.align(Alignment.TopStart).padding(start = leftEdge, top = maxOf(bnTop, 64.dp)).widthIn(max = room.coerceAtLeast(160.dp))
+            } else Modifier.align(Alignment.TopCenter).padding(top = bnTop)
             Text(bn.first, color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 16.sp,
-                modifier = Modifier.align(Alignment.TopCenter).padding(top = 10.dp).clip(RoundedCornerShape(20.dp))
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                modifier = bnMod.clip(RoundedCornerShape(20.dp))
                     .background(HudBrown.copy(alpha = 0.94f)).border(1.5.dp, Gold, RoundedCornerShape(20.dp))
                     .padding(horizontal = 16.dp, vertical = 6.dp))
         }
