@@ -28,21 +28,26 @@ enum class Anim(
     val frameW: Int = FRAME_SIZE,
     /** First file of the folder this animation plays (several animations can share one sheet). */
     val first: Int = 1,
+    /**
+     * How long each frame stays on screen, as a multiple of [frameMs] (Raphael, 2026-12-10): long holds on the
+     * key poses, quick passes through the in-betweens. Empty means every frame gets [frameMs].
+     */
+    val holds: DoubleArray = DoubleArray(0),
 ) {
     /** Standing, facing you, blinking (Raphael's sheet 6, 2026-12-09). The portraits use frame 1. */
-    IDLE("idle", 8, 483),
+    IDLE("idle", 8, 483, holds = doubleArrayOf(6, 1, 1, 0.6, 1, 3, 1, 2)),
     /** Research at her desk, writing (Raphael's sheet, 2026-12-05). Alternates with [RESEARCH_THINK]. */
-    READING("research_write", 8, 474, baseMs = 200),
+    READING("research_write", 8, 474, baseMs = 200, holds = doubleArrayOf(1, 1, 1, 1.6, 1, 1, 1, 1.4)),
     /** Research at her desk: she lifts her head and thinks, then goes back to the book. */
-    RESEARCH_THINK("research_think", 8, 474, baseMs = 220),
+    RESEARCH_THINK("research_think", 8, 474, baseMs = 220, holds = doubleArrayOf(1, 1, 1.2, 4, 2, 1, 1, 1.5)),
     /** She looks around, curious: "!" then "?" (Raphael's sheet 5, 2026-12-09). Replaces the old thinking sheet. */
-    THINKING("look_around", 7, 483),
+    THINKING("look_around", 7, 483, holds = doubleArrayOf(2.5, 4, 1.5, 4, 1.2, 0.8, 0.7)),
     /** Asleep hugging her knees, on her own: Pouic sleeps beside her on his own sheet (2026-12-05). */
     SLEEPING("sleeping", 8, 474, baseMs = 300),
     /** Asleep lying on her arms, with her own "Zzz" (sheet 6). Alternates with [SLEEPING] every 20 minutes. */
     SLEEP_LIE("sleep_lie", 8, 483, baseMs = 400, frameW = 576),
     /** Yawns, stretches, wakes up bright (sheet 6). Frames 1-2 are the sleepy stir. */
-    STRETCHING("stretch", 8, 483),
+    STRETCHING("stretch", 8, 483, holds = doubleArrayOf(3, 2.5, 1.5, 1, 3, 0.8, 1.5, 3)),
     /**
      * 8 frames, 2 steps each (Raphael's walk sheets, 2026-12-09 14:40). Anchored on her brooch so her body stays put;
      * the right walk gets a small added bob, the left walk's little hop is softened.
@@ -50,65 +55,65 @@ enum class Anim(
     WALK_LEFT("walk_left", 8, 483, baseMs = 140, directional = true, walk = true),
     WALK_RIGHT("walk_right", 8, 483, baseMs = 140, directional = true, walk = true),
     /** 24 frames (2026-12-09): 1-18 she casts and vanishes in a column of light, 19-24 she arrives. 512 x 544. */
-    TELEPORTING("teleporting", 24, 497, baseMs = 90, frameH = 544),
+    TELEPORTING("teleporting", 24, 497, baseMs = 90, frameH = 544, holds = doubleArrayOf(4, 2, 1.5, 2.5, 1.5, 1, 1, 1, 1, 1, 1, 1.5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 3)),
     BREWING("brewing", 7, 458),
     /** Soft-illustration style (Raphael, 2026-12-08), to compare with the chibi sets: the cauldron, stirred in a loop. */
     BREW_V2("brew_v2", 8, 475, baseMs = 200),
     /** The cauldron brew worked: a bottle pops out. Played once after a few [BREW_V2] loops. */
-    BREW_V2_OK("brew_v2_ok", 8, 475, baseMs = 230),
+    BREW_V2_OK("brew_v2_ok", 8, 475, baseMs = 230, holds = doubleArrayOf(1, 1, 1, 1, 1, 1.5, 1, 2)),
     /** The cauldron brew went wrong: black smoke, dizzy Gogo. */
-    BREW_V2_FAIL("brew_v2_fail", 8, 474, baseMs = 230),
+    BREW_V2_FAIL("brew_v2_fail", 8, 474, baseMs = 230, holds = doubleArrayOf(1, 1, 1, 1, 1, 2, 1.5, 2)),
     /** A book spell: she reads, the book glows and vanishes in a flash (2026-12-09). Replaces the soft "book to library". */
-    BOOK_SPELL("book_spell", 7, 483, baseMs = 200, frameW = 544),
+    BOOK_SPELL("book_spell", 7, 483, baseMs = 200, frameW = 544, holds = doubleArrayOf(4, 2.5, 1.5, 1, 0.8, 1.5, 3)),
     /** Writing at her desk; on frame 5 she gets an idea (2026-12-09). Replaces the soft research sheet. */
-    WRITE("desk_write", 7, 483, baseMs = 240, frameW = 640),
+    WRITE("desk_write", 7, 483, baseMs = 240, frameW = 640, holds = doubleArrayOf(2.5, 2.5, 3, 1, 1.2, 2, 1.5)),
     /** Crafting at her little table with a turquoise crystal, in a loop. */
     CRAFT("craft", 8, 476, baseMs = 200),
     /** The craft worked: the crystal glows, hearts. */
-    CRAFT_OK("craft_ok", 8, 476, baseMs = 230),
+    CRAFT_OK("craft_ok", 8, 476, baseMs = 230, holds = doubleArrayOf(1, 1, 1, 1, 1, 1.2, 1.5, 2)),
     /** The craft failed: the crystal shatters and she sulks on the table. */
-    CRAFT_FAIL("craft_fail", 8, 476, baseMs = 230),
+    CRAFT_FAIL("craft_fail", 8, 476, baseMs = 230, holds = doubleArrayOf(1, 1, 1, 1, 1, 1.5, 1.5, 2)),
     /** Drinking tea, 16 frames (2026-12-09; frame 6 had no crystal eye, so frame 5 plays twice). Was "eating". */
-    EATING("tea", 16, 483, baseMs = 170),
+    EATING("tea", 16, 483, baseMs = 170, holds = doubleArrayOf(4, 1, 1, 1.5, 2.5, 2.5, 2, 1, 1.5, 1, 1, 1, 1, 1, 1, 2)),
     /** A second tea, with a little sigh of steam and a heart (sheet 6): some recipes play this one. */
-    TEA2("tea2", 8, 483, baseMs = 200),
+    TEA2("tea2", 8, 483, baseMs = 200, holds = doubleArrayOf(3, 1, 1.5, 2.5, 1, 2, 1.5, 2.5)),
     /** Finds a chest outdoors: notices, crouches, lifts it, hugs it. Frame 7 is a jump. */
-    TREASURE("treasure", 8, 483, baseMs = 240),
+    TREASURE("treasure", 8, 483, baseMs = 240, holds = doubleArrayOf(2.5, 1.2, 1, 1.5, 1, 0.8, 0.8, 2)),
     /** Digs with a little shovel and finds a chest that glows when she opens it (sheet 6): finds on a walk. */
-    DIG("dig", 8, 483, baseMs = 220),
+    DIG("dig", 8, 483, baseMs = 220, holds = doubleArrayOf(2.5, 3, 2, 3, 2.5, 0.8, 0.7, 1.5)),
     /** Research level-up reward: she finds a crystal, lifts it, hugs it (Raphael, 2026-12-04). */
-    DISCOVERY("discovery", 8, 474, baseMs = 260),
+    DISCOVERY("discovery", 8, 474, baseMs = 260, holds = doubleArrayOf(2.5, 1.5, 1, 1, 1, 1.5, 1, 2.5)),
     /** Purify (Raphael's sheet, 2026-12-09): the red crystal turns turquoise in her hands; she smiles on the last frame. */
-    PURIFY("purify", 8, 483, baseMs = 300),
+    PURIFY("purify", 8, 483, baseMs = 300, holds = doubleArrayOf(2.5, 2, 1, 1, 1, 0.8, 1.5, 2)),
     /** Daily step chest: she digs, finds the chest, opens it on red crystals (Raphael's sheet, frames 7-8 dropped). */
-    CHEST("chest", 8, 474, baseMs = 230),
+    CHEST("chest", 8, 474, baseMs = 230, holds = doubleArrayOf(2, 1.5, 1.5, 1, 1, 0.8, 1, 2)),
     /** Level-up: crouch, jump for joy, land (Raphael's sheet 5 "Cheer (to victory)", 2026-12-09). */
-    CELEBRATE("victory", 7, 483, baseMs = 170),
+    CELEBRATE("victory", 7, 483, baseMs = 170, holds = doubleArrayOf(2.5, 1.5, 0.8, 0.7, 1, 0.8, 3)),
     /** On a Trail: she spots a puddle, startles, and hops over it (Raphael's sheets, 2026-12-05). 512 x 640 frames. */
     JUMP_RIGHT("jump_right", 8, 606, baseMs = 130, directional = true, frameH = 640, walk = true),
     JUMP_LEFT("jump_left", 8, 606, baseMs = 130, directional = true, frameH = 640, walk = true),
     /** Sweeping with a broom: her chore in the Tea Garden (2026-12-09). */
-    SWEEP("sweep", 7, 483, baseMs = 200, frameW = 672),
+    SWEEP("sweep", 7, 483, baseMs = 200, frameW = 672, holds = doubleArrayOf(2, 1, 1.3, 1, 1.3, 1, 1.5)),
     /** Happy, arms up: after the "Found!" pop-up closes (2026-12-09). */
-    CHEER("cheer", 7, 483, baseMs = 170),
+    CHEER("cheer", 7, 483, baseMs = 170, holds = doubleArrayOf(2, 0.8, 1, 1.5, 1, 1.5, 2.5)),
     /** On a Trail, now and then: she trips and lands flat, dizzy. Played backwards, fast, she gets up. */
-    TRIP("trip", 7, 483, baseMs = 150, frameW = 608),
+    TRIP("trip", 7, 483, baseMs = 150, frameW = 608, holds = doubleArrayOf(1.5, 0.8, 0.7, 0.7, 1.2, 1.5, 3)),
     /** Running to the right. Not used yet. */
     RUN("run", 7, 483, baseMs = 90, directional = true, walk = true, frameW = 544),
     /** Hop-running to the right: her puddle jump on Trails going right (Raphael, 2026-12-09). */
     HOP_RUN("hop_run", 7, 513, baseMs = 110, directional = true, walk = true, frameW = 608, frameH = 544),
     /** A spell circle at her feet, light rising: when she learns a spell. */
-    CIRCLE_SPELL("circle_spell", 7, 483, baseMs = 200, frameW = 608),
+    CIRCLE_SPELL("circle_spell", 7, 483, baseMs = 200, frameW = 608, holds = doubleArrayOf(2.5, 1.5, 1.5, 1, 1, 1.5, 3)),
     /** Practising a small spell at home. */
-    CAST_SPELL("cast_spell", 7, 483, baseMs = 200),
+    CAST_SPELL("cast_spell", 7, 483, baseMs = 200, holds = doubleArrayOf(2.5, 1.5, 2, 1.5, 1, 1.2, 3)),
     /** Mixing a potion at her table, in a loop (frames 1-4 of the sheet). */
-    MIX_POTION("mix_potion", 4, 483, baseMs = 220),
+    MIX_POTION("mix_potion", 4, 483, baseMs = 220, holds = doubleArrayOf(1.5, 1, 1.3, 1)),
     /** The potion worked: she holds up the green bottle (the whole sheet). */
-    MIX_POTION_OK("mix_potion", 7, 483, baseMs = 230),
+    MIX_POTION_OK("mix_potion", 7, 483, baseMs = 230, holds = doubleArrayOf(1.5, 1, 1.3, 1, 1.5, 1, 3)),
     /** The potion went wrong: it stops on the puff of smoke (frames 1-6) until a failure sheet exists. */
-    MIX_POTION_FAIL("mix_potion", 6, 483, baseMs = 230),
+    MIX_POTION_FAIL("mix_potion", 6, 483, baseMs = 230, holds = doubleArrayOf(1.5, 1, 1.3, 1, 1.5, 2.5)),
     /** Floating above a ring of light. Not used yet. */
-    FLOAT("float", 7, 513, baseMs = 200, frameH = 576),
+    FLOAT("float", 7, 513, baseMs = 200, frameH = 576, holds = doubleArrayOf(2, 1.2, 1, 2, 2, 1, 2)),
     /** Pouic the otter, trotting after Gogo outdoors (Raphael's new Pouic sheet, 2026-12-09). Drawn on Gogo's floor line. */
     POUIC_WALK_LEFT("pouic_walk_left", 8, 483, baseMs = 110, directional = true, walk = true),
     POUIC_WALK_RIGHT("pouic_walk_right", 8, 483, baseMs = 110, directional = true, walk = true),
@@ -131,6 +136,12 @@ enum class Anim(
         name.startsWith("POUIC") -> baseMs * 5 / 4
         else -> baseMs * 27 / 16
     }
+
+    /** How long frame [i] (from 0) stays on screen. */
+    fun ms(i: Int): Long = if (i in holds.indices) (frameMs * holds[i]).toLong() else frameMs
+
+    /** One full cycle of the animation. */
+    val loopMs: Long get() = (0 until frames).sumOf { ms(it) }
 }
 
 /** Gogo is drawn 20% smaller than the art (Raphael, 2026-12-03). */

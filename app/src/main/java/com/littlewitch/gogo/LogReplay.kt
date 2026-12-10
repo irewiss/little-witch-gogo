@@ -74,7 +74,7 @@ fun AnimLoop(anim: Anim, modifier: Modifier) {
     LaunchedEffect(anim) {
         frames = withContext(Dispatchers.IO) { SpriteBank.frames(ctx, anim) }
         while (true) {
-            for (i in frames.indices) { f = i; delay(anim.frameMs) }
+            for (i in frames.indices) { f = i; delay(anim.ms(i)) }
             delay(700)
         }
     }
