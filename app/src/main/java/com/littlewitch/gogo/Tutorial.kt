@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -126,6 +127,7 @@ object Tutorial {
         }
         // The road to Mouhtsue (Raphael, 2026-12-10): crafting, then Mouhtsue's first Scene, guided up to its unlock.
         if (!flag(ctx, "road")) return null // the "Quest complete" scroll for Kamouhnarimon is up
+        if (!flag(ctx, "walkRead")) return null // the lesson on steps and ley lines is on screen
         if (snacksMade(ctx) < SNACKS) return Step.Craft
         if (snacksEaten(ctx) < SNACKS) return Step.Eat
         val m = MOUHTSUE_FIRST
@@ -564,4 +566,41 @@ fun TutorialKamonDone(ctx: Context) {
     Text(ROAD_TEXT, color = Parch.Ink, fontFamily = Cormorant, fontSize = 16.sp, lineHeight = 19.sp)
     Text("Your reward for the tutorial waits at the end of this quest.", color = Parch.Ink.copy(alpha = 0.75f), fontFamily = Cormorant,
         fontStyle = androidx.compose.ui.text.font.FontStyle.Italic, fontSize = 15.sp)
+}
+
+/**
+ * How steps and ley lines work (Raphael, 2026-12-10): four pages, read in order, that can't be skipped. Shown when the
+ * road to Mouhtsue starts; the game waits until the last page is read.
+ */
+val WALK_LESSON: List<Pair<String, String>> = listOf(
+    "How Gogo travels" to
+        "Places on the map are joined by ley lines. To reach a new place, Gogo has to grow the ley line all the way there, and steps are what make it grow. On a Trail, the bar at the top shows how far the line has got. Tap it to see how many steps are left.",
+    "Walking with your phone" to
+        "Your own steps are the fastest way. Every step you take with your phone counts for Gogo, and a quarter more on top. When the game feels you walking, it switches to Explore by itself, and Gogo walks with you. When you stop, she walks on for 2 or 3 minutes, then goes back to Focus.",
+    "Where your steps come from" to
+        "The game counts your steps with your phone's own step counter. For that it needs the Physical activity permission. If you also allow Health Connect (where Samsung Health and Google Fit keep your steps), Gogo also gets the steps you walked while the game was closed, each on the right day. The game reads your step count and nothing else. Without the step permission, real walking doesn't count, but everything else still works.",
+    "When you aren't walking" to
+        "Explore keeps Gogo moving while the phone is still: about 67 steps a minute while the game is open, up to 6,000 a day. Focus grows the ley line too, more slowly: each minute of research adds 15 steps, up to 2 hours a day. Trail snacks from Craft give Explore 500 more steps for the day. Now, let's make Gogo some snacks for the road.",
+)
+
+/** One page of the lesson, in the story window's style, with Next (and no way to close it before the end). */
+@Composable
+fun WalkLesson(page: Int, onNext: () -> Unit) {
+    val (title, text) = WALK_LESSON[page]
+    Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.55f))
+        .clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) {},
+        contentAlignment = Alignment.Center) {
+        ScrollWindow(Modifier.width(520.dp).height(300.dp), padH = 20.dp, padV = 18.dp) {
+            Text("THE LEY LINES · ${page + 1} OF ${WALK_LESSON.size}", color = Parch.Ink.copy(alpha = 0.55f), fontSize = 11.sp,
+                letterSpacing = 1.4.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp))
+            Spacer(Modifier.height(4.dp))
+            Text(title, color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp)
+            Spacer(Modifier.height(6.dp))
+            Text(text, color = Parch.Ink, fontFamily = Cormorant, fontSize = 17.sp, lineHeight = 21.sp,
+                modifier = Modifier.weight(1f))
+            androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Center) {
+                ScrollButton(if (page + 1 < WALK_LESSON.size) "Next" else "I understand", main = true, onClick = onNext)
+            }
+        }
+    }
 }

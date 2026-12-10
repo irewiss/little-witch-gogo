@@ -330,6 +330,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     var questDot by remember { mutableStateOf(false) }
     /** The ley line bar was tapped: its window, with the steps left. */
     var leyInfo by remember { mutableStateOf(false) }
+    /** The lesson on steps and ley lines: the page on screen, or null. Nothing else moves while it is up. */
+    var walkPage by remember { mutableStateOf<Int?>(null) }
     /** The tutorial holds the normal game (finds, chests, level-ups, story, dots) until its reward is collected. */
     var tutPaused by remember { mutableStateOf(Tutorial.paused(ctx)) }
     /** A tutorial window waits for the player: Gogo stands still in her slow front idle. */
@@ -595,6 +597,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         if (cardLabel == Tutorial.QUEST_DONE && Tutorial.kamonCardDue(ctx)) {
             Tutorial.startRoad(ctx)
             craftTick++; tutTick++
+            walkPage = 0
         }
         if (cardLabel == Tutorial.TUT_DONE && Tutorial.rewardDue(ctx)) {
             Tutorial.collectReward(ctx)
@@ -611,6 +614,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         if (!loaded) return@LaunchedEffect
         if (Tutorial.rewardDue(ctx)) { delay(1_500); cardLabel = Tutorial.TUT_DONE; chapterCard = true }
         else if (Tutorial.kamonCardDue(ctx)) { delay(1_500); cardLabel = Tutorial.QUEST_DONE; chapterCard = true }
+        else if (Tutorial.onRoad(ctx) && !Tutorial.flag(ctx, "walkRead")) walkPage = 0
     }
 
     // On a Trail the story looks again every 30 seconds (the first Trail's beat comes 30 seconds in).
@@ -996,7 +1000,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 continue
             }
             // A tutorial window waits for the player: she stands facing you, blinking slowly, and does nothing else.
-            if (tutHold && force == Force.AUTO && !outing && !walking && place != Places.TRAIL) {
+            if ((tutHold || walkPage != null) && force == Force.AUTO && !outing && !walking && place != Places.TRAIL) {
                 if (anim != Anim.IDLE) { anim = Anim.IDLE; frame = 0 } else frame = (frame + 1) % Anim.IDLE.frames
                 delay(Anim.IDLE.ms(frame) * 3 / 2)
                 continue
@@ -1749,7 +1753,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         }
     }
 
-    BackHandler(enabled = !showWelcome) {
+    BackHandler(enabled = !showWelcome && walkPage == null) {
         when {
             askStepsForExplore -> askStepsForExplore = false
             brewAsk != null -> brewAsk = null
@@ -2343,7 +2347,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
 
         // The "Found!" pop-up: only when the screen is free (no window, question, summary, replay or title),
         // never two at once. Closing it gives one line and one animation for everything in it.
-        val screenFree = !showWelcome && !titleUp && isResumed && away == null && replay == null && !windowOpen &&
+        val screenFree = !showWelcome && !titleUp && isResumed && away == null && replay == null && !windowOpen && walkPage == null &&
             brewAsk == null && useAsk == null && !eraseAsk && !askStepsForExplore
         val storyBusy = narrText != null || talkLine != null || storyShown != null || chapterCard
         // The tutorial comes first: finds made during it wait until it is over.
@@ -2533,7 +2537,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
 
         // The tutorial's finger and window (scene-unlock loop, 2026-12-09): over the map too, never over another window.
         val otherWindow = showGrimoire || showCraft || showInventory || showSteps || showSettings || showLog || away != null || mendOpen || showModes
-        val tutFree = !showWelcome && !titleUp && isResumed && replay == null && !otherWindow && brewAsk == null && useAsk == null &&
+        val tutFree = !showWelcome && !titleUp && isResumed && replay == null && !otherWindow && walkPage == null && brewAsk == null && useAsk == null &&
             !eraseAsk && !askStepsForExplore && narrText == null && talkLine == null && storyShown == null && !chapterCard &&
             findsShown == null
         if (tutFree) {
@@ -2556,6 +2560,13 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             LaunchedEffect(Unit) { tutHold = false }
         }
 
+        walkPage?.let { pg ->
+            WalkLesson(pg) {
+                Sound.play(Sound.Sfx.CLICK)
+                if (pg + 1 < WALK_LESSON.size) walkPage = pg + 1
+                else { Tutorial.setFlag(ctx, "walkRead"); walkPage = null; tutTick++ }
+            }
+        }
         if (showWelcome) {
             Welcome(
                 stepPerm = stepPerm, usagePerm = usagePerm,
