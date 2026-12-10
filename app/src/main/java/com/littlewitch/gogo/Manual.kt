@@ -58,7 +58,7 @@ object Manual {
             "Each Location on the map has several Scenes: the places where Gogo spends her time. When Gogo first reaches a Location, only one of its Scenes is open.",
             listOf(
                 Block.P("A red crystal has grown over the way from each Scene to the next. To open the next Scene, Gogo has to find that crystal."),
-                Block.P("Put the switch on Explore in the last open Scene. Gogo searches it, and the bar at the top of the screen shows how close she is. When the bar is full, she finds the crystal, the way to the next Scene opens, and she keeps the crystal in her bag."),
+                Block.P("Put the switch on Explore in the last open Scene. Gogo searches it, and the bar at the bottom of the screen, right of the switch, shows how close she is: Gogo's head moves along it. When the bar is full, she finds the crystal, the way to the next Scene opens, and she keeps the crystal in her bag."),
                 Block.P("Then open the map and tap the new Scene to go there."),
                 Block.Points(listOf(
                     "In Kamouhnarimon, Gogo's home, a search takes between a few seconds and half a minute.",
@@ -106,6 +106,18 @@ object Manual {
                 Block.Says("Every Magic Circle I open is a door back home."),
             ), opens = { ctx, _ -> Atlas.sceneOpen(ctx, Places.CAVE) || afterTutorial(ctx) }),
 
+        Page("ley", "Ley lines and the fog", R.drawable.ui_ic_steps,
+            "Most of the world is hidden in fog. A ley line, the thin green line on the map, grows from the Locations Gogo has opened toward the next one.",
+            // The tutorial's lesson, word for word (Tutorial.WALK_LESSON), without its last line, which starts the snack step.
+            WALK_LESSON.flatMap { (title, text) ->
+                listOf(Block.Sub(title), Block.P(text.removeSuffix(" Now, let's make Gogo some snacks for the road.")))
+            } + listOf(
+                Block.Sub("New Locations"),
+                Block.P("When the ley line reaches a Location, the fog there lifts and the Location opens. After Mouhtsue, the next Locations open at Explorer levels 8 and 11."),
+                Block.P("Tap a Location in the fog on the map to choose which one the ley line grows toward."),
+                Block.P("This demo has 4 Locations. Past them, the ley lines stop at a wall of red crystal."),
+            ), opens = { ctx, _ -> Tutorial.flag(ctx, "walkRead") || afterTutorial(ctx) }),
+
         Page("craft", "Crafting", R.drawable.ui_ic_craft,
             "Craft turns what Explore finds into teas, potions and snacks.",
             listOf(
@@ -119,16 +131,7 @@ object Manual {
                 Block.P("Gogo knows two recipes from the start: Rainy-day tea and the trail snack. She learns the other eight from her Research discoveries. She can make 3 trail snacks a day."),
                 Block.P("Sometimes a brew goes wrong: 12 times in 100 at first, fewer as her Research level grows, and never fewer than 4. When it happens, you get back everything you put in. Only the time is lost."),
                 Block.Says("The pebble in the trail snack is for flavour. I spit it out. Usually."),
-            ), opens = { ctx, _ -> Tutorial.flag(ctx, "road") || afterTutorial(ctx) }),
-
-        Page("ley", "Ley lines and the fog", R.drawable.ui_ic_steps,
-            "Most of the world is hidden in fog. A ley line, the thin green line on the map, grows from the Locations Gogo has opened toward the next one.",
-            listOf(
-                Block.P("Explorer points make it grow. Every step counts, idle or real, and real steps count 25% more. Focus helps a little too: each minute of study adds 15 points, for up to 2 hours of study a day."),
-                Block.P("When the ley line reaches a Location, the fog there lifts and the Location opens. After Mouhtsue, the next Locations open at Explorer levels 8 and 11."),
-                Block.P("Tap a Location in the fog to choose which one the ley line grows toward. On a Trail, tap the bar at the top of the screen to see how many steps are left."),
-                Block.P("This demo has 4 Locations. Past them, the ley lines stop at a wall of red crystal."),
-            ), opens = { ctx, _ -> Tutorial.snacksEaten(ctx) > 0 || afterTutorial(ctx) }),
+            ), opens = { ctx, _ -> Tutorial.flag(ctx, "road") && Tutorial.flag(ctx, "walkRead") || afterTutorial(ctx) }),
 
         Page("trails", "Trails", R.drawable.ui_ic_steps,
             "Trails are the paths between Locations. When every Scene of a Location is open, Explore sends Gogo out on one.",
