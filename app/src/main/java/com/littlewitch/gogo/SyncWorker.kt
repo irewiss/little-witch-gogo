@@ -15,6 +15,7 @@ import java.util.concurrent.TimeUnit
  */
 class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
     override suspend fun doWork(): Result {
+        GameClock.init(applicationContext)
         val counter = Signals.readStepCounter(applicationContext, timeoutMs = 3000)
         // Works in the background only with Health Connect's background permission (Android 15+); null otherwise.
         val hc = Health.dailySteps(applicationContext)

@@ -38,7 +38,7 @@ object DailyNote {
     fun shouldAsk(ctx: Context) = Build.VERSION.SDK_INT >= 33 && !permitted(ctx) && !prefs(ctx).getBoolean("asked", false)
     fun markAsked(ctx: Context) = prefs(ctx).edit().putBoolean("asked", true).apply()
 
-    fun maybeSend(ctx: Context, now: Long = System.currentTimeMillis()) {
+    fun maybeSend(ctx: Context, now: Long = GameClock.now()) {
         if (!enabled(ctx) || !permitted(ctx)) return
         val p = prefs(ctx)
         val today = dayKey(now)

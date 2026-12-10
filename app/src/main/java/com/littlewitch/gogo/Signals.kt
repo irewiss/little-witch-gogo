@@ -111,12 +111,12 @@ object Signals {
     }
 }
 
-fun startOfDay(t: Long = System.currentTimeMillis()): Long = Calendar.getInstance().apply {
+fun startOfDay(t: Long = GameClock.now()): Long = Calendar.getInstance().apply {
     timeInMillis = t
     set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
 }.timeInMillis
 
-fun dayKey(t: Long = System.currentTimeMillis()): String = Calendar.getInstance().let {
+fun dayKey(t: Long = GameClock.now()): String = Calendar.getInstance().let {
     it.timeInMillis = t
     // Locale.US: the key is data. Some languages (Arabic, Persian, Hindi...) write other digits, and the key must not
     // change, or fail to parse, when the phone's language does.

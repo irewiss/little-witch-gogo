@@ -198,12 +198,12 @@ object Tutorial {
             setFlag(ctx, "mDone")
             // A save that collected the old reward (build 108) has nothing held: the tutorial simply ends here.
             if (flag(ctx, "rewarded")) prefs(ctx).edit().putBoolean("done", true).apply()
-            GogoLog.log(ctx, LogEntry(System.currentTimeMillis(), Kind.CHEST, "The way is open",
+            GogoLog.log(ctx, LogEntry(GameClock.now(), Kind.CHEST, "The way is open",
                 "Gogo purified the red crystal that had grown over the way out of ${p.inText}." + (next?.let { " The way to ${it.inText} is open." } ?: "")))
             return
         }
         Mend.setStage(ctx, p, if (p == Places.TEA_GARDEN) 1 else Mend.STAGES)
-        GogoLog.log(ctx, LogEntry(System.currentTimeMillis(), Kind.CHEST, "${p.name} is clean",
+        GogoLog.log(ctx, LogEntry(GameClock.now(), Kind.CHEST, "${p.name} is clean",
             "Gogo purified the red crystal she found in ${p.inText}. As it turned turquoise, the magic it had held flowed back into the place, and ${p.inText} was clean again."))
     }
 

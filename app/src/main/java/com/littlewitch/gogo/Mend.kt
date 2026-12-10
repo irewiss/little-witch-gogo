@@ -98,9 +98,10 @@ object Mend {
     fun mend(ctx: Context, p: Place): Int? {
         if (blocker(ctx, p) != null) return null
         val c = cost(ctx, p) ?: return null
-        if (!GogoLog.spendTurquoise(ctx, c)) return null
-        val now = System.currentTimeMillis()
+        if (GogoLog.turquoiseCrystals(ctx) < c) return null
+        val now = GameClock.now()
         val next: Int
+        // The stage is saved before the crystals are spent: a crash in between favours the player.
         if (p == Places.TEA_GARDEN) {
             next = stage(ctx, p) + 1
             Chapter.setTurquoiseGiven(ctx, TEA_GIVEN[next])
@@ -108,6 +109,7 @@ object Mend {
             next = stage(ctx, p) + 1
             prefs(ctx).edit().putInt(p.id, next).apply()
         }
+        GogoLog.spendTurquoise(ctx, c)
         val what = when (damage(p)) {
             Damage.ASH -> if (next >= STAGES) "The last of the ash is gone." else "The ash pulled back from the circle"
             Damage.MESS -> if (next >= STAGES) "The last of the rubble and dust is gone, and the broken things are whole again." else "The rubble and dust around the circle are cleared, and what was broken there is mended"

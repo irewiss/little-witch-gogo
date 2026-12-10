@@ -188,7 +188,7 @@ object Atlas {
     fun clearSearch(ctx: Context) = prefs(ctx).edit().remove("searchAt").apply()
 
     /** How far the search in [at] has got, 0..1. The first call for a Scene starts its search. */
-    fun searchProgress(ctx: Context, at: Place, points: Long, now: Long = System.currentTimeMillis()): Float {
+    fun searchProgress(ctx: Context, at: Place, points: Long, now: Long = GameClock.now()): Float {
         val p = prefs(ctx)
         if (p.getString("searchAt", null) != at.id) {
             p.edit().putString("searchAt", at.id).putLong("searchBase", points).putLong("searchStart", now).apply()

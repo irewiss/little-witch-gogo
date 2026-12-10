@@ -1,6 +1,21 @@
 package com.littlewitch.gogo
 
 import android.os.Bundle
+import android.os.SystemClock
+import android.view.WindowManager
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.material3.Text
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.getValue
@@ -15,6 +30,8 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 
+private const val LAMP_AFTER_MS = 10 * 60_000L
+
 class MainActivity : ComponentActivity() {
     /** Bumped on every resume, so the screen re-reads the counters. */
     private val resumes = mutableIntStateOf(0)
@@ -22,6 +39,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Crash.install(this)
+        GameClock.init(this)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         WindowInsetsControllerCompat(window, window.decorView).apply {
             hide(WindowInsetsCompat.Type.systemBars())
@@ -59,9 +78,45 @@ class MainActivity : ComponentActivity() {
         setContent {
             // The game composes (and loads) under the title screen; START lifts the title away.
             var started by rememberSaveable { mutableStateOf(skipTitle) }
-            Box(Modifier.fillMaxSize()) {
+            // Night lamp: after 10 minutes without a touch the screen dims to save battery; research keeps counting.
+            // The first tap only wakes the screen, so it can't press a button you didn't see.
+            var lastTouch by remember { mutableLongStateOf(SystemClock.uptimeMillis()) }
+            var lamp by remember { mutableStateOf(false) }
+            LaunchedEffect(resumed.value) {
+                while (resumed.value) {
+                    delay(15_000)
+                    val idle = SystemClock.uptimeMillis() - lastTouch >= LAMP_AFTER_MS
+                    if (idle != lamp) lamp = idle
+                }
+            }
+            LaunchedEffect(lamp) {
+                window.attributes = window.attributes.apply {
+                    screenBrightness = if (lamp) 0.02f else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+                }
+            }
+            var crashAsk by remember { mutableStateOf(Crash.pending(this@MainActivity)) }
+            Box(Modifier.fillMaxSize().pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) { awaitPointerEvent(PointerEventPass.Initial); lastTouch = SystemClock.uptimeMillis() }
+                }
+            }) {
                 GogoScreen(resumes.intValue, resumed.value, !started, startForce ?: Force.AUTO, startSettings, startPanel)
                 if (!started) TitleScreen(onStart = { started = true })
+                if (started && crashAsk) {
+                    ConfirmScroll("Gogo's app closed by itself last time",
+                        "A short report says where it broke. It holds no personal data. Share it with the developer?",
+                        yes = "Share report", no = "Not now",
+                        onYes = { crashAsk = false; Crash.share(this@MainActivity) },
+                        onNo = { crashAsk = false; Crash.discard(this@MainActivity) })
+                }
+                if (lamp) {
+                    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.8f))
+                        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
+                            lastTouch = SystemClock.uptimeMillis(); lamp = false
+                        }, contentAlignment = Alignment.Center) {
+                        Text("Gogo is studying quietly. Tap to wake the screen.", color = Color.White.copy(alpha = 0.5f), fontSize = 16.sp)
+                    }
+                }
             }
         }
     }

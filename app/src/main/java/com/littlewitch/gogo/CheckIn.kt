@@ -150,7 +150,7 @@ object CheckIn {
 
     /** The line for this visit (one bubble, or a few in a row), or null if Gogo spoke less than two minutes ago. */
     @Synchronized
-    fun lineFor(ctx: Context, v: Visit, now: Long = System.currentTimeMillis()): List<String>? {
+    fun lineFor(ctx: Context, v: Visit, now: Long = GameClock.now()): List<String>? {
         val p = ctx.getSharedPreferences("gogo_checkin", Context.MODE_PRIVATE)
         if (now - p.getLong("lastAt", 0) < MIN_GAP_MS) return null
         val lastPhone = if (p.getString("phoneDay", null) == dayKey(now)) p.getLong("phoneMin", 0) else 0L
