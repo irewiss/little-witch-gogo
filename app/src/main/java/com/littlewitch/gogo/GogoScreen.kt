@@ -1780,10 +1780,9 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         }
     }
 
-    // The top centre has one bar at a time (the Trail's ley line or a search), and the cards and notes that pop up
+    // The top centre has one bar at a time (the Trail's ley line; the Scene search sits at the bottom), and the cards and notes that pop up
     // there go under it, never on it (Raphael, 2026-12-10: a discovery card covered the ley line bar).
-    val topBarUp = (place == Places.TRAIL && !(showGrimoire || showCraft || showInventory || showSteps || showSettings || showLog || showMap)) ||
-        (searchAt != null && searchAt == place && !outing)
+    val topBarUp = place == Places.TRAIL && !(showGrimoire || showCraft || showInventory || showSteps || showSettings || showLog || showMap)
     val belowBar = if (topBarUp) 58.dp else 0.dp
     BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black)) {
         val density = LocalDensity.current
@@ -1877,14 +1876,11 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         val sa = searchAt
         if (sa != null && sa == place && !outing) {
             val nx = Atlas.locationOf(sa)?.let { Atlas.nextLocked(ctx, it) }
-            Column(Modifier.align(Alignment.TopCenter).padding(top = 14.dp).width(260.dp)
-                .clip(RoundedCornerShape(12.dp)).background(HudBrown.copy(alpha = 0.85f)).padding(horizontal = 12.dp, vertical = 6.dp),
-                horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(if (nx != null) "Searching for the way to ${nx.inText}" else "Searching for the red crystal",
-                    color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1)
-                Spacer(Modifier.height(4.dp))
-                GoldBar(searchFrac, BarColor.TEAL, height = 9.dp)
-            }
+            // Bottom, right of the switch and its "?", left of the menu (Raphael, 2026-12-10: Gogo's head slides along it).
+            val trackStart = 352.dp
+            val trackW = (maxWidth - trackStart - 100.dp).coerceIn(160.dp, 380.dp)
+            SearchTrack(if (nx != null) "Searching for the way to ${nx.inText}" else "Searching for the red crystal", searchFrac,
+                Modifier.align(Alignment.BottomStart).padding(start = trackStart, bottom = 14.dp).width(trackW))
         }
         // The Mending Circle: a small button under the title while this Scene still has ash.
         if (place != Places.TRAIL && !outing && Mend.mendable(place) &&

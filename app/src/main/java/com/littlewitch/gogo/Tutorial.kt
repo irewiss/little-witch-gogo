@@ -357,7 +357,7 @@ object Tutorial {
                     "Press Explore.", atX = 0.75f, mode = Mode.EXPLORE, explain = EXPLORE_DOES)
                 // Never ask for a mode that is already on (Raphael, 2026-12-10): Explore is still on from the last
                 // search, so she starts this one by herself, and the window says so.
-                return Hint(null, "${you(p)} Explore is on, so Gogo is already searching for its red crystal. The bar at the top shows how close she is.",
+                return Hint(null, "${you(p)} Explore is on, so Gogo is already searching for its red crystal. The bar at the bottom shows how close she is.",
                     mode = Mode.EXPLORE, explain = EXPLORE_DOES)
             }
             is Step.Purify -> {
