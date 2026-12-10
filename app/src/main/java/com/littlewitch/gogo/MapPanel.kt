@@ -525,7 +525,8 @@ private fun LocationCard(loc: Location, st: MapState, onTarget: (Int) -> Unit, o
     val questLines = (st.quest[loc.id]?.size ?: 0) * 36
     val tall = when {
         !open -> 200 + questLines
-        else -> 100 + rows * 62 + (if (gogoHere) 0 else 46) + (if (st.outing) 20 else 0) + (if (st.legsTired && !gogoHere) 20 else 0) + questLines
+        // The home-base note is one line now (24), and hidden while the tutorial holds her in Kamouhnarimon.
+        else -> 104 + rows * 74 + (if (st.homeLocked) 0 else 26) + (if (gogoHere) 0 else 46) + (if (st.outing) 20 else 0) + (if (st.legsTired && !gogoHere) 20 else 0) + questLines
     }.coerceAtMost(360)
     ScrollWindow(modifier.width(if (open) 480.dp else 380.dp).height(tall.dp).pointerInput(Unit) { detectTapGestures { } },
         roller = 22.dp, padH = 14.dp, padV = 14.dp) {
@@ -575,7 +576,7 @@ private fun LocationCard(loc: Location, st: MapState, onTarget: (Int) -> Unit, o
                             sub = when {
                                 hiddenLocked -> "Research ${loc.hiddenResearch}"
                                 unfound -> Atlas.searchScene(ctx, loc)?.takeIf { Atlas.nextLocked(ctx, loc) == p }
-                                    ?.let { "Search ${it.name.replaceFirst("The ", "the ")} to open" } ?: "Not found yet"
+                                    ?.let { "Search ${it.name.replaceFirst("The ", "the ")}" } ?: "Not found yet"
                                 here -> "Gogo is here"
                                 st.outing -> "After this walk"
                                 Mend.mendable(p) && !Mend.full(ctx, p) -> "Teleport · restored ${Mend.stage(ctx, p)}/${Mend.STAGES}"
@@ -587,7 +588,7 @@ private fun LocationCard(loc: Location, st: MapState, onTarget: (Int) -> Unit, o
                     if (pair.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
-            note("Tap the emerald on a Scene to make it her home base: she comes back there after walks. With none chosen, she moves between Scenes.")
+            if (!st.homeLocked) note("Tap a Scene's emerald to make it her home base.")
             if (!gogoHere && !st.homeLocked) {
                 if (heading) note(if (st.outing) "Destination ✓ She's on her way." else "Destination ✓ She heads there on her next walk.")
                 else CardButton(when {
@@ -621,7 +622,7 @@ private fun SceneTile(p: Place, thumb: ImageBitmap?, here: Boolean, locked: Bool
             Text(p.name.removePrefix("The "), color = ink, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp,
                 lineHeight = 16.sp, maxLines = 2)
             Text(sub, color = ink.copy(alpha = 0.75f), fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 15.sp,
-                lineHeight = 16.sp, maxLines = 2)
+                lineHeight = 16.sp, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
         // Her home base (Raphael, 2026-12-09: a discreet emerald instead of a red pin): lit when chosen, faint otherwise.
         if (!locked) Box(Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = onPin).padding(5.dp)) {

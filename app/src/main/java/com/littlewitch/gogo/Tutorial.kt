@@ -76,6 +76,7 @@ object Tutorial {
         Atlas.HOME.scenes.forEach { Atlas.openScene(ctx, it) }
         CLEANED.forEach { if (!clean(ctx, it)) Mend.setStage(ctx, it, if (it == Places.TEA_GARDEN) 1 else Mend.STAGES) }
         prefs(ctx).edit().putBoolean("done", true).apply()
+        collectReward(ctx)
     }
 
     /** Developer tools: start again from zero. */
@@ -157,13 +158,59 @@ object Tutorial {
     /** Gogo's bubbles wait while the tutorial window is up, so the player can read it (Raphael, 2026-12-09). */
     fun quiet(ctx: Context) = !done(ctx)
 
+    // ---- While the tutorial runs, the normal game waits (Raphael, 2026-12-10): steps and Focus time still count, but
+    // finds, chests, level-ups, research purifications, new Locations, Pouic, story beats, check-ins, the daily note
+    // and the menus' red dots all wait. The player gets everything at once, as the tutorial's reward.
+
+    /** The normal game waits: the tutorial runs, and its reward hasn't been collected yet. */
+    fun paused(ctx: Context) = !done(ctx) && !flag(ctx, "rewarded")
+
+    /** Kamouhnarimon is clean: the "Quest complete" scroll and its reward are waiting. */
+    fun rewardDue(ctx: Context) = paused(ctx) && homeClean(ctx)
+
+    /** Finds made during the tutorial, kept for its reward. */
+    @Synchronized
+    fun holdFinds(ctx: Context, found: List<Item>) {
+        if (found.isEmpty()) return
+        val old = prefs(ctx).getString("held", "").orEmpty()
+        prefs(ctx).edit().putString("held", (listOf(old).filter { it.isNotEmpty() } + found.map { it.id }).joinToString(",")).apply()
+    }
+    fun heldFinds(ctx: Context): List<Item> =
+        prefs(ctx).getString("held", "").orEmpty().split(',').mapNotNull { Loot.byId(it.takeIf { s -> s.isNotEmpty() }) }
+
+    /** The reward is collected: the held finds go to the bag (and into one "Found!" pop-up), and the game goes on. */
+    @Synchronized
+    fun collectReward(ctx: Context) {
+        val finds = heldFinds(ctx)
+        prefs(ctx).edit().remove("held").putBoolean("f_rewarded", true).apply()
+        Loot.add(ctx, finds)
+    }
+
+    /** The quest scroll's label when every Scene of Kamouhnarimon is clean: it holds the reward. */
+    const val QUEST_DONE = "Quest complete"
+
+    /** One line of the tutorial quest. */
+    data class Goal(val done: Boolean, val text: String)
+
+    fun goals(ctx: Context): List<Goal> =
+        listOf(Goal(found(ctx, Places.ATELIER), "Find the red crystal in the Atelier")) +
+            CLEANED.flatMap { p -> listOf(Goal(found(ctx, p), "Find the red crystal in ${p.inText}"), Goal(clean(ctx, p), "Purify it to clean ${p.inText}")) }
+
+    /** The step toast: "✓ Find the red crystal in the Atelier · 1 of 7". */
+    fun stepToast(ctx: Context, g: Goal): String {
+        val gs = goals(ctx)
+        return "✓ ${g.text} · ${gs.count { it.done }} of ${gs.size}"
+    }
+
     fun flag(ctx: Context, f: String) = prefs(ctx).getBoolean("f_$f", false)
     fun setFlag(ctx: Context, f: String) = prefs(ctx).edit().putBoolean("f_$f", true).apply()
 
     /** One step on screen: where the finger points (a [target] id, or none), Gogo's words, and the instruction. */
     data class Hint(val target: String?, val words: String, val action: String = "", val ok: String? = null,
                     /** Point at this fraction of the target's width (the Focus and Explore halves of the switch). */
-                    val atX: Float = 0.5f)
+                    val atX: Float = 0.5f,
+                    /** Point from the left, at the middle of the target (the map's Scene tiles sit one above another). */
+                    val side: Boolean = false)
 
     private fun short(p: Place) = p.name.replaceFirst("The ", "the ")
 
@@ -172,7 +219,7 @@ object Tutorial {
         if (!Chapter.done(ctx, "1")) return null
         val st = step(ctx) ?: return null
         fun goTo(p: Place, why: String): Hint =
-            if (mapOpen) Hint("scene:${p.id}", why, "Tap ${short(p)} to go there.")
+            if (mapOpen) Hint("scene:${p.id}", why, "Tap ${short(p)} to go there.", side = true)
             else Hint("map", why, "Open the map.")
         return when (st) {
             is Step.Search -> {
@@ -227,15 +274,31 @@ fun Modifier.tutorialTarget(id: String): Modifier = composed {
  * and sits beside it, never on it. The window is a small worn scroll near the top of the screen.
  */
 @Composable
-fun TutorialOverlay(hint: Tutorial.Hint, onOk: () -> Unit) {
+fun TutorialOverlay(hint: Tutorial.Hint, gogoX: Float? = null, onOk: () -> Unit) {
     var t by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) { val s0 = System.nanoTime(); while (true) withFrameNanos { t = (it - s0) / 1e9f } }
     val density = LocalDensity.current
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val screenH = with(density) { maxHeight.toPx() }
-        // The window.
-        // A little right of centre, so it clears the title plaque and the quest tag under it on the left.
-        Box(Modifier.align(Alignment.TopCenter).padding(top = 64.dp, start = 120.dp).width(340.dp)) {
+        val screenW = with(density) { maxWidth.toPx() }
+        // The window sits beside Gogo, never over her (Raphael, 2026-12-10: it covered her head): on her right, between
+        // her and the menu buttons, or on her left, clear of the title plaque. Over the map it stays at the top.
+        val dp = with(density) { 1.dp.toPx() }
+        val menuLeft = TutorialTargets.rects["menu"]?.left ?: (screenW - 96 * dp)
+        val spot: Pair<Float, Float>? = gogoX?.let { gx ->
+            val clear = 70 * dp // half her width, hair and hat included, and a little air
+            val rightRoom = menuLeft - 8 * dp - (gx + clear)
+            val leftRoom = gx - clear - 270 * dp // the title plaque is about 260 dp wide
+            when {
+                rightRoom >= 240 * dp -> (gx + clear) to minOf(330 * dp, rightRoom)
+                leftRoom >= 240 * dp -> (gx - clear - minOf(330 * dp, leftRoom)) to minOf(330 * dp, leftRoom)
+                else -> null
+            }
+        }
+        val winMod = if (spot != null) Modifier.offset { IntOffset(spot.first.roundToInt(), (64 * dp).roundToInt()) }
+            .width(with(density) { spot.second.toDp() })
+        else Modifier.align(Alignment.TopCenter).padding(top = 64.dp, start = 120.dp).width(340.dp)
+        Box(winMod) {
             Image(painterResource(R.drawable.ui_scroll_sheet), null, Modifier.matchParentSize(), contentScale = ContentScale.FillBounds)
             Column(Modifier.padding(horizontal = 22.dp, vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(hint.words, color = Parch.Ink, fontFamily = Cormorant, fontSize = 16.sp, lineHeight = 19.sp)
@@ -253,7 +316,13 @@ fun TutorialOverlay(hint: Tutorial.Hint, onOk: () -> Unit) {
         }
         // The finger: above a target in the lower half of the screen (pointing down), below one in the upper half.
         val r = hint.target?.let { TutorialTargets.rects[it] }
-        if (r != null) {
+        if (r != null && hint.side) {
+            // From the left, pointing right, at the middle of the target: it covers neither its picture nor its name.
+            val bob = with(density) { 6.dp.toPx() } * sin(t * 2f * PI.toFloat())
+            val size = with(density) { 40.dp.toPx() }
+            Text("👉", fontSize = 32.sp, modifier = Modifier.offset {
+                IntOffset((r.left - size - 2f - bob).roundToInt(), (r.center.y - size / 2).roundToInt()) })
+        } else if (r != null) {
             val below = r.center.y < screenH / 2
             val bob = with(density) { 6.dp.toPx() } * sin(t * 2f * PI.toFloat())
             val size = with(density) { 40.dp.toPx() }
@@ -270,15 +339,50 @@ fun TutorialOverlay(hint: Tutorial.Hint, onOk: () -> Unit) {
 fun TutorialQuest(ctx: Context) {
     Text("Clean up Kamouhnarimon", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp)
     Spacer(Modifier.height(4.dp))
-    Text("Each place in Kamouhnarimon hides one red crystal. In Explore, Gogo searches for it, and the way to the next place opens. In Focus, she purifies it right there, and the magic it gives back cleans the place. The Trails stay closed until every place is clean.",
+    Text("Each place here hides one red crystal. Explore finds it and opens the way to the next place. Focus purifies it, and that cleans the place. The Trails open once every place is clean.",
         color = Parch.Ink, fontFamily = Cormorant, fontSize = 16.sp, lineHeight = 19.sp)
+    Spacer(Modifier.height(6.dp))
+    QuestGoals(ctx)
+}
+
+/** The goals, one line per place: the find, then the purification. Short enough to fit without scrolling. */
+@Composable
+private fun QuestGoals(ctx: Context) {
+    @Composable fun mark(done: Boolean, text: String) =
+        Text((if (done) "✓ " else "○ ") + text, color = Parch.Ink.copy(alpha = if (done) 0.6f else 1f),
+            fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+    @Composable fun line(p: Place, purify: Boolean) =
+        androidx.compose.foundation.layout.Row(Modifier.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(p.name.removePrefix("The "), color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
+                fontSize = 16.sp, modifier = Modifier.width(118.dp))
+            mark(Tutorial.found(ctx, p), "Find the crystal")
+            if (purify) { Spacer(Modifier.width(14.dp)); mark(Tutorial.clean(ctx, p), "Purify it") }
+        }
+    line(Places.ATELIER, false)
+    Tutorial.CLEANED.forEach { line(it, true) }
+}
+
+/** "Quest complete": the goals, all done, and the reward for the tutorial (the normal game waited until now). */
+@Composable
+fun TutorialQuestDone(ctx: Context) {
+    val nf = remember { java.text.NumberFormat.getIntegerInstance() }
+    val steps = remember { GogoLog.lifetimeSteps(ctx) }
+    val minutes = remember { GogoLog.lifetimeResearch(ctx) }
+    val finds = remember { Tutorial.heldFinds(ctx).size }
+    val chests = remember { GogoLog.chestsHeld(ctx) }
+    val rLv = remember { Levels.research(minutes).level }
+    val eLv = remember { Levels.exploration(GogoLog.explorerPoints(ctx)).level }
+    Text("Kamouhnarimon is clean", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp)
+    Spacer(Modifier.height(4.dp))
+    QuestGoals(ctx)
     Spacer(Modifier.height(8.dp))
-    @Composable fun goal(done: Boolean, text: String) =
-        Text((if (done) "✓  " else "○  ") + text, color = Parch.Ink.copy(alpha = if (done) 0.65f else 1f),
-            fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, modifier = Modifier.padding(vertical = 2.dp))
-    goal(Tutorial.found(ctx, Places.ATELIER), "Find the red crystal in the Atelier")
-    Tutorial.CLEANED.forEach { p ->
-        goal(Tutorial.found(ctx, p), "Find the red crystal in ${p.inText}")
-        goal(Tutorial.clean(ctx, p), "Purify it to clean ${p.inText}")
+    Text("Your reward", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+    val parts = buildList {
+        add("Gogo counted everything while you learned: ${nf.format(steps)} steps and ${nf.format(minutes)} minutes of Focus.")
+        add("Research level $rLv and Exploration level $eLv, with the discoveries that come with them.")
+        if (finds > 0) add("$finds ${if (finds == 1) "thing" else "things"} she found and kept for you.")
+        if (chests > 0) add("$chests step ${if (chests == 1) "chest" else "chests"} to dig up.")
+        add("The Trails are open. Mouhtsue is next.")
     }
+    parts.forEach { Text("· $it", color = Parch.Ink, fontFamily = Cormorant, fontSize = 16.sp, lineHeight = 19.sp) }
 }

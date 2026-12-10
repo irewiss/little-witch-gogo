@@ -303,6 +303,9 @@ object Chapter {
             setFlag(ctx, "questGiven")
             if (!done(ctx, "2")) setQuestNote(ctx, NEW_QUEST)
         }
+        // The story waits while the tutorial runs, until its reward is collected (Raphael, 2026-12-10): then
+        // "Mending" (beat 2) plays and Tea for Two starts.
+        if (done(ctx, "1") && Tutorial.paused(ctx)) return null
         // The tutorial's two beats play at once, whatever the gap: the first purification, then the first Trail.
         if (done(ctx, "1") && !done(ctx, "2") && purified(ctx) >= 1) { mark(ctx, "2"); return fire(ctx, "2", page = PAGE_MENDING, quest = NEW_QUEST) }
         if (!done(ctx, "t1") && done(ctx, "2") && n.place == Places.TRAIL && n.trailSecs >= 30 && !Atlas.isOpen(ctx, Atlas.FOREST)) { mark(ctx, "t1"); return fire(ctx, "t1") }
