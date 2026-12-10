@@ -3,6 +3,7 @@ package com.littlewitch.gogo
 import android.content.Context
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -318,6 +319,8 @@ object Tutorial {
         fun h(target: String, id: String, words: String) = Hint(target, words, "Tap it to look.", ok = "Got it", side = true, first = id)
         val kind = kinds.firstOrNull { !seenFirst(ctx, "d_${it.name}") }
         return when {
+            Companions.newIds(ctx).isNotEmpty() && Companions.pending(ctx) == null && !seenFirst(ctx, "comp") -> h("inv", "comp",
+                "A companion has joined Gogo. Every companion you meet is kept in the Inventory, under the crystals.")
             inv && !seenFirst(ctx, "inv") -> h("inv", "inv", "Gogo found something new. Everything she finds goes in the Inventory, with a red dot until you look at it.")
             story && !seenFirst(ctx, "story") -> h("grim", "story", "A new page of the story is written. You can read the whole story again in the Grimoire, under Story.")
             kind != null -> h("grim", "d_${kind.name}", "Gogo has her first ${kind.label.lowercase()}. ${kind.plural} are kept in the Grimoire.")
@@ -420,17 +423,21 @@ fun TutorialOverlay(hint: Tutorial.Hint, gogoX: Float? = null, onMap: Boolean = 
         // clear of the Location card on the right.
         val dp = with(density) { 1.dp.toPx() }
         val menuLeft = TutorialTargets.rects["menu"]?.left ?: (screenW - 96 * dp)
-        val w = 330 * dp
+        // A first-time hint points at a menu button from its left: the window keeps clear of the finger.
+        val gap = if (hint.first != null) 52 * dp else 6 * dp
+        val minLeft = (gogoX ?: 0f) + 60 * dp // clear of her hair and hat
+        // Narrower (down to 250 dp) before it slides over the menu, for big interface or display sizes.
+        val w = (menuLeft - gap - minLeft).coerceIn(250 * dp, 330 * dp)
         val winMod = if (onMap) Modifier.offset { IntOffset((16 * dp).roundToInt(), (96 * dp).roundToInt()) }.width(300.dp)
         else {
-            val minLeft = (gogoX ?: 0f) + 60 * dp // clear of her hair and hat
-            // A first-time hint points at a menu button from its left: the window keeps clear of the finger.
-            val gap = if (hint.first != null) 52 * dp else 6 * dp
             val right = maxOf(menuLeft - gap, minLeft + w).coerceAtMost(screenW - 8 * dp)
             Modifier.offset { IntOffset((right - w).roundToInt(), (64 * dp).roundToInt()) }.width(with(density) { w.toDp() })
         }
-        Box(winMod.tutorialTarget("tutwin")) {
-            Image(painterResource(R.drawable.ui_scroll_sheet), null, Modifier.matchParentSize(), contentScale = ContentScale.FillBounds)
+        // A clean parchment card in a dark frame with a gold inner line, like the plaque and the HUD tabs
+        // (Raphael, 2026-12-10: the torn pale edge didn't line up and had no contrast).
+        Box(winMod.tutorialTarget("tutwin").clip(RoundedCornerShape(14.dp)).background(HudBrown)
+            .padding(3.dp).clip(RoundedCornerShape(11.dp)).background(androidx.compose.ui.graphics.Color(0xFFF6EAD0))
+            .border(1.5.dp, androidx.compose.ui.graphics.Color(0xFFC9963A), RoundedCornerShape(11.dp))) {
             Column(Modifier.padding(horizontal = 22.dp, vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 hint.mode?.let { m ->
                     Text((if (m == Mode.EXPLORE) "EXPLORE" else "FOCUS") + " · THE CORE OF THE GAME", color = Parch.Ink.copy(alpha = 0.6f),

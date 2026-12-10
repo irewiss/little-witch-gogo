@@ -165,7 +165,7 @@ N: Mouhtsue. A forest of red leaves, and in every tree, a lantern.
 N: Every lantern is lit. There is nobody here to light them.
 
 JOURNAL: "Lanterns for nobody"
-The path to Mouhtsue climbs through red-leafed trees that rustle like paper. Pouic, if he is with her, runs ahead and back and ahead again, three times further than she walks. The air smells of pine resin and leaf mould and, as the light goes, of candle smoke.
+The path to Mouhtsue climbs through red-leafed trees that rustle like paper. Pouic, if she is with Gogo, runs ahead and back and ahead again, three times further than she walks. The air smells of pine resin and leaf mould and, as the light goes, of candle smoke.
 
 Then the forest opens, and the lanterns are there.
 
@@ -218,26 +218,26 @@ Locked teaser: "The water scout. Written when Pouic comes to stay."
 ----------------------------------------------------------------------
 BEAT 7 - The water scout [Tier 0]
 ----------------------------------------------------------------------
-N: A small brown otter has decided that he lives here now. His name is Pouic.
-N: He has just jumped into a puddle. On purpose. With his whole body.
+N: A small brown otter has decided that she lives here now. Her name is Pouic.
+N: She has just jumped into a puddle. On purpose. With her whole body.
 
 JOURNAL: "The water scout"
-Pouic arrived the way otters do, without asking. One morning there was a small wet otter sitting on Gogo's doorstep, eating something that had recently been a fish, and he looked at her as if she were the one who had turned up uninvited. By the evening he had a name, a basket by the stove, and opinions about which chair was his.
+Pouic arrived the way otters do, without asking. One morning there was a small wet otter sitting on Gogo's doorstep, eating something that had recently been a fish, and the otter looked at Gogo as if Gogo were the one who had turned up uninvited. By the evening Pouic had a name, a basket by the stove, and opinions about which chair was hers.
 
 Today it rained in the night, and the path outside the atelier is full of puddles that shine like dropped coins.
 
 Pouic jumps into the biggest one.
 
-> Did you see that? He jumped into the puddle. On purpose. With his whole body.
-> Then he came out again, perfectly fine, shook himself, and looked at me as if I were the strange one.
+> Did you see that? She jumped into the puddle. On purpose. With her whole body.
+> Then she came out again, perfectly fine, shook herself, and looked at me as if I were the strange one.
 
-He shakes himself again, thoroughly, beside her. Gogo stands very still with her eyes shut while cold water drips off her nose.
+Pouic shakes herself again, thoroughly, beside Gogo. Gogo stands very still with her eyes shut while cold water drips off her nose.
 
 When she opens them, she has made a decision.
 
-> I've decided he's my water scout. Wherever there's water, he goes first and tells me if it's safe. I'll take care of everything else.
+> I've decided she's my water scout. Wherever there's water, she goes first and tells me if it's safe. I'll take care of everything else.
 
-That evening, by the stove, with a towel round her shoulders and a cup of tea steaming in her hands, she tells you about the river. You did not ask. She tells you anyway, quietly, while Pouic sleeps in his basket.
+That evening, by the stove, with a towel round her shoulders and a cup of tea steaming in her hands, she tells you about the river. You did not ask. She tells you anyway, quietly, while Pouic sleeps in her basket.
 
 > When I was six, I fell into the river in spring, when it was full of melted snow. I still remember how cold it was. It squeezed all the air out of me, so I couldn't even scream.
 > Someone jumped in and pulled me out. A man in a dark green robe. He made sure I was warm, and then he left before anyone could ask his name. I never found out who he was.
