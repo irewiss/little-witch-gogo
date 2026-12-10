@@ -107,10 +107,13 @@ object Craft {
     fun startBrew(ctx: Context, r: Recipe): Boolean {
         if (brewing(ctx) != null || missing(ctx, r).isNotEmpty() || !known(ctx, r)) return false
         if (leftToday(ctx, r) == 0) return false
-        if (!GogoLog.spendTurquoise(ctx, r.turquoise)) return false
-        Loot.take(ctx, r.ingredients)
-        countToday(ctx, r, 1)
+        if (GogoLog.turquoiseCrystals(ctx) < r.turquoise) return false
+        // Saves are written in order, the brew first: if the app is killed halfway, the player keeps the ingredients
+        // and gets the brew too, never the reverse.
         prefs(ctx).edit().putString("brewing", r.id).putLong("brewLeft", r.brewMin.toLong()).apply()
+        countToday(ctx, r, 1)
+        GogoLog.spendTurquoise(ctx, r.turquoise)
+        Loot.take(ctx, r.ingredients)
         return true
     }
 
@@ -183,9 +186,8 @@ object Craft {
         val o = shelfJson(ctx)
         val n = o.optInt(r.id, 0)
         if (n <= 0) return null
-        o.put(r.id, n - 1)
-        prefs(ctx).edit().putString("shelf", o.toString()).apply()
-        return when (r.effect) {
+        // The effect is saved before the shelf: if the app is killed halfway, the player keeps the brew, never loses it.
+        val line = when (r.effect) {
             Effect.RESEARCH_BOOST -> { GogoLog.setBrewBoost(ctx, r.amount, r.minutes.toLong()); "Mmm. My brain feels like a freshly sharpened quill." }
             Effect.IDLE_CAP -> { GogoLog.addIdleCap(ctx, r.amount.toLong()); "My legs feel brand new! I can walk a lot more today." }
             Effect.IDLE_SPEED -> { GogoLog.setIdleFast(ctx, r.minutes * 60_000L); "Whee! My feet are in a hurry!" }
@@ -193,11 +195,14 @@ object Craft {
             Effect.DISCOVERY -> {
                 val d = Discoveries.discover(ctx)
                 if (d != null) {
-                    GogoLog.log(ctx, LogEntry(System.currentTimeMillis(), Kind.DISCOVERY, "Featherbed philtre", Story.discovery(d), listOf(d.id)))
+                    GogoLog.log(ctx, LogEntry(GameClock.now(), Kind.DISCOVERY, "Featherbed philtre", Story.discovery(d), listOf(d.id)))
                     "Zzz... I dreamt of ${d.title}! Writing it down before it fades."
                 } else "Zzz... I dreamt of nothing new. Very restful, though."
             }
         }
+        o.put(r.id, n - 1)
+        prefs(ctx).edit().putString("shelf", o.toString()).apply()
+        return line
     }
 
     /** Test tool: three of each outdoor ingredient, ten turquoise crystals, every recipe known. */

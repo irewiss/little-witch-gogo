@@ -88,7 +88,7 @@ data class AwaySummary(
                 naps > 0 -> listOf("I had a lovely nap. Did you sleep well too?", "Zzz... Oh! You're back!")
                 else -> listOf("I kept reading while you were gone. I missed you a bit.", "Welcome back! The kettle's still warm.")
             }.let { it[Random.nextInt(it.size)] }
-            return AwaySummary(System.currentTimeMillis() - seenAt, steps, research, naps, found, disc, levels, line)
+            return AwaySummary(GameClock.now() - seenAt, steps, research, naps, found, disc, levels, line)
         }
     }
 }

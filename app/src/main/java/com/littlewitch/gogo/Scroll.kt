@@ -92,13 +92,13 @@ fun ConfirmScroll(question: String, detail: String?, yes: String, no: String, on
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = noOnce),
         contentAlignment = Alignment.Center,
     ) {
-        ScrollWindow(Modifier.width(460.dp).height(height ?: if (detail != null) 210.dp else 170.dp)
+        ScrollWindow(Modifier.width(460.dp).height(height ?: if (detail != null) 232.dp else 180.dp)
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}) {
             Text(question, color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp,
                 textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             if (detail != null) {
                 Spacer(Modifier.height(6.dp))
-                Text(detail, color = Parch.Ink.copy(alpha = 0.75f), fontSize = 13.sp, textAlign = TextAlign.Center,
+                Text(detail, color = Parch.Ink.copy(alpha = 0.75f), fontSize = 14.sp, textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth())
             }
             Spacer(Modifier.weight(1f))
@@ -116,7 +116,7 @@ fun ScrollButton(text: String, main: Boolean, onClick: () -> Unit) {
         modifier = Modifier.clip(RoundedCornerShape(18.dp))
             .background(if (main) HudBrown else Parch.Ink.copy(alpha = 0.1f))
             .clickable(onClick = debounced(onClick))
-            .padding(horizontal = 18.dp, vertical = 7.dp))
+            .padding(horizontal = 18.dp, vertical = 10.dp))
 }
 
 /**
