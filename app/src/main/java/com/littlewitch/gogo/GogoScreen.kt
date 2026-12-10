@@ -1915,12 +1915,13 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             // No red dots during the tutorial: they come back with its reward.
-            Medallion(R.drawable.ui_ic_steps, "Steps", badge = stepsNew && !tutPaused) { openSteps() }
-            Medallion(R.drawable.ui_ic_quill, "Log", badge = logNew && !tutPaused) { openLog() }
-            Medallion(R.drawable.ui_ic_bag, "Inventory", badge = invNew && !tutPaused) { openInventory() }
+            // Each menu marks its first-time hint as seen when it opens.
+            Box(Modifier.tutorialTarget("steps")) { Medallion(R.drawable.ui_ic_steps, "Steps", badge = stepsNew && !tutPaused) { Tutorial.seeFirst(ctx, "steps"); tutTick++; openSteps() } }
+            Box(Modifier.tutorialTarget("log")) { Medallion(R.drawable.ui_ic_quill, "Log", badge = logNew && !tutPaused) { Tutorial.seeFirst(ctx, "log"); tutTick++; openLog() } }
+            Box(Modifier.tutorialTarget("inv")) { Medallion(R.drawable.ui_ic_bag, "Inventory", badge = invNew && !tutPaused) { Tutorial.seeFirst(ctx, "inv"); tutTick++; openInventory() } }
             // From the menu the Grimoire opens on its Story tab, even right after a discovery (its tab keeps the dot).
-            Medallion(R.drawable.ui_ic_grimoire, "Grimoire", badge = grimNew && !tutPaused) { newDiscovery = null; openGrimoire() }
-            Box(Modifier.tutorialTarget("craft")) { Medallion(R.drawable.ui_ic_craft, "Craft", badge = craftNew && !tutPaused) { openCraft() } }
+            Box(Modifier.tutorialTarget("grim")) { Medallion(R.drawable.ui_ic_grimoire, "Grimoire", badge = grimNew && !tutPaused) { Tutorial.seeFirst(ctx, "grim"); tutTick++; newDiscovery = null; openGrimoire() } }
+            Box(Modifier.tutorialTarget("craft")) { Medallion(R.drawable.ui_ic_craft, "Craft", badge = craftNew && !tutPaused) { Tutorial.seeFirst(ctx, "craft"); tutTick++; openCraft() } }
             Medallion(R.drawable.ui_ic_settings, "Settings") { Sound.play(Sound.Sfx.CLICK); closeAll(); showSettings = true }
         }
         }
@@ -2514,13 +2515,18 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         if (tutFree) {
             // While she teleports to the Scene picked on the map, the window waits (it would say "Open the map" again).
             val moving = mapTeleport != null || anim == Anim.TELEPORTING
-            val h = remember(tutTick, place, mode, outing, showMap, searchAt != null, storyTick, atlasTick, crystals, tutPurify != null, moving) {
-                if (moving) null else Tutorial.hint(ctx, place, mode, outing, showMap, searchAt != null, tutPurify != null)
+            val h = remember(tutTick, place, mode, outing, showMap, searchAt != null, storyTick, atlasTick, crystals, tutPurify != null, moving,
+                    invNew, grimNew, craftNew, stepsNew, logNew, tutPaused) {
+                if (moving) null
+                else Tutorial.hint(ctx, place, mode, outing, showMap, searchAt != null, tutPurify != null)
+                    // After the tutorial: the first time something new waits in a menu, the finger shows where (Raphael, 2026-12-10).
+                    ?: if (tutPaused || showMap) null else Tutorial.firstHint(ctx, inv = invNew, grim = grimNew, craft = craftNew, steps = stepsNew, log = logNew)
             }
             // A window that waits for the player holds her in her slow front idle (Raphael, 2026-12-10).
-            val hold = h?.target != null
+            val hold = h?.target != null && h.first == null
             LaunchedEffect(hold) { tutHold = hold }
-            if (h != null) TutorialOverlay(h, gogoX = if (place == Places.TRAIL) null else scene.feetX(offsetX), onMap = showMap, onOk = { tutTick++ })
+            if (h != null) TutorialOverlay(h, gogoX = if (place == Places.TRAIL) null else scene.feetX(offsetX), onMap = showMap,
+                onOk = { h.first?.let { Tutorial.seeFirst(ctx, it) }; tutTick++ })
         } else {
             LaunchedEffect(Unit) { tutHold = false }
         }

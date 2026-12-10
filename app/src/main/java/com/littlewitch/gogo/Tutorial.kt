@@ -295,7 +295,27 @@ object Tutorial {
                     /** The mode this step teaches: a label on top, and the core line under the text. */
                     val mode: Mode? = null,
                     /** What the mode does, under the instruction. */
-                    val explain: String = "")
+                    val explain: String = "",
+                    /** A first-time hint: its id, marked seen by "Got it" or by opening its menu. */
+                    val first: String? = null)
+
+    // ---- First-time hints (Raphael, 2026-12-10): once each, after the tutorial, the first time something new waits
+    // in a menu. The finger points at the menu, and the window says what is in it.
+    fun seenFirst(ctx: Context, id: String) = prefs(ctx).getBoolean("fh_$id", false)
+    fun seeFirst(ctx: Context, id: String) { if (!seenFirst(ctx, id)) prefs(ctx).edit().putBoolean("fh_$id", true).apply() }
+
+    fun firstHint(ctx: Context, inv: Boolean, grim: Boolean, craft: Boolean, steps: Boolean, log: Boolean): Hint? {
+        if (!done(ctx)) return null
+        fun h(id: String, words: String) = Hint(id, words, "Tap it to look.", ok = "Got it", side = true, first = id)
+        return when {
+            inv && !seenFirst(ctx, "inv") -> h("inv", "Gogo found something new. Everything she finds goes in the Inventory, with a red dot until you look at it.")
+            grim && !seenFirst(ctx, "grim") -> h("grim", "Gogo learned something new. Discoveries, lore pages and the story go in the Grimoire.")
+            craft && !seenFirst(ctx, "craft") -> h("craft", "Something is ready in Craft. Finished brews wait on the shelf until you use them.")
+            steps && !seenFirst(ctx, "steps") -> h("steps", "Your steps today, and the chests they earn, are in Steps.")
+            log && !seenFirst(ctx, "log") -> h("log", "Everything Gogo does is written in the Log: walks, finds, chests and research.")
+            else -> null
+        }
+    }
 
     // The Focus/Explore switch is the core of the game (Raphael, 2026-12-10): every step that uses it says what the
     // mode does, where you are, and the same core line, the way cozy games repeat their one main rule.
@@ -393,7 +413,9 @@ fun TutorialOverlay(hint: Tutorial.Hint, gogoX: Float? = null, onMap: Boolean = 
         val winMod = if (onMap) Modifier.offset { IntOffset((16 * dp).roundToInt(), (96 * dp).roundToInt()) }.width(300.dp)
         else {
             val minLeft = (gogoX ?: 0f) + 60 * dp // clear of her hair and hat
-            val right = maxOf(menuLeft - 6 * dp, minLeft + w).coerceAtMost(screenW - 8 * dp)
+            // A first-time hint points at a menu button from its left: the window keeps clear of the finger.
+            val gap = if (hint.first != null) 52 * dp else 6 * dp
+            val right = maxOf(menuLeft - gap, minLeft + w).coerceAtMost(screenW - 8 * dp)
             Modifier.offset { IntOffset((right - w).roundToInt(), (64 * dp).roundToInt()) }.width(with(density) { w.toDp() })
         }
         Box(winMod.tutorialTarget("tutwin")) {
