@@ -527,6 +527,7 @@ fun TutorialQuestDone(ctx: Context) {
         if (finds > 0) add("$finds ${if (finds == 1) "thing" else "things"} she found and kept for you.")
         if (chests > 0) add("$chests step ${if (chests == 1) "chest" else "chests"} to dig up.")
         add("From now on, Focus and Explore are yours to use as you like. The Trails are open, and Mouhtsue has more places to open.")
+        add("If you forget how something works, the \"?\" button beside the Focus and Explore switch explains it.")
     }
     parts.forEach { Text("· $it", color = Parch.Ink, fontFamily = Cormorant, fontSize = 16.sp, lineHeight = 19.sp) }
 }
