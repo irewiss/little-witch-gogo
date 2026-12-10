@@ -118,5 +118,7 @@ fun startOfDay(t: Long = System.currentTimeMillis()): Long = Calendar.getInstanc
 
 fun dayKey(t: Long = System.currentTimeMillis()): String = Calendar.getInstance().let {
     it.timeInMillis = t
-    "%04d-%02d-%02d".format(it.get(Calendar.YEAR), it.get(Calendar.MONTH) + 1, it.get(Calendar.DAY_OF_MONTH))
+    // Locale.US: the key is data. Some languages (Arabic, Persian, Hindi...) write other digits, and the key must not
+    // change, or fail to parse, when the phone's language does.
+    String.format(java.util.Locale.US, "%04d-%02d-%02d", it.get(Calendar.YEAR), it.get(Calendar.MONTH) + 1, it.get(Calendar.DAY_OF_MONTH))
 }

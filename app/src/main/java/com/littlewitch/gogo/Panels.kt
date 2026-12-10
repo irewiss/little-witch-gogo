@@ -472,7 +472,7 @@ fun GrimoirePanel(foundIds: List<String>, explore: Levels.Lv, research: Levels.L
                 Craft.recipes.firstOrNull { it.unlock == d.id }?.let { r ->
                     Spacer(Modifier.height(8.dp))
                     Text("Brew it · ${r.name}", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 16.sp,
-                        modifier = Modifier.clip(RoundedCornerShape(16.dp)).background(HudBrown).clickable { onBrew(r) }
+                        modifier = Modifier.clip(RoundedCornerShape(16.dp)).background(HudBrown).clickable(onClick = debounced({ onBrew(r) }))
                             .padding(horizontal = 14.dp, vertical = 5.dp))
                 }
             }

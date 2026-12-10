@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -80,9 +82,14 @@ fun ScrollWindow(
 @Composable
 fun ConfirmScroll(question: String, detail: String?, yes: String, no: String, onYes: () -> Unit, onNo: () -> Unit,
                   height: androidx.compose.ui.unit.Dp? = null) {
+    // One answer per question: a double tap on "Use 3 turquoise" must not spend twice, and a tap on Yes then the
+    // backdrop must not answer both. A plain flag, so two taps in the same frame both see it.
+    val answered = remember(question, detail) { booleanArrayOf(false) }
+    val yesOnce = { if (!answered[0]) { answered[0] = true; onYes() } }
+    val noOnce = { if (!answered[0]) { answered[0] = true; onNo() } }
     Box(
         Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f))
-            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onNo),
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = noOnce),
         contentAlignment = Alignment.Center,
     ) {
         ScrollWindow(Modifier.width(460.dp).height(height ?: if (detail != null) 210.dp else 170.dp)
@@ -96,8 +103,8 @@ fun ConfirmScroll(question: String, detail: String?, yes: String, no: String, on
             }
             Spacer(Modifier.weight(1f))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)) {
-                ScrollButton(no, main = false, onClick = onNo)
-                ScrollButton(yes, main = true, onClick = onYes)
+                ScrollButton(no, main = false, onClick = noOnce)
+                ScrollButton(yes, main = true, onClick = yesOnce)
             }
         }
     }
@@ -108,6 +115,22 @@ fun ScrollButton(text: String, main: Boolean, onClick: () -> Unit) {
     Text(text, color = if (main) HudCream else Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp,
         modifier = Modifier.clip(RoundedCornerShape(18.dp))
             .background(if (main) HudBrown else Parch.Ink.copy(alpha = 0.1f))
-            .clickable(onClick = onClick)
+            .clickable(onClick = debounced(onClick))
             .padding(horizontal = 18.dp, vertical = 7.dp))
+}
+
+/**
+ * The same tap twice in quick succession counts once (a shaky double tap, or a tap that lands while the screen is
+ * still changing). For buttons that spend, start or use something.
+ */
+@Composable
+fun debounced(onClick: () -> Unit, ms: Long = 600L): () -> Unit {
+    val last = remember { longArrayOf(Long.MIN_VALUE / 2) }
+    val current by rememberUpdatedState(onClick)
+    return remember {
+        {
+            val t = android.os.SystemClock.uptimeMillis()
+            if (t - last[0] >= ms) { last[0] = t; current() }
+        }
+    }
 }

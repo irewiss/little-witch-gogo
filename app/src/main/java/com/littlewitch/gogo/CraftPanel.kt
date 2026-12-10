@@ -166,7 +166,7 @@ private fun SmallButton(text: String, enabled: Boolean, glow: Boolean = false, o
         modifier = Modifier.clip(RoundedCornerShape(16.dp))
             .then(if (glow && enabled) Modifier.border(2.dp, Color(0xFFFFD45A), RoundedCornerShape(16.dp)) else Modifier)
             .background(if (enabled) HudBrown else Parch.Ink.copy(alpha = 0.08f))
-            .clickable(onClick = onClick)
+            .clickable(onClick = debounced(onClick))
             .padding(horizontal = 14.dp, vertical = 5.dp))
 }
 
