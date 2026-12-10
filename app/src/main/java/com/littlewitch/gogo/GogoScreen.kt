@@ -782,9 +782,9 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         val pick = options.first { roll -= it.second; roll < 0 }.first
         lastActivity = pick
         // The new brewing and crafting loops play 3 or 4 times (Raphael, 2026-12-08).
-        if (pick == Anim.BREW_V2 || pick == Anim.CRAFT) return pick to pick.frames * pick.frameMs * (3 + (Math.random() * 2).toInt())
+        if (pick == Anim.BREW_V2 || pick == Anim.CRAFT) return pick to pick.loopMs * (3 + (Math.random() * 2).toInt())
         // The potion loop is 4 frames: about the same few seconds.
-        if (pick == Anim.MIX_POTION) return pick to pick.frames * pick.frameMs * (6 + (Math.random() * 3).toInt())
+        if (pick == Anim.MIX_POTION) return pick to pick.loopMs * (6 + (Math.random() * 3).toInt())
         return pick to (20_000L + (Math.random() * 10_000).toLong())
     }
 
@@ -793,7 +793,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         anim = a
         for (f in order) {
             frame = f
-            delay(a.frameMs)
+            delay(a.ms(f))
         }
     }
 
@@ -989,7 +989,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             // A tutorial window waits for the player: she stands facing you, blinking slowly, and does nothing else.
             if (tutHold && force == Force.AUTO && !outing && !walking && place != Places.TRAIL) {
                 if (anim != Anim.IDLE) { anim = Anim.IDLE; frame = 0 } else frame = (frame + 1) % Anim.IDLE.frames
-                delay(Anim.IDLE.frameMs * 3 / 2)
+                delay(Anim.IDLE.ms(frame) * 3 / 2)
                 continue
             }
             // The app opened after a walk: she's on the Trail, still walking.
@@ -1049,7 +1049,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     anim = Anim.PURIFY
                     frame = fi % Anim.PURIFY.frames
                     fi++
-                    delay(Anim.PURIFY.frameMs)
+                    delay(Anim.PURIFY.ms(frame))
                 }
                 tutPurify = null
                 if (finished) {
@@ -1387,7 +1387,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
 
             offsetX = 0f
             flip = false
-            fun cycles(a: Anim, n: Int) = a to a.frames * a.frameMs * n
+            fun cycles(a: Anim, n: Int) = a to a.loopMs * n
             val next: Pair<Anim?, Long> = when {
                 force != Force.AUTO && force != Force.EXPLORING -> cycles(Anim.valueOf(force.name), 1)
                 celebratePending -> { celebratePending = false; cycles(Anim.CELEBRATE, 1) }
@@ -1482,7 +1482,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 anim = cur
                 for (f in 0 until cur.frames) {
                     frame = f
-                    delay(cur.frameMs)
+                    delay(cur.ms(f))
                     if (interrupt != token) break@loop
                 }
                 // Purify ends on her smile, a brew on its result: hold it a moment.
