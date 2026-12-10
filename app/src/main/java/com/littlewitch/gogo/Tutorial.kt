@@ -261,7 +261,7 @@ object Tutorial {
             Step.Trail -> {
                 if (place != Places.TRAIL) {
                     return if (mapOpen) Hint("walk", "Every place in Kamouhnarimon is clean again. Mouhtsue is still in the fog. Walking there grows the ley line, and red crystal grows thick along it.",
-                        "Tap Mouhtsue, then Walk toward it.")
+                        "Tap Mouhtsue, then Walk toward it.", side = true)
                     else Hint("map", "Every place in Kamouhnarimon is clean again. There are more red crystals out there, and maybe answers too. Let's go to Mouhtsue.", "Open the map.")
                 }
                 if (mapOpen) return null
@@ -288,30 +288,26 @@ fun Modifier.tutorialTarget(id: String): Modifier = composed {
  * and sits beside it, never on it. The window is a small worn scroll near the top of the screen.
  */
 @Composable
-fun TutorialOverlay(hint: Tutorial.Hint, gogoX: Float? = null, onOk: () -> Unit) {
+fun TutorialOverlay(hint: Tutorial.Hint, gogoX: Float? = null, onMap: Boolean = false, onOk: () -> Unit) {
     var t by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) { val s0 = System.nanoTime(); while (true) withFrameNanos { t = (it - s0) / 1e9f } }
     val density = LocalDensity.current
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val screenH = with(density) { maxHeight.toPx() }
         val screenW = with(density) { maxWidth.toPx() }
-        // The window sits beside Gogo, never over her (Raphael, 2026-12-10: it covered her head): on her right, between
-        // her and the menu buttons, or on her left, clear of the title plaque. Over the map it stays at the top.
+        // Where the window goes (Raphael, 2026-12-10, his Tea Garden screenshot is the model): on the right, ending just
+        // before the menu buttons, in every Scene and on the Trail. If Gogo stands too far right, it slides over the
+        // menu (not needed during the tutorial) rather than over her. On the map it goes on the left, under the title,
+        // clear of the Location card on the right.
         val dp = with(density) { 1.dp.toPx() }
         val menuLeft = TutorialTargets.rects["menu"]?.left ?: (screenW - 96 * dp)
-        val spot: Pair<Float, Float>? = gogoX?.let { gx ->
-            val clear = 70 * dp // half her width, hair and hat included, and a little air
-            val rightRoom = menuLeft - 8 * dp - (gx + clear)
-            val leftRoom = gx - clear - 270 * dp // the title plaque is about 260 dp wide
-            when {
-                rightRoom >= 240 * dp -> (gx + clear) to minOf(330 * dp, rightRoom)
-                leftRoom >= 240 * dp -> (gx - clear - minOf(330 * dp, leftRoom)) to minOf(330 * dp, leftRoom)
-                else -> null
-            }
+        val w = 330 * dp
+        val winMod = if (onMap) Modifier.offset { IntOffset((16 * dp).roundToInt(), (96 * dp).roundToInt()) }.width(300.dp)
+        else {
+            val minLeft = (gogoX ?: 0f) + 60 * dp // clear of her hair and hat
+            val right = maxOf(menuLeft - 6 * dp, minLeft + w).coerceAtMost(screenW - 8 * dp)
+            Modifier.offset { IntOffset((right - w).roundToInt(), (64 * dp).roundToInt()) }.width(with(density) { w.toDp() })
         }
-        val winMod = if (spot != null) Modifier.offset { IntOffset(spot.first.roundToInt(), (64 * dp).roundToInt()) }
-            .width(with(density) { spot.second.toDp() })
-        else Modifier.align(Alignment.TopCenter).padding(top = 64.dp, start = 120.dp).width(340.dp)
         Box(winMod) {
             Image(painterResource(R.drawable.ui_scroll_sheet), null, Modifier.matchParentSize(), contentScale = ContentScale.FillBounds)
             Column(Modifier.padding(horizontal = 22.dp, vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {

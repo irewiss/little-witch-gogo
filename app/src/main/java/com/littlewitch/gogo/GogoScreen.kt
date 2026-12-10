@@ -1859,13 +1859,13 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             val ms = remember(place, mendTick, storyTick, crystals) { Mend.stage(ctx, place) }
             if (ms < Mend.STAGES) {
                 Text("✦ ${Mend.damage(place).action} · $ms/${Mend.STAGES}", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
-                    fontSize = 15.sp, modifier = Modifier.align(Alignment.TopStart).padding(start = 22.dp, top = if (questTag != null) 172.dp else 112.dp)
+                    fontSize = 15.sp, modifier = Modifier.align(Alignment.TopStart).padding(start = 22.dp, top = 112.dp)
                         .tutorialTarget("mend").clip(RoundedCornerShape(14.dp)).background(HudBrown.copy(alpha = 0.88f))
                         .clickable { Sound.play(Sound.Sfx.CLICK); mendOpen = true }.padding(horizontal = 12.dp, vertical = 4.dp))
             }
         }
-        // On a Trail: where she's going, and how far.
-        if (place == Places.TRAIL) {
+        // On a Trail: where she's going, and how far. Hidden behind open windows (it peeked over the Crafting scroll).
+        if (place == Places.TRAIL && !(showGrimoire || showCraft || showInventory || showSteps || showSettings || showLog || showMap)) {
             val frac = if (dest != null && !trailExploring) ((outingSteps - trailStartSteps).toFloat() / TRAIL_STEPS).coerceIn(0f, 1f)
                 else Atlas.leyFrac(ctx, GogoLog.explorerPoints(ctx) + liveSinceSync)
             val label = when {
@@ -2371,7 +2371,9 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             // Under the title plaque, beside the Quest tab it belongs to: the top centre is kept for the search bar
             // and the tutorial window (Raphael, 2026-12-10: the tag covered the search bar).
             CompositionLocalProvider(LocalDensity provides hudDensity) {
-                QuestTag(qt, Modifier.align(Alignment.TopStart).padding(start = 22.dp, top = 112.dp),
+                // Lower left, just above the distillery (Raphael, 2026-12-10): away from the Open map and Quest tabs, so
+                // reaching for the map never hits it. Anchored to the bottom so it stays above the distillery on any screen.
+                QuestTag(qt, Modifier.align(Alignment.BottomStart).padding(start = 22.dp, bottom = 178.dp),
                     sub = (if (Tutorial.questActive(ctx)) "Clean up Kamouhnarimon" else Chapter.TITLE.substringAfter(": ")) + " · tap to read") {
                     Sound.play(Sound.Sfx.CLICK)
                     Chapter.setQuestNote(ctx, null)
@@ -2449,7 +2451,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             // A window that waits for the player holds her in her slow front idle (Raphael, 2026-12-10).
             val hold = h?.target != null && remember(tutTick, atlasTick, mendTick) { Tutorial.step(ctx) !is Tutorial.Step.Trail }
             LaunchedEffect(hold) { tutHold = hold }
-            if (h != null) TutorialOverlay(h, gogoX = if (place == Places.TRAIL) null else scene.feetX(offsetX), onOk = { tutTick++ })
+            if (h != null) TutorialOverlay(h, gogoX = if (place == Places.TRAIL) null else scene.feetX(offsetX), onMap = showMap, onOk = { tutTick++ })
         } else {
             LaunchedEffect(Unit) { tutHold = false }
         }
