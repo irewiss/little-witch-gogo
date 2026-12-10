@@ -3,6 +3,7 @@ package com.littlewitch.gogo
 import android.content.Context
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -432,8 +433,11 @@ fun TutorialOverlay(hint: Tutorial.Hint, gogoX: Float? = null, onMap: Boolean = 
             val right = maxOf(menuLeft - gap, minLeft + w).coerceAtMost(screenW - 8 * dp)
             Modifier.offset { IntOffset((right - w).roundToInt(), (64 * dp).roundToInt()) }.width(with(density) { w.toDp() })
         }
-        Box(winMod.tutorialTarget("tutwin")) {
-            Image(painterResource(R.drawable.ui_scroll_sheet), null, Modifier.matchParentSize(), contentScale = ContentScale.FillBounds)
+        // A clean parchment card in a dark frame with a gold inner line, like the plaque and the HUD tabs
+        // (Raphael, 2026-12-10: the torn pale edge didn't line up and had no contrast).
+        Box(winMod.tutorialTarget("tutwin").clip(RoundedCornerShape(14.dp)).background(HudBrown)
+            .padding(3.dp).clip(RoundedCornerShape(11.dp)).background(androidx.compose.ui.graphics.Color(0xFFF6EAD0))
+            .border(1.5.dp, androidx.compose.ui.graphics.Color(0xFFC9963A), RoundedCornerShape(11.dp))) {
             Column(Modifier.padding(horizontal = 22.dp, vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 hint.mode?.let { m ->
                     Text((if (m == Mode.EXPLORE) "EXPLORE" else "FOCUS") + " · THE CORE OF THE GAME", color = Parch.Ink.copy(alpha = 0.6f),

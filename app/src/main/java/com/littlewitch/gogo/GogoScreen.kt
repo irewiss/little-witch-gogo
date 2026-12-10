@@ -63,6 +63,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -1802,6 +1806,14 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         }
     }
 
+    // Arriving in a Scene with mending left: Gogo says what to do, once per visit (Raphael, 2026-12-10).
+    val nudged = remember { mutableSetOf<String>() }
+    LaunchedEffect(place) {
+        if (place == Places.TRAIL || !Tutorial.done(ctx) || !Mend.mendable(place) || Mend.full(ctx, place) || place.id in nudged) return@LaunchedEffect
+        delay(4_000)
+        nudged += place.id
+        say("This place needs mending. Turquoise crystals in its Magic Circle will do it. Tap the card at the top left to see what it needs.")
+    }
     // During a teleport nothing responds, Back included (input lock, Raphael 2026-12-10).
     val teleLock = teleActive || (mapTeleport != null && !outing)
     LaunchedEffect(teleLock) { if (!teleLock) teleSkip = false }
@@ -1945,11 +1957,23 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             !(Tutorial.kamonLocked(ctx) && Atlas.locationOf(place)?.id == Atlas.HOME_ID)) {
             val ms = remember(place, mendTick, storyTick, crystals) { Mend.stage(ctx, place) }
             if (ms < Mend.STAGES) {
-                Text("✦ ${Mend.damage(place).action} · $ms/${Mend.STAGES}", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
-                    fontSize = 15.sp, modifier = Modifier.align(Alignment.TopStart).padding(start = 22.dp, top = 128.dp)
-                        .tutorialTarget("mend").clip(RoundedCornerShape(14.dp)).background(HudBrown.copy(alpha = 0.88f))
-                        .clickable { Sound.play(Sound.Sfx.CLICK); mendOpen = true }.padding(horizontal = 12.dp, vertical = 4.dp))
+                // After the tutorial, a Scene with work left says so clearly (Raphael, 2026-12-10): a card with the
+                // job, a stage bar and what the next stage needs; its gold edge pulses until the Scene is done.
+                val need = remember(place, mendTick, storyTick, crystals) { Mend.blocker(ctx, place) ?: "Ready: tap to set ${Mend.cost(ctx, place)} turquoise crystals." }
+                val glow by rememberInfiniteTransition(label = "mendCard").animateFloat(0.35f, 1f,
+                    infiniteRepeatable(tween(1100), RepeatMode.Reverse), label = "mendGlow")
+                Column(Modifier.align(Alignment.TopStart).padding(start = 22.dp, top = 128.dp).width(236.dp)
+                    .tutorialTarget("mend").clip(RoundedCornerShape(12.dp)).background(HudBrown.copy(alpha = 0.92f))
+                    .border(2.dp, Gold.copy(alpha = glow), RoundedCornerShape(12.dp))
+                    .clickable { Sound.play(Sound.Sfx.CLICK); mendOpen = true }.padding(horizontal = 12.dp, vertical = 7.dp)) {
+                    Text("✦ ${Mend.damage(place).action}", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                    Spacer(Modifier.height(3.dp))
+                    GoldBar(ms / Mend.STAGES.toFloat(), BarColor.TEAL, height = 8.dp)
+                    Spacer(Modifier.height(3.dp))
+                    Text("Stage ${ms + 1} of ${Mend.STAGES} · $need", color = HudCream.copy(alpha = 0.85f), fontSize = 12.sp, lineHeight = 14.sp)
+                }
             }
+        }
         }
         // On a Trail: where she's going, and how far. Hidden behind open windows (it peeked over the Crafting scroll).
         if (place == Places.TRAIL && !panelOpen) {
