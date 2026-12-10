@@ -849,6 +849,26 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         }
     }
 
+    /**
+     * One pose of the magnifying-glass search: shows the next frame for its long hold, checking every half second
+     * how far the search has got, and stops as soon as it is done (the Atelier search takes 2 s).
+     */
+    val magnifyAt = remember { intArrayOf(0) }
+    suspend fun magnifyPose(progress: () -> Float) {
+        withContext(Dispatchers.IO) { SpriteBank.frames(ctx, Anim.MAGNIFY) }
+        anim = Anim.MAGNIFY
+        val f = magnifyAt[0] % Anim.MAGNIFY.frames
+        magnifyAt[0]++
+        frame = f
+        var left = Anim.MAGNIFY.ms(f)
+        while (left > 0) {
+            if (progress() >= 1f) return
+            val d = minOf(500L, left)
+            delay(d)
+            left -= d
+        }
+    }
+
     /** Think, announce, vanish, change place, appear. */
     suspend fun teleport(to: Place, line: String) {
         teleActive = true
@@ -1175,9 +1195,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     questDot = true
                     delay(1_200)
                 } else {
-                    // Searching: her magnifying glass (Raphael, 2026-12-10), in place of the dig and the look around.
-                    playFrames(Anim.MAGNIFY, 0 until Anim.MAGNIFY.frames)
-                    delay(400)
+                    // Searching: her magnifying glass (Raphael, 2026-12-10), one long pose per pass, cut short when found.
+                    magnifyPose { Atlas.searchProgress(ctx, searchAt ?: place, pointsNow()).also { searchFrac = it } }
                 }
                 continue
             }
@@ -1219,9 +1238,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     }
                     delay(1_200)
                 } else {
-                    // Searching: her magnifying glass (Raphael, 2026-12-10), in place of the dig and the look around.
-                    playFrames(Anim.MAGNIFY, 0 until Anim.MAGNIFY.frames)
-                    delay(400)
+                    // Searching: her magnifying glass (Raphael, 2026-12-10), one long pose per pass, cut short when found.
+                    magnifyPose { Atlas.searchProgress(ctx, searchAt ?: place, pointsNow()).also { searchFrac = it } }
                 }
                 continue
             }

@@ -142,6 +142,7 @@ object Story {
             "Shh… I'm calming this one down.", "Red means angry. Let's fix that.",
             "There, there. Nobody's trading you anymore.", "One more crystal set free!",
         ).pick()
+        Anim.MAGNIFY -> listOf("Where are you, little crystal?", "There is something here. I can feel it.", "Closer… closer…").pick()
         Anim.THINKING -> listOf("Hmm… what if I add more cinnamon?", "Oh! I have an idea!", "Wait, wait, I almost got it…").pick()
         Anim.SWEEP -> listOf("All this ash has to go somewhere.", "A clean garden grows better. My teacher said that.",
             "Sweep, sweep. One more corner.").pick()

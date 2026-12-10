@@ -44,8 +44,9 @@ enum class Anim(
     /**
      * Searching a Scene with her magnifying glass (Raphael's GIF, 2026-12-10). Long holds on the look-down (1) and
      * look-up (3, 6) poses, quick in-betweens, and the "?" at the end. Never mirrored.
+     * Raphael, 2026-12-10: every pose about 5.5 s, the "?" a bit shorter (an experiment). Holds are in frameMs: 220 ms x 27/16 = 371 ms, so 15 = 5.6 s.
      */
-    MAGNIFY("magnify", 7, 483, baseMs = 220, directional = true, holds = doubleArrayOf(7.0, 1.0, 7.0, 1.2, 1.0, 5.0, 3.5)),
+    MAGNIFY("magnify", 7, 483, baseMs = 220, directional = true, holds = doubleArrayOf(15.0, 15.0, 15.0, 15.0, 15.0, 15.0, 9.0)),
     THINKING("look_around", 7, 483, holds = doubleArrayOf(2.5, 4.0, 1.5, 4.0, 1.2, 0.8, 0.7)),
     /** Asleep hugging her knees, on her own: Pouic sleeps beside her on his own sheet (2026-12-05). */
     SLEEPING("sleeping", 8, 474, baseMs = 300),
@@ -131,6 +132,9 @@ enum class Anim(
     /** Pouic spots something, pounces and lands with a sparkle: now and then at home. */
     POUIC_POUNCE("pouic_pounce", 8, 483, baseMs = 130, directional = true),
     ;
+
+    /** Long holds breathe: a slight bob from the feet while the pose waits (drawn in Scene.drawActors). */
+    val breathes: Boolean get() = this == MAGNIFY
 
     /**
      * All animations but the walks play slower: 25% (Raphael, 2026-12-08), then 35% slower again (2026-12-10).

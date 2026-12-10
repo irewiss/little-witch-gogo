@@ -139,7 +139,7 @@ fun DrawScope.drawScene(
         )
     }
 
-    drawActors(layout, tod, sprite, anim, offsetX, flip, companion, companionAnim, companionX)
+    drawActors(layout, tod, sprite, anim, offsetX, flip, companion, companionAnim, companionX, t)
 
     // 6. Vignette.
     val vig = when (tod) {
@@ -185,6 +185,7 @@ fun DrawScope.drawActors(
     companion: ImageBitmap? = null,
     companionAnim: Anim? = null,
     companionX: Float = 0f,
+    t: Float = 0f,
 ) {
     val place = layout.place
     // 5. Pouic behind Gogo, with his own small shadow.
@@ -222,7 +223,12 @@ fun DrawScope.drawActors(
             size = Size(shadowW, shadowW * 0.18f),
         )
         val mirrorGogo = flip && !anim.directional
-        withTransform({ if (mirrorGogo) scale(-1f, 1f, pivot = Offset(r.center.x, r.center.y)) }) {
+        // Long holds (the magnifying-glass search) breathe a little, from the feet, so she never looks frozen.
+        val breath = if (anim.breathes) 1f + 0.012f * sin(t * 2.2f) else 1f
+        withTransform({
+            if (mirrorGogo) scale(-1f, 1f, pivot = Offset(r.center.x, r.center.y))
+            if (breath != 1f) scale(1f, breath, pivot = feet)
+        }) {
             drawImage(
                 image = sprite,
                 srcOffset = IntOffset.Zero,
