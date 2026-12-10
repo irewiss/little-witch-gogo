@@ -168,7 +168,7 @@ private fun Narration(text: String) {
 
 /** One of Gogo's lines: her bubble with a little tail on the left; the last of a run gets the teal edge. */
 @Composable
-private fun GogoSays(text: String, lastOfRun: Boolean) {
+internal fun GogoSays(text: String, lastOfRun: Boolean) {
     val edge = if (lastOfRun) GogoTeal else GogoEdge
     Box(Modifier.padding(start = 12.dp, bottom = 7.dp)) {
         Box(Modifier.offset(x = (-5).dp, y = 13.dp).size(10.dp).rotate(45f).background(Bubble)

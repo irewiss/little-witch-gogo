@@ -356,8 +356,11 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     var showGrimoire by remember { mutableStateOf(startPanel == "grimoire") }
     var showSteps by remember { mutableStateOf(startPanel == "steps") }
     var showCraft by remember { mutableStateOf(startPanel == "craft") }
-    /** The "?" beside the switch: what Focus and Explore do. */
+    /** The "?" beside the switch: the game manual (Manual.kt). */
     var showModes by remember { mutableStateOf(false) }
+    // The manual (the "?" beside the switch): the page it opens at, and a tick when pages are read.
+    var manualAt by remember { mutableStateOf<String?>(null) }
+    var manualTick by remember { mutableIntStateOf(0) }
     /** Bumped when the cauldron or the shelf changes, so the Craft window redraws. */
     var craftTick by remember { mutableIntStateOf(0) }
     // What each menu held the last time it was opened, for the "new" markers.
@@ -2023,21 +2026,28 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     // The first mode change after the tutorial opens the explanation once.
                     if (Tutorial.done(ctx) && !prefs.getBoolean("modesHelpSeen", false)) {
                         prefs.edit().putBoolean("modesHelpSeen", true).apply()
+                        manualAt = "core"
                         showModes = true
                     }
                     interrupt++
                 }
             }
             val helpGlow = remember(tutTick, atlasTick, storyTick) { !Tutorial.done(ctx) }
-            ModesHelpButton(Modifier.padding(bottom = 24.dp), highlight = helpGlow) {
+            // A dot and a pulse while a page of the manual has opened and hasn't been read (Raphael, 2026-12-10).
+            val manualNew = remember(tutTick, atlasTick, storyTick, entries, researchLv.level, manualTick) {
+                Manual.unread(ctx, researchLv.level).isNotEmpty()
+            }
+            ModesHelpButton(Modifier.padding(bottom = 18.dp), highlight = helpGlow, unread = manualNew) {
                 Sound.play(Sound.Sfx.CLICK)
                 prefs.edit().putBoolean("modesHelpSeen", true).apply()
+                manualAt = null
                 showModes = true
             }
         }
         }
 
-        if (showModes) ModesHelp(mode) { showModes = false }
+        if (showModes) ManualBook(manualAt, researchLv.level, mode, onClose = { showModes = false; manualTick++ },
+            onRead = { manualTick++ })
 
         if (showMap) {
             val points = GogoLog.explorerPoints(ctx) + liveSinceSync

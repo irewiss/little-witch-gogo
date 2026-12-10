@@ -110,6 +110,7 @@ object GogoLog {
         Atlas.resetScenes(ctx)
         Tutorial.reset(ctx)
         Mend.reset(ctx)
+        Manual.reset(ctx)
     }
 
     @Synchronized
