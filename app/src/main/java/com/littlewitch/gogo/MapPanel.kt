@@ -317,6 +317,23 @@ fun MapPanel(
                 st.next?.let { nx ->
                     route(ml, leyOrigin(nx, st.opened).id, nx.id, st.leyFrac).forEach { clear(it, 75f * k, 0.55f) }
                 }
+                // A Location still in the fog stays fogged, even inside the clearing of an open neighbour (Raphael,
+                // 2026-12-10: Mouhtsue sat on clear land next to Kamouhnarimon while the tutorial said it was in the fog).
+                // The fog is painted back in three soft rings around it.
+                Atlas.playable.filter { loc -> st.opened.none { it.id == loc.id } }.forEach { loc ->
+                    val c = ml.o(loc.pos)
+                    listOf(120f to 0.35f, 95f to 0.6f, 70f to 1f).forEach { (r, a) ->
+                        val path = androidx.compose.ui.graphics.Path().apply {
+                            addOval(androidx.compose.ui.geometry.Rect(c, r * k))
+                        }
+                        clipPath(path) {
+                            drawImage(fog, IntOffset.Zero, IntSize(fog.width, fog.height),
+                                IntOffset(ml.dx.roundToInt(), ml.dy.roundToInt()),
+                                IntSize((Atlas.MAP_W * k).roundToInt(), (Atlas.MAP_H * k).roundToInt()),
+                                alpha = a, filterQuality = FilterQuality.Low)
+                        }
+                    }
+                }
             }
             // Ley lines, Location rings, Gogo's token and names.
             Canvas(Modifier.fillMaxSize()) {
