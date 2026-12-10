@@ -63,6 +63,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -73,7 +77,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.AnnotatedString
@@ -355,6 +361,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     var tutPaused by remember { mutableStateOf(Tutorial.paused(ctx)) }
     /** A tutorial window waits for the player: Gogo stands still in her slow front idle. */
     var tutHold by remember { mutableStateOf(false) }
+    // Right edge of the bottom-left HUD (still, switch, "?"), in px: the search bar starts after it at any interface size.
+    var hudRight by remember { mutableFloatStateOf(0f) }
     // A teleport on screen: no input but a tap that skips to her arrival, no tutorial finger (Raphael, 2026-12-10).
     var teleActive by remember { mutableStateOf(false) }
     var teleSkip by remember { mutableStateOf(false) }
@@ -404,6 +412,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     /** Items gained and not shown yet (each with "first one ever"), and the ones in the open "Found!" pop-up. */
     var findsWaiting by remember { mutableStateOf<List<Pair<Item, Boolean>>>(emptyList()) }
     var findsShown by remember { mutableStateOf<List<Pair<Item, Boolean>>?>(null) }
+    /** The "Companion unlocked!" window on show; it comes after the companion's story page. */
+    var compShown by remember { mutableStateOf<Companions.Companion?>(null) }
     /** A recipe picked while exploring, waiting for "Stop exploring and craft in Focus mode?". */
     var brewAsk by remember { mutableStateOf<Recipe?>(null) }
     /** "Erase log" tapped in Settings, waiting for a yes. */
@@ -567,8 +577,9 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         }
         if (s.newEntries.any { it.kind == Kind.FRIEND }) {
             pouic = true
-            sayCheckIn("An otter followed me home! I'm calling him Pouic. Can we keep him?")
-            Sound.play(Sound.Sfx.FOUND)
+            // A story page, then the "Companion unlocked!" window (Raphael, 2026-12-10).
+            Companions.announce(ctx, Companions.POUIC)
+            storyTick++
         }
         if (s.newEntries.any { it.kind == Kind.LEVEL || it.kind == Kind.DISCOVERY }) {
             sparkleAt = seconds
@@ -1689,7 +1700,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     val newItemIds = ever.filter { (i, n) -> n > (seenItems[i.id] ?: 0) }.keys.map { it.id }.toSet()
     val newDiscIds = foundDisc.filter { it !in seenDisc }.toSet()
     val storyNew = remember(storyTick, entries, seenStory) { Chapter.storyKeys(ctx) - seenStory }
-    val invNew = newItemIds.isNotEmpty() || crystals.first + crystals.second > (seenItems[Seen.CRYSTALS] ?: 0)
+    val invNew = newItemIds.isNotEmpty() || (compShown == null && Companions.newIds(ctx).isNotEmpty()) || crystals.first + crystals.second > (seenItems[Seen.CRYSTALS] ?: 0)
     val grimNew = newDiscIds.isNotEmpty() || storyNew.isNotEmpty()
     val stepsKey = "${dayKey()}:"
     val stepsNew = stepsToday > 0 && stepsToday > (seenSteps.removePrefix(stepsKey).takeIf { seenSteps.startsWith(stepsKey) }?.toLongOrNull() ?: 0L)
@@ -1808,6 +1819,14 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         }
     }
 
+    // Arriving in a Scene with mending left: Gogo says what to do, once per visit (Raphael, 2026-12-10).
+    val nudged = remember { mutableSetOf<String>() }
+    LaunchedEffect(place) {
+        if (place == Places.TRAIL || !Tutorial.done(ctx) || !Mend.mendable(place) || Mend.full(ctx, place) || place.id in nudged) return@LaunchedEffect
+        delay(4_000)
+        nudged += place.id
+        say("This place needs mending. Turquoise crystals in its Magic Circle will do it. Tap the card at the top left to see what it needs.")
+    }
     // During a teleport nothing responds, Back included (input lock, Raphael 2026-12-10).
     val teleLock = teleActive || (mapTeleport != null && !outing)
     LaunchedEffect(teleLock) { if (!teleLock) teleSkip = false }
@@ -1823,6 +1842,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             showModes -> showModes = false
             replay != null -> replay = null
             away != null -> away = null
+            compShown != null -> { Companions.shown(ctx); compShown = null; tutTick++ }
             findsShown != null -> closeFinds()
             chapterCard -> closeCard()
             storyShown != null -> talkSkip++
@@ -1934,12 +1954,18 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         val panelOpen = showGrimoire || showCraft || showInventory || showSteps || showSettings || showLog || showMap
         // Searching a Scene: what she's looking for, and how far she has got.
         val sa = searchAt
-        if (sa != null && sa == place && !outing) {
-            val nx = Atlas.locationOf(sa)?.let { Atlas.nextLocked(ctx, it) }
+        if ((sa != null && sa == place && !outing) || TestHooks.searchDemo) {
+            val nx = sa?.let { Atlas.locationOf(it) }?.let { Atlas.nextLocked(ctx, it) }
             // Bottom, right of the switch and its "?", left of the menu (Raphael, 2026-12-10: Gogo's head slides along it).
-            val trackStart = 352.dp
-            val trackW = (maxWidth - trackStart - 100.dp).coerceIn(160.dp, 380.dp)
-            SearchTrack(if (nx != null) "Searching for the way to ${nx.inText}" else "Searching for the red crystal", searchFrac,
+            // Both edges are measured, so it holds at every interface size, display size and font size (Raphael, 2026-12-10).
+            val menuL = with(density) { (TutorialTargets.rects["menu"]?.left ?: (maxWidth - 96.dp).toPx()).toDp() }
+            // After the Focus/Explore switch (its finger target is measured) and the "?" beside it (54 dp at interface size).
+            val modeR = TutorialTargets.rects["mode"]?.right
+            val trackStart = if (modeR != null) with(density) { modeR.toDp() } + 58.dp * uiScale + 10.dp
+                else maxOf(with(density) { hudRight.toDp() } + 10.dp, 360.dp)
+            val trackW = (menuL - 14.dp - trackStart).coerceIn(120.dp, 380.dp)
+            SearchTrack(if (nx != null) "Searching for the way to ${nx.inText}" else "Searching for the red crystal",
+                if (TestHooks.searchDemo) 0.4f else searchFrac,
                 Modifier.align(Alignment.BottomStart).padding(start = trackStart, bottom = 14.dp).width(trackW))
         }
         // The Mending Circle: a small button under the title while this Scene still has ash.
@@ -1947,10 +1973,21 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             !(Tutorial.kamonLocked(ctx) && Atlas.locationOf(place)?.id == Atlas.HOME_ID)) {
             val ms = remember(place, mendTick, storyTick, crystals) { Mend.stage(ctx, place) }
             if (ms < Mend.STAGES) {
-                Text("✦ ${Mend.damage(place).action} · $ms/${Mend.STAGES}", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
-                    fontSize = 15.sp, modifier = Modifier.align(Alignment.TopStart).padding(start = 22.dp, top = 128.dp)
-                        .tutorialTarget("mend").clip(RoundedCornerShape(14.dp)).background(HudBrown.copy(alpha = 0.88f))
-                        .clickable { Sound.play(Sound.Sfx.CLICK); mendOpen = true }.padding(horizontal = 12.dp, vertical = 4.dp))
+                // After the tutorial, a Scene with work left says so clearly (Raphael, 2026-12-10): a card with the
+                // job, a stage bar and what the next stage needs; its gold edge pulses until the Scene is done.
+                val need = remember(place, mendTick, storyTick, crystals) { Mend.blocker(ctx, place) ?: "Ready: tap to set ${Mend.cost(ctx, place)} turquoise crystals." }
+                val glow by rememberInfiniteTransition(label = "mendCard").animateFloat(0.35f, 1f,
+                    infiniteRepeatable(tween(1100), RepeatMode.Reverse), label = "mendGlow")
+                Column(Modifier.align(Alignment.TopStart).padding(start = 22.dp, top = 128.dp).width(236.dp)
+                    .tutorialTarget("mend").clip(RoundedCornerShape(12.dp)).background(HudBrown.copy(alpha = 0.92f))
+                    .border(2.dp, Gold.copy(alpha = glow), RoundedCornerShape(12.dp))
+                    .clickable { Sound.play(Sound.Sfx.CLICK); mendOpen = true }.padding(horizontal = 12.dp, vertical = 7.dp)) {
+                    Text("✦ ${Mend.damage(place).action}", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                    Spacer(Modifier.height(3.dp))
+                    GoldBar(ms / Mend.STAGES.toFloat(), BarColor.TEAL, height = 8.dp)
+                    Spacer(Modifier.height(3.dp))
+                    Text("Stage ${ms + 1} of ${Mend.STAGES} · $need", color = HudCream.copy(alpha = 0.85f), fontSize = 12.sp, lineHeight = 14.sp)
+                }
             }
         }
         // On a Trail: where she's going, and how far. Hidden behind open windows (it peeked over the Crafting scroll).
@@ -2026,7 +2063,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
 
         // Bottom left: the research still and the step dial.
         CompositionLocalProvider(LocalDensity provides hudDensity) {
-        Row(Modifier.align(Alignment.BottomStart).padding(start = 6.dp, bottom = 8.dp), verticalAlignment = Alignment.Bottom,
+        Row(Modifier.align(Alignment.BottomStart).padding(start = 6.dp, bottom = 8.dp)
+            .onGloballyPositioned { hudRight = it.boundsInRoot().right }, verticalAlignment = Alignment.Bottom,
             horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             Distillery(researchLv.frac, "Research Lv ${researchLv.level}",
                 if (researchLv.max) "Max level" else "${nf.format(researchLv.intoLevel)} / ${nf.format(researchLv.span)} min",
@@ -2413,7 +2451,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         // never two at once. Closing it gives one line and one animation for everything in it.
         val screenFree = !showWelcome && !titleUp && isResumed && away == null && replay == null && !windowOpen && walkPage == null &&
             brewAsk == null && useAsk == null && !eraseAsk && !askStepsForExplore
-        val storyBusy = narrText != null || talkLine != null || storyShown != null || chapterCard
+        val storyBusy = narrText != null || talkLine != null || storyShown != null || chapterCard || compShown != null
         // The tutorial comes first: finds made during it wait until it is over.
         val tutQuiet = remember(tutTick, storyTick, atlasTick, mendTick) { Tutorial.quiet(ctx) }
         LaunchedEffect(screenFree, findsWaiting, findsShown, storyBusy, tutQuiet) {
@@ -2440,7 +2478,15 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         // Chapter 1: the story player. Narration screens first, then Gogo's bubbles, each on a tap or after a
         // reading pause. It waits while a window, a question or a pop-up is open, and picks up where it stopped
         // (even after the app was closed).
-        val talkFree = screenFree && findsShown == null && !chapterCard
+        val talkFree = screenFree && findsShown == null && !chapterCard && compShown == null
+        // A companion's window: once its story page is read and the screen is free.
+        LaunchedEffect(talkFree, storyTick, storyShown) {
+            if (talkFree && storyShown == null && compShown == null) {
+                delay(700)
+                if (Chapter.currentTalk(ctx) == null) Companions.pending(ctx)?.let { compShown = it }
+            }
+        }
+        compShown?.let { c -> CompanionScroll(c) { Companions.shown(ctx); compShown = null; tutTick++ } }
         LaunchedEffect(talkFree, storyTick) {
             if (!talkFree) { narrText = null; talkLine = null; storyShown = null; return@LaunchedEffect }
             while (true) {

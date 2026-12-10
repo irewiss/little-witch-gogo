@@ -90,7 +90,7 @@ object Guide {
         if (!d(ctx, "4")) out += Step("The Glowing Cave in Kamouhnarimon, after dark: something there changes at night.", Atlas.HOME_ID)
         if (!d(ctx, "5")) out += Step("The lanterns of Mouhtsue.", Atlas.FOREST.id)
         if (!d(ctx, "7") && d(ctx, "1")) out += Step(
-            if (GogoLog.hasPouic(ctx)) "Pouic, out walking with Gogo." else "A friend who walks with Gogo: he comes once Gogo has walked 3,000 steps in all.")
+            if (GogoLog.hasPouic(ctx)) "Pouic, out walking with Gogo." else "A friend who walks with Gogo: she comes once Gogo has walked 3,000 steps in all.")
         if (d(ctx, "7") && !d(ctx, "7b")) out += Step("Water: a puddle on a Trail, or the Seaside Pavilion in Fukuyamouh.", Atlas.SOUTH.id)
         if (!d(ctx, "8")) out += Step("The caravans of Fukuyamouh.", Atlas.SOUTH.id)
         if (d(ctx, "8") && !d(ctx, "9")) out += Step(

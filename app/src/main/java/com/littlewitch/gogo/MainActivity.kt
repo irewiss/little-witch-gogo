@@ -37,6 +37,10 @@ class MainActivity : ComponentActivity() {
         // Screenshots: start in Focus or Explore, optionally with today's idle steps used up.
         intent.getStringExtra("mode")?.let { m -> Mode.entries.firstOrNull { it.name == m }?.let { GogoLog.setMode(this, it) } }
         if (intent.getBooleanExtra("idleFull", false)) GogoLog.fillIdleForTest(this)
+        // Screenshots at every size: interface size, and the search bar on show.
+        if (intent.hasExtra("uiScale")) getSharedPreferences("gogo_ui", MODE_PRIVATE).edit()
+            .putFloat("uiScale", intent.getFloatExtra("uiScale", 0.85f)).apply()
+        TestHooks.searchDemo = intent.getBooleanExtra("searchDemo", false)
         if (intent.getBooleanExtra("craftKit", false) && Craft.shelf(this).isEmpty()) {
             Craft.testKit(this)
             Craft.startBrew(this, Craft.recipes.first())

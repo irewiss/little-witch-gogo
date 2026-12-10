@@ -421,7 +421,8 @@ fun StepsPanel(
                 }
             }
             Spacer(Modifier.width(18.dp))
-            Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            val scroll = rememberScrollState()
+            Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(nf.format(steps), color = Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 40.sp,
                     style = TextStyle(fontFeatureSettings = "lnum", lineHeight = 40.sp))
                 Text("steps today: ${nf.format(realSteps)} walked with you, ${nf.format(idleSteps)} / ${nf.format(GogoLog.IDLE_STEPS_PER_DAY)} explored on her own",
@@ -431,6 +432,8 @@ fun StepsPanel(
                     else "Walk ${nf.format(GogoLog.WALK_BOOST_STEPS - realSteps)} more real steps for the walk boost: +25% research today. Real steps always count +25% for exploration.",
                     color = if (boost) Parch.Accent else Parch.Ink.copy(alpha = 0.55f), fontSize = 11.sp, style = TextStyle(fontFeatureSettings = "lnum"))
                 Spacer(Modifier.height(4.dp))
+                // Sections in cards like the Craft recipes; the chests on a darker one so they stand out (Raphael, 2026-12-10).
+                Column(Modifier.panelCard(dark = true), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("Daily chests", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                     GogoLog.CHEST_STEPS.forEach { ChestSlot(it, steps >= it) }
@@ -441,7 +444,8 @@ fun StepsPanel(
                         if (chestsWaiting > 0) " Gogo has $chestsWaiting to dig up." else "",
                     color = Parch.Ink.copy(alpha = 0.8f), fontSize = 13.sp, style = TextStyle(fontFeatureSettings = "lnum")
                 )
-                Spacer(Modifier.height(4.dp))
+                }
+                Column(Modifier.panelCard(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(verticalAlignment = Alignment.Bottom) {
                     Text("Exploration", color = Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp, modifier = Modifier.weight(1f))
                     Text("Lv ${explore.level}", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp,
@@ -450,8 +454,8 @@ fun StepsPanel(
                 GoldBar(explore.frac, BarColor.TEAL, height = 10.dp)
                 Text(if (explore.max) "Max level for the demo!" else "${nf.format(explore.intoLevel)} / ${nf.format(explore.span)} points to level ${explore.level + 1}",
                     color = Parch.Ink.copy(alpha = 0.65f), fontSize = 11.sp, style = TextStyle(fontFeatureSettings = "lnum"))
-                if (research != null) {
-                    Spacer(Modifier.height(4.dp))
+                }
+                if (research != null) Column(Modifier.panelCard(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(verticalAlignment = Alignment.Bottom) {
                         Text("Research", color = Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp, modifier = Modifier.weight(1f))
                         Text("Lv ${research.level}", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp,
@@ -461,7 +465,7 @@ fun StepsPanel(
                     Text(if (research.max) "Max level for the demo!" else "${nf.format(research.intoLevel)} / ${nf.format(research.span)} min of research to level ${research.level + 1}. Each level brings a discovery.",
                         color = Parch.Ink.copy(alpha = 0.65f), fontSize = 11.sp, style = TextStyle(fontFeatureSettings = "lnum"))
                 }
-                Spacer(Modifier.height(4.dp))
+                Column(Modifier.panelCard(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(verticalAlignment = Alignment.Bottom) {
                     Text("Progress of the day", color = Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp, modifier = Modifier.weight(1f))
                     Text("${(dayProgress * 100).toInt()}%", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp,
@@ -470,7 +474,10 @@ fun StepsPanel(
                 GoldBar(dayProgress, BarColor.LILAC, height = 10.dp)
                 Text("Shown by the short hand. Steps and research both fill it: ${nf.format(steps)} steps and ${Story.duration(phoneMin)} of research so far.",
                     color = Parch.Ink.copy(alpha = 0.65f), fontSize = 11.sp, style = TextStyle(fontFeatureSettings = "lnum"))
+                }
             }
+            Spacer(Modifier.width(6.dp))
+            ColumnScrollBar(scroll, Modifier.width(5.dp).fillMaxHeight().padding(vertical = 6.dp))
         }
     }
 }
@@ -486,4 +493,24 @@ object Seen {
         p.edit().putString(key, org.json.JSONObject(m).toString()).apply()
     fun ids(p: android.content.SharedPreferences, key: String): Set<String> = p.getStringSet(key, emptySet())!!.toSet()
     fun saveIds(p: android.content.SharedPreferences, key: String, s: Set<String>) = p.edit().putStringSet(key, s).apply()
+}
+
+/** A section card on parchment, as in the Craft window: soft ink fill, gold edge. [dark] for what should stand out. */
+fun Modifier.panelCard(dark: Boolean = false): Modifier = this.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+    .background(Parch.Ink.copy(alpha = if (dark) 0.2f else 0.08f))
+    .border(1.2.dp, Parch.Gold.copy(alpha = 0.75f), RoundedCornerShape(12.dp))
+    .padding(horizontal = 12.dp, vertical = 8.dp)
+
+/** The Craft window's gold scroll bar, for a plain scrolling column. Hidden when everything fits. */
+@Composable
+fun ColumnScrollBar(state: androidx.compose.foundation.ScrollState, modifier: Modifier) {
+    if (state.maxValue <= 0) return
+    Canvas(modifier) {
+        val track = size.height
+        val view = track // the column is as tall as the bar
+        val thumb = (track * view / (view + state.maxValue)).coerceAtLeast(24.dp.toPx())
+        val top = (track - thumb) * state.value / state.maxValue.toFloat()
+        drawRoundRect(Parch.Ink.copy(alpha = 0.12f), cornerRadius = CornerRadius(size.width / 2))
+        drawRoundRect(Parch.Gold, topLeft = Offset(0f, top), size = Size(size.width, thumb), cornerRadius = CornerRadius(size.width / 2))
+    }
 }
