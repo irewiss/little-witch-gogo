@@ -37,7 +37,7 @@ object Sound {
         private set
 
     /** The phone is on silent or vibrate, and Gogo follows it. */
-    private fun silenced(): Boolean {
+    fun silenced(): Boolean {
         if (playOnSilent || !::appCtx.isInitialized) return false
         val am = appCtx.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return false
         return am.ringerMode != AudioManager.RINGER_MODE_NORMAL
