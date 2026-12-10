@@ -1175,7 +1175,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 searchFrac = f
                 if (f >= 1f) {
                     Sound.play(Sound.Sfx.FOUND)
-                    playFrames(Anim.DIG, 0 until Anim.DIG.frames)
+                    // Found the red crystal in this Scene: she picks it up (Raphael's GIF, 2026-12-10).
+                    playFrames(Anim.FIND_RED, 0 until Anim.FIND_RED.frames)
                     val opened = withContext(Dispatchers.IO) {
                         GogoLog.addRed(ctx, 1)
                         Tutorial.setFound(ctx, at)
@@ -1219,7 +1220,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 searchFrac = f
                 if (f >= 1f) {
                     Sound.play(Sound.Sfx.FOUND)
-                    playFrames(Anim.DIG, 0 until Anim.DIG.frames)
+                    // Found the red crystal in this Scene: she picks it up (Raphael's GIF, 2026-12-10).
+                    playFrames(Anim.FIND_RED, 0 until Anim.FIND_RED.frames)
                     val opened = withContext(Dispatchers.IO) {
                         GogoLog.addRed(ctx, 1)
                         Atlas.finishSearch(ctx, key)?.also { nx ->

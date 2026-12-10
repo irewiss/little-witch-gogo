@@ -47,6 +47,8 @@ enum class Anim(
      * Raphael, 2026-12-10: every pose about 5.5 s, the "?" a bit shorter (an experiment). Holds are in frameMs: 220 ms x 27/16 = 371 ms, so 15 = 5.6 s.
      */
     MAGNIFY("magnify", 7, 483, baseMs = 220, directional = true, holds = doubleArrayOf(15.0, 15.0, 15.0, 15.0, 15.0, 15.0, 9.0)),
+    /** She spots a red crystal, picks it up and beams (Raphael's GIF, 2026-12-10): one quick movement, a held smile. */
+    FIND_RED("find_red", 8, 483, baseMs = 180, directional = true, holds = doubleArrayOf(1.6, 1.0, 1.0, 1.0, 1.0, 1.0, 1.2, 5.0)),
     THINKING("look_around", 7, 483, holds = doubleArrayOf(2.5, 4.0, 1.5, 4.0, 1.2, 0.8, 0.7)),
     /** Asleep hugging her knees, on her own: Pouic sleeps beside her on his own sheet (2026-12-05). */
     SLEEPING("sleeping", 8, 474, baseMs = 300),
