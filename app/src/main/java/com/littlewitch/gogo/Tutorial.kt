@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -65,10 +66,9 @@ object Tutorial {
      */
     fun oldSave(ctx: Context): Boolean = Chapter.started(ctx) || GogoLog.lifetimeSteps(ctx) > 0
 
-    // Also over once Kamouhnarimon is clean and the ley line opened a second Location before the first Trail
-    // (research grows ley lines too): the "t1" beat only fires while Mouhtsue is still in the fog.
-    fun done(ctx: Context): Boolean = prefs(ctx).getBoolean("done", false) || Chapter.done(ctx, "t1") ||
-        (Atlas.opened(ctx).size > 1 && homeClean(ctx))
+    // Over when its reward is collected, after the first Scene of Mouhtsue opens (Raphael, 2026-12-10). Saves that
+    // already played the first Trail's beat ("t1", the old end of the tutorial) count as done too.
+    fun done(ctx: Context): Boolean = prefs(ctx).getBoolean("done", false) || Chapter.done(ctx, "t1")
 
     /** Settings: skip it. Every Scene of Kamouhnarimon opens and is clean. */
     fun skip(ctx: Context) {
@@ -111,8 +111,10 @@ object Tutorial {
         data class Search(val at: Place) : Step()
         /** Focus in [at] to purify the crystal found there, which cleans it. */
         data class Purify(val at: Place) : Step()
-        /** Kamouhnarimon is clean: the first Trail. */
-        object Trail : Step()
+        /** Kamouhnarimon is clean: make three trail snacks in Craft (the crafting lesson). */
+        object Craft : Step()
+        /** Give Gogo the three snacks: each carries her a stretch of the ley line, and the third reaches Mouhtsue. */
+        object Eat : Step()
     }
 
     /** Where the tutorial is now, or null when it is over. */
@@ -123,7 +125,60 @@ object Tutorial {
             if (!found(ctx, p)) return Step.Search(p)
             if (p in CLEANED && !clean(ctx, p)) return Step.Purify(p)
         }
-        return Step.Trail
+        // The road to Mouhtsue (Raphael, 2026-12-10): crafting, then Mouhtsue's first Scene, guided up to its unlock.
+        if (!flag(ctx, "road")) return null // the "Quest complete" scroll for Kamouhnarimon is up
+        if (!flag(ctx, "walkRead")) return null // the lesson on steps and ley lines is on screen
+        if (snacksMade(ctx) < SNACKS) return Step.Craft
+        if (snacksEaten(ctx) < SNACKS) return Step.Eat
+        val m = MOUHTSUE_FIRST
+        if (!found(ctx, m)) return Step.Search(m)
+        if (!flag(ctx, "mDone")) return Step.Purify(m)
+        return null
+    }
+
+    // ---- The road to Mouhtsue
+    const val SNACKS = 3
+    val MOUHTSUE_FIRST: Place get() = Atlas.FOREST.scenes.first()
+    fun snacksMade(ctx: Context) = prefs(ctx).getInt("snacksMade", 0)
+    fun snacksEaten(ctx: Context) = prefs(ctx).getInt("snacksEaten", 0)
+    /** Kamouhnarimon is clean and the road quest hasn't started: its "Quest complete" scroll is due. */
+    fun kamonCardDue(ctx: Context) = !done(ctx) && homeClean(ctx) && !flag(ctx, "road")
+    /** The road quest is on (after Kamouhnarimon, until the tutorial is over). */
+    fun onRoad(ctx: Context) = !done(ctx) && flag(ctx, "road")
+
+    /** The Kamouhnarimon scroll was closed: the road quest starts, with the ingredients for three trail snacks. */
+    fun startRoad(ctx: Context) {
+        if (flag(ctx, "road")) return
+        val kit = listOf("acorn", "moss", "pebble").mapNotNull { Loot.byId(it) }
+        Loot.add(ctx, List(SNACKS) { kit }.flatten(), announce = false)
+        setFlag(ctx, "road")
+    }
+
+    /** One tutorial snack made: right away, and not counted in the day's three. False when it can't be made. */
+    fun brewSnack(ctx: Context): Boolean {
+        val r = com.littlewitch.gogo.Craft.byId("trailSnack") ?: return false
+        if (com.littlewitch.gogo.Craft.missing(ctx, r).isNotEmpty()) return false
+        Loot.take(ctx, r.ingredients)
+        com.littlewitch.gogo.Craft.addToShelf(ctx, r)
+        prefs(ctx).edit().putInt("snacksMade", snacksMade(ctx) + 1).apply()
+        return true
+    }
+
+    /**
+     * Gogo eats one tutorial snack and walks a stretch of the ley line: the steps are shared out so the third snack
+     * reaches Mouhtsue, which opens. Returns the steps she walked, or 0 when there was no snack.
+     */
+    fun eatSnack(ctx: Context): Long {
+        val r = com.littlewitch.gogo.Craft.byId("trailSnack") ?: return 0
+        if (!com.littlewitch.gogo.Craft.takeFromShelf(ctx, r)) return 0
+        val eaten = snacksEaten(ctx)
+        val left = (SNACKS - eaten).coerceAtLeast(1)
+        val toGo = Atlas.pointsToNext(ctx, GogoLog.explorerPoints(ctx)) ?: 0L
+        val steps = maxOf(200L, (toGo + left - 1) / left + 1)
+        GogoLog.addSteps(ctx, steps)
+        prefs(ctx).edit().putInt("snacksEaten", eaten + 1).apply()
+        if (eaten + 1 >= SNACKS && !Atlas.isOpen(ctx, Atlas.FOREST)) Atlas.forceOpenNext(ctx)
+        return steps
     }
 
     /** How long a tutorial search takes: 2 seconds in the Atelier, half a minute in the other Scenes. */
@@ -135,19 +190,33 @@ object Tutorial {
     fun cleanWithCrystal(ctx: Context, p: Place) {
         if (GogoLog.purifyNow(ctx, 1) > 0) GogoLog.spendTurquoise(ctx, 1)
         else Chapter.onPurified(ctx, 1).forEach { GogoLog.log(ctx, it) }
+        if (p == MOUHTSUE_FIRST) {
+            // In Mouhtsue the crystal had grown over the way to the next Scene: purified, the way opens.
+            val next = Atlas.nextLocked(ctx, Atlas.FOREST)
+            next?.let { Atlas.openScene(ctx, it) }
+            setFlag(ctx, "mDone")
+            // A save that collected the old reward (build 108) has nothing held: the tutorial simply ends here.
+            if (flag(ctx, "rewarded")) prefs(ctx).edit().putBoolean("done", true).apply()
+            GogoLog.log(ctx, LogEntry(System.currentTimeMillis(), Kind.CHEST, "The way is open",
+                "Gogo purified the red crystal that had grown over the way out of ${p.inText}." + (next?.let { " The way to ${it.inText} is open." } ?: "")))
+            return
+        }
         Mend.setStage(ctx, p, if (p == Places.TEA_GARDEN) 1 else Mend.STAGES)
         GogoLog.log(ctx, LogEntry(System.currentTimeMillis(), Kind.CHEST, "${p.name} is clean",
             "Gogo purified the red crystal she found in ${p.inText}. As it turned turquoise, the magic it had held flowed back into the place, and ${p.inText} was clean again."))
     }
 
-    /** While the tutorial runs, the player stays in Kamouhnarimon until every Scene there is clean: no Trail, no walk. */
-    fun holdsTrail(ctx: Context) = !done(ctx) && !homeClean(ctx)
+    /** No Trail walks during the tutorial: she travels by the map, and the snacks carry her to Mouhtsue. */
+    fun holdsTrail(ctx: Context) = !done(ctx)
+
+    /** The player stays in Kamouhnarimon until every Scene there is clean (the map offers nothing else). */
+    fun kamonLocked(ctx: Context) = !done(ctx) && !homeClean(ctx)
 
     /** While Kamouhnarimon still has locked Scenes, she waits for the player to take her there by the map. */
     fun holdsTeleport(ctx: Context) = !done(ctx) && !homeOpen(ctx)
 
-    /** The quest card shows the tutorial quest until Kamouhnarimon is clean. */
-    fun questActive(ctx: Context) = !done(ctx) && !homeClean(ctx)
+    /** The quest card shows the tutorial's quests until it is over. */
+    fun questActive(ctx: Context) = !done(ctx)
 
     /** The Map opens on Mouhtsue for the first Trail, once Kamouhnarimon is clean. */
     fun wantsMouhtsue(ctx: Context) = !done(ctx) && homeClean(ctx)
@@ -167,7 +236,7 @@ object Tutorial {
     fun paused(ctx: Context) = !done(ctx) && !flag(ctx, "rewarded")
 
     /** Kamouhnarimon is clean: the "Quest complete" scroll and its reward are waiting. */
-    fun rewardDue(ctx: Context) = paused(ctx) && homeClean(ctx)
+    fun rewardDue(ctx: Context) = paused(ctx) && flag(ctx, "mDone")
 
     /** Finds made during the tutorial, kept for its reward. */
     @Synchronized
@@ -183,12 +252,14 @@ object Tutorial {
     @Synchronized
     fun collectReward(ctx: Context) {
         val finds = heldFinds(ctx)
-        prefs(ctx).edit().remove("held").putBoolean("f_rewarded", true).apply()
+        prefs(ctx).edit().remove("held").putBoolean("f_rewarded", true).putBoolean("done", true).apply()
         Loot.add(ctx, finds)
     }
 
-    /** The quest scroll's label when every Scene of Kamouhnarimon is clean: it holds the reward. */
+    /** The quest scroll's label when every Scene of Kamouhnarimon is clean; the road quest starts from it. */
     const val QUEST_DONE = "Quest complete"
+    /** The quest scroll's label at the end of the tutorial (Mouhtsue's first Scene opened): it holds the reward. */
+    const val TUT_DONE = "Tutorial complete"
 
     /** One line of the tutorial quest. */
     data class Goal(val done: Boolean, val text: String)
@@ -198,8 +269,19 @@ object Tutorial {
             CLEANED.flatMap { p -> listOf(Goal(found(ctx, p), "Find the red crystal in ${p.inText}"), Goal(clean(ctx, p), "Purify it to clean ${p.inText}")) }
 
     /** The step toast: "✓ Find the red crystal in the Atelier · 1 of 7". */
+    fun roadGoals(ctx: Context): List<Goal> {
+        val m = MOUHTSUE_FIRST
+        return listOf(
+            Goal(snacksMade(ctx) >= SNACKS, "Make 3 trail snacks in Craft (${snacksMade(ctx).coerceAtMost(SNACKS)} of $SNACKS)"),
+            Goal(snacksEaten(ctx) >= SNACKS, "Give Gogo the 3 snacks (${snacksEaten(ctx).coerceAtMost(SNACKS)} of $SNACKS)"),
+            Goal(flag(ctx, "mArrived"), "Go to Mouhtsue"),
+            Goal(found(ctx, m), "Find the red crystal in ${m.inText}"),
+            Goal(flag(ctx, "mDone"), "Purify it to open the way"),
+        )
+    }
+
     fun stepToast(ctx: Context, g: Goal): String {
-        val gs = goals(ctx)
+        val gs = if (flag(ctx, "road")) roadGoals(ctx) else goals(ctx)
         return "✓ ${g.text} · ${gs.count { it.done }} of ${gs.size}"
     }
 
@@ -215,7 +297,36 @@ object Tutorial {
                     /** The mode this step teaches: a label on top, and the core line under the text. */
                     val mode: Mode? = null,
                     /** What the mode does, under the instruction. */
-                    val explain: String = "")
+                    val explain: String = "",
+                    /** A first-time hint: its id, marked seen by "Got it" or by opening its menu. */
+                    val first: String? = null)
+
+    // ---- First-time hints (Raphael, 2026-12-10): once each, after the tutorial, the first time something new waits
+    // in a menu. The finger points at the menu, and the window says what is in it.
+    fun seenFirst(ctx: Context, id: String) = prefs(ctx).getBoolean("fh_$id", false)
+    fun seeFirst(ctx: Context, id: String) { if (!seenFirst(ctx, id)) prefs(ctx).edit().putBoolean("fh_$id", true).apply() }
+
+    /** Ids of the first-time hints the Grimoire answers: chapter pages, and one per kind of discovery. */
+    fun grimIds(story: Boolean, kinds: Collection<DKind>): List<String> = (if (story) listOf("story") else emptyList()) + kinds.map { "d_${it.name}" }
+
+    /**
+     * Every kind of content gets its hint once ever (Raphael, 2026-12-10): the first item, chapter page, spell, lore
+     * page, postcard, recipe, brew, and so on. [target] is the menu the finger points at; its id is the hint's id.
+     */
+    fun firstHint(ctx: Context, inv: Boolean, story: Boolean, kinds: Collection<DKind>, craft: Boolean, steps: Boolean, log: Boolean): Hint? {
+        if (!done(ctx)) return null
+        fun h(target: String, id: String, words: String) = Hint(target, words, "Tap it to look.", ok = "Got it", side = true, first = id)
+        val kind = kinds.firstOrNull { !seenFirst(ctx, "d_${it.name}") }
+        return when {
+            inv && !seenFirst(ctx, "inv") -> h("inv", "inv", "Gogo found something new. Everything she finds goes in the Inventory, with a red dot until you look at it.")
+            story && !seenFirst(ctx, "story") -> h("grim", "story", "A new page of the story is written. You can read the whole story again in the Grimoire, under Story.")
+            kind != null -> h("grim", "d_${kind.name}", "Gogo has her first ${kind.label.lowercase()}. ${kind.plural} are kept in the Grimoire.")
+            craft && !seenFirst(ctx, "craft") -> h("craft", "craft", "Something is ready in Craft. Finished brews wait on the shelf until you use them.")
+            steps && !seenFirst(ctx, "steps") -> h("steps", "steps", "Your steps today, and the chests they earn, are in Steps.")
+            log && !seenFirst(ctx, "log") -> h("log", "log", "Everything Gogo does is written in the Log: walks, finds, chests and research.")
+            else -> null
+        }
+    }
 
     // The Focus/Explore switch is the core of the game (Raphael, 2026-12-10): every step that uses it says what the
     // mode does, where you are, and the same core line, the way cozy games repeat their one main rule.
@@ -237,14 +348,16 @@ object Tutorial {
         return when (st) {
             is Step.Search -> {
                 val p = st.at
-                if (place != p) return goTo(p, "The way to ${short(p)} is open. Let's go and look.")
+                if (place != p) return goTo(p, if (p == MOUHTSUE_FIRST) "Gogo reached Mouhtsue. Its first place is ${short(p)}. Teleport her there through its Magic Circle."
+                    else "The way to ${short(p)} is open. Let's go and look.")
                 if (mapOpen) return null
                 if (mode != Mode.EXPLORE) return Hint("mode",
-                    "${you(p)} A red crystal is hidden somewhere ${if (p == Places.ATELIER) "in this room" else "here"}.",
+                    if (p == MOUHTSUE_FIRST) "${you(p)} Red crystal grows thick in Mouhtsue, and one has grown over the way to the next place."
+                    else "${you(p)} A red crystal is hidden somewhere ${if (p == Places.ATELIER) "in this room" else "here"}.",
                     "Press Explore.", atX = 0.75f, mode = Mode.EXPLORE, explain = EXPLORE_DOES)
                 // Never ask for a mode that is already on (Raphael, 2026-12-10): Explore is still on from the last
                 // search, so she starts this one by herself, and the window says so.
-                return Hint(null, "${you(p)} Explore is on, so Gogo is already searching for its red crystal. The bar at the top shows how close she is.",
+                return Hint(null, "${you(p)} Explore is on, so Gogo is already searching for its red crystal. The bar at the bottom shows how close she is.",
                     mode = Mode.EXPLORE, explain = EXPLORE_DOES)
             }
             is Step.Purify -> {
@@ -253,22 +366,28 @@ object Tutorial {
                 if (mapOpen) return null
                 if (mode != Mode.FOCUS) return Hint("mode",
                     if (p == Places.CAVE) "Gogo found the red crystal of the Glowing Cave. A red crystal holds magic it took from the place where it grew. When Gogo purifies it, it turns turquoise and the magic flows back out. Purify this one here, and it will clean the cave."
+                    else if (p == MOUHTSUE_FIRST) "Gogo found the red crystal that had grown over the way out of ${short(p)}. Purify it here, and the way to the next place opens. That is how you open new places from now on."
                     else "Gogo found the red crystal of ${short(p)}. Purify it here, and ${short(p)} will be clean again.",
                     "Press Focus.", atX = 0.25f, mode = Mode.FOCUS, explain = FOCUS_DOES)
-                return Hint(null, "${you(p)} Focus is on, so Gogo is purifying its red crystal. Watch the bar above the switch, and ${around(p)} around the Magic Circle.",
+                return Hint(null, if (p == MOUHTSUE_FIRST) "${you(p)} Focus is on, so Gogo is purifying the red crystal. Watch the bar above the switch."
+                    else "${you(p)} Focus is on, so Gogo is purifying its red crystal. Watch the bar above the switch, and ${around(p)} around the Magic Circle.",
                     mode = Mode.FOCUS, explain = FOCUS_DOES)
             }
-            Step.Trail -> {
-                if (place != Places.TRAIL) {
-                    return if (mapOpen) Hint("walk", "Every place in Kamouhnarimon is clean again. Mouhtsue is still in the fog. Walking there grows the ley line, and red crystal grows thick along it.",
-                        "Tap Mouhtsue, then Walk toward it.")
-                    else Hint("map", "Every place in Kamouhnarimon is clean again. There are more red crystals out there, and maybe answers too. Let's go to Mouhtsue.", "Open the map.")
-                }
-                if (mapOpen) return null
-                return Hint(null, "You're on the Trail to Mouhtsue. Walk with your phone and Gogo walks with you. Leave her in Explore and she walks on her own, more slowly.",
-                    mode = Mode.EXPLORE)
-            }
+            // The road to Mouhtsue: the Craft window has its own note while it is open (CraftPanel's tutorial line).
+            Step.Craft -> if (mapOpen) null else Hint("craft", "Mouhtsue is two valleys away, and it is still in the fog. Gogo needs food for the road. There are ingredients for three trail snacks in her bag.",
+                "Open Craft and make 3 trail snacks.",
+                explain = "Crafting turns what Explore finds into teas, potions and snacks. Later, a brew bubbles while Gogo is in Focus. For this lesson, each snack is ready at once.")
+            Step.Eat -> if (mapOpen) null else Hint("craft", "The snacks are on the shelf. Each one carries Gogo a stretch of the ley line toward Mouhtsue.",
+                "Open Craft and give her the snacks: tap Use on the shelf.")
         }
+    }
+
+    /** The line at the top of the Craft window during the crafting lesson, or null. */
+    fun craftNote(ctx: Context): String? = when (step(ctx)) {
+        Step.Craft -> "Tap Brew on the trail snack. Make three (${snacksMade(ctx)} of $SNACKS so far). For this lesson each one is ready at once."
+        Step.Eat -> "Now give Gogo the snacks: tap Use on the shelf (${snacksEaten(ctx)} of $SNACKS eaten). Each one carries her a stretch of the ley line toward Mouhtsue."
+        is Step.Search -> if (!flag(ctx, "mArrived")) "Mouhtsue is open! Close Craft and open the map to go there." else null
+        else -> null
     }
 }
 
@@ -288,31 +407,29 @@ fun Modifier.tutorialTarget(id: String): Modifier = composed {
  * and sits beside it, never on it. The window is a small worn scroll near the top of the screen.
  */
 @Composable
-fun TutorialOverlay(hint: Tutorial.Hint, gogoX: Float? = null, onOk: () -> Unit) {
+fun TutorialOverlay(hint: Tutorial.Hint, gogoX: Float? = null, onMap: Boolean = false, onOk: () -> Unit) {
     var t by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) { val s0 = System.nanoTime(); while (true) withFrameNanos { t = (it - s0) / 1e9f } }
     val density = LocalDensity.current
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val screenH = with(density) { maxHeight.toPx() }
         val screenW = with(density) { maxWidth.toPx() }
-        // The window sits beside Gogo, never over her (Raphael, 2026-12-10: it covered her head): on her right, between
-        // her and the menu buttons, or on her left, clear of the title plaque. Over the map it stays at the top.
+        // Where the window goes (Raphael, 2026-12-10, his Tea Garden screenshot is the model): on the right, ending just
+        // before the menu buttons, in every Scene and on the Trail. If Gogo stands too far right, it slides over the
+        // menu (not needed during the tutorial) rather than over her. On the map it goes on the left, under the title,
+        // clear of the Location card on the right.
         val dp = with(density) { 1.dp.toPx() }
         val menuLeft = TutorialTargets.rects["menu"]?.left ?: (screenW - 96 * dp)
-        val spot: Pair<Float, Float>? = gogoX?.let { gx ->
-            val clear = 70 * dp // half her width, hair and hat included, and a little air
-            val rightRoom = menuLeft - 8 * dp - (gx + clear)
-            val leftRoom = gx - clear - 270 * dp // the title plaque is about 260 dp wide
-            when {
-                rightRoom >= 240 * dp -> (gx + clear) to minOf(330 * dp, rightRoom)
-                leftRoom >= 240 * dp -> (gx - clear - minOf(330 * dp, leftRoom)) to minOf(330 * dp, leftRoom)
-                else -> null
-            }
+        val w = 330 * dp
+        val winMod = if (onMap) Modifier.offset { IntOffset((16 * dp).roundToInt(), (96 * dp).roundToInt()) }.width(300.dp)
+        else {
+            val minLeft = (gogoX ?: 0f) + 60 * dp // clear of her hair and hat
+            // A first-time hint points at a menu button from its left: the window keeps clear of the finger.
+            val gap = if (hint.first != null) 52 * dp else 6 * dp
+            val right = maxOf(menuLeft - gap, minLeft + w).coerceAtMost(screenW - 8 * dp)
+            Modifier.offset { IntOffset((right - w).roundToInt(), (64 * dp).roundToInt()) }.width(with(density) { w.toDp() })
         }
-        val winMod = if (spot != null) Modifier.offset { IntOffset(spot.first.roundToInt(), (64 * dp).roundToInt()) }
-            .width(with(density) { spot.second.toDp() })
-        else Modifier.align(Alignment.TopCenter).padding(top = 64.dp, start = 120.dp).width(340.dp)
-        Box(winMod) {
+        Box(winMod.tutorialTarget("tutwin")) {
             Image(painterResource(R.drawable.ui_scroll_sheet), null, Modifier.matchParentSize(), contentScale = ContentScale.FillBounds)
             Column(Modifier.padding(horizontal = 22.dp, vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 hint.mode?.let { m ->
@@ -401,9 +518,9 @@ fun TutorialQuestDone(ctx: Context) {
     val chests = remember { GogoLog.chestsHeld(ctx) }
     val rLv = remember { Levels.research(minutes).level }
     val eLv = remember { Levels.exploration(GogoLog.explorerPoints(ctx)).level }
-    Text("Kamouhnarimon is clean", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp)
+    Text("The way into Mouhtsue is open", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp)
     Spacer(Modifier.height(4.dp))
-    QuestGoals(ctx)
+    RoadGoals(ctx)
     Spacer(Modifier.height(8.dp))
     Text("Your reward", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp)
     val parts = buildList {
@@ -411,7 +528,79 @@ fun TutorialQuestDone(ctx: Context) {
         add("Research level $rLv and Exploration level $eLv, with the discoveries that come with them.")
         if (finds > 0) add("$finds ${if (finds == 1) "thing" else "things"} she found and kept for you.")
         if (chests > 0) add("$chests step ${if (chests == 1) "chest" else "chests"} to dig up.")
-        add("The Trails are open. Mouhtsue is next.")
+        add("From now on, Focus and Explore are yours to use as you like. The Trails are open, and Mouhtsue has more places to open.")
+        add("If you forget how something works, the \"?\" button beside the Focus and Explore switch explains it.")
     }
     parts.forEach { Text("· $it", color = Parch.Ink, fontFamily = Cormorant, fontSize = 16.sp, lineHeight = 19.sp) }
+}
+
+/** The road quest's goals, one line each. */
+@Composable
+private fun RoadGoals(ctx: Context) {
+    Tutorial.roadGoals(ctx).forEach { g ->
+        Text((if (g.done) "✓ " else "○ ") + g.text, color = Parch.Ink.copy(alpha = if (g.done) 0.6f else 1f),
+            fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, modifier = Modifier.padding(vertical = 1.dp))
+    }
+}
+
+/** The second tutorial quest, in the quest scroll: crafting, then the first Scene of Mouhtsue. */
+@Composable
+fun TutorialRoad(ctx: Context) {
+    Text("The road to Mouhtsue", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp)
+    Spacer(Modifier.height(4.dp))
+    Text(ROAD_TEXT, color = Parch.Ink, fontFamily = Cormorant, fontSize = 16.sp, lineHeight = 19.sp)
+    Spacer(Modifier.height(6.dp))
+    RoadGoals(ctx)
+}
+
+private const val ROAD_TEXT = "Mouhtsue is two valleys away, and it is still in the fog. Make three trail snacks in Craft and give them to Gogo: each one carries her a stretch of the ley line. In Mouhtsue, Explore finds the red crystal that has grown over the way to the next place, and Focus purifies it to open the way."
+
+/** "Quest complete" for Kamouhnarimon: its goals, all done, and the next quest, which starts when this closes. */
+@Composable
+fun TutorialKamonDone(ctx: Context) {
+    Text("Kamouhnarimon is clean", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp)
+    Spacer(Modifier.height(4.dp))
+    QuestGoals(ctx)
+    Spacer(Modifier.height(8.dp))
+    Text("Next quest: The road to Mouhtsue", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+    Text(ROAD_TEXT, color = Parch.Ink, fontFamily = Cormorant, fontSize = 16.sp, lineHeight = 19.sp)
+    Text("Your reward for the tutorial waits at the end of this quest.", color = Parch.Ink.copy(alpha = 0.75f), fontFamily = Cormorant,
+        fontStyle = androidx.compose.ui.text.font.FontStyle.Italic, fontSize = 15.sp)
+}
+
+/**
+ * How steps and ley lines work (Raphael, 2026-12-10): four pages, read in order, that can't be skipped. Shown when the
+ * road to Mouhtsue starts; the game waits until the last page is read.
+ */
+val WALK_LESSON: List<Pair<String, String>> = listOf(
+    "How Gogo travels" to
+        "Places on the map are joined by ley lines. To reach a new place, Gogo has to grow the ley line all the way there, and steps are what make it grow. On a Trail, the bar at the top shows how far the line has got. Tap it to see how many steps are left.",
+    "Walking with your phone" to
+        "Your own steps are the fastest way. Every step you take with your phone counts for Gogo, and a quarter more on top. When the game feels you walking, it switches to Explore by itself, and Gogo walks with you. When you stop, she walks on for 2 or 3 minutes, then goes back to Focus.",
+    "Where your steps come from" to
+        "The game counts your steps with your phone's own step counter. For that it needs the Physical activity permission. If you also allow Health Connect (where Samsung Health and Google Fit keep your steps), Gogo also gets the steps you walked while the game was closed, each on the right day. The game reads your step count and nothing else. Without the step permission, real walking doesn't count, but everything else still works.",
+    "When you aren't walking" to
+        "Explore keeps Gogo moving while the phone is still: about 67 steps a minute while the game is open, up to 6,000 a day. Focus grows the ley line too, more slowly: each minute of research adds 15 steps, up to 2 hours a day. Trail snacks from Craft give Explore 500 more steps for the day. Now, let's make Gogo some snacks for the road.",
+)
+
+/** One page of the lesson, in the story window's style, with Next (and no way to close it before the end). */
+@Composable
+fun WalkLesson(page: Int, onNext: () -> Unit) {
+    val (title, text) = WALK_LESSON[page]
+    Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.55f))
+        .clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) {},
+        contentAlignment = Alignment.Center) {
+        ScrollWindow(Modifier.width(520.dp).height(300.dp), padH = 20.dp, padV = 18.dp) {
+            Text("THE LEY LINES · ${page + 1} OF ${WALK_LESSON.size}", color = Parch.Ink.copy(alpha = 0.55f), fontSize = 11.sp,
+                letterSpacing = 1.4.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp))
+            Spacer(Modifier.height(4.dp))
+            Text(title, color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp)
+            Spacer(Modifier.height(6.dp))
+            Text(text, color = Parch.Ink, fontFamily = Cormorant, fontSize = 17.sp, lineHeight = 21.sp,
+                modifier = Modifier.weight(1f))
+            androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Center) {
+                ScrollButton(if (page + 1 < WALK_LESSON.size) "Next" else "I understand", main = true, onClick = onNext)
+            }
+        }
+    }
 }

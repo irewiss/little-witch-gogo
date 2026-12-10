@@ -160,6 +160,23 @@ object Craft {
     fun fresh(ctx: Context): Boolean = prefs(ctx).getBoolean("fresh", false)
     fun markSeen(ctx: Context) = prefs(ctx).edit().putBoolean("fresh", false).apply()
 
+    /** Puts one [r] straight on the shelf (the tutorial's snacks). */
+    @Synchronized
+    fun addToShelf(ctx: Context, r: Recipe) {
+        prefs(ctx).edit().putString("shelf", shelfJson(ctx).apply { put(r.id, optInt(r.id, 0) + 1) }.toString()).putBoolean("fresh", true).apply()
+    }
+
+    /** Takes one [r] off the shelf without its usual effect. False when there was none. */
+    @Synchronized
+    fun takeFromShelf(ctx: Context, r: Recipe): Boolean {
+        val o = shelfJson(ctx)
+        val n = o.optInt(r.id, 0)
+        if (n <= 0) return false
+        o.put(r.id, n - 1)
+        prefs(ctx).edit().putString("shelf", o.toString()).apply()
+        return true
+    }
+
     /** Gogo drinks or uses one [r] from the shelf. Returns what she says, or null when there was none. */
     @Synchronized
     fun use(ctx: Context, r: Recipe): String? {

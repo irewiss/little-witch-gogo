@@ -101,32 +101,33 @@ fun TitlePlaque(title: String, subtitle: String, modifier: Modifier = Modifier, 
     }
     if (onMap != null) {
         val tabShape = androidx.compose.foundation.shape.RoundedCornerShape(bottomStart = 10.dp, bottomEnd = 10.dp)
-        Row(Modifier.offset(x = 112.dp, y = (-7).dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        // A little bigger (Raphael, 2026-12-10): easier to read and to tap.
+        Row(Modifier.offset(x = 100.dp, y = (-7).dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
                 Modifier.tutorialTarget("map").clip(tabShape).background(HudBrown.copy(alpha = 0.92f))
                     .border(1.5.dp, TabGold, tabShape)
-                    .padding(start = 8.dp, end = 10.dp, top = 3.dp, bottom = 3.dp),
+                    .padding(start = 11.dp, end = 13.dp, top = 7.dp, bottom = 7.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Compass(Modifier.size(15.dp))
+                Compass(Modifier.size(19.dp))
                 Spacer(Modifier.width(5.dp))
                 Text("Open map", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontStyle = FontStyle.Italic,
-                    fontSize = 12.sp, style = TextStyle(lineHeight = 13.sp))
+                    fontSize = 15.sp, style = TextStyle(lineHeight = 16.sp))
             }
             // The quest, always one tap away (Raphael, 2026-12-09): a small scroll beside the map tab.
             if (onQuest != null) Row(
                 Modifier.tutorialTarget("quest").clip(tabShape).background(HudBrown.copy(alpha = 0.92f))
                     .border(1.5.dp, TabGold, tabShape)
-                    .clickable(onClick = onQuest).padding(start = 8.dp, end = 10.dp, top = 3.dp, bottom = 3.dp),
+                    .clickable(onClick = onQuest).padding(start = 11.dp, end = 13.dp, top = 7.dp, bottom = 7.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                QuestScrollIcon(Modifier.size(15.dp))
+                QuestScrollIcon(Modifier.size(19.dp))
                 Spacer(Modifier.width(5.dp))
                 Text("Quest", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontStyle = FontStyle.Italic,
-                    fontSize = 12.sp, style = TextStyle(lineHeight = 13.sp))
+                    fontSize = 15.sp, style = TextStyle(lineHeight = 16.sp))
                 if (questNew) {
                     Spacer(Modifier.width(4.dp))
-                    Box(Modifier.size(7.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color(0xFFE5483B)))
+                    Box(Modifier.size(9.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color(0xFFE5483B)))
                 }
             }
         }
