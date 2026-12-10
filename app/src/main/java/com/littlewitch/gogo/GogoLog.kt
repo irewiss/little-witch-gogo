@@ -234,12 +234,21 @@ object GogoLog {
 
     private fun walkEntry(ctx: Context, t: Long, steps: Long): LogEntry {
         val found = Loot.forWalk(steps, Atlas.lootCap(ctx), ctx, Atlas.lootLocation(ctx))
+        // During the tutorial the finds wait, and come together in its reward.
+        if (Tutorial.paused(ctx)) {
+            Tutorial.holdFinds(ctx, found)
+            return LogEntry(t, Kind.WALK, Story.steps(steps), Story.walk(steps, emptyList()))
+        }
         Loot.add(ctx, found)
         return LogEntry(t, Kind.WALK, Story.steps(steps), Story.walk(steps, found), found.map { it.id })
     }
 
     private fun studyEntry(ctx: Context, t: Long, minutes: Long, signal: String): LogEntry {
         val found = Loot.forStudy(Atlas.lootCap(ctx), ctx, Atlas.lootLocation(ctx))
+        if (Tutorial.paused(ctx)) {
+            Tutorial.holdFinds(ctx, found)
+            return LogEntry(t, Kind.PHONE, signal, Story.phone(minutes, emptyList()))
+        }
         Loot.add(ctx, found)
         return LogEntry(t, Kind.PHONE, signal, Story.phone(minutes, found), found.map { it.id })
     }
@@ -264,6 +273,9 @@ object GogoLog {
         val e = p.edit()
         val out = ArrayList<LogEntry>()
         val today = dayKey(now)
+        // The tutorial runs: steps and Focus time still count, but finds, chests, level-ups, purifications by research,
+        // new Locations and Pouic wait until its reward (Raphael, 2026-12-10).
+        val held = Tutorial.paused(ctx)
 
         if (!p.getBoolean("hello", false)) {
             out += LogEntry(now, Kind.HELLO, "First visit", Story.hello())
@@ -380,7 +392,7 @@ object GogoLog {
         val credit = (credited - stepsToday).coerceAtLeast(0)
         stepsToday += credit; pending += credit; lifetime += credit; realLifetime += credit
         val idleToday = idleOn(p, today)
-        if (lifetime >= POUIC_STEPS && !p.getBoolean("pouic", false)) {
+        if (lifetime >= POUIC_STEPS && !p.getBoolean("pouic", false) && !held) {
             e.putBoolean("pouic", true)
             out += LogEntry(now, Kind.FRIEND, "${Story.steps(POUIC_STEPS)} walked in total",
                 "An otter in a little cape followed Gogo home. She named him Pouic. He's staying.")
@@ -405,7 +417,7 @@ object GogoLog {
         // Chests earned today.
         if (chestsToday < 0) chestsToday = 0
         val earned = chestsFor(stepsToday + idleToday)
-        if (earned > chestsToday) {
+        if (earned > chestsToday && !held) {
             chestsPending += earned - chestsToday
             chestsToday = earned
         }
@@ -419,9 +431,9 @@ object GogoLog {
         }
         // Research purifies red crystals, one every PURIFY_MIN minutes.
         var reds = p.getInt("redCrystals", 0)
-        var purifyMin = p.getLong("purifyMin", 0) + (research - researchBefore)
+        var purifyMin = p.getLong("purifyMin", 0) + (if (held) 0 else research - researchBefore)
         var purified = 0
-        while (reds > 0 && purifyMin >= PURIFY_MIN) { reds--; purified++; purifyMin -= PURIFY_MIN }
+        while (!held && reds > 0 && purifyMin >= PURIFY_MIN) { reds--; purified++; purifyMin -= PURIFY_MIN }
         if (reds == 0) purifyMin = 0
         if (purified > 0) {
             e.putInt("redCrystals", reds).putInt("turquoise", p.getInt("turquoise", 0) + purified)
@@ -444,16 +456,20 @@ object GogoLog {
         }
 
         // Level ups. Each Research level gives a discovery for the Grimoire.
-        val exploreLv = Levels.exploration(points()).level
+        // While the tutorial holds them, the levels from before it are kept, and the level-ups all come at its end.
+        val exploreLv = if (held) exploreLvBefore else Levels.exploration(points()).level
         for (lv in exploreLvBefore + 1..exploreLv) {
             out += LogEntry(now, Kind.LEVEL, "Exploration level $lv", Story.exploreLevel(lv))
         }
         // The ley line reaches a new Location.
-        Atlas.unlock(ctx, points()).forEach { loc ->
+        if (!held) Atlas.unlock(ctx, points()).forEach { loc ->
             out += LogEntry(now, Kind.LEVEL, "New Location: ${loc.name}", Story.locationOpened(loc))
         }
-        val researchLv = Levels.research(research).level
-        for (lv in researchLvBefore + 1..researchLv) {
+        val heldResearchLv = p.getInt("heldResearchLv", -1)
+        val researchFrom = if (heldResearchLv >= 0) minOf(heldResearchLv, researchLvBefore) else researchLvBefore
+        val researchLv = if (held) researchFrom else Levels.research(research).level
+        if (held) { if (heldResearchLv < 0) e.putInt("heldResearchLv", researchLvBefore) } else e.remove("heldResearchLv")
+        for (lv in researchFrom + 1..researchLv) {
             val found = Discoveries.discover(ctx)
             out += if (found != null) {
                 LogEntry(now, Kind.DISCOVERY, "Research level $lv", Story.discovery(found), listOf(found.id))
@@ -501,6 +517,14 @@ object GogoLog {
     }
 
     fun lifetimeSteps(ctx: Context): Long = prefs(ctx).getLong("lifetimeSteps", 0)
+    fun lifetimeResearch(ctx: Context): Long = prefs(ctx).getLong("lifetimeResearch", 0)
+    /** Chests waiting, with those the tutorial held back (today's steps passed them, the chest isn't given yet). */
+    fun chestsHeld(ctx: Context): Int {
+        val p = prefs(ctx)
+        val today = dayKey()
+        val got = if (p.getString("chestDay", null) == today) p.getInt("chestsToday", 0).coerceAtLeast(0) else 0
+        return pendingChests(ctx) + (chestsFor(realStepsToday(ctx) + idleStepsToday(ctx)) - got).coerceAtLeast(0)
+    }
     /** Explorer points: lifetime steps plus the research minutes counted for the ley lines. */
     fun explorerPoints(ctx: Context): Long = prefs(ctx).let { p ->
         val life = p.getLong("lifetimeSteps", 0)

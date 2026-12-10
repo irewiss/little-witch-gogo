@@ -7,6 +7,7 @@ import androidx.compose.ui.draw.scale
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -103,6 +104,7 @@ fun TitlePlaque(title: String, subtitle: String, modifier: Modifier = Modifier, 
         Row(Modifier.offset(x = 112.dp, y = (-7).dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(
                 Modifier.tutorialTarget("map").clip(tabShape).background(HudBrown.copy(alpha = 0.92f))
+                    .border(1.5.dp, TabGold, tabShape)
                     .padding(start = 8.dp, end = 10.dp, top = 3.dp, bottom = 3.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -114,6 +116,7 @@ fun TitlePlaque(title: String, subtitle: String, modifier: Modifier = Modifier, 
             // The quest, always one tap away (Raphael, 2026-12-09): a small scroll beside the map tab.
             if (onQuest != null) Row(
                 Modifier.tutorialTarget("quest").clip(tabShape).background(HudBrown.copy(alpha = 0.92f))
+                    .border(1.5.dp, TabGold, tabShape)
                     .clickable(onClick = onQuest).padding(start = 8.dp, end = 10.dp, top = 3.dp, bottom = 3.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -145,6 +148,9 @@ fun QuestScrollIcon(modifier: Modifier = Modifier) {
         for (i in 0..2) drawLine(Color(0xFF8A7558), Offset(w * 0.3f, h * (0.36f + i * 0.13f)), Offset(w * 0.7f, h * (0.36f + i * 0.13f)), h * 0.05f)
     }
 }
+
+/** The gold trim of the "Open map" and "Quest" tabs, so they read as buttons (Raphael, 2026-12-10). */
+private val TabGold = Color(0xFFD9A441)
 
 /** A tiny gold compass rose for the "Open map" tab. */
 @Composable

@@ -1,7 +1,9 @@
 package com.littlewitch.gogo
 
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -95,9 +97,20 @@ private fun ModeColumn(name: String, icon: Int, lead: String, on: Boolean, point
 
 /** The small "?" beside the switch that opens [ModesHelp]. */
 @Composable
-fun ModesHelpButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Box(modifier.size(28.dp).clip(CircleShape).background(HudBrown.copy(alpha = 0.93f)).clickable(onClick = onClick),
-        contentAlignment = Alignment.Center) {
-        Text("?", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+fun ModesHelpButton(modifier: Modifier = Modifier, highlight: Boolean = false, onClick: () -> Unit) {
+    // Gold-beige with a brown "?" (Raphael, 2026-12-10); a gold glow pulses around it until the tutorial is over.
+    val pulse = if (highlight) {
+        val t = androidx.compose.animation.core.rememberInfiniteTransition(label = "help")
+        t.animateFloat(0f, 1f, androidx.compose.animation.core.infiniteRepeatable<Float>(
+            androidx.compose.animation.core.tween<Float>(1100), androidx.compose.animation.core.RepeatMode.Reverse), label = "glow").value
+    } else 0f
+    Box(modifier.size(40.dp), contentAlignment = Alignment.Center) {
+        if (highlight) Box(Modifier.size((30 + 10 * pulse).dp).clip(CircleShape)
+            .background(Color(0xFFFFD45A).copy(alpha = 0.25f + 0.35f * (1f - pulse))))
+        Box(Modifier.size(28.dp).clip(CircleShape).background(Color(0xFFEBD3A0))
+            .border(1.5.dp, Color(0xFFB07A22), CircleShape).clickable(onClick = onClick),
+            contentAlignment = Alignment.Center) {
+            Text("?", color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+        }
     }
 }

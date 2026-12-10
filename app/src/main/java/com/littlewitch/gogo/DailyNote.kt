@@ -53,6 +53,9 @@ object DailyNote {
 
     /** What she says depends on what is waiting for you. */
     fun line(ctx: Context): String {
+        // During the tutorial: only the next step, nothing about chests or finds (they wait for its reward).
+        if (Tutorial.paused(ctx)) return "I'm still in Kamouhnarimon, and there's a red crystal left to find. Will you come and help me?"
+
         val chests = GogoLog.pendingChests(ctx)
         val reds = GogoLog.redCrystals(ctx)
         val options = mutableListOf(

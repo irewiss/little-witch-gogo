@@ -127,6 +127,8 @@ class MapState(
     val trailExploring: Boolean = false,
     /** The tutorial keeps her in Kamouhnarimon until the Tea Garden's first ash is cleared: no walks offered. */
     val homeLocked: Boolean = false,
+    /** What the quest or a story waits for in each Location (Guide): a gold "!" on the map, and lines on its card. */
+    val quest: Map<Int, List<String>> = emptyMap(),
     /** Points the whole current ley line needs (for "1,240 / 3,000 steps"). */
     val leySpan: Long? = null,
 )
@@ -354,6 +356,7 @@ fun MapPanel(
                     val q = measurer.measure("?", TextStyle(color = Color(0xFF6E5A46), fontSize = 22.sp, fontWeight = FontWeight.Bold))
                     drawText(q, topLeft = Offset(c.x - q.size.width / 2f, c.y - q.size.height / 2f))
                     if (st.target == loc.id) drawCircle(RingGold.copy(alpha = 0.5f + 0.5f * pulse), 36f * k, c, style = Stroke(3f * k))
+                    if (loc.id in st.quest) questMark(c, k)
                     }
                 }
                 st.opened.forEach { loc ->
@@ -369,6 +372,7 @@ fun MapPanel(
                     drawRoundRect(HudBrown.copy(alpha = 0.8f), Offset(lx - 8f, ly - 2f), Size(label.size.width + 16f, label.size.height + 4f),
                         androidx.compose.ui.geometry.CornerRadius(10f, 10f))
                     drawText(label, topLeft = Offset(lx, ly))
+                    if (loc.id in st.quest) questMark(c, k)
                     }
                 }
                 // Destination locked in: a small Pouic blinks over it, with a label (Raphael, 2026-12-08).
@@ -518,9 +522,11 @@ private fun LocationCard(loc: Location, st: MapState, onTarget: (Int) -> Unit, o
     }
     val heading = st.heading?.id == loc.id
     val rows = (scenes.size + 1) / 2
+    val questLines = (st.quest[loc.id]?.size ?: 0) * 36
     val tall = when {
-        !open -> 200
-        else -> 100 + rows * 62 + (if (gogoHere) 0 else 46) + (if (st.outing) 20 else 0) + (if (st.legsTired && !gogoHere) 20 else 0)
+        !open -> 200 + questLines
+        // The home-base note is one line now (24), and hidden while the tutorial holds her in Kamouhnarimon.
+        else -> 104 + rows * 74 + (if (st.homeLocked) 0 else 26) + (if (gogoHere) 0 else 46) + (if (st.outing) 20 else 0) + (if (st.legsTired && !gogoHere) 20 else 0) + questLines
     }.coerceAtMost(360)
     ScrollWindow(modifier.width(if (open) 480.dp else 380.dp).height(tall.dp).pointerInput(Unit) { detectTapGestures { } },
         roller = 22.dp, padH = 14.dp, padV = 14.dp) {
@@ -539,6 +545,7 @@ private fun LocationCard(loc: Location, st: MapState, onTarget: (Int) -> Unit, o
                     GoldBar(st.leyFrac, BarColor.TEAL, height = 10.dp)
                     note("Ley line: ${nf.format((span - toNext).coerceAtLeast(0))} / ${nf.format(span)} steps. Research counts too.")
                 }
+                st.quest[loc.id]?.forEach { note("❗ $it") }
                 note("Nobody can teleport into a place they have never seen.")
                 if (st.homeLocked) {
                     note("First, clear the ash in the Tea Garden. Gogo stays in Kamouhnarimon until then.")
@@ -555,6 +562,7 @@ private fun LocationCard(loc: Location, st: MapState, onTarget: (Int) -> Unit, o
                 note("First, clear the ash in the Tea Garden. Gogo stays in Kamouhnarimon until then.")
                 return@Column
             }
+            st.quest[loc.id]?.forEach { note("❗ $it") }
             if (st.outing) note("She's on a walk: she teleports when it ends.")
             scenes.chunked(2).forEach { pair ->
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -568,7 +576,7 @@ private fun LocationCard(loc: Location, st: MapState, onTarget: (Int) -> Unit, o
                             sub = when {
                                 hiddenLocked -> "Research ${loc.hiddenResearch}"
                                 unfound -> Atlas.searchScene(ctx, loc)?.takeIf { Atlas.nextLocked(ctx, loc) == p }
-                                    ?.let { "Search ${it.name.replaceFirst("The ", "the ")} to open" } ?: "Not found yet"
+                                    ?.let { "Search ${it.name.replaceFirst("The ", "the ")}" } ?: "Not found yet"
                                 here -> "Gogo is here"
                                 st.outing -> "After this walk"
                                 Mend.mendable(p) && !Mend.full(ctx, p) -> "Teleport · restored ${Mend.stage(ctx, p)}/${Mend.STAGES}"
@@ -580,7 +588,7 @@ private fun LocationCard(loc: Location, st: MapState, onTarget: (Int) -> Unit, o
                     if (pair.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
-            note("Tap the emerald on a Scene to make it her home base: she comes back there after walks. With none chosen, she moves between Scenes.")
+            if (!st.homeLocked) note("Tap a Scene's emerald to make it her home base.")
             if (!gogoHere && !st.homeLocked) {
                 if (heading) note(if (st.outing) "Destination ✓ She's on her way." else "Destination ✓ She heads there on her next walk.")
                 else CardButton(when {
@@ -614,13 +622,22 @@ private fun SceneTile(p: Place, thumb: ImageBitmap?, here: Boolean, locked: Bool
             Text(p.name.removePrefix("The "), color = ink, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp,
                 lineHeight = 16.sp, maxLines = 2)
             Text(sub, color = ink.copy(alpha = 0.75f), fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 15.sp,
-                lineHeight = 16.sp, maxLines = 2)
+                lineHeight = 16.sp, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
         // Her home base (Raphael, 2026-12-09: a discreet emerald instead of a red pin): lit when chosen, faint otherwise.
         if (!locked) Box(Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = onPin).padding(5.dp)) {
             EmeraldGem(pinned, Modifier.size(16.dp, 18.dp))
         }
     }
+}
+
+/** The gold "!" beside a Location where the quest or a story waits. */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.questMark(c: Offset, k: Float) {
+    val m = Offset(c.x + 26f * k, c.y - 24f * k)
+    drawCircle(Color.Black.copy(alpha = 0.55f), 12.5f * k, m)
+    drawCircle(RingGold, 11f * k, m)
+    drawLine(HudBrown, Offset(m.x, m.y - 6f * k), Offset(m.x, m.y + 2f * k), 3.2f * k, androidx.compose.ui.graphics.StrokeCap.Round)
+    drawCircle(HudBrown, 1.8f * k, Offset(m.x, m.y + 6f * k))
 }
 
 /** A small cut emerald: filled and glinting when [on], a faint outline when off. */

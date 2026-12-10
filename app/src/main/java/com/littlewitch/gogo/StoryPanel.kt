@@ -209,12 +209,46 @@ private fun Locked(title: String, hint: String) {
 @Composable
 fun ChapterGoals(tick: Int, onGive: () -> Unit) {
     val ctx = LocalContext.current
+    val lv = remember(tick) { Levels.research(GogoLog.researchMinutes(ctx, GogoLog.appMinutesToday(ctx))).level }
     Heading(Chapter.TITLE, Chapter.GOAL)
+    // Where to go next (Raphael, 2026-12-09): the first step, set apart, before the list.
+    val next = remember(tick, lv) { Guide.next(ctx, lv) }
+    if (next != null) NextStep(next.text)
     GoalList(tick, onGive)
+    val steps = remember(tick, lv) { Guide.chapterSteps(ctx, lv).drop(1) + Guide.afterChapter(ctx).let { a -> if (Guide.chapterSteps(ctx, lv).isEmpty()) a.drop(1) else a } }
+    if (steps.isNotEmpty()) {
+        Spacer(Modifier.height(8.dp))
+        Sub("Also to do")
+        steps.forEach { GuideLine(it.text) }
+    }
+    val stories = remember(tick, lv) { Guide.stories(ctx, lv) }
+    if (stories.isNotEmpty()) {
+        Spacer(Modifier.height(8.dp))
+        Sub("Stories waiting")
+        Body("Gogo has something to say in these places. The Map marks them with a gold \"!\".", italic = true)
+        stories.forEach { GuideLine(it.text) }
+    }
     if (Chapter.complete(ctx)) {
         Spacer(Modifier.height(8.dp))
         Body(if (Chapter.done(ctx, "14t")) "Chapter 1 complete. Chapter 2: The Unnamed, coming soon. Who erased the temple's name? And what is dreaming under the mountain?"
             else "The garden is green again.", italic = true)
+    }
+}
+
+@Composable
+private fun NextStep(text: String) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 6.dp).clip(RoundedCornerShape(10.dp)).background(Amber.copy(alpha = 0.16f))
+        .border(1.5.dp, Amber, RoundedCornerShape(10.dp)).padding(horizontal = 10.dp, vertical = 6.dp)) {
+        Text("NEXT STEP", color = Amber, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+        Text(text, color = Parch.Ink, fontSize = 15.sp, lineHeight = 19.sp, style = Lnum)
+    }
+}
+
+@Composable
+private fun GuideLine(text: String) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+        Text("▸", color = Amber, fontSize = 14.sp, modifier = Modifier.width(18.dp))
+        Text(text, color = Parch.Ink, fontSize = 14.5.sp, lineHeight = 19.sp, style = Lnum, modifier = Modifier.weight(1f))
     }
 }
 

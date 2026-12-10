@@ -234,7 +234,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     /** The "felt your steps" line waits until the Trail's destination is known. */
     var autoLinePending by remember { mutableStateOf(false) }
     fun autoSwitchToExplore() {
-        if (mode != Mode.FOCUS) return
+        // Not during the tutorial: the player picks the mode each step asks for.
+        if (mode != Mode.FOCUS || Tutorial.paused(ctx)) return
         mode = Mode.EXPLORE
         GogoLog.setMode(ctx, Mode.EXPLORE)
         setAutoExplore(true)
@@ -325,6 +326,12 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     var cardLabel by remember { mutableStateOf<String?>(null) }
     /** The quest tag waiting on the main screen; it opens the quest card. */
     var questTag by remember { mutableStateOf(Chapter.questNote(ctx)) }
+    /** A tutorial step was done since the player last opened the quest: a dot on the Quest tab. */
+    var questDot by remember { mutableStateOf(false) }
+    /** The tutorial holds the normal game (finds, chests, level-ups, story, dots) until its reward is collected. */
+    var tutPaused by remember { mutableStateOf(Tutorial.paused(ctx)) }
+    /** A tutorial window waits for the player: Gogo stands still in her slow front idle. */
+    var tutHold by remember { mutableStateOf(false) }
     /** The story window: lines shown so far (text, narration?), its beat, and whether the next tap closes it. */
     var storyShown by remember { mutableStateOf<List<Pair<String, Boolean>>?>(null) }
     var storyBeat by remember { mutableStateOf<String?>(null) }
@@ -515,7 +522,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         s.newEntries.lastOrNull { it.kind == Kind.LEVEL && it.signal.startsWith("New Location: ") }?.let { e ->
             Atlas.playable.firstOrNull { it.name == e.signal.removePrefix("New Location: ") }?.let { newPlace = it to "New Location" }
         }
-        run {
+        // Not during the tutorial: a Hidden Scene found then is announced with its reward.
+        if (!Tutorial.paused(ctx)) run {
             val lv = Levels.research(GogoLog.researchMinutes(ctx, maxOf(s.phoneMinutesToday, appMin))).level
             val reachable = Atlas.opened(ctx).filter { it.hidden != null && lv >= it.hiddenResearch }.map { it.id }.toSet()
             val known = prefs.getStringSet("hiddenSeen", null)
@@ -575,6 +583,27 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         return true
     }
 
+    /**
+     * Closes the quest scroll. On "Quest complete" this collects the tutorial's reward: the held finds (one "Found!"
+     * pop-up), the level-ups and chests, then the story goes on with "Mending" and Tea for Two.
+     */
+    fun closeCard() {
+        chapterCard = false
+        if (cardLabel == Tutorial.QUEST_DONE && Tutorial.rewardDue(ctx)) {
+            Tutorial.collectReward(ctx)
+            tutPaused = false
+            tutTick++
+            scope.launch {
+                refresh(liveCounter.takeIf { it >= 0 })
+                storyCheck()
+            }
+        }
+    }
+    // Kamouhnarimon is clean but the reward wasn't collected (the app closed): the scroll opens again.
+    LaunchedEffect(loaded) {
+        if (loaded && Tutorial.rewardDue(ctx)) { delay(1_500); cardLabel = Tutorial.QUEST_DONE; chapterCard = true }
+    }
+
     // On a Trail the story looks again every 30 seconds (the first Trail's beat comes 30 seconds in).
     LaunchedEffect(place) {
         if (place != Places.TRAIL) return@LaunchedEffect
@@ -603,7 +632,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         } else if (!outing) {
             s = refresh(holdWalk = false)
         }
-        if (seenAt > 0 && System.currentTimeMillis() - seenAt >= AWAY_MIN_MS && !showWelcome) {
+        if (seenAt > 0 && System.currentTimeMillis() - seenAt >= AWAY_MIN_MS && !showWelcome && !Tutorial.paused(ctx)) {
             away = AwaySummary.build(ctx, seenAt, entries, seenSteps, seenResearch, s.phoneMinutesToday)
         }
         val firstToday = GogoLog.takeMorningStretch(ctx)
@@ -957,6 +986,12 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 placed = true
                 continue
             }
+            // A tutorial window waits for the player: she stands facing you, blinking slowly, and does nothing else.
+            if (tutHold && force == Force.AUTO && !outing && !walking && place != Places.TRAIL) {
+                if (anim != Anim.IDLE) { anim = Anim.IDLE; frame = 0 } else frame = (frame + 1) % Anim.IDLE.frames
+                delay(Anim.IDLE.frameMs * 3 / 2)
+                continue
+            }
             // The app opened after a walk: she's on the Trail, still walking.
             if (returnAfterWalk) {
                 returnAfterWalk = false
@@ -1024,9 +1059,12 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     entries = withContext(Dispatchers.IO) { GogoLog.entries(ctx) }
                     mendTick++
                     if (p == Places.TEA_GARDEN) { storyTick++; ensureBg(p) }
-                    showBanner("${p.name} is clean again.", always = true)
+                    // A small toast, not the quest scroll (Raphael, 2026-12-10): the scroll comes back when it's all done.
+                    showBanner(Tutorial.stepToast(ctx, Tutorial.Goal(true, "Purify it to clean ${p.inText}")), always = true)
+                    questDot = true
                     atlasTick++
                     delay(2_600) // the clean ring spreads out from the circle
+                    if (Tutorial.rewardDue(ctx)) { questDot = false; cardLabel = Tutorial.QUEST_DONE; chapterCard = true }
                     storyCheck()
                 }
                 tutTick++
@@ -1054,7 +1092,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     entries = withContext(Dispatchers.IO) { GogoLog.entries(ctx) }
                     atlasTick++
                     tutTick++
-                    showBanner(if (opened != null) "Red crystal found. The way to ${opened.inText} is open." else "Red crystal found.", always = true)
+                    showBanner(Tutorial.stepToast(ctx, Tutorial.Goal(true, "Find the red crystal in ${at.inText}")), always = true)
+                    questDot = true
                     delay(1_200)
                 } else {
                     val a = if (Math.random() < 0.35) Anim.DIG else Anim.THINKING
@@ -1176,7 +1215,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 continue
             }
 
-            if (chestsPending > 0 && force == Force.AUTO && !celebratePending && !charging && (!outing || !walking)) {
+            if (chestsPending > 0 && !tutPaused && force == Force.AUTO && !celebratePending && !charging && (!outing || !walking)) {
                 // A daily chest is waiting: she digs it up where she stands (outdoors once she stops walking).
                 openChest()
                 wanderLoops = 0
@@ -1524,8 +1563,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         noteOn = it && DailyNote.enabled(ctx)
     }
     // Her one note a day needs the notification permission: asked once, after the welcome.
-    LaunchedEffect(showWelcome) {
-        if (!showWelcome && DailyNote.shouldAsk(ctx) && startPanel == null && startForce == Force.AUTO) {
+    LaunchedEffect(showWelcome, tutPaused) {
+        if (!showWelcome && !tutPaused && DailyNote.shouldAsk(ctx) && startPanel == null && startForce == Force.AUTO) {
             DailyNote.markAsked(ctx)
             notePermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
@@ -1704,7 +1743,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             replay != null -> replay = null
             away != null -> away = null
             findsShown != null -> closeFinds()
-            chapterCard -> chapterCard = false
+            chapterCard -> closeCard()
             storyShown != null -> talkSkip++
             narrText != null -> talkTap++
             showGrimoire -> closeGrimoire()
@@ -1794,11 +1833,12 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             onQuest = if (!Chapter.started(ctx)) null else ({
                 Sound.play(Sound.Sfx.CLICK); closeAll()
                 Chapter.setQuestNote(ctx, null)
-                cardLabel = questTag
+                cardLabel = if (Tutorial.rewardDue(ctx)) Tutorial.QUEST_DONE else questTag
                 questTag = null
+                questDot = false
                 chapterCard = true
             }),
-            questNew = questTag != null,
+            questNew = questTag != null || questDot,
         )
         // Searching a Scene: what she's looking for, and how far she has got.
         val sa = searchAt
@@ -1819,7 +1859,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             val ms = remember(place, mendTick, storyTick, crystals) { Mend.stage(ctx, place) }
             if (ms < Mend.STAGES) {
                 Text("✦ ${Mend.damage(place).action} · $ms/${Mend.STAGES}", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
-                    fontSize = 15.sp, modifier = Modifier.align(Alignment.TopStart).padding(start = 22.dp, top = 112.dp)
+                    fontSize = 15.sp, modifier = Modifier.align(Alignment.TopStart).padding(start = 22.dp, top = if (questTag != null) 172.dp else 112.dp)
                         .tutorialTarget("mend").clip(RoundedCornerShape(14.dp)).background(HudBrown.copy(alpha = 0.88f))
                         .clickable { Sound.play(Sound.Sfx.CLICK); mendOpen = true }.padding(horizontal = 12.dp, vertical = 4.dp))
             }
@@ -1844,16 +1884,17 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
 
         // Menu buttons, right side
         Column(
-            Modifier.align(Alignment.CenterEnd).padding(end = 12.dp),
+            Modifier.align(Alignment.CenterEnd).padding(end = 12.dp).tutorialTarget("menu"),
             verticalArrangement = Arrangement.spacedBy(2.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Medallion(R.drawable.ui_ic_steps, "Steps", badge = stepsNew) { openSteps() }
-            Medallion(R.drawable.ui_ic_quill, "Log", badge = logNew) { openLog() }
-            Medallion(R.drawable.ui_ic_bag, "Inventory", badge = invNew) { openInventory() }
+            // No red dots during the tutorial: they come back with its reward.
+            Medallion(R.drawable.ui_ic_steps, "Steps", badge = stepsNew && !tutPaused) { openSteps() }
+            Medallion(R.drawable.ui_ic_quill, "Log", badge = logNew && !tutPaused) { openLog() }
+            Medallion(R.drawable.ui_ic_bag, "Inventory", badge = invNew && !tutPaused) { openInventory() }
             // From the menu the Grimoire opens on its Story tab, even right after a discovery (its tab keeps the dot).
-            Medallion(R.drawable.ui_ic_grimoire, "Grimoire", badge = grimNew) { newDiscovery = null; openGrimoire() }
-            Medallion(R.drawable.ui_ic_craft, "Craft", badge = craftNew) { openCraft() }
+            Medallion(R.drawable.ui_ic_grimoire, "Grimoire", badge = grimNew && !tutPaused) { newDiscovery = null; openGrimoire() }
+            Medallion(R.drawable.ui_ic_craft, "Craft", badge = craftNew && !tutPaused) { openCraft() }
             Medallion(R.drawable.ui_ic_settings, "Settings") { Sound.play(Sound.Sfx.CLICK); closeAll(); showSettings = true }
         }
         }
@@ -1924,6 +1965,9 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     Sound.play(Sound.Sfx.CLICK)
                     say("Then I'll keep exploring after this walk!")
                     interrupt++
+                } else if (m == mode) {
+                    // Already on: nothing changes, but the tutorial looks again at what it should say.
+                    tutTick++
                 } else if (m != mode) {
                     setAutoExplore(false)
                     mode = m
@@ -1949,7 +1993,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     interrupt++
                 }
             }
-            ModesHelpButton(Modifier.padding(bottom = 30.dp)) {
+            val helpGlow = remember(tutTick, atlasTick, storyTick) { !Tutorial.done(ctx) }
+            ModesHelpButton(Modifier.padding(bottom = 24.dp), highlight = helpGlow) {
                 Sound.play(Sound.Sfx.CLICK)
                 prefs.edit().putBoolean("modesHelpSeen", true).apply()
                 showModes = true
@@ -1973,6 +2018,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     heading = trailTo?.takeIf { outing && !trailExploring } ?: Atlas.byId(Atlas.target(ctx))?.takeIf { it.id != here.id },
                     onTrail = place == Places.TRAIL, trailFrom = here, trailTo = trailTo, trailFrac = trailFrac,
                     trailExploring = trailExploring, leySpan = Atlas.leySpan(ctx), homeLocked = Tutorial.holdsTrail(ctx),
+                    quest = if (Tutorial.questActive(ctx)) emptyMap() else Guide.locations(ctx, researchLv.level)
+                        .associateWith { Guide.at(ctx, it, researchLv.level) },
                 )
             }
             MapPanel(
@@ -2148,6 +2195,9 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     onSync = { scope.launch { refresh() } },
                     onSkipTutorial = if (Tutorial.done(ctx)) null else ({
                         Tutorial.skip(ctx)
+                        tutPaused = false
+                        questDot = false
+                        scope.launch { refresh(liveCounter.takeIf { it >= 0 }); storyCheck() }
                         crystals = GogoLog.redCrystals(ctx) to GogoLog.turquoiseCrystals(ctx)
                         atlasTick++; tutTick++; interrupt++
                     }),
@@ -2318,31 +2368,46 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         val qt = questTag
         if (qt != null && talkFree && narrText == null && talkLine == null && storyShown == null) {
             LaunchedEffect(qt) { if (questChimed != qt) { questChimed = qt; Sound.play(Sound.Sfx.FOUND) } }
-            QuestTag(qt, Modifier.align(Alignment.TopCenter).padding(top = if (place == Places.TRAIL) 78.dp else 14.dp)) {
-                Sound.play(Sound.Sfx.CLICK)
-                Chapter.setQuestNote(ctx, null)
-                questTag = null
-                cardLabel = qt
-                chapterCard = true
+            // Under the title plaque, beside the Quest tab it belongs to: the top centre is kept for the search bar
+            // and the tutorial window (Raphael, 2026-12-10: the tag covered the search bar).
+            CompositionLocalProvider(LocalDensity provides hudDensity) {
+                QuestTag(qt, Modifier.align(Alignment.TopStart).padding(start = 22.dp, top = 112.dp),
+                    sub = (if (Tutorial.questActive(ctx)) "Clean up Kamouhnarimon" else Chapter.TITLE.substringAfter(": ")) + " · tap to read") {
+                    Sound.play(Sound.Sfx.CLICK)
+                    Chapter.setQuestNote(ctx, null)
+                    questTag = null
+                    cardLabel = qt
+                    chapterCard = true
+                }
             }
         }
         if (chapterCard) {
             Box(
                 Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f))
-                    .clickable(remember { MutableInteractionSource() }, null) { chapterCard = false },
+                    .clickable(remember { MutableInteractionSource() }, null) { closeCard() },
                 contentAlignment = Alignment.Center,
             ) {
                 ScrollWindow(Modifier.widthIn(max = 560.dp).fillMaxWidth(0.7f).fillMaxHeight(0.88f)
                     .clickable(remember { MutableInteractionSource() }, null) {}, padH = 18.dp, padV = 16.dp) {
+                    // The label has its own line, clear of the text under it (Raphael, 2026-12-10: it covered the first line).
                     cardLabel?.let {
                         Text(it.uppercase(), color = Parch.Ink.copy(alpha = 0.55f), fontSize = 11.sp, letterSpacing = 1.5.sp,
-                            fontWeight = FontWeight.Bold)
+                            fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp))
+                        Spacer(Modifier.height(6.dp))
                     }
+                    val done = cardLabel == Tutorial.QUEST_DONE
                     Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-                        if (Tutorial.questActive(ctx)) TutorialQuest(ctx) else ChapterGoals(storyTick, onGive = {})
+                        if (done) TutorialQuestDone(ctx)
+                        else if (Tutorial.questActive(ctx)) TutorialQuest(ctx)
+                        else ChapterGoals(storyTick, onGive = {})
                     }
+                    Spacer(Modifier.height(6.dp))
                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        ScrollButton(if (cardLabel == Chapter.NEW_QUEST) "Let's begin" else "Close", main = true) { chapterCard = false }
+                        ScrollButton(when {
+                            done -> "Collect the reward"
+                            cardLabel == Chapter.NEW_QUEST -> "Let's begin"
+                            else -> "Close"
+                        }, main = true) { closeCard() }
                     }
                 }
             }
@@ -2376,10 +2441,17 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             !eraseAsk && !askStepsForExplore && narrText == null && talkLine == null && storyShown == null && !chapterCard &&
             findsShown == null
         if (tutFree) {
-            val h = remember(tutTick, place, mode, outing, showMap, searchAt != null, storyTick, atlasTick, crystals, tutPurify != null) {
-                Tutorial.hint(ctx, place, mode, outing, showMap, searchAt != null, tutPurify != null)
+            // While she teleports to the Scene picked on the map, the window waits (it would say "Open the map" again).
+            val moving = mapTeleport != null || anim == Anim.TELEPORTING
+            val h = remember(tutTick, place, mode, outing, showMap, searchAt != null, storyTick, atlasTick, crystals, tutPurify != null, moving) {
+                if (moving) null else Tutorial.hint(ctx, place, mode, outing, showMap, searchAt != null, tutPurify != null)
             }
-            if (h != null) TutorialOverlay(h, onOk = { tutTick++ })
+            // A window that waits for the player holds her in her slow front idle (Raphael, 2026-12-10).
+            val hold = h?.target != null && remember(tutTick, atlasTick, mendTick) { Tutorial.step(ctx) !is Tutorial.Step.Trail }
+            LaunchedEffect(hold) { tutHold = hold }
+            if (h != null) TutorialOverlay(h, gogoX = if (place == Places.TRAIL) null else scene.feetX(offsetX), onOk = { tutTick++ })
+        } else {
+            LaunchedEffect(Unit) { tutHold = false }
         }
 
         if (showWelcome) {

@@ -122,8 +122,15 @@ enum class Anim(
     POUIC_POUNCE("pouic_pounce", 8, 483, baseMs = 130, directional = true),
     ;
 
-    /** All animations but the walks play 25% slower (Raphael, 2026-12-08). */
-    val frameMs: Long get() = if (walk) baseMs else baseMs * 5 / 4
+    /**
+     * All animations but the walks play slower: 25% (Raphael, 2026-12-08), then 35% slower again (2026-12-10).
+     * 5/4 x 1.35 = 27/16 of the sheet's timing. Pouic keeps the 25% for now (Raphael will check his).
+     */
+    val frameMs: Long get() = when {
+        walk -> baseMs
+        name.startsWith("POUIC") -> baseMs * 5 / 4
+        else -> baseMs * 27 / 16
+    }
 }
 
 /** Gogo is drawn 20% smaller than the art (Raphael, 2026-12-03). */
