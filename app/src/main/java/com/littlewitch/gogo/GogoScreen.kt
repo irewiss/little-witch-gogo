@@ -197,6 +197,19 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         }
     }
 
+    // Once per launch, say why the game is quiet: a silent game with no reason given looks broken (Raphael, 2026-12-10,
+    // build 125: "we do not have any audio anymore").
+    var quietTold by remember { mutableStateOf(false) }
+    LaunchedEffect(loaded, isResumed, titleUp) {
+        if (!loaded || !isResumed || titleUp || quietTold) return@LaunchedEffect
+        delay(1_500)
+        quietTold = true
+        when {
+            Sound.muted -> showBanner("Sound is off. Turn it on in Settings.", always = true)
+            Sound.silenced() -> showBanner("Your phone is on silent or vibrate, so Gogo is quiet. Settings: When the phone is on silent, Play.", always = true)
+        }
+    }
+
     // ---- signals
     var snap by remember { mutableStateOf<Snapshot?>(null) }
     var entries by remember { mutableStateOf(GogoLog.entries(ctx)) }
