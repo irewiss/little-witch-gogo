@@ -1622,13 +1622,20 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 pouicHomeAnim = Anim.POUIC_IDLE
                 delay(2_000L + (Math.random() * 3_000).toLong())
                 val roll = Math.random()
-                val move = when { roll < 0.15 -> Anim.POUIC_EAT; roll < 0.25 -> Anim.POUIC_POUNCE; else -> Anim.POUIC_IDLE }
+                // In Focus with the phone still, in a Scene, she sometimes dances (Raphael, 2026-12-10).
+                val danceOk = mode == Mode.FOCUS && !walking && place != Places.TRAIL && !outing
+                val move = when {
+                    roll < 0.15 -> Anim.POUIC_EAT
+                    roll < 0.25 -> Anim.POUIC_POUNCE
+                    danceOk && roll < 0.45 -> Anim.POUIC_DANCE
+                    else -> Anim.POUIC_IDLE
+                }
                 withContext(Dispatchers.IO) { SpriteBank.frames(ctx, move) }
                 pouicHomeAnim = move
                 for (f in 0 until move.frames) {
                     if (anim.asleep) break
                     pouicHomeFrame = f
-                    delay(move.frameMs)
+                    delay(move.ms(f))
                 }
                 pouicHomeFrame = 0
                 pouicHomeAnim = Anim.POUIC_IDLE

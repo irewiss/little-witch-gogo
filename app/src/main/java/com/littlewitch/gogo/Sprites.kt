@@ -128,6 +128,9 @@ enum class Anim(
     /** Pouic at home: sits, looks up and squeaks, with pauses in between. Faces right, toward Gogo. */
     POUIC_IDLE("pouic_idle", 8, 483, baseMs = 140, directional = true),
     /** Pouic asleep next to Gogo while she sleeps. */
+    /** A little dance (Raphael's sheet, 2026-12-10): played now and then at home while Gogo is in Focus and the phone is still. */
+    POUIC_DANCE("pouic_dance", 16, 483, baseMs = 140, directional = true,
+        holds = doubleArrayOf(4.0, 1.0, 1.0, 1.0, 1.5, 1.5, 2.0, 3.0, 1.0, 1.0, 1.0, 1.2, 1.2, 2.0, 1.5, 3.0)),
     POUIC_SLEEP("pouic_sleep", 4, 483, baseMs = 400, directional = true),
     /** Pouic eats a fish, with hearts: now and then at home. */
     POUIC_EAT("pouic_eat", 8, 483, baseMs = 170, directional = true),
