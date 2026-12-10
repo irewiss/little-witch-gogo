@@ -230,8 +230,10 @@ object Tutorial {
                     if (p == Places.ATELIER) "There's a red crystal somewhere in this room. I can feel it."
                     else "A red crystal is hidden somewhere in ${short(p)}. I can feel it.",
                     "Press Explore. In Explore, Gogo searches and walks.", atX = 0.75f)
-                if (searching && p != Places.ATELIER) return Hint(null,
-                    "I'm searching ${short(p)}. It takes about half a minute. Watch the bar at the top.")
+                // Never ask for a mode that is already on (Raphael, 2026-12-10): Explore is still on from the last
+                // search, so she starts this one by herself, and the window says so.
+                if (p != Places.ATELIER) return Hint(null,
+                    "Explore is still on, so I'm already searching ${short(p)}. It takes about half a minute. Watch the bar at the top.")
                 return null
             }
             is Step.Purify -> {
@@ -242,8 +244,7 @@ object Tutorial {
                     if (p == Places.CAVE) "I found it. When I purify a red crystal, the magic it was holding comes back out. If I purify this one here, that magic will clean up this place."
                     else "I found it. Let's purify it here, and this place will be clean too.",
                     "Press Focus. In Focus, Gogo studies and purifies red crystals.", atX = 0.25f)
-                if (purifying) return Hint(null, "I'm purifying the crystal. Watch the bar above the switch, and the place around the Magic Circle.")
-                return null
+                return Hint(null, "Focus is on, so I'm purifying the crystal. Watch the bar above the switch, and the place around the Magic Circle.")
             }
             Step.Trail -> {
                 if (place != Places.TRAIL) {

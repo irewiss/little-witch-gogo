@@ -1965,6 +1965,9 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     Sound.play(Sound.Sfx.CLICK)
                     say("Then I'll keep exploring after this walk!")
                     interrupt++
+                } else if (m == mode) {
+                    // Already on: nothing changes, but the tutorial looks again at what it should say.
+                    tutTick++
                 } else if (m != mode) {
                     setAutoExplore(false)
                     mode = m
