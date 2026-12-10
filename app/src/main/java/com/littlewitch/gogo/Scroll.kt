@@ -78,13 +78,14 @@ fun ScrollWindow(
  * [yes] is the main button; [no] cancels.
  */
 @Composable
-fun ConfirmScroll(question: String, detail: String?, yes: String, no: String, onYes: () -> Unit, onNo: () -> Unit) {
+fun ConfirmScroll(question: String, detail: String?, yes: String, no: String, onYes: () -> Unit, onNo: () -> Unit,
+                  height: androidx.compose.ui.unit.Dp? = null) {
     Box(
         Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f))
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onNo),
         contentAlignment = Alignment.Center,
     ) {
-        ScrollWindow(Modifier.width(460.dp).height(if (detail != null) 210.dp else 170.dp)
+        ScrollWindow(Modifier.width(460.dp).height(height ?: if (detail != null) 210.dp else 170.dp)
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}) {
             Text(question, color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp,
                 textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())

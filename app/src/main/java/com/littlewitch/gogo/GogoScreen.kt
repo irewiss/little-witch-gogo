@@ -328,6 +328,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     var questTag by remember { mutableStateOf(Chapter.questNote(ctx)) }
     /** A tutorial step was done since the player last opened the quest: a dot on the Quest tab. */
     var questDot by remember { mutableStateOf(false) }
+    /** The ley line bar was tapped: its window, with the steps left. */
+    var leyInfo by remember { mutableStateOf(false) }
     /** The tutorial holds the normal game (finds, chests, level-ups, story, dots) until its reward is collected. */
     var tutPaused by remember { mutableStateOf(Tutorial.paused(ctx)) }
     /** A tutorial window waits for the player: Gogo stands still in her slow front idle. */
@@ -1753,6 +1755,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             brewAsk != null -> brewAsk = null
             useAsk != null -> useAsk = null
             eraseAsk -> eraseAsk = false
+            leyInfo -> leyInfo = false
             showModes -> showModes = false
             replay != null -> replay = null
             away != null -> away = null
@@ -1885,7 +1888,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             val ms = remember(place, mendTick, storyTick, crystals) { Mend.stage(ctx, place) }
             if (ms < Mend.STAGES) {
                 Text("✦ ${Mend.damage(place).action} · $ms/${Mend.STAGES}", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
-                    fontSize = 15.sp, modifier = Modifier.align(Alignment.TopStart).padding(start = 22.dp, top = 112.dp)
+                    fontSize = 15.sp, modifier = Modifier.align(Alignment.TopStart).padding(start = 22.dp, top = 128.dp)
                         .tutorialTarget("mend").clip(RoundedCornerShape(14.dp)).background(HudBrown.copy(alpha = 0.88f))
                         .clickable { Sound.play(Sound.Sfx.CLICK); mendOpen = true }.padding(horizontal = 12.dp, vertical = 4.dp))
             }
@@ -1899,8 +1902,10 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 trailExploring -> "Ley line toward ${dest.name}"
                 else -> "${here.name}  →  ${dest.name}"
             }
+            // Tap: how many steps are left, and what makes the line grow (Raphael, 2026-12-10).
             Column(Modifier.align(Alignment.TopCenter).padding(top = 14.dp).width(260.dp)
-                .clip(RoundedCornerShape(12.dp)).background(HudBrown.copy(alpha = 0.85f)).padding(horizontal = 12.dp, vertical = 6.dp),
+                .clip(RoundedCornerShape(12.dp)).background(HudBrown.copy(alpha = 0.85f))
+                .clickable { Sound.play(Sound.Sfx.CLICK); leyInfo = true }.padding(horizontal = 12.dp, vertical = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(label, color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1)
                 Spacer(Modifier.height(4.dp))
@@ -1920,7 +1925,10 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             Box(Modifier.tutorialTarget("log")) { Medallion(R.drawable.ui_ic_quill, "Log", badge = logNew && !tutPaused) { Tutorial.seeFirst(ctx, "log"); tutTick++; openLog() } }
             Box(Modifier.tutorialTarget("inv")) { Medallion(R.drawable.ui_ic_bag, "Inventory", badge = invNew && !tutPaused) { Tutorial.seeFirst(ctx, "inv"); tutTick++; openInventory() } }
             // From the menu the Grimoire opens on its Story tab, even right after a discovery (its tab keeps the dot).
-            Box(Modifier.tutorialTarget("grim")) { Medallion(R.drawable.ui_ic_grimoire, "Grimoire", badge = grimNew && !tutPaused) { Tutorial.seeFirst(ctx, "grim"); tutTick++; newDiscovery = null; openGrimoire() } }
+            Box(Modifier.tutorialTarget("grim")) { Medallion(R.drawable.ui_ic_grimoire, "Grimoire", badge = grimNew && !tutPaused) {
+                Tutorial.grimIds(storyNew.isNotEmpty(), newDiscIds.mapNotNull { Discoveries.byId(it)?.kind }).forEach { Tutorial.seeFirst(ctx, it) }
+                tutTick++; newDiscovery = null; openGrimoire()
+            } }
             Box(Modifier.tutorialTarget("craft")) { Medallion(R.drawable.ui_ic_craft, "Craft", badge = craftNew && !tutPaused) { Tutorial.seeFirst(ctx, "craft"); tutTick++; openCraft() } }
             Medallion(R.drawable.ui_ic_settings, "Settings") { Sound.play(Sound.Sfx.CLICK); closeAll(); showSettings = true }
         }
@@ -2485,6 +2493,22 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             }
         }
 
+        if (leyInfo) {
+            val nf = remember { java.text.NumberFormat.getIntegerInstance() }
+            val d = dest
+            val ley = d == null || trailExploring
+            val left = if (ley) Atlas.pointsToNext(ctx, GogoLog.explorerPoints(ctx) + liveSinceSync)
+                else (TRAIL_STEPS - (outingSteps - trailStartSteps)).coerceAtLeast(0)
+            ConfirmScroll(
+                when {
+                    d == null || left == null -> "The ley line can't grow further for now"
+                    ley -> "${nf.format(left)} steps to ${d.name}"
+                    else -> "${nf.format(left)} steps to ${d.name}"
+                },
+                if (ley) "What grows the ley line: your real steps (each one counts, and a little extra); Explore, about 67 steps a minute while the app is open, up to 6,000 a day; trail snacks from Craft, which give Explore 500 more steps for the day; and Focus, 15 steps for every minute of research, up to 2 hours a day."
+                else "She's walking to ${d?.name ?: "the next place"}. Walk with your phone and she walks faster.",
+                yes = "OK", no = "Close", onYes = { leyInfo = false }, onNo = { leyInfo = false }, height = if (trailExploring || dest == null) 270.dp else null)
+        }
         if (mendOpen) {
             val blocked = Mend.blocker(ctx, place)
             val cost = Mend.cost(ctx, place)
@@ -2520,7 +2544,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 if (moving) null
                 else Tutorial.hint(ctx, place, mode, outing, showMap, searchAt != null, tutPurify != null)
                     // After the tutorial: the first time something new waits in a menu, the finger shows where (Raphael, 2026-12-10).
-                    ?: if (tutPaused || showMap) null else Tutorial.firstHint(ctx, inv = invNew, grim = grimNew, craft = craftNew, steps = stepsNew, log = logNew)
+                    ?: if (tutPaused || showMap) null else Tutorial.firstHint(ctx, inv = invNew, story = storyNew.isNotEmpty(),
+                        kinds = newDiscIds.mapNotNull { Discoveries.byId(it)?.kind }.toSet(), craft = craftNew, steps = stepsNew, log = logNew)
             }
             // A window that waits for the player holds her in her slow front idle (Raphael, 2026-12-10).
             val hold = h?.target != null && h.first == null

@@ -304,12 +304,21 @@ object Tutorial {
     fun seenFirst(ctx: Context, id: String) = prefs(ctx).getBoolean("fh_$id", false)
     fun seeFirst(ctx: Context, id: String) { if (!seenFirst(ctx, id)) prefs(ctx).edit().putBoolean("fh_$id", true).apply() }
 
-    fun firstHint(ctx: Context, inv: Boolean, grim: Boolean, craft: Boolean, steps: Boolean, log: Boolean): Hint? {
+    /** Ids of the first-time hints the Grimoire answers: chapter pages, and one per kind of discovery. */
+    fun grimIds(story: Boolean, kinds: Collection<DKind>): List<String> = (if (story) listOf("story") else emptyList()) + kinds.map { "d_${it.name}" }
+
+    /**
+     * Every kind of content gets its hint once ever (Raphael, 2026-12-10): the first item, chapter page, spell, lore
+     * page, postcard, recipe, brew, and so on. [target] is the menu the finger points at; its id is the hint's id.
+     */
+    fun firstHint(ctx: Context, inv: Boolean, story: Boolean, kinds: Collection<DKind>, craft: Boolean, steps: Boolean, log: Boolean): Hint? {
         if (!done(ctx)) return null
-        fun h(id: String, words: String) = Hint(id, words, "Tap it to look.", ok = "Got it", side = true, first = id)
+        fun h(target: String, id: String, words: String) = Hint(target, words, "Tap it to look.", ok = "Got it", side = true, first = id)
+        val kind = kinds.firstOrNull { !seenFirst(ctx, "d_${it.name}") }
         return when {
-            inv && !seenFirst(ctx, "inv") -> h("inv", "Gogo found something new. Everything she finds goes in the Inventory, with a red dot until you look at it.")
-            grim && !seenFirst(ctx, "grim") -> h("grim", "Gogo learned something new. Discoveries, lore pages and the story go in the Grimoire.")
+            inv && !seenFirst(ctx, "inv") -> h("inv", "inv", "Gogo found something new. Everything she finds goes in the Inventory, with a red dot until you look at it.")
+            story && !seenFirst(ctx, "story") -> h("grim", "story", "A new page of the story is written. You can read the whole story again in the Grimoire, under Story.")
+            kind != null -> h("grim", "d_${kind.name}", "Gogo has her first ${kind.label.lowercase()}. ${kind.plural} are kept in the Grimoire.")
             craft && !seenFirst(ctx, "craft") -> h("craft", "Something is ready in Craft. Finished brews wait on the shelf until you use them.")
             steps && !seenFirst(ctx, "steps") -> h("steps", "Your steps today, and the chests they earn, are in Steps.")
             log && !seenFirst(ctx, "log") -> h("log", "Everything Gogo does is written in the Log: walks, finds, chests and research.")
