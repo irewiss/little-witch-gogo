@@ -64,6 +64,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -336,6 +337,9 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     var tutPaused by remember { mutableStateOf(Tutorial.paused(ctx)) }
     /** A tutorial window waits for the player: Gogo stands still in her slow front idle. */
     var tutHold by remember { mutableStateOf(false) }
+    // A teleport on screen: no input but a tap that skips to her arrival, no tutorial finger (Raphael, 2026-12-10).
+    var teleActive by remember { mutableStateOf(false) }
+    var teleSkip by remember { mutableStateOf(false) }
     /** The story window: lines shown so far (text, narration?), its beat, and whether the next tap closes it. */
     var storyShown by remember { mutableStateOf<List<Pair<String, Boolean>>?>(null) }
     var storyBeat by remember { mutableStateOf<String?>(null) }
@@ -812,17 +816,35 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
 
     /** Think, announce, vanish, change place, appear. */
     suspend fun teleport(to: Place, line: String) {
-        ensureBg(to)
-        offsetX = 0f
-        flip = false
-        sayCheckIn(line)
-        playFrames(Anim.THINKING, 0 until Anim.THINKING.frames)
-        Sound.play(Sound.Sfx.WHOOSH)
-        // The 24-frame sheet: 1-18 she casts and vanishes, 19-24 she arrives.
-        playFrames(Anim.TELEPORTING, 0 until TELEPORT_GONE)
-        place = to
-        Sound.play(Sound.Sfx.SPELL)
-        playFrames(Anim.TELEPORTING, TELEPORT_GONE until Anim.TELEPORTING.frames)
+        teleActive = true
+        // Frames that stop as soon as the player taps to skip.
+        suspend fun frames(a: Anim, order: IntRange) {
+            if (teleSkip) return
+            withContext(Dispatchers.IO) { SpriteBank.frames(ctx, a) }
+            anim = a
+            for (f in order) {
+                if (teleSkip) return
+                frame = f
+                delay(a.ms(f))
+            }
+        }
+        try {
+            ensureBg(to)
+            offsetX = 0f
+            flip = false
+            sayCheckIn(line)
+            frames(Anim.THINKING, 0 until Anim.THINKING.frames)
+            Sound.play(Sound.Sfx.WHOOSH)
+            // The 24-frame sheet: 1-18 she casts and vanishes, 19-24 she arrives.
+            frames(Anim.TELEPORTING, 0 until TELEPORT_GONE)
+            place = to
+            Sound.play(Sound.Sfx.SPELL)
+            frames(Anim.TELEPORTING, TELEPORT_GONE until Anim.TELEPORTING.frames)
+        } finally {
+            place = to
+            teleActive = false
+            teleSkip = false
+        }
     }
 
     /** Steps walked since she last came home, read live inside the director. */
@@ -1753,7 +1775,10 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         }
     }
 
-    BackHandler(enabled = !showWelcome && walkPage == null) {
+    // During a teleport nothing responds, Back included (input lock, Raphael 2026-12-10).
+    val teleLock = teleActive || (mapTeleport != null && !outing)
+    LaunchedEffect(teleLock) { if (!teleLock) teleSkip = false }
+    BackHandler(enabled = !showWelcome && walkPage == null && !teleLock) {
         when {
             askStepsForExplore -> askStepsForExplore = false
             brewAsk != null -> brewAsk = null
@@ -1915,7 +1940,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
 
         // Menu buttons, right side
         Column(
-            Modifier.align(Alignment.CenterEnd).padding(end = 12.dp).tutorialTarget("menu"),
+            Modifier.align(Alignment.CenterEnd).padding(end = 12.dp).tutorialTarget("menu")
+                .alpha(if (teleLock) 0.55f else 1f),
             verticalArrangement = Arrangement.spacedBy(2.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -2538,7 +2564,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             findsShown == null
         if (tutFree) {
             // While she teleports to the Scene picked on the map, the window waits (it would say "Open the map" again).
-            val moving = mapTeleport != null || anim == Anim.TELEPORTING
+            val moving = teleLock || anim == Anim.TELEPORTING
             val h = remember(tutTick, place, mode, outing, showMap, searchAt != null, storyTick, atlasTick, crystals, tutPurify != null, moving,
                     invNew, grimNew, craftNew, stepsNew, logNew, tutPaused) {
                 if (moving) null
@@ -2554,6 +2580,14 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 onOk = { h.first?.let { Tutorial.seeFirst(ctx, it) }; tutTick++ })
         } else {
             LaunchedEffect(Unit) { tutHold = false }
+        }
+
+        // The teleport lock: a clear layer over everything takes every tap, and a tap skips to her arrival.
+        if (teleLock) {
+            BackHandler(enabled = true) { teleSkip = true }
+            Box(Modifier.fillMaxSize().clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) {
+                teleSkip = true
+            })
         }
 
         walkPage?.let { pg ->
