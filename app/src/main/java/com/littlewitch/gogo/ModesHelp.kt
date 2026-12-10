@@ -1,5 +1,6 @@
 package com.littlewitch.gogo
 
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -100,8 +101,8 @@ fun ModesHelpButton(modifier: Modifier = Modifier, highlight: Boolean = false, o
     // Gold-beige with a brown "?" (Raphael, 2026-12-10); a gold glow pulses around it until the tutorial is over.
     val pulse = if (highlight) {
         val t = androidx.compose.animation.core.rememberInfiniteTransition(label = "help")
-        t.animateFloat(0f, 1f, androidx.compose.animation.core.infiniteRepeatable(
-            androidx.compose.animation.core.tween(1100), androidx.compose.animation.core.RepeatMode.Reverse), label = "glow").value
+        t.animateFloat(0f, 1f, androidx.compose.animation.core.infiniteRepeatable<Float>(
+            androidx.compose.animation.core.tween<Float>(1100), androidx.compose.animation.core.RepeatMode.Reverse), label = "glow").value
     } else 0f
     Box(modifier.size(40.dp), contentAlignment = Alignment.Center) {
         if (highlight) Box(Modifier.size((30 + 10 * pulse).dp).clip(CircleShape)
