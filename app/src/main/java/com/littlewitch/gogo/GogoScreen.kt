@@ -1965,6 +1965,9 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     Sound.play(Sound.Sfx.CLICK)
                     say("Then I'll keep exploring after this walk!")
                     interrupt++
+                } else if (m == mode) {
+                    // Already on: nothing changes, but the tutorial looks again at what it should say.
+                    tutTick++
                 } else if (m != mode) {
                     setAutoExplore(false)
                     mode = m
@@ -1990,7 +1993,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     interrupt++
                 }
             }
-            ModesHelpButton(Modifier.padding(bottom = 30.dp)) {
+            val helpGlow = remember(tutTick, atlasTick, storyTick) { !Tutorial.done(ctx) }
+            ModesHelpButton(Modifier.padding(bottom = 24.dp), highlight = helpGlow) {
                 Sound.play(Sound.Sfx.CLICK)
                 prefs.edit().putBoolean("modesHelpSeen", true).apply()
                 showModes = true
@@ -2191,6 +2195,9 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     onSync = { scope.launch { refresh() } },
                     onSkipTutorial = if (Tutorial.done(ctx)) null else ({
                         Tutorial.skip(ctx)
+                        tutPaused = false
+                        questDot = false
+                        scope.launch { refresh(liveCounter.takeIf { it >= 0 }); storyCheck() }
                         crystals = GogoLog.redCrystals(ctx) to GogoLog.turquoiseCrystals(ctx)
                         atlasTick++; tutTick++; interrupt++
                     }),
