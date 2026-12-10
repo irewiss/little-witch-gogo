@@ -2495,7 +2495,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
 
         if (leyInfo) {
             val nf = remember { java.text.NumberFormat.getIntegerInstance() }
-            val d = dest
+            val d = trailTo
             val ley = d == null || trailExploring
             val left = if (ley) Atlas.pointsToNext(ctx, GogoLog.explorerPoints(ctx) + liveSinceSync)
                 else (TRAIL_STEPS - (outingSteps - trailStartSteps)).coerceAtLeast(0)
@@ -2507,7 +2507,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 },
                 if (ley) "What grows the ley line: your real steps (each one counts, and a little extra); Explore, about 67 steps a minute while the app is open, up to 6,000 a day; trail snacks from Craft, which give Explore 500 more steps for the day; and Focus, 15 steps for every minute of research, up to 2 hours a day."
                 else "She's walking to ${d?.name ?: "the next place"}. Walk with your phone and she walks faster.",
-                yes = "OK", no = "Close", onYes = { leyInfo = false }, onNo = { leyInfo = false }, height = if (trailExploring || dest == null) 270.dp else null)
+                yes = "OK", no = "Close", onYes = { leyInfo = false }, onNo = { leyInfo = false }, height = if (ley) 270.dp else null)
         }
         if (mendOpen) {
             val blocked = Mend.blocker(ctx, place)

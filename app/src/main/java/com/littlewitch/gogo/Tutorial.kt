@@ -319,9 +319,9 @@ object Tutorial {
             inv && !seenFirst(ctx, "inv") -> h("inv", "inv", "Gogo found something new. Everything she finds goes in the Inventory, with a red dot until you look at it.")
             story && !seenFirst(ctx, "story") -> h("grim", "story", "A new page of the story is written. You can read the whole story again in the Grimoire, under Story.")
             kind != null -> h("grim", "d_${kind.name}", "Gogo has her first ${kind.label.lowercase()}. ${kind.plural} are kept in the Grimoire.")
-            craft && !seenFirst(ctx, "craft") -> h("craft", "Something is ready in Craft. Finished brews wait on the shelf until you use them.")
-            steps && !seenFirst(ctx, "steps") -> h("steps", "Your steps today, and the chests they earn, are in Steps.")
-            log && !seenFirst(ctx, "log") -> h("log", "Everything Gogo does is written in the Log: walks, finds, chests and research.")
+            craft && !seenFirst(ctx, "craft") -> h("craft", "craft", "Something is ready in Craft. Finished brews wait on the shelf until you use them.")
+            steps && !seenFirst(ctx, "steps") -> h("steps", "steps", "Your steps today, and the chests they earn, are in Steps.")
+            log && !seenFirst(ctx, "log") -> h("log", "log", "Everything Gogo does is written in the Log: walks, finds, chests and research.")
             else -> null
         }
     }
