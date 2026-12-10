@@ -395,6 +395,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     /** Items gained and not shown yet (each with "first one ever"), and the ones in the open "Found!" pop-up. */
     var findsWaiting by remember { mutableStateOf<List<Pair<Item, Boolean>>>(emptyList()) }
     var findsShown by remember { mutableStateOf<List<Pair<Item, Boolean>>?>(null) }
+    /** The "Companion unlocked!" window on show; it comes after the companion's story page. */
+    var compShown by remember { mutableStateOf<Companions.Companion?>(null) }
     /** A recipe picked while exploring, waiting for "Stop exploring and craft in Focus mode?". */
     var brewAsk by remember { mutableStateOf<Recipe?>(null) }
     /** "Erase log" tapped in Settings, waiting for a yes. */
@@ -558,8 +560,9 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         }
         if (s.newEntries.any { it.kind == Kind.FRIEND }) {
             pouic = true
-            sayCheckIn("An otter followed me home! I'm calling him Pouic. Can we keep him?")
-            Sound.play(Sound.Sfx.FOUND)
+            // A story page, then the "Companion unlocked!" window (Raphael, 2026-12-10).
+            Companions.announce(ctx, Companions.POUIC)
+            storyTick++
         }
         if (s.newEntries.any { it.kind == Kind.LEVEL || it.kind == Kind.DISCOVERY }) {
             sparkleAt = seconds
@@ -1680,7 +1683,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     val newItemIds = ever.filter { (i, n) -> n > (seenItems[i.id] ?: 0) }.keys.map { it.id }.toSet()
     val newDiscIds = foundDisc.filter { it !in seenDisc }.toSet()
     val storyNew = remember(storyTick, entries, seenStory) { Chapter.storyKeys(ctx) - seenStory }
-    val invNew = newItemIds.isNotEmpty() || crystals.first + crystals.second > (seenItems[Seen.CRYSTALS] ?: 0)
+    val invNew = newItemIds.isNotEmpty() || (compShown == null && Companions.newIds(ctx).isNotEmpty()) || crystals.first + crystals.second > (seenItems[Seen.CRYSTALS] ?: 0)
     val grimNew = newDiscIds.isNotEmpty() || storyNew.isNotEmpty()
     val stepsKey = "${dayKey()}:"
     val stepsNew = stepsToday > 0 && stepsToday > (seenSteps.removePrefix(stepsKey).takeIf { seenSteps.startsWith(stepsKey) }?.toLongOrNull() ?: 0L)
@@ -1814,6 +1817,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             showModes -> showModes = false
             replay != null -> replay = null
             away != null -> away = null
+            compShown != null -> { Companions.shown(ctx); compShown = null; tutTick++ }
             findsShown != null -> closeFinds()
             chapterCard -> closeCard()
             storyShown != null -> talkSkip++
@@ -2408,7 +2412,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         // never two at once. Closing it gives one line and one animation for everything in it.
         val screenFree = !showWelcome && !titleUp && isResumed && away == null && replay == null && !windowOpen && walkPage == null &&
             brewAsk == null && useAsk == null && !eraseAsk && !askStepsForExplore
-        val storyBusy = narrText != null || talkLine != null || storyShown != null || chapterCard
+        val storyBusy = narrText != null || talkLine != null || storyShown != null || chapterCard || compShown != null
         // The tutorial comes first: finds made during it wait until it is over.
         val tutQuiet = remember(tutTick, storyTick, atlasTick, mendTick) { Tutorial.quiet(ctx) }
         LaunchedEffect(screenFree, findsWaiting, findsShown, storyBusy, tutQuiet) {
@@ -2435,7 +2439,15 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         // Chapter 1: the story player. Narration screens first, then Gogo's bubbles, each on a tap or after a
         // reading pause. It waits while a window, a question or a pop-up is open, and picks up where it stopped
         // (even after the app was closed).
-        val talkFree = screenFree && findsShown == null && !chapterCard
+        val talkFree = screenFree && findsShown == null && !chapterCard && compShown == null
+        // A companion's window: once its story page is read and the screen is free.
+        LaunchedEffect(talkFree, storyTick, storyShown) {
+            if (talkFree && storyShown == null && compShown == null) {
+                delay(700)
+                if (Chapter.currentTalk(ctx) == null) Companions.pending(ctx)?.let { compShown = it }
+            }
+        }
+        compShown?.let { c -> CompanionScroll(c) { Companions.shown(ctx); compShown = null; tutTick++ } }
         LaunchedEffect(talkFree, storyTick) {
             if (!talkFree) { narrText = null; talkLine = null; storyShown = null; return@LaunchedEffect }
             while (true) {

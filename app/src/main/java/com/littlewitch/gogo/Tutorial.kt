@@ -318,6 +318,8 @@ object Tutorial {
         fun h(target: String, id: String, words: String) = Hint(target, words, "Tap it to look.", ok = "Got it", side = true, first = id)
         val kind = kinds.firstOrNull { !seenFirst(ctx, "d_${it.name}") }
         return when {
+            Companions.newIds(ctx).isNotEmpty() && Companions.pending(ctx) == null && !seenFirst(ctx, "comp") -> h("inv", "comp",
+                "A companion has joined Gogo. Every companion you meet is kept in the Inventory, under the crystals.")
             inv && !seenFirst(ctx, "inv") -> h("inv", "inv", "Gogo found something new. Everything she finds goes in the Inventory, with a red dot until you look at it.")
             story && !seenFirst(ctx, "story") -> h("grim", "story", "A new page of the story is written. You can read the whole story again in the Grimoire, under Story.")
             kind != null -> h("grim", "d_${kind.name}", "Gogo has her first ${kind.label.lowercase()}. ${kind.plural} are kept in the Grimoire.")

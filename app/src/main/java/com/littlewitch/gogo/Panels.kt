@@ -232,6 +232,7 @@ fun InventoryPanel(found: Map<Item, Int>, known: Set<Item>, explore: Levels.Lv, 
                 CrystalRow(R.drawable.ui_ic_crystal, RedCrystal, reds, "red, to purify")
                 CrystalRow(R.drawable.ui_ic_crystal, null, turquoise, "purified")
                 Text("Research purifies one red crystal every 10 min.", color = Parch.Ink.copy(alpha = 0.55f), fontSize = 11.sp)
+                CompanionList()
             }
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f).fillMaxHeight()) {
