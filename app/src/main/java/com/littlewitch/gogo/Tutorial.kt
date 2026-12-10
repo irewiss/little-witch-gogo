@@ -156,7 +156,8 @@ object Tutorial {
     fun wantsHome(ctx: Context) = !done(ctx) && !homeClean(ctx)
 
     /** Gogo's bubbles wait while the tutorial window is up, so the player can read it (Raphael, 2026-12-09). */
-    fun quiet(ctx: Context) = !done(ctx)
+    // Lifted with the reward, like everything else the tutorial holds (the first Trail's guidance has its own window).
+    fun quiet(ctx: Context) = paused(ctx)
 
     // ---- While the tutorial runs, the normal game waits (Raphael, 2026-12-10): steps and Focus time still count, but
     // finds, chests, level-ups, research purifications, new Locations, Pouic, story beats, check-ins, the daily note
