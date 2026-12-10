@@ -210,7 +210,19 @@ object Tutorial {
                     /** Point at this fraction of the target's width (the Focus and Explore halves of the switch). */
                     val atX: Float = 0.5f,
                     /** Point from the left, at the middle of the target (the map's Scene tiles sit one above another). */
-                    val side: Boolean = false)
+                    val side: Boolean = false,
+                    /** The mode this step teaches: a label on top, and the core line under the text. */
+                    val mode: Mode? = null,
+                    /** What the mode does, under the instruction. */
+                    val explain: String = "")
+
+    // The Focus/Explore switch is the core of the game (Raphael, 2026-12-10): every step that uses it says what the
+    // mode does, where you are, and the same core line, the way cozy games repeat their one main rule.
+    private const val EXPLORE_DOES = "In Explore, Gogo searches the place she is in and finds things for you: red crystals, ingredients, and the ways to new places. Your steps count, and so does time with the app open in Explore."
+    private const val FOCUS_DOES = "In Focus, Gogo studies and purifies the red crystals that Explore found. Time with the app open in Focus is her study time."
+    const val CORE = "Explore finds. Focus purifies. Switching between the two is how you play."
+    private fun you(p: Place) = if (p == Places.ATELIER) "You're in the Atelier, Gogo's home." else "You're in ${short(p)}."
+    private fun around(p: Place) = if (p == Places.TEA_GARDEN) "the garden" else "the room"
 
     private fun short(p: Place) = p.name.replaceFirst("The ", "the ")
 
@@ -227,24 +239,23 @@ object Tutorial {
                 if (place != p) return goTo(p, "The way to ${short(p)} is open. Let's go and look.")
                 if (mapOpen) return null
                 if (mode != Mode.EXPLORE) return Hint("mode",
-                    if (p == Places.ATELIER) "There's a red crystal somewhere in this room. I can feel it."
-                    else "A red crystal is hidden somewhere in ${short(p)}. I can feel it.",
-                    "Press Explore. In Explore, Gogo searches and walks.", atX = 0.75f)
+                    "${you(p)} A red crystal is hidden somewhere ${if (p == Places.ATELIER) "in this room" else "here"}.",
+                    "Press Explore.", atX = 0.75f, mode = Mode.EXPLORE, explain = EXPLORE_DOES)
                 // Never ask for a mode that is already on (Raphael, 2026-12-10): Explore is still on from the last
                 // search, so she starts this one by herself, and the window says so.
-                if (p != Places.ATELIER) return Hint(null,
-                    "Explore is still on, so I'm already searching ${short(p)}. It takes about half a minute. Watch the bar at the top.")
-                return null
+                return Hint(null, "${you(p)} Explore is on, so Gogo is already searching for its red crystal. The bar at the top shows how close she is.",
+                    mode = Mode.EXPLORE, explain = EXPLORE_DOES)
             }
             is Step.Purify -> {
                 val p = st.at
                 if (place != p) return goTo(p, "The red crystal from ${short(p)} is still in my bag. Let's go back there and purify it.")
                 if (mapOpen) return null
                 if (mode != Mode.FOCUS) return Hint("mode",
-                    if (p == Places.CAVE) "I found it. When I purify a red crystal, the magic it was holding comes back out. If I purify this one here, that magic will clean up this place."
-                    else "I found it. Let's purify it here, and this place will be clean too.",
-                    "Press Focus. In Focus, Gogo studies and purifies red crystals.", atX = 0.25f)
-                return Hint(null, "Focus is on, so I'm purifying the crystal. Watch the bar above the switch, and the place around the Magic Circle.")
+                    if (p == Places.CAVE) "Gogo found the red crystal of the Glowing Cave. A red crystal holds magic it took from the place where it grew. When Gogo purifies it, it turns turquoise and the magic flows back out. Purify this one here, and it will clean the cave."
+                    else "Gogo found the red crystal of ${short(p)}. Purify it here, and ${short(p)} will be clean again.",
+                    "Press Focus.", atX = 0.25f, mode = Mode.FOCUS, explain = FOCUS_DOES)
+                return Hint(null, "${you(p)} Focus is on, so Gogo is purifying its red crystal. Watch the bar above the switch, and ${around(p)} around the Magic Circle.",
+                    mode = Mode.FOCUS, explain = FOCUS_DOES)
             }
             Step.Trail -> {
                 if (place != Places.TRAIL) {
@@ -253,7 +264,8 @@ object Tutorial {
                     else Hint("map", "Every place in Kamouhnarimon is clean again. There are more red crystals out there, and maybe answers too. Let's go to Mouhtsue.", "Open the map.")
                 }
                 if (mapOpen) return null
-                return Hint(null, "Walk with your phone and I walk with you. Leave me in Explore and I walk on my own, more slowly.")
+                return Hint(null, "You're on the Trail to Mouhtsue. Walk with your phone and Gogo walks with you. Leave her in Explore and she walks on her own, more slowly.",
+                    mode = Mode.EXPLORE)
             }
         }
     }
@@ -302,10 +314,25 @@ fun TutorialOverlay(hint: Tutorial.Hint, gogoX: Float? = null, onOk: () -> Unit)
         Box(winMod) {
             Image(painterResource(R.drawable.ui_scroll_sheet), null, Modifier.matchParentSize(), contentScale = ContentScale.FillBounds)
             Column(Modifier.padding(horizontal = 22.dp, vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                hint.mode?.let { m ->
+                    Text((if (m == Mode.EXPLORE) "EXPLORE" else "FOCUS") + " · THE CORE OF THE GAME", color = Parch.Ink.copy(alpha = 0.6f),
+                        fontSize = 11.sp, letterSpacing = 1.4.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(4.dp))
+                }
                 Text(hint.words, color = Parch.Ink, fontFamily = Cormorant, fontSize = 16.sp, lineHeight = 19.sp)
                 if (hint.action.isNotEmpty()) {
                     Spacer(Modifier.height(4.dp))
                     Text(hint.action, color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                }
+                if (hint.explain.isNotEmpty()) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(hint.explain, color = Parch.Ink, fontFamily = Cormorant, fontSize = 15.sp, lineHeight = 18.sp)
+                }
+                if (hint.mode != null) {
+                    Spacer(Modifier.height(5.dp))
+                    Text(Tutorial.CORE, color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.SemiBold,
+                        fontStyle = androidx.compose.ui.text.font.FontStyle.Italic, fontSize = 15.sp, lineHeight = 18.sp,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 }
                 hint.ok?.let { label ->
                     Spacer(Modifier.height(6.dp))
