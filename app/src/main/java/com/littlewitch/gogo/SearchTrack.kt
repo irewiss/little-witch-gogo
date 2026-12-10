@@ -39,12 +39,12 @@ fun SearchTrack(label: String, frac: Float, modifier: Modifier = Modifier) {
     val head = remember { SpriteBank.frames(ctx, Anim.IDLE).firstOrNull() }
     val f by animateFloatAsState(frac.coerceIn(0f, 1f), tween(600), label = "search")
     Column(modifier) {
-        Text(label, color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp,
+        Text(label, color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 13.sp,
             maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 4.dp, bottom = 2.dp))
-        Canvas(Modifier.fillMaxWidth().height(36.dp)) {
+        Canvas(Modifier.fillMaxWidth().height(28.dp)) {
             val r = size.height / 2f
             val y = size.height / 2f
-            val trackH = 8.dp.toPx()
+            val trackH = 6.dp.toPx()
             val left = r
             val right = size.width - r
             val x = left + (right - left) * f
