@@ -58,6 +58,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.animation.core.Animatable
@@ -178,6 +179,10 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     var onSilent by remember { mutableStateOf(prefs.getBoolean("playOnSilent", false)) }
     /** "Interface size" setting: Small 0.72, Medium 0.85 (default), Large 1.0. */
     var uiScale by remember { mutableFloatStateOf(prefs.getFloat("uiScale", 0.85f)) }
+    // Backgrounded (home button, screen off, another app on top): Gogo's scenes, finds and lines wait for you instead
+    // of playing to an empty room, and the phone isn't kept busy. Each loop below waits here until you're back.
+    val resumedNow by rememberUpdatedState(isResumed)
+    suspend fun awaitForeground() { if (!resumedNow) snapshotFlow { resumedNow }.first { it } }
     // Ambience follows the place, and stops while the app is in the background.
     LaunchedEffect(place, isResumed, loaded) {
         Sound.foreground = isResumed
@@ -689,18 +694,22 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             return@LaunchedEffect
         }
         var n = 0
-        var tick = System.currentTimeMillis()
+        // Time with the app open is measured on the phone's uptime clock, which the player can't move: changing the
+        // date or time in Settings must not hand out hours of research or a day of idle steps. One tick is 5 s;
+        // a longer gap (the phone stalled) counts as at most 10 s.
+        var tickUp = android.os.SystemClock.elapsedRealtime()
         while (isActive) {
             delay(5_000)
             val t = System.currentTimeMillis()
+            val up = android.os.SystemClock.elapsedRealtime()
             // Focus: she studies while you keep her company. Explore: she walks on her own (idle steps).
             val use = when {
                 walking -> if (mode == Mode.FOCUS) AppUse.RESEARCH else AppUse.WALKING
                 mode == Mode.EXPLORE && !idleCapped && !autoExplore && force == Force.AUTO -> AppUse.IDLE_STEPS
                 else -> AppUse.RESEARCH
             }
-            withContext(Dispatchers.IO) { GogoLog.addAppTime(ctx, t - tick, use) }
-            tick = t
+            withContext(Dispatchers.IO) { GogoLog.addAppTime(ctx, (up - tickUp).coerceIn(0L, 10_000L), use) }
+            tickUp = up
             appMin = GogoLog.appMinutesToday(ctx)
             val idleBefore = idleToday
             idleToday = GogoLog.idleStepsToday(ctx)
@@ -812,6 +821,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         withContext(Dispatchers.IO) { SpriteBank.frames(ctx, a) }
         anim = a
         for (f in order) {
+            awaitForeground()
             frame = f
             delay(a.ms(f))
         }
@@ -826,6 +836,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             withContext(Dispatchers.IO) { SpriteBank.frames(ctx, a) }
             anim = a
             for (f in order) {
+                awaitForeground()
                 if (teleSkip) return
                 frame = f
                 delay(a.ms(f))
@@ -986,6 +997,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         // walking stopped. She goes back to Focus 2 to 3 minutes later, as after a Trail.
         var autoStopAt = 0L
         while (isActive) {
+            awaitForeground()
             val now = System.currentTimeMillis()
             // Out on the Trails: while you walk, in Explore until her idle steps run out (even on the charger:
             // Explore is the player's choice, and the daily cap stops a phone left on all night), or forced.
@@ -1560,6 +1572,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     LaunchedEffect(loaded) {
         if (!loaded) return@LaunchedEffect
         while (isActive) {
+            awaitForeground()
             if (anim.asleep) {
                 pouicHomeFrame = (pouicHomeFrame + 1) % Anim.POUIC_SLEEP.frames
                 delay(Anim.POUIC_SLEEP.frameMs)
@@ -1586,6 +1599,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     LaunchedEffect(loaded) {
         if (!loaded) return@LaunchedEffect
         while (isActive) {
+            awaitForeground()
             if (anim != Anim.SLEEPING) { cloudFrame = -1; delay(500); continue }
             delay(1_500L + (Math.random() * 1_500).toLong())
             for (f in 0 until CLOUD_FRAMES) {
@@ -1607,11 +1621,14 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     val notePermLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         noteOn = it && DailyNote.enabled(ctx)
     }
-    // Her one note a day needs the notification permission: asked once, after the welcome.
+    // Her one note a day needs the notification permission: asked once, after the welcome. Gogo explains first, on her
+    // own scroll, and Android's prompt only comes if you say yes (a cold system prompt is usually refused, and Android
+    // stops showing it after two refusals).
+    var noteAsk by remember { mutableStateOf(false) }
     LaunchedEffect(showWelcome, tutPaused) {
         if (!showWelcome && !tutPaused && DailyNote.shouldAsk(ctx) && startPanel == null && startForce == Force.AUTO) {
             DailyNote.markAsked(ctx)
-            notePermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            noteAsk = true
         }
     }
     val healthLauncher = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) {
@@ -1786,6 +1803,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             askStepsForExplore -> askStepsForExplore = false
             brewAsk != null -> brewAsk = null
             useAsk != null -> useAsk = null
+            mendOpen -> mendOpen = false
+            noteAsk -> noteAsk = false
             eraseAsk -> eraseAsk = false
             leyInfo -> leyInfo = false
             showModes -> showModes = false
@@ -2393,6 +2412,14 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 }
             }
         }
+        // The note question waits for a free screen, like the finds, and never covers them.
+        if (noteAsk && screenFree && !storyBusy && findsShown == null && !teleLock) {
+            ConfirmScroll("Can I send you a note now and then?",
+                "At most one a day, only after you've been away for a few hours, and never at night. You can turn it off in Settings.",
+                yes = "Yes, send notes", no = "No notes",
+                onYes = { noteAsk = false; notePermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) },
+                onNo = { noteAsk = false; DailyNote.setEnabled(ctx, false); noteOn = false })
+        }
         findsShown?.let { f ->
             FindScroll(f, onClose = { closeFinds() }, onItem = { i -> closeFinds(); closeAll(); invOn = i; showInventory = true })
         }
@@ -2568,7 +2595,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         }
 
         // The tutorial's finger and window (scene-unlock loop, 2026-12-09): over the map too, never over another window.
-        val otherWindow = showGrimoire || showCraft || showInventory || showSteps || showSettings || showLog || away != null || mendOpen || showModes
+        val otherWindow = showGrimoire || showCraft || showInventory || showSteps || showSettings || showLog || away != null || mendOpen || showModes || noteAsk
         val tutFree = !showWelcome && !titleUp && isResumed && replay == null && !otherWindow && walkPage == null && brewAsk == null && useAsk == null &&
             !eraseAsk && !askStepsForExplore && narrText == null && talkLine == null && storyShown == null && !chapterCard &&
             findsShown == null
