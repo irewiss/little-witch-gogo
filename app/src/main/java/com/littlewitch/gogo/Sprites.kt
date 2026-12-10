@@ -41,6 +41,11 @@ enum class Anim(
     /** Research at her desk: she lifts her head and thinks, then goes back to the book. */
     RESEARCH_THINK("research_think", 8, 474, baseMs = 220, holds = doubleArrayOf(1.0, 1.0, 1.2, 4.0, 2.0, 1.0, 1.0, 1.5)),
     /** She looks around, curious: "!" then "?" (Raphael's sheet 5, 2026-12-09). Replaces the old thinking sheet. */
+    /**
+     * Searching a Scene with her magnifying glass (Raphael's GIF, 2026-12-10). Long holds on the look-down (1) and
+     * look-up (3, 6) poses, quick in-betweens, and the "?" at the end. Never mirrored.
+     */
+    MAGNIFY("magnify", 7, 483, baseMs = 220, directional = true, holds = doubleArrayOf(7.0, 1.0, 7.0, 1.2, 1.0, 5.0, 3.5)),
     THINKING("look_around", 7, 483, holds = doubleArrayOf(2.5, 4.0, 1.5, 4.0, 1.2, 0.8, 0.7)),
     /** Asleep hugging her knees, on her own: Pouic sleeps beside her on his own sheet (2026-12-05). */
     SLEEPING("sleeping", 8, 474, baseMs = 300),

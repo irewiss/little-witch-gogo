@@ -1175,8 +1175,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     questDot = true
                     delay(1_200)
                 } else {
-                    val a = if (Math.random() < 0.35) Anim.DIG else Anim.THINKING
-                    playFrames(a, 0 until a.frames)
+                    // Searching: her magnifying glass (Raphael, 2026-12-10), in place of the dig and the look around.
+                    playFrames(Anim.MAGNIFY, 0 until Anim.MAGNIFY.frames)
                     delay(400)
                 }
                 continue
@@ -1220,8 +1220,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     delay(1_200)
                 } else {
                     // Searching: she looks around, and digs now and then.
-                    val a = if (Math.random() < 0.35) Anim.DIG else Anim.THINKING
-                    playFrames(a, 0 until a.frames)
+                    // Searching: her magnifying glass (Raphael, 2026-12-10), in place of the dig and the look around.
+                    playFrames(Anim.MAGNIFY, 0 until Anim.MAGNIFY.frames)
                     delay(400)
                 }
                 continue
