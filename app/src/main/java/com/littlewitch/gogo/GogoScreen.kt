@@ -73,7 +73,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.AnnotatedString
@@ -342,6 +344,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     var tutPaused by remember { mutableStateOf(Tutorial.paused(ctx)) }
     /** A tutorial window waits for the player: Gogo stands still in her slow front idle. */
     var tutHold by remember { mutableStateOf(false) }
+    // Right edge of the bottom-left HUD (still, switch, "?"), in px: the search bar starts after it at any interface size.
+    var hudRight by remember { mutableFloatStateOf(0f) }
     // A teleport on screen: no input but a tap that skips to her arrival, no tutorial finger (Raphael, 2026-12-10).
     var teleActive by remember { mutableStateOf(false) }
     var teleSkip by remember { mutableStateOf(false) }
@@ -1921,12 +1925,15 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         val panelOpen = showGrimoire || showCraft || showInventory || showSteps || showSettings || showLog || showMap
         // Searching a Scene: what she's looking for, and how far she has got.
         val sa = searchAt
-        if (sa != null && sa == place && !outing) {
-            val nx = Atlas.locationOf(sa)?.let { Atlas.nextLocked(ctx, it) }
+        if ((sa != null && sa == place && !outing) || TestHooks.searchDemo) {
+            val nx = sa?.let { Atlas.locationOf(it) }?.let { Atlas.nextLocked(ctx, it) }
             // Bottom, right of the switch and its "?", left of the menu (Raphael, 2026-12-10: Gogo's head slides along it).
-            val trackStart = 352.dp
-            val trackW = (maxWidth - trackStart - 100.dp).coerceIn(160.dp, 380.dp)
-            SearchTrack(if (nx != null) "Searching for the way to ${nx.inText}" else "Searching for the red crystal", searchFrac,
+            // Both edges are measured, so it holds at every interface size, display size and font size (Raphael, 2026-12-10).
+            val menuL = with(density) { (TutorialTargets.rects["menu"]?.left ?: (maxWidth - 96.dp).toPx()).toDp() }
+            val trackStart = with(density) { hudRight.toDp() } + 10.dp
+            val trackW = (menuL - 14.dp - trackStart).coerceIn(120.dp, 380.dp)
+            SearchTrack(if (nx != null) "Searching for the way to ${nx.inText}" else "Searching for the red crystal",
+                if (TestHooks.searchDemo) 0.4f else searchFrac,
                 Modifier.align(Alignment.BottomStart).padding(start = trackStart, bottom = 14.dp).width(trackW))
         }
         // The Mending Circle: a small button under the title while this Scene still has ash.
@@ -2013,7 +2020,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
 
         // Bottom left: the research still and the step dial.
         CompositionLocalProvider(LocalDensity provides hudDensity) {
-        Row(Modifier.align(Alignment.BottomStart).padding(start = 6.dp, bottom = 8.dp), verticalAlignment = Alignment.Bottom,
+        Row(Modifier.align(Alignment.BottomStart).padding(start = 6.dp, bottom = 8.dp)
+            .onGloballyPositioned { hudRight = it.boundsInRoot().right }, verticalAlignment = Alignment.Bottom,
             horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             Distillery(researchLv.frac, "Research Lv ${researchLv.level}",
                 if (researchLv.max) "Max level" else "${nf.format(researchLv.intoLevel)} / ${nf.format(researchLv.span)} min",

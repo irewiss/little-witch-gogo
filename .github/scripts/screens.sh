@@ -179,6 +179,22 @@ adb shell input swipe 1800 950 1800 150 800
 sleep 2
 shot 39-settings-bottom
 
+# The HUD at every size (Raphael, 2026-12-10): interface size x Android font size x display size, search bar on show.
+section sizes
+if ! $SKIP; then
+  BASE=$(command adb shell wm density | grep -o '[0-9]*' | head -1)
+  for combo in "0.72 0.85 1.0" "0.85 1.0 1.0" "1.0 1.3 1.0" "1.0 2.0 1.0" "1.0 1.3 1.25" "0.72 1.0 0.85"; do
+    set -- $combo
+    command adb shell settings put system font_scale $2
+    command adb shell wm density $(python3 -c "print(int($BASE*$3))")
+    launch --ez skipWelcome true --es mode EXPLORE --ef uiScale $1 --ez searchDemo true
+    command sleep 22
+    shot "50-size-ui$1-font$2-disp$3"
+  done
+  command adb shell settings put system font_scale 1.0
+  command adb shell wm density reset
+fi
+
 SKIP=false
 adb logcat -d -b crash > screens/crash.txt || true
 adb shell dumpsys meminfo $PKG > screens/meminfo.txt || true

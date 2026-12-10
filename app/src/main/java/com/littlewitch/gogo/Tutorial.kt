@@ -420,12 +420,13 @@ fun TutorialOverlay(hint: Tutorial.Hint, gogoX: Float? = null, onMap: Boolean = 
         // clear of the Location card on the right.
         val dp = with(density) { 1.dp.toPx() }
         val menuLeft = TutorialTargets.rects["menu"]?.left ?: (screenW - 96 * dp)
-        val w = 330 * dp
+        // A first-time hint points at a menu button from its left: the window keeps clear of the finger.
+        val gap = if (hint.first != null) 52 * dp else 6 * dp
+        val minLeft = (gogoX ?: 0f) + 60 * dp // clear of her hair and hat
+        // Narrower (down to 250 dp) before it slides over the menu, for big interface or display sizes.
+        val w = (menuLeft - gap - minLeft).coerceIn(250 * dp, 330 * dp)
         val winMod = if (onMap) Modifier.offset { IntOffset((16 * dp).roundToInt(), (96 * dp).roundToInt()) }.width(300.dp)
         else {
-            val minLeft = (gogoX ?: 0f) + 60 * dp // clear of her hair and hat
-            // A first-time hint points at a menu button from its left: the window keeps clear of the finger.
-            val gap = if (hint.first != null) 52 * dp else 6 * dp
             val right = maxOf(menuLeft - gap, minLeft + w).coerceAtMost(screenW - 8 * dp)
             Modifier.offset { IntOffset((right - w).roundToInt(), (64 * dp).roundToInt()) }.width(with(density) { w.toDp() })
         }
