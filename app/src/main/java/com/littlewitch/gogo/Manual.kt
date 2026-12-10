@@ -202,7 +202,7 @@ object Manual {
         Page("pouic", "Companions", R.drawable.ui_ic_star,
             "Companions are animals that choose to travel with Gogo. Pouic the otter is the first.",
             listOf(
-                Block.P("Pouic joins her once she has walked 3,000 steps in all, idle or real. After that he follows her on the Trails and around the Scenes."),
+                Block.P("Pouic joins her once she has walked 3,000 steps in all, idle or real. After that she follows Gogo on the Trails and around the Scenes."),
                 Block.P("When a companion joins, a story page tells how they met, then a \"Companion unlocked!\" window shows them. Every companion you have met is kept in the Inventory, under the crystals."),
                 Block.Says("Pouic, keep up. And don't sniff the fog."),
             ), opens = { ctx, _ -> GogoLog.hasPouic(ctx) }),
