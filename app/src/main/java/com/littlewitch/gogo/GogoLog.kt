@@ -145,7 +145,7 @@ object GogoLog {
     private fun idleCap(p: android.content.SharedPreferences, day: String): Long =
         IDLE_STEPS_PER_DAY + if (p.getString("idleExtraDay", null) == day) p.getLong("idleExtra", 0) else 0L
     @Synchronized
-    fun setIdleFast(ctx: Context, ms: Long) = prefs(ctx).edit().putLong("idleFastUntil", System.currentTimeMillis() + ms).apply()
+    fun setIdleFast(ctx: Context, ms: Long) = prefs(ctx).edit().putLong("idleFastUntil", GameClock.now() + ms).apply()
     fun idleFastUntil(ctx: Context): Long = prefs(ctx).getLong("idleFastUntil", 0)
     /** Purifies up to [n] red crystals now. Returns how many. */
     @Synchronized
@@ -171,7 +171,7 @@ object GogoLog {
      * Returns the idle steps added.
      */
     @Synchronized
-    fun addAppTime(ctx: Context, ms: Long, use: AppUse = AppUse.RESEARCH, now: Long = System.currentTimeMillis()): Long {
+    fun addAppTime(ctx: Context, ms: Long, use: AppUse = AppUse.RESEARCH, now: Long = GameClock.now()): Long {
         if (ms <= 0) return 0L
         val p = prefs(ctx)
         val e = p.edit()
@@ -202,7 +202,7 @@ object GogoLog {
     }
 
     /** Minutes of Focus with the app open today (research). */
-    fun appMinutesToday(ctx: Context, now: Long = System.currentTimeMillis()): Long {
+    fun appMinutesToday(ctx: Context, now: Long = GameClock.now()): Long {
         val p = prefs(ctx)
         return if (p.getString("appDay", null) == dayKey(now)) p.getLong("appMs", 0) / 60_000 else 0L
     }
@@ -266,7 +266,7 @@ object GogoLog {
 
     @Synchronized
     fun sync(
-        ctx: Context, counter: Long?, now: Long = System.currentTimeMillis(), holdWalk: Boolean = false,
+        ctx: Context, counter: Long?, now: Long = GameClock.now(), holdWalk: Boolean = false,
         /** Steps per day from Health Connect ([Health.dailySteps]), or null to use the phone sensor only. */
         hcDays: Map<String, Long>? = null,
     ): Snapshot {
@@ -287,6 +287,12 @@ object GogoLog {
         var pending = p.getLong("pending", 0)
         var lastPhoneMin = p.getLong("lastPhoneMin", 0)
         var lastCounter = p.getLong("lastCounter", -1)
+        // A save restored from a backup onto another phone: that phone's step counter has its own count, so start
+        // from it fresh instead of crediting the difference.
+        val device = android.provider.Settings.Secure.getString(ctx.contentResolver, android.provider.Settings.Secure.ANDROID_ID) ?: ""
+        val savedDevice = p.getString("device", null)
+        if (savedDevice != null && savedDevice != device) lastCounter = -1
+        if (savedDevice != device) e.putString("device", device)
         var lifetime = p.getLong("lifetimeSteps", 0)
         // Real steps (no idle ones): each gives a quarter point more exploration (walk boost).
         var realLifetime = if (p.contains("realLifetime")) p.getLong("realLifetime", 0) else lifetime
@@ -548,7 +554,7 @@ object GogoLog {
 
     /** Gogo opens one waiting chest: 2 to 5 red crystals. Returns how many, or 0 when none was waiting. */
     @Synchronized
-    fun openChest(ctx: Context, now: Long = System.currentTimeMillis()): Int {
+    fun openChest(ctx: Context, now: Long = GameClock.now()): Int {
         val p = prefs(ctx)
         val n = p.getInt("chestsPending", 0)
         if (n <= 0) return 0

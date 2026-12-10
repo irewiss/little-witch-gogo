@@ -203,8 +203,8 @@ object Chapter {
         val p = prefs(ctx)
         val s = doneSet(ctx) + ids
         val times = JSONObject(p.getString("times", "{}")!!)
-        ids.forEach { if (!times.has(it)) times.put(it, System.currentTimeMillis()) }
-        p.edit().putStringSet("done", s).putString("times", times.toString()).putLong("lastBeat", System.currentTimeMillis()).apply()
+        ids.forEach { if (!times.has(it)) times.put(it, GameClock.now()) }
+        p.edit().putStringSet("done", s).putString("times", times.toString()).putLong("lastBeat", GameClock.now()).apply()
     }
     fun doneAt(ctx: Context, id: String): Long = JSONObject(prefs(ctx).getString("times", "{}")!!).optLong(id, 0)
     /** 0 from the start, 1 once the chapter's reveal (beat 13) has played. */
@@ -239,7 +239,7 @@ object Chapter {
      * at most 2 a day. Returns the log lines to add.
      */
     // Not locked on Chapter: it runs inside GogoLog's lock (sync, purifyNow), and Chapter.check takes GogoLog's lock after its own.
-    fun onPurified(ctx: Context, n: Int, now: Long = System.currentTimeMillis()): List<LogEntry> {
+    fun onPurified(ctx: Context, n: Int, now: Long = GameClock.now()): List<LogEntry> {
         if (n <= 0) return emptyList()
         val p = prefs(ctx)
         var total = p.getInt("purified", 0)
@@ -297,7 +297,7 @@ object Chapter {
             setFlag(ctx, "night_${n.place.id}")
         }
         val p = prefs(ctx)
-        val now = System.currentTimeMillis()
+        val now = GameClock.now()
         // Players who started before the quest tag existed (build 66) get it once, if the quest has not opened yet.
         if (done(ctx, "1") && !flag(ctx, "questGiven")) {
             setFlag(ctx, "questGiven")
