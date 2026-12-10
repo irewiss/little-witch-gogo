@@ -396,7 +396,7 @@ object GogoLog {
         if (lifetime >= POUIC_STEPS && !p.getBoolean("pouic", false) && !held) {
             e.putBoolean("pouic", true)
             out += LogEntry(now, Kind.FRIEND, "${Story.steps(POUIC_STEPS)} walked in total",
-                "An otter in a little cape followed Gogo home. She named him Pouic. He's staying.")
+                "An otter followed Gogo home. She named him Pouic. He's staying.")
         }
         if ((counter != null || hcToday != null) && pending >= WALK_MIN_STEPS && !holdWalk) {
             out += walkEntry(ctx, now, pending)

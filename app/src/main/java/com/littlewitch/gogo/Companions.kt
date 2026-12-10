@@ -58,10 +58,10 @@ object Companions {
     val POUIC = Companion(
         "pouic", "Pouic", "Otter · first companion", Anim.POUIC_IDLE,
         "Joined after 3,000 steps",
-        "An otter in a little red cape. He swims in cold rivers without a second thought, which Gogo finds very brave and a little rude. He follows her everywhere and sleeps on her feet.",
+        "A small brown otter. He swims in cold rivers without a second thought, which Gogo finds very brave and a little rude. He follows her everywhere and sleeps on her feet.",
         listOf(
             "On the way home, Gogo hears small wet steps behind her. She stops. The steps stop.",
-            "She turns round. An otter sits on the path, dripping, in a little red cape that is far too big for him. He looks at her the way a cat looks at a closed door.",
+            "She turns round. A small otter sits on the path, dripping wet, and looks up at her. He wants to come with her.",
             "\"You're soaking,\" Gogo says. \"You've been in the river. The cold river.\" She takes one step back. The otter takes one step forward.",
             "She walks on. He walks on. At the Atelier door she gives up, dries him by the stove and makes two cups of tea, though he only sniffs his.",
             "\"Fine. You can stay. I'll call you Pouic.\" He curls up on her feet and falls asleep at once. From today, Gogo doesn't walk alone.",
