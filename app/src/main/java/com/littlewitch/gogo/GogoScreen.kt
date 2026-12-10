@@ -1974,7 +1974,6 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 }
             }
         }
-        }
         // On a Trail: where she's going, and how far. Hidden behind open windows (it peeked over the Crafting scroll).
         if (place == Places.TRAIL && !panelOpen) {
             val frac = if (dest != null && !trailExploring) ((outingSteps - trailStartSteps).toFloat() / TRAIL_STEPS).coerceIn(0f, 1f)
