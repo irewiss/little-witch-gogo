@@ -2780,6 +2780,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             tutorialFocus = if (tutCraft == Tutorial.Step.Craft || tutCraft == Tutorial.Step.Eat) Craft.byId("trailSnack")
                 else if (infLesson) Craft.byId(Tutorial.INFUSION) else null,
             tutorialUse = tutCraft == Tutorial.Step.Eat || (infLesson && Tutorial.infusionMade(ctx)),
+            // All snacks eaten ("Only 30 steps left to Mouhtsue!"): the finger points at ✕ (Raphael, 2026-12-11).
+            tutorialClose = tutCraft == Tutorial.Step.LastLeg,
             onUse = { r ->
                 if (infLesson && r.id == Tutorial.INFUSION) {
                     if (Tutorial.drinkInfusion(ctx)) {

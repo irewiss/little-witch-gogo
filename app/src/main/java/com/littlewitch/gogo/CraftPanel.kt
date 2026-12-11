@@ -53,7 +53,9 @@ fun CraftPanel(tick: Int, turquoise: Int, onBrew: (Recipe) -> Unit, onUse: (Reci
                /** The crafting lesson's line, shown at the top of the recipes, and the recipe it is about. */
                tutorialNote: String? = null, tutorialFocus: Recipe? = null,
                /** The lesson wants Use on the shelf now (else Brew on the recipe): the small finger points there. */
-               tutorialUse: Boolean = false) {
+               tutorialUse: Boolean = false,
+               /** The crafting lesson is over: the finger points at ✕ to close the window. */
+               tutorialClose: Boolean = false) {
     val ctx = LocalContext.current
     val brewing = remember(tick) { Craft.brewing(ctx) }
     val left = remember(tick) { Craft.brewLeft(ctx) }
@@ -62,7 +64,7 @@ fun CraftPanel(tick: Int, turquoise: Int, onBrew: (Recipe) -> Unit, onUse: (Reci
     val have = remember(tick) { Loot.counts(ctx) }
     val boost = remember(tick) { GogoLog.brewBoost(ctx) }
     val fresh = remember(tick) { Craft.fresh(ctx) }
-    BigPanel("Crafting", onClose) {
+    BigPanel("Crafting", onClose, pointClose = tutorialClose) {
         Row(Modifier.fillMaxSize()) {
             // Left: cauldron, crystals, shelf, active effects.
             Column(Modifier.width(250.dp).fillMaxHeight().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {

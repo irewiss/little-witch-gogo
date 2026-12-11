@@ -340,9 +340,11 @@ object Tutorial {
     private fun awayHint(ctx: Context): Hint = Hint(null,
         "Gogo keeps going when the game is closed!\nYour real steps always count, even with the game closed.\n" +
             (if (Signals.hasUsageAccess(ctx)) "Your phone time counts as study time for Focus." else "Share your screen time in Settings, and your phone time counts as study time too.") +
-            "\n\nGogo's own steps in Explore only count while the game is open.\nSo walk with your phone, and come back to see what she found!",
+            // True to the code: idle steps are counted by the game's own clock, which runs only while the game is on
+            // screen (in the background or with the screen off, nothing is added).
+            "\n\nWhen you're not walking, Gogo only explores while the game is open on your screen.\nSo walk with your phone, and come back to see what she found!",
         ok = "Got it", first = AWAY_HINT, modal = true, right = true,
-        bold = listOf("real steps", "phone time", "study time", "only count while the game is open"))
+        bold = listOf("real steps", "phone time", "study time", "only explores while the game is open on your screen"))
 
     /** The line at the top of the Craft window during the infusion lesson. */
     fun infusionNote(ctx: Context): String? = when {
@@ -352,9 +354,12 @@ object Tutorial {
     }
 
     /** How long a tutorial search takes: 5 seconds in the Atelier (long enough to watch the bar fill), half a minute in the other Scenes. */
-    fun searchMs(p: Place): Long = if (p == Places.ATELIER) 5_000L else 30_000L
+    fun searchMs(p: Place): Long = ((if (p == Places.ATELIER) 5_000L else 30_000L) / SPEED).toLong()
     /** How long the tutorial's purification takes, with its bar on screen. */
-    const val PURIFY_MS = 12_000L
+    val PURIFY_MS = (12_000L / SPEED).toLong()
+    /** Every timed bar in the tutorial runs 35% faster (Raphael, 2026-12-11, build 232): 5 s -> 3.7 s in the Atelier,
+     *  30 s -> 22 s in the other Scenes, purifications 12 s -> 8.9 s. The purify animation's last frames still fit. */
+    const val SPEED = 1.35
 
     /** The purification is over: the crystal turns turquoise, gives its magic to the Scene, and the Scene is clean. */
     fun cleanWithCrystal(ctx: Context, p: Place) {

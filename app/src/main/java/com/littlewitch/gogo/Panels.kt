@@ -36,6 +36,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.foundation.layout.offset
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -138,7 +140,9 @@ fun discoveryIcon(k: DKind): Int = when (k) {
 
 /** Large centred window used by the Inventory and the Grimoire. */
 @Composable
-fun BigPanel(title: String, onClose: () -> Unit, content: @Composable () -> Unit) {
+fun BigPanel(title: String, onClose: () -> Unit,
+             /** The tutorial wants this window closed now: a small finger bobs toward the ✕ (Raphael, 2026-12-11). */
+             pointClose: Boolean = false, content: @Composable () -> Unit) {
     Box(
         Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)).clickable(onClick = onClose),
         contentAlignment = Alignment.Center
@@ -150,6 +154,14 @@ fun BigPanel(title: String, onClose: () -> Unit, content: @Composable () -> Unit
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(title, color = Parch.Title, fontSize = 26.sp, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f))
+                if (pointClose) {
+                    val t = androidx.compose.animation.core.rememberInfiniteTransition(label = "closeFinger")
+                    val dx by t.animateFloat(initialValue = 0f, targetValue = 6f,
+                        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+                            animation = androidx.compose.animation.core.tween<Float>(500),
+                            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse), label = "dx")
+                    PointerHand(90f, 32.dp, Modifier.offset { androidx.compose.ui.unit.IntOffset(dx.dp.roundToPx(), 0) })
+                }
                 Text("✕", color = Parch.Ink, fontSize = 22.sp, modifier = Modifier.clickable(onClick = onClose).padding(8.dp))
             }
             content()

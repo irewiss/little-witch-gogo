@@ -63,7 +63,7 @@ object Manual {
                 Block.P("Put the switch on Explore, pick Explore local area, and go to the last open Scene. Gogo searches it, and the bar just above the switch shows how close she is: Gogo's head moves along it. When the bar is full, she finds the crystal, the way to the next Scene opens, and she keeps the crystal in her bag."),
                 Block.P("Then open the map and tap the new Scene to go there."),
                 Block.Points(listOf(
-                    "In Kamouhnarimon, Gogo's home, a search takes between a few seconds and half a minute.",
+                    "In Kamouhnarimon, Gogo's home, a search takes between a few seconds and about 20 seconds.",
                     "In the other Locations, a search takes 10, 15 or 20 minutes of Explore: the further the Location, the longer. Your real steps count too, and they make it go faster.",
                 )),
                 Block.Says("Red crystal grows over everything. If I find it, the way opens."),
