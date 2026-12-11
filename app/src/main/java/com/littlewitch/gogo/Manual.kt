@@ -142,8 +142,9 @@ object Manual {
         Page("trails", "Trails", R.drawable.ui_ic_steps,
             "Trails are the paths between Locations. Pick Explore a Trail when you turn on Explore, and Gogo sets out on one.",
             listOf(
-                Block.P("She walks toward the Location you picked on the map, or toward a random open one. About 300 steps later she arrives. She explores a Scene there for a while, then sets off on the next Trail."),
-                Block.P("If the Location ahead is still in the fog, she walks the ley line toward it until it opens."),
+                Block.P("She walks an open Ley Line toward the Location you picked on the map, or toward another open one. About 300 steps later she arrives. She explores a Scene there for a while, then sets off on the next Trail."),
+                Block.P("When every Scene of the Location she is in is open, she walks a new Ley Line into the fog instead, until it reaches the next Location."),
+                Block.P("You choose where each new Ley Line goes: tap a Location in the fog on the map. If you haven't chosen yet, your steps are saved for it, and they all count the moment you pick. Finds and red crystals from those walks are never lost."),
                 Block.P("On the way she finds things, about once every 400 steps, and a red crystal every 670 steps."),
                 Block.P("If she went out because you walked while the switch was on Focus, she keeps walking for 2 or 3 minutes after you stop, then goes home and studies again."),
                 Block.P("Gogo is afraid of cold water, so she jumps over every puddle on the path."),

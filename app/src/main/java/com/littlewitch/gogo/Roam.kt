@@ -63,3 +63,33 @@ private fun Option(title: String, text: String, main: Boolean, modifier: Modifie
         ScrollButton(title, main = main, onClick = onClick)
     }
 }
+
+/**
+ * "Choose Gogo's next Ley Line" (Raphael, 2026-12-11). Every Scene around her is open and two or more Locations wait
+ * in the fog: nothing is picked for the player. Steps walked meanwhile are saved for the line and count the moment a
+ * Location is picked; finds and red crystals from those walks were already given on the way.
+ */
+@Composable
+fun LineAsk(choices: List<Location>, saved: Long, span: Long, onPick: (Location) -> Unit, onLater: () -> Unit) {
+    val nf = remember { java.text.NumberFormat.getIntegerInstance() }
+    androidx.activity.compose.BackHandler(onBack = onLater)
+    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f))
+        .clickable(remember { MutableInteractionSource() }, null, onClick = onLater), contentAlignment = Alignment.Center) {
+        ScrollWindow(Modifier.width(520.dp).height(270.dp).clickable(remember { MutableInteractionSource() }, null) {},
+            padH = 22.dp, padV = 18.dp) {
+            Text("Choose Gogo's next Ley Line", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp,
+                textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
+            Text(keyWords("Your steps are saved for it: ${nf.format(saved)} of ${nf.format(span)} steps!", listOf("Ley Line")),
+                color = Parch.Ink, fontFamily = Cormorant, fontSize = 16.sp, textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
+            Spacer(Modifier.height(8.dp))
+            Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                choices.forEach { loc ->
+                    Option(loc.name, "The Ley Line grows toward ${loc.name}.", main = true, Modifier.weight(1f)) { onPick(loc) }
+                }
+            }
+            Text("Later", color = Parch.Ink.copy(alpha = 0.6f), fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp,
+                textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().clickable(onClick = onLater).padding(top = 6.dp))
+        }
+    }
+}

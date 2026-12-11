@@ -321,6 +321,9 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     var areaEmpty by remember { mutableStateOf<Location?>(null) }
     /** The question "Explore the area, or go on a Trail?" is on screen. */
     var roamAsk by remember { mutableStateOf(false) }
+    /** "Choose Gogo's next Ley Line" is on screen; and whether it was already offered since the app came up. */
+    var lineAsk by remember { mutableStateOf(false) }
+    var lineOffered by remember { mutableStateOf(false) }
     /** No touch for a minute with the game on screen: research counts 25% more (Raphael, 2026-12-11). */
     var undisturbed by remember { mutableStateOf(false) }
     /** The tutorial's first Focus: one red crystal purified at once. */
@@ -1048,10 +1051,16 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         val opened = Atlas.opened(ctx)
         val tgt = Atlas.byId(Atlas.target(ctx))
         val others = opened.filter { it.id != here.id }
+        // Raphael's rule (2026-12-11): a Trail walks an open ley line to another open Location. Once every Scene of
+        // the Location she is in is open, she walks a new ley line instead, toward the Location picked for it. With
+        // none picked yet she walks the edge of the fog: her steps are saved for that line, and her finds and red
+        // crystals come as on any Trail.
+        val newLine = Atlas.nextLocked(ctx, here) == null && Atlas.frontier(ctx).isNotEmpty()
         val dest: Location? = when {
             tgt != null && tgt.id != here.id -> tgt
-            others.isNotEmpty() && Math.random() < 0.6 -> others.random()
-            else -> Atlas.nextLocation(ctx) ?: others.randomOrNull()
+            newLine -> Atlas.nextLocation(ctx)
+            others.isNotEmpty() -> others.random()
+            else -> Atlas.nextLocation(ctx)
         }
         trailTo = dest
         trailSpec = Trails.forWalk(dest?.id, here.id)
@@ -2379,6 +2388,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             val frac = if (dest != null && !trailExploring) ((outingSteps - trailStartSteps).toFloat() / TRAIL_STEPS).coerceIn(0f, 1f)
                 else Atlas.leyFrac(ctx, GogoLog.explorerPoints(ctx) + liveSinceSync)
             val label = when {
+                dest == null && Atlas.lineChoiceDue(ctx) ->
+                    "${nf.format(Atlas.stepsSaved(ctx, GogoLog.explorerPoints(ctx) + liveSinceSync))} steps saved · pick your next Ley Line"
                 dest == null -> "The curse blocks the way… she walks the edge of the fog"
                 trailExploring -> "Ley line toward ${dest.name}"
                 else -> "${here.name}  →  ${dest.name}"
@@ -2386,7 +2397,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             // Tap: how many steps are left, and what makes the line grow (Raphael, 2026-12-10).
             Column(Modifier.align(Alignment.TopCenter).padding(top = 14.dp).width(260.dp)
                 .clip(RoundedCornerShape(12.dp)).background(HudBrown.copy(alpha = 0.85f))
-                .clickable { Sound.play(Sound.Sfx.CLICK); leyInfo = true }.padding(horizontal = 12.dp, vertical = 6.dp),
+                .clickable { Sound.play(Sound.Sfx.CLICK); if (Atlas.lineChoiceDue(ctx)) lineAsk = true else leyInfo = true }
+                .padding(horizontal = 12.dp, vertical = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(label, color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1)
                 Spacer(Modifier.height(4.dp))
@@ -2573,6 +2585,30 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 }
             },
             onCancel = { roamAsk = false })
+        // The next ley line waits for a pick (Raphael, 2026-12-11): asked once each time the app comes up, when no
+        // lesson or window is in the way; the Trail bar and the map ask too.
+        val lineDue = remember(atlasTick, entries, tutTick, isResumed) {
+            Tutorial.done(ctx) && Tutorial.chestLessonDone(ctx) && (Tutorial.flag(ctx, "infDone") || Mend.full(ctx, Places.GROVE)) &&
+                Atlas.lineChoiceDue(ctx)
+        }
+        LaunchedEffect(isResumed) { if (!isResumed) lineOffered = false }
+        if (lineDue && !lineOffered && isResumed && !titleUp && !panelOpen && !roamAsk && !showMap && !chapterCard && storyShown == null) {
+            LaunchedEffect(Unit) { delay(1_200); lineOffered = true; lineAsk = true }
+        }
+        if (lineAsk && lineDue) {
+            val pts = GogoLog.explorerPoints(ctx) + liveSinceSync
+            LineAsk(Atlas.frontier(ctx), Atlas.stepsSaved(ctx, pts), Atlas.leySpan(ctx) ?: 0L,
+                onPick = { loc ->
+                    lineAsk = false
+                    Sound.play(Sound.Sfx.CLICK)
+                    Atlas.setTarget(ctx, loc.id)
+                    atlasTick++
+                    showBanner("The Ley Line grows toward ${loc.name}!", always = true)
+                    // The saved steps count at once: if they are enough, the Location opens now.
+                    scope.launch { refresh(liveCounter.takeIf { it >= 0 }, holdWalk = walking || outing); atlasTick++ }
+                },
+                onLater = { lineAsk = false })
+        }
         // Nothing left to dig here: once a window that says where more red crystals are, then a short note each time.
         val empty = areaEmpty
         if (empty != null) LaunchedEffect(empty) {
@@ -2606,7 +2642,12 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             }
             MapPanel(
                 st, focus = mapFocus,
-                onTarget = { Atlas.setTarget(ctx, it); atlasTick++ },
+                onTarget = {
+                    Atlas.setTarget(ctx, it)
+                    atlasTick++
+                    // A ley line picked in the fog: the steps saved for it count now, and may open it at once.
+                    scope.launch { refresh(liveCounter.takeIf { c -> c >= 0 }, holdWalk = walking || outing); atlasTick++ }
+                },
                 onWalkThere = { id ->
                     Sound.play(Sound.Sfx.CLICK)
                     Atlas.setTarget(ctx, id)
@@ -3136,7 +3177,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             journeyOn
         val tutFree = !showWelcome && !titleUp && isResumed && replay == null && !otherWindow && walkPage == null && brewAsk == null && useAsk == null &&
             !eraseAsk && !askStepsForExplore && narrText == null && talkLine == null && storyShown == null && !chapterCard &&
-            findsShown == null && greetPending == null && !greeting && !roamAsk
+            findsShown == null && greetPending == null && !greeting && !roamAsk && !lineAsk
         if (tutFree) {
             // While she teleports to the Scene picked on the map, the window waits (it would say "Open the map" again).
             val moving = teleLock || anim == Anim.TELEPORTING

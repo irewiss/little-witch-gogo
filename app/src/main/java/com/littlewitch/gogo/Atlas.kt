@@ -75,10 +75,24 @@ object Atlas {
     /** Closed Locations a ley line can grow toward (none once the demo cap is reached). */
     fun frontier(ctx: Context): List<Location> = visibleFrontier(opened(ctx))
 
-    /** The Location the ley line grows toward: the player's pick if it's in the fog, else the first one. */
+    /**
+     * The Location the ley line grows toward: the player's pick if it's in the fog, or the only one there is. With two
+     * or more to choose from and none picked, null (Raphael, 2026-12-11): nothing is chosen for the player. The steps
+     * still count, so they are saved for the line and paid in the moment a Location is picked.
+     */
     fun nextLocation(ctx: Context): Location? {
         val f = frontier(ctx)
-        return f.firstOrNull { it.id == target(ctx) } ?: f.firstOrNull()
+        return f.firstOrNull { it.id == target(ctx) } ?: f.singleOrNull()
+    }
+
+    /** The next ley line waits for the player to pick where it goes. */
+    fun lineChoiceDue(ctx: Context): Boolean = frontier(ctx).size > 1 && nextLocation(ctx) == null
+
+    /** Steps put toward the next ley line so far (saved while no Location is picked), capped at the line's length. */
+    fun stepsSaved(ctx: Context, points: Long): Long {
+        val n = opened(ctx).size
+        if (n >= DEMO_CAP) return 0
+        return (points - Levels.locationCost(n)).coerceIn(0, Levels.locationCost(n + 1) - Levels.locationCost(n))
     }
 
     /** Opens every Location the explorer points pay for. Returns the new ones. */
