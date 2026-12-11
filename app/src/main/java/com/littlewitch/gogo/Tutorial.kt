@@ -230,9 +230,10 @@ object Tutorial {
     // Lifted with the reward, like everything else the tutorial holds (the first Trail's guidance has its own window).
     fun quiet(ctx: Context) = paused(ctx)
 
-    // ---- While the tutorial runs, the normal game waits (Raphael, 2026-12-10): steps and Focus time still count, but
-    // finds, chests, level-ups, research purifications, new Locations, Pouic, story beats, check-ins, the daily note
-    // and the menus' red dots all wait. The player gets everything at once, as the tutorial's reward.
+    // ---- While the tutorial runs, the normal game is off (Raphael, 2026-12-11: "The tutorial is the tutorial"): steps,
+    // Focus time, idle steps and the ley lines don't count, and nothing is saved up or paid out at the end. Finds,
+    // chests, level-ups, research purifications, new Locations, Pouic, story beats, check-ins, the daily note and the
+    // menus' red dots wait for the normal game. Only the tutorial's own crystals and trail snacks count.
 
     /** The normal game waits: the tutorial runs, and its reward hasn't been collected yet. */
     fun paused(ctx: Context) = !done(ctx) && !flag(ctx, "rewarded")
@@ -240,22 +241,11 @@ object Tutorial {
     /** Kamouhnarimon is clean: the "Quest complete" scroll and its reward are waiting. */
     fun rewardDue(ctx: Context) = paused(ctx) && flag(ctx, "mDone")
 
-    /** Finds made during the tutorial, kept for its reward. */
-    @Synchronized
-    fun holdFinds(ctx: Context, found: List<Item>) {
-        if (found.isEmpty()) return
-        val old = prefs(ctx).getString("held", "").orEmpty()
-        prefs(ctx).edit().putString("held", (listOf(old).filter { it.isNotEmpty() } + found.map { it.id }).joinToString(",")).apply()
-    }
-    fun heldFinds(ctx: Context): List<Item> =
-        prefs(ctx).getString("held", "").orEmpty().split(',').mapNotNull { Loot.byId(it.takeIf { s -> s.isNotEmpty() }) }
-
-    /** The reward is collected: the held finds go to the bag (and into one "Found!" pop-up), and the game goes on. */
+    /** The tutorial ends and the normal game starts. Nothing was saved up, so nothing is paid out. */
     @Synchronized
     fun collectReward(ctx: Context) {
-        val finds = heldFinds(ctx)
         prefs(ctx).edit().remove("held").putBoolean("f_rewarded", true).putBoolean("done", true).apply()
-        Loot.add(ctx, finds)
+        GogoLog.settleTutorial(ctx)
     }
 
     /** The quest scroll's label when every Scene of Kamouhnarimon is clean; the road quest starts from it. */
@@ -563,23 +553,13 @@ private fun QuestGoals(ctx: Context) {
 /** "Quest complete": the goals, all done, and the reward for the tutorial (the normal game waited until now). */
 @Composable
 fun TutorialQuestDone(ctx: Context) {
-    val nf = remember { java.text.NumberFormat.getIntegerInstance() }
-    val steps = remember { GogoLog.lifetimeSteps(ctx) }
-    val minutes = remember { GogoLog.lifetimeResearch(ctx) }
-    val finds = remember { Tutorial.heldFinds(ctx).size }
-    val chests = remember { GogoLog.chestsHeld(ctx) }
-    val rLv = remember { Levels.research(minutes).level }
-    val eLv = remember { Levels.exploration(GogoLog.explorerPoints(ctx)).level }
     Text("The way into Mouhtsue is open", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp)
     Spacer(Modifier.height(4.dp))
     RoadGoals(ctx)
     Spacer(Modifier.height(8.dp))
-    Text("Your reward", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+    Text("The real journey starts now", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp)
     val parts = buildList {
-        add("Gogo counted everything while you learned: ${nf.format(steps)} steps and ${nf.format(minutes)} minutes of Focus.")
-        add("Research level $rLv and Exploration level $eLv, with the discoveries that come with them.")
-        if (finds > 0) add("$finds ${if (finds == 1) "thing" else "things"} she found and kept for you.")
-        if (chests > 0) add("$chests step ${if (chests == 1) "chest" else "chests"} to dig up.")
+        add("Your steps and your Focus time count now: they raise Gogo's levels, grow the ley lines and fill her bag.")
         add("From now on, Focus and Explore are yours to use as you like. The Trails are open, and Mouhtsue has more places to open.")
         add("If you forget how something works, the \"?\" button beside the Focus and Explore switch explains it.")
     }

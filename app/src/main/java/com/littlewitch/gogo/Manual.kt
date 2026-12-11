@@ -83,7 +83,7 @@ object Manual {
                 Block.P("On the map, a gold \"!\" marks the Locations where a quest step or a story is waiting."),
                 Block.P("The important moments of the story open in a book. Tap the page or press Next to read on. Skip closes it. The Grimoire keeps every page under Story, so you can read them again."),
                 Block.P("Chapter 1 is Tea for Two: bring the old Tea Garden of Kamouhnarimon back to life. It needs three tea cuttings from three Locations, ten turquoise crystals, and the memories of two people."),
-                Block.P("While the tutorial runs, new finds, chests and level-ups wait. You get all of them together when the tutorial ends."),
+                Block.P("The tutorial is only the tutorial: while it runs, your steps, Focus time, idle steps and the ley lines don't count, and nothing is saved up for later. The normal game starts when it ends."),
             ), opens = { ctx, _ -> Chapter.done(ctx, "1") || afterTutorial(ctx) }),
 
         Page("purify", "Purifying red crystals", R.drawable.ui_ic_quill,

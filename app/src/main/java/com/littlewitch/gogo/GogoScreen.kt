@@ -920,7 +920,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     /** Explorer points read live inside the director (searches count them). */
     fun pointsNow(): Long {
         val sn = snap
-        val live = if (sn != null && sn.lastCounter >= 0 && liveCounter > sn.lastCounter) liveCounter - sn.lastCounter else 0L
+        val live = if (Tutorial.paused(ctx)) 0L // steps during the tutorial don't count
+            else if (sn != null && sn.lastCounter >= 0 && liveCounter > sn.lastCounter) liveCounter - sn.lastCounter else 0L
         return GogoLog.explorerPoints(ctx) + live
     }
 
@@ -1740,7 +1741,9 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
 
     // ---- derived numbers
     val s = snap
-    val liveSinceSync = if (s != null && s.lastCounter >= 0 && liveCounter > s.lastCounter) liveCounter - s.lastCounter else 0L
+    // Nothing of the normal game moves during the tutorial (Raphael, 2026-12-11), live steps included.
+    val liveSinceSync = if (tutPaused) 0L
+        else if (s != null && s.lastCounter >= 0 && liveCounter > s.lastCounter) liveCounter - s.lastCounter else 0L
     // Steps today = real steps (synced + live) + Explore's idle steps; both count for everything.
     val realToday = GogoLog.realStepsToday(ctx) + liveSinceSync
     val stepsToday = realToday + idleToday
