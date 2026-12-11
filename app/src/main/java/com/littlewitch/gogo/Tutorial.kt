@@ -218,7 +218,7 @@ object Tutorial {
     const val CHEST_HINT = "chests"
     fun chestHint(ctx: Context, waiting: Int): Hint? =
         if (!done(ctx) || chestLessonDone(ctx) || waiting <= 0) null
-        else Hint("steps", "Your steps earned chests! Every 500 steps gives one chest. Chests hold red crystals!",
+        else Hint("steps", "Your steps earned chests! The first chests come every 500 steps, then further apart. Each chest holds red crystals!",
             "Open Steps and tap each chest.", ok = "Open Steps", side = true, first = CHEST_HINT, modal = true)
 
     // ---- After the chest lesson: the Turquoise Infusion lesson (Raphael, 2026-12-11). In Mouhtsue, Gogo spots a
