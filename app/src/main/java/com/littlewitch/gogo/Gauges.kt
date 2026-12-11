@@ -466,18 +466,26 @@ fun StepsPanel(
                 // Chests waiting to be opened: the player taps each one (Raphael, 2026-12-11). Opened ones stay on
                 // show, lid up, until the menu closes.
                 if (chestsWaiting > 0 || openedNow > 0) {
-                    Text(if (chestsWaiting > 0) "Tap a chest to open it" else "All chests opened!",
-                        color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                     val bob = rememberInfiniteTransition(label = "chestBob")
                         .animateFloat(0f, 1f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "chestBobA").value
+                    // The chest lesson (Raphael, 2026-12-11): a big, gently pulsing "Tap the chests!" in the window's
+                    // title lettering, and the pointing finger under the next chest to open.
+                    val guide = lesson && chestsWaiting > 0
+                    if (guide) Text("Tap the chests!", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
+                        fontSize = (21f + 1.5f * bob).sp, style = TextStyle(lineHeight = 24.sp))
+                    else Text(if (chestsWaiting > 0) "Tap a chest to open it" else "All chests opened!",
+                        color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                     (List(openedNow) { true } + List(chestsWaiting) { false }).chunked(6).forEachIndexed { row, chunk ->
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             chunk.forEachIndexed { i, open ->
                                 // The next chest to open bobs a little.
                                 val first = !open && row * 6 + i == openedNow
                                 if (open) ChestIcon(open = true)
-                                else ChestIcon(open = false, modifier = Modifier.offset(y = if (first) (-3f * bob).dp else 0.dp)
-                                    .clip(RoundedCornerShape(6.dp)).clickable(onClick = onOpenChest))
+                                else Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    ChestIcon(open = false, modifier = Modifier.offset(y = if (first) (-3f * bob).dp else 0.dp)
+                                        .clip(RoundedCornerShape(6.dp)).clickable(onClick = onOpenChest))
+                                    if (first && guide) Text("👆", fontSize = 26.sp, modifier = Modifier.offset(y = (4f * bob).dp))
+                                }
                             }
                         }
                     }
