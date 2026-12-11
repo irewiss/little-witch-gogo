@@ -380,6 +380,9 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     var storyOn by remember { mutableStateOf<String?>(null) }
     var stretchPending by remember { mutableStateOf(false) }
     var tapPending by remember { mutableStateOf(false) }
+    /** Tapped: she plays her tap reaction next ([Anim.TAP]). Taps within [pokeQuietUntil] only make the tap sound. */
+    var pokePending by remember { mutableStateOf(false) }
+    var pokeQuietUntil by remember { mutableLongStateOf(0L) }
     var interrupt by remember { mutableIntStateOf(0) }
     var showLog by remember { mutableStateOf(startPanel == "log") }
     var showInventory by remember { mutableStateOf(startPanel == "inventory") }
@@ -1082,6 +1085,11 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             }
             // A tutorial window waits for the player: she stands facing you, blinking slowly, and does nothing else.
             if ((tutHold || walkPage != null) && force == Force.AUTO && !outing && !walking && place != Places.TRAIL) {
+                if (pokePending) {
+                    pokePending = false
+                    playFrames(Anim.TAP, 0 until Anim.TAP.frames)
+                    anim = null
+                }
                 // The two idles take turns, each played through once (Raphael, 2026-12-11).
                 if (anim != Anim.IDLE && anim != Anim.IDLE2) {
                     withContext(Dispatchers.IO) { SpriteBank.frames(ctx, Anim.IDLE2) }
@@ -1553,6 +1561,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 }
                 charging -> cycles(sleepAnim(), 2)
                 stretchPending -> { stretchPending = false; cycles(Anim.STRETCHING, 1) }
+                pokePending -> { pokePending = false; cycles(Anim.TAP, 1) }
                 tapPending -> { tapPending = false; cycles(Anim.THINKING, 1) }
                 else -> pickActivity()
             }
@@ -1938,9 +1947,15 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                         if (talkLine != null) { talkTap++; return@detectTapGestures }
                         if (a != null && a != Anim.TELEPORTING && scene.spriteRect(a, offsetX).contains(p)) {
                             Sound.play(Sound.Sfx.TAP)
-                            if (a.asleep) { say(Story.sleepyTap()); stirPending = charging }
-                            else { say(Story.tapped()); tapPending = true }
-                            interrupt++
+                            if (a.asleep) { say(Story.sleepyTap()); stirPending = charging; interrupt++ }
+                            else if (a.pokeable && !outing && !walking && System.currentTimeMillis() > pokeQuietUntil) {
+                                // Her tap reaction, then a few quiet seconds so tapping again doesn't restart it.
+                                pokeQuietUntil = System.currentTimeMillis() + Anim.TAP.loopMs + 4_000
+                                say(Story.poked())
+                                pokePending = true
+                                interrupt++
+                            }
+                            // During a story beat (a find, a level-up, a spell...) or on a walk: just the tap sound.
                         }
                     }
                 }

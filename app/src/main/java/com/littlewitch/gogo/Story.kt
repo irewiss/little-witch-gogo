@@ -151,6 +151,7 @@ object Story {
         Anim.MIX_POTION -> listOf("Two drops of moonleaf. No, three.", "Grind it fine, then stir slowly.",
             "If it turns green, that's good. I think.").pick()
         Anim.STRETCHING -> listOf("Mmmh… good morning!", "Morning! Did you sleep well?").pick()
+        Anim.TAP -> poked()
         Anim.IDLE, Anim.IDLE2 -> if (tod == TimeOfDay.NIGHT) {
             listOf("It's late… shouldn't we sleep?", "The candles are getting short.").pick()
         } else {
@@ -189,6 +190,10 @@ object Story {
 
     fun purified(n: Int): String = if (n == 1) "Gogo purified a red crystal. It's turquoise now, and much calmer."
         else "Gogo purified $n red crystals. They're turquoise now, and much calmer."
+
+    /** Her tap reaction: she looks down at herself (Raphael's line, 2026-12-11, said most often). */
+    fun poked(): String = if (Math.random() < 0.6) "What is it? Do I have something on my cape?"
+        else listOf("Did I spill tea on my cape again?", "Is there a spot on my cape? Where?").pick()
 
     fun tapped(): String = listOf("Hey! That tickles.", "Yes? I'm listening!", "Boop. Hi!", "Careful, my hat!").pick()
 

@@ -42,6 +42,11 @@ enum class Anim(
      */
     IDLE("idle", 8, 483, directional = true, holds = doubleArrayOf(13.0, 11.0, 2.0, 12.0, 11.0, 2.0, 12.0, 11.5)),
     /**
+     * Tapped (Raphael's GIF, 2026-12-11): startled, she looks down at her robe, brushes it off, huffs, and settles.
+     * Quick reaction frames, holds on the startle and the huff. Never mirrored.
+     */
+    TAP("tap", 8, 483, directional = true, holds = doubleArrayOf(1.2, 2.6, 1.4, 1.4, 2.2, 3.2, 1.6, 3.0)),
+    /**
      * Her second idle (Raphael's GIF, 2026-12-11), cycled with [IDLE]: a pause, a sigh, a yawn, then she shifts her
      * weight and balances on one foot in quick frames, and settles with a content puff.
      */
@@ -147,6 +152,13 @@ enum class Anim(
     /** Pouic spots something, pounces and lands with a sparkle: now and then at home. */
     POUIC_POUNCE("pouic_pounce", 8, 483, baseMs = 130, directional = true),
     ;
+
+    /**
+     * A tap may cut these short with [TAP]: calm, repeating moments. Story beats (teleport, finds, chests, level-ups,
+     * spells learned, brew results, the search, waking up) always play to the end.
+     */
+    val pokeable: Boolean get() = this in setOf(IDLE, IDLE2, THINKING, READING, RESEARCH_THINK, WRITE, EATING, TEA2,
+        CAST_SPELL, SWEEP, MIX_POTION, BREW_V2, BREWING, CRAFT)
 
     /** Long holds breathe: a slight bob from the feet while the pose waits (drawn in Scene.drawActors). */
     val breathes: Boolean get() = this == MAGNIFY || this == IDLE || this == IDLE2
