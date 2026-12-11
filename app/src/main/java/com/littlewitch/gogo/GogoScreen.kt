@@ -518,6 +518,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     var pouicHomeFrame by remember { mutableIntStateOf(0) }
     /** What Pouic does at home when he isn't asleep: sits, or now and then eats a fish or pounces. */
     var pouicHomeAnim by remember { mutableStateOf(Anim.POUIC_IDLE) }
+    /** Pouic's last look around, so the next one is a different one. */
+    var lastPouicLook by remember { mutableStateOf<Anim?>(null) }
     /** Frame of the dream cloud over sleeping Gogo, or -1 when there is none. */
     var cloudFrame by remember { mutableIntStateOf(-1) }
     fun pouicStart(fromX: Float) {
@@ -1624,10 +1626,14 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 val roll = Math.random()
                 // In Focus with the phone still, in a Scene, she sometimes dances (Raphael, 2026-12-10).
                 val danceOk = mode == Mode.FOCUS && !walking && place != Places.TRAIL && !outing
+                // While Gogo explores a Scene, Pouic keeps watch: one of her four looks around, never the same one
+                // twice in a row, so each still feels new (Raphael, 2026-12-10).
+                val lookOk = mode == Mode.EXPLORE && place != Places.TRAIL && !outing
                 val move = when {
                     roll < 0.15 -> Anim.POUIC_EAT
                     roll < 0.25 -> Anim.POUIC_POUNCE
                     danceOk && roll < 0.45 -> Anim.POUIC_DANCE
+                    lookOk && roll < 0.75 -> POUIC_LOOKS.filter { it != lastPouicLook }.random().also { lastPouicLook = it }
                     else -> Anim.POUIC_IDLE
                 }
                 withContext(Dispatchers.IO) { SpriteBank.frames(ctx, move) }
