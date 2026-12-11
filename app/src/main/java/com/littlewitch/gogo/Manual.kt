@@ -143,6 +143,7 @@ object Manual {
             "Trails are the paths between Locations. Pick Explore a Trail when you turn on Explore, and Gogo sets out on one.",
             listOf(
                 Block.P("She walks an open Ley Line toward the Location you picked on the map, or toward another open one. About 300 steps later she arrives. She explores a Scene there for a while, then sets off on the next Trail."),
+                Block.P("While the Location she is in still has a closed Scene, and no Location is picked on the map, your walks keep her there: every step you walk speeds up her search for the way to the next Scene."),
                 Block.P("When every Scene of the Location she is in is open, she walks a new Ley Line into the fog instead, until it reaches the next Location."),
                 Block.P("You choose where each new Ley Line goes: tap a Location in the fog on the map. If you haven't chosen yet, your steps are saved for it, and they all count the moment you pick. Finds and red crystals from those walks are never lost."),
                 Block.P("On the way she finds things, about once every 400 steps, and a red crystal every 670 steps."),
@@ -208,7 +209,7 @@ object Manual {
             ), opens = { ctx, _ -> afterTutorial(ctx) }),
 
         Page("pouic", "Companions", R.drawable.ui_ic_star,
-            "Companions are animals that choose to travel with Gogo. Pouic the otter is the first.",
+            "Companions are animals that choose to travel with Gogo. Pouic the otter is the first, and many more will join along the way.",
             listOf(
                 Block.P("Pouic joins her once she has walked 3,000 steps in all, idle or real. After that she follows Gogo on the Trails and around the Scenes."),
                 Block.P("When a companion joins, a story page tells how they met, then a \"Companion unlocked!\" window shows them. Every companion you have met is kept in the Inventory, under the crystals."),
@@ -218,7 +219,7 @@ object Manual {
         Page("rest", "Resting, notes and visits", R.drawable.ui_ic_quill,
             "Gogo's life goes on while the app is closed.",
             listOf(
-                Block.P("When the phone is charging, she naps. Your steps and screen time still count while the app is closed, and she catches up the next time you open it."),
+                Block.P("When the phone is charging, she naps. Your steps and screen time still count while the app is closed, and she catches up the next time you open it. Her own idle steps in Explore only count while the app is open."),
                 Block.P("If you have been away for more than 30 minutes, a \"While you were away\" scroll tells you what she did."),
                 Block.P("She sends you at most one note a day, between 11:00 and 20:00, and only when you haven't opened the app for 5 hours. You can turn the note off in Settings."),
                 Block.Says("I don't like being ignored. One note a day is my limit, I promise."),

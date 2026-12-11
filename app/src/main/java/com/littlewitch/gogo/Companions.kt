@@ -25,6 +25,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
@@ -53,6 +56,10 @@ object Companions {
         val lore: String,
         /** The story page told when it joins (narration paragraphs, story-window style). */
         val story: List<String>,
+        /** The "Companion unlocked!" window: short lines, one fact each (Raphael's UI text style). */
+        val intro: String = "",
+        /** Played in a loop in that window. */
+        val showAnim: Anim = anim,
     )
 
     val POUIC = Companion(
@@ -63,9 +70,12 @@ object Companions {
             "On the way home, Gogo hears small wet steps behind her. She stops. The steps stop.",
             "She turns round. A small otter sits on the path, dripping wet, and looks up at Gogo. The otter wants to come with her.",
             "\"You're soaking,\" Gogo says. \"You've been in the river. The cold river.\" She takes one step back. The otter takes one step forward.",
-            "She walks on. He walks on. At the Atelier door she gives up, dries him by the stove and makes two cups of tea, though he only sniffs his.",
+            "Gogo walks on. The otter walks on. At the Atelier door Gogo gives up, dries her by the stove and makes two cups of tea, though the otter only sniffs hers.",
             "\"Fine. You can stay. I'll call you Pouic.\" The otter curls up on Gogo's feet and falls asleep at once. From today, Gogo doesn't walk alone.",
         ),
+        // Raphael (2026-12-11): the window tells the player more companions are coming ("way more companions" stressed).
+        intro = "Pouic the otter is now Gogo's friend!\nShe walks with Gogo on every Trail.\nYou will find way more companions along the way!",
+        showAnim = Anim.POUIC_DANCE,
     )
 
     val all = listOf(POUIC)
@@ -100,7 +110,20 @@ private fun CompanionPortrait(c: Companions.Companion, modifier: Modifier) {
     if (frame != null) Image(frame, c.name, modifier, contentScale = ContentScale.Fit)
 }
 
-/** The "Companion unlocked!" window, in the Found! window's style. */
+/** The companion's animation, looping on its own timing (the window shows it moving, Raphael 2026-12-11). */
+@Composable
+private fun CompanionAnim(c: Companions.Companion, modifier: Modifier) {
+    val ctx = LocalContext.current
+    val frames = remember(c.id) { SpriteBank.frames(ctx, c.showAnim) }
+    var i by remember { mutableIntStateOf(0) }
+    LaunchedEffect(frames) {
+        if (frames.size < 2) return@LaunchedEffect
+        while (true) { kotlinx.coroutines.delay(c.showAnim.ms(i)); i = (i + 1) % frames.size }
+    }
+    frames.getOrNull(i)?.let { Image(it, c.name, modifier, contentScale = ContentScale.Fit) }
+}
+
+/** The "Companion unlocked!" window, in the Found! window's style. It closes with its button or a tap outside. */
 @Composable
 fun CompanionScroll(c: Companions.Companion, onClose: () -> Unit) {
     val pop = remember { Animatable(0.6f) }
@@ -118,13 +141,15 @@ fun CompanionScroll(c: Companions.Companion, onClose: () -> Unit) {
             Text("Companion unlocked!", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 24.sp,
                 textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             Row(Modifier.weight(1f).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                CompanionPortrait(c, Modifier.size(150.dp))
+                CompanionAnim(c, Modifier.size(170.dp))
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                     Text(c.name, color = Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 26.sp)
                     Text(c.kind, color = Parch.Ink.copy(alpha = 0.6f), fontSize = 12.sp)
                     Spacer(Modifier.height(6.dp))
-                    Text(c.lore, color = Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 17.sp,
+                    if (c.intro.isNotEmpty()) Text(keyWords(c.intro, listOf("way more companions", c.name)), color = Parch.Ink, fontFamily = Cormorant,
+                        fontWeight = FontWeight.SemiBold, fontSize = 18.sp, lineHeight = 23.sp)
+                    else Text(c.lore, color = Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 17.sp,
                         lineHeight = 21.sp, fontStyle = FontStyle.Italic)
                 }
             }
