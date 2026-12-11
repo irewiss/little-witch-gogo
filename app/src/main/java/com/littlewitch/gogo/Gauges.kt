@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.draw.alpha
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -400,20 +401,35 @@ fun NewDot(modifier: Modifier = Modifier, size: Dp = 16.dp) {
 
 // ---------------------------------------------------------------- Steps screen
 
+/** One chest of today's track: still to earn (dim, its step count), earned (closed, tap to open) or opened. */
+private enum class Slot { LOCKED, COMING, WAITING, OPENED }
+
+private fun stepLabel(t: Long) = if (t % 1000 == 0L) "${t / 1000}k" else if (t > 1000) "${t / 1000}.${t % 1000 / 100}k" else "$t"
+
 @Composable
-private fun ChestSlot(threshold: Long, reached: Boolean) {
+private fun ChestSlot(label: String?, state: Slot, bob: Float = 0f, pointer: Boolean = false, onTap: () -> Unit = {}) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(38.dp)) {
-        Canvas(Modifier.size(30.dp, 24.dp)) {
-            val w = size.width; val h = size.height
-            val base = if (reached) ChestRed else Color(0xFF5A4030)
-            drawRoundRect(base.copy(alpha = if (reached) 1f else 0.55f), Offset(0f, h * 0.3f), Size(w, h * 0.7f), CornerRadius(3f))
-            drawRoundRect(base.copy(alpha = if (reached) 0.85f else 0.45f), Offset(0f, 0f), Size(w, h * 0.38f), CornerRadius(5f))
-            drawRoundRect(Brass1.copy(alpha = if (reached) 1f else 0.4f), Offset(0f, 0f), Size(w, h), CornerRadius(4f), style = Stroke(2f))
-            drawLine(Brass1.copy(alpha = if (reached) 1f else 0.4f), Offset(0f, h * 0.38f), Offset(w, h * 0.38f), strokeWidth = 2f)
-            drawRect(Brass1.copy(alpha = if (reached) 1f else 0.4f), Offset(w * 0.42f, h * 0.3f), Size(w * 0.16f, h * 0.22f))
+        when (state) {
+            Slot.OPENED -> ChestIcon(open = true, modifier = Modifier.size(36.dp, 30.dp))
+            Slot.WAITING -> ChestIcon(open = false, modifier = Modifier.size(36.dp, 30.dp).offset(y = (-3f * bob).dp)
+                .clip(RoundedCornerShape(6.dp)).clickable(onClick = onTap))
+            // Reached but not handed out yet (the next sync gives it): closed, not tappable.
+            Slot.COMING -> ChestIcon(open = false, modifier = Modifier.size(36.dp, 30.dp).alpha(0.6f))
+            Slot.LOCKED -> Box(Modifier.size(36.dp, 30.dp), contentAlignment = Alignment.Center) {
+                Canvas(Modifier.size(30.dp, 24.dp)) {
+                    val w = size.width; val h = size.height
+                    val base = Color(0xFF5A4030)
+                    drawRoundRect(base.copy(alpha = 0.55f), Offset(0f, h * 0.3f), Size(w, h * 0.7f), CornerRadius(3f))
+                    drawRoundRect(base.copy(alpha = 0.45f), Offset(0f, 0f), Size(w, h * 0.38f), CornerRadius(5f))
+                    drawRoundRect(Brass1.copy(alpha = 0.4f), Offset(0f, 0f), Size(w, h), CornerRadius(4f), style = Stroke(2f))
+                    drawLine(Brass1.copy(alpha = 0.4f), Offset(0f, h * 0.38f), Offset(w, h * 0.38f), strokeWidth = 2f)
+                    drawRect(Brass1.copy(alpha = 0.4f), Offset(w * 0.42f, h * 0.3f), Size(w * 0.16f, h * 0.22f))
+                }
+            }
         }
-        Text(if (threshold % 1000 == 0L) "${threshold / 1000}k" else if (threshold > 1000) "${threshold / 1000}.${threshold % 1000 / 100}k" else "$threshold",
-            color = Parch.Ink.copy(alpha = if (reached) 0.9f else 0.5f), fontSize = 11.sp, style = TextStyle(fontFeatureSettings = "lnum"))
+        if (label != null) Text(label, color = Parch.Ink.copy(alpha = if (state == Slot.LOCKED) 0.5f else 0.9f), fontSize = 11.sp,
+            style = TextStyle(fontFeatureSettings = "lnum"))
+        if (pointer) PointerHand(0f, 32.dp, Modifier.offset(y = (4f * bob).dp))
     }
 }
 
@@ -421,8 +437,8 @@ private fun ChestSlot(threshold: Long, reached: Boolean) {
 fun StepsPanel(
     steps: Long, explore: Levels.Lv, dayProgress: Float, phoneMin: Long, chestsWaiting: Int,
     realSteps: Long, idleSteps: Long, boost: Boolean, onClose: () -> Unit, research: Levels.Lv? = null,
-    /** Chests opened in this visit (shown open), the chest lesson, and a tap on a waiting chest. */
-    openedNow: Int = 0, lesson: Boolean = false, onOpenChest: () -> Unit = {},
+    /** The chest lesson, and a tap on a waiting chest. */
+    lesson: Boolean = false, onOpenChest: () -> Unit = {},
 ) {
     val ctx = LocalContext.current
     val nf = remember { NumberFormat.getIntegerInstance() }
@@ -454,44 +470,58 @@ fun StepsPanel(
                 Spacer(Modifier.height(4.dp))
                 // Sections in cards like the Craft recipes; the chests on a darker one so they stand out (Raphael, 2026-12-10).
                 Column(Modifier.panelCard(dark = true), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("Daily chests", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp)
-                Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                    GogoLog.CHEST_STEPS.forEach { ChestSlot(it, steps >= it) }
+                // Today's chests as one track (Raphael, 2026-12-11): each milestone shows opened, waiting (tap it) or
+                // still to earn with its step count, so the day's progress and the next reward read at a glance.
+                // Chests left over from earlier days get their own row; they are opened first.
+                val credited = remember(steps, chestsWaiting) { GogoLog.chestsCreditedToday(ctx) }
+                val waitToday = minOf(chestsWaiting, credited)
+                val openToday = credited - waitToday
+                val carry = chestsWaiting - waitToday
+                val total = GogoLog.CHEST_STEPS.size
+                val bob = rememberInfiniteTransition(label = "chestBob")
+                    .animateFloat(0f, 1f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "chestBobA").value
+                // The chest lesson: the pointing finger under the next chest to open.
+                val guide = lesson && chestsWaiting > 0
+                Row(verticalAlignment = Alignment.Bottom) {
+                    Text("Daily chests", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp,
+                        modifier = Modifier.weight(1f))
+                    Text("$openToday / $total opened", color = Parch.Ink.copy(alpha = 0.8f), fontFamily = Cormorant,
+                        fontWeight = FontWeight.Bold, fontSize = 15.sp, style = TextStyle(fontFeatureSettings = "lnum"))
+                }
+                if (chestsWaiting > 0) Text(if (guide) "Tap the chests!" else "Tap to open chests!", color = Parch.Title,
+                    fontFamily = Cormorant, fontWeight = FontWeight.Bold,
+                    fontSize = (21f + 1.5f * bob).sp, style = TextStyle(lineHeight = 24.sp))
+                if (carry > 0) {
+                    Text("From earlier days", color = Parch.Ink.copy(alpha = 0.7f), fontSize = 12.sp)
+                    Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.Top) {
+                        repeat(minOf(carry, total)) { i ->
+                            ChestSlot(null, Slot.WAITING, bob = if (i == 0) bob else 0f, pointer = i == 0 && guide, onTap = onOpenChest)
+                        }
+                        if (carry > total) Text("+${carry - total}", color = Parch.Ink, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.Top) {
+                    GogoLog.CHEST_STEPS.forEachIndexed { i, t ->
+                        val state = when {
+                            i < openToday -> Slot.OPENED
+                            i < credited -> Slot.WAITING
+                            steps >= t -> Slot.COMING
+                            else -> Slot.LOCKED
+                        }
+                        val first = carry == 0 && i == openToday && state == Slot.WAITING
+                        ChestSlot(stepLabel(t), state, bob = if (first) bob else 0f, pointer = first && guide, onTap = onOpenChest)
+                    }
                 }
                 val next = GogoLog.nextChestAt(steps)
                 Text(
-                    if (next != null) "Next chest at ${nf.format(next)} steps, ${nf.format(next - steps)} to go." else "All nine chests found today!",
+                    when {
+                        next != null -> "Next chest at ${nf.format(next)} steps, ${nf.format(next - steps)} to go."
+                        chestsWaiting > 0 -> "All $total chests found today!"
+                        else -> "All $total chests found and opened today. New chests tomorrow!"
+                    },
                     color = Parch.Ink.copy(alpha = 0.8f), fontSize = 13.sp, style = TextStyle(fontFeatureSettings = "lnum")
                 )
-                // Chests waiting to be opened: the player taps each one (Raphael, 2026-12-11). Opened ones stay on
-                // show, lid up, until the menu closes.
-                if (chestsWaiting > 0 || openedNow > 0) {
-                    val bob = rememberInfiniteTransition(label = "chestBob")
-                        .animateFloat(0f, 1f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "chestBobA").value
-                    // The chest lesson (Raphael, 2026-12-11): a big, gently pulsing "Tap the chests!" in the window's
-                    // title lettering, and the pointing finger under the next chest to open.
-                    val guide = lesson && chestsWaiting > 0
-                    // Later, no finger, but the same hint while a chest is waiting (Raphael, 2026-12-11).
-                    if (chestsWaiting > 0) Text(if (guide) "Tap the chests!" else "Tap to open chests!", color = Parch.Title,
-                        fontFamily = Cormorant, fontWeight = FontWeight.Bold,
-                        fontSize = (21f + 1.5f * bob).sp, style = TextStyle(lineHeight = 24.sp))
-                    else Text("All chests opened!", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                    (List(openedNow) { true } + List(chestsWaiting) { false }).chunked(6).forEachIndexed { row, chunk ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            chunk.forEachIndexed { i, open ->
-                                // The next chest to open bobs a little.
-                                val first = !open && row * 6 + i == openedNow
-                                if (open) ChestIcon(open = true)
-                                else Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    ChestIcon(open = false, modifier = Modifier.offset(y = if (first) (-3f * bob).dp else 0.dp)
-                                        .clip(RoundedCornerShape(6.dp)).clickable(onClick = onOpenChest))
-                                    if (first && guide) PointerHand(0f, 32.dp, Modifier.offset(y = (4f * bob).dp))
-                                }
-                            }
-                        }
-                    }
-                    if (lesson && chestsWaiting > 0) Text("Each chest holds red crystals.", color = Parch.Ink.copy(alpha = 0.7f), fontSize = 12.sp)
-                }
+                if (guide) Text("Each chest holds red crystals.", color = Parch.Ink.copy(alpha = 0.7f), fontSize = 12.sp)
                 }
                 Column(Modifier.panelCard(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(verticalAlignment = Alignment.Bottom) {
