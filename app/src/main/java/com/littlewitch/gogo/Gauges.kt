@@ -244,18 +244,28 @@ private fun GaugeLabel(title: String, sub: String) {
 @Composable
 fun ModeSwitch(mode: Mode, sub: String, boost: Boolean, modifier: Modifier = Modifier,
                progress: Pair<String, Float>? = null, search: Pair<String, Float>? = null,
+               /** Research +25% for an untouched phone (Raphael, 2026-12-11): a tag beside the walk boost's. */
+               undisturbed: Boolean = false,
+               /** In Explore: what she does ("Search here" or "Go on a Trail"), as a tag that asks again when tapped. */
+               roam: String? = null, onRoam: () -> Unit = {},
                /** A small floating hint above the search bar, and a soft gold glow around it (Raphael, 2026-12-11). */
                searchPrompt: String? = null, onMode: (Mode) -> Unit) {
     val pos by animateFloatAsState(if (mode == Mode.EXPLORE) 1f else 0f, tween(280), label = "mode")
     Column(modifier.padding(bottom = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        if (boost) {
-            Text("Walk boost +25%", color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 13.sp,
-                modifier = Modifier.padding(bottom = 3.dp).clip(RoundedCornerShape(8.dp)).background(StepTealLight.copy(alpha = 0.95f))
-                    .padding(horizontal = 8.dp, vertical = 1.dp))
+        if (boost || undisturbed || roam != null) Row(Modifier.padding(bottom = 3.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            @Composable fun tag(text: String, bg: Color, onClick: (() -> Unit)? = null) = Text(text, color = HudBrown, fontFamily = Cormorant,
+                fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1,
+                modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(bg)
+                    .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+                    .padding(horizontal = 8.dp, vertical = if (onClick != null) 3.dp else 1.dp))
+            if (boost) tag("Walk boost +25%", StepTealLight.copy(alpha = 0.95f))
+            if (undisturbed) tag("Undisturbed +25%", StepTealLight.copy(alpha = 0.95f))
+            // The remembered Explore choice, with a swap mark: tap to change it (Raphael, 2026-12-11).
+            if (roam != null) tag("$roam  ⇄", HudCream.copy(alpha = 0.95f), onRoam)
         }
         // A purification under way: what it is, and a bar.
         if (progress != null) {
-            Column(Modifier.padding(bottom = 4.dp).width(212.dp).clip(RoundedCornerShape(10.dp))
+            Column(Modifier.padding(bottom = 4.dp).width(212.dp).tutorialTarget("bar").clip(RoundedCornerShape(10.dp))
                 .background(HudBrown.copy(alpha = 0.9f)).padding(horizontal = 10.dp, vertical = 4.dp)) {
                 Text(progress.first, color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 13.sp,
                     maxLines = 1, style = TextStyle(fontFeatureSettings = "lnum", lineHeight = 14.sp))
@@ -274,7 +284,7 @@ fun ModeSwitch(mode: Mode, sub: String, boost: Boolean, modifier: Modifier = Mod
             val glow = if (searchPrompt != null) rememberInfiniteTransition(label = "legGlow")
                 .animateFloat(0.25f, 0.9f, infiniteRepeatable(tween(1100), RepeatMode.Reverse), label = "legGlowA").value else 0f
             // A Scene search, in the same place and frame: Gogo's head moves along the path.
-            SearchTrack(search.first, search.second, Modifier.padding(bottom = 4.dp).width(212.dp)
+            SearchTrack(search.first, search.second, Modifier.padding(bottom = 4.dp).width(212.dp).tutorialTarget("bar")
                 .then(if (glow > 0f) Modifier.border(2.dp, Brass1.copy(alpha = glow), RoundedCornerShape(10.dp)) else Modifier)
                 .clip(RoundedCornerShape(10.dp))
                 .background(HudBrown.copy(alpha = 0.9f)).padding(start = 6.dp, end = 6.dp, top = 3.dp))
@@ -302,8 +312,9 @@ fun ModeSwitch(mode: Mode, sub: String, boost: Boolean, modifier: Modifier = Mod
                     .background(Brush.verticalGradient(listOf(Brass1, Brass2, Brass3)))
             )
             Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-                ModeHalf("Focus", R.drawable.ui_ic_quill, 1f - pos, Modifier.weight(1f))
-                ModeHalf("Explore", R.drawable.ui_ic_steps, pos, Modifier.weight(1f))
+                // Each half is a tutorial target of its own, so a spotlight can light (and let through) only one.
+                ModeHalf("Focus", R.drawable.ui_ic_quill, 1f - pos, Modifier.weight(1f).tutorialTarget("focus"))
+                ModeHalf("Explore", R.drawable.ui_ic_steps, pos, Modifier.weight(1f).tutorialTarget("explore"))
             }
         }
         Spacer(Modifier.height(3.dp))

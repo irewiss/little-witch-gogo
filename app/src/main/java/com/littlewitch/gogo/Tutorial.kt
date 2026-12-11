@@ -221,6 +221,13 @@ object Tutorial {
         else Hint("steps", "Your steps earned chests! The first chests come every 500 steps, then further apart. Each chest holds red crystals!",
             "Open Steps and tap each chest.", ok = "Open Steps", side = true, first = CHEST_HINT, modal = true)
 
+    // ---- "Search here" found nothing left (Raphael, 2026-12-11): once, a window says where more red crystals are.
+    const val AREA_EMPTY_HINT = "areaEmpty"
+    fun areaEmptyHint(ctx: Context, loc: Location?): Hint? =
+        if (loc == null || !done(ctx) || seenFirst(ctx, AREA_EMPTY_HINT)) null
+        else Hint("map", "No red crystals left in ${loc.name}! Gogo goes on a Trail to find more. To choose where she walks, tap a Location on the map.",
+            "Open the map and tap a Location.", ok = "Got it", first = AREA_EMPTY_HINT)
+
     // ---- After the chest lesson: the Turquoise Infusion lesson (Raphael, 2026-12-11). In Mouhtsue, Gogo spots a
     // recipe lying on the ground. The player brews it in Craft (ready at once, ingredients given), uses it, and its
     // 10 minutes of Focus purify one red crystal on the spot: the Lantern Grove is healed. It teaches that Craft can
@@ -290,8 +297,8 @@ object Tutorial {
         else -> "Now tap Use on the Turquoise Infusion. Gogo purifies a red crystal right away!"
     }
 
-    /** How long a tutorial search takes: 2 seconds in the Atelier, half a minute in the other Scenes. */
-    fun searchMs(p: Place): Long = if (p == Places.ATELIER) 2_000L else 30_000L
+    /** How long a tutorial search takes: 5 seconds in the Atelier (long enough to watch the bar fill), half a minute in the other Scenes. */
+    fun searchMs(p: Place): Long = if (p == Places.ATELIER) 5_000L else 30_000L
     /** How long the tutorial's purification takes, with its bar on screen. */
     const val PURIFY_MS = 12_000L
 
@@ -403,7 +410,16 @@ object Tutorial {
                     val diagram: Boolean = false,
                     /** Sit near the middle right, beside the menu, instead of top left (Raphael, 2026-12-11: the snack
                      *  windows talk about Craft, and nothing happens mid-screen then, so they may cover Gogo). */
-                    val right: Boolean = false)
+                    val right: Boolean = false,
+                    /** Grey the whole screen even with no target to tap: nothing works but the window (Raphael, 2026-12-11:
+                     *  "spotlights and lock everything"). */
+                    val lock: Boolean = false,
+                    /** Something to look at, lit in the veil but not tappable (the progress bar above the switch). */
+                    val spot: String? = null,
+                    /** Extra words this window stresses, on top of the usual key words. */
+                    val bold: List<String> = emptyList(),
+                    /** The instruction gets a page of its own, after Next ("Try to press Explore!"). */
+                    val actionPage: Boolean = false)
 
     // ---- First-time hints (Raphael, 2026-12-10): once each, after the tutorial, the first time something new waits
     // in a menu. The finger points at the menu, and the window says what is in it.
@@ -449,14 +465,12 @@ object Tutorial {
 
     // The Focus/Explore switch is the core of the game (Raphael, 2026-12-10): every step that uses it says what the
     // mode does, where you are, and the same core line, the way cozy games repeat their one main rule.
-    private const val EXPLORE_DOES = "In Explore, Gogo searches the place she is in! She finds red crystals, ingredients and the way to new places. Your steps help her, and so does time with the game open."
-    private const val FOCUS_DOES = "In Focus, Gogo studies and purifies the red crystals Explore found! Time with the game open in Focus is her study time."
+    private const val FOCUS_DOES = "In Focus, Gogo studies and purifies the red crystals Explore found!\nTime with the game open in Focus is her study time."
     const val CORE = "Explore finds. Focus purifies. Switch between the two to play!"
     private fun you(p: Place) = if (p == Places.ATELIER) "This is the Atelier, Gogo's home!" else "You're in ${short(p)}."
     // What a mode does is said once, the first time it is used (Explore in the Atelier, Focus in the Cave); after that
     // only the short core line comes back (Raphael, 2026-12-11: don't repeat explanations already given).
     private fun firstTime(p: Place, m: Mode) = when {
-        m == Mode.EXPLORE && p == Places.ATELIER -> EXPLORE_DOES
         m == Mode.FOCUS && p == Places.CAVE -> FOCUS_DOES
         else -> ""
     }
@@ -468,48 +482,61 @@ object Tutorial {
              purifying: Boolean = false): Hint? {
         if (!Chapter.done(ctx, "1")) return null
         val st = step(ctx) ?: return null
+        // Raphael's style (2026-12-11): short lines, one fact each, then the action. Every window that asks for a tap
+        // greys the screen and lights only that control, which works from the last page on; windows that ask the
+        // player to wait grey everything and light the bar to watch.
+        val stress = listOf("Gogo's", "Gogo")
         fun goTo(p: Place, why: String): Hint =
-            if (mapOpen) Hint("scene:${p.id}", why, "Tap ${short(p)}.", side = true)
-            else Hint("map", why, "Open the map.")
+            if (mapOpen) Hint("scene:${p.id}",
+                if (p == Places.CAVE) "This is the map!\nGogo can teleport to any open place." else "",
+                "Tap ${short(p)}!", side = true, bold = stress)
+            else Hint("map", why, "Open the map!", bold = stress)
         return when (st) {
             is Step.Search -> {
                 val p = st.at
-                if (place != p) return goTo(p, if (p == MOUHTSUE_FIRST) "Gogo reached Mouhtsue! Its first place is ${short(p)}. Teleport her there!"
-                    else "The way to ${short(p)} is open! Let's go and see.")
+                if (place != p) return goTo(p, when {
+                    p == MOUHTSUE_FIRST -> "Gogo reached Mouhtsue!\nIts first place is ${short(p)}.\nTeleport her there!"
+                    // Raphael's text (2026-12-11): the Atelier's find, then the way to the cave, on two pages.
+                    p == Places.CAVE && place == Places.ATELIER ->
+                        "Hmm, I think Gogo found a red crystal!\nThis might be useful later...\n\nGogo found the way to ${short(p)}!\nLet's follow her!"
+                    else -> "The way to ${short(p)} is open!\nLet's follow Gogo there!"
+                })
                 if (mapOpen) return null
-                if (mode != Mode.EXPLORE) return Hint("mode",
-                    if (p == MOUHTSUE_FIRST) "${you(p)} A red crystal blocks the way to the next place."
-                    else "${you(p)} A red crystal is hidden ${if (p == Places.ATELIER) "in this room" else "here"}.",
-                    "Press Explore.", atX = 0.75f, mode = Mode.EXPLORE, explain = firstTime(p, Mode.EXPLORE))
-                // Never ask for a mode that is already on (Raphael, 2026-12-10): Explore is still on from the last
-                // search, so she starts this one by herself, and the window says so.
-                return Hint(null, "${you(p)} Explore is on, so Gogo is already searching! The bar above the switch shows how close she is.",
-                    mode = Mode.EXPLORE, explain = firstTime(p, Mode.EXPLORE))
+                if (mode != Mode.EXPLORE) return when {
+                    // The very first window (Raphael, 2026-12-11): everything is locked; after Next, only Explore works.
+                    p == Places.ATELIER -> Hint("explore",
+                        "This is the Atelier, Gogo's home!\nIf you press Explore, Gogo will search for the path to the next area.",
+                        "Try to press Explore!", actionPage = true, bold = stress)
+                    p == MOUHTSUE_FIRST -> Hint("explore", "${you(p)}\nA red crystal blocks the way to the next place.", "Press Explore!", bold = stress)
+                    else -> Hint("explore", "${you(p)}\nA red crystal is hidden here!", "Press Explore!", bold = stress)
+                }
+                // Never ask for a mode that is already on (Raphael, 2026-12-10): Explore is on, so she searches by herself.
+                return Hint(null, if (p == Places.ATELIER) "Wait for the progress bar to fill up!"
+                    else "Gogo is searching ${short(p)}!\nWait for the progress bar to fill up!", lock = true, spot = "bar", bold = stress)
             }
             is Step.Purify -> {
                 val p = st.at
-                if (place != p) return goTo(p, "The red crystal from ${short(p)} is still in Gogo's bag. Go back there to purify it!")
+                if (place != p) return goTo(p, "The red crystal from ${short(p)} is still in Gogo's bag!\nGo back there to purify it!")
                 if (mapOpen) return null
-                if (mode != Mode.FOCUS) return Hint("mode",
-                    if (p == Places.CAVE) "Gogo found the cave's red crystal! Red crystals steal magic from the place they grow in. Purify it here to give the magic back and clean the cave."
-                    else if (p == MOUHTSUE_FIRST) "Gogo found the red crystal blocking the way! Purify it here to open the next place. This is how you open new places from now on."
-                    else "Gogo found the red crystal of ${short(p)}! Purify it here to clean ${short(p)}.",
-                    "Press Focus.", atX = 0.25f, mode = Mode.FOCUS, explain = firstTime(p, Mode.FOCUS))
-                return Hint(null, if (p == MOUHTSUE_FIRST) "${you(p)} Focus is on, so Gogo is purifying! Watch the bar above the switch."
-                    else "${you(p)} Focus is on, so Gogo is purifying! Watch the bar above the switch, and ${around(p)} around the Magic Circle.",
-                    mode = Mode.FOCUS, explain = firstTime(p, Mode.FOCUS))
+                if (mode != Mode.FOCUS) return Hint("focus", when (p) {
+                    Places.CAVE -> "Gogo found the cave's red crystal!\nRed crystals steal magic from the places they grow in.\nPurify it here to give the magic back!"
+                    MOUHTSUE_FIRST -> "Gogo found the red crystal blocking the way!\nPurify it here to open the next place!"
+                    else -> "Gogo found the red crystal of ${short(p)}!\nPurify it here to clean ${short(p)}!"
+                }, "Press Focus!", mode = if (p == Places.CAVE) Mode.FOCUS else null, explain = firstTime(p, Mode.FOCUS), bold = stress)
+                return Hint(null, if (p == MOUHTSUE_FIRST) "Gogo is purifying the red crystal!\nWait for the bar to fill up!"
+                    else "Gogo is purifying the red crystal!\nWatch ${around(p)} around the Magic Circle!", lock = true, spot = "bar", bold = stress)
             }
             // The road to Mouhtsue: the Craft window has its own note while it is open (CraftPanel's tutorial line).
-            Step.Craft -> if (mapOpen) null else Hint("craft", "Next stop: Mouhtsue, two valleys away! Gogo needs food for the road. She has what she needs for 3 trail snacks.",
-                "Open Craft and make 3 trail snacks.", right = true,
-                explain = "Craft turns what Explore finds into teas, potions and snacks! Brews usually take Focus time, but these snacks are ready at once.")
+            Step.Craft -> if (mapOpen) null else Hint("craft", "Next stop: Mouhtsue, two valleys away!\nGogo needs food for the road.\nShe has everything for 3 trail snacks!",
+                "Open Craft and make 3 trail snacks!", right = true, bold = listOf("Gogo"),
+                explain = "Craft turns what Explore finds into teas, potions and snacks!\nBrews usually take Focus time.\nThese snacks are ready at once!")
             Step.LastLeg -> if (mapOpen || legRead(ctx)) null else Hint(null,
                 "The snacks carried Gogo 1,500 steps along the ley line! Only $LEG steps left to Mouhtsue.",
-                "Walk with your phone, or shake it, to bring her there!",
+                "Walk with your phone, or shake it!",
                 ok = "Let's go!", modal = true, diagram = true, right = true,
                 explain = "Every step you take with your phone moves Gogo on! Each shake gives a few steps. In Explore, she also walks slowly by herself.")
-            Step.Eat -> if (mapOpen) null else Hint("craft", "Each snack gives Gogo 500 steps right away! Every step brings her closer to Mouhtsue.",
-                "Open Craft and tap the Use button on each snack.", right = true)
+            Step.Eat -> if (mapOpen) null else Hint("craft", "Each snack gives Gogo 500 steps right away!\nEvery step brings her closer to Mouhtsue!",
+                "Open Craft and tap Use on each snack!", right = true, bold = listOf("Gogo"))
         }
     }
 
@@ -553,8 +580,14 @@ fun TutorialOverlay(hint: Tutorial.Hint, gogoX: Float? = null, onMap: Boolean = 
         // for the tutorial too). Every tutorial window that asks for a tap greys the screen; the control it asks for
         // stays lit in a hole and is the only thing that can be tapped. Windows that only wait (no target) and the
         // first-time hints after the tutorial stay unveiled, so the game goes on behind them.
-        val veilTarget = if (hint.modal) null else hint.target?.let { TutorialTargets.rects[it] }
-        if (hint.modal || (hint.first == null && veilTarget != null)) Veil(veilTarget, screenW, screenH)
+        // The target only takes a tap on the last page (Raphael, 2026-12-11: "Try to press Explore!" comes after Next):
+        // before that it is lit but locked, like everything else, and the finger waits too.
+        val lastPage = page >= tutorialPages(hint).lastIndex
+        val tapRect = if (hint.modal) null else hint.target?.let { TutorialTargets.rects[it] }
+        val spotRect = hint.spot?.let { TutorialTargets.rects[it] }
+        val veilTarget = tapRect ?: spotRect
+        if (hint.modal || (hint.first == null && (veilTarget != null || hint.lock)))
+            Veil(veilTarget, screenW, screenH, open = tapRect != null && lastPage)
         // Where the window goes (Raphael, 2026-12-10, his Tea Garden screenshot is the model): on the right, ending just
         // before the menu buttons, in every Scene and on the Trail. If Gogo stands too far right, it slides over the
         // menu (not needed during the tutorial) rather than over her. On the map it goes on the left, under the title,
@@ -636,7 +669,7 @@ fun TutorialOverlay(hint: Tutorial.Hint, gogoX: Float? = null, onMap: Boolean = 
                 Spacer(Modifier.height(4.dp))
                 if (hint.diagram) { LeyDiagram(); Spacer(Modifier.height(4.dp)) }
                 val pg = pages[page]
-                Text(keyWords(pg.text), color = if (pg.core) Parch.Title else Parch.Ink, fontFamily = Cormorant,
+                if (pg.text.isNotEmpty()) Text(keyWords(pg.text, hint.bold), color = if (pg.core) Parch.Title else Parch.Ink, fontFamily = Cormorant,
                     fontWeight = if (pg.core) FontWeight.SemiBold else FontWeight.Normal,
                     fontStyle = if (pg.core) androidx.compose.ui.text.font.FontStyle.Italic else null,
                     fontSize = fs, lineHeight = lh,
@@ -657,7 +690,7 @@ fun TutorialOverlay(hint: Tutorial.Hint, gogoX: Float? = null, onMap: Boolean = 
             }
         }
         // The finger: above a target in the lower half of the screen (pointing down), below one in the upper half.
-        val r = hint.target?.let { TutorialTargets.rects[it] }
+        val r = if (lastPage) hint.target?.let { TutorialTargets.rects[it] } else null
         if (r != null && hint.side) {
             // From the side, at the middle of the target: it covers neither its picture nor its name. From the left
             // by default; a target in the right half with room beside it is pointed at from the right, so in the
@@ -687,7 +720,7 @@ fun TutorialOverlay(hint: Tutorial.Hint, gogoX: Float? = null, onMap: Boolean = 
  * veil is four blocking strips around the hole rather than one sheet.
  */
 @Composable
-private fun Veil(target: Rect?, screenW: Float, screenH: Float) {
+private fun Veil(target: Rect?, screenW: Float, screenH: Float, open: Boolean = true) {
     val density = LocalDensity.current
     var shown by remember { androidx.compose.runtime.mutableStateOf(false) }
     LaunchedEffect(Unit) { shown = true }
@@ -715,7 +748,7 @@ private fun Veil(target: Rect?, screenW: Float, screenH: Float) {
             .size(with(density) { w.toDp() }, with(density) { h.toDp() })
             .clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) {})
     }
-    if (hole == null) block(0f, 0f, screenW, screenH)
+    if (hole == null || !open) block(0f, 0f, screenW, screenH)
     else {
         val top = hole.top.coerceIn(0f, screenH); val bottom = hole.bottom.coerceIn(0f, screenH)
         val left = hole.left.coerceIn(0f, screenW); val right = hole.right.coerceIn(0f, screenW)
@@ -871,7 +904,8 @@ class TutPage(val text: String, val core: Boolean = false)
 
 /** Splits a hint into pages of one or two short sentences: what to do, what the mode does, then the core line. */
 fun tutorialPages(h: Tutorial.Hint): List<TutPage> {
-    fun chunks(t: String): List<String> {
+    // A blank line in the text forces a new page (Raphael's windows, 2026-12-11, are written page by page).
+    fun chunk(t: String): List<String> {
         val sentences = t.trim().split(Regex("(?<=[.!?])\\s+")).filter { it.isNotBlank() }
         val out = mutableListOf<String>()
         for (sn in sentences) {
@@ -881,7 +915,9 @@ fun tutorialPages(h: Tutorial.Hint): List<TutPage> {
         }
         return out
     }
-    val pages = chunks(h.words).map { TutPage(it) } + chunks(h.explain).map { TutPage(it) }
+    fun chunks(t: String): List<String> = t.split("\n\n").flatMap { chunk(it) }
+    val pages = chunks(h.words).map { TutPage(it) } + chunks(h.explain).map { TutPage(it) } +
+        (if (h.actionPage) listOf(TutPage("")) else emptyList())
     return (if (h.mode != null) pages + TutPage(Tutorial.CORE, core = true) else pages).ifEmpty { listOf(TutPage("")) }
 }
 

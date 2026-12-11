@@ -91,9 +91,11 @@ val KeyAmber = Color(0xFF9A5B12)
  */
 val CallInk = Color(0xFF0A6E5F)
 
-fun keyWords(text: String): androidx.compose.ui.text.AnnotatedString = androidx.compose.ui.text.buildAnnotatedString {
+fun keyWords(text: String, extra: List<String> = emptyList()): androidx.compose.ui.text.AnnotatedString = androidx.compose.ui.text.buildAnnotatedString {
     var i = 0
-    for (m in KEY_WORDS.findAll(text)) {
+    // Words one window stresses on top of the usual ones (Raphael, 2026-12-11: "Emphasize Atelier, Gogo, Explore").
+    val rx = if (extra.isEmpty()) KEY_WORDS else Regex("\\b(" + extra.joinToString("|") { Regex.escape(it) } + ")\\b|" + KEY_WORDS.pattern)
+    for (m in rx.findAll(text)) {
         append(text.substring(i, m.range.first))
         withStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold, color = KeyAmber)) { append(m.value) }
         i = m.range.last + 1

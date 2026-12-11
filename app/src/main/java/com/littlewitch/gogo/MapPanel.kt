@@ -496,7 +496,12 @@ fun MapPanel(
         val toNext = st.toNext
         Column(Modifier.align(Alignment.BottomStart).padding(start = 14.dp, bottom = 12.dp).widthIn(max = 250.dp)
             .clip(RoundedCornerShape(12.dp)).background(HudBrown.copy(alpha = 0.85f)).padding(horizontal = 12.dp, vertical = 6.dp)) {
-            if (capped || nx == null || span == null || toNext == null) {
+            if (!capped && nx == null && span != null && toNext != null) {
+                // No Location picked for the next ley line (Raphael, 2026-12-11): the steps wait for it.
+                Text("Next Ley Line: not chosen yet", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                Text("${nf.format((span - toNext).coerceIn(0, span))} steps saved · tap a Location in the fog", color = HudCream,
+                    fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+            } else if (capped || nx == null || span == null || toNext == null) {
                 Text("The ley lines hit a wall of red crystal. The curse blocks the way for now.", color = HudCream,
                     fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
             } else {
@@ -595,6 +600,8 @@ private fun LocationCard(loc: Location, st: MapState, onTarget: (Int) -> Unit, o
                 when {
                     heading -> CardButton("Destination ✓", enabled = false) {}
                     isNext -> CardButton("Walk toward it", modifier = Modifier.tutorialTarget("walk")) { onWalkThere(loc.id) }
+                    // Nothing picked yet: this card is where the next ley line is chosen, and the saved steps count at once.
+                    st.next == null && st.opened.size < Atlas.DEMO_CAP -> CardButton("Grow the Ley Line here") { onTarget(loc.id) }
                     else -> CardButton("Set as destination") { onTarget(loc.id) }
                 }
                 return@Column

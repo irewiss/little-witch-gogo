@@ -317,6 +317,15 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     /** Explore searching this Scene for the red crystal that blocks the next one, and how far it has got. */
     var searchAt by remember { mutableStateOf<Place?>(null) }
     var searchFrac by remember { mutableFloatStateOf(0f) }
+    /** "Explore the area" found nothing left in this Location: the hint about Trails is due (Raphael, 2026-12-11). */
+    var areaEmpty by remember { mutableStateOf<Location?>(null) }
+    /** The question "Explore the area, or go on a Trail?" is on screen. */
+    var roamAsk by remember { mutableStateOf(false) }
+    /** "Choose Gogo's next Ley Line" is on screen; and whether it was already offered since the app came up. */
+    var lineAsk by remember { mutableStateOf(false) }
+    var lineOffered by remember { mutableStateOf(false) }
+    /** No touch for a minute with the game on screen: research counts 25% more (Raphael, 2026-12-11). */
+    var undisturbed by remember { mutableStateOf(false) }
     /** The tutorial's first Focus: one red crystal purified at once. */
     var purifyPending by remember { mutableStateOf(false) }
     /** The Turquoise Infusion was drunk (the lesson after the tutorial): its purification plays, and the Grove heals. */
@@ -798,7 +807,15 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 mode == Mode.EXPLORE && !idleCapped && !autoExplore && force == Force.AUTO -> AppUse.IDLE_STEPS
                 else -> AppUse.RESEARCH
             }
-            withContext(Dispatchers.IO) { GogoLog.addAppTime(ctx, (up - tickUp).coerceIn(0L, 10_000L), use) }
+            val dt = (up - tickUp).coerceIn(0L, 10_000L)
+            withContext(Dispatchers.IO) { GogoLog.addAppTime(ctx, dt, use) }
+            // Undisturbed (Raphael, 2026-12-11): the game on screen and no touch for a minute, so research counts 25%
+            // more. Only study time counts (not walks, not idle steps), only before the day's 6 hours are done, and
+            // not during the tutorial. The night lamp dims the screen but the game is still on it, so it counts too.
+            val calm = use == AppUse.RESEARCH && !walking && !Tutorial.paused(ctx) &&
+                maxOf(snap?.phoneMinutesToday ?: 0L, appMin) < GogoLog.RESEARCH_MAX_MIN && Touch.idleMs() >= Touch.UNDISTURBED_MS
+            if (calm) withContext(Dispatchers.IO) { GogoLog.addUndisturbed(ctx, dt) }
+            if (calm != undisturbed) undisturbed = calm
             tickUp = up
             appMin = GogoLog.appMinutesToday(ctx)
             val idleBefore = idleToday
@@ -1034,10 +1051,16 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         val opened = Atlas.opened(ctx)
         val tgt = Atlas.byId(Atlas.target(ctx))
         val others = opened.filter { it.id != here.id }
+        // Raphael's rule (2026-12-11): a Trail walks an open ley line to another open Location. Once every Scene of
+        // the Location she is in is open, she walks a new ley line instead, toward the Location picked for it. With
+        // none picked yet she walks the edge of the fog: her steps are saved for that line, and her finds and red
+        // crystals come as on any Trail.
+        val newLine = Atlas.nextLocked(ctx, here) == null && Atlas.frontier(ctx).isNotEmpty()
         val dest: Location? = when {
             tgt != null && tgt.id != here.id -> tgt
-            others.isNotEmpty() && Math.random() < 0.6 -> others.random()
-            else -> Atlas.nextLocation(ctx) ?: others.randomOrNull()
+            newLine -> Atlas.nextLocation(ctx)
+            others.isNotEmpty() -> others.random()
+            else -> Atlas.nextLocation(ctx)
         }
         trailTo = dest
         trailSpec = Trails.forWalk(dest?.id, here.id)
@@ -1101,6 +1124,9 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         var trailRestAt = 8
         // Finds shown during this outing (one per 400 steps, at most 5, as in the loot rules).
         var findBucket = outingStepsNow() / 400
+        // Red crystals on the Trails (Raphael, 2026-12-11): one every 10 minutes of walking, like a search at home,
+        // but with no end. This is what makes a Trail worth taking once a Location's own crystals are dug up.
+        var redBucket = outingStepsNow() / Atlas.CRYSTAL_NEED
         var findsShown = 0
         // Indoors and still: after a minute she may move to another research spot.
         var indoorSince = System.currentTimeMillis()
@@ -1340,9 +1366,54 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             // (scene-unlock loop, 2026-12-09). A destination elsewhere on the map goes first. Not in the tutorial,
             // which has its own searches above.
             val tgtId = Atlas.target(ctx)
-            val key = if (wantsOut && !outing && tstep == null && (tgtId == 0 || tgtId == here.id))
+            // "Go on a Trail" picked when Explore was turned on (Raphael, 2026-12-11): no search here, she sets out.
+            val roam = Atlas.roam(ctx)
+            val key = if (wantsOut && !outing && tstep == null && roam != Atlas.Roam.TRAIL && (tgtId == 0 || tgtId == here.id))
                 Atlas.searchScene(ctx, here) else null
-            if (key == null || key != place) { if (searchAt != null) { searchAt = null; searchFrac = 0f } }
+            // "Explore the area": every Scene here is open, so she digs for the Location's red crystals where she
+            // stands, one every 10 minutes of Explore, until none are left. Real walking still takes the Trail.
+            val crystalHunt = key == null && roam == Atlas.Roam.AREA && exploring && !walking && !outing && tstep == null &&
+                Tutorial.done(ctx) && (tgtId == 0 || tgtId == here.id) && place != Places.TRAIL && Atlas.locationOf(place)?.id == here.id
+            if (crystalHunt && Atlas.poolLeft(ctx, here) <= 0) {
+                // Nothing left to find here: she sets out on a Trail, and the player is told where more are.
+                Atlas.setRoam(ctx, Atlas.Roam.TRAIL)
+                areaEmpty = here
+                continue
+            }
+            if (crystalHunt) {
+                val f = Atlas.crystalProgress(ctx, place, pointsNow())
+                searchAt = place
+                searchFrac = f
+                if (f >= 1f) {
+                    Sound.play(Sound.Sfx.FOUND)
+                    playFrames(Anim.FIND_RED, 0 until Anim.FIND_RED.frames)
+                    val got = withContext(Dispatchers.IO) {
+                        Atlas.clearCrystalSearch(ctx)
+                        Atlas.takeFromPool(ctx, here).also { ok ->
+                            if (ok) {
+                                GogoLog.addRed(ctx, 1)
+                                GogoLog.log(ctx, LogEntry(System.currentTimeMillis(), Kind.CHEST, "1 red crystal",
+                                    "Gogo searched ${place.inText} and dug a red crystal out of the ground. " +
+                                        Atlas.poolLeft(ctx, here).let { n -> if (n > 0) "$n more are hidden in ${here.name}." else "It was the last one in ${here.name}." }))
+                            }
+                        }
+                    }
+                    searchAt = null; searchFrac = 0f
+                    crystals = GogoLog.redCrystals(ctx) to GogoLog.turquoiseCrystals(ctx)
+                    entries = withContext(Dispatchers.IO) { GogoLog.entries(ctx) }
+                    atlasTick++
+                    tutTick++
+                    if (got) {
+                        val left = Atlas.poolLeft(ctx, here)
+                        showBanner(if (left > 0) "Found a red crystal! $left left in ${here.name}" else "Found the last red crystal in ${here.name}!")
+                    }
+                    delay(1_200)
+                } else {
+                    magnifyPose { Atlas.crystalProgress(ctx, place, pointsNow()).also { searchFrac = it } }
+                }
+                continue
+            }
+            if ((key == null && !crystalHunt) || (key != null && key != place)) { if (searchAt != null) { searchAt = null; searchFrac = 0f } }
             if (key != null && key != place && !Tutorial.holdsTeleport(ctx)) {
                 teleport(key, Trips.goSearch(key))
                 here = Atlas.locationOf(key) ?: here
@@ -1358,10 +1429,14 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     // Found the red crystal in this Scene: she picks it up (Raphael's GIF, 2026-12-10).
                     playFrames(Anim.FIND_RED, 0 until Anim.FIND_RED.frames)
                     val opened = withContext(Dispatchers.IO) {
-                        GogoLog.addRed(ctx, 1)
+                        // The crystal comes out of the Location's own store (Raphael, 2026-12-11). The way always opens,
+                        // even in the (unreachable today) case where the store is empty.
+                        val kept = Atlas.locationOf(key)?.let { Atlas.takeFromPool(ctx, it) } ?: false
+                        if (kept) GogoLog.addRed(ctx, 1)
                         Atlas.finishSearch(ctx, key)?.also { nx ->
-                            GogoLog.log(ctx, LogEntry(System.currentTimeMillis(), Kind.CHEST, "1 red crystal",
-                                "Gogo dug a red crystal out of the Magic Circle in ${key.inText}. It had grown over the way to ${nx.inText}. The way is open, and she kept the crystal."))
+                            GogoLog.log(ctx, LogEntry(System.currentTimeMillis(), Kind.CHEST, if (kept) "1 red crystal" else "The way is open",
+                                "Gogo dug a red crystal out of the Magic Circle in ${key.inText}. It had grown over the way to ${nx.inText}. The way is open" +
+                                    (if (kept) ", and she kept the crystal." else ", but the crystal crumbled to dust.")))
                         }
                     }
                     searchAt = null; searchFrac = 0f
@@ -1388,6 +1463,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 placed = false
                 wanderLoops = 0
                 findBucket = outingStepsNow() / 400
+                redBucket = outingStepsNow() / Atlas.CRYSTAL_NEED
                 findsShown = 0
                 stoppedAt = 0L
                 continue
@@ -1462,6 +1538,18 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 playFrames(Anim.CELEBRATE, 0 until Anim.CELEBRATE.frames)
                 wanderLoops = 0
                 continue
+            }
+            if (outing && Tutorial.done(ctx) && outingStepsNow() / Atlas.CRYSTAL_NEED > redBucket) {
+                redBucket = outingStepsNow() / Atlas.CRYSTAL_NEED
+                withContext(Dispatchers.IO) {
+                    GogoLog.addRed(ctx, 1)
+                    GogoLog.log(ctx, LogEntry(System.currentTimeMillis(), Kind.CHEST, "1 red crystal",
+                        "On the Trail, Gogo spotted a red crystal growing by the path and dug it out."))
+                }
+                crystals = GogoLog.redCrystals(ctx) to GogoLog.turquoiseCrystals(ctx)
+                entries = withContext(Dispatchers.IO) { GogoLog.entries(ctx) }
+                Sound.play(Sound.Sfx.FOUND)
+                showBanner("Gogo found a red crystal on the Trail!")
             }
             if (outing) {
                 // Every 400 steps she finds something (the loot itself is rolled when she gets back).
@@ -2272,8 +2360,9 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             }
         }
         // The crystals in the bag, always on show after the tutorial (Raphael, 2026-12-11), left of the menu column.
-        if (tutOver && !panelOpen) {
-            Row(Modifier.align(Alignment.TopEnd).padding(top = 12.dp, end = 96.dp).clip(RoundedCornerShape(14.dp))
+        if (tutOver && !panelOpen) Column(Modifier.align(Alignment.TopEnd).padding(top = 12.dp, end = 96.dp),
+            horizontalAlignment = Alignment.End) {
+            Row(Modifier.clip(RoundedCornerShape(14.dp))
                 .background(HudBrown.copy(alpha = 0.88f)).border(1.5.dp, Gold.copy(alpha = 0.8f), RoundedCornerShape(14.dp))
                 .clickable { Sound.play(Sound.Sfx.CLICK); openInventory() }.padding(horizontal = 10.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically) {
@@ -2283,12 +2372,24 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 Image(painterResource(R.drawable.ui_ic_crystal), "Turquoise crystals", Modifier.size(22.dp))
                 Text(" ${crystals.second}", color = HudCream, fontWeight = FontWeight.Bold, fontSize = 15.sp, style = TextStyle(fontFeatureSettings = "lnum"))
             }
+            // How many red crystals this Location still hides (Raphael, 2026-12-11). Not on a Trail, where there's no end.
+            val hereLoc = Atlas.locationOf(place)
+            if (hereLoc != null && place != Places.TRAIL) {
+                val left = remember(atlasTick, hereLoc, crystals) { Atlas.poolLeft(ctx, hereLoc) }
+                Text(if (left > 0) "Red crystals left here: $left" else "No red crystals left here",
+                    color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                    style = TextStyle(fontFeatureSettings = "lnum"),
+                    modifier = Modifier.padding(top = 3.dp).clip(RoundedCornerShape(8.dp)).background(Color.Black.copy(alpha = 0.5f))
+                        .padding(horizontal = 8.dp, vertical = 2.dp))
+            }
         }
         // On a Trail: where she's going, and how far. Hidden behind open windows (it peeked over the Crafting scroll).
         if (place == Places.TRAIL && !panelOpen) {
             val frac = if (dest != null && !trailExploring) ((outingSteps - trailStartSteps).toFloat() / TRAIL_STEPS).coerceIn(0f, 1f)
                 else Atlas.leyFrac(ctx, GogoLog.explorerPoints(ctx) + liveSinceSync)
             val label = when {
+                dest == null && Atlas.lineChoiceDue(ctx) ->
+                    "${nf.format(Atlas.stepsSaved(ctx, GogoLog.explorerPoints(ctx) + liveSinceSync))} steps saved · pick your next Ley Line"
                 dest == null -> "The curse blocks the way… she walks the edge of the fog"
                 trailExploring -> "Ley line toward ${dest.name}"
                 else -> "${here.name}  →  ${dest.name}"
@@ -2296,7 +2397,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             // Tap: how many steps are left, and what makes the line grow (Raphael, 2026-12-10).
             Column(Modifier.align(Alignment.TopCenter).padding(top = 14.dp).width(260.dp)
                 .clip(RoundedCornerShape(12.dp)).background(HudBrown.copy(alpha = 0.85f))
-                .clickable { Sound.play(Sound.Sfx.CLICK); leyInfo = true }.padding(horizontal = 12.dp, vertical = 6.dp),
+                .clickable { Sound.play(Sound.Sfx.CLICK); if (Atlas.lineChoiceDue(ctx)) lineAsk = true else leyInfo = true }
+                .padding(horizontal = 12.dp, vertical = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(label, color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1)
                 Spacer(Modifier.height(4.dp))
@@ -2355,6 +2457,34 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             }
         }
 
+        /** The switch moves to [m]: what she says, the first-time asks, and the manual's first opening. */
+        fun switchMode(m: Mode) {
+            setAutoExplore(false)
+            mode = m
+            GogoLog.setMode(ctx, m)
+            tutTick++
+            Sound.play(Sound.Sfx.CLICK)
+            val brewing = Craft.brewing(ctx) != null
+            if (System.currentTimeMillis() > holdUntil) say(when {
+                m == Mode.FOCUS -> Trips.modeFocus()
+                brewing -> Trips.brewWaits()
+                !idleCapped && Tutorial.done(ctx) && Atlas.roam(ctx) == Atlas.Roam.AREA -> Trips.searchArea()
+                else -> Trips.modeExplore(idleCapped)
+            })
+            // First Explore without step permission: ask once, with the reason.
+            if (m == Mode.EXPLORE && !stepPerm && Signals.hasStepSensor(ctx) && !prefs.getBoolean("askedStepsExplore", false)) {
+                prefs.edit().putBoolean("askedStepsExplore", true).apply()
+                askStepsForExplore = true
+            }
+            // The first mode change after the tutorial opens the explanation once.
+            if (Tutorial.done(ctx) && !prefs.getBoolean("modesHelpSeen", false)) {
+                prefs.edit().putBoolean("modesHelpSeen", true).apply()
+                manualAt = "core"
+                showModes = true
+            }
+            interrupt++
+        }
+
         // Bottom left: the research still and the step dial.
         CompositionLocalProvider(LocalDensity provides hudDensity) {
         Row(Modifier.align(Alignment.BottomStart).padding(start = 6.dp, bottom = 8.dp), verticalAlignment = Alignment.Bottom,
@@ -2394,9 +2524,17 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 else if (legOn) "Ley line to Mouhtsue · ${Tutorial.LEG - legSteps} steps left" to legSteps / Tutorial.LEG.toFloat()
                 else if (sa != null && sa == place && !outing && mode == Mode.EXPLORE) {
                     val nx = Atlas.locationOf(sa)?.let { Atlas.nextLocked(ctx, it) }
-                    (if (searchFrac >= 1f) "Found it!" else if (nx != null) "Path to ${nx.inText}" else "Looking for the red crystal") to searchFrac
+                    (if (searchFrac >= 1f) "Found it!" else if (nx != null) "Path to ${nx.inText}"
+                        else "Red crystal · ${Atlas.locationOf(sa)?.let { Atlas.poolLeft(ctx, it) } ?: 0} left here") to searchFrac
                 } else null
             ModeSwitch(mode, modeSub, realToday >= GogoLog.WALK_BOOST_STEPS, progress = purifyBar, search = searchBar,
+                undisturbed = undisturbed && mode == Mode.FOCUS && !walking && !outside,
+                roam = if (mode == Mode.EXPLORE && Tutorial.done(ctx) && !autoExplore) when (Atlas.roam(ctx)) {
+                    Atlas.Roam.AREA -> "Local area"
+                    Atlas.Roam.TRAIL -> "Trail"
+                    null -> null
+                } else null,
+                onRoam = { Sound.play(Sound.Sfx.CLICK); roamAsk = true },
                 searchPrompt = if (legOn && !journeyOn) "Shake your phone or walk with it to reach Mouhtsue" else null) { m ->
                 if (m == mode && autoExplore) {
                     // Explore tapped during a walk that switched it on: stay in Explore afterwards.
@@ -2404,34 +2542,22 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     Sound.play(Sound.Sfx.CLICK)
                     say("Then I'll keep exploring after this walk!")
                     interrupt++
+                } else if (m == Mode.EXPLORE && Tutorial.done(ctx) && !walking && !outing && place != Places.TRAIL &&
+                    (m == mode || Atlas.roam(ctx) == null || (Atlas.roam(ctx) == Atlas.Roam.AREA && !Atlas.areaWork(ctx, here)))) {
+                    // Search here, or go on a Trail (Raphael, 2026-12-11)? Asked the first time, then remembered; a tap
+                    // on Explore while it is on (or on the choice tag above the switch) asks again. With nothing left
+                    // to search here, she sets out and the player is told why.
+                    Sound.play(Sound.Sfx.CLICK)
+                    if (Atlas.areaWork(ctx, here)) roamAsk = true
+                    else {
+                        Atlas.setRoam(ctx, Atlas.Roam.TRAIL)
+                        if (m != mode) switchMode(m)
+                        areaEmpty = here
+                    }
                 } else if (m == mode) {
                     // Already on: nothing changes, but the tutorial looks again at what it should say.
                     tutTick++
-                } else if (m != mode) {
-                    setAutoExplore(false)
-                    mode = m
-                    GogoLog.setMode(ctx, m)
-                    tutTick++
-                    Sound.play(Sound.Sfx.CLICK)
-                    val brewing = Craft.brewing(ctx) != null
-                    if (System.currentTimeMillis() > holdUntil) say(when {
-                        m == Mode.FOCUS -> Trips.modeFocus()
-                        brewing -> Trips.brewWaits()
-                        else -> Trips.modeExplore(idleCapped)
-                    })
-                    // First Explore without step permission: ask once, with the reason.
-                    if (m == Mode.EXPLORE && !stepPerm && Signals.hasStepSensor(ctx) && !prefs.getBoolean("askedStepsExplore", false)) {
-                        prefs.edit().putBoolean("askedStepsExplore", true).apply()
-                        askStepsForExplore = true
-                    }
-                    // The first mode change after the tutorial opens the explanation once.
-                    if (Tutorial.done(ctx) && !prefs.getBoolean("modesHelpSeen", false)) {
-                        prefs.edit().putBoolean("modesHelpSeen", true).apply()
-                        manualAt = "core"
-                        showModes = true
-                    }
-                    interrupt++
-                }
+                } else switchMode(m)
             }
             val helpGlow = remember(tutTick, atlasTick, storyTick) { !Tutorial.done(ctx) }
             // A dot and a pulse while a page of the manual has opened and hasn't been read (Raphael, 2026-12-10).
@@ -2445,6 +2571,52 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 showModes = true
             }
         }
+        }
+
+        if (roamAsk) RoamAsk(here, Atlas.nextLocked(ctx, here), Atlas.poolLeft(ctx, here), Atlas.roam(ctx),
+            onPick = { r ->
+                roamAsk = false
+                Atlas.setRoam(ctx, r)
+                if (mode != Mode.EXPLORE) switchMode(Mode.EXPLORE)
+                else {
+                    Sound.play(Sound.Sfx.CLICK)
+                    if (System.currentTimeMillis() > holdUntil) say(if (r == Atlas.Roam.AREA) Trips.searchArea() else Trips.modeExplore(idleCapped))
+                    interrupt++
+                }
+            },
+            onCancel = { roamAsk = false })
+        // The next ley line waits for a pick (Raphael, 2026-12-11): asked once each time the app comes up, when no
+        // lesson or window is in the way; the Trail bar and the map ask too.
+        val lineDue = remember(atlasTick, entries, tutTick, isResumed) {
+            Tutorial.done(ctx) && Tutorial.chestLessonDone(ctx) && (Tutorial.flag(ctx, "infDone") || Mend.full(ctx, Places.GROVE)) &&
+                Atlas.lineChoiceDue(ctx)
+        }
+        LaunchedEffect(isResumed) { if (!isResumed) lineOffered = false }
+        if (lineDue && !lineOffered && isResumed && !titleUp && !(showGrimoire || showCraft || showInventory || showSteps || showSettings || showLog) && !roamAsk && !showMap && !chapterCard && storyShown == null) {
+            LaunchedEffect(Unit) { delay(1_200); lineOffered = true; lineAsk = true }
+        }
+        if (lineAsk && lineDue) {
+            val pts = GogoLog.explorerPoints(ctx) + liveSinceSync
+            LineAsk(Atlas.frontier(ctx), Atlas.stepsSaved(ctx, pts), Atlas.leySpan(ctx) ?: 0L,
+                onPick = { loc ->
+                    lineAsk = false
+                    Sound.play(Sound.Sfx.CLICK)
+                    Atlas.setTarget(ctx, loc.id)
+                    atlasTick++
+                    showBanner("The Ley Line grows toward ${loc.name}!", always = true)
+                    // The saved steps count at once: if they are enough, the Location opens now.
+                    scope.launch { refresh(liveCounter.takeIf { it >= 0 }, holdWalk = walking || outing); atlasTick++ }
+                },
+                onLater = { lineAsk = false })
+        }
+        // Nothing left to dig here: once a window that says where more red crystals are, then a short note each time.
+        val empty = areaEmpty
+        if (empty != null) LaunchedEffect(empty) {
+            if (Tutorial.seenFirst(ctx, Tutorial.AREA_EMPTY_HINT)) {
+                showBanner("No red crystals left in ${empty.name} · Gogo goes on a Trail to find more", always = true)
+                areaEmpty = null
+            }
+            tutTick++
         }
 
         if (showModes) ManualBook(manualAt, researchLv.level, mode, onClose = { showModes = false; manualTick++ },
@@ -2470,10 +2642,17 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             }
             MapPanel(
                 st, focus = mapFocus,
-                onTarget = { Atlas.setTarget(ctx, it); atlasTick++ },
+                onTarget = {
+                    Atlas.setTarget(ctx, it)
+                    atlasTick++
+                    // A ley line picked in the fog: the steps saved for it count now, and may open it at once.
+                    scope.launch { refresh(liveCounter.takeIf { c -> c >= 0 }, holdWalk = walking || outing); atlasTick++ }
+                },
                 onWalkThere = { id ->
                     Sound.play(Sound.Sfx.CLICK)
                     Atlas.setTarget(ctx, id)
+                    // Walking somewhere is a Trail: Explore sets out, it doesn't stay to search here.
+                    Atlas.setRoam(ctx, Atlas.Roam.TRAIL)
                     atlasTick++
                     // Picked on the Map: Explore stays on after this walk, even if your steps switched it on.
                     setAutoExplore(false)
@@ -2998,20 +3177,20 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             journeyOn
         val tutFree = !showWelcome && !titleUp && isResumed && replay == null && !otherWindow && walkPage == null && brewAsk == null && useAsk == null &&
             !eraseAsk && !askStepsForExplore && narrText == null && talkLine == null && storyShown == null && !chapterCard &&
-            findsShown == null && greetPending == null && !greeting
+            findsShown == null && greetPending == null && !greeting && !roamAsk && !lineAsk
         if (tutFree) {
             // While she teleports to the Scene picked on the map, the window waits (it would say "Open the map" again).
             val moving = teleLock || anim == Anim.TELEPORTING
             // The home pin's window waits until a Location card shows its first emerald.
             val pinUp = showMap && TutorialTargets.rects.containsKey(Tutorial.PIN_HINT)
             val h = remember(tutTick, pinUp, place, mode, outing, showMap, searchAt != null, storyTick, atlasTick, crystals, tutPurify != null, moving,
-                    invNew, grimNew, craftNew, stepsNew, logNew, tutPaused, chestsPending, legOn) {
+                    invNew, grimNew, craftNew, stepsNew, logNew, tutPaused, chestsPending, legOn, areaEmpty) {
                 if (moving) null
                 else Tutorial.hint(ctx, place, mode, outing, showMap, searchAt != null, tutPurify != null)
                     // After the tutorial: the first time something new waits in a menu, the finger shows where (Raphael, 2026-12-10).
                     // Then the chest lesson (Raphael, 2026-12-11), then the first-time hints.
                     ?: if (showMap) (if (pinUp) Tutorial.pinHint(ctx) else null)
-                    else if (tutPaused) null else Tutorial.chestHint(ctx, chestsPending) ?: Tutorial.infusionHint(ctx, place, chestsPending) ?: Tutorial.firstHint(ctx, inv = invNew, story = storyNew.isNotEmpty(),
+                    else if (tutPaused) null else Tutorial.chestHint(ctx, chestsPending) ?: Tutorial.infusionHint(ctx, place, chestsPending) ?: Tutorial.areaEmptyHint(ctx, areaEmpty) ?: Tutorial.firstHint(ctx, inv = invNew, story = storyNew.isNotEmpty(),
                         kinds = newDiscIds.mapNotNull { Discoveries.byId(it)?.kind }.toSet(), craft = craftNew, steps = stepsNew, log = logNew)
             }
             // A window that waits for the player holds her in her slow front idle (Raphael, 2026-12-10).
@@ -3025,6 +3204,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                         h.diagram -> Tutorial.setFlag(ctx, "legRead") // the last stretch starts counting now
                         h.first == Tutorial.CHEST_HINT -> openSteps()
                         h.first == Tutorial.INFUSION_HINT -> { Tutorial.findInfusion(ctx); craftTick++; openCraft() }
+                        h.first == Tutorial.AREA_EMPTY_HINT -> { Tutorial.seeFirst(ctx, Tutorial.AREA_EMPTY_HINT); areaEmpty = null }
                         else -> h.first?.let { Tutorial.seeFirst(ctx, it) }
                     }
                     tutTick++

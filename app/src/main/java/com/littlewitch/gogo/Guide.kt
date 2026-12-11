@@ -121,8 +121,11 @@ object Guide {
             red > 0 && mode != Mode.FOCUS -> "Switch to Focus to purify a red crystal into turquoise!"
             red > 0 -> { doing = true; "Stay in Focus: Gogo purifies 1 red crystal every ${GogoLog.PURIFY_MIN} minutes." }
             chests > 0 -> "Open your chest in Steps to get red crystals!"
-            mode != Mode.EXPLORE -> "Switch to Explore to find red crystals!"
-            else -> { doing = true; "Gogo is exploring. Her steps earn chests of red crystals!" }
+            // Each Location holds only so many red crystals; the Trails have more (Raphael, 2026-12-11).
+            mode != Mode.EXPLORE -> Atlas.locationOf(place)?.let { Atlas.poolLeft(ctx, it) }?.takeIf { it > 0 }
+                ?.let { "Switch to Explore and pick Explore local area: $it red crystals are hidden in this Location!" }
+                ?: "Switch to Explore and pick Explore a Trail: Gogo finds red crystals on the way!"
+            else -> { doing = true; "Gogo is exploring. She finds red crystals, and her steps earn chests!" }
         }
         return Here(dmg.action, listOf(why, "In Focus, Gogo purifies 1 red crystal into 1 turquoise crystal every ${GogoLog.PURIFY_MIN} minutes."),
             action, doing, Mend.stage(ctx, place), cost, turq, red)
@@ -138,8 +141,14 @@ object Guide {
         return Here("Open the next place", listOf(
             "A red crystal blocks the way to $name.",
             "In Explore, Gogo searches for it: about $mins minutes, faster when you walk with your phone."),
-            if (mode == Mode.EXPLORE) "Gogo is searching. Watch the bar above the switch!" else "Switch to Explore to search for the way to $name!",
-            doing = mode == Mode.EXPLORE)
+            when {
+                // Explore set to "Explore a Trail" doesn't search here (Raphael, 2026-12-11): say how to change it.
+                Atlas.roam(ctx) == Atlas.Roam.TRAIL && mode == Mode.EXPLORE -> "Tap the \"Trail\" tag above the switch and pick Explore local area!"
+                Atlas.roam(ctx) == Atlas.Roam.TRAIL -> "Switch to Explore, then tap the \"Trail\" tag above it and pick Explore local area!"
+                mode == Mode.EXPLORE -> "Gogo is searching. Watch the bar above the switch!"
+                else -> "Switch to Explore to search for the way to $name!"
+            },
+            doing = mode == Mode.EXPLORE && Atlas.roam(ctx) != Atlas.Roam.TRAIL)
     }
 
     /** After Chapter 1's tea: the last pages of the chapter, then what comes next. */
