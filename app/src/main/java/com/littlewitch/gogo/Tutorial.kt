@@ -330,7 +330,10 @@ object Tutorial {
                     /** An explanation that locks the game behind it until its button is pressed (Raphael, 2026-12-11). */
                     val modal: Boolean = false,
                     /** Draw the two Locations joined by a ley line at the top of the window. */
-                    val diagram: Boolean = false)
+                    val diagram: Boolean = false,
+                    /** Sit near the middle right, beside the menu, instead of top left (Raphael, 2026-12-11: the snack
+                     *  windows talk about Craft, and nothing happens mid-screen then, so they may cover Gogo). */
+                    val right: Boolean = false)
 
     // ---- First-time hints (Raphael, 2026-12-10): once each, after the tutorial, the first time something new waits
     // in a menu. The finger points at the menu, and the window says what is in it.
@@ -428,15 +431,15 @@ object Tutorial {
             }
             // The road to Mouhtsue: the Craft window has its own note while it is open (CraftPanel's tutorial line).
             Step.Craft -> if (mapOpen) null else Hint("craft", "Next stop: Mouhtsue, two valleys away! Gogo needs food for the road. She has what she needs for 3 trail snacks.",
-                "Open Craft and make 3 trail snacks.",
+                "Open Craft and make 3 trail snacks.", side = true, right = true,
                 explain = "Craft turns what Explore finds into teas, potions and snacks! Brews usually take Focus time, but these snacks are ready at once.")
             Step.LastLeg -> if (mapOpen || legRead(ctx)) null else Hint(null,
                 "The snacks carried Gogo 1,500 steps along the ley line! Only $LEG steps left to Mouhtsue.",
                 "Walk with your phone, or shake it, to bring her there!",
-                ok = "Let's go!", modal = true, diagram = true,
+                ok = "Let's go!", modal = true, diagram = true, right = true,
                 explain = "Every step you take with your phone moves Gogo on! Each shake gives a few steps. In Explore, she also walks slowly by herself.")
             Step.Eat -> if (mapOpen) null else Hint("craft", "Each snack gives Gogo 500 steps right away! Every step brings her closer to Mouhtsue.",
-                "Open Craft and tap the Use button on each snack.")
+                "Open Craft and tap the Use button on each snack.", side = true, right = true)
         }
     }
 
@@ -505,7 +508,16 @@ fun TutorialOverlay(hint: Tutorial.Hint, gogoX: Float? = null, onMap: Boolean = 
             Modifier.offset { IntOffset(x.roundToInt(), y.roundToInt()) }.width(with(density) { ww.toDp() })
                 .onGloballyPositioned { winH = it.size.height }
         } else if (onMap) Modifier.offset { IntOffset((16 * dp).roundToInt(), (96 * dp).roundToInt()) }.width(300.dp)
-        else if (hint.first == null) {
+        else if (hint.right) {
+            // Beside the menu, centred on the screen's height, over Gogo if need be; clear of the finger when it points
+            // at a menu button from the left.
+            val gapR = if (hint.target != null && hint.side) 56 * dp else 10 * dp
+            val ww = 320 * dp
+            val x = (menuLeft - gapR - ww).coerceAtLeast(8 * dp)
+            val y = ((screenH - winH) / 2f).coerceAtLeast(64 * dp)
+            Modifier.offset { IntOffset(x.roundToInt(), y.roundToInt()) }.width(with(density) { ww.toDp() })
+                .onGloballyPositioned { winH = it.size.height }
+        } else if (hint.first == null) {
             // Small windows sit top left, under the Open map and Quest tabs and under the mending card when there is one
             // (Raphael, 2026-12-10). If the finger points at something up there, the window moves to its right instead.
             val tabs = TutorialTargets.rects["map"]?.bottom ?: (100 * dp)
