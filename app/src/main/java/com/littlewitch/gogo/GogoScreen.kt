@@ -2592,7 +2592,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 Atlas.lineChoiceDue(ctx)
         }
         LaunchedEffect(isResumed) { if (!isResumed) lineOffered = false }
-        if (lineDue && !lineOffered && isResumed && !titleUp && !panelOpen && !roamAsk && !showMap && !chapterCard && storyShown == null) {
+        if (lineDue && !lineOffered && isResumed && !titleUp && !(showGrimoire || showCraft || showInventory || showSteps || showSettings || showLog) && !roamAsk && !showMap && !chapterCard && storyShown == null) {
             LaunchedEffect(Unit) { delay(1_200); lineOffered = true; lineAsk = true }
         }
         if (lineAsk && lineDue) {
