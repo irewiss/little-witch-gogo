@@ -80,12 +80,11 @@ class MainActivity : ComponentActivity() {
             var started by rememberSaveable { mutableStateOf(skipTitle) }
             // Night lamp: after 10 minutes without a touch the screen dims to save battery; research keeps counting.
             // The first tap only wakes the screen, so it can't press a button you didn't see.
-            var lastTouch by remember { mutableLongStateOf(SystemClock.uptimeMillis()) }
             var lamp by remember { mutableStateOf(false) }
             LaunchedEffect(resumed.value) {
                 while (resumed.value) {
                     delay(15_000)
-                    val idle = SystemClock.uptimeMillis() - lastTouch >= LAMP_AFTER_MS
+                    val idle = Touch.idleMs() >= LAMP_AFTER_MS
                     if (idle != lamp) lamp = idle
                 }
             }
@@ -97,7 +96,7 @@ class MainActivity : ComponentActivity() {
             var crashAsk by remember { mutableStateOf(Crash.pending(this@MainActivity)) }
             Box(Modifier.fillMaxSize().pointerInput(Unit) {
                 awaitPointerEventScope {
-                    while (true) { awaitPointerEvent(PointerEventPass.Initial); lastTouch = SystemClock.uptimeMillis() }
+                    while (true) { awaitPointerEvent(PointerEventPass.Initial); Touch.last = SystemClock.uptimeMillis() }
                 }
             }) {
                 GogoScreen(resumes.intValue, resumed.value, !started, startForce ?: Force.AUTO, startSettings, startPanel)
@@ -112,7 +111,7 @@ class MainActivity : ComponentActivity() {
                 if (lamp) {
                     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.8f))
                         .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
-                            lastTouch = SystemClock.uptimeMillis(); lamp = false
+                            Touch.last = SystemClock.uptimeMillis(); lamp = false
                         }, contentAlignment = Alignment.Center) {
                         Text("Gogo is studying quietly. Tap to wake the screen.", color = Color.White.copy(alpha = 0.5f), fontSize = 16.sp)
                     }
@@ -131,4 +130,12 @@ class MainActivity : ComponentActivity() {
         resumed.value = false
         super.onPause()
     }
+}
+
+/** The last touch anywhere on the game (uptime ms): the night lamp and the Undisturbed bonus both read it. */
+object Touch {
+    @Volatile var last: Long = SystemClock.uptimeMillis()
+    fun idleMs(): Long = SystemClock.uptimeMillis() - last
+    /** No touch for this long with the game on screen: research counts 25% more (Raphael, 2026-12-11). */
+    const val UNDISTURBED_MS = 60_000L
 }

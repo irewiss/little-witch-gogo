@@ -1,0 +1,65 @@
+package com.littlewitch.gogo
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+/**
+ * "Where should Gogo explore?" (Raphael, 2026-12-11). Asked the first time Explore is turned on after the tutorial,
+ * then remembered; tapping Explore while it is on, or the choice tag above the switch, asks again. The last answer is the bright button, so a player
+ * who always picks the same one taps the same spot. A tap outside cancels: the switch stays as it was.
+ */
+@Composable
+fun RoamAsk(loc: Location, nextScene: Place?, left: Int, last: Atlas.Roam?, onPick: (Atlas.Roam) -> Unit, onCancel: () -> Unit) {
+    androidx.activity.compose.BackHandler(onBack = onCancel)
+    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f))
+        .clickable(remember { MutableInteractionSource() }, null, onClick = onCancel), contentAlignment = Alignment.Center) {
+        ScrollWindow(Modifier.width(520.dp).height(290.dp).clickable(remember { MutableInteractionSource() }, null) {},
+            padH = 22.dp, padV = 18.dp) {
+            Text("Where should Gogo explore?", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp,
+                textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
+            Spacer(Modifier.height(10.dp))
+            val area = (if (nextScene != null) "Gogo searches ${loc.name} for the way to ${nextScene.name.replaceFirst("The ", "the ")}, then for red crystals."
+                else "Gogo searches ${loc.name} for red crystals.") + " $left left here!"
+            Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Option("Search here", area, main = last != Atlas.Roam.TRAIL, Modifier.weight(1f)) { onPick(Atlas.Roam.AREA) }
+                Option("Go on a Trail", "Gogo walks to other Locations. She finds red crystals on the way, with no limit!",
+                    main = last == Atlas.Roam.TRAIL, Modifier.weight(1f)) { onPick(Atlas.Roam.TRAIL) }
+            }
+            Text("Gogo remembers your choice. Tap the tag above the switch to change it.", color = Parch.Ink.copy(alpha = 0.6f),
+                fontFamily = Cormorant, fontSize = 14.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 6.dp))
+        }
+    }
+}
+
+@Composable
+private fun Option(title: String, text: String, main: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    Column(modifier.clip(RoundedCornerShape(14.dp)).background(Parch.Ink.copy(alpha = 0.07f)).clickable(onClick = debounced(onClick))
+        .padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(keyWords(text), color = Parch.Ink, fontFamily = Cormorant, fontSize = 16.sp, lineHeight = 19.sp,
+            textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
+        ScrollButton(title, main = main, onClick = onClick)
+    }
+}

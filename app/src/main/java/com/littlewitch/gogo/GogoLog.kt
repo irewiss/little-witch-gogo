@@ -218,6 +218,15 @@ object GogoLog {
         return added
     }
 
+    /** Undisturbed research (Raphael, 2026-12-11): every 4 minutes of it add 1 research minute (+25%), paid at the next sync. */
+    const val UNDISTURBED_MS_PER_BONUS_MIN = 240_000L
+    @Synchronized
+    fun addUndisturbed(ctx: Context, ms: Long) {
+        if (ms <= 0 || Tutorial.paused(ctx)) return
+        val p = prefs(ctx)
+        p.edit().putLong("undistMs", p.getLong("undistMs", 0) + ms).apply()
+    }
+
     /** Minutes of Focus with the app open today (research). */
     fun appMinutesToday(ctx: Context, now: Long = GameClock.now()): Long {
         val p = prefs(ctx)
@@ -464,6 +473,13 @@ object GogoLog {
         if (phoneMin > researchToday) {
             if (!held) addResearch(phoneMin - researchToday, visible() >= WALK_BOOST_STEPS)
             researchToday = phoneMin
+        }
+        // Undisturbed time: a quarter more research, on top of the base minutes (and of the walk boost). It was only
+        // gathered below the daily cap, so it is paid in full; like the walk boost, it is a bonus past the 6 hours.
+        val undist = p.getLong("undistMs", 0)
+        if (undist >= UNDISTURBED_MS_PER_BONUS_MIN) {
+            if (!held) research += undist / UNDISTURBED_MS_PER_BONUS_MIN
+            e.putLong("undistMs", undist % UNDISTURBED_MS_PER_BONUS_MIN)
         }
         // Research purifies red crystals, one every PURIFY_MIN minutes.
         var reds = p.getInt("redCrystals", 0)

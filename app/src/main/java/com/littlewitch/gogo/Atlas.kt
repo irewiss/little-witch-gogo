@@ -210,6 +210,52 @@ object Atlas {
         return next
     }
 
+    // ---- Red crystals in each Location (Raphael, 2026-12-11). "Explore the area" digs them up one by one, but each
+    // Location holds only so many: enough to restore three of every four of its damaged Scenes. The rest comes from
+    // the Trails (new Locations, and the chests that steps earn), so the player has a reason to set out.
+
+    /** Share of a Location's restoring cost that its own red crystals cover. */
+    private const val POOL_SHARE = 0.75
+    /**
+     * How many red crystals [loc] holds in all: 75% of the turquoise its damaged Scenes need to be fully restored.
+     * Scenes the tutorial restores for free (the Glowing Cave, the Observatory, the Lantern Grove) and the Tea
+     * Garden's first stage don't count. Kamouhnarimon 6, Mouhtsue 27, Fukuyamouh 40, Himouhji 13.
+     * The crystals that open its Scenes come out of this too.
+     */
+    fun poolSize(loc: Location): Int {
+        val need = loc.scenes.filter { Mend.mendable(it) && it !in FREE_RESTORE }.sumOf { Mend.fullCost(it) }
+        return (need * POOL_SHARE).toInt()
+    }
+    private val FREE_RESTORE get() = setOf(Places.CAVE, Places.OBSERVATORY, Places.GROVE)
+    fun poolFound(ctx: Context, loc: Location): Int = prefs(ctx).getInt("pool_${loc.id}", 0)
+    fun poolLeft(ctx: Context, loc: Location): Int = (poolSize(loc) - poolFound(ctx, loc)).coerceAtLeast(0)
+    /** One red crystal taken out of [loc]: false (and nothing taken) when none are left there. */
+    @Synchronized
+    fun takeFromPool(ctx: Context, loc: Location): Boolean {
+        if (poolLeft(ctx, loc) <= 0) return false
+        prefs(ctx).edit().putInt("pool_${loc.id}", poolFound(ctx, loc) + 1).apply()
+        return true
+    }
+
+    /** Explorer points one red crystal takes to find in "Explore the area": 10 minutes of Explore, as purifying it takes 10 of Focus. */
+    val CRYSTAL_NEED: Long get() = GogoLog.PURIFY_MIN * GogoLog.IDLE_STEPS_PER_MIN
+
+    /** How far the search for the next red crystal in [at] has got, 0..1. Its own record, apart from the Scene searches. */
+    fun crystalProgress(ctx: Context, at: Place, points: Long): Float {
+        val p = prefs(ctx)
+        if (p.getString("crystalAt", null) != at.id) p.edit().putString("crystalAt", at.id).putLong("crystalBase", points).apply()
+        return ((points - p.getLong("crystalBase", points)).toFloat() / CRYSTAL_NEED).coerceIn(0f, 1f)
+    }
+    fun clearCrystalSearch(ctx: Context) = prefs(ctx).edit().remove("crystalAt").apply()
+
+    /** What Explore does when the switch is turned to it (Raphael, 2026-12-11): search this Location, or set out. */
+    enum class Roam { AREA, TRAIL }
+    /** The player's last answer, or null before the first one (then Explore opens locked Scenes first, as it always did). */
+    fun roam(ctx: Context): Roam? = prefs(ctx).getString("roam", null)?.let { r -> Roam.entries.firstOrNull { it.name == r } }
+    fun setRoam(ctx: Context, r: Roam) = prefs(ctx).edit().putString("roam", r.name).apply()
+    /** "Explore the area" has something to do in [loc]: a locked Scene to open, or red crystals left. */
+    fun areaWork(ctx: Context, loc: Location): Boolean = nextLocked(ctx, loc) != null || poolLeft(ctx, loc) > 0
+
     // ---- player choices
     /** A Location tapped on the Map: walks head there (or the ley line grows there). 0 = none, she wanders. */
     fun target(ctx: Context): Int = prefs(ctx).getInt("target", 0)

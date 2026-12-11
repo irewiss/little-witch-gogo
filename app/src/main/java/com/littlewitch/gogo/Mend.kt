@@ -98,6 +98,9 @@ object Mend {
         return null
     }
 
+    /** Turquoise a Scene needs from stage 0 to fully restored (the Tea Garden: its last two stages, after the tutorial's). */
+    fun fullCost(p: Place): Int = if (p == Places.TEA_GARDEN) TEA_COSTS.drop(1).sum() else COSTS.sum()
+
     /** Sets the next stage's crystals into the circle. Returns the new stage, or null when it can't. */
     @Synchronized
     fun mend(ctx: Context, p: Place): Int? {

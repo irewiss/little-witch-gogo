@@ -33,12 +33,14 @@ object Manual {
         "Gogo stays where she is and studies. Time with the app open in Focus is her study time, and it raises her Research level.",
         "If you allow screen time in Settings, time in your other apps counts as study time too. Research counts for at most 6 hours a day.",
         "Every 10 minutes of study, she purifies one red crystal from her bag. The bar above the switch shows how far she has got.",
+        "Undisturbed: with the game on screen and no touch for a minute, study time counts 25% more. A tag above the switch shows it. The dimmed night screen counts too.",
         "Brews in Craft only move forward in Focus.",
         "When the phone is charging, she naps.",
     )
     val EXPLORE_POINTS = listOf(
-        "If a Scene of the Location is still locked, Gogo searches the place she is in for the red crystal that blocks the way.",
-        "When every Scene of the Location is open, she walks the Trails. Her steps raise her Explorer level, grow the ley lines, find items and open the daily chests.",
+        "The first time you turn on Explore, you choose: Search here, or Go on a Trail. Gogo remembers it. Tap the tag above the switch to change it.",
+        "Search here: Gogo opens the locked Scenes of this Location, then digs up its red crystals, one every 10 minutes. Each Location holds only so many; the top right of the screen shows how many are left.",
+        "Go on a Trail: she walks the ley lines to other Locations. She finds a red crystal every 670 steps on the way, with no limit. Her steps raise her Explorer level, grow the ley lines, find items and open the daily chests.",
         "With the phone still and the app open, she walks on her own: up to 6,000 steps a day (90 minutes). When those are used up, she goes home, and shaking the phone teleports her to another Scene.",
         "Your real steps always count, with no daily limit, and they count 25% more. When you walk with the phone, she switches to Explore by herself, and back to Focus after the walk.",
     )
@@ -58,7 +60,7 @@ object Manual {
             "Each Location on the map has several Scenes: the places where Gogo spends her time. When Gogo first reaches a Location, only one of its Scenes is open.",
             listOf(
                 Block.P("A red crystal has grown over the way from each Scene to the next. To open the next Scene, Gogo has to find that crystal."),
-                Block.P("Put the switch on Explore in the last open Scene. Gogo searches it, and the bar just above the switch shows how close she is: Gogo's head moves along it. When the bar is full, she finds the crystal, the way to the next Scene opens, and she keeps the crystal in her bag."),
+                Block.P("Put the switch on Explore, pick Search here, and go to the last open Scene. Gogo searches it, and the bar just above the switch shows how close she is: Gogo's head moves along it. When the bar is full, she finds the crystal, the way to the next Scene opens, and she keeps the crystal in her bag."),
                 Block.P("Then open the map and tap the new Scene to go there."),
                 Block.Points(listOf(
                     "In Kamouhnarimon, Gogo's home, a search takes between a few seconds and half a minute.",
@@ -92,7 +94,7 @@ object Manual {
                 Block.P("In Focus, Gogo purifies one red crystal from her bag every 10 minutes of study. The bar above the switch shows how far she has got. In the tutorial, each purification takes a few seconds and cleans the Scene at once."),
                 Block.P("Purifying has no daily limit: it goes on in Focus even after Research is done for the day (6 hours). Only Research levels stop at 6 hours."),
                 Block.P("After the tutorial, the top right of the screen shows how many red and turquoise crystals Gogo has. Tap it to open the Inventory."),
-                Block.P("Red crystals come from Explore: from the searches that open Scenes, and from the daily step chests."),
+                Block.P("Red crystals come from Explore: from Search here (each Location holds only enough to restore three of every four of its damaged Scenes), from the Trails (one every 670 steps), and from the daily step chests."),
                 Block.P("Turquoise crystals mend damaged Scenes at their Magic Circle, and some recipes in Craft need them."),
                 Block.P("Every second red crystal she purifies frees a memory of someone the curse took, at most 2 a day. These memories move the story forward."),
                 Block.Says("Hot tea, a quiet room, and one crystal at a time."),
@@ -138,11 +140,11 @@ object Manual {
             ), opens = { ctx, _ -> Tutorial.flag(ctx, "road") && Tutorial.flag(ctx, "walkRead") || afterTutorial(ctx) }),
 
         Page("trails", "Trails", R.drawable.ui_ic_steps,
-            "Trails are the paths between Locations. When every Scene of a Location is open, Explore sends Gogo out on one.",
+            "Trails are the paths between Locations. Pick Go on a Trail when you turn on Explore, and Gogo sets out on one.",
             listOf(
                 Block.P("She walks toward the Location you picked on the map, or toward a random open one. About 300 steps later she arrives. She explores a Scene there for a while, then sets off on the next Trail."),
                 Block.P("If the Location ahead is still in the fog, she walks the ley line toward it until it opens."),
-                Block.P("On the way she finds things, about once every 400 steps."),
+                Block.P("On the way she finds things, about once every 400 steps, and a red crystal every 670 steps."),
                 Block.P("If she went out because you walked while the switch was on Focus, she keeps walking for 2 or 3 minutes after you stop, then goes home and studies again."),
                 Block.P("Gogo is afraid of cold water, so she jumps over every puddle on the path."),
                 Block.Says("Puddles are the worst part of every Trail. I jump. Every time."),

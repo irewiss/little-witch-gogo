@@ -219,6 +219,13 @@ object Trips {
         "Research time! I'll be at my desk.",
     ).pick()
 
+    /** "Explore the area" picked: she stays and searches this Location. */
+    fun searchArea(): String = listOf(
+        "I'll search every corner here. Red crystals like to hide under things.",
+        "Staying close to home, then. Let me get my magnifying glass!",
+        "Right here? Fine. If there's a red crystal around, I'll dig it up.",
+    ).pick()
+
     fun modeExplore(tired: Boolean): String = if (tired) listOf(
         "My legs are done for today... Shake the phone and I'll teleport somewhere!",
         "I've walked all I can today. A good shake will send me places, though.",
