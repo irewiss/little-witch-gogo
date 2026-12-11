@@ -34,8 +34,28 @@ enum class Anim(
      */
     val holds: DoubleArray = DoubleArray(0),
 ) {
-    /** Standing, facing you, blinking (Raphael's sheet 6, 2026-12-09). The portraits use frame 1. */
-    IDLE("idle", 8, 483, holds = doubleArrayOf(6.0, 1.0, 1.0, 0.6, 1.0, 3.0, 1.0, 2.0)),
+    /**
+     * Standing, looking around calmly (Raphael's clean GIF, 2026-12-11; replaces the sheet-6 idle everywhere).
+     * Every pose holds 3 to 4 s (Raphael): frameMs is 304 ms, so 10 = 3.0 s and 13 = 4.0 s. She breathes during the holds.
+     * Frames 3 and 6 are in-betweens (head turning to the next pose): about 0.6 s, so the turns read as movement.
+     * The portraits use frame 1. Never mirrored: the crystal eye stays on her left eye.
+     */
+    IDLE("idle", 8, 483, directional = true, holds = doubleArrayOf(13.0, 11.0, 2.0, 12.0, 11.0, 2.0, 12.0, 11.5)),
+    /**
+     * A happy wave hello (Raphael's GIF, 2026-12-11): the first time she arrives in a Scene, when you open the game
+     * (once its windows are closed), and as the other tap reaction. Never mirrored.
+     */
+    WAVE("wave", 8, 483, directional = true, holds = doubleArrayOf(2.0, 1.0, 1.0, 1.5, 1.5, 1.3, 1.2, 4.0)),
+    /**
+     * Tapped (Raphael's GIF, 2026-12-11): startled, she looks down at her robe, brushes it off, huffs, and settles.
+     * Quick reaction frames, holds on the startle and the huff. Never mirrored.
+     */
+    TAP("tap", 8, 483, directional = true, holds = doubleArrayOf(1.2, 2.6, 1.4, 1.4, 2.2, 3.2, 1.6, 3.0)),
+    /**
+     * Her second idle (Raphael's GIF, 2026-12-11), cycled with [IDLE]: a pause, a sigh, a yawn, then she shifts her
+     * weight and balances on one foot in quick frames, and settles with a content puff.
+     */
+    IDLE2("idle2", 8, 483, directional = true, holds = doubleArrayOf(10.0, 3.0, 3.5, 1.4, 1.4, 1.6, 3.0, 6.0)),
     /** Research at her desk, writing (Raphael's sheet, 2026-12-05). Alternates with [RESEARCH_THINK]. */
     READING("research_write", 8, 474, baseMs = 200, holds = doubleArrayOf(1.0, 1.0, 1.0, 1.6, 1.0, 1.0, 1.0, 1.4)),
     /** Research at her desk: she lifts her head and thinks, then goes back to the book. */
@@ -157,8 +177,15 @@ enum class Anim(
         holds = doubleArrayOf(1.5, 1.0, 1.0, 3.0, 1.5, 1.0, 3.0, 2.0)),
     ;
 
+    /**
+     * A tap may cut these short with [TAP]: calm, repeating moments. Story beats (teleport, finds, chests, level-ups,
+     * spells learned, brew results, the search, waking up) always play to the end.
+     */
+    val pokeable: Boolean get() = this in setOf(IDLE, IDLE2, THINKING, READING, RESEARCH_THINK, WRITE, EATING, TEA2,
+        CAST_SPELL, SWEEP, MIX_POTION, BREW_V2, BREWING, CRAFT)
+
     /** Long holds breathe: a slight bob from the feet while the pose waits (drawn in Scene.drawActors). */
-    val breathes: Boolean get() = this == MAGNIFY
+    val breathes: Boolean get() = this == MAGNIFY || this == IDLE || this == IDLE2
 
     /**
      * All animations but the walks play slower: 25% (Raphael, 2026-12-08), then 35% slower again (2026-12-10).

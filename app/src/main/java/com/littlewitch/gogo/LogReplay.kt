@@ -49,7 +49,7 @@ fun replayAnim(ctx: Context, e: LogEntry): Anim {
         Kind.PHONE, Kind.DAY -> if (soft) Anim.WRITE else Anim.READING
         Kind.CHARGE -> Anim.SLEEPING
         Kind.WAKE -> Anim.STRETCHING
-        Kind.HELLO -> Anim.IDLE
+        Kind.HELLO -> Anim.WAVE
         Kind.FRIEND -> Anim.POUIC_IDLE
         Kind.LEVEL -> Anim.CELEBRATE
         Kind.CHEST -> if (e.signal.contains("research") || e.signal.startsWith("Memory fragment")) Anim.PURIFY else Anim.CHEST

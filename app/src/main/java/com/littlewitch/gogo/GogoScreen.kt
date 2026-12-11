@@ -135,6 +135,8 @@ private val BREW_RESULTS = setOf(Anim.BREW_V2_OK, Anim.BREW_V2_FAIL, Anim.CRAFT_
 private const val STEP_GOAL = 5000L
 /** Teleport frames up to her vanishing; the rest is her arrival. */
 private const val TELEPORT_GONE = 18
+/** Away this long, she waves hello when you open the game (Raphael, 2026-12-11). */
+private const val GREET_AWAY_MS = 10 * 60_000L
 private const val POUIC_LAG = 55
 /** Indoors Pouic stays this far to Gogo's left (image pixels), facing her. */
 private const val POUIC_HOME_DX = -250f
@@ -380,6 +382,20 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     var storyOn by remember { mutableStateOf<String?>(null) }
     var stretchPending by remember { mutableStateOf(false) }
     var tapPending by remember { mutableStateOf(false) }
+    /** Tapped: she plays her tap reaction next ([Anim.TAP]). Taps within [pokeQuietUntil] only make the tap sound. */
+    var pokePending by remember { mutableStateOf(false) }
+    /** Which tap reaction plays: the cape check or the wave (Raphael, 2026-12-11). */
+    var pokeAnim by remember { mutableStateOf(Anim.TAP) }
+    /**
+     * A wave hello waits until no window is open (Raphael, 2026-12-11): the line she says while waving, then maybe a
+     * check-in line after it. [greeting] is true while she waves: the tutorial window waits for her.
+     */
+    var greetPending by remember { mutableStateOf<List<String>?>(null) }
+    var greeting by remember { mutableStateOf(false) }
+    var greetAfter by remember { mutableStateOf<String?>(null) }
+    /** No window, story, pop-up or teleport on screen: a wave can play. Set from the UI. */
+    var screenCalm by remember { mutableStateOf(false) }
+    var pokeQuietUntil by remember { mutableLongStateOf(0L) }
     var interrupt by remember { mutableIntStateOf(0) }
     var showLog by remember { mutableStateOf(startPanel == "log") }
     var showInventory by remember { mutableStateOf(startPanel == "inventory") }
@@ -454,9 +470,10 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
 
     var bubbleMs by remember { mutableLongStateOf(4_500L) }
     var holdUntil by remember { mutableLongStateOf(0L) }
-    fun say(text: String, ms: Long = 4_500L) {
+    fun say(text: String, ms: Long = 4_500L, force: Boolean = false) {
         // No bubbles during the tutorial: its window covers them, and the player should read the tutorial first.
-        if (Tutorial.quiet(ctx)) return
+        // A wave hello is said anyway: the tutorial window waits for it.
+        if (Tutorial.quiet(ctx) && !force) return
         bubble = text
         bubbleMs = ms
         bubbleId++
@@ -698,9 +715,15 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 tod = forceTod ?: timeOfDayNow(),
                 phoneMinutesToday = s.phoneMinutesToday,
             )
-            if (!Tutorial.quiet(ctx)) withContext(Dispatchers.IO) { CheckIn.lineFor(ctx, visit) }?.let { g ->
+            val g = if (!Tutorial.quiet(ctx)) withContext(Dispatchers.IO) { CheckIn.lineFor(ctx, visit) } else null
+            // Opening the game after a while away: she waves hello once the windows are closed, and says her
+            // check-in line after the wave (Raphael, 2026-12-11). Not asleep on the charger, not out on a walk.
+            val greet = seenAt > 0 && System.currentTimeMillis() - seenAt >= GREET_AWAY_MS && !s.charging && !returnAfterWalk && !outing
+            when {
                 // Longer check-ins (Chapter 1) are several bubbles, played one after another.
-                if (g.size == 1) sayCheckIn(g[0]) else { Chapter.enqueue(ctx, emptyList(), listOf(g)); storyTick++ }
+                g != null && g.size > 1 -> { Chapter.enqueue(ctx, emptyList(), listOf(g)); storyTick++ }
+                greet -> greetPending = listOfNotNull(Story.welcomeBack(visit.tod), g?.firstOrNull())
+                g != null -> sayCheckIn(g[0])
             }
         }
     }
@@ -838,6 +861,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         if (pick == Anim.BREW_V2 || pick == Anim.CRAFT) return pick to pick.loopMs * (3 + (Math.random() * 2).toInt())
         // The potion loop is 4 frames: about the same few seconds.
         if (pick == Anim.MIX_POTION) return pick to pick.loopMs * (6 + (Math.random() * 3).toInt())
+        // Idle: both idles once (about 45 s), so neither is cut off.
+        if (pick == Anim.IDLE) return pick to Anim.IDLE.loopMs + Anim.IDLE2.loopMs - 1_000
         return pick to (20_000L + (Math.random() * 10_000).toLong())
     }
 
@@ -898,6 +923,14 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             place = to
             Sound.play(Sound.Sfx.SPELL)
             frames(Anim.TELEPORTING, TELEPORT_GONE until Anim.TELEPORTING.frames)
+            // The first time she arrives in a Scene, she waves hello (Raphael, 2026-12-11).
+            if (to != Places.TRAIL) {
+                val seen = prefs.getStringSet("greetedScenes", emptySet())!!
+                if (to.asset !in seen) {
+                    prefs.edit().putStringSet("greetedScenes", seen + to.asset).apply()
+                    greetPending = listOf(Story.sceneHello(to))
+                }
+            }
         } finally {
             place = to
             teleActive = false
@@ -1082,8 +1115,18 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             }
             // A tutorial window waits for the player: she stands facing you, blinking slowly, and does nothing else.
             if ((tutHold || walkPage != null) && force == Force.AUTO && !outing && !walking && place != Places.TRAIL) {
-                if (anim != Anim.IDLE) { anim = Anim.IDLE; frame = 0 } else frame = (frame + 1) % Anim.IDLE.frames
-                delay(Anim.IDLE.ms(frame) * 3 / 2)
+                if (pokePending) {
+                    pokePending = false
+                    playFrames(pokeAnim, 0 until pokeAnim.frames)
+                    anim = null
+                }
+                // The two idles take turns, each played through once (Raphael, 2026-12-11).
+                if (anim != Anim.IDLE && anim != Anim.IDLE2) {
+                    withContext(Dispatchers.IO) { SpriteBank.frames(ctx, Anim.IDLE2) }
+                    anim = Anim.IDLE; frame = 0
+                } else if (frame + 1 < anim!!.frames) frame++
+                else { anim = if (anim == Anim.IDLE) Anim.IDLE2 else Anim.IDLE; frame = 0 }
+                delay(anim!!.ms(frame))
                 continue
             }
             // The app opened after a walk: she's on the Trail, still walking.
@@ -1456,7 +1499,12 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     if (place == Places.TEA_GARDEN && Math.random() < 0.6) {
                         // Her chore in the Tea Garden: a few strokes of the broom.
                         repeat(2) { playFrames(Anim.SWEEP, 0 until Anim.SWEEP.frames) }
-                    } else (if (Math.random() < 0.5) Anim.THINKING else Anim.IDLE).let { playFrames(it, 0 until it.frames) }
+                    } else when {
+                        Math.random() < 0.4 -> playFrames(Anim.THINKING, 0 until Anim.THINKING.frames)
+                        // The long idle would stop her walk for half a minute: its first poses are enough.
+                        Math.random() < 0.5 -> playFrames(Anim.IDLE, 0 until 4)
+                        else -> playFrames(Anim.IDLE2, 0 until Anim.IDLE2.frames)
+                    }
                     continue
                 }
                 // Separate left and right sheets, never mirrored, so the crystal stays on her left eye.
@@ -1543,6 +1591,16 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 }
                 charging -> cycles(sleepAnim(), 2)
                 stretchPending -> { stretchPending = false; cycles(Anim.STRETCHING, 1) }
+                greetPending != null && screenCalm && !charging -> {
+                    val lines = greetPending!!
+                    greetPending = null
+                    greeting = true
+                    say(lines[0], 6_000L, force = true)
+                    holdUntil = System.currentTimeMillis() + 6_000L
+                    greetAfter = lines.getOrNull(1)
+                    cycles(Anim.WAVE, 1)
+                }
+                pokePending -> { pokePending = false; cycles(pokeAnim, 1) }
                 tapPending -> { tapPending = false; cycles(Anim.THINKING, 1) }
                 else -> pickActivity()
             }
@@ -1551,6 +1609,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             if (a != null) withContext(Dispatchers.IO) {
                 SpriteBank.frames(ctx, a)
                 if (a == Anim.READING) SpriteBank.frames(ctx, Anim.RESEARCH_THINK)
+                if (a == Anim.IDLE) SpriteBank.frames(ctx, Anim.IDLE2)
             }
             if (a != anim) {
                 val previous = anim
@@ -1577,8 +1636,14 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             // Research alternates two sheets: she writes for two cycles, then looks up and thinks for one.
             val until = System.currentTimeMillis() + durationMs
             var cycle = 0
+            val idleStart = (Math.random() * 2).toInt()
             loop@ while (true) {
-                val cur = if (a == Anim.READING && cycle % 3 == 2) Anim.RESEARCH_THINK else a
+                // Idle: her two idles take turns, starting with either one.
+                val cur = when {
+                    a == Anim.READING && cycle % 3 == 2 -> Anim.RESEARCH_THINK
+                    a == Anim.IDLE && (cycle + idleStart) % 2 == 1 -> Anim.IDLE2
+                    else -> a
+                }
                 anim = cur
                 for (f in 0 until cur.frames) {
                     frame = f
@@ -1594,6 +1659,12 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 if (System.currentTimeMillis() >= until) break
             }
             anim = a
+            if (greeting) {
+                // The wave is over: the tutorial window may show, and a check-in line kept for after it is said now.
+                greeting = false
+                greetAfter?.let { sayCheckIn(it) }
+                greetAfter = null
+            }
         }
     }
 
@@ -1925,9 +1996,18 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                         if (talkLine != null) { talkTap++; return@detectTapGestures }
                         if (a != null && a != Anim.TELEPORTING && scene.spriteRect(a, offsetX).contains(p)) {
                             Sound.play(Sound.Sfx.TAP)
-                            if (a.asleep) { say(Story.sleepyTap()); stirPending = charging }
-                            else { say(Story.tapped()); tapPending = true }
-                            interrupt++
+                            if (a.asleep) { say(Story.sleepyTap()); stirPending = charging; interrupt++ }
+                            else if (a.pokeable && !outing && !walking && System.currentTimeMillis() > pokeQuietUntil) {
+                                // Her tap reaction, then a few quiet seconds so tapping again doesn't restart it.
+                                // Two reactions, taking turns at random: the cape check or a wave hello.
+                                val r = if (Math.random() < 0.5) Anim.TAP else Anim.WAVE
+                                pokeAnim = r
+                                pokeQuietUntil = System.currentTimeMillis() + r.loopMs + 4_000
+                                say(if (r == Anim.WAVE) Story.tapHello() else Story.poked())
+                                pokePending = true
+                                interrupt++
+                            }
+                            // During a story beat (a find, a level-up, a spell...) or on a walk: just the tap sound.
                         }
                     }
                 }
@@ -2479,6 +2559,16 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         val screenFree = !showWelcome && !titleUp && isResumed && away == null && replay == null && !windowOpen && walkPage == null &&
             brewAsk == null && useAsk == null && !eraseAsk && !askStepsForExplore
         val storyBusy = narrText != null || talkLine != null || storyShown != null || chapterCard || compShown != null
+        // A wave hello waits for a clear screen; it is dropped if the screen stays clear and she can't play it.
+        val calmNow = screenFree && !storyBusy && findsShown == null && !teleLock && anim != Anim.TELEPORTING
+        LaunchedEffect(calmNow, greetPending) {
+            screenCalm = calmNow
+            if (calmNow && greetPending != null) {
+                interrupt++
+                delay(15_000)
+                greetPending = null
+            }
+        }
         // The tutorial comes first: finds made during it wait until it is over.
         val tutQuiet = remember(tutTick, storyTick, atlasTick, mendTick) { Tutorial.quiet(ctx) }
         LaunchedEffect(screenFree, findsWaiting, findsShown, storyBusy, tutQuiet) {
@@ -2684,7 +2774,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         val otherWindow = showGrimoire || showCraft || showInventory || showSteps || showSettings || showLog || away != null || mendOpen || showModes || noteAsk
         val tutFree = !showWelcome && !titleUp && isResumed && replay == null && !otherWindow && walkPage == null && brewAsk == null && useAsk == null &&
             !eraseAsk && !askStepsForExplore && narrText == null && talkLine == null && storyShown == null && !chapterCard &&
-            findsShown == null
+            findsShown == null && greetPending == null && !greeting
         if (tutFree) {
             // While she teleports to the Scene picked on the map, the window waits (it would say "Open the map" again).
             val moving = teleLock || anim == Anim.TELEPORTING
@@ -2728,8 +2818,15 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 onDone = {
                     prefs.edit().putBoolean("welcomed", true).apply()
                     showWelcome = false
-                    // New players meet her through Chapter 1's first beat.
-                    scope.launch { if (!storyCheck(opened = true)) say("Hi! I can see you through my crystal eye.") }
+                    // New players: she waves and says hello first (Raphael, 2026-12-11), then Chapter 1's first beat.
+                    prefs.edit().putStringSet("greetedScenes", prefs.getStringSet("greetedScenes", emptySet())!! + place.asset).apply()
+                    greetPending = listOf(Story.FIRST_HELLO)
+                    interrupt++
+                    scope.launch {
+                        snapshotFlow { greetPending == null && !greeting }.first { it }
+                        delay(600)
+                        storyCheck(opened = true)
+                    }
                 }
             )
         }
