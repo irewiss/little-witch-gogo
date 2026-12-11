@@ -1370,12 +1370,16 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             val roam = Atlas.roam(ctx)
             // A real walk with no map target searches here while this Location still has a closed Scene, whatever was
             // picked (Raphael, 2026-12-11): the walk speeds up the local search instead of wandering off somewhere random.
-            val key = if (wantsOut && !outing && tstep == null && (roam != Atlas.Roam.TRAIL || walking) && (tgtId == 0 || tgtId == here.id))
+            // "Explore local area" wins over a map target (build 237 bug: a Ley Line picked in the fog set the target,
+            // and Explore then walked off on a Trail although the player had just picked local). Only "Walk there" on
+            // the map sends her away, and that also switches the choice to Trail.
+            val targetFree = tgtId == 0 || tgtId == here.id || roam == Atlas.Roam.AREA
+            val key = if (wantsOut && !outing && tstep == null && (roam != Atlas.Roam.TRAIL || walking) && targetFree)
                 Atlas.searchScene(ctx, here) else null
             // "Explore the area": every Scene here is open, so she digs for the Location's red crystals where she
             // stands, one every 10 minutes of Explore, until none are left. Real walking still takes the Trail.
             val crystalHunt = key == null && roam == Atlas.Roam.AREA && exploring && !walking && !outing && tstep == null &&
-                Tutorial.done(ctx) && (tgtId == 0 || tgtId == here.id) && place != Places.TRAIL && Atlas.locationOf(place)?.id == here.id
+                Tutorial.done(ctx) && targetFree && place != Places.TRAIL && Atlas.locationOf(place)?.id == here.id
             if (crystalHunt && Atlas.poolLeft(ctx, here) <= 0) {
                 // Nothing left to find here: she sets out on a Trail, and the player is told where more are.
                 Atlas.setRoam(ctx, Atlas.Roam.TRAIL)
@@ -1461,6 +1465,9 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             val held = wantsOut && !outing && Tutorial.holdsTrail(ctx)
             // Walking with the phone: set off on a Trail.
             if (wantsOut && !outing && !held) {
+                // "Explore local area" is on, but you walk: say why she sets out, so it doesn't look like a wrong turn.
+                if (Atlas.roam(ctx) == Atlas.Roam.AREA && walking && Tutorial.done(ctx))
+                    showBanner("You're walking, so Gogo walks a Trail with you. She explores here again after the walk.", always = true)
                 startTrail(teleportIn = true)
                 placed = false
                 wanderLoops = 0
