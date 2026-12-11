@@ -127,15 +127,34 @@ enum class Anim(
     POUIC_WALK_RIGHT("pouic_walk_right", 8, 483, baseMs = 110, directional = true, walk = true),
     /** Pouic at home: sits, looks up and squeaks, with pauses in between. Faces right, toward Gogo. */
     POUIC_IDLE("pouic_idle", 8, 483, baseMs = 140, directional = true),
-    /** Pouic asleep next to Gogo while she sleeps. */
     /** A little dance (Raphael's sheet, 2026-12-10): played now and then at home while Gogo is in Focus and the phone is still. */
     POUIC_DANCE("pouic_dance", 16, 483, baseMs = 140, directional = true,
         holds = doubleArrayOf(4.0, 1.0, 1.0, 1.0, 1.5, 1.5, 2.0, 3.0, 1.0, 1.0, 1.0, 1.2, 1.2, 2.0, 1.5, 3.0)),
+    /** Pouic asleep next to Gogo while she sleeps. */
     POUIC_SLEEP("pouic_sleep", 4, 483, baseMs = 400, directional = true),
     /** Pouic eats a fish, with hearts: now and then at home. */
     POUIC_EAT("pouic_eat", 8, 483, baseMs = 170, directional = true),
     /** Pouic spots something, pounces and lands with a sparkle: now and then at home. */
     POUIC_POUNCE("pouic_pounce", 8, 483, baseMs = 130, directional = true),
+    /*
+     * Pouic looks around (Raphael's sheet, 2026-12-10), played while Gogo explores a Scene. The sheet's 6 rows are cut
+     * into 4 looks that all start and end facing front, so any of them can follow the plain sit without a jump.
+     * Holds: long on the pose where she has spotted something (the yellow "!" marks) and when she settles back.
+     */
+    /** Looks up to the left, sniffs the air ("!"), turns back. */
+    POUIC_LOOK_LEFT("pouic_look", 8, 483, baseMs = 130, directional = true, first = 1,
+        holds = doubleArrayOf(2.0, 1.0, 1.2, 4.0, 2.5, 1.0, 1.0, 2.0)),
+    /** Turns to look up to the right, hears something ("!"), turns back, then takes a second look. */
+    POUIC_LOOK_UP("pouic_look", 24, 483, baseMs = 130, directional = true, first = 9,
+        holds = doubleArrayOf(1.5, 1.0, 1.0, 1.0, 2.5, 1.0, 1.0, 1.5,
+            1.0, 1.0, 1.0, 1.2, 4.0, 1.0, 1.0, 2.0,
+            1.0, 1.0, 1.0, 3.0, 1.0, 1.0, 1.0, 2.0)),
+    /** Noses at something on the ground ("!"), licks her lips, sits back up. */
+    POUIC_SNIFF("pouic_look", 8, 483, baseMs = 130, directional = true, first = 33,
+        holds = doubleArrayOf(1.5, 1.0, 1.2, 4.0, 2.0, 2.5, 1.0, 2.0)),
+    /** A shorter glance to the left, then a happy face with her tongue out. */
+    POUIC_GLANCE("pouic_look", 8, 483, baseMs = 130, directional = true, first = 41,
+        holds = doubleArrayOf(1.5, 1.0, 1.0, 3.0, 1.5, 1.0, 3.0, 2.0)),
     ;
 
     /** Long holds breathe: a slight bob from the feet while the pose waits (drawn in Scene.drawActors). */
@@ -157,6 +176,9 @@ enum class Anim(
     /** One full cycle of the animation. */
     val loopMs: Long get() = (0 until frames).sumOf { ms(it) }
 }
+
+/** Pouic's looks around while Gogo explores a Scene. */
+val POUIC_LOOKS = listOf(Anim.POUIC_LOOK_LEFT, Anim.POUIC_LOOK_UP, Anim.POUIC_SNIFF, Anim.POUIC_GLANCE)
 
 /** Gogo is drawn 20% smaller than the art (Raphael, 2026-12-03). */
 const val GOGO_SIZE = 0.8f
