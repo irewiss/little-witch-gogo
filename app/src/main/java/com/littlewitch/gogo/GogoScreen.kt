@@ -928,7 +928,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         }
     }
 
-    /** Think, announce, vanish, change place, appear. */
+    /** Announce, vanish, change place, appear. The cast starts at once (Raphael, 2026-12-11: no look-around first). */
     suspend fun teleport(to: Place, line: String) {
         teleActive = true
         // Frames that stop as soon as the player taps to skip.
@@ -948,7 +948,6 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             offsetX = 0f
             flip = false
             sayCheckIn(line)
-            frames(Anim.THINKING, 0 until Anim.THINKING.frames)
             Sound.play(Sound.Sfx.WHOOSH)
             // The 24-frame sheet: 1-18 she casts and vanishes, 19-24 she arrives.
             frames(Anim.TELEPORTING, 0 until TELEPORT_GONE)
