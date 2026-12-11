@@ -465,7 +465,7 @@ fun MapPanel(
                 MapPill("+", false) { zoomAt(Offset(screen.width / 2, screen.height / 2), 1.5f) }
                 st.here?.let { h ->
                     // Centre the map on Gogo, zoomed in, and open her Location.
-                    MapPill("Find Gogo", false) {
+                    MapPill("Center map", false) {
                         val z = maxOf(zoom, 2f)
                         pan = clampOff(Offset(screen.width / 2, screen.height / 2) - ml.o(h.pos) * z, z)
                         zoom = z
