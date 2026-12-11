@@ -352,9 +352,12 @@ object Tutorial {
     }
 
     /** How long a tutorial search takes: 5 seconds in the Atelier (long enough to watch the bar fill), half a minute in the other Scenes. */
-    fun searchMs(p: Place): Long = if (p == Places.ATELIER) 5_000L else 30_000L
+    fun searchMs(p: Place): Long = ((if (p == Places.ATELIER) 5_000L else 30_000L) / SPEED).toLong()
     /** How long the tutorial's purification takes, with its bar on screen. */
-    const val PURIFY_MS = 12_000L
+    val PURIFY_MS = (12_000L / SPEED).toLong()
+    /** Every timed bar in the tutorial runs 35% faster (Raphael, 2026-12-11, build 232): 5 s -> 3.7 s in the Atelier,
+     *  30 s -> 22 s in the other Scenes, purifications 12 s -> 8.9 s. The purify animation's last frames still fit. */
+    const val SPEED = 1.35
 
     /** The purification is over: the crystal turns turquoise, gives its magic to the Scene, and the Scene is clean. */
     fun cleanWithCrystal(ctx: Context, p: Place) {
