@@ -1950,6 +1950,16 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 delay(2_400) // the line reaches Mouhtsue and the fog lifts
                 journeyOn = false; journeyArrived = false
                 atlasTick++; tutTick++
+                // She teleports to Mouhtsue's first Scene (Raphael, 2026-12-11), with the usual input lock, and waves
+                // there the first time; the scroll waits until all of that is over.
+                val dest = Tutorial.MOUHTSUE_FIRST
+                if (place != dest) {
+                    mapTeleport = dest; interrupt++
+                    withTimeoutOrNull(20_000) { while (place != dest || teleActive || mapTeleport != null) delay(100) }
+                }
+                delay(400)
+                withTimeoutOrNull(12_000) { while (greetPending != null || greeting) delay(100) }
+                delay(500)
                 // Arriving ends the tutorial: its scroll, then the chest lesson.
                 questDot = false; cardLabel = Tutorial.TUT_DONE; chapterCard = true
                 break
