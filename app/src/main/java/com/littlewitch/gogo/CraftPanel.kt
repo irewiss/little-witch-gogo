@@ -121,9 +121,11 @@ fun CraftPanel(tick: Int, turquoise: Int, onBrew: (Recipe) -> Unit, onUse: (Reci
                             .border(1.5.dp, Parch.Gold, RoundedCornerShape(10.dp)).padding(horizontal = 10.dp, vertical = 6.dp))
                     Spacer(Modifier.height(6.dp))
                 }
-                // The trail snack first (Raphael, 2026-12-10), then what Gogo knows, then the locked ones.
-                val order = remember(found) {
-                    Craft.recipes.sortedBy { r -> if (r.id == "trailSnack") 0 else if (Craft.known(ctx, r, found)) 1 else 2 }
+                // The trail snack first (Raphael, 2026-12-10), the Turquoise Infusion right under it once found
+                // (Raphael, 2026-12-11; hidden before: no discovery teaches it), then what Gogo knows, then the locked ones.
+                val order = remember(found, tick) {
+                    Craft.recipes.filter { it.id != Tutorial.INFUSION || Craft.known(ctx, it, found) }
+                        .sortedBy { r -> if (r.id == "trailSnack") 0 else if (r.id == Tutorial.INFUSION) 1 else if (Craft.known(ctx, r, found)) 2 else 3 }
                 }
                 // Opened from the Grimoire: scroll to that recipe and outline it.
                 val list = rememberLazyListState()

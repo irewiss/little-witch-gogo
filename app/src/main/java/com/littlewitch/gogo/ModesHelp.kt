@@ -48,6 +48,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
@@ -177,7 +179,17 @@ fun ManualBook(startId: String?, researchLv: Int, mode: Mode, onClose: () -> Uni
                     }
                     Box(Modifier.width(1.dp).fillMaxHeight().background(MRule))
                     // ---- The pages
-                    Box(Modifier.weight(1f).fillMaxHeight().onSizeChanged { viewH = it.height }) {
+                    // The edges fade where more text waits (Raphael's build 205: a half-cut line at the bottom read as garbage).
+                    Box(Modifier.weight(1f).fillMaxHeight().onSizeChanged { viewH = it.height }
+                        .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+                        .drawWithContent {
+                            drawContent()
+                            val f = 26.dp.toPx()
+                            if (scroll.canScrollForward) drawRect(Brush.verticalGradient(listOf(Color.Black, Color.Transparent), startY = size.height - f, endY = size.height),
+                                blendMode = androidx.compose.ui.graphics.BlendMode.DstIn)
+                            if (scroll.canScrollBackward) drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.Black), startY = 0f, endY = f),
+                                blendMode = androidx.compose.ui.graphics.BlendMode.DstIn)
+                        }) {
                         Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
                             // The Atelier's painting fading into the paper, as at the top of a story page.
                             Box(Modifier.fillMaxWidth().height(104.dp)) {
@@ -373,7 +385,17 @@ fun ManualScrollBar(scroll: ScrollState, viewH: Int, modifier: Modifier) {
 fun BarScrollColumn(modifier: Modifier, scroll: ScrollState = rememberScrollState(), content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
     var viewH by remember { mutableIntStateOf(0) }
     Row(modifier) {
-        Box(Modifier.weight(1f).fillMaxHeight().onSizeChanged { viewH = it.height }) {
+        // The edges fade where more text waits (Raphael's build 205: a half-cut line at the bottom read as garbage).
+        Box(Modifier.weight(1f).fillMaxHeight().onSizeChanged { viewH = it.height }
+            .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+            .drawWithContent {
+                drawContent()
+                val f = 26.dp.toPx()
+                if (scroll.canScrollForward) drawRect(Brush.verticalGradient(listOf(Color.Black, Color.Transparent), startY = size.height - f, endY = size.height),
+                    blendMode = androidx.compose.ui.graphics.BlendMode.DstIn)
+                if (scroll.canScrollBackward) drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.Black), startY = 0f, endY = f),
+                    blendMode = androidx.compose.ui.graphics.BlendMode.DstIn)
+            }) {
             Column(Modifier.fillMaxSize().verticalScroll(scroll), content = content)
         }
         if (scroll.maxValue > 0) {

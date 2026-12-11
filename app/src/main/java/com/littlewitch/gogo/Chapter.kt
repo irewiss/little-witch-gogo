@@ -61,7 +61,7 @@ object Chapter {
     val PAGE_CARVING = Discovery("chCarving", DKind.STORY, "The green-eyed carving",
         "On the back wall: people on one side, a great sleeping shape on the other, and between them a small figure with one green eye. Someone scratched the names off everything else in this temple. They left this. Gogo stood in front of it for a long time.")
     val PAGE_TEA = Discovery("chTea", DKind.STORY, "Tea for Two",
-        "The garden is green again: three cuttings, ten turquoise crystals worked into the ash, and a great deal of watering, done with my eyes closed. The first pot was too sweet. Amasu would have hated it. I brought him a cup anyway, and told him about you.")
+        "The garden is green again: three tea seeds, ten turquoise crystals worked into the ash, and a great deal of watering, done with my eyes closed. The first pot was too sweet. Amasu would have hated it. I brought him a cup anyway, and told him about you.")
     val PAGES = listOf(PAGE_MENDING, PAGE_CARVING, PAGE_TEA)
     fun page(id: String): Discovery? = PAGES.firstOrNull { it.id == id }
 
@@ -117,7 +117,7 @@ object Chapter {
         "6" to listOf(listOf(
             "Look at the biggest tree. Right underneath it, where the lantern light falls warmest, someone planted a tea bush.",
             "Whoever looked after these lanterns looked after this too. Of course they did. You don't keep a light burning for thirty years without wanting a cup of something while you do it.",
-            "I'm taking one cutting. Just one, and politely. I'll tell the tree it's going somewhere it will be loved.",
+            "I'm taking one seed. Just one, and politely. I'll tell the tree it's going somewhere it will be loved.",
         )),
         "7" to listOf(listOf(
             "Did you see that? He jumped into the puddle. On purpose. With his whole body.",
@@ -150,7 +150,7 @@ object Chapter {
             "Somebody wanted this place forgotten, and they took their time making sure.",
         ), listOf(
             "There's a tea bush in the courtyard. It's older than the village, older than the Observatory, maybe as old as the name somebody chiselled away.",
-            "Its leaves are exactly the same shape as the ones from our garden at home. I think ours came from here, a very long time ago. Someone carried a cutting down the mountain, the way I'm about to carry one back.",
+            "Its leaves are exactly the same shape as the ones from our garden at home. I think ours came from here, a very long time ago. Someone carried a seed down the mountain, the way I'm about to carry one back.",
         )),
         "9b" to listOf(listOf(
             "Amasu came here once. He walked ten days along the coast road, in the middle of the night, to read these books.",

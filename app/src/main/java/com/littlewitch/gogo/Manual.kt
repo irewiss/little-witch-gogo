@@ -82,7 +82,7 @@ object Manual {
                 Block.P("When a quest starts or moves forward, a glowing tag appears on the main screen. Tap it to read the quest. The Quest tab under the place name always shows the quest and its next step."),
                 Block.P("On the map, a gold \"!\" marks the Locations where a quest step or a story is waiting."),
                 Block.P("The important moments of the story open in a book. Tap the page or press Next to read on. Skip closes it. The Grimoire keeps every page under Story, so you can read them again."),
-                Block.P("Chapter 1 is Tea for Two: bring the old Tea Garden of Kamouhnarimon back to life. It needs three tea cuttings from three Locations, ten turquoise crystals, and the memories of two people."),
+                Block.P("Chapter 1 is Tea for Two: bring the old Tea Garden of Kamouhnarimon back to life. It needs three Tea Seeds, one from each of three Locations, ten turquoise crystals, and the memories of two people. The Quest tab lists each step."),
                 Block.P("The tutorial is only the tutorial: while it runs, your own steps, Focus time, idle steps and the ley lines don't count, and nothing is saved up for later. Only its three trail snacks (500 steps each) and the last 30 steps to Mouhtsue count, so the day starts with a few chests. The normal game starts when Gogo reaches Mouhtsue."),
             ), opens = { ctx, _ -> Chapter.done(ctx, "1") || afterTutorial(ctx) }),
 
@@ -90,6 +90,8 @@ object Manual {
             "A red crystal holds magic it took from the place where it grew. When Gogo purifies it, it turns turquoise and the magic flows back out.",
             listOf(
                 Block.P("In Focus, Gogo purifies one red crystal from her bag every 10 minutes of study. The bar above the switch shows how far she has got. In the tutorial, each purification takes a few seconds and cleans the Scene at once."),
+                Block.P("Purifying has no daily limit: it goes on in Focus even after Research is done for the day (6 hours). Only Research levels stop at 6 hours."),
+                Block.P("After the tutorial, the top right of the screen shows how many red and turquoise crystals Gogo has. Tap it to open the Inventory."),
                 Block.P("Red crystals come from Explore: from the searches that open Scenes, and from the daily step chests."),
                 Block.P("Turquoise crystals mend damaged Scenes at their Magic Circle, and some recipes in Craft need them."),
                 Block.P("Every second red crystal she purifies frees a memory of someone the curse took, at most 2 a day. These memories move the story forward."),
@@ -129,7 +131,8 @@ object Manual {
                     "Snacks and some potions give Explore more idle steps today, or make them faster.",
                     "Other potions purify red crystals at once, or give Gogo a new discovery.",
                 )),
-                Block.P("Gogo knows two recipes from the start: Rainy-day tea and the trail snack. She learns the other eight from her Research discoveries. She can make 3 trail snacks a day."),
+                Block.P("Gogo knows two recipes from the start: Rainy-day tea and the trail snack. She learns eight more from her Research discoveries. She can make 3 trail snacks a day."),
+                Block.P("In Mouhtsue, Gogo finds the Turquoise Infusion. It is brewed in 5 minutes of Focus, and drinking it gives her 10 minutes of Focus at once: enough to purify one red crystal. She can make 3 a day."),
                 Block.P("Sometimes a brew goes wrong: 12 times in 100 at first, fewer as her Research level grows, and never fewer than 4. When it happens, you get back everything you put in. Only the time is lost."),
                 Block.Says("The pebble in the trail snack is for flavour. I spit it out. Usually."),
             ), opens = { ctx, _ -> Tutorial.flag(ctx, "road") && Tutorial.flag(ctx, "walkRead") || afterTutorial(ctx) }),
@@ -150,8 +153,9 @@ object Manual {
             listOf(
                 Block.P("Outdoor Scenes are under volcanic ash. Indoor Scenes are dusty and broken. The Lantern Grove has wilted. The Atelier and the Hidden Scenes have no damage."),
                 Block.P("When a Scene is damaged, a button under the place name says what to do: Sweep away the ash, Tidy and repair, or Heal the grove. Tap it to set turquoise crystals into the Scene's Magic Circle."),
+                Block.P("While a Scene is damaged, a hint at the top of the screen says what to do next: switch to Focus, open a chest, or set the crystals. It goes away while you are already doing it. The Quest tab shows the same step, with your crystals counted."),
                 Block.P("Each Scene mends in 3 stages. The stages cost 3, 6 and 9 turquoise crystals, and the Scene clears a little further from the circle each time."),
-                Block.P("A fully mended Scene gives finds one rarity better. The Tea Garden follows Chapter 1's story: its last stage also needs the three tea cuttings and the two people."),
+                Block.P("A fully mended Scene gives finds one rarity better. The Tea Garden follows Chapter 1's story: its last stage also needs the three Tea Seeds and the two people."),
             ), opens = { ctx, _ -> afterTutorial(ctx) }),
 
         Page("finds", "Finds and the Inventory", R.drawable.ui_ic_bag,

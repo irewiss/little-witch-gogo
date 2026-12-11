@@ -39,6 +39,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -318,6 +320,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     var searchFrac by remember { mutableFloatStateOf(0f) }
     /** The tutorial's first Focus: one red crystal purified at once. */
     var purifyPending by remember { mutableStateOf(false) }
+    /** The Turquoise Infusion was drunk (the lesson after the tutorial): its purification plays, and the Grove heals. */
+    var infusePending by remember { mutableStateOf(false) }
     /** The tutorial's purification on screen: how far it has got, or null. */
     var tutPurify by remember { mutableStateOf<Float?>(null) }
     var tutTick by remember { mutableIntStateOf(0) }
@@ -1215,8 +1219,10 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             // Kamouhnarimon, then the first Scene of Mouhtsue (the road quest, 2026-12-10).
             if (here.id == Atlas.FOREST.id && !Tutorial.done(ctx) && !Tutorial.flag(ctx, "mArrived")) { Tutorial.setFlag(ctx, "mArrived"); tutTick++ }
             val tstep = if (!outing && (here.id == Atlas.HOME_ID || here.id == Atlas.FOREST.id) && force == Force.AUTO) Tutorial.step(ctx) else null
-            if (tstep is Tutorial.Step.Purify && mode == Mode.FOCUS && place == tstep.at) {
-                val p = tstep.at
+            // The Turquoise Infusion plays the same purification, in any mode, wherever she is (Raphael, 2026-12-11).
+            val infuse = infusePending && !outing
+            if (infuse || (tstep is Tutorial.Step.Purify && mode == Mode.FOCUS && place == tstep.at)) {
+                val p = if (infuse) place else (tstep as Tutorial.Step.Purify).at
                 Sound.play(Sound.Sfx.SPELL)
                 withContext(Dispatchers.IO) { SpriteBank.frames(ctx, Anim.PURIFY) }
                 // One purification = one play of the animation, exactly as long as the bar (Raphael, 2026-12-11):
@@ -1242,7 +1248,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     frame = f
                     val end = el() + Anim.PURIFY.ms(f)
                     while (el() < end) {
-                        if (mode != Mode.FOCUS || place != p) { broke = true; break@loop }
+                        if (!infuse && (mode != Mode.FOCUS || place != p)) { broke = true; break@loop }
                         if (fi >= 2 && el() >= releaseAt && !tutReading()) break@loop
                         tutPurify = (minOf(el(), releaseAt).toFloat() / total).coerceIn(0f, 1f)
                         delay(minOf(80L, end - el(), if (fi >= 2 && el() < releaseAt) releaseAt - el() else 80L).coerceAtLeast(1L))
@@ -1265,6 +1271,19 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     finished = true
                 }
                 tutPurify = null
+                if (infuse) {
+                    infusePending = false
+                    withContext(Dispatchers.IO) { Tutorial.healGrove(ctx) }
+                    Sound.play(Sound.Sfx.FOUND)
+                    crystals = GogoLog.redCrystals(ctx) to GogoLog.turquoiseCrystals(ctx)
+                    entries = withContext(Dispatchers.IO) { GogoLog.entries(ctx) }
+                    mendTick++; atlasTick++; tutTick++
+                    showBanner("✓ The Lantern Grove is healed!", always = true)
+                    delay(2_600) // the green ring spreads out from the circle
+                    sayCheckIn(Mend.line(Atlas.FOREST.scenes.first(), Mend.STAGES))
+                    questDot = true
+                    continue
+                }
                 if (finished) {
                     withContext(Dispatchers.IO) { Tutorial.cleanWithCrystal(ctx, p) }
                     Sound.play(Sound.Sfx.FOUND)
@@ -2065,10 +2084,21 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         }
     }
 
+    // The Turquoise Infusion lesson starts with Gogo spotting the recipe (Raphael, 2026-12-11): her line, then the pop-up.
+    val infusionReady = remember(place, chestsPending, tutTick, outing) { !outing && Tutorial.infusionDue(ctx, place, chestsPending) && !Tutorial.flag(ctx, "infSaid") }
+    LaunchedEffect(infusionReady, storyShown == null, chapterCard) {
+        if (!infusionReady || storyShown != null || chapterCard) return@LaunchedEffect
+        delay(1_500)
+        say(Tutorial.INFUSION_LINE, force = true)
+        delay(2_500)
+        Tutorial.setFlag(ctx, "infSaid")
+        tutTick++
+    }
     // Arriving in a Scene with mending left: Gogo says what to do, once per visit (Raphael, 2026-12-10).
     val nudged = remember { mutableSetOf<String>() }
     LaunchedEffect(place) {
         if (place == Places.TRAIL || !Tutorial.done(ctx) || !Mend.mendable(place) || Mend.full(ctx, place) || place.id in nudged) return@LaunchedEffect
+        if (Tutorial.infusionDue(ctx, place, chestsPending) || Tutorial.infusionOn(ctx)) return@LaunchedEffect
         delay(4_000)
         nudged += place.id
         say("This place needs mending. Turquoise crystals in its Magic Circle will do it. Tap the card at the top left to see what it needs.")
@@ -2229,6 +2259,40 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 }
             }
         }
+        // What to do in this Scene (Raphael, 2026-12-11: after the tutorial, players arrived in the Lantern Grove and
+        // didn't know what to do). Game-craft rule: always show the next concrete action. A hint at the top centre, the
+        // freest spot on every Scene; it never takes a tap, and steps aside while the player is already doing it.
+        val researchDone = researchToday >= GogoLog.RESEARCH_MAX_MIN
+        val hereJob = remember(place, mendTick, storyTick, crystals, mode, chestsPending, researchDone, outing, tutTick, craftTick, atlasTick) {
+            if (outing) null else Guide.here(ctx, place, mode, chestsPending, researchDone)
+        }
+        val tutOver = remember(tutTick, storyTick) { Tutorial.done(ctx) }
+        if (hereJob != null && !hereJob.doing && !panelOpen && tutPurify == null && !infusePending) {
+            val glow by rememberInfiniteTransition(label = "hereHint").animateFloat(0.45f, 1f,
+                infiniteRepeatable(tween(1400), RepeatMode.Reverse), label = "hereGlow")
+            Column(Modifier.align(Alignment.TopCenter).padding(top = 12.dp).widthIn(max = 330.dp)
+                .clip(RoundedCornerShape(12.dp)).background(Color.Black.copy(alpha = 0.55f))
+                .border(1.5.dp, Color(0xFF6FD0D0).copy(alpha = glow), RoundedCornerShape(12.dp))
+                .padding(horizontal = 12.dp, vertical = 6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("✦ ${hereJob.title.uppercase()}", color = Color(0xFF8FE3DF), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                Text(hereJob.action, color = Color.White, fontSize = 14.sp, lineHeight = 17.sp, fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.Center)
+            }
+        }
+        // The crystals in the bag, always on show after the tutorial (Raphael, 2026-12-11), left of the menu column.
+        if (tutOver && !panelOpen) {
+            Row(Modifier.align(Alignment.TopEnd).padding(top = 12.dp, end = 96.dp).clip(RoundedCornerShape(14.dp))
+                .background(HudBrown.copy(alpha = 0.88f)).border(1.5.dp, Gold.copy(alpha = 0.8f), RoundedCornerShape(14.dp))
+                .clickable { Sound.play(Sound.Sfx.CLICK); openInventory() }.padding(horizontal = 10.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Image(painterResource(R.drawable.ui_ic_crystal), "Red crystals", Modifier.size(22.dp), colorFilter = RedCrystal)
+                Text(" ${crystals.first}", color = HudCream, fontWeight = FontWeight.Bold, fontSize = 15.sp, style = TextStyle(fontFeatureSettings = "lnum"))
+                Spacer(Modifier.width(12.dp))
+                Image(painterResource(R.drawable.ui_ic_crystal), "Turquoise crystals", Modifier.size(22.dp))
+                Text(" ${crystals.second}", color = HudCream, fontWeight = FontWeight.Bold, fontSize = 15.sp, style = TextStyle(fontFeatureSettings = "lnum"))
+            }
+        }
         // On a Trail: where she's going, and how far. Hidden behind open windows (it peeked over the Crafting scroll).
         if (place == Places.TRAIL && !panelOpen) {
             val frac = if (dest != null && !trailExploring) ((outingSteps - trailStartSteps).toFloat() / TRAIL_STEPS).coerceIn(0f, 1f)
@@ -2311,7 +2375,9 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 walking -> "Walking with you · ${nf.format(stepsToday)} steps"
                 autoExplore -> "Finishing the walk, then back to Focus"
                 mode == Mode.FOCUS && charging -> "Napping while the phone charges"
-                mode == Mode.FOCUS && researchToday >= GogoLog.RESEARCH_MAX_MIN -> "Research done for today (6 h)"
+                // Purifying has no daily cap (Raphael, 2026-12-11): only Research levels stop at 6 h.
+                mode == Mode.FOCUS && researchToday >= GogoLog.RESEARCH_MAX_MIN ->
+                    if (crystals.first > 0) "Research done for today · still purifying" else "Research done for today (6 h)"
                 mode == Mode.FOCUS -> if (outside) "Heading home to research…" else "Researching · ${Story.duration(researchToday)} today"
                 searchAt != null && !outing -> "Searching ${place.inText}"
                 !idleCapped -> "Exploring · ${nf.format(idleToday)} / ${nf.format(idleCap)} idle steps" +
@@ -2508,7 +2574,17 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         }
         if (showCraft) {
             val tutCraft = remember(craftTick, tutTick) { Tutorial.step(ctx) }
+            // The Turquoise Infusion lesson (Raphael, 2026-12-11): Brew is ready at once, then Use purifies a crystal.
+            val infLesson = remember(craftTick, tutTick) { Tutorial.infusionOn(ctx) }
             CraftPanel(craftTick, crystals.second, onBrew = { r ->
+                if (infLesson && r.id == Tutorial.INFUSION && !Tutorial.infusionMade(ctx)) {
+                    if (Tutorial.brewInfusion(ctx)) {
+                        Sound.play(Sound.Sfx.FOUND)
+                        showBanner("✓ Turquoise Infusion brewed! It's on the shelf.", always = true)
+                        craftTick++; tutTick++
+                    }
+                    return@CraftPanel
+                }
                 if (tutCraft == Tutorial.Step.Craft && r.id == "trailSnack") {
                     // The crafting lesson: each snack is ready at once, and doesn't count in the day's three.
                     if (Tutorial.brewSnack(ctx)) {
@@ -2523,10 +2599,21 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 }
                 // Brews only bubble in Focus: in Explore, ask first (Raphael, 2026-12-08).
                 if (mode == Mode.EXPLORE) { Sound.play(Sound.Sfx.CLICK); brewAsk = r } else startBrew(r)
-            }, tutorialNote = remember(craftTick, tutTick, atlasTick) { Tutorial.craftNote(ctx) },
-            tutorialFocus = if (tutCraft == Tutorial.Step.Craft || tutCraft == Tutorial.Step.Eat) Craft.byId("trailSnack") else null,
-            tutorialUse = tutCraft == Tutorial.Step.Eat,
+            }, tutorialNote = remember(craftTick, tutTick, atlasTick) { Tutorial.craftNote(ctx) ?: Tutorial.infusionNote(ctx) },
+            tutorialFocus = if (tutCraft == Tutorial.Step.Craft || tutCraft == Tutorial.Step.Eat) Craft.byId("trailSnack")
+                else if (infLesson) Craft.byId(Tutorial.INFUSION) else null,
+            tutorialUse = tutCraft == Tutorial.Step.Eat || (infLesson && Tutorial.infusionMade(ctx)),
             onUse = { r ->
+                if (infLesson && r.id == Tutorial.INFUSION) {
+                    if (Tutorial.drinkInfusion(ctx)) {
+                        Sound.play(Sound.Sfx.CLICK)
+                        closeCraft()
+                        crystals = GogoLog.redCrystals(ctx) to GogoLog.turquoiseCrystals(ctx)
+                        infusePending = true
+                        craftTick++; tutTick++; interrupt++
+                    }
+                    return@CraftPanel
+                }
                 if (tutCraft == Tutorial.Step.Eat && r.id == "trailSnack") {
                     val walked = Tutorial.eatSnack(ctx)
                     if (walked > 0) {
@@ -2548,7 +2635,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                         "Research +${boost.first}% is still running (${Story.duration(boost.second)} left). Use ${r.name} and replace it?"
                     r.effect == Effect.IDLE_SPEED && GogoLog.idleFastUntil(ctx) > System.currentTimeMillis() ->
                         "Idle steps ×2 is still running. Use ${r.name} and restart the timer?"
-                    r.effect == Effect.PURIFY && crystals.first == 0 -> "There are no red crystals to purify. Use ${r.name} anyway?"
+                    (r.effect == Effect.PURIFY || r.effect == Effect.FOCUS) && crystals.first == 0 -> "There are no red crystals to purify. Use ${r.name} anyway?"
                     else -> null
                 }
                 if (q != null) { Sound.play(Sound.Sfx.CLICK); useAsk = r to q } else useBrew(r)
@@ -2898,7 +2985,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                         else if (kamonDone) TutorialKamonDone(ctx)
                         else if (Tutorial.onRoad(ctx)) TutorialRoad(ctx)
                         else if (Tutorial.questActive(ctx)) TutorialQuest(ctx)
-                        else ChapterGoals(storyTick, onGive = {})
+                        else ChapterGoals(storyTick, onGive = {}, here = if (outing) null else Guide.here(ctx, place, mode, chestsPending, researchToday >= GogoLog.RESEARCH_MAX_MIN))
                     }
                     Spacer(Modifier.height(6.dp))
                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -2968,7 +3055,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     // After the tutorial: the first time something new waits in a menu, the finger shows where (Raphael, 2026-12-10).
                     // Then the chest lesson (Raphael, 2026-12-11), then the first-time hints.
                     ?: if (showMap) (if (pinUp) Tutorial.pinHint(ctx) else null)
-                    else if (tutPaused) null else Tutorial.chestHint(ctx, chestsPending) ?: Tutorial.firstHint(ctx, inv = invNew, story = storyNew.isNotEmpty(),
+                    else if (tutPaused) null else Tutorial.chestHint(ctx, chestsPending) ?: Tutorial.infusionHint(ctx, place, chestsPending) ?: Tutorial.firstHint(ctx, inv = invNew, story = storyNew.isNotEmpty(),
                         kinds = newDiscIds.mapNotNull { Discoveries.byId(it)?.kind }.toSet(), craft = craftNew, steps = stepsNew, log = logNew)
             }
             // A window that waits for the player holds her in her slow front idle (Raphael, 2026-12-10).
@@ -2981,6 +3068,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     when {
                         h.diagram -> Tutorial.setFlag(ctx, "legRead") // the last stretch starts counting now
                         h.first == Tutorial.CHEST_HINT -> openSteps()
+                        h.first == Tutorial.INFUSION_HINT -> { Tutorial.findInfusion(ctx); craftTick++; openCraft() }
                         else -> h.first?.let { Tutorial.seeFirst(ctx, it) }
                     }
                     tutTick++

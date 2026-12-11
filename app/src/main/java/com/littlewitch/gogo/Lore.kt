@@ -42,8 +42,8 @@ object Lore {
         "nameStone" to "A chip of temple stone with half a letter on it. Someone stood here with a chisel and took the temple's name away, letter by letter, a very long time ago. Gogo can't read half a letter. She keeps it anyway, so at least the half is safe.",
         "readingLens" to "A thick round glass in a brass frame, with a little oil lamp underneath. Lay a crystal on it and you can see fine lines of light gathered around the flaws inside: the magic it drew from the ground while it grew. Every crystal Gogo has ever put on this glass shows them. Every crystal except the red ones.",
         "redPieces" to "Three pieces of one uncut red stone, under the glass dome of Amasu's watch-case, a warded case he made to keep dangerous things where he could see them. Her parents bought the stone for her apprentice ceremony. She gave it to her teacher without telling anyone, and then dropped it, because of the elbow. It was the first thing she ever kept watch over. She has never purified it. She isn't ready to.",
-        "cuttingGrove" to "From under the biggest lantern tree. It smells of pine smoke. Gogo keeps it in a jar of water by the window, and talks to it in the mornings, so it won't feel far from home.",
-        "cuttingSky" to "From a floating island. Its leaves tilt toward the sun like they're listening. It is the only plant Gogo has ever carried that seemed to enjoy the trip.",
+        "cuttingGrove" to "From under the biggest lantern tree. It smells of pine smoke. Gogo keeps it in a little pot by the window, and talks to it in the mornings, so it won't feel far from home.",
+        "cuttingSky" to "From a floating island. Set it down on a table and it rolls slowly toward the sun. It is the only seed Gogo has ever carried that seemed to enjoy the trip.",
         "cuttingTemple" to "Older than the village. Gogo carried it home with both hands, all the way down the mountain, and didn't put it down once, not even to eat.",
     )
     fun of(id: String): String? = texts[id]
