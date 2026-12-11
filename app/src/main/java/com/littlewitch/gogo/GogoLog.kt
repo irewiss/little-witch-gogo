@@ -543,11 +543,24 @@ object GogoLog {
             .remove("heldResearchLv").apply()
     }
     /**
-     * Ley line points given at once (the tutorial's trail snacks): they carry the ley line to Mouhtsue and nothing else.
-     * They are not steps, so they bring no walk, finds, chests or Pouic (Raphael, 2026-12-11: no payout).
+     * Steps the tutorial gives (its trail snacks, 500 each, and the last stretch to Mouhtsue): real game steps
+     * (Raphael, 2026-12-11), counted like idle steps on top of the day's idle allowance, so they earn today's chests
+     * once the tutorial is over. No walk entry (no finds).
      */
     @Synchronized
     fun addSteps(ctx: Context, n: Long) {
+        if (n <= 0) return
+        val p = prefs(ctx); val today = dayKey()
+        val idle = idleOn(p, today)
+        val extra = if (p.getString("idleExtraDay", null) == today) p.getLong("idleExtra", 0) else 0L
+        p.edit().putString("idleDay", today).putLong("idleToday", idle + n)
+            .putString("idleExtraDay", today).putLong("idleExtra", extra + n)
+            .putLong("lifetimeSteps", p.getLong("lifetimeSteps", 0) + n).apply()
+    }
+    /** Ley line points given outright: the tutorial's ley line reaches Mouhtsue even though 1,530 steps are fewer than it needs. */
+    @Synchronized
+    fun addLeyPoints(ctx: Context, n: Long) {
+        if (n <= 0) return
         val p = prefs(ctx)
         p.edit().putLong("scriptPts", p.getLong("scriptPts", 0) + n).apply()
     }

@@ -242,6 +242,11 @@ fun MapPanel(
     onClose: () -> Unit,
     /** Open with this Location's window (a new Location card or log line). */
     focus: Location? = null,
+    /**
+     * The tutorial's last stretch (Raphael, 2026-12-11): a still map centred between Kamouhnarimon and Mouhtsue, with
+     * no buttons, cards or gestures; only the ley line growing as the player shakes or walks. The text under it.
+     */
+    journey: String? = null,
 ) {
     val ctx = LocalContext.current
     val cracked = remember { Chapter.done(ctx, "14t") }
@@ -251,7 +256,7 @@ fun MapPanel(
     }
     var t by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) { val s0 = System.nanoTime(); while (true) withFrameNanos { t = (it - s0) / 1e9f } }
-    var selected by remember { mutableStateOf<Location?>(focus ?: st.here) }
+    var selected by remember { mutableStateOf<Location?>(if (journey != null) null else focus ?: st.here) }
     var zoom by remember { mutableFloatStateOf(1f) }
     var pan by remember { mutableStateOf(Offset.Zero) }
     val measurer = rememberTextMeasurer()
@@ -282,7 +287,14 @@ fun MapPanel(
                 pan = clampOff(c - (c - pan) * k2, ns)
                 zoom = ns
             }
-            Box(Modifier.fillMaxSize().pointerInput(screen) {
+            if (journey != null) LaunchedEffect(screen) {
+                val z = 2.2f
+                val mid = (ml.o(Atlas.HOME.pos) + ml.o(Atlas.FOREST.pos)) / 2f
+                pan = clampOff(Offset(screen.width / 2, screen.height / 2) - mid * z, z)
+                zoom = z
+            }
+            Box(Modifier.fillMaxSize().pointerInput(screen, journey) {
+                if (journey != null) return@pointerInput
                 detectTransformGestures { centroid, p, z, _ ->
                     zoomAt(centroid, z)
                     pan = clampOff(pan + p, zoom)
@@ -296,6 +308,7 @@ fun MapPanel(
             // The map itself.
             Canvas(Modifier.fillMaxSize().pointerInput(st) {
                 detectTapGestures { p ->
+                    if (journey != null) return@detectTapGestures
                     val hit = (st.opened + frontier).minByOrNull { hypot(ml.o(it.pos).x - p.x, ml.o(it.pos).y - p.y) }
                     selected = hit?.takeIf { hypot(ml.o(it.pos).x - p.x, ml.o(it.pos).y - p.y) < 60f * k + 30f }
                 }
@@ -444,7 +457,7 @@ fun MapPanel(
             }
             }
             // Zoom buttons, bottom left above the ley line bar, clear of the Location card (pinching works too).
-            Row(Modifier.align(Alignment.BottomStart).padding(start = 14.dp, bottom = 92.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (journey == null) Row(Modifier.align(Alignment.BottomStart).padding(start = 14.dp, bottom = 92.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 MapPill("−", false) { zoomAt(Offset(screen.width / 2, screen.height / 2), 1f / 1.5f) }
                 MapPill(if (zoom > 1.01f) "${(zoom * 10).roundToInt() / 10f}×" else "1×", zoom <= 1.01f) {
                     zoom = 1f; pan = Offset.Zero
@@ -462,6 +475,15 @@ fun MapPanel(
             }
         }
 
+        if (journey != null) {
+            Text("The ley line to Mouhtsue", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp,
+                modifier = Modifier.align(Alignment.TopCenter).padding(top = 14.dp).clip(RoundedCornerShape(12.dp))
+                    .background(HudBrown.copy(alpha = 0.88f)).padding(horizontal = 16.dp, vertical = 4.dp))
+            Text(journey, color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp,
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp).clip(RoundedCornerShape(12.dp))
+                    .background(HudBrown.copy(alpha = 0.88f)).padding(horizontal = 16.dp, vertical = 6.dp))
+            return@BoxWithConstraints
+        }
         // Title and close.
         TitlePlaque("World Map", "Explorer Lv ${st.explorerLv}", Modifier.align(Alignment.TopStart).padding(start = 14.dp, top = 10.dp))
         Text("✕", color = HudCream, fontSize = 24.sp, modifier = Modifier.align(Alignment.TopEnd).padding(top = 12.dp, end = 14.dp).tutorialTarget("mapclose")

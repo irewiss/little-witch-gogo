@@ -43,6 +43,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.PI
 import kotlin.math.roundToInt
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.text.drawText
 import kotlin.math.sin
 
 /**
@@ -97,7 +99,9 @@ object Tutorial {
     /** The red crystal of [p] has been found. Older tutorial saves count it found once the next Scene is open. */
     fun found(ctx: Context, p: Place): Boolean {
         if (prefs(ctx).getBoolean("found_${p.id}", false)) return true
-        val i = Atlas.HOME.scenes.indexOf(p)
+        // The old-save rule is for Kamouhnarimon only. For any other Scene, indexOf gave -1 and the check fell on the
+        // Atelier, which is always open, so the Lantern Grove counted as searched (build 170).
+        val i = Atlas.HOME.scenes.indexOf(p).takeIf { it >= 0 } ?: return false
         val next = Atlas.HOME.scenes.getOrNull(i + 1) ?: return false
         return Atlas.sceneOpen(ctx, next)
     }
@@ -117,7 +121,7 @@ object Tutorial {
         object Craft : Step()
         /** Give Gogo the three snacks: each carries her a stretch of the ley line, and the third almost reaches Mouhtsue. */
         object Eat : Step()
-        /** The last [LEG] steps to Mouhtsue: walked, shaken, or idled in Explore, live (Raphael, 2026-12-11). */
+        /** The last [LEG] steps to Mouhtsue: walked, shaken, or idled in Explore, live. Reaching it ends the tutorial. */
         object LastLeg : Step()
     }
 
@@ -135,9 +139,9 @@ object Tutorial {
         if (snacksMade(ctx) < SNACKS) return Step.Craft
         if (snacksEaten(ctx) < SNACKS) return Step.Eat
         if (!Atlas.isOpen(ctx, Atlas.FOREST)) return Step.LastLeg
-        val m = MOUHTSUE_FIRST
-        if (!found(ctx, m)) return Step.Search(m)
-        if (!flag(ctx, "mDone")) return Step.Purify(m)
+        // Reaching Mouhtsue ends the tutorial (Raphael, 2026-12-11): no search or purification there. A save that
+        // stopped in the old Mouhtsue steps ends here too, with the "Tutorial complete" scroll.
+        if (!flag(ctx, "mDone")) setFlag(ctx, "mDone")
         return null
     }
 
@@ -177,27 +181,44 @@ object Tutorial {
     fun eatSnack(ctx: Context): Long {
         val r = com.littlewitch.gogo.Craft.byId("trailSnack") ?: return 0
         if (!com.littlewitch.gogo.Craft.takeFromShelf(ctx, r)) return 0
-        val eaten = snacksEaten(ctx)
-        val left = (SNACKS - eaten).coerceAtLeast(1)
-        val toGo = ((Atlas.pointsToNext(ctx, GogoLog.explorerPoints(ctx)) ?: 0L) - LEG).coerceAtLeast(0)
-        val steps = if (left == 1) toGo else (toGo + left - 1) / left
-        GogoLog.addSteps(ctx, steps)
-        prefs(ctx).edit().putInt("snacksEaten", eaten + 1).apply()
-        return steps.coerceAtLeast(1)
+        // 500 real game steps each (Raphael, 2026-12-11): after the tutorial they show up as today's first chests.
+        GogoLog.addSteps(ctx, SNACK_STEPS)
+        prefs(ctx).edit().putInt("snacksEaten", snacksEaten(ctx) + 1).apply()
+        return SNACK_STEPS
     }
+    const val SNACK_STEPS = 500L
 
-    /** The last stretch to Mouhtsue after the snacks: about 20 seconds of walking (Raphael, 2026-12-11). */
+    /** The last stretch to Mouhtsue after the snacks: about 20 seconds of walking, or 8 shakes (Raphael, 2026-12-11). */
     const val LEG = 30L
+    /** Steps one shake gives on the last stretch: 8 shakes reach Mouhtsue. */
+    const val SHAKE_STEPS = 4L
+    /** The window about the last stretch has been read: from now on steps, shakes and Explore count. */
+    fun legRead(ctx: Context) = flag(ctx, "legRead")
     /** Steps the player gave to the last stretch, kept if the app is closed in the middle. */
     fun legSteps(ctx: Context) = prefs(ctx).getLong("leg", 0)
     fun setLeg(ctx: Context, n: Long) = prefs(ctx).edit().putLong("leg", n.coerceAtMost(LEG)).apply()
-    /** The last stretch is walked: the ley line reaches Mouhtsue, and it opens. */
+    /**
+     * The last stretch is walked: its steps count as game steps, the ley line reaches Mouhtsue (topped up with ley
+     * points, since 1,530 steps are fewer than the line needs), Mouhtsue opens, and the tutorial is over.
+     */
     fun finishLeg(ctx: Context) {
-        val toGo = Atlas.pointsToNext(ctx, GogoLog.explorerPoints(ctx)) ?: 0L
-        if (toGo > 0) GogoLog.addSteps(ctx, toGo)
-        if (!Atlas.isOpen(ctx, Atlas.FOREST)) Atlas.forceOpenNext(ctx)
+        if (!flag(ctx, "legPaid")) { GogoLog.addSteps(ctx, LEG); setFlag(ctx, "legPaid") }
         setLeg(ctx, LEG)
+        val toGo = Atlas.pointsToNext(ctx, GogoLog.explorerPoints(ctx)) ?: 0L
+        if (toGo > 0) GogoLog.addLeyPoints(ctx, toGo)
+        if (!Atlas.isOpen(ctx, Atlas.FOREST)) Atlas.forceOpenNext(ctx)
+        setFlag(ctx, "mArrived"); setFlag(ctx, "mDone")
     }
+
+    // ---- After the tutorial: the chest lesson (Raphael, 2026-12-11). The snack steps earned today's first chests;
+    // a window by the Steps button sends the player there, and they open each chest by tapping it.
+    fun chestLessonDone(ctx: Context) = flag(ctx, "chestsTaught")
+    fun endChestLesson(ctx: Context) { setFlag(ctx, "chestsTaught"); seeFirst(ctx, "steps") }
+    const val CHEST_HINT = "chests"
+    fun chestHint(ctx: Context, waiting: Int): Hint? =
+        if (!done(ctx) || chestLessonDone(ctx) || waiting <= 0) null
+        else Hint("steps", "Your steps have earned chests! The 1,530 steps Gogo walked to Mouhtsue passed the 500, 1,000 and 1,500 marks, and each mark gives a chest. Chests hold red crystals.",
+            "Open Steps and tap each chest to open it.", ok = "Open Steps", side = true, first = CHEST_HINT, modal = true)
 
     /** How long a tutorial search takes: 2 seconds in the Atelier, half a minute in the other Scenes. */
     fun searchMs(p: Place): Long = if (p == Places.ATELIER) 2_000L else 30_000L
@@ -282,9 +303,7 @@ object Tutorial {
         return listOf(
             Goal(snacksMade(ctx) >= SNACKS, "Make 3 trail snacks in Craft (${snacksMade(ctx).coerceAtMost(SNACKS)} of $SNACKS)"),
             Goal(snacksEaten(ctx) >= SNACKS, "Give Gogo the 3 snacks (${snacksEaten(ctx).coerceAtMost(SNACKS)} of $SNACKS)"),
-            Goal(flag(ctx, "mArrived"), "Go to Mouhtsue"),
-            Goal(found(ctx, m), "Find the red crystal in ${m.inText}"),
-            Goal(flag(ctx, "mDone"), "Purify it to open the way"),
+            Goal(flag(ctx, "mDone"), "Walk or shake the last steps to Mouhtsue"),
         )
     }
 
@@ -307,7 +326,11 @@ object Tutorial {
                     /** What the mode does, under the instruction. */
                     val explain: String = "",
                     /** A first-time hint: its id, marked seen by "Got it" or by opening its menu. */
-                    val first: String? = null)
+                    val first: String? = null,
+                    /** An explanation that locks the game behind it until its button is pressed (Raphael, 2026-12-11). */
+                    val modal: Boolean = false,
+                    /** Draw the two Locations joined by a ley line at the top of the window. */
+                    val diagram: Boolean = false)
 
     // ---- First-time hints (Raphael, 2026-12-10): once each, after the tutorial, the first time something new waits
     // in a menu. The finger points at the menu, and the window says what is in it.
@@ -387,10 +410,11 @@ object Tutorial {
             Step.Craft -> if (mapOpen) null else Hint("craft", "Mouhtsue is two valleys away, and it is still in the fog. Gogo needs food for the road. There are ingredients for three trail snacks in her bag.",
                 "Open Craft and make 3 trail snacks.",
                 explain = "Crafting turns what Explore finds into teas, potions and snacks. Later, a brew bubbles while Gogo is in Focus. For this lesson, each snack is ready at once.")
-            Step.LastLeg -> if (mapOpen) null else Hint(null,
-                "The snacks carried Gogo almost all the way. Mouhtsue is just ahead: $LEG steps left. Snacks help, but most of a Trail is walked.",
-                "Walk a few steps with your phone, or shake it.",
-                explain = "Every step you take with your phone moves her on. If you can't walk, shake the phone: each shake is a few steps. In Explore she also walks on by herself, slowly. After the tutorial, this is how Trails are finished: by walking, or by leaving the game open in Explore while you get on with your day.")
+            Step.LastLeg -> if (mapOpen || legRead(ctx)) null else Hint(null,
+                "Gogo walks from one Location to the next along a ley line. The snacks carried her 1,500 steps toward Mouhtsue. She has $LEG steps left to go.",
+                "Shake your phone or walk with it to bring her there.",
+                ok = "Let's go!", modal = true, diagram = true,
+                explain = "Snacks help on the way, but most of a ley line is walked. Every step you take with your phone moves her on. If you can't walk, shake the phone: each shake is a few steps. In Explore, she also walks on by herself, slowly.")
             Step.Eat -> if (mapOpen) null else Hint("craft", "The snacks are on the shelf. Each one carries Gogo a stretch of the ley line toward Mouhtsue.",
                 "Open Craft and give her the snacks: tap Use on the shelf.")
         }
@@ -400,7 +424,7 @@ object Tutorial {
     fun craftNote(ctx: Context): String? = when (step(ctx)) {
         Step.Craft -> "Tap Brew on the trail snack. Make three (${snacksMade(ctx)} of $SNACKS so far). For this lesson each one is ready at once."
         Step.Eat -> "Now give Gogo the snacks: tap Use on the shelf (${snacksEaten(ctx)} of $SNACKS eaten). Each one carries her a stretch of the ley line toward Mouhtsue."
-        Step.LastLeg -> "Gogo is $LEG steps from Mouhtsue. Close Craft, then walk a few steps or shake your phone."
+        Step.LastLeg -> "Gogo has $LEG steps left to Mouhtsue. Close Craft to see how to finish the way."
         is Step.Search -> if (!flag(ctx, "mArrived")) "Mouhtsue is open! Close Craft and open the map to go there." else null
         else -> null
     }
@@ -427,6 +451,12 @@ fun TutorialOverlay(hint: Tutorial.Hint, gogoX: Float? = null, onMap: Boolean = 
     var t by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) { val s0 = System.nanoTime(); while (true) withFrameNanos { t = (it - s0) / 1e9f } }
     val density = LocalDensity.current
+    // A locking explanation: a dark veil takes every tap, and Back does nothing, until its button is pressed.
+    if (hint.modal) {
+        androidx.activity.compose.BackHandler(enabled = true) {}
+        Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.45f))
+            .clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) {})
+    }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val screenH = with(density) { maxHeight.toPx() }
         val screenW = with(density) { maxWidth.toPx() }
@@ -498,6 +528,7 @@ fun TutorialOverlay(hint: Tutorial.Hint, gogoX: Float? = null, onMap: Boolean = 
                             .clickable { onPage(pages.lastIndex) }.padding(horizontal = 6.dp, vertical = 4.dp))
                 }
                 Spacer(Modifier.height(4.dp))
+                if (hint.diagram) { LeyDiagram(); Spacer(Modifier.height(4.dp)) }
                 val pg = pages[page]
                 Text(keyWords(pg.text), color = if (pg.core) Parch.Title else Parch.Ink, fontFamily = Cormorant,
                     fontWeight = if (pg.core) FontWeight.SemiBold else FontWeight.Normal,
@@ -581,6 +612,7 @@ fun TutorialQuestDone(ctx: Context) {
     Text("The real journey starts now", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp)
     val parts = buildList {
         add("Your steps and your Focus time count now: they raise Gogo's levels, grow the ley lines and fill her bag.")
+        add("The 1,530 steps to Mouhtsue were real steps: they earned today's first chests. Open them in Steps.")
         add("From now on, Focus and Explore are yours to use as you like. The Trails are open, and Mouhtsue has more places to open.")
         add("If you forget how something works, the \"?\" button beside the Focus and Explore switch explains it.")
     }
@@ -689,4 +721,41 @@ fun keyWords(text: String): androidx.compose.ui.text.AnnotatedString = androidx.
         i = m.range.last + 1
     }
     append(text.substring(i))
+}
+
+
+/** Two Locations joined by a ley line, with Gogo's head on it: the last stretch to Mouhtsue (Raphael, 2026-12-11). */
+@Composable
+private fun LeyDiagram() {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val head = remember { SpriteBank.frames(ctx, Anim.IDLE).firstOrNull() }
+    val tm = androidx.compose.ui.text.rememberTextMeasurer()
+    val ink = Parch.Ink
+    androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(62.dp)) {
+        val y = size.height * 0.38f
+        val r = 13.dp.toPx()
+        val a = androidx.compose.ui.geometry.Offset(r + 16.dp.toPx(), y)
+        val b = androidx.compose.ui.geometry.Offset(size.width - r - 16.dp.toPx(), y)
+        val gold = androidx.compose.ui.graphics.Color(0xFFE2B55A)
+        val green = androidx.compose.ui.graphics.Color(0xFF7CF07A)
+        // The line: thin bright green on a black edge, as on the map; dashed past Gogo, where she hasn't walked yet.
+        val mid = androidx.compose.ui.geometry.Offset(a.x + (b.x - a.x) * 0.82f, y)
+        drawLine(androidx.compose.ui.graphics.Color.Black, a, mid, strokeWidth = 6.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round)
+        drawLine(green, a, mid, strokeWidth = 3.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round)
+        drawLine(green.copy(alpha = 0.5f), mid, b, strokeWidth = 2.dp.toPx(),
+            pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 5.dp.toPx())))
+        listOf(a to "Kamouhnarimon", b to "Mouhtsue").forEach { (c, name) ->
+            drawCircle(androidx.compose.ui.graphics.Color(0xFF3B2A20), r, c)
+            drawCircle(gold, r, c, style = androidx.compose.ui.graphics.drawscope.Stroke(3.dp.toPx()))
+            val t = tm.measure(name, androidx.compose.ui.text.TextStyle(color = ink, fontSize = 11.sp, fontWeight = FontWeight.Bold))
+            drawText(t, topLeft = androidx.compose.ui.geometry.Offset((c.x - t.size.width / 2f).coerceIn(0f, size.width - t.size.width), c.y + r + 3.dp.toPx()))
+        }
+        val hr = 11.dp.toPx()
+        drawCircle(androidx.compose.ui.graphics.Color(0xFF2A1A2E), hr, mid)
+        if (head != null) clipPath(androidx.compose.ui.graphics.Path().apply { addOval(androidx.compose.ui.geometry.Rect(mid, hr)) }) {
+            drawImage(head, IntOffset(80, 10), androidx.compose.ui.unit.IntSize(380, 380),
+                IntOffset((mid.x - hr).roundToInt(), (mid.y - hr).roundToInt()), androidx.compose.ui.unit.IntSize((2 * hr).roundToInt(), (2 * hr).roundToInt()))
+        }
+        drawCircle(gold, hr, mid, style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
+    }
 }
