@@ -221,6 +221,15 @@ object Tutorial {
         else Hint("steps", "Your steps earned chests! The first chests come every 500 steps, then further apart. Each chest holds red crystals!",
             "Open Steps and tap each chest.", ok = "Open Steps", side = true, first = CHEST_HINT, modal = true)
 
+    // ---- Focus on a Trail sends Gogo home (Raphael, 2026-12-11): said once, when she has arrived.
+    const val FOCUS_HOME_HINT = "focusHome"
+    fun focusHomeHint(ctx: Context, due: Boolean, home: Place?): Hint? =
+        if (!due || !done(ctx) || seenFirst(ctx, FOCUS_HOME_HINT)) null
+        else Hint(null, "Focus brings Gogo home!\nOn a Trail, pressing Focus teleports her back to " +
+            (home?.let { "her home Scene, ${it.name.replaceFirst("The ", "the ")}." } ?: "a quiet Scene to study.") +
+            "\nPick her home Scene with the emerald on the map.",
+            ok = "Got it", first = FOCUS_HOME_HINT, bold = listOf("home Scene", "Gogo"))
+
     // ---- "Search here" found nothing left (Raphael, 2026-12-11): once, a window says where more red crystals are.
     const val AREA_EMPTY_HINT = "areaEmpty"
     fun areaEmptyHint(ctx: Context, loc: Location?): Hint? =

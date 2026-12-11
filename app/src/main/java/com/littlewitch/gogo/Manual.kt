@@ -147,6 +147,7 @@ object Manual {
                 Block.P("When every Scene of the Location she is in is open, she walks a new Ley Line into the fog instead, until it reaches the next Location."),
                 Block.P("You choose where each new Ley Line goes: tap a Location in the fog on the map. If you haven't chosen yet, your steps are saved for it, and they all count the moment you pick. Finds and red crystals from those walks are never lost."),
                 Block.P("On the way she finds things, about once every 400 steps, and a red crystal every 670 steps."),
+                Block.P("Press Focus during a Trail and Gogo teleports home: to her home Scene (the lit emerald on the map), or to a quiet Scene if none is lit. On a Trail the switch reads \"Focus ⌂\" to remind you."),
                 Block.P("If she went out because you walked while the switch was on Focus, she keeps walking for 2 or 3 minutes after you stop, then goes home and studies again."),
                 Block.P("Gogo is afraid of cold water, so she jumps over every puddle on the path."),
                 Block.Says("Puddles are the worst part of every Trail. I jump. Every time."),
