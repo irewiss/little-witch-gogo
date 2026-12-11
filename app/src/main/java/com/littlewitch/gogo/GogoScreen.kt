@@ -1368,7 +1368,9 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             val tgtId = Atlas.target(ctx)
             // "Go on a Trail" picked when Explore was turned on (Raphael, 2026-12-11): no search here, she sets out.
             val roam = Atlas.roam(ctx)
-            val key = if (wantsOut && !outing && tstep == null && roam != Atlas.Roam.TRAIL && (tgtId == 0 || tgtId == here.id))
+            // A real walk with no map target searches here while this Location still has a closed Scene, whatever was
+            // picked (Raphael, 2026-12-11): the walk speeds up the local search instead of wandering off somewhere random.
+            val key = if (wantsOut && !outing && tstep == null && (roam != Atlas.Roam.TRAIL || walking) && (tgtId == 0 || tgtId == here.id))
                 Atlas.searchScene(ctx, here) else null
             // "Explore the area": every Scene here is open, so she digs for the Location's red crystals where she
             // stands, one every 10 minutes of Explore, until none are left. Real walking still takes the Trail.

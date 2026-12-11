@@ -143,6 +143,7 @@ object Manual {
             "Trails are the paths between Locations. Pick Explore a Trail when you turn on Explore, and Gogo sets out on one.",
             listOf(
                 Block.P("She walks an open Ley Line toward the Location you picked on the map, or toward another open one. About 300 steps later she arrives. She explores a Scene there for a while, then sets off on the next Trail."),
+                Block.P("While the Location she is in still has a closed Scene, and no Location is picked on the map, your walks keep her there: every step you walk speeds up her search for the way to the next Scene."),
                 Block.P("When every Scene of the Location she is in is open, she walks a new Ley Line into the fog instead, until it reaches the next Location."),
                 Block.P("You choose where each new Ley Line goes: tap a Location in the fog on the map. If you haven't chosen yet, your steps are saved for it, and they all count the moment you pick. Finds and red crystals from those walks are never lost."),
                 Block.P("On the way she finds things, about once every 400 steps, and a red crystal every 670 steps."),
