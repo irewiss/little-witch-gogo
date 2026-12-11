@@ -279,12 +279,6 @@ fun MapPanel(
         } else {
             val (map, fog) = a
             val home = ml.o(Atlas.HOME.pos)
-            if (journey != null) LaunchedEffect(screen) {
-                val z = 2.2f
-                val mid = (ml.o(Atlas.HOME.pos) + ml.o(Atlas.FOREST.pos)) / 2f
-                pan = clampOff(Offset(screen.width / 2, screen.height / 2) - mid * z, z)
-                zoom = z
-            }
             // Pinch to zoom (up to 3x) and drag to pan; the map always covers the screen.
             fun clampOff(o: Offset, s: Float) = Offset(o.x.coerceIn(screen.width * (1 - s), 0f), o.y.coerceIn(screen.height * (1 - s), 0f))
             fun zoomAt(c: Offset, z: Float) {
@@ -292,6 +286,12 @@ fun MapPanel(
                 val k2 = ns / zoom
                 pan = clampOff(c - (c - pan) * k2, ns)
                 zoom = ns
+            }
+            if (journey != null) LaunchedEffect(screen) {
+                val z = 2.2f
+                val mid = (ml.o(Atlas.HOME.pos) + ml.o(Atlas.FOREST.pos)) / 2f
+                pan = clampOff(Offset(screen.width / 2, screen.height / 2) - mid * z, z)
+                zoom = z
             }
             Box(Modifier.fillMaxSize().pointerInput(screen, journey) {
                 if (journey != null) return@pointerInput
