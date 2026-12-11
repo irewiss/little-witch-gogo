@@ -228,6 +228,10 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     var legOn by remember { mutableStateOf(false) }
     var legSteps by remember { mutableLongStateOf(0L) }
     val legCount = remember { longArrayOf(0, 0, 0, 0) } // counter steps, detector steps, shakes, last shake time
+    // The still map of the last stretch, over everything; Back hides it until the next shake.
+    var journeyOn by remember { mutableStateOf(false) }
+    var journeyClosed by remember { mutableStateOf(false) }
+    var journeyArrived by remember { mutableStateOf(false) }
     var walking by remember { mutableStateOf(false) }
 
     // ---- Focus / Explore switch (Raphael, 2026-12-07)
@@ -464,6 +468,12 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     var sparkleAt by remember { mutableFloatStateOf(-100f) }
     var celebratePending by remember { mutableStateOf(false) }
     var chestsPending by remember { mutableIntStateOf(GogoLog.pendingChests(ctx)) }
+    // Chests opened in the Steps menu (Raphael, 2026-12-11): the red crystals of the last one (its pop-up), how many
+    // were opened in this visit and their red crystals (Gogo cheers with them when the menu closes).
+    var chestPopup by remember { mutableStateOf<Int?>(null) }
+    var chestsOpenedNow by remember { mutableIntStateOf(0) }
+    var chestRedsNow by remember { mutableIntStateOf(0) }
+    var chestCheerReds by remember { mutableIntStateOf(0) }
     var crystals by remember { mutableStateOf(GogoLog.redCrystals(ctx) to GogoLog.turquoiseCrystals(ctx)) }
     var away by remember {
         mutableStateOf(
@@ -976,17 +986,13 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     }
 
     /** A daily step chest: dig, open, count the red crystals. */
-    suspend fun openChest() {
-        playFrames(Anim.CHEST, 0 until Anim.CHEST.frames - 1)
-        val reds = withContext(Dispatchers.IO) { GogoLog.openChest(ctx) }
-        frame = Anim.CHEST.frames - 1
-        if (reds > 0) {
-            Sound.play(Sound.Sfx.FOUND)
-            sayCheckIn(Story.chestBubble(reds))
-        }
-        chestsPending = GogoLog.pendingChests(ctx)
-        crystals = GogoLog.redCrystals(ctx) to GogoLog.turquoiseCrystals(ctx)
-        entries = withContext(Dispatchers.IO) { GogoLog.entries(ctx) }
+    /**
+     * Chests are opened by the player in the Steps menu (Raphael, 2026-12-11). When it closes, Gogo plays her chest
+     * animation once, holding up the red crystals.
+     */
+    suspend fun chestCheer(reds: Int) {
+        playFrames(Anim.CHEST, 0 until Anim.CHEST.frames)
+        if (reds > 0) sayCheckIn(Story.chestBubble(reds))
         delay(1_500) // admire them
     }
 
@@ -1415,9 +1421,11 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 continue
             }
 
-            if (chestsPending > 0 && !tutPaused && force == Force.AUTO && !celebratePending && !charging && (!outing || !walking)) {
-                // A daily chest is waiting: she digs it up where she stands (outdoors once she stops walking).
-                openChest()
+            if (chestCheerReds > 0 && force == Force.AUTO && !celebratePending && !charging && (!outing || !walking)) {
+                // Chests were opened in the Steps menu: she shows off the red crystals where she stands.
+                val r = chestCheerReds
+                chestCheerReds = 0
+                chestCheer(r)
                 wanderLoops = 0
                 continue
             }
@@ -1831,33 +1839,6 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         ctx.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
-    // The last stretch to Mouhtsue: walked, shaken, or idled in Explore, from now on only. Each shake is 6 steps;
-    // Explore walks her on at the idle pace (about 67 a minute), so 30 steps take about 20 s of walking, 5 shakes,
-    // or under half a minute in Explore.
-    val legNow = remember(tutTick, atlasTick, craftTick) { Tutorial.step(ctx) == Tutorial.Step.LastLeg }
-    LaunchedEffect(legNow) {
-        legOn = legNow
-        if (!legNow) return@LaunchedEffect
-        val base = Tutorial.legSteps(ctx)
-        legCount.fill(0)
-        var idle = 0.0
-        legSteps = base
-        while (isActive) {
-            delay(250)
-            if (mode == Mode.EXPLORE) idle += 0.25 * GogoLog.IDLE_STEPS_PER_MIN / 60.0
-            val total = base + maxOf(legCount[0], legCount[1]) + legCount[2] * 6 + idle.toLong()
-            if (total != legSteps) { legSteps = total.coerceAtMost(Tutorial.LEG); withContext(Dispatchers.IO) { Tutorial.setLeg(ctx, total) } }
-            if (total >= Tutorial.LEG) {
-                withContext(Dispatchers.IO) { Tutorial.finishLeg(ctx) }
-                Sound.play(Sound.Sfx.FOUND)
-                showBanner("✓ Gogo reached Mouhtsue · it is open", always = true)
-                questDot = true
-                tutTick++; atlasTick++
-                break
-            }
-        }
-    }
-
     // ---- derived numbers
     val s = snap
     // Nothing of the normal game moves during the tutorial (Raphael, 2026-12-11), live steps included.
@@ -1913,7 +1894,11 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     fun seeStoryKeys(keys: Set<String>) { seenStory = seenStory + keys; Seen.saveIds(prefs, "seenStory", seenStory) }
     fun seeSteps() { seenSteps = stepsKey + stepsToday; prefs.edit().putString("seenStepsMenu", seenSteps).apply() }
     fun closeLog() { showLog = false; seeLog() }
-    fun closeSteps() { showSteps = false; seeSteps() }
+    fun closeSteps() {
+        showSteps = false; seeSteps()
+        if (chestRedsNow > 0) { chestCheerReds = chestRedsNow; interrupt++ }
+        chestsOpenedNow = 0; chestRedsNow = 0; chestPopup = null
+    }
     /** "Found!" closed: one line from Gogo, then the library moment (Raphael, 2026-12-09). */
     fun closeFinds() {
         val f = findsShown ?: return
@@ -1933,6 +1918,45 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         invOn = null; craftOn = null; grimoireOn = null
         prevWindows.clear()
     }
+
+    // The last stretch to Mouhtsue (Raphael, 2026-12-11): once its window is read, steps, shakes and Explore time count,
+    // from then on only. Each shake is 4 steps (8 reach Mouhtsue); Explore walks her on at the idle pace (about 67 a
+    // minute). The first step or shake opens the still map, where the ley line grows with each one; reaching Mouhtsue
+    // ends the tutorial.
+    val legNow = remember(tutTick, atlasTick, craftTick) { Tutorial.step(ctx) == Tutorial.Step.LastLeg && Tutorial.legRead(ctx) }
+    LaunchedEffect(legNow) {
+        legOn = legNow
+        if (!legNow) return@LaunchedEffect
+        val base = Tutorial.legSteps(ctx)
+        legCount.fill(0)
+        var idle = 0.0
+        legSteps = base
+        var shakes = 0L
+        while (isActive) {
+            delay(200)
+            if (mode == Mode.EXPLORE) idle += 0.2 * GogoLog.IDLE_STEPS_PER_MIN / 60.0
+            val total = (base + maxOf(legCount[0], legCount[1]) + legCount[2] * Tutorial.SHAKE_STEPS + idle.toLong()).coerceAtMost(Tutorial.LEG)
+            // A new shake brings the map back if the player closed it.
+            if (legCount[2] > shakes) { shakes = legCount[2]; journeyClosed = false }
+            if (total > legSteps) {
+                legSteps = total
+                withContext(Dispatchers.IO) { Tutorial.setLeg(ctx, total) }
+                if (!journeyClosed && !journeyOn) { closeAll(); journeyOn = true }
+            }
+            if (total >= Tutorial.LEG) {
+                withContext(Dispatchers.IO) { Tutorial.finishLeg(ctx) }
+                journeyOn = true; journeyArrived = true
+                Sound.play(Sound.Sfx.FOUND)
+                delay(2_400) // the line reaches Mouhtsue and the fog lifts
+                journeyOn = false; journeyArrived = false
+                atlasTick++; tutTick++
+                // Arriving ends the tutorial: its scroll, then the chest lesson.
+                questDot = false; cardLabel = Tutorial.TUT_DONE; chapterCard = true
+                break
+            }
+        }
+    }
+
     val craftNew = remember(entries, craftTick) { Craft.fresh(ctx) }
     fun openCraft() { Sound.play(Sound.Sfx.CLICK); closeAll(); showCraft = true }
     fun openLog() {
@@ -2199,7 +2223,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         ) {
             // No red dots during the tutorial: they come back with its reward.
             // Each menu marks its first-time hint as seen when it opens.
-            Box(Modifier.tutorialTarget("steps")) { Medallion(R.drawable.ui_ic_steps, "Steps", badge = stepsNew && !tutPaused) { Tutorial.seeFirst(ctx, "steps"); tutTick++; openSteps() } }
+            Box(Modifier.tutorialTarget("steps")) { Medallion(R.drawable.ui_ic_steps, "Steps", badge = (stepsNew || chestsPending > 0) && !tutPaused) { Tutorial.seeFirst(ctx, "steps"); tutTick++; openSteps() } }
             Box(Modifier.tutorialTarget("log")) { Medallion(R.drawable.ui_ic_quill, "Log", badge = logNew && !tutPaused) { Tutorial.seeFirst(ctx, "log"); tutTick++; openLog() } }
             Box(Modifier.tutorialTarget("inv")) { Medallion(R.drawable.ui_ic_bag, "Inventory", badge = invNew && !tutPaused) { Tutorial.seeFirst(ctx, "inv"); tutTick++; openInventory() } }
             // From the menu the Grimoire opens on its Story tab, even right after a discovery (its tab keeps the dot).
@@ -2280,7 +2304,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     val nx = Atlas.locationOf(sa)?.let { Atlas.nextLocked(ctx, it) }
                     (if (searchFrac >= 1f) "Found it!" else if (nx != null) "Path to ${nx.inText}" else "Looking for the red crystal") to searchFrac
                 } else null
-            ModeSwitch(mode, modeSub, realToday >= GogoLog.WALK_BOOST_STEPS, progress = purifyBar, search = searchBar) { m ->
+            ModeSwitch(mode, modeSub, realToday >= GogoLog.WALK_BOOST_STEPS, progress = purifyBar, search = searchBar,
+                searchPrompt = if (legOn && !journeyOn) "Shake your phone or walk with it to reach Mouhtsue" else null) { m ->
                 if (m == mode && autoExplore) {
                     // Explore tapped during a walk that switched it on: stay in Explore afterwards.
                     setAutoExplore(false)
@@ -2421,7 +2446,30 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         }
         if (showSteps) {
             StepsPanel(stepsToday, exploreLv, progress, researchToday, chestsPending, realToday, idleToday, realToday >= GogoLog.WALK_BOOST_STEPS,
-                onClose = { closeSteps() }, research = researchLv)
+                onClose = { closeSteps() }, research = researchLv, openedNow = chestsOpenedNow,
+                lesson = !Tutorial.chestLessonDone(ctx),
+                onOpenChest = {
+                    if (chestPopup == null) {
+                        val reds = GogoLog.openChest(ctx)
+                        if (reds > 0) {
+                            Sound.play(Sound.Sfx.FOUND)
+                            chestsPending = GogoLog.pendingChests(ctx)
+                            crystals = GogoLog.redCrystals(ctx) to GogoLog.turquoiseCrystals(ctx)
+                            entries = GogoLog.entries(ctx)
+                            chestsOpenedNow++; chestRedsNow += reds
+                            chestPopup = reds
+                        }
+                    }
+                })
+            chestPopup?.let { reds ->
+                val last = chestsPending == 0
+                val lesson = !Tutorial.chestLessonDone(ctx)
+                ChestPopup(reds, last, lesson) {
+                    Sound.play(Sound.Sfx.CLICK)
+                    chestPopup = null
+                    if (last && lesson) { Tutorial.endChestLesson(ctx); tutTick++ }
+                }
+            }
         }
         if (showCraft) {
             val tutCraft = remember(craftTick, tutTick) { Tutorial.step(ctx) }
@@ -2449,7 +2497,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                         Sound.play(Sound.Sfx.FOUND)
                         drinkAnim = Anim.EATING; drinkPending = true; interrupt++
                         val n = Tutorial.snacksEaten(ctx)
-                        showBanner(if (n >= Tutorial.SNACKS) "✓ Gogo ate the last snack · ${Tutorial.LEG} steps to Mouhtsue"
+                        showBanner(if (n >= Tutorial.SNACKS) "✓ Gogo ate the last snack · ${Tutorial.LEG} steps left to Mouhtsue"
                             else "✓ Gogo ate a snack and walked ${java.text.NumberFormat.getIntegerInstance().format(walked)} steps toward Mouhtsue · $n of ${Tutorial.SNACKS}", always = true)
                         questDot = true
                         craftTick++; tutTick++; atlasTick++
@@ -2852,7 +2900,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         }
 
         // The tutorial's finger and window (scene-unlock loop, 2026-12-09): over the map too, never over another window.
-        val otherWindow = showGrimoire || showCraft || showInventory || showSteps || showSettings || showLog || away != null || mendOpen || showModes || noteAsk
+        val otherWindow = showGrimoire || showCraft || showInventory || showSteps || showSettings || showLog || away != null || mendOpen || showModes || noteAsk ||
+            journeyOn
         val tutFree = !showWelcome && !titleUp && isResumed && replay == null && !otherWindow && walkPage == null && brewAsk == null && useAsk == null &&
             !eraseAsk && !askStepsForExplore && narrText == null && talkLine == null && storyShown == null && !chapterCard &&
             findsShown == null && greetPending == null && !greeting
@@ -2860,11 +2909,12 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             // While she teleports to the Scene picked on the map, the window waits (it would say "Open the map" again).
             val moving = teleLock || anim == Anim.TELEPORTING
             val h = remember(tutTick, place, mode, outing, showMap, searchAt != null, storyTick, atlasTick, crystals, tutPurify != null, moving,
-                    invNew, grimNew, craftNew, stepsNew, logNew, tutPaused) {
+                    invNew, grimNew, craftNew, stepsNew, logNew, tutPaused, chestsPending, legOn) {
                 if (moving) null
                 else Tutorial.hint(ctx, place, mode, outing, showMap, searchAt != null, tutPurify != null)
                     // After the tutorial: the first time something new waits in a menu, the finger shows where (Raphael, 2026-12-10).
-                    ?: if (tutPaused || showMap) null else Tutorial.firstHint(ctx, inv = invNew, story = storyNew.isNotEmpty(),
+                    // Then the chest lesson (Raphael, 2026-12-11), then the first-time hints.
+                    ?: if (tutPaused || showMap) null else Tutorial.chestHint(ctx, chestsPending) ?: Tutorial.firstHint(ctx, inv = invNew, story = storyNew.isNotEmpty(),
                         kinds = newDiscIds.mapNotNull { Discoveries.byId(it)?.kind }.toSet(), craft = craftNew, steps = stepsNew, log = logNew)
             }
             // A window that waits for the player holds her in her slow front idle (Raphael, 2026-12-10).
@@ -2873,9 +2923,35 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             LaunchedEffect(h) { tutShown = h?.takeIf { it.first == null } }
             if (h != null) TutorialOverlay(h, gogoX = if (place == Places.TRAIL) null else scene.feetX(offsetX), onMap = showMap,
                 page = tutPage?.takeIf { it.first == h }?.second ?: 0, onPage = { tutPage = h to it },
-                onOk = { h.first?.let { Tutorial.seeFirst(ctx, it) }; tutTick++ })
+                onOk = {
+                    when {
+                        h.diagram -> Tutorial.setFlag(ctx, "legRead") // the last stretch starts counting now
+                        h.first == Tutorial.CHEST_HINT -> openSteps()
+                        else -> h.first?.let { Tutorial.seeFirst(ctx, it) }
+                    }
+                    tutTick++
+                })
         } else {
             LaunchedEffect(Unit) { tutHold = false }
+        }
+
+        // The last stretch's still map (Raphael, 2026-12-11): over everything, the ley line grows from Kamouhnarimon
+        // with each step or shake. The snacks' half shows at once (a quick sweep), the last stretch fills the rest.
+        if (journeyOn) {
+            BackHandler(enabled = true) { if (!journeyArrived) { journeyOn = false; journeyClosed = true } }
+            val jLine = remember { Animatable(0f) }
+            val jTarget = if (journeyArrived) 1f else 0.5f + 0.5f * legSteps / Tutorial.LEG.toFloat()
+            LaunchedEffect(jTarget) { jLine.animateTo(jTarget, tween(if (jLine.value == 0f) 1_200 else 450)) }
+            val arrived = journeyArrived && jLine.value >= 0.999f
+            val jst = MapState(
+                opened = if (arrived) listOf(Atlas.HOME, Atlas.FOREST) else listOf(Atlas.HOME), here = if (arrived) Atlas.FOREST else Atlas.HOME, target = 0,
+                next = if (arrived) null else Atlas.FOREST, leyFrac = jLine.value, toNext = null,
+                explorerLv = exploreLv.level, researchLv = researchLv.level, stay = false, stayScene = null,
+                currentScene = null, outing = false, onTrail = !arrived, trailExploring = true, noWalk = true,
+            )
+            MapPanel(jst, onTarget = {}, onTeleport = {}, onWalkThere = {}, onPin = {}, onClose = {},
+                journey = if (journeyArrived) "Gogo reached Mouhtsue!"
+                    else "Shake your phone or walk with it · ${Tutorial.LEG - legSteps} steps left")
         }
 
         // The teleport lock: a clear layer over everything takes every tap, and a tap skips to her arrival.

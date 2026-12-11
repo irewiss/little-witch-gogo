@@ -83,7 +83,7 @@ object Manual {
                 Block.P("On the map, a gold \"!\" marks the Locations where a quest step or a story is waiting."),
                 Block.P("The important moments of the story open in a book. Tap the page or press Next to read on. Skip closes it. The Grimoire keeps every page under Story, so you can read them again."),
                 Block.P("Chapter 1 is Tea for Two: bring the old Tea Garden of Kamouhnarimon back to life. It needs three tea cuttings from three Locations, ten turquoise crystals, and the memories of two people."),
-                Block.P("The tutorial is only the tutorial: while it runs, your steps, Focus time, idle steps and the ley lines don't count, and nothing is saved up for later. The normal game starts when it ends."),
+                Block.P("The tutorial is only the tutorial: while it runs, your own steps, Focus time, idle steps and the ley lines don't count, and nothing is saved up for later. Only its three trail snacks (500 steps each) and the last 30 steps to Mouhtsue count, so the day starts with a few chests. The normal game starts when Gogo reaches Mouhtsue."),
             ), opens = { ctx, _ -> Chapter.done(ctx, "1") || afterTutorial(ctx) }),
 
         Page("purify", "Purifying red crystals", R.drawable.ui_ic_quill,
@@ -165,7 +165,7 @@ object Manual {
         Page("steps", "Steps and daily chests", R.drawable.ui_ic_steps,
             "Steps shows your steps today, Gogo's two levels, and the chests your steps earn.",
             listOf(
-                Block.P("Each day, Gogo earns a chest when your steps that day pass 500, 1,000, 1,500, 2,000, 3,000, 4,000, 5,000, 7,500 and 10,000. Real and idle steps both count. Each chest holds 2 to 5 red crystals."),
+                Block.P("Each day, Gogo earns a chest when your steps that day pass 500, 1,000, 1,500, 2,000, 3,000, 4,000, 5,000, 7,500 and 10,000. Real and idle steps both count. Each chest holds 2 to 5 red crystals. Chests wait in Steps until you open them: tap each one."),
                 Block.P("After 1,000 real steps in a day, research is 25% faster for the rest of that day."),
                 Block.P("Gogo needs your permission to count real steps. Without it, Explore still works with idle steps only. You can give or take back permission in Settings."),
             ), opens = { ctx, _ -> afterTutorial(ctx) }),

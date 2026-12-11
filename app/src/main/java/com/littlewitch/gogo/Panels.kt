@@ -67,7 +67,7 @@ private val PanelGold = Color(0xFFF2C46D)
 private val PanelPaper = Color(0xFFFFF8EC)
 private val Lnum = TextStyle(fontFeatureSettings = "lnum")
 /** Turns the turquoise crystal icon red, keeping its shading. */
-private val RedCrystal = ColorFilter.colorMatrix(androidx.compose.ui.graphics.ColorMatrix(floatArrayOf(
+internal val RedCrystal = ColorFilter.colorMatrix(androidx.compose.ui.graphics.ColorMatrix(floatArrayOf(
     0f, 1f, 0f, 0f, 0f,
     0.55f, 0f, 0f, 0f, 0f,
     0.55f, 0f, 0f, 0f, 0f,

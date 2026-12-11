@@ -242,7 +242,9 @@ private fun GaugeLabel(title: String, sub: String) {
  */
 @Composable
 fun ModeSwitch(mode: Mode, sub: String, boost: Boolean, modifier: Modifier = Modifier,
-               progress: Pair<String, Float>? = null, search: Pair<String, Float>? = null, onMode: (Mode) -> Unit) {
+               progress: Pair<String, Float>? = null, search: Pair<String, Float>? = null,
+               /** A small floating hint above the search bar, and a soft gold glow around it (Raphael, 2026-12-11). */
+               searchPrompt: String? = null, onMode: (Mode) -> Unit) {
     val pos by animateFloatAsState(if (mode == Mode.EXPLORE) 1f else 0f, tween(280), label = "mode")
     Column(modifier.padding(bottom = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         if (boost) {
@@ -260,8 +262,20 @@ fun ModeSwitch(mode: Mode, sub: String, boost: Boolean, modifier: Modifier = Mod
                 GoldBar(progress.second, BarColor.TEAL, height = 8.dp)
             }
         } else if (search != null) {
+            // A prompt: white, small, with a dark shadow so it reads on any painting. It points the player at the bar.
+            if (searchPrompt != null) {
+                Text(searchPrompt, color = Color.White, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 13.sp,
+                    style = TextStyle(lineHeight = 14.sp, shadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.85f),
+                        Offset(0f, 1.5f), 5f)),
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    modifier = Modifier.width(230.dp).padding(bottom = 3.dp))
+            }
+            val glow = if (searchPrompt != null) rememberInfiniteTransition(label = "legGlow")
+                .animateFloat(0.25f, 0.9f, infiniteRepeatable(tween(1100), RepeatMode.Reverse), label = "legGlowA").value else 0f
             // A Scene search, in the same place and frame: Gogo's head moves along the path.
-            SearchTrack(search.first, search.second, Modifier.padding(bottom = 4.dp).width(212.dp).clip(RoundedCornerShape(10.dp))
+            SearchTrack(search.first, search.second, Modifier.padding(bottom = 4.dp).width(212.dp)
+                .then(if (glow > 0f) Modifier.border(2.dp, Brass1.copy(alpha = glow), RoundedCornerShape(10.dp)) else Modifier)
+                .clip(RoundedCornerShape(10.dp))
                 .background(HudBrown.copy(alpha = 0.9f)).padding(start = 6.dp, end = 6.dp, top = 3.dp))
         }
         BoxWithConstraints(
@@ -407,6 +421,8 @@ private fun ChestSlot(threshold: Long, reached: Boolean) {
 fun StepsPanel(
     steps: Long, explore: Levels.Lv, dayProgress: Float, phoneMin: Long, chestsWaiting: Int,
     realSteps: Long, idleSteps: Long, boost: Boolean, onClose: () -> Unit, research: Levels.Lv? = null,
+    /** Chests opened in this visit (shown open), the chest lesson, and a tap on a waiting chest. */
+    openedNow: Int = 0, lesson: Boolean = false, onOpenChest: () -> Unit = {},
 ) {
     val ctx = LocalContext.current
     val nf = remember { NumberFormat.getIntegerInstance() }
@@ -444,10 +460,29 @@ fun StepsPanel(
                 }
                 val next = GogoLog.nextChestAt(steps)
                 Text(
-                    (if (next != null) "Next chest at ${nf.format(next)} steps, ${nf.format(next - steps)} to go." else "All nine chests found today!") +
-                        if (chestsWaiting > 0) " Gogo has $chestsWaiting to dig up." else "",
+                    if (next != null) "Next chest at ${nf.format(next)} steps, ${nf.format(next - steps)} to go." else "All nine chests found today!",
                     color = Parch.Ink.copy(alpha = 0.8f), fontSize = 13.sp, style = TextStyle(fontFeatureSettings = "lnum")
                 )
+                // Chests waiting to be opened: the player taps each one (Raphael, 2026-12-11). Opened ones stay on
+                // show, lid up, until the menu closes.
+                if (chestsWaiting > 0 || openedNow > 0) {
+                    Text(if (chestsWaiting > 0) "Tap a chest to open it" else "All chests opened!",
+                        color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    val bob = rememberInfiniteTransition(label = "chestBob")
+                        .animateFloat(0f, 1f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "chestBobA").value
+                    (List(openedNow) { true } + List(chestsWaiting) { false }).chunked(6).forEachIndexed { row, chunk ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            chunk.forEachIndexed { i, open ->
+                                // The next chest to open bobs a little.
+                                val first = !open && row * 6 + i == openedNow
+                                if (open) ChestIcon(open = true)
+                                else ChestIcon(open = false, modifier = Modifier.offset(y = if (first) (-3f * bob).dp else 0.dp)
+                                    .clip(RoundedCornerShape(6.dp)).clickable(onClick = onOpenChest))
+                            }
+                        }
+                    }
+                    if (lesson && chestsWaiting > 0) Text("Each chest holds red crystals.", color = Parch.Ink.copy(alpha = 0.7f), fontSize = 12.sp)
+                }
                 }
                 Column(Modifier.panelCard(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(verticalAlignment = Alignment.Bottom) {
@@ -516,5 +551,64 @@ fun ColumnScrollBar(state: androidx.compose.foundation.ScrollState, modifier: Mo
         val top = (track - thumb) * state.value / state.maxValue.toFloat()
         drawRoundRect(Parch.Ink.copy(alpha = 0.12f), cornerRadius = CornerRadius(size.width / 2))
         drawRoundRect(Parch.Gold, topLeft = Offset(0f, top), size = Size(size.width, thumb), cornerRadius = CornerRadius(size.width / 2))
+    }
+}
+
+
+/** A red step chest, closed or with its lid up and a glow inside. */
+@Composable
+fun ChestIcon(open: Boolean, modifier: Modifier = Modifier) {
+    Canvas(modifier.size(48.dp, 40.dp)) {
+        val w = size.width; val h = size.height
+        val body = Offset(w * 0.08f, h * 0.42f)
+        val bodySize = Size(w * 0.84f, h * 0.52f)
+        if (open) {
+            // The glow of the red crystals, then the lid tipped back.
+            drawCircle(androidx.compose.ui.graphics.Brush.radialGradient(listOf(Color(0xFFFF8A8A), Color.Transparent),
+                Offset(w / 2, h * 0.42f), w * 0.45f), w * 0.45f, Offset(w / 2, h * 0.42f))
+            drawRoundRect(ChestRed.copy(alpha = 0.85f), Offset(w * 0.12f, h * 0.06f), Size(w * 0.76f, h * 0.26f), CornerRadius(6f))
+            drawRoundRect(Brass1, Offset(w * 0.12f, h * 0.06f), Size(w * 0.76f, h * 0.26f), CornerRadius(6f), style = Stroke(2.5f))
+            drawCircle(Color(0xFFE8455A), w * 0.07f, Offset(w * 0.42f, h * 0.44f))
+            drawCircle(Color(0xFFFF6F7F), w * 0.06f, Offset(w * 0.58f, h * 0.42f))
+        } else {
+            drawRoundRect(ChestRed, Offset(w * 0.08f, h * 0.18f), Size(w * 0.84f, h * 0.3f), CornerRadius(8f))
+            drawRoundRect(Brass1, Offset(w * 0.08f, h * 0.18f), Size(w * 0.84f, h * 0.3f), CornerRadius(8f), style = Stroke(2.5f))
+        }
+        drawRoundRect(ChestRed, body, bodySize, CornerRadius(5f))
+        drawRoundRect(Brass1, body, bodySize, CornerRadius(5f), style = Stroke(2.5f))
+        drawRect(Brass1, Offset(w * 0.44f, h * 0.42f), Size(w * 0.12f, h * 0.18f))
+    }
+}
+
+/**
+ * A chest opened in the Steps menu: a small scroll with the red crystal icon and what it held (Raphael, 2026-12-11).
+ * During the chest lesson it also says what red crystals are for, and after the last chest, how to go back.
+ */
+@Composable
+fun ChestPopup(reds: Int, last: Boolean, lesson: Boolean, onOk: () -> Unit) {
+    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.4f))
+        .clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) {},
+        contentAlignment = Alignment.Center) {
+        Column(Modifier.width(320.dp).clip(RoundedCornerShape(14.dp)).background(HudBrown).padding(3.dp)
+            .clip(RoundedCornerShape(11.dp)).background(Color(0xFFF6EAD0))
+            .border(1.5.dp, Color(0xFFC9963A), RoundedCornerShape(11.dp)).padding(horizontal = 18.dp, vertical = 14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally) {
+            Image(painterResource(R.drawable.ui_ic_crystal), null, Modifier.size(56.dp), colorFilter = RedCrystal)
+            Spacer(Modifier.height(6.dp))
+            Text("You found $reds red crystals!", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+            if (lesson) {
+                Spacer(Modifier.height(4.dp))
+                Text("In Focus, Gogo purifies red crystals into turquoise ones, and turquoise crystals mend the Scenes.",
+                    color = Parch.Ink, fontFamily = Cormorant, fontSize = 16.sp, lineHeight = 19.sp,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                if (last) {
+                    Spacer(Modifier.height(4.dp))
+                    Text("Every chest is open. Close Steps to go back to Gogo.", color = Parch.Ink, fontFamily = Cormorant,
+                        fontWeight = FontWeight.Bold, fontSize = 16.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            ScrollButton("OK", main = true, onClick = onOk)
+        }
     }
 }
