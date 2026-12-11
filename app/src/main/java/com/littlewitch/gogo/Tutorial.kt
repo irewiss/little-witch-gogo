@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -544,14 +545,16 @@ fun TutorialOverlay(hint: Tutorial.Hint, gogoX: Float? = null, onMap: Boolean = 
     LaunchedEffect(Unit) { val s0 = System.nanoTime(); while (true) withFrameNanos { t = (it - s0) / 1e9f } }
     val density = LocalDensity.current
     // A locking explanation: a dark veil takes every tap, and Back does nothing, until its button is pressed.
-    if (hint.modal) {
-        androidx.activity.compose.BackHandler(enabled = true) {}
-        Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.45f))
-            .clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) {})
-    }
+    if (hint.modal) androidx.activity.compose.BackHandler(enabled = true) {}
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val screenH = with(density) { maxHeight.toPx() }
         val screenW = with(density) { maxWidth.toPx() }
+        // The veil (Raphael, 2026-12-11: the chest lesson's grey screen with only the window lit works well, do it
+        // for the tutorial too). Every tutorial window that asks for a tap greys the screen; the control it asks for
+        // stays lit in a hole and is the only thing that can be tapped. Windows that only wait (no target) and the
+        // first-time hints after the tutorial stay unveiled, so the game goes on behind them.
+        val veilTarget = if (hint.modal) null else hint.target?.let { TutorialTargets.rects[it] }
+        if (hint.modal || (hint.first == null && veilTarget != null)) Veil(veilTarget, screenW, screenH)
         // Where the window goes (Raphael, 2026-12-10, his Tea Garden screenshot is the model): on the right, ending just
         // before the menu buttons, in every Scene and on the Trail. If Gogo stands too far right, it slides over the
         // menu (not needed during the tutorial) rather than over her. On the map it goes on the left, under the title,
@@ -673,6 +676,51 @@ fun TutorialOverlay(hint: Tutorial.Hint, gogoX: Float? = null, onMap: Boolean = 
             PointerHand(if (below) 0f else 180f, 40.dp,
                 modifier = Modifier.offset { IntOffset(x.roundToInt(), y.roundToInt()) })
         }
+    }
+}
+
+/**
+ * The grey veil behind a tutorial window, with a lit hole around [target] (in root pixels) when there is one. It fades
+ * in quickly (200 ms). Taps outside the hole are swallowed; inside it they reach the control underneath, because the
+ * veil is four blocking strips around the hole rather than one sheet.
+ */
+@Composable
+private fun Veil(target: Rect?, screenW: Float, screenH: Float) {
+    val density = LocalDensity.current
+    var shown by remember { androidx.compose.runtime.mutableStateOf(false) }
+    LaunchedEffect(Unit) { shown = true }
+    val a by androidx.compose.animation.core.animateFloatAsState(if (shown) 1f else 0f,
+        androidx.compose.animation.core.tween(200), label = "veil")
+    val pad = with(density) { 8.dp.toPx() }
+    val hole = target?.let { Rect(it.left - pad, it.top - pad, it.right + pad, it.bottom + pad) }
+    val radius = with(density) { 14.dp.toPx() }
+    androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+        val path = androidx.compose.ui.graphics.Path().apply {
+            fillType = androidx.compose.ui.graphics.PathFillType.EvenOdd
+            addRect(Rect(0f, 0f, size.width, size.height))
+            hole?.let { addRoundRect(androidx.compose.ui.geometry.RoundRect(it, androidx.compose.ui.geometry.CornerRadius(radius))) }
+        }
+        drawPath(path, androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.45f * a))
+        // A soft gold ring around the hole, so the eye goes straight to it.
+        hole?.let {
+            drawRoundRect(androidx.compose.ui.graphics.Color(0xFFF2C46D).copy(alpha = 0.8f * a), it.topLeft, it.size,
+                androidx.compose.ui.geometry.CornerRadius(radius), style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
+        }
+    }
+    @Composable fun block(l: Float, t: Float, w: Float, h: Float) {
+        if (w <= 0f || h <= 0f) return
+        Box(Modifier.offset { androidx.compose.ui.unit.IntOffset(l.roundToInt(), t.roundToInt()) }
+            .size(with(density) { w.toDp() }, with(density) { h.toDp() })
+            .clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) {})
+    }
+    if (hole == null) block(0f, 0f, screenW, screenH)
+    else {
+        val top = hole.top.coerceIn(0f, screenH); val bottom = hole.bottom.coerceIn(0f, screenH)
+        val left = hole.left.coerceIn(0f, screenW); val right = hole.right.coerceIn(0f, screenW)
+        block(0f, 0f, screenW, top)
+        block(0f, bottom, screenW, screenH - bottom)
+        block(0f, top, left, bottom - top)
+        block(right, top, screenW - right, bottom - top)
     }
 }
 
