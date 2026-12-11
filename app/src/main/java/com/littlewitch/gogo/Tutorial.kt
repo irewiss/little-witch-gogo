@@ -115,8 +115,10 @@ object Tutorial {
         data class Purify(val at: Place) : Step()
         /** Kamouhnarimon is clean: make three trail snacks in Craft (the crafting lesson). */
         object Craft : Step()
-        /** Give Gogo the three snacks: each carries her a stretch of the ley line, and the third reaches Mouhtsue. */
+        /** Give Gogo the three snacks: each carries her a stretch of the ley line, and the third almost reaches Mouhtsue. */
         object Eat : Step()
+        /** The last [LEG] steps to Mouhtsue: walked, shaken, or idled in Explore, live (Raphael, 2026-12-11). */
+        object LastLeg : Step()
     }
 
     /** Where the tutorial is now, or null when it is over. */
@@ -132,6 +134,7 @@ object Tutorial {
         if (!flag(ctx, "walkRead")) return null // the lesson on steps and ley lines is on screen
         if (snacksMade(ctx) < SNACKS) return Step.Craft
         if (snacksEaten(ctx) < SNACKS) return Step.Eat
+        if (!Atlas.isOpen(ctx, Atlas.FOREST)) return Step.LastLeg
         val m = MOUHTSUE_FIRST
         if (!found(ctx, m)) return Step.Search(m)
         if (!flag(ctx, "mDone")) return Step.Purify(m)
@@ -168,19 +171,32 @@ object Tutorial {
 
     /**
      * Gogo eats one tutorial snack and walks a stretch of the ley line: the steps are shared out so the third snack
-     * reaches Mouhtsue, which opens. Returns the steps she walked, or 0 when there was no snack.
+     * leaves her [LEG] steps short of Mouhtsue (Raphael, 2026-12-11: snacks help, but Trails are mostly walked).
+     * Returns the steps she walked, or 0 when there was no snack.
      */
     fun eatSnack(ctx: Context): Long {
         val r = com.littlewitch.gogo.Craft.byId("trailSnack") ?: return 0
         if (!com.littlewitch.gogo.Craft.takeFromShelf(ctx, r)) return 0
         val eaten = snacksEaten(ctx)
         val left = (SNACKS - eaten).coerceAtLeast(1)
-        val toGo = Atlas.pointsToNext(ctx, GogoLog.explorerPoints(ctx)) ?: 0L
-        val steps = maxOf(200L, (toGo + left - 1) / left + 1)
+        val toGo = ((Atlas.pointsToNext(ctx, GogoLog.explorerPoints(ctx)) ?: 0L) - LEG).coerceAtLeast(0)
+        val steps = if (left == 1) toGo else (toGo + left - 1) / left
         GogoLog.addSteps(ctx, steps)
         prefs(ctx).edit().putInt("snacksEaten", eaten + 1).apply()
-        if (eaten + 1 >= SNACKS && !Atlas.isOpen(ctx, Atlas.FOREST)) Atlas.forceOpenNext(ctx)
-        return steps
+        return steps.coerceAtLeast(1)
+    }
+
+    /** The last stretch to Mouhtsue after the snacks: about 20 seconds of walking (Raphael, 2026-12-11). */
+    const val LEG = 30L
+    /** Steps the player gave to the last stretch, kept if the app is closed in the middle. */
+    fun legSteps(ctx: Context) = prefs(ctx).getLong("leg", 0)
+    fun setLeg(ctx: Context, n: Long) = prefs(ctx).edit().putLong("leg", n.coerceAtMost(LEG)).apply()
+    /** The last stretch is walked: the ley line reaches Mouhtsue, and it opens. */
+    fun finishLeg(ctx: Context) {
+        val toGo = Atlas.pointsToNext(ctx, GogoLog.explorerPoints(ctx)) ?: 0L
+        if (toGo > 0) GogoLog.addSteps(ctx, toGo)
+        if (!Atlas.isOpen(ctx, Atlas.FOREST)) Atlas.forceOpenNext(ctx)
+        setLeg(ctx, LEG)
     }
 
     /** How long a tutorial search takes: 2 seconds in the Atelier, half a minute in the other Scenes. */
@@ -371,6 +387,10 @@ object Tutorial {
             Step.Craft -> if (mapOpen) null else Hint("craft", "Mouhtsue is two valleys away, and it is still in the fog. Gogo needs food for the road. There are ingredients for three trail snacks in her bag.",
                 "Open Craft and make 3 trail snacks.",
                 explain = "Crafting turns what Explore finds into teas, potions and snacks. Later, a brew bubbles while Gogo is in Focus. For this lesson, each snack is ready at once.")
+            Step.LastLeg -> if (mapOpen) null else Hint(null,
+                "The snacks carried Gogo almost all the way. Mouhtsue is just ahead: $LEG steps left. Snacks help, but most of a Trail is walked.",
+                "Walk a few steps with your phone, or shake it.",
+                explain = "Every step you take with your phone moves her on. If you can't walk, shake the phone: each shake is a few steps. In Explore she also walks on by herself, slowly. After the tutorial, this is how Trails are finished: by walking, or by leaving the game open in Explore while you get on with your day.")
             Step.Eat -> if (mapOpen) null else Hint("craft", "The snacks are on the shelf. Each one carries Gogo a stretch of the ley line toward Mouhtsue.",
                 "Open Craft and give her the snacks: tap Use on the shelf.")
         }
@@ -380,6 +400,7 @@ object Tutorial {
     fun craftNote(ctx: Context): String? = when (step(ctx)) {
         Step.Craft -> "Tap Brew on the trail snack. Make three (${snacksMade(ctx)} of $SNACKS so far). For this lesson each one is ready at once."
         Step.Eat -> "Now give Gogo the snacks: tap Use on the shelf (${snacksEaten(ctx)} of $SNACKS eaten). Each one carries her a stretch of the ley line toward Mouhtsue."
+        Step.LastLeg -> "Gogo is $LEG steps from Mouhtsue. Close Craft, then walk a few steps or shake your phone."
         is Step.Search -> if (!flag(ctx, "mArrived")) "Mouhtsue is open! Close Craft and open the map to go there." else null
         else -> null
     }

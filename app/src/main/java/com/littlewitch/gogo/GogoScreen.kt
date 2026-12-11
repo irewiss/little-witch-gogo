@@ -221,6 +221,11 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     var lastShakeAt by remember { mutableLongStateOf(0L) }
     var shakeCount by remember { mutableIntStateOf(0) }
     var shakePending by remember { mutableStateOf(false) }
+    // The tutorial's last stretch to Mouhtsue (Raphael, 2026-12-11): only steps, shakes and Explore time from the moment
+    // it starts count, live. Counted here, since the normal step counting is off during the tutorial.
+    var legOn by remember { mutableStateOf(false) }
+    var legSteps by remember { mutableLongStateOf(0L) }
+    val legCount = remember { longArrayOf(0, 0, 0, 0) } // counter steps, detector steps, shakes, last shake time
     var walking by remember { mutableStateOf(false) }
 
     // ---- Focus / Explore switch (Raphael, 2026-12-07)
@@ -487,6 +492,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         }
     }
     fun onCounter(now: Long, v: Long) {
+        if (legOn && liveCounter >= 0 && v > liveCounter) legCount[0] += v - liveCounter
         if (liveCounter >= 0 && v > liveCounter) {
             lastStepAt = now
             counterSteps.addLast(now to (v - liveCounter))
@@ -503,6 +509,14 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         if (dev < 13f) return
         if (shakePeaks.isEmpty() || now - shakePeaks.last() > 120) shakePeaks.addLast(now)
         while (shakePeaks.isNotEmpty() && now - shakePeaks.first() > 1_200) shakePeaks.removeFirst()
+        // The last stretch: a generous shake, two jolts, about one a second, each worth a few steps.
+        if (legOn) {
+            if (shakePeaks.size >= 2 && now - legCount[3] > 700) {
+                legCount[3] = now; legCount[2]++; shakePeaks.clear()
+                Sound.play(Sound.Sfx.CLICK)
+            }
+            return
+        }
         if (shakePeaks.size >= 3 && now - lastShakeAt > 4_000) {
             lastShakeAt = now
             shakePeaks.clear()
@@ -511,6 +525,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         }
     }
     fun onDetectorStep(now: Long) {
+        if (legOn) legCount[1]++
         lastStepAt = now
         detectorSteps.addLast(now)
         checkWalking(now)
@@ -1739,6 +1754,33 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         ctx.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
+    // The last stretch to Mouhtsue: walked, shaken, or idled in Explore, from now on only. Each shake is 6 steps;
+    // Explore walks her on at the idle pace (about 67 a minute), so 30 steps take about 20 s of walking, 5 shakes,
+    // or under half a minute in Explore.
+    val legNow = remember(tutTick, atlasTick, craftTick) { Tutorial.step(ctx) == Tutorial.Step.LastLeg }
+    LaunchedEffect(legNow) {
+        legOn = legNow
+        if (!legNow) return@LaunchedEffect
+        val base = Tutorial.legSteps(ctx)
+        legCount.fill(0)
+        var idle = 0.0
+        legSteps = base
+        while (isActive) {
+            delay(250)
+            if (mode == Mode.EXPLORE) idle += 0.25 * GogoLog.IDLE_STEPS_PER_MIN / 60.0
+            val total = base + maxOf(legCount[0], legCount[1]) + legCount[2] * 6 + idle.toLong()
+            if (total != legSteps) { legSteps = total.coerceAtMost(Tutorial.LEG); withContext(Dispatchers.IO) { Tutorial.setLeg(ctx, total) } }
+            if (total >= Tutorial.LEG) {
+                withContext(Dispatchers.IO) { Tutorial.finishLeg(ctx) }
+                Sound.play(Sound.Sfx.FOUND)
+                showBanner("✓ Gogo reached Mouhtsue · it is open", always = true)
+                questDot = true
+                tutTick++; atlasTick++
+                break
+            }
+        }
+    }
+
     // ---- derived numbers
     val s = snap
     // Nothing of the normal game moves during the tutorial (Raphael, 2026-12-11), live steps included.
@@ -2147,6 +2189,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             // Explore and purifying only in Focus, so the two never meet; if they ever did, purifying wins.
             val sa = searchAt
             val searchBar = if (TestHooks.searchDemo) "Path to the Tea Garden" to 0.4f
+                else if (legOn) "Ley line to Mouhtsue · ${Tutorial.LEG - legSteps} steps left" to legSteps / Tutorial.LEG.toFloat()
                 else if (sa != null && sa == place && !outing && mode == Mode.EXPLORE) {
                     val nx = Atlas.locationOf(sa)?.let { Atlas.nextLocked(ctx, it) }
                     (if (searchFrac >= 1f) "Found it!" else if (nx != null) "Path to ${nx.inText}" else "Looking for the red crystal") to searchFrac
@@ -2320,7 +2363,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                         Sound.play(Sound.Sfx.FOUND)
                         drinkAnim = Anim.EATING; drinkPending = true; interrupt++
                         val n = Tutorial.snacksEaten(ctx)
-                        showBanner(if (n >= Tutorial.SNACKS) "✓ Gogo ate the last snack and reached Mouhtsue · it is open"
+                        showBanner(if (n >= Tutorial.SNACKS) "✓ Gogo ate the last snack · ${Tutorial.LEG} steps to Mouhtsue"
                             else "✓ Gogo ate a snack and walked ${java.text.NumberFormat.getIntegerInstance().format(walked)} steps toward Mouhtsue · $n of ${Tutorial.SNACKS}", always = true)
                         questDot = true
                         craftTick++; tutTick++; atlasTick++
