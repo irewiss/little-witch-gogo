@@ -118,7 +118,7 @@ private val shadowStyle = TextStyle(shadow = Shadow(Color.Black.copy(alpha = 0.8
 
 /** What the debug menu can force. */
 enum class Force(val label: String) { AUTO("Auto"), IDLE("Idle"), WRITE("Writing"), READING("Writing (old)"), RESEARCH_THINK("Research idea (old)"),
-    PURIFY("Purify"), THINKING("Looking around"), SLEEPING("Sleeping"), STRETCHING("Stretching"),
+    PURIFY("Purify"), SLEEPING("Sleeping"), STRETCHING("Stretching"),
     BREW("Brewing a potion"), BREW_OK("Potion OK"), BREW_FAIL("Potion fails"),
     CRAFT("Crafting"), CRAFT_OK("Craft OK"), CRAFT_FAIL("Craft fails"), BOOK_SPELL("Book spell"), CIRCLE_SPELL("Spell circle"),
     CAST_SPELL("Casting a spell"), CHEER("Cheer"), SWEEP("Sweeping"), TRIP("Trip and fall"), RUN("Run (unused)"), HOP_RUN("Hop-run (puddle jump)"),
@@ -909,8 +909,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         // New activities (Raphael's sheets, 2026-12-09): spell practice at home, sweeping in the Tea Garden.
         val practice = if (!oldLook && !Places.isOutdoor(place)) 8 else 0
         val sweep = if (place == Places.TEA_GARDEN) 45 else 0
-        val options = listOf(desk2 to desk, Anim.PURIFY to purify, Anim.THINKING to 14, station to brew,
-            Anim.EATING to 6, Anim.TEA2 to 6, Anim.IDLE to 10, Anim.CAST_SPELL to practice, Anim.SWEEP to sweep)
+        val options = listOf(desk2 to desk, Anim.PURIFY to purify, station to brew,
+            Anim.EATING to 10, Anim.TEA2 to 10, Anim.IDLE to 16, Anim.CAST_SPELL to practice, Anim.SWEEP to sweep)
             .filter { it.first != lastActivity && it.second > 0 }
         var roll = (Math.random() * options.sumOf { it.second }).toInt()
         val pick = options.first { roll -= it.second; roll < 0 }.first
@@ -1642,7 +1642,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     if (force == Force.AUTO && ++trailWalks >= trailRestAt) {
                         trailWalks = 0
                         trailRestAt = 8 + (Math.random() * 6).toInt()
-                        val rests = listOf(Anim.THINKING to 40, Anim.EATING to 15, Anim.TEA2 to 15, Anim.CAST_SPELL to 15, Anim.FLOAT to 15)
+                        val rests = listOf(Anim.IDLE2 to 20, Anim.STRETCHING to 20, Anim.EATING to 15, Anim.TEA2 to 15, Anim.CAST_SPELL to 15, Anim.FLOAT to 15)
                         var roll = (Math.random() * rests.sumOf { it.second }).toInt()
                         val rest = rests.first { roll -= it.second; roll < 0 }.first
                         if (System.currentTimeMillis() > holdUntil && Math.random() < 0.6) say(Trips.trailRest(rest))
@@ -1691,7 +1691,6 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                         // Her chore in the Tea Garden: a few strokes of the broom.
                         repeat(2) { playFrames(Anim.SWEEP, 0 until Anim.SWEEP.frames) }
                     } else when {
-                        Math.random() < 0.4 -> playFrames(Anim.THINKING, 0 until Anim.THINKING.frames)
                         // The long idle would stop her walk for half a minute: its first poses are enough.
                         Math.random() < 0.5 -> playFrames(Anim.IDLE, 0 until 4)
                         else -> playFrames(Anim.IDLE2, 0 until Anim.IDLE2.frames)
@@ -1791,7 +1790,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 }
                 arrivePending -> { arrivePending = false; cycles(Anim.IDLE, 1) }
                 pokePending -> { pokePending = false; cycles(pokeAnim, 1) }
-                tapPending -> { tapPending = false; cycles(Anim.THINKING, 1) }
+                tapPending -> { tapPending = false; cycles(Anim.IDLE2, 1) }
                 else -> pickActivity()
             }
             val (a, durationMs) = next
