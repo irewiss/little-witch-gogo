@@ -151,7 +151,7 @@ object Story {
         Anim.MIX_POTION -> listOf("Two drops of moonleaf. No, three.", "Grind it fine, then stir slowly.",
             "If it turns green, that's good. I think.").pick()
         Anim.STRETCHING -> listOf("Mmmh… good morning!", "Morning! Did you sleep well?").pick()
-        Anim.IDLE -> if (tod == TimeOfDay.NIGHT) {
+        Anim.IDLE, Anim.IDLE2 -> if (tod == TimeOfDay.NIGHT) {
             listOf("It's late… shouldn't we sleep?", "The candles are getting short.").pick()
         } else {
             listOf("Hi! I can see you through my crystal eye.", "What are we doing today?",
