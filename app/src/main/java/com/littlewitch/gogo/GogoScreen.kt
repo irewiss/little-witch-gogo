@@ -2690,42 +2690,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 onNo = { eraseAsk = false })
         }
 
-        // The note at the top: over windows (her bubble is hidden there), or always for the Back hint.
-        val bn = banner
         val windowOpen = showGrimoire || showCraft || showInventory || showSteps || showSettings || showLog || showMap || away != null || showModes
-        if (bn != null && (bn.second || windowOpen)) {
-            LaunchedEffect(bannerId) { delay(3_500); banner = null }
-            // Under the top bar, and under a card if one is up. While a tutorial window is on the right, the note sits
-            // between the title plaque and that window.
-            val cardUp = newDiscovery != null || newPlace != null || brewReady != null
-            val tw = TutorialTargets.rects["tutwin"]
-            val bnTop = 10.dp + belowBar + (if (cardUp) 64.dp else 0.dp)
-            val dens = LocalDensity.current
-            val screenWdp = maxWidth
-            val bnMod = if (tw != null && with(dens) { tw.center.x.toDp() } < screenWdp / 2) {
-                // The window is on the left (small windows, and on the map): the note goes in the top right corner,
-                // right of the window, so it covers neither (Raphael, 2026-12-11: with the Small interface the window
-                // sits higher and hid the note). It keeps clear of the menu buttons and, on the map, of the close button.
-                val menu = TutorialTargets.rects["menu"]
-                val menuHigh = !showMap && menu != null && with(dens) { menu.top.toDp() } < bnTop + 52.dp
-                val endPad = when {
-                    showMap -> 64.dp
-                    menuHigh -> screenWdp - with(dens) { menu!!.left.toDp() } + 8.dp
-                    else -> 12.dp
-                }
-                val room = screenWdp - endPad - with(dens) { tw.right.toDp() } - 12.dp
-                Modifier.align(Alignment.TopEnd).padding(end = endPad, top = bnTop).widthIn(max = room.coerceAtLeast(160.dp))
-            } else if (tw != null) {
-                val leftEdge = 262.dp
-                val room = with(LocalDensity.current) { tw.left.toDp() } - leftEdge - 8.dp
-                Modifier.align(Alignment.TopStart).padding(start = leftEdge, top = maxOf(bnTop, 64.dp)).widthIn(max = room.coerceAtLeast(160.dp))
-            } else Modifier.align(Alignment.TopCenter).padding(top = bnTop)
-            Text(bn.first, color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 16.sp,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                modifier = bnMod.clip(RoundedCornerShape(20.dp))
-                    .background(HudBrown.copy(alpha = 0.94f)).border(1.5.dp, Gold, RoundedCornerShape(20.dp))
-                    .padding(horizontal = 16.dp, vertical = 6.dp))
-        }
 
         val aw = away
         if (aw != null && !showWelcome) {
@@ -2987,6 +2952,43 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 })
         } else {
             LaunchedEffect(Unit) { tutHold = false }
+        }
+
+        // The note at the top: over windows (her bubble is hidden there), or always for the Back hint. Drawn after the
+        // tutorial window, so the tutorial's grey veil never dims it (Raphael, 2026-12-11).
+        val bn = banner
+        if (bn != null && (bn.second || windowOpen)) {
+            LaunchedEffect(bannerId) { delay(3_500); banner = null }
+            // Under the top bar, and under a card if one is up. While a tutorial window is on the right, the note sits
+            // between the title plaque and that window.
+            val cardUp = newDiscovery != null || newPlace != null || brewReady != null
+            val tw = TutorialTargets.rects["tutwin"]
+            val bnTop = 10.dp + belowBar + (if (cardUp) 64.dp else 0.dp)
+            val dens = LocalDensity.current
+            val screenWdp = maxWidth
+            val bnMod = if (tw != null && with(dens) { tw.center.x.toDp() } < screenWdp / 2) {
+                // The window is on the left (small windows, and on the map): the note goes in the top right corner,
+                // right of the window, so it covers neither (Raphael, 2026-12-11: with the Small interface the window
+                // sits higher and hid the note). It keeps clear of the menu buttons and, on the map, of the close button.
+                val menu = TutorialTargets.rects["menu"]
+                val menuHigh = !showMap && menu != null && with(dens) { menu.top.toDp() } < bnTop + 52.dp
+                val endPad = when {
+                    showMap -> 64.dp
+                    menuHigh -> screenWdp - with(dens) { menu!!.left.toDp() } + 8.dp
+                    else -> 12.dp
+                }
+                val room = screenWdp - endPad - with(dens) { tw.right.toDp() } - 12.dp
+                Modifier.align(Alignment.TopEnd).padding(end = endPad, top = bnTop).widthIn(max = room.coerceAtLeast(160.dp))
+            } else if (tw != null) {
+                val leftEdge = 262.dp
+                val room = with(LocalDensity.current) { tw.left.toDp() } - leftEdge - 8.dp
+                Modifier.align(Alignment.TopStart).padding(start = leftEdge, top = maxOf(bnTop, 64.dp)).widthIn(max = room.coerceAtLeast(160.dp))
+            } else Modifier.align(Alignment.TopCenter).padding(top = bnTop)
+            Text(bn.first, color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 16.sp,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                modifier = bnMod.clip(RoundedCornerShape(20.dp))
+                    .background(HudBrown.copy(alpha = 0.94f)).border(1.5.dp, Gold, RoundedCornerShape(20.dp))
+                    .padding(horizontal = 16.dp, vertical = 6.dp))
         }
 
         // The last stretch's still map (Raphael, 2026-12-11): over everything, the ley line grows from Kamouhnarimon
