@@ -2504,7 +2504,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         CompositionLocalProvider(LocalDensity provides hudDensity) {
         Row(Modifier.align(Alignment.BottomStart).padding(start = 6.dp, bottom = 8.dp), verticalAlignment = Alignment.Bottom,
             horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-            Distillery(researchLv.frac, "Research Lv ${researchLv.level}",
+            // The Undisturbed bonus also speeds up Research: its gauge says so while it is on.
+            Distillery(researchLv.frac, "Research Lv ${researchLv.level}" + if (undisturbed && mode == Mode.FOCUS && !walking && !outside) " · +25%" else "",
                 if (researchLv.max) "Max level" else "${nf.format(researchLv.intoLevel)} / ${nf.format(researchLv.span)} min",
                 active = !outside && !walking && mode == Mode.FOCUS, onClick = { openSteps() })
             val modeSub = when {

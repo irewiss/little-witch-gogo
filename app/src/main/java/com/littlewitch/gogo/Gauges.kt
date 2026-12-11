@@ -254,25 +254,38 @@ fun ModeSwitch(mode: Mode, sub: String, boost: Boolean, modifier: Modifier = Mod
                searchPrompt: String? = null, onMode: (Mode) -> Unit) {
     val pos by animateFloatAsState(if (mode == Mode.EXPLORE) 1f else 0f, tween(280), label = "mode")
     Column(modifier.padding(bottom = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        if (boost || undisturbed || roam != null) Row(Modifier.padding(bottom = 3.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (boost || (undisturbed && progress == null) || roam != null) Row(Modifier.padding(bottom = 3.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             @Composable fun tag(text: String, bg: Color, onClick: (() -> Unit)? = null) = Text(text, color = HudBrown, fontFamily = Cormorant,
                 fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1,
                 modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(bg)
                     .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
                     .padding(horizontal = 8.dp, vertical = if (onClick != null) 3.dp else 1.dp))
             if (boost) tag("Walk boost +25%", StepTealLight.copy(alpha = 0.95f))
-            if (undisturbed) tag("Undisturbed +25%", StepTealLight.copy(alpha = 0.95f))
+            // With a purification bar on show, the bonus sits on the bar itself (below).
+            if (undisturbed && progress == null) tag("Undisturbed +25%", StepTealLight.copy(alpha = 0.95f))
             // The remembered Explore choice, with a swap mark: tap to change it (Raphael, 2026-12-11).
             if (roam != null) tag("$roam  ⇄", HudCream.copy(alpha = 0.95f), onRoam)
         }
         // A purification under way: what it is, and a bar.
         if (progress != null) {
-            Column(Modifier.padding(bottom = 4.dp).width(212.dp).tutorialTarget("bar").clip(RoundedCornerShape(10.dp))
-                .background(HudBrown.copy(alpha = 0.9f)).padding(horizontal = 10.dp, vertical = 4.dp)) {
-                Text(progress.first, color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 13.sp,
-                    maxLines = 1, style = TextStyle(fontFeatureSettings = "lnum", lineHeight = 14.sp))
-                Spacer(Modifier.height(3.dp))
-                GoldBar(progress.second, BarColor.TEAL, height = 8.dp)
+            // Undisturbed +25% (Raphael, 2026-12-11): the bonus speeds up this very bar (research minutes purify),
+            // so a slow gold glow runs round it and a small tag sits on its corner.
+            val shine = if (undisturbed) rememberInfiniteTransition(label = "undist")
+                .animateFloat(0.2f, 0.75f, infiniteRepeatable(tween(2400), RepeatMode.Reverse), label = "undistA").value else 0f
+            Box(Modifier.padding(top = if (undisturbed) 8.dp else 0.dp)) {
+                Column(Modifier.padding(bottom = 4.dp).width(212.dp).tutorialTarget("bar")
+                    .then(if (undisturbed) Modifier.border(2.dp, Brass1.copy(alpha = shine), RoundedCornerShape(10.dp)) else Modifier)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(HudBrown.copy(alpha = 0.9f)).padding(horizontal = 10.dp, vertical = 4.dp)) {
+                    Text(progress.first, color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 13.sp,
+                        maxLines = 1, style = TextStyle(fontFeatureSettings = "lnum", lineHeight = 14.sp))
+                    Spacer(Modifier.height(3.dp))
+                    GoldBar(progress.second, BarColor.TEAL, height = 8.dp)
+                }
+                if (undisturbed) Text("Undisturbed +25%", color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
+                    fontSize = 12.sp, maxLines = 1,
+                    modifier = Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = (-10).dp).clip(RoundedCornerShape(8.dp))
+                        .background(StepTealLight.copy(alpha = 0.97f)).padding(horizontal = 6.dp, vertical = 1.dp))
             }
         } else if (search != null) {
             // A prompt: white, small, with a dark shadow so it reads on any painting. It points the player at the bar.
