@@ -1137,21 +1137,50 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 val p = tstep.at
                 Sound.play(Sound.Sfx.SPELL)
                 withContext(Dispatchers.IO) { SpriteBank.frames(ctx, Anim.PURIFY) }
+                // One purification = one play of the animation, exactly as long as the bar (Raphael, 2026-12-11):
+                // she lifts the crystal and closes her eyes (frames 1-2), the spell swirls round it (3-4, looped)
+                // for as long as it takes, then it turns turquoise and she smiles (5-8), the last frame ending as
+                // the bar fills. Before, the whole 8 frames looped, so the crystal went turquoise and red again.
+                // A tutorial window still being read holds the swirl (and the bar) until its last page.
+                val total = Tutorial.PURIFY_MS
+                val releaseMs = (4 until Anim.PURIFY.frames).sumOf { Anim.PURIFY.ms(it) }
+                val releaseAt = total - releaseMs
                 val start = System.currentTimeMillis()
+                fun el() = System.currentTimeMillis() - start
                 tutPurify = 0f
                 tutTick++
+                anim = Anim.PURIFY
                 var fi = 0
                 var finished = false
-                while (isActive) {
-                    val fr = ((System.currentTimeMillis() - start).toFloat() / Tutorial.PURIFY_MS).coerceIn(0f, 1f)
-                    tutPurify = fr
-                    // Done, but a tutorial window still being read holds it: the bar stays full and she keeps at it.
-                    if (fr >= 1f && !tutReading()) { finished = true; break }
-                    if (mode != Mode.FOCUS || place != p) break
+                var broke = false
+                // Lift and swirl, up to the moment the change must start.
+                loop@ while (isActive) {
+                    val f = if (fi < 2) fi else 2 + (fi - 2) % 2
                     anim = Anim.PURIFY
-                    frame = fi % Anim.PURIFY.frames
+                    frame = f
+                    val end = el() + Anim.PURIFY.ms(f)
+                    while (el() < end) {
+                        if (mode != Mode.FOCUS || place != p) { broke = true; break@loop }
+                        if (fi >= 2 && el() >= releaseAt && !tutReading()) break@loop
+                        tutPurify = (minOf(el(), releaseAt).toFloat() / total).coerceIn(0f, 1f)
+                        delay(minOf(80L, end - el(), if (fi >= 2 && el() < releaseAt) releaseAt - el() else 80L).coerceAtLeast(1L))
+                    }
                     fi++
-                    delay(Anim.PURIFY.ms(frame))
+                }
+                // The change: frames 5-8, the bar running on from where it stopped to full.
+                if (!broke && isActive) {
+                    val rel = el()
+                    for (f in 4 until Anim.PURIFY.frames) {
+                        anim = Anim.PURIFY
+                        frame = f
+                        val end = el() + Anim.PURIFY.ms(f)
+                        while (el() < end) {
+                            tutPurify = ((releaseAt + el() - rel).toFloat() / total).coerceIn(0f, 1f)
+                            delay(minOf(80L, end - el()).coerceAtLeast(1L))
+                        }
+                    }
+                    tutPurify = 1f
+                    finished = true
                 }
                 tutPurify = null
                 if (finished) {
