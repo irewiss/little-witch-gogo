@@ -562,7 +562,7 @@ fun TutorialOverlay(hint: Tutorial.Hint, gogoX: Float? = null, onMap: Boolean = 
         val dp = with(density) { 1.dp.toPx() }
         val menuLeft = TutorialTargets.rects["menu"]?.left ?: (screenW - 96 * dp)
         // A first-time hint points at a menu button from its left: the window keeps clear of the finger.
-        val gap = if (hint.first != null) 52 * dp else 6 * dp
+        val gap = if (hint.first != null) 60 * dp else 16 * dp
         val minLeft = (gogoX ?: 0f) + 60 * dp // clear of her hair and hat
         // Narrower (down to 250 dp) before it slides over the menu, for big interface or display sizes.
         val w = (menuLeft - gap - minLeft).coerceIn(240 * dp, 300 * dp)
@@ -583,7 +583,7 @@ fun TutorialOverlay(hint: Tutorial.Hint, gogoX: Float? = null, onMap: Boolean = 
         else if (hint.right) {
             // Beside the menu, centred on the screen's height, over Gogo if need be; clear of the finger when it points
             // at a menu button from the left.
-            val gapR = if (hint.target != null && hint.side) 56 * dp else 10 * dp
+            val gapR = if (hint.target != null && hint.side) 60 * dp else 16 * dp
             val ww = 320 * dp
             val x = (menuLeft - gapR - ww).coerceAtLeast(8 * dp)
             val y = ((screenH - winH) / 2f).coerceAtLeast(64 * dp)
@@ -600,7 +600,9 @@ fun TutorialOverlay(hint: Tutorial.Hint, gogoX: Float? = null, onMap: Boolean = 
             val y = if (upLeft) 64 * dp else under
             Modifier.offset { IntOffset(x.roundToInt(), y.roundToInt()) }.width(280.dp)
         } else {
-            val right = maxOf(menuLeft - gap, minLeft + w).coerceAtMost(screenW - 8 * dp)
+            // Never over the menu (Raphael, 2026-12-11: at the Small size it covered the very button it asked for).
+            // If Gogo stands far right, the window goes over her instead.
+            val right = menuLeft - gap
             Modifier.offset { IntOffset((right - w).roundToInt(), (64 * dp).roundToInt()) }.width(with(density) { w.toDp() })
         }
         // A clean parchment card in a dark frame with a gold inner line, like the plaque and the HUD tabs
