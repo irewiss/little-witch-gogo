@@ -1969,19 +1969,24 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 Sound.play(Sound.Sfx.FOUND)
                 delay(2_400) // the line reaches Mouhtsue and the fog lifts
                 journeyOn = false; journeyArrived = false
-                atlasTick++; tutTick++
-                // She teleports to Mouhtsue's first Scene (Raphael, 2026-12-11), with the usual input lock, and waves
-                // there the first time; the scroll waits until all of that is over.
-                val dest = Tutorial.MOUHTSUE_FIRST
-                if (place != dest) {
-                    mapTeleport = dest; interrupt++
-                    withTimeoutOrNull(20_000) { while (place != dest || teleActive || mapTeleport != null) delay(100) }
+                // The rest runs in the screen's scope: the ticks below end the last stretch, which restarts this
+                // effect and would cancel it during the teleport, so the "Tutorial complete" scroll (and with it the
+                // end of the tutorial and the chest lesson) never came (build 184).
+                scope.launch {
+                    // She teleports to Mouhtsue's first Scene (Raphael, 2026-12-11), with the usual input lock, and waves
+                    // there the first time; the scroll waits until all of that is over.
+                    val dest = Tutorial.MOUHTSUE_FIRST
+                    if (place != dest) {
+                        mapTeleport = dest; interrupt++
+                        withTimeoutOrNull(20_000) { while (place != dest || teleActive || mapTeleport != null) delay(100) }
+                    }
+                    delay(400)
+                    withTimeoutOrNull(12_000) { while (greetPending != null || greeting) delay(100) }
+                    delay(500)
+                    // Arriving ends the tutorial: its scroll, then the chest lesson.
+                    if (Tutorial.rewardDue(ctx)) { questDot = false; cardLabel = Tutorial.TUT_DONE; chapterCard = true }
                 }
-                delay(400)
-                withTimeoutOrNull(12_000) { while (greetPending != null || greeting) delay(100) }
-                delay(500)
-                // Arriving ends the tutorial: its scroll, then the chest lesson.
-                questDot = false; cardLabel = Tutorial.TUT_DONE; chapterCard = true
+                atlasTick++; tutTick++
                 break
             }
         }
