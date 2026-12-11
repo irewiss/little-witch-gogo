@@ -836,6 +836,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         if (pick == Anim.BREW_V2 || pick == Anim.CRAFT) return pick to pick.loopMs * (3 + (Math.random() * 2).toInt())
         // The potion loop is 4 frames: about the same few seconds.
         if (pick == Anim.MIX_POTION) return pick to pick.loopMs * (6 + (Math.random() * 3).toInt())
+        // Idle: both idles once (about 45 s), so neither is cut off.
+        if (pick == Anim.IDLE) return pick to Anim.IDLE.loopMs + Anim.IDLE2.loopMs - 1_000
         return pick to (20_000L + (Math.random() * 10_000).toLong())
     }
 
@@ -1080,8 +1082,13 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             }
             // A tutorial window waits for the player: she stands facing you, blinking slowly, and does nothing else.
             if ((tutHold || walkPage != null) && force == Force.AUTO && !outing && !walking && place != Places.TRAIL) {
-                if (anim != Anim.IDLE) { anim = Anim.IDLE; frame = 0 } else frame = (frame + 1) % Anim.IDLE.frames
-                delay(Anim.IDLE.ms(frame) * 3 / 2)
+                // The two idles take turns, each played through once (Raphael, 2026-12-11).
+                if (anim != Anim.IDLE && anim != Anim.IDLE2) {
+                    withContext(Dispatchers.IO) { SpriteBank.frames(ctx, Anim.IDLE2) }
+                    anim = Anim.IDLE; frame = 0
+                } else if (frame + 1 < anim!!.frames) frame++
+                else { anim = if (anim == Anim.IDLE) Anim.IDLE2 else Anim.IDLE; frame = 0 }
+                delay(anim!!.ms(frame))
                 continue
             }
             // The app opened after a walk: she's on the Trail, still walking.
@@ -1454,7 +1461,12 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     if (place == Places.TEA_GARDEN && Math.random() < 0.6) {
                         // Her chore in the Tea Garden: a few strokes of the broom.
                         repeat(2) { playFrames(Anim.SWEEP, 0 until Anim.SWEEP.frames) }
-                    } else (if (Math.random() < 0.5) Anim.THINKING else Anim.IDLE).let { playFrames(it, 0 until it.frames) }
+                    } else when {
+                        Math.random() < 0.4 -> playFrames(Anim.THINKING, 0 until Anim.THINKING.frames)
+                        // The long idle would stop her walk for half a minute: three of its poses are enough.
+                        Math.random() < 0.5 -> playFrames(Anim.IDLE, 0 until 3)
+                        else -> playFrames(Anim.IDLE2, 0 until Anim.IDLE2.frames)
+                    }
                     continue
                 }
                 // Separate left and right sheets, never mirrored, so the crystal stays on her left eye.
@@ -1549,6 +1561,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             if (a != null) withContext(Dispatchers.IO) {
                 SpriteBank.frames(ctx, a)
                 if (a == Anim.READING) SpriteBank.frames(ctx, Anim.RESEARCH_THINK)
+                if (a == Anim.IDLE) SpriteBank.frames(ctx, Anim.IDLE2)
             }
             if (a != anim) {
                 val previous = anim
@@ -1575,8 +1588,14 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             // Research alternates two sheets: she writes for two cycles, then looks up and thinks for one.
             val until = System.currentTimeMillis() + durationMs
             var cycle = 0
+            val idleStart = (Math.random() * 2).toInt()
             loop@ while (true) {
-                val cur = if (a == Anim.READING && cycle % 3 == 2) Anim.RESEARCH_THINK else a
+                // Idle: her two idles take turns, starting with either one.
+                val cur = when {
+                    a == Anim.READING && cycle % 3 == 2 -> Anim.RESEARCH_THINK
+                    a == Anim.IDLE && (cycle + idleStart) % 2 == 1 -> Anim.IDLE2
+                    else -> a
+                }
                 anim = cur
                 for (f in 0 until cur.frames) {
                     frame = f

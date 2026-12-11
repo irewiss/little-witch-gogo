@@ -34,8 +34,17 @@ enum class Anim(
      */
     val holds: DoubleArray = DoubleArray(0),
 ) {
-    /** Standing, facing you, blinking (Raphael's sheet 6, 2026-12-09). The portraits use frame 1. */
-    IDLE("idle", 8, 483, holds = doubleArrayOf(6.0, 1.0, 1.0, 0.6, 1.0, 3.0, 1.0, 2.0)),
+    /**
+     * Standing, looking around calmly (Raphael's clean GIF, 2026-12-11; replaces the sheet-6 idle everywhere).
+     * Every pose holds 3 to 4 s (Raphael): frameMs is 304 ms, so 10 = 3.0 s and 13 = 4.0 s. She breathes during the holds.
+     * The portraits use frame 1. Never mirrored: the crystal eye stays on her left eye.
+     */
+    IDLE("idle", 8, 483, directional = true, holds = doubleArrayOf(13.0, 11.0, 10.0, 12.0, 11.0, 10.0, 12.0, 11.5)),
+    /**
+     * Her second idle (Raphael's GIF, 2026-12-11), cycled with [IDLE]: a pause, a sigh, a yawn, then she shifts her
+     * weight and balances on one foot in quick frames, and settles with a content puff.
+     */
+    IDLE2("idle2", 8, 483, directional = true, holds = doubleArrayOf(10.0, 3.0, 3.5, 1.4, 1.4, 1.6, 3.0, 6.0)),
     /** Research at her desk, writing (Raphael's sheet, 2026-12-05). Alternates with [RESEARCH_THINK]. */
     READING("research_write", 8, 474, baseMs = 200, holds = doubleArrayOf(1.0, 1.0, 1.0, 1.6, 1.0, 1.0, 1.0, 1.4)),
     /** Research at her desk: she lifts her head and thinks, then goes back to the book. */
@@ -139,7 +148,7 @@ enum class Anim(
     ;
 
     /** Long holds breathe: a slight bob from the feet while the pose waits (drawn in Scene.drawActors). */
-    val breathes: Boolean get() = this == MAGNIFY
+    val breathes: Boolean get() = this == MAGNIFY || this == IDLE || this == IDLE2
 
     /**
      * All animations but the walks play slower: 25% (Raphael, 2026-12-08), then 35% slower again (2026-12-10).
