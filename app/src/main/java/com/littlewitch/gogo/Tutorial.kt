@@ -592,7 +592,7 @@ fun TutorialOverlay(hint: Tutorial.Hint, gogoX: Float? = null, onMap: Boolean = 
             val bob = with(density) { 6.dp.toPx() } * sin(t * 2f * PI.toFloat())
             val size = with(density) { 40.dp.toPx() }
             val fromRight = r.center.x > screenW / 2 && screenW - r.right >= size * 0.6f
-            Text(if (fromRight) "👈" else "👉", fontSize = 32.sp, modifier = Modifier.offset {
+            PointerHand(if (fromRight) 270f else 90f, 40.dp, Modifier.offset {
                 IntOffset((if (fromRight) minOf(r.right + 2f + bob, screenW - size) else r.left - size - 2f - bob).roundToInt(),
                     (r.center.y - size / 2).roundToInt()) })
         } else if (r != null) {
@@ -601,7 +601,7 @@ fun TutorialOverlay(hint: Tutorial.Hint, gogoX: Float? = null, onMap: Boolean = 
             val size = with(density) { 40.dp.toPx() }
             val x = r.left + r.width * hint.atX - size / 2
             val y = if (below) r.bottom + 2f + bob else r.top - size - 2f - bob
-            Text(if (below) "👆" else "👇", fontSize = 32.sp,
+            PointerHand(if (below) 0f else 180f, 40.dp,
                 modifier = Modifier.offset { IntOffset(x.roundToInt(), y.roundToInt()) })
         }
     }

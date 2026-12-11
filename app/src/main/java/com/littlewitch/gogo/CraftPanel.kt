@@ -176,7 +176,7 @@ private fun TapFinger() {
         animationSpec = androidx.compose.animation.core.infiniteRepeatable(
             animation = androidx.compose.animation.core.tween<Float>(500),
             repeatMode = androidx.compose.animation.core.RepeatMode.Reverse), label = "dx")
-    Text("👉", fontSize = 20.sp, modifier = Modifier.padding(end = 2.dp).offset { androidx.compose.ui.unit.IntOffset(dx.dp.roundToPx(), 0) })
+    PointerHand(90f, 24.dp, Modifier.padding(end = 2.dp).offset { androidx.compose.ui.unit.IntOffset(dx.dp.roundToPx(), 0) })
 }
 
 @Composable
