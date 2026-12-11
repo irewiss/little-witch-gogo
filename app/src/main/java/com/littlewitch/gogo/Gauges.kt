@@ -597,6 +597,12 @@ object Seen {
         p.edit().putString(key, org.json.JSONObject(m).toString()).apply()
     fun ids(p: android.content.SharedPreferences, key: String): Set<String> = p.getStringSet(key, emptySet())!!.toSet()
     fun saveIds(p: android.content.SharedPreferences, key: String, s: Set<String>) = p.edit().putStringSet(key, s).apply()
+    /** Items a scripted lesson handed over count as seen: the lesson already shows them, so they get no dot. */
+    fun given(ctx: android.content.Context, items: List<Item>) {
+        val p = ctx.getSharedPreferences("gogo_ui", android.content.Context.MODE_PRIVATE)
+        val ever = Loot.everFound(ctx)
+        saveCounts(p, "givenItems", counts(p, "givenItems") + items.distinct().associate { it.id to (ever[it] ?: 0) })
+    }
 }
 
 /** A section card on parchment, as in the Craft window: soft ink fill, gold edge. [dark] for what should stand out. */
