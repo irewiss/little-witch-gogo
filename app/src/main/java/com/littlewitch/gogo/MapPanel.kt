@@ -605,6 +605,9 @@ private fun LocationCard(loc: Location, st: MapState, onTarget: (Int) -> Unit, o
             }
             st.quest[loc.id]?.forEach { note("❗ $it") }
             if (st.outing) note("She's on a walk: she teleports when it ends.")
+            // The first emerald in the card is where the finger points when the home pin is explained (Raphael, 2026-12-11).
+            val pinTile = if (st.noWalk) null else scenes.firstOrNull { p ->
+                Atlas.sceneOpen(ctx, p) && !(p == loc.hidden && st.researchLv < loc.hiddenResearch) }
             scenes.chunked(2).forEach { pair ->
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     pair.forEach { p ->
@@ -613,7 +616,9 @@ private fun LocationCard(loc: Location, st: MapState, onTarget: (Int) -> Unit, o
                         val locked = hiddenLocked || unfound
                         val here = p == st.currentScene
                         val pinned = st.stay && p == st.stayScene
-                        SceneTile(p, thumbs[p], here, locked, pinned,
+                        // No emerald while the tutorial runs: walks don't exist yet, so a home base means nothing, and
+                        // the player first sees it when its explanation window opens.
+                        SceneTile(p, thumbs[p], here, locked, pinned, showPin = !st.noWalk, pinTarget = p == pinTile,
                             sub = when {
                                 hiddenLocked -> "Research ${loc.hiddenResearch}"
                                 unfound -> Atlas.searchScene(ctx, loc)?.takeIf { Atlas.nextLocked(ctx, loc) == p }
@@ -644,8 +649,8 @@ private fun LocationCard(loc: Location, st: MapState, onTarget: (Int) -> Unit, o
 }
 
 @Composable
-private fun SceneTile(p: Place, thumb: ImageBitmap?, here: Boolean, locked: Boolean, pinned: Boolean, sub: String,
-    onTap: () -> Unit, onPin: () -> Unit, modifier: Modifier) {
+private fun SceneTile(p: Place, thumb: ImageBitmap?, here: Boolean, locked: Boolean, pinned: Boolean,
+    showPin: Boolean, pinTarget: Boolean, sub: String, onTap: () -> Unit, onPin: () -> Unit, modifier: Modifier) {
     val ink = Parch.Ink
     val shape = RoundedCornerShape(8.dp)
     Row(modifier.clip(shape).background(ink.copy(alpha = if (here) 0.16f else 0.07f))
@@ -666,7 +671,7 @@ private fun SceneTile(p: Place, thumb: ImageBitmap?, here: Boolean, locked: Bool
                 lineHeight = 16.sp, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
         // Her home base (Raphael, 2026-12-09: a discreet emerald instead of a red pin): lit when chosen, faint otherwise.
-        if (!locked) Box(Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = onPin).padding(5.dp)) {
+        if (!locked && showPin) Box((if (pinTarget) Modifier.tutorialTarget(Tutorial.PIN_HINT) else Modifier).clip(RoundedCornerShape(12.dp)).clickable(onClick = onPin).padding(5.dp)) {
             EmeraldGem(pinned, Modifier.size(16.dp, 18.dp))
         }
     }

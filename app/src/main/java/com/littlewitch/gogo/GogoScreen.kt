@@ -407,6 +407,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
      * check-in line after it. [greeting] is true while she waves: the tutorial window waits for her.
      */
     var greetPending by remember { mutableStateOf<List<String>?>(null) }
+    /** She just teleported into a Scene: she stands and takes it in before any work starts (Raphael, 2026-12-11). */
+    var arrivePending by remember { mutableStateOf(false) }
     var greeting by remember { mutableStateOf(false) }
     var greetAfter by remember { mutableStateOf<String?>(null) }
     /** No window, story, pop-up or teleport on screen: a wave can play. Set from the UI. */
@@ -489,6 +491,10 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     var showSettings by remember { mutableStateOf(startSettings) }
     var showWelcome by remember { mutableStateOf(!prefs.getBoolean("welcomed", false)) }
     var seconds by remember { mutableFloatStateOf(0f) }
+    // Level-up (Raphael, 2026-12-11): the sparkles burst when the circle's light peaks (frame 5) and fade out after.
+    LaunchedEffect(anim, frame) {
+        if (anim == Anim.CELEBRATE && frame == 4) sparkleAt = seconds
+    }
 
     var bubbleMs by remember { mutableLongStateOf(4_500L) }
     var holdUntil by remember { mutableLongStateOf(0L) }
@@ -633,7 +639,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             storyTick++
         }
         if (s.newEntries.any { it.kind == Kind.LEVEL || it.kind == Kind.DISCOVERY }) {
-            sparkleAt = seconds
+            // A level-up bursts its sparkles at the peak of its animation instead (see below).
+            if (s.newEntries.none { it.kind == Kind.LEVEL }) sparkleAt = seconds
             Sound.play(Sound.Sfx.SPELL)
             sayCheckIn(Story.levelUpLine(ctx))
             celebratePending = true
@@ -930,7 +937,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         }
     }
 
-    /** Think, announce, vanish, change place, appear. */
+    /** Announce, vanish, change place, appear. The cast starts at once (Raphael, 2026-12-11: no look-around first). */
     suspend fun teleport(to: Place, line: String) {
         teleActive = true
         // Frames that stop as soon as the player taps to skip.
@@ -947,10 +954,10 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         }
         try {
             ensureBg(to)
+            withContext(Dispatchers.IO) { SpriteBank.frames(ctx, Anim.IDLE); SpriteBank.frames(ctx, Anim.IDLE2) }
             offsetX = 0f
             flip = false
             sayCheckIn(line)
-            frames(Anim.THINKING, 0 until Anim.THINKING.frames)
             Sound.play(Sound.Sfx.WHOOSH)
             // The 24-frame sheet: 1-18 she casts and vanishes, 19-24 she arrives.
             frames(Anim.TELEPORTING, 0 until TELEPORT_GONE)
@@ -967,6 +974,12 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             }
         } finally {
             place = to
+            // Never carry a work pose (purify, research...) into the new Scene, even when the teleport was skipped:
+            // she arrives standing, then the director plays her idle before anything else.
+            if (to != Places.TRAIL) {
+                anim = Anim.IDLE; frame = 0
+                arrivePending = true
+            }
             teleActive = false
             teleSkip = false
         }
@@ -1667,6 +1680,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     greetAfter = lines.getOrNull(1)
                     cycles(Anim.WAVE, 1)
                 }
+                arrivePending -> { arrivePending = false; cycles(Anim.IDLE, 1) }
                 pokePending -> { pokePending = false; cycles(pokeAnim, 1) }
                 tapPending -> { tapPending = false; cycles(Anim.THINKING, 1) }
                 else -> pickActivity()
@@ -2511,6 +2525,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 if (mode == Mode.EXPLORE) { Sound.play(Sound.Sfx.CLICK); brewAsk = r } else startBrew(r)
             }, tutorialNote = remember(craftTick, tutTick, atlasTick) { Tutorial.craftNote(ctx) },
             tutorialFocus = if (tutCraft == Tutorial.Step.Craft || tutCraft == Tutorial.Step.Eat) Craft.byId("trailSnack") else null,
+            tutorialUse = tutCraft == Tutorial.Step.Eat,
             onUse = { r ->
                 if (tutCraft == Tutorial.Step.Eat && r.id == "trailSnack") {
                     val walked = Tutorial.eatSnack(ctx)
@@ -2685,7 +2700,22 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             val cardUp = newDiscovery != null || newPlace != null || brewReady != null
             val tw = TutorialTargets.rects["tutwin"]
             val bnTop = 10.dp + belowBar + (if (cardUp) 64.dp else 0.dp)
-            val bnMod = if (tw != null) {
+            val dens = LocalDensity.current
+            val screenWdp = maxWidth
+            val bnMod = if (tw != null && with(dens) { tw.center.x.toDp() } < screenWdp / 2) {
+                // The window is on the left (small windows, and on the map): the note goes in the top right corner,
+                // right of the window, so it covers neither (Raphael, 2026-12-11: with the Small interface the window
+                // sits higher and hid the note). It keeps clear of the menu buttons and, on the map, of the close button.
+                val menu = TutorialTargets.rects["menu"]
+                val menuHigh = !showMap && menu != null && with(dens) { menu.top.toDp() } < bnTop + 52.dp
+                val endPad = when {
+                    showMap -> 64.dp
+                    menuHigh -> screenWdp - with(dens) { menu!!.left.toDp() } + 8.dp
+                    else -> 12.dp
+                }
+                val room = screenWdp - endPad - with(dens) { tw.right.toDp() } - 12.dp
+                Modifier.align(Alignment.TopEnd).padding(end = endPad, top = bnTop).widthIn(max = room.coerceAtLeast(160.dp))
+            } else if (tw != null) {
                 val leftEdge = 262.dp
                 val room = with(LocalDensity.current) { tw.left.toDp() } - leftEdge - 8.dp
                 Modifier.align(Alignment.TopStart).padding(start = leftEdge, top = maxOf(bnTop, 64.dp)).widthIn(max = room.coerceAtLeast(160.dp))
@@ -2929,13 +2959,16 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         if (tutFree) {
             // While she teleports to the Scene picked on the map, the window waits (it would say "Open the map" again).
             val moving = teleLock || anim == Anim.TELEPORTING
-            val h = remember(tutTick, place, mode, outing, showMap, searchAt != null, storyTick, atlasTick, crystals, tutPurify != null, moving,
+            // The home pin's window waits until a Location card shows its first emerald.
+            val pinUp = showMap && TutorialTargets.rects.containsKey(Tutorial.PIN_HINT)
+            val h = remember(tutTick, pinUp, place, mode, outing, showMap, searchAt != null, storyTick, atlasTick, crystals, tutPurify != null, moving,
                     invNew, grimNew, craftNew, stepsNew, logNew, tutPaused, chestsPending, legOn) {
                 if (moving) null
                 else Tutorial.hint(ctx, place, mode, outing, showMap, searchAt != null, tutPurify != null)
                     // After the tutorial: the first time something new waits in a menu, the finger shows where (Raphael, 2026-12-10).
                     // Then the chest lesson (Raphael, 2026-12-11), then the first-time hints.
-                    ?: if (tutPaused || showMap) null else Tutorial.chestHint(ctx, chestsPending) ?: Tutorial.firstHint(ctx, inv = invNew, story = storyNew.isNotEmpty(),
+                    ?: if (showMap) (if (pinUp) Tutorial.pinHint(ctx) else null)
+                    else if (tutPaused) null else Tutorial.chestHint(ctx, chestsPending) ?: Tutorial.firstHint(ctx, inv = invNew, story = storyNew.isNotEmpty(),
                         kinds = newDiscIds.mapNotNull { Discoveries.byId(it)?.kind }.toSet(), craft = craftNew, steps = stepsNew, log = logNew)
             }
             // A window that waits for the player holds her in her slow front idle (Raphael, 2026-12-10).
@@ -2976,10 +3009,12 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         }
 
         // The teleport lock: a clear layer over everything takes every tap, and a tap skips to her arrival.
+        // Only once the teleport has started: a tap while she finishes what she was doing (a purification) used to
+        // skip the whole teleport, so she arrived still in that pose (Raphael, 2026-12-11).
         if (teleLock) {
-            BackHandler(enabled = true) { teleSkip = true }
+            BackHandler(enabled = true) { if (teleActive) teleSkip = true }
             Box(Modifier.fillMaxSize().clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) {
-                teleSkip = true
+                if (teleActive) teleSkip = true
             })
         }
 
