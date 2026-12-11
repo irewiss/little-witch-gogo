@@ -603,6 +603,10 @@ object GogoLog {
     fun purifyMinutes(ctx: Context): Long = prefs(ctx).getLong("purifyMin", 0)
 
     fun pendingChests(ctx: Context): Int = prefs(ctx).getInt("chestsPending", 0)
+    /** Today's daily chests already given (opened or waiting), out of [CHEST_STEPS]; 0 on a new day until the first sync. */
+    fun chestsCreditedToday(ctx: Context): Int = prefs(ctx).let { p ->
+        if (p.getString("chestDay", null) == dayKey()) p.getInt("chestsToday", 0).coerceIn(0, CHEST_STEPS.size) else 0
+    }
     fun redCrystals(ctx: Context): Int = prefs(ctx).getInt("redCrystals", 0)
     fun turquoiseCrystals(ctx: Context): Int = prefs(ctx).getInt("turquoise", 0)
 

@@ -473,10 +473,9 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     var sparkleAt by remember { mutableFloatStateOf(-100f) }
     var celebratePending by remember { mutableStateOf(false) }
     var chestsPending by remember { mutableIntStateOf(GogoLog.pendingChests(ctx)) }
-    // Chests opened in the Steps menu (Raphael, 2026-12-11): the red crystals of the last one (its pop-up), how many
-    // were opened in this visit and their red crystals (Gogo cheers with them when the menu closes).
+    // Chests opened in the Steps menu (Raphael, 2026-12-11): the red crystals of the last one (its pop-up), and
+    // the red crystals of this visit (Gogo cheers with them when the menu closes).
     var chestPopup by remember { mutableStateOf<Int?>(null) }
-    var chestsOpenedNow by remember { mutableIntStateOf(0) }
     var chestRedsNow by remember { mutableIntStateOf(0) }
     var chestCheerReds by remember { mutableIntStateOf(0) }
     var crystals by remember { mutableStateOf(GogoLog.redCrystals(ctx) to GogoLog.turquoiseCrystals(ctx)) }
@@ -1928,7 +1927,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     fun closeSteps() {
         showSteps = false; seeSteps()
         if (chestRedsNow > 0) { chestCheerReds = chestRedsNow; interrupt++ }
-        chestsOpenedNow = 0; chestRedsNow = 0; chestPopup = null
+        chestRedsNow = 0; chestPopup = null
     }
     /** "Found!" closed: one line from Gogo, then the library moment (Raphael, 2026-12-09). */
     fun closeFinds() {
@@ -2539,7 +2538,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         }
         if (showSteps) {
             StepsPanel(stepsToday, exploreLv, progress, researchToday, chestsPending, realToday, idleToday, realToday >= GogoLog.WALK_BOOST_STEPS,
-                onClose = { closeSteps() }, research = researchLv, openedNow = chestsOpenedNow,
+                onClose = { closeSteps() }, research = researchLv,
                 lesson = !Tutorial.chestLessonDone(ctx),
                 onOpenChest = {
                     if (chestPopup == null) {
@@ -2549,7 +2548,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                             chestsPending = GogoLog.pendingChests(ctx)
                             crystals = GogoLog.redCrystals(ctx) to GogoLog.turquoiseCrystals(ctx)
                             entries = GogoLog.entries(ctx)
-                            chestsOpenedNow++; chestRedsNow += reds
+                            chestRedsNow += reds
                             chestPopup = reds
                         }
                     }
