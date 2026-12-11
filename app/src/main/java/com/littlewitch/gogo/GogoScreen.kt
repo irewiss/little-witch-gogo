@@ -348,6 +348,12 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     var showMap by remember { mutableStateOf(startPanel == "map") }
     /** A Scene picked on the Map, waiting for the director. */
     var mapTeleport by remember { mutableStateOf<Place?>(null) }
+    /** A Scene tapped on the Map while she walks a Trail: the player confirms before the walk stops (Raphael, 2026-12-11). */
+    var trailTeleAsk by remember { mutableStateOf<Place?>(null) }
+    /** Confirmed: the director ends the walk now and teleports her to [mapTeleport]. */
+    var trailStop by remember { mutableStateOf(false) }
+    /** Teleported off a Trail: she stays in that Scene until your next walk, or until you touch the switch. */
+    var stayPut by remember { mutableStateOf(false) }
     /** The app opened after a walk: show her on the Trail before she heads back. */
     var returnAfterWalk by remember { mutableStateOf(false) }
     var atlasTick by remember { mutableIntStateOf(0) }
@@ -533,6 +539,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         val gained = maxOf(fromCounter, detectorSteps.size.toLong())
         if (!walking && gained >= 10 && now - lastStepAt < 10_000) {
             walking = true
+            stayPut = false
             autoSwitchToExplore()
             interrupt++
         }
@@ -1149,7 +1156,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             // Explore is the player's choice, and the daily cap stops a phone left on all night), or forced.
             // A walk that switched Explore on ends with the walking (plus her 2 to 3 minutes).
             val exploring = mode == Mode.EXPLORE && !idleCapped && !autoExplore
-            val wantsOut = ((walking || exploring) && force == Force.AUTO) || force == Force.EXPLORING
+            val wantsOut = (((walking || exploring) && force == Force.AUTO) || force == Force.EXPLORING) && !stayPut
 
             // Explore, legs tired: a shake sends her to another Scene of an open Location.
             if (shakePending) {
@@ -1479,6 +1486,18 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 stoppedAt = 0L
                 continue
             }
+            // Teleport confirmed on the Map during a Trail: the walk ends now. Steps, ley lines and finds all come
+            // from the step count, so nothing is lost; she stays in that Scene until the next walk.
+            if (outing && trailStop) {
+                trailStop = false
+                stayPut = true
+                goBack()
+                placed = true
+                stoppedAt = 0L
+                indoorSince = System.currentTimeMillis()
+                continue
+            }
+            if (trailStop && !outing) trailStop = false
             // A test pose picked in Settings ends the walk at once.
             if (outing && force != Force.AUTO && force != Force.EXPLORING) {
                 goBack()
@@ -2474,6 +2493,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
 
         /** The switch moves to [m]: what she says, the first-time asks, and the manual's first opening. */
         fun switchMode(m: Mode) {
+            stayPut = false
             setAutoExplore(false)
             mode = m
             GogoLog.setMode(ctx, m)
@@ -2504,7 +2524,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         CompositionLocalProvider(LocalDensity provides hudDensity) {
         Row(Modifier.align(Alignment.BottomStart).padding(start = 6.dp, bottom = 8.dp), verticalAlignment = Alignment.Bottom,
             horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-            Distillery(researchLv.frac, "Research Lv ${researchLv.level}",
+            // The Undisturbed bonus also speeds up Research: its gauge says so while it is on.
+            Distillery(researchLv.frac, "Research Lv ${researchLv.level}" + if (undisturbed && mode == Mode.FOCUS && !walking && !outside) " · +25%" else "",
                 if (researchLv.max) "Max level" else "${nf.format(researchLv.intoLevel)} / ${nf.format(researchLv.span)} min",
                 active = !outside && !walking && mode == Mode.FOCUS, onClick = { openSteps() })
             val modeSub = when {
@@ -2596,6 +2617,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             onPick = { r ->
                 roamAsk = false
                 Atlas.setRoam(ctx, r)
+                stayPut = false
                 if (mode != Mode.EXPLORE) switchMode(Mode.EXPLORE)
                 else {
                     Sound.play(Sound.Sfx.CLICK)
@@ -2672,6 +2694,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     Atlas.setTarget(ctx, id)
                     // Walking somewhere is a Trail: Explore sets out, it doesn't stay to search here.
                     Atlas.setRoam(ctx, Atlas.Roam.TRAIL)
+                    stayPut = false
                     atlasTick++
                     // Picked on the Map: Explore stays on after this walk, even if your steps switched it on.
                     setAutoExplore(false)
@@ -2685,8 +2708,11 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 },
                 onTeleport = { p ->
                     Sound.play(Sound.Sfx.CLICK)
-                    mapTeleport = p
-                    interrupt++
+                    if (outing) trailTeleAsk = p
+                    else {
+                        mapTeleport = p
+                        interrupt++
+                    }
                     showMap = false
                 },
                 onPin = { p ->
@@ -2928,6 +2954,17 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         }
 
         // Questions go on top of every window.
+        trailTeleAsk?.let { p ->
+            ConfirmScroll("Stop the walk and teleport to ${p.name.replaceFirst("The ", "the ")}?",
+                "Your steps are kept. Gogo stays there until your next walk.",
+                yes = "Teleport", no = "Keep walking",
+                onYes = {
+                    trailTeleAsk = null
+                    if (outing) { mapTeleport = p; trailStop = true; interrupt++ }
+                    else { mapTeleport = p; interrupt++ }
+                },
+                onNo = { trailTeleAsk = null })
+        }
         brewAsk?.let { r ->
             ConfirmScroll("Stop exploring and craft in Focus mode?",
                 "The ${if (r.cauldron) "cauldron" else "kettle"} only bubbles while Gogo researches at home.",
