@@ -161,6 +161,7 @@ object Tutorial {
         if (flag(ctx, "road")) return
         val kit = listOf("acorn", "moss", "pebble").mapNotNull { Loot.byId(it) }
         Loot.add(ctx, List(SNACKS) { kit }.flatten(), announce = false)
+        Seen.given(ctx, kit)
         setFlag(ctx, "road")
     }
 
@@ -265,7 +266,9 @@ object Tutorial {
     fun findInfusion(ctx: Context) {
         if (flag(ctx, "infFound")) return
         val r = com.littlewitch.gogo.Craft.byId(INFUSION) ?: return
-        Loot.add(ctx, r.ingredients.flatMap { (id, n) -> List(n) { Loot.byId(id) } }.filterNotNull(), announce = false)
+        val kit = r.ingredients.flatMap { (id, n) -> List(n) { Loot.byId(id) } }.filterNotNull()
+        Loot.add(ctx, kit, announce = false)
+        Seen.given(ctx, kit)
         setFlag(ctx, "infFound")
         GogoLog.log(ctx, LogEntry(GameClock.now(), Kind.CRAFT, "A recipe in the grass",
             "Gogo found a page lying in the grass of the Lantern Grove: a recipe for a Turquoise Infusion, with its leaves tucked in beside it."))

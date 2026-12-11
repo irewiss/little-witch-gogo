@@ -2012,7 +2012,10 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     val logNew = entries.any { logIsNew(it) }
     // Gacha-style dots (Raphael, 2026-12-07): an item or discovery keeps its dot until it is looked at;
     // the menu keeps its dot while anything inside still has one.
-    val newItemIds = ever.filter { (i, n) -> n > (seenItems[i.id] ?: 0) }.keys.map { it.id }.toSet()
+    // An item at 0 never has a dot (nothing to look at), and what a lesson handed over counts as seen (Raphael, 2026-12-11).
+    val givenItems = remember(entries, crystals, craftTick) { Seen.counts(prefs, "givenItems") }
+    val newItemIds = ever.filter { (i, n) -> (collection[i] ?: 0) > 0 && n > maxOf(seenItems[i.id] ?: 0, givenItems[i.id] ?: 0) }
+        .keys.map { it.id }.toSet()
     val newDiscIds = foundDisc.filter { it !in seenDisc }.toSet()
     val storyNew = remember(storyTick, entries, seenStory) { Chapter.storyKeys(ctx) - seenStory }
     val invNew = newItemIds.isNotEmpty() || (compShown == null && Companions.newIds(ctx).isNotEmpty()) || crystals.first + crystals.second > (seenItems[Seen.CRYSTALS] ?: 0)
@@ -2995,7 +2998,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     eraseAsk = false
                     GogoLog.clearAll(ctx)
                     // What the screen remembers about the old game goes too (settings like sound and size stay).
-                    prefs.edit().remove("autoExplore").remove("hiddenSeen").remove("seenLog").remove("seenItems")
+                    prefs.edit().remove("autoExplore").remove("hiddenSeen").remove("seenLog").remove("seenItems").remove("givenItems")
                         .remove("seenDisc").remove("seenStory").remove("seenStepsMenu").remove("lastSeen").remove("seenSteps")
                         .remove("seenResearch").remove("askedStepsExplore").apply()
                     // Start the screen again, so nothing from the old game is still on it (her Scene, the Trail, the mode).
