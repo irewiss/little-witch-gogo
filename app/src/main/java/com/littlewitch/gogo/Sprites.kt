@@ -34,8 +34,28 @@ enum class Anim(
      */
     val holds: DoubleArray = DoubleArray(0),
 ) {
-    /** Standing, facing you, blinking (Raphael's sheet 6, 2026-12-09). The portraits use frame 1. */
-    IDLE("idle", 8, 483, holds = doubleArrayOf(6.0, 1.0, 1.0, 0.6, 1.0, 3.0, 1.0, 2.0)),
+    /**
+     * Standing, looking around calmly (Raphael's clean GIF, 2026-12-11; replaces the sheet-6 idle everywhere).
+     * Every pose holds 3 to 4 s (Raphael): frameMs is 304 ms, so 10 = 3.0 s and 13 = 4.0 s. She breathes during the holds.
+     * Frames 3 and 6 are in-betweens (head turning to the next pose): about 0.6 s, so the turns read as movement.
+     * The portraits use frame 1. Never mirrored: the crystal eye stays on her left eye.
+     */
+    IDLE("idle", 8, 483, directional = true, holds = doubleArrayOf(13.0, 11.0, 2.0, 12.0, 11.0, 2.0, 12.0, 11.5)),
+    /**
+     * A happy wave hello (Raphael's GIF, 2026-12-11): the first time she arrives in a Scene, when you open the game
+     * (once its windows are closed), and as the other tap reaction. Never mirrored.
+     */
+    WAVE("wave", 8, 483, directional = true, holds = doubleArrayOf(2.0, 1.0, 1.0, 1.5, 1.5, 1.3, 1.2, 4.0)),
+    /**
+     * Tapped (Raphael's GIF, 2026-12-11): startled, she looks down at her robe, brushes it off, huffs, and settles.
+     * Quick reaction frames, holds on the startle and the huff. Never mirrored.
+     */
+    TAP("tap", 8, 483, directional = true, holds = doubleArrayOf(1.2, 2.6, 1.4, 1.4, 2.2, 3.2, 1.6, 3.0)),
+    /**
+     * Her second idle (Raphael's GIF, 2026-12-11), cycled with [IDLE]: a pause, a sigh, a yawn, then she shifts her
+     * weight and balances on one foot in quick frames, and settles with a content puff.
+     */
+    IDLE2("idle2", 8, 483, directional = true, holds = doubleArrayOf(10.0, 3.0, 3.5, 1.4, 1.4, 1.6, 3.0, 6.0)),
     /** Research at her desk, writing (Raphael's sheet, 2026-12-05). Alternates with [RESEARCH_THINK]. */
     READING("research_write", 8, 474, baseMs = 200, holds = doubleArrayOf(1.0, 1.0, 1.0, 1.6, 1.0, 1.0, 1.0, 1.4)),
     /** Research at her desk: she lifts her head and thinks, then goes back to the book. */
@@ -127,19 +147,45 @@ enum class Anim(
     POUIC_WALK_RIGHT("pouic_walk_right", 8, 483, baseMs = 110, directional = true, walk = true),
     /** Pouic at home: sits, looks up and squeaks, with pauses in between. Faces right, toward Gogo. */
     POUIC_IDLE("pouic_idle", 8, 483, baseMs = 140, directional = true),
-    /** Pouic asleep next to Gogo while she sleeps. */
     /** A little dance (Raphael's sheet, 2026-12-10): played now and then at home while Gogo is in Focus and the phone is still. */
     POUIC_DANCE("pouic_dance", 16, 483, baseMs = 140, directional = true,
         holds = doubleArrayOf(4.0, 1.0, 1.0, 1.0, 1.5, 1.5, 2.0, 3.0, 1.0, 1.0, 1.0, 1.2, 1.2, 2.0, 1.5, 3.0)),
+    /** Pouic asleep next to Gogo while she sleeps. */
     POUIC_SLEEP("pouic_sleep", 4, 483, baseMs = 400, directional = true),
     /** Pouic eats a fish, with hearts: now and then at home. */
     POUIC_EAT("pouic_eat", 8, 483, baseMs = 170, directional = true),
     /** Pouic spots something, pounces and lands with a sparkle: now and then at home. */
     POUIC_POUNCE("pouic_pounce", 8, 483, baseMs = 130, directional = true),
+    /*
+     * Pouic looks around (Raphael's sheet, 2026-12-10), played while Gogo explores a Scene. The sheet's 6 rows are cut
+     * into 4 looks that all start and end facing front, so any of them can follow the plain sit without a jump.
+     * Holds: long on the pose where she has spotted something (the yellow "!" marks) and when she settles back.
+     */
+    /** Looks up to the left, sniffs the air ("!"), turns back. */
+    POUIC_LOOK_LEFT("pouic_look", 8, 483, baseMs = 130, directional = true, first = 1,
+        holds = doubleArrayOf(2.0, 1.0, 1.2, 4.0, 2.5, 1.0, 1.0, 2.0)),
+    /** Turns to look up to the right, hears something ("!"), turns back, then takes a second look. */
+    POUIC_LOOK_UP("pouic_look", 24, 483, baseMs = 130, directional = true, first = 9,
+        holds = doubleArrayOf(1.5, 1.0, 1.0, 1.0, 2.5, 1.0, 1.0, 1.5,
+            1.0, 1.0, 1.0, 1.2, 4.0, 1.0, 1.0, 2.0,
+            1.0, 1.0, 1.0, 3.0, 1.0, 1.0, 1.0, 2.0)),
+    /** Noses at something on the ground ("!"), licks her lips, sits back up. */
+    POUIC_SNIFF("pouic_look", 8, 483, baseMs = 130, directional = true, first = 33,
+        holds = doubleArrayOf(1.5, 1.0, 1.2, 4.0, 2.0, 2.5, 1.0, 2.0)),
+    /** A shorter glance to the left, then a happy face with her tongue out. */
+    POUIC_GLANCE("pouic_look", 8, 483, baseMs = 130, directional = true, first = 41,
+        holds = doubleArrayOf(1.5, 1.0, 1.0, 3.0, 1.5, 1.0, 3.0, 2.0)),
     ;
 
+    /**
+     * A tap may cut these short with [TAP]: calm, repeating moments. Story beats (teleport, finds, chests, level-ups,
+     * spells learned, brew results, the search, waking up) always play to the end.
+     */
+    val pokeable: Boolean get() = this in setOf(IDLE, IDLE2, THINKING, READING, RESEARCH_THINK, WRITE, EATING, TEA2,
+        CAST_SPELL, SWEEP, MIX_POTION, BREW_V2, BREWING, CRAFT)
+
     /** Long holds breathe: a slight bob from the feet while the pose waits (drawn in Scene.drawActors). */
-    val breathes: Boolean get() = this == MAGNIFY
+    val breathes: Boolean get() = this == MAGNIFY || this == IDLE || this == IDLE2
 
     /**
      * All animations but the walks play slower: 25% (Raphael, 2026-12-08), then 35% slower again (2026-12-10).
@@ -157,6 +203,9 @@ enum class Anim(
     /** One full cycle of the animation. */
     val loopMs: Long get() = (0 until frames).sumOf { ms(it) }
 }
+
+/** Pouic's looks around while Gogo explores a Scene. */
+val POUIC_LOOKS = listOf(Anim.POUIC_LOOK_LEFT, Anim.POUIC_LOOK_UP, Anim.POUIC_SNIFF, Anim.POUIC_GLANCE)
 
 /** Gogo is drawn 20% smaller than the art (Raphael, 2026-12-03). */
 const val GOGO_SIZE = 0.8f
