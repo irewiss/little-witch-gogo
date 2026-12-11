@@ -38,9 +38,9 @@ object Manual {
         "When the phone is charging, she naps.",
     )
     val EXPLORE_POINTS = listOf(
-        "The first time you turn on Explore, you choose: Search here, or Go on a Trail. Gogo remembers it. Tap the tag above the switch to change it.",
-        "Search here: Gogo opens the locked Scenes of this Location, then digs up its red crystals, one every 10 minutes. Each Location holds only so many; the top right of the screen shows how many are left.",
-        "Go on a Trail: she walks the ley lines to other Locations. She finds a red crystal every 670 steps on the way, with no limit. Her steps raise her Explorer level, grow the ley lines, find items and open the daily chests.",
+        "The first time you turn on Explore, you choose: Explore local area, or Explore a Trail. Gogo remembers it. Tap the tag above the switch to change it.",
+        "Explore local area: Gogo opens the locked Scenes of this Location, then digs up its red crystals, one every 10 minutes. Each Location holds only so many; the top right of the screen shows how many are left.",
+        "Explore a Trail: she walks the ley lines to other Locations. She finds a red crystal every 670 steps on the way, with no limit. Her steps raise her Explorer level, grow the ley lines, find items and open the daily chests.",
         "With the phone still and the app open, she walks on her own: up to 6,000 steps a day (90 minutes). When those are used up, she goes home, and shaking the phone teleports her to another Scene.",
         "Your real steps always count, with no daily limit, and they count 25% more. When you walk with the phone, she switches to Explore by herself, and back to Focus after the walk.",
     )
@@ -60,7 +60,7 @@ object Manual {
             "Each Location on the map has several Scenes: the places where Gogo spends her time. When Gogo first reaches a Location, only one of its Scenes is open.",
             listOf(
                 Block.P("A red crystal has grown over the way from each Scene to the next. To open the next Scene, Gogo has to find that crystal."),
-                Block.P("Put the switch on Explore, pick Search here, and go to the last open Scene. Gogo searches it, and the bar just above the switch shows how close she is: Gogo's head moves along it. When the bar is full, she finds the crystal, the way to the next Scene opens, and she keeps the crystal in her bag."),
+                Block.P("Put the switch on Explore, pick Explore local area, and go to the last open Scene. Gogo searches it, and the bar just above the switch shows how close she is: Gogo's head moves along it. When the bar is full, she finds the crystal, the way to the next Scene opens, and she keeps the crystal in her bag."),
                 Block.P("Then open the map and tap the new Scene to go there."),
                 Block.Points(listOf(
                     "In Kamouhnarimon, Gogo's home, a search takes between a few seconds and half a minute.",
@@ -94,7 +94,7 @@ object Manual {
                 Block.P("In Focus, Gogo purifies one red crystal from her bag every 10 minutes of study. The bar above the switch shows how far she has got. In the tutorial, each purification takes a few seconds and cleans the Scene at once."),
                 Block.P("Purifying has no daily limit: it goes on in Focus even after Research is done for the day (6 hours). Only Research levels stop at 6 hours."),
                 Block.P("After the tutorial, the top right of the screen shows how many red and turquoise crystals Gogo has. Tap it to open the Inventory."),
-                Block.P("Red crystals come from Explore: from Search here (each Location holds only enough to restore three of every four of its damaged Scenes), from the Trails (one every 670 steps), and from the daily step chests."),
+                Block.P("Red crystals come from Explore: from Explore local area (each Location holds only enough to restore three of every four of its damaged Scenes), from the Trails (one every 670 steps), and from the daily step chests."),
                 Block.P("Turquoise crystals mend damaged Scenes at their Magic Circle, and some recipes in Craft need them."),
                 Block.P("Every second red crystal she purifies frees a memory of someone the curse took, at most 2 a day. These memories move the story forward."),
                 Block.Says("Hot tea, a quiet room, and one crystal at a time."),
@@ -140,7 +140,7 @@ object Manual {
             ), opens = { ctx, _ -> Tutorial.flag(ctx, "road") && Tutorial.flag(ctx, "walkRead") || afterTutorial(ctx) }),
 
         Page("trails", "Trails", R.drawable.ui_ic_steps,
-            "Trails are the paths between Locations. Pick Go on a Trail when you turn on Explore, and Gogo sets out on one.",
+            "Trails are the paths between Locations. Pick Explore a Trail when you turn on Explore, and Gogo sets out on one.",
             listOf(
                 Block.P("She walks toward the Location you picked on the map, or toward a random open one. About 300 steps later she arrives. She explores a Scene there for a while, then sets off on the next Trail."),
                 Block.P("If the Location ahead is still in the fog, she walks the ley line toward it until it opens."),

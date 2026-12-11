@@ -2518,8 +2518,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             ModeSwitch(mode, modeSub, realToday >= GogoLog.WALK_BOOST_STEPS, progress = purifyBar, search = searchBar,
                 undisturbed = undisturbed && mode == Mode.FOCUS && !walking && !outside,
                 roam = if (mode == Mode.EXPLORE && Tutorial.done(ctx) && !autoExplore) when (Atlas.roam(ctx)) {
-                    Atlas.Roam.AREA -> "Search here"
-                    Atlas.Roam.TRAIL -> "Go on a Trail"
+                    Atlas.Roam.AREA -> "Local area"
+                    Atlas.Roam.TRAIL -> "Trail"
                     null -> null
                 } else null,
                 onRoam = { Sound.play(Sound.Sfx.CLICK); roamAsk = true },

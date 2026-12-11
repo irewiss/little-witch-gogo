@@ -41,11 +41,11 @@ fun RoamAsk(loc: Location, nextScene: Place?, left: Int, last: Atlas.Roam?, onPi
             Text("Where should Gogo explore?", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp,
                 textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
             Spacer(Modifier.height(10.dp))
-            val area = (if (nextScene != null) "Gogo searches ${loc.name} for the way to ${nextScene.name.replaceFirst("The ", "the ")}, then for red crystals."
-                else "Gogo searches ${loc.name} for red crystals.") + " $left left here!"
+            // Raphael's own text (2026-12-11); his capitals mark the words to stress, shown here as key words.
             Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Option("Search here", area, main = last != Atlas.Roam.TRAIL, Modifier.weight(1f)) { onPick(Atlas.Roam.AREA) }
-                Option("Go on a Trail", "Gogo walks to other Locations. She finds red crystals on the way, with no limit!",
+                Option("Explore local area", "In Explore mode, Gogo will stick around and unlock new Scenes in this Location.",
+                    main = last != Atlas.Roam.TRAIL, Modifier.weight(1f)) { onPick(Atlas.Roam.AREA) }
+                Option("Explore a Trail", "Gogo will walk along a Ley Line. If she reaches a Location where all Scenes are unlocked, she will explore a new Ley Line.",
                     main = last == Atlas.Roam.TRAIL, Modifier.weight(1f)) { onPick(Atlas.Roam.TRAIL) }
             }
             Text("Gogo remembers your choice. Tap the tag above the switch to change it.", color = Parch.Ink.copy(alpha = 0.6f),
@@ -58,7 +58,7 @@ fun RoamAsk(loc: Location, nextScene: Place?, left: Int, last: Atlas.Roam?, onPi
 private fun Option(title: String, text: String, main: Boolean, modifier: Modifier, onClick: () -> Unit) {
     Column(modifier.clip(RoundedCornerShape(14.dp)).background(Parch.Ink.copy(alpha = 0.07f)).clickable(onClick = debounced(onClick))
         .padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(keyWords(text), color = Parch.Ink, fontFamily = Cormorant, fontSize = 16.sp, lineHeight = 19.sp,
+        Text(keyWords(text, listOf("Ley Line", "Explore mode")), color = Parch.Ink, fontFamily = Cormorant, fontSize = 16.sp, lineHeight = 19.sp,
             textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
         ScrollButton(title, main = main, onClick = onClick)
     }
