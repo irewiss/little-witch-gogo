@@ -322,7 +322,7 @@ private fun ModeCard(name: String, icon: Int, lead: String, on: Boolean, points:
  * grip lines. Drag the thumb, or tap the groove to jump there.
  */
 @Composable
-private fun ManualScrollBar(scroll: ScrollState, viewH: Int, modifier: Modifier) {
+fun ManualScrollBar(scroll: ScrollState, viewH: Int, modifier: Modifier) {
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
     BoxWithConstraints(modifier.width(22.dp)) {
@@ -361,6 +361,24 @@ private fun ManualScrollBar(scroll: ScrollState, viewH: Int, modifier: Modifier)
                     repeat(3) { Box(Modifier.width(9.dp).height(2.dp).clip(RoundedCornerShape(1.dp)).background(MFrameDark.copy(alpha = 0.7f))) }
                 }
             }
+        }
+    }
+}
+
+/**
+ * A scrolling column with the manual's gold scroll bar on its right, shown only when the content doesn't fit
+ * (Raphael, 2026-12-11: every quest window needs a visible scroll bar). Takes the height it is given.
+ */
+@Composable
+fun BarScrollColumn(modifier: Modifier, scroll: ScrollState = rememberScrollState(), content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
+    var viewH by remember { mutableIntStateOf(0) }
+    Row(modifier) {
+        Box(Modifier.weight(1f).fillMaxHeight().onSizeChanged { viewH = it.height }) {
+            Column(Modifier.fillMaxSize().verticalScroll(scroll), content = content)
+        }
+        if (scroll.maxValue > 0) {
+            Spacer(Modifier.width(6.dp))
+            ManualScrollBar(scroll, viewH, Modifier.fillMaxHeight())
         }
     }
 }

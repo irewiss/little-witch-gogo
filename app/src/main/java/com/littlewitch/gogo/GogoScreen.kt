@@ -2842,7 +2842,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     }
                     val done = cardLabel == Tutorial.TUT_DONE
                     val kamonDone = cardLabel == Tutorial.QUEST_DONE
-                    Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                    BarScrollColumn(Modifier.weight(1f).fillMaxWidth()) {
                         if (done) TutorialQuestDone(ctx)
                         else if (kamonDone) TutorialKamonDone(ctx)
                         else if (Tutorial.onRoad(ctx)) TutorialRoad(ctx)
