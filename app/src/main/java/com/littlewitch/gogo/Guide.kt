@@ -119,7 +119,6 @@ object Guide {
         val action = when {
             turq >= cost -> "Tap \"${dmg.action}\" at the top left to use $cost turquoise crystals!"
             red > 0 && mode != Mode.FOCUS -> "Switch to Focus to purify a red crystal into turquoise!"
-            red > 0 && researchDone -> "Research is done for today. Gogo purifies again tomorrow."
             red > 0 -> { doing = true; "Stay in Focus: Gogo purifies 1 red crystal every ${GogoLog.PURIFY_MIN} minutes." }
             chests > 0 -> "Open your chest in Steps to get red crystals!"
             mode != Mode.EXPLORE -> "Switch to Explore to find red crystals!"

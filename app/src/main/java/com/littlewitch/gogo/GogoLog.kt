@@ -336,8 +336,12 @@ object GogoLog {
         var brewMin = p.getLong("brewMin", 0)
         val brewPct = p.getInt("brewPct", 0)
         var brewAcc = p.getLong("brewAcc", 0)
+        // Focus minutes past the daily Research cap: they still purify (Raphael, 2026-12-11: purifying runs on Focus
+        // time with no cap, for now; the cap is for Research levels only).
+        var purifyOver = 0L
         fun addResearch(minutes: Long, boosted: Boolean) {
             val a = minutes.coerceAtMost(RESEARCH_MAX_MIN - resDay).coerceAtLeast(0)
+            purifyOver += (minutes - a).coerceAtLeast(0)
             if (a == 0L) return
             resDay += a; research += a; ley(a)
             if (boosted) { resQ += a; research += resQ / 4; resQ %= 4 }
@@ -463,7 +467,7 @@ object GogoLog {
         }
         // Research purifies red crystals, one every PURIFY_MIN minutes.
         var reds = p.getInt("redCrystals", 0)
-        var purifyMin = p.getLong("purifyMin", 0) + (if (held) 0 else research - researchBefore)
+        var purifyMin = p.getLong("purifyMin", 0) + (if (held) 0 else research - researchBefore + purifyOver)
         var purified = 0
         while (!held && reds > 0 && purifyMin >= PURIFY_MIN) { reds--; purified++; purifyMin -= PURIFY_MIN }
         if (reds == 0) purifyMin = 0

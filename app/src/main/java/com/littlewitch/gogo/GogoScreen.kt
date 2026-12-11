@@ -2375,7 +2375,9 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 walking -> "Walking with you · ${nf.format(stepsToday)} steps"
                 autoExplore -> "Finishing the walk, then back to Focus"
                 mode == Mode.FOCUS && charging -> "Napping while the phone charges"
-                mode == Mode.FOCUS && researchToday >= GogoLog.RESEARCH_MAX_MIN -> "Research done for today (6 h)"
+                // Purifying has no daily cap (Raphael, 2026-12-11): only Research levels stop at 6 h.
+                mode == Mode.FOCUS && researchToday >= GogoLog.RESEARCH_MAX_MIN ->
+                    if (crystals.first > 0) "Research done for today · still purifying" else "Research done for today (6 h)"
                 mode == Mode.FOCUS -> if (outside) "Heading home to research…" else "Researching · ${Story.duration(researchToday)} today"
                 searchAt != null && !outing -> "Searching ${place.inText}"
                 !idleCapped -> "Exploring · ${nf.format(idleToday)} / ${nf.format(idleCap)} idle steps" +
@@ -2390,9 +2392,6 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             val purifyMin = remember(clockNow, crystals) { GogoLog.purifyMinutes(ctx).coerceIn(0, GogoLog.PURIFY_MIN) }
             val purifyBar = when {
                 tp != null -> (if (tp >= 1f) "The crystal is pure!" else "Purifying the red crystal") to tp
-                // Purifying runs on research minutes, so it stops with the daily Research cap: say so, not a frozen bar.
-                mode == Mode.FOCUS && crystals.first > 0 && !Tutorial.paused(ctx) && researchToday >= GogoLog.RESEARCH_MAX_MIN ->
-                    "Purifying paused · Research done for today" to purifyMin / GogoLog.PURIFY_MIN.toFloat()
                 mode == Mode.FOCUS && crystals.first > 0 && !Tutorial.paused(ctx) ->
                     "Purifying a red crystal · $purifyMin / ${GogoLog.PURIFY_MIN} min" to purifyMin / GogoLog.PURIFY_MIN.toFloat()
                 else -> null

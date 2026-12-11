@@ -90,7 +90,7 @@ object Manual {
             "A red crystal holds magic it took from the place where it grew. When Gogo purifies it, it turns turquoise and the magic flows back out.",
             listOf(
                 Block.P("In Focus, Gogo purifies one red crystal from her bag every 10 minutes of study. The bar above the switch shows how far she has got. In the tutorial, each purification takes a few seconds and cleans the Scene at once."),
-                Block.P("Purifying runs on Research time, so it stops when Research is done for the day (6 hours). It goes on the next day."),
+                Block.P("Purifying has no daily limit: it goes on in Focus even after Research is done for the day (6 hours). Only Research levels stop at 6 hours."),
                 Block.P("After the tutorial, the top right of the screen shows how many red and turquoise crystals Gogo has. Tap it to open the Inventory."),
                 Block.P("Red crystals come from Explore: from the searches that open Scenes, and from the daily step chests."),
                 Block.P("Turquoise crystals mend damaged Scenes at their Magic Circle, and some recipes in Craft need them."),
@@ -132,7 +132,7 @@ object Manual {
                     "Other potions purify red crystals at once, or give Gogo a new discovery.",
                 )),
                 Block.P("Gogo knows two recipes from the start: Rainy-day tea and the trail snack. She learns eight more from her Research discoveries. She can make 3 trail snacks a day."),
-                Block.P("In Mouhtsue, Gogo finds the Turquoise Infusion. It is brewed in 5 minutes of Focus, and drinking it gives her 10 minutes of Focus at once: enough to purify one red crystal. It works even when Research is done for the day. She can make 3 a day."),
+                Block.P("In Mouhtsue, Gogo finds the Turquoise Infusion. It is brewed in 5 minutes of Focus, and drinking it gives her 10 minutes of Focus at once: enough to purify one red crystal. She can make 3 a day."),
                 Block.P("Sometimes a brew goes wrong: 12 times in 100 at first, fewer as her Research level grows, and never fewer than 4. When it happens, you get back everything you put in. Only the time is lost."),
                 Block.Says("The pebble in the trail snack is for flavour. I spit it out. Usually."),
             ), opens = { ctx, _ -> Tutorial.flag(ctx, "road") && Tutorial.flag(ctx, "walkRead") || afterTutorial(ctx) }),
