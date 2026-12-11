@@ -431,7 +431,7 @@ object Tutorial {
             }
             // The road to Mouhtsue: the Craft window has its own note while it is open (CraftPanel's tutorial line).
             Step.Craft -> if (mapOpen) null else Hint("craft", "Next stop: Mouhtsue, two valleys away! Gogo needs food for the road. She has what she needs for 3 trail snacks.",
-                "Open Craft and make 3 trail snacks.", side = true, right = true,
+                "Open Craft and make 3 trail snacks.", right = true,
                 explain = "Craft turns what Explore finds into teas, potions and snacks! Brews usually take Focus time, but these snacks are ready at once.")
             Step.LastLeg -> if (mapOpen || legRead(ctx)) null else Hint(null,
                 "The snacks carried Gogo 1,500 steps along the ley line! Only $LEG steps left to Mouhtsue.",
@@ -439,7 +439,7 @@ object Tutorial {
                 ok = "Let's go!", modal = true, diagram = true, right = true,
                 explain = "Every step you take with your phone moves Gogo on! Each shake gives a few steps. In Explore, she also walks slowly by herself.")
             Step.Eat -> if (mapOpen) null else Hint("craft", "Each snack gives Gogo 500 steps right away! Every step brings her closer to Mouhtsue.",
-                "Open Craft and tap the Use button on each snack.", side = true, right = true)
+                "Open Craft and tap the Use button on each snack.", right = true)
         }
     }
 
