@@ -579,7 +579,7 @@ fun TutorialOverlay(hint: Tutorial.Hint, gogoX: Float? = null, onMap: Boolean = 
 fun TutorialQuest(ctx: Context) {
     Text("Clean up Kamouhnarimon", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp)
     Spacer(Modifier.height(4.dp))
-    Text("Each place here hides one red crystal. Explore finds it and opens the way to the next place. Focus purifies it, and that cleans the place. The Trails open once every place is clean.",
+    Text(keyWords("Each place here hides one red crystal. Explore finds it and opens the way to the next place. Focus purifies it, and that cleans the place. The Trails open once every place is clean."),
         color = Parch.Ink, fontFamily = Cormorant, fontSize = 16.sp, lineHeight = 19.sp)
     GoalsHeading("Steps")
     QuestGoals(ctx)
@@ -633,12 +633,12 @@ fun TutorialQuestDone(ctx: Context) {
     Spacer(Modifier.height(4.dp))
     Text("The real journey starts now", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp)
     val parts = buildList {
-        add("Your steps and your Focus time count now: they raise Gogo's levels, grow the ley lines and fill her bag.")
-        add("The 1,530 steps to Mouhtsue were real steps: they earned today's first chests. Open them in Steps.")
+        add("From now on, your steps and your Focus time count: they raise Gogo's levels, grow the ley lines and fill her bag.")
+        add("The 3 trail snacks and the last 30 steps add up to 1,530 steps, and they count as steps you walked today. They have earned today's first chests. The next window shows you how to open them.")
         add("From now on, Focus and Explore are yours to use as you like. The Trails are open, and Mouhtsue has more places to open.")
         add("If you forget how something works, the \"?\" button beside the Focus and Explore switch explains it.")
     }
-    parts.forEach { Text("· $it", color = Parch.Ink, fontFamily = Cormorant, fontSize = 16.sp, lineHeight = 19.sp) }
+    parts.forEach { Text(keyWords("· $it"), color = Parch.Ink, fontFamily = Cormorant, fontSize = 16.sp, lineHeight = 19.sp) }
     GoalsHeading("What you did")
     RoadGoals(ctx)
 }
@@ -654,7 +654,7 @@ private fun RoadGoals(ctx: Context) {
 fun TutorialRoad(ctx: Context) {
     Text("The road to Mouhtsue", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp)
     Spacer(Modifier.height(4.dp))
-    Text(ROAD_TEXT, color = Parch.Ink, fontFamily = Cormorant, fontSize = 16.sp, lineHeight = 19.sp)
+    Text(keyWords(ROAD_TEXT), color = Parch.Ink, fontFamily = Cormorant, fontSize = 16.sp, lineHeight = 19.sp)
     GoalsHeading("Steps")
     RoadGoals(ctx)
 }
@@ -668,8 +668,8 @@ fun TutorialKamonDone(ctx: Context) {
     Text("Kamouhnarimon is clean", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp)
     Spacer(Modifier.height(6.dp))
     Text("Next quest: The road to Mouhtsue", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-    Text(ROAD_TEXT, color = Parch.Ink, fontFamily = Cormorant, fontSize = 16.sp, lineHeight = 19.sp)
-    Text("Your reward for the tutorial waits at the end of this quest.", color = Parch.Ink.copy(alpha = 0.75f), fontFamily = Cormorant,
+    Text(keyWords(ROAD_TEXT), color = Parch.Ink, fontFamily = Cormorant, fontSize = 16.sp, lineHeight = 19.sp)
+    Text("At the end of this road, your first chests are waiting.", color = Parch.Ink.copy(alpha = 0.75f), fontFamily = Cormorant,
         fontStyle = androidx.compose.ui.text.font.FontStyle.Italic, fontSize = 15.sp)
     GoalsHeading("What you did in Kamouhnarimon")
     QuestGoals(ctx)
@@ -730,20 +730,6 @@ fun tutorialPages(h: Tutorial.Hint): List<TutPage> {
     return (if (h.mode != null) pages + TutPage(Tutorial.CORE, core = true) else pages).ifEmpty { listOf(TutPage("")) }
 }
 
-/** The game's key words, in bold amber, so the eye finds them (Raphael, 2026-12-10). Used sparingly: names only. */
-private val KEY_WORDS = Regex("\\b(Explore|Focus|red crystals?|turquoise crystals?|Magic Circle|ley lines?|trail snacks?|Inventory|Grimoire|Craft|Steps|Log|Open map|Quest)\\b")
-
-fun keyWords(text: String): androidx.compose.ui.text.AnnotatedString = androidx.compose.ui.text.buildAnnotatedString {
-    var i = 0
-    for (m in KEY_WORDS.findAll(text)) {
-        append(text.substring(i, m.range.first))
-        withStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold, color = androidx.compose.ui.graphics.Color(0xFF9A5B12))) {
-            append(m.value)
-        }
-        i = m.range.last + 1
-    }
-    append(text.substring(i))
-}
 
 
 /** Two Locations joined by a ley line, with Gogo's head on it: the last stretch to Mouhtsue (Raphael, 2026-12-11). */

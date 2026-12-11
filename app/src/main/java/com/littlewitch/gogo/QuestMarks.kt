@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -55,7 +56,35 @@ fun QuestStep(done: Boolean, text: String, fontSize: Float = 14f) {
     Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
         DoneMark(done)
         Spacer(Modifier.width(8.dp))
-        Text(text, color = Parch.Ink.copy(alpha = if (done) 0.55f else 1f), fontFamily = Cormorant,
+        // Key words only on what is left to do: a bright word inside a dimmed, finished line would pull the eye back to it.
+        Text(if (done) androidx.compose.ui.text.AnnotatedString(text) else keyWords(text), color = Parch.Ink.copy(alpha = if (done) 0.55f else 1f), fontFamily = Cormorant,
             fontWeight = FontWeight.SemiBold, fontSize = fontSize.sp, lineHeight = (fontSize + 3).sp, modifier = Modifier.weight(1f))
     }
+}
+
+/**
+ * The game's key words, in bold amber, so the eye finds them (Raphael, 2026-12-10/11): modes, menus, crystals, steps
+ * (with their number), and every Location and Scene name. Used in tutorial and quest windows, not in story prose, so
+ * the highlights stay rare enough to stand out.
+ */
+private val KEY_WORDS: Regex by lazy {
+    val fixed = listOf("Explore", "Focus", "red crystals?", "turquoise crystals?", "Magic Circle", "ley lines?", "trail snacks?",
+        "Trails?", "chests?", "Inventory", "Grimoire", "Craft", "Steps", "Log", "Open map", "Quest", "(?:\\d[\\d,]*\\s)?steps")
+    val places = (1..24).map { Atlas.name(it) } +
+        (Atlas.playable.flatMap { it.scenes + listOfNotNull(it.hidden) } + listOf(Places.ATELIER, Places.TEA_GARDEN))
+            .map { it.name.removePrefix("The ") }
+    val names = places.distinct().sortedByDescending { it.length }.map { Regex.escape(it) }
+    Regex("\\b(" + (names + fixed).joinToString("|") + ")\\b")
+}
+
+val KeyAmber = Color(0xFF9A5B12)
+
+fun keyWords(text: String): androidx.compose.ui.text.AnnotatedString = androidx.compose.ui.text.buildAnnotatedString {
+    var i = 0
+    for (m in KEY_WORDS.findAll(text)) {
+        append(text.substring(i, m.range.first))
+        withStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold, color = KeyAmber)) { append(m.value) }
+        i = m.range.last + 1
+    }
+    append(text.substring(i))
 }

@@ -2852,7 +2852,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     Spacer(Modifier.height(6.dp))
                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                         ScrollButton(when {
-                            done -> "Collect the reward"
+                            done -> "Continue" // nothing is collected here: the chest lesson in Steps comes next (PR 26)
                             cardLabel == Chapter.NEW_QUEST || kamonDone -> "Let's begin"
                             else -> "Close"
                         }, main = true) { closeCard() }
