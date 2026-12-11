@@ -538,7 +538,8 @@ fun TutorialOverlay(hint: Tutorial.Hint, gogoX: Float? = null, onMap: Boolean = 
                     modifier = Modifier.fillMaxWidth())
                 if (last && hint.action.isNotEmpty()) {
                     Spacer(Modifier.height(4.dp))
-                    Text(hint.action, color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = fs)
+                    Text("→ " + hint.action, color = CallInk, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = fs,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 }
                 if (!last) {
                     Spacer(Modifier.height(6.dp))

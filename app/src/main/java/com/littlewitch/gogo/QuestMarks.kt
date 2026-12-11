@@ -68,8 +68,11 @@ fun QuestStep(done: Boolean, text: String, fontSize: Float = 14f) {
  * the highlights stay rare enough to stand out.
  */
 private val KEY_WORDS: Regex by lazy {
-    val fixed = listOf("Explore", "Focus", "red crystals?", "turquoise crystals?", "Magic Circle", "ley lines?", "trail snacks?",
-        "Trails?", "chests?", "Inventory", "Grimoire", "Craft", "Steps", "Log", "Open map", "Quest", "(?:\\d[\\d,]*\\s)?steps")
+    // Raphael, 2026-12-11: "snacks" alone was missed. Every game term a player has to learn is here, in all its forms.
+    val fixed = listOf("Explore", "Focus", "red crystals?", "turquoise(?: crystals?)?", "crystals?", "Magic Circle", "ley lines?",
+        "(?:trail )?snacks?", "Trails?", "chests?", "Inventory", "Grimoire", "Craft", "Steps", "Log", "Open map", "the map", "Quest",
+        "(?:\\d[\\d,]*\\s)?steps", "purif(?:y|ies|ied|ying)", "Locations?", "Scenes?", "ingredients", "teas", "potions",
+        "brews?", "shelf", "Brew", "Use", "Teleport", "shake", "Physical activity", "Health Connect", "levels", "companions?")
     val places = (1..24).map { Atlas.name(it) } +
         (Atlas.playable.flatMap { it.scenes + listOfNotNull(it.hidden) } + listOf(Places.ATELIER, Places.TEA_GARDEN))
             .map { it.name.removePrefix("The ") }
@@ -78,6 +81,13 @@ private val KEY_WORDS: Regex by lazy {
 }
 
 val KeyAmber = Color(0xFF9A5B12)
+
+/**
+ * The line that says what to do next (Raphael, 2026-12-11: it must pop). A deep turquoise, the colour of a purified
+ * crystal: cool against the warm parchment and the amber key words, so it stands apart from both, and dark enough to
+ * read (4.9:1). Other options shown to him: vermilion 0xFFC4321A, royal blue 0xFF1E5FB0.
+ */
+val CallInk = Color(0xFF0A6E5F)
 
 fun keyWords(text: String): androidx.compose.ui.text.AnnotatedString = androidx.compose.ui.text.buildAnnotatedString {
     var i = 0
