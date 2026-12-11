@@ -42,6 +42,11 @@ enum class Anim(
      */
     IDLE("idle", 8, 483, directional = true, holds = doubleArrayOf(13.0, 11.0, 2.0, 12.0, 11.0, 2.0, 12.0, 11.5)),
     /**
+     * A happy wave hello (Raphael's GIF, 2026-12-11): the first time she arrives in a Scene, when you open the game
+     * (once its windows are closed), and as the other tap reaction. Never mirrored.
+     */
+    WAVE("wave", 8, 483, directional = true, holds = doubleArrayOf(2.0, 1.0, 1.0, 1.5, 1.5, 1.3, 1.2, 4.0)),
+    /**
      * Tapped (Raphael's GIF, 2026-12-11): startled, she looks down at her robe, brushes it off, huffs, and settles.
      * Quick reaction frames, holds on the startle and the huff. Never mirrored.
      */
