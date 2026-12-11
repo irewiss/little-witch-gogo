@@ -102,6 +102,7 @@ object Manual {
                 Block.P("Tap \"Open map\" under the place name to open it. Gogo's head shows where she is. Tap a Location to see its Scenes."),
                 Block.P("Teleporting is free and has no limit. Gogo is bound to the Magic Circle of every Scene she has opened, so when you tap one of them, she goes there at once."),
                 Block.P("After the tutorial, a Location can also be reached on foot: tap it and choose to walk there. Gogo leaves Focus and walks the Trail toward it."),
+                Block.P("After the tutorial, each open Scene on the map has an emerald in its corner. Tap it to make that Scene Gogo's home base: after every walk or Trail, she teleports back there. Tap the lit emerald again to switch it off. With no emerald lit, she picks a quiet Scene to rest in by herself."),
                 Block.P("Pinch the map, or use the − and + buttons, to zoom in."),
                 Block.Says("Every Magic Circle I open is a door back home."),
             ), opens = { ctx, _ -> Atlas.sceneOpen(ctx, Places.CAVE) || afterTutorial(ctx) }),
