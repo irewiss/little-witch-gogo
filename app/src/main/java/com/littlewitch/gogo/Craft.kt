@@ -156,7 +156,7 @@ object Craft {
     /** Test tool: the next brew to finish succeeds ("ok") or fails ("fail"). */
     fun forceNext(ctx: Context, result: String) = prefs(ctx).edit().putString("forceResult", result).apply()
 
-    /** Brewing style for the style comparison: the new soft illustration (default) or the old chibi cauldron. */
+    /** Style comparison for research and discoveries: the new soft illustration (default) or the old chibi sets. Brewing has one look now. */
     fun oldBrewLook(ctx: Context): Boolean = prefs(ctx).getBoolean("oldBrewLook", false)
     fun setOldBrewLook(ctx: Context, old: Boolean) = prefs(ctx).edit().putBoolean("oldBrewLook", old).apply()
 

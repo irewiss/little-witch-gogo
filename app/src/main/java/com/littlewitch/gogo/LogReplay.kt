@@ -58,8 +58,7 @@ fun replayAnim(ctx: Context, e: LogEntry): Anim {
             val ok = e.items.getOrNull(1) != "fail"
             when {
                 !cauldron -> if (ok) Anim.CRAFT_OK else Anim.CRAFT_FAIL
-                soft -> if (ok) Anim.MIX_POTION_OK else Anim.MIX_POTION_FAIL
-                else -> if (ok) Anim.BREW_V2_OK else Anim.BREW_V2_FAIL
+                else -> if (ok) Anim.BREW_OK else Anim.BREW_FAIL
             }
         }
     }

@@ -119,8 +119,7 @@ private val shadowStyle = TextStyle(shadow = Shadow(Color.Black.copy(alpha = 0.8
 /** What the debug menu can force. */
 enum class Force(val label: String) { AUTO("Auto"), IDLE("Idle"), WRITE("Writing"), READING("Writing (old)"), RESEARCH_THINK("Research idea (old)"),
     PURIFY("Purify"), THINKING("Looking around"), SLEEPING("Sleeping"), STRETCHING("Stretching"),
-    MIX_POTION("Mixing a potion"), MIX_POTION_OK("Potion OK"), MIX_POTION_FAIL("Potion fails"),
-    BREWING("Cauldron (old)"), BREW_V2("Cauldron (soft)"), BREW_V2_OK("Cauldron OK"), BREW_V2_FAIL("Cauldron fails"),
+    BREW("Brewing a potion"), BREW_OK("Potion OK"), BREW_FAIL("Potion fails"),
     CRAFT("Crafting"), CRAFT_OK("Craft OK"), CRAFT_FAIL("Craft fails"), BOOK_SPELL("Book spell"), CIRCLE_SPELL("Spell circle"),
     CAST_SPELL("Casting a spell"), CHEER("Cheer"), SWEEP("Sweeping"), TRIP("Trip and fall"), RUN("Run (unused)"), HOP_RUN("Hop-run (puddle jump)"),
     FLOAT("Float"), EATING("Tea"), TEA2("Tea (second)"), SLEEP_LIE("Sleeping, lying"), DIG("Digging"),
@@ -132,7 +131,7 @@ private val Anim?.asleep: Boolean get() = this == Anim.SLEEPING || this == Anim.
 /** She sleeps curled up or lying on her arms, switching every 20 minutes (Raphael's sheet 6, 2026-12-09). */
 private fun sleepAnim(): Anim = if ((System.currentTimeMillis() / 1_200_000L) % 2L == 0L) Anim.SLEEPING else Anim.SLEEP_LIE
 
-private val BREW_RESULTS = setOf(Anim.BREW_V2_OK, Anim.BREW_V2_FAIL, Anim.CRAFT_OK, Anim.CRAFT_FAIL, Anim.MIX_POTION_OK, Anim.MIX_POTION_FAIL)
+private val BREW_RESULTS = setOf(Anim.BREW_OK, Anim.BREW_FAIL, Anim.CRAFT_OK, Anim.CRAFT_FAIL)
 
 private const val STEP_GOAL = 5000L
 /** Teleport frames up to her vanishing; the rest is her arrival. */
@@ -886,11 +885,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         val making = Craft.brewing(ctx)
         val brew = if (making != null) 45 else 18
         val oldLook = Craft.oldBrewLook(ctx)
-        val station = when {
-            making != null && !making.cauldron -> Anim.CRAFT
-            oldLook -> Anim.BREWING
-            else -> Anim.MIX_POTION
-        }
+        val station = if (making != null && !making.cauldron) Anim.CRAFT else Anim.BREW
         val desk2 = if (oldLook) Anim.READING else Anim.WRITE
         // New activities (Raphael's sheets, 2026-12-09): spell practice at home, sweeping in the Tea Garden.
         val practice = if (!oldLook && !Places.isOutdoor(place)) 8 else 0
@@ -901,10 +896,9 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         var roll = (Math.random() * options.sumOf { it.second }).toInt()
         val pick = options.first { roll -= it.second; roll < 0 }.first
         lastActivity = pick
-        // The new brewing and crafting loops play 3 or 4 times (Raphael, 2026-12-08).
-        if (pick == Anim.BREW_V2 || pick == Anim.CRAFT) return pick to pick.loopMs * (3 + (Math.random() * 2).toInt())
-        // The potion loop is 4 frames: about the same few seconds.
-        if (pick == Anim.MIX_POTION) return pick to pick.loopMs * (6 + (Math.random() * 3).toInt())
+        // The crafting loop plays 3 or 4 times (Raphael, 2026-12-08); the cauldron's shorter stir 5 to 7 times.
+        if (pick == Anim.CRAFT) return pick to pick.loopMs * (3 + (Math.random() * 2).toInt())
+        if (pick == Anim.BREW) return pick to pick.loopMs * (5 + (Math.random() * 3).toInt())
         // Idle: both idles once (about 45 s), so neither is cut off.
         if (pick == Anim.IDLE) return pick to Anim.IDLE.loopMs + Anim.IDLE2.loopMs - 1_000
         return pick to (20_000L + (Math.random() * 10_000).toLong())
@@ -1659,22 +1653,20 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     // One more stir, then the result: a bottle or crystal (success), or smoke and a sulk (failure).
                     val (cauldron, ok) = brewResultPending!!
                     brewResultPending = null
-                    val old = Craft.oldBrewLook(ctx)
-                    val loop = when { !cauldron -> Anim.CRAFT; old -> Anim.BREW_V2; else -> Anim.MIX_POTION }
+                    val loop = if (cauldron) Anim.BREW else Anim.CRAFT
                     playFrames(loop, 0 until loop.frames)
                     if (ok) { Sound.play(Sound.Sfx.FOUND); sayCheckIn(Trips.brewDone()) } else sayCheckIn(Trips.brewFail(cauldron))
                     cycles(when {
                         !cauldron -> if (ok) Anim.CRAFT_OK else Anim.CRAFT_FAIL
-                        old -> if (ok) Anim.BREW_V2_OK else Anim.BREW_V2_FAIL
-                        else -> if (ok) Anim.MIX_POTION_OK else Anim.MIX_POTION_FAIL
+                        else -> if (ok) Anim.BREW_OK else Anim.BREW_FAIL
                     }, 1)
                 }
                 brewWake -> {
                     // Brew tapped: she gets up (even from a nap on the charger) and tends it, then carries on.
                     brewWake = false
                     val r = Craft.brewing(ctx)
-                    val loop = when { r != null && !r.cauldron -> Anim.CRAFT; Craft.oldBrewLook(ctx) -> Anim.BREWING; else -> Anim.MIX_POTION }
-                    cycles(loop, if (loop == Anim.MIX_POTION) 6 else 3)
+                    val loop = if (r != null && !r.cauldron) Anim.CRAFT else Anim.BREW
+                    cycles(loop, if (loop == Anim.BREW) 5 else 3)
                 }
                 drinkPending -> { drinkPending = false; cycles(drinkAnim, 1) }
                 stirPending && charging -> {
@@ -3368,7 +3360,7 @@ private fun SettingsContent(
         }
         val ctx = LocalContext.current
         var oldLook by remember { mutableStateOf(Craft.oldBrewLook(ctx)) }
-        Text("Look of the new animations (style test): brewing, research, discoveries", color = Parch.Ink.copy(alpha = 0.8f), fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
+        Text("Look of the new animations (style test): research, discoveries", color = Parch.Ink.copy(alpha = 0.8f), fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
         ButtonFlow {
             PillButton("Soft (new)", { oldLook = false; Craft.setOldBrewLook(ctx, false) }, selected = !oldLook)
             PillButton("Chibi (old)", { oldLook = true; Craft.setOldBrewLook(ctx, true) }, selected = oldLook)
