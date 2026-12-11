@@ -430,7 +430,20 @@ fun TutorialOverlay(hint: Tutorial.Hint, gogoX: Float? = null, onMap: Boolean = 
         val minLeft = (gogoX ?: 0f) + 60 * dp // clear of her hair and hat
         // Narrower (down to 250 dp) before it slides over the menu, for big interface or display sizes.
         val w = (menuLeft - gap - minLeft).coerceIn(240 * dp, 300 * dp)
-        val winMod = if (onMap) Modifier.offset { IntOffset((16 * dp).roundToInt(), (96 * dp).roundToInt()) }.width(300.dp)
+        // On the map, with a Location card open: a compact window in the free space above the card, between its left
+        // edge and the close button, so the map on the left stays clear (Raphael, 2026-12-11). It sits just above the
+        // card, and never higher than the top of the screen.
+        val card = TutorialTargets.rects["loccard"]
+        var winH by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+        val compact = onMap && card != null
+        val winMod = if (compact) {
+            val closeLeft = TutorialTargets.rects["mapclose"]?.left ?: (screenW - 64 * dp)
+            val ww = (closeLeft - 10 * dp - card!!.left).coerceIn(240 * dp, 440 * dp)
+            val x = (closeLeft - 10 * dp - ww).coerceAtLeast(8 * dp)
+            val y = (card.top - 8 * dp - winH).coerceAtLeast(8 * dp)
+            Modifier.offset { IntOffset(x.roundToInt(), y.roundToInt()) }.width(with(density) { ww.toDp() })
+                .onGloballyPositioned { winH = it.size.height }
+        } else if (onMap) Modifier.offset { IntOffset((16 * dp).roundToInt(), (96 * dp).roundToInt()) }.width(300.dp)
         else if (hint.first == null) {
             // Small windows sit top left, under the Open map and Quest tabs and under the mending card when there is one
             // (Raphael, 2026-12-10). If the finger points at something up there, the window moves to its right instead.
@@ -456,9 +469,12 @@ fun TutorialOverlay(hint: Tutorial.Hint, gogoX: Float? = null, onMap: Boolean = 
             val pages = remember(hint) { tutorialPages(hint) }
             val last = page >= pages.lastIndex
             androidx.activity.compose.BackHandler(enabled = page > 0) { onPage(page - 1) }
+            val fs = if (compact) 15.sp else 17.sp
+            val lh = if (compact) 18.sp else 20.sp
             Column(Modifier.clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) {
                     if (!last) onPage(page + 1)
-                }.padding(horizontal = 18.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                }.padding(horizontal = if (compact) 14.dp else 18.dp, vertical = if (compact) 7.dp else 12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally) {
                 androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(hint.mode?.let { (if (it == Mode.EXPLORE) "EXPLORE" else "FOCUS") + " · THE CORE OF THE GAME" } ?: "",
                         color = Parch.Ink.copy(alpha = 0.6f), fontSize = 10.sp, letterSpacing = 1.2.sp, fontWeight = FontWeight.Bold,
@@ -475,12 +491,12 @@ fun TutorialOverlay(hint: Tutorial.Hint, gogoX: Float? = null, onMap: Boolean = 
                 Text(keyWords(pg.text), color = if (pg.core) Parch.Title else Parch.Ink, fontFamily = Cormorant,
                     fontWeight = if (pg.core) FontWeight.SemiBold else FontWeight.Normal,
                     fontStyle = if (pg.core) androidx.compose.ui.text.font.FontStyle.Italic else null,
-                    fontSize = 17.sp, lineHeight = 20.sp,
+                    fontSize = fs, lineHeight = lh,
                     textAlign = if (pg.core) androidx.compose.ui.text.style.TextAlign.Center else null,
                     modifier = Modifier.fillMaxWidth())
                 if (last && hint.action.isNotEmpty()) {
                     Spacer(Modifier.height(4.dp))
-                    Text(hint.action, color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                    Text(hint.action, color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = fs)
                 }
                 if (!last) {
                     Spacer(Modifier.height(6.dp))
@@ -494,11 +510,16 @@ fun TutorialOverlay(hint: Tutorial.Hint, gogoX: Float? = null, onMap: Boolean = 
         // The finger: above a target in the lower half of the screen (pointing down), below one in the upper half.
         val r = hint.target?.let { TutorialTargets.rects[it] }
         if (r != null && hint.side) {
-            // From the left, pointing right, at the middle of the target: it covers neither its picture nor its name.
+            // From the side, at the middle of the target: it covers neither its picture nor its name. From the left
+            // by default; a target in the right half with room beside it is pointed at from the right, so in the
+            // map's two columns of Scene tiles the finger never sits on the left-hand tile (Raphael's screenshot,
+            // 2026-12-11: "Tap the Tea Garden" with the finger on the Observatory).
             val bob = with(density) { 6.dp.toPx() } * sin(t * 2f * PI.toFloat())
             val size = with(density) { 40.dp.toPx() }
-            Text("👉", fontSize = 32.sp, modifier = Modifier.offset {
-                IntOffset((r.left - size - 2f - bob).roundToInt(), (r.center.y - size / 2).roundToInt()) })
+            val fromRight = r.center.x > screenW / 2 && screenW - r.right >= size * 0.6f
+            Text(if (fromRight) "👈" else "👉", fontSize = 32.sp, modifier = Modifier.offset {
+                IntOffset((if (fromRight) minOf(r.right + 2f + bob, screenW - size) else r.left - size - 2f - bob).roundToInt(),
+                    (r.center.y - size / 2).roundToInt()) })
         } else if (r != null) {
             val below = r.center.y < screenH / 2
             val bob = with(density) { 6.dp.toPx() } * sin(t * 2f * PI.toFloat())

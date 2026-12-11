@@ -464,7 +464,7 @@ fun MapPanel(
 
         // Title and close.
         TitlePlaque("World Map", "Explorer Lv ${st.explorerLv}", Modifier.align(Alignment.TopStart).padding(start = 14.dp, top = 10.dp))
-        Text("✕", color = HudCream, fontSize = 24.sp, modifier = Modifier.align(Alignment.TopEnd).padding(top = 12.dp, end = 14.dp)
+        Text("✕", color = HudCream, fontSize = 24.sp, modifier = Modifier.align(Alignment.TopEnd).padding(top = 12.dp, end = 14.dp).tutorialTarget("mapclose")
             .clip(RoundedCornerShape(20.dp)).background(HudBrown.copy(alpha = 0.85f)).clickable(onClick = onClose)
             .padding(horizontal = 12.dp, vertical = 4.dp))
 
@@ -491,7 +491,7 @@ fun MapPanel(
         val sel = selected
         if (sel != null) {
             LocationCard(sel, st, onTarget, onTeleport, onWalkThere, onPin, { selected = null },
-                Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = 8.dp))
+                Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = 8.dp).tutorialTarget("loccard"))
         }
     }
 }
