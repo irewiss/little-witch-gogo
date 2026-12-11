@@ -133,7 +133,7 @@ fun StoryBook(startKey: String?, storyNew: Set<String>, onReplay: (String) -> Un
             }
         }
         Spacer(Modifier.width(14.dp))
-        Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState(), reverseScrolling = false)) {
+        BarScrollColumn(Modifier.weight(1f).fillMaxHeight()) {
             when (val n = sel) {
                 is StoryNode.Card -> ChapterGoals(tick, onGive)
                 is StoryNode.Journal -> JournalView(tier)
@@ -240,7 +240,7 @@ private fun NextStep(text: String) {
     Column(Modifier.fillMaxWidth().padding(vertical = 6.dp).clip(RoundedCornerShape(10.dp)).background(Amber.copy(alpha = 0.16f))
         .border(1.5.dp, Amber, RoundedCornerShape(10.dp)).padding(horizontal = 10.dp, vertical = 6.dp)) {
         Text("NEXT STEP", color = Amber, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
-        Text(text, color = Parch.Ink, fontSize = 15.sp, lineHeight = 19.sp, style = Lnum)
+        Text(keyWords(text), color = Parch.Ink, fontSize = 15.sp, lineHeight = 19.sp, style = Lnum)
     }
 }
 
@@ -248,7 +248,7 @@ private fun NextStep(text: String) {
 private fun GuideLine(text: String) {
     Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
         Text("▸", color = Amber, fontSize = 14.sp, modifier = Modifier.width(18.dp))
-        Text(text, color = Parch.Ink, fontSize = 14.5.sp, lineHeight = 19.sp, style = Lnum, modifier = Modifier.weight(1f))
+        Text(keyWords(text), color = Parch.Ink, fontSize = 14.5.sp, lineHeight = 19.sp, style = Lnum, modifier = Modifier.weight(1f))
     }
 }
 
@@ -259,9 +259,8 @@ fun GoalList(tick: Int, onGive: () -> Unit) {
     val given = remember(tick) { Chapter.turquoiseGiven(ctx) }
     @Composable fun Goal(done: Boolean, text: String, extra: (@Composable () -> Unit)? = null) {
         Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(if (done) "✓" else "○", color = if (done) SayLast else Parch.Ink.copy(alpha = 0.5f), fontSize = 17.sp,
-                fontWeight = FontWeight.Bold, modifier = Modifier.width(24.dp))
-            Text(text, color = Parch.Ink.copy(alpha = if (done) 0.65f else 1f), fontSize = 15.sp, style = Lnum, modifier = Modifier.weight(1f))
+            DoneMark(done, modifier = Modifier.padding(end = 6.dp))
+            Text(if (done) androidx.compose.ui.text.AnnotatedString(text) else keyWords(text), color = Parch.Ink.copy(alpha = if (done) 0.55f else 1f), fontSize = 14.sp, lineHeight = 18.sp, style = Lnum, modifier = Modifier.weight(1f))
             extra?.invoke()
         }
     }
