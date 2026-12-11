@@ -1463,8 +1463,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                         repeat(2) { playFrames(Anim.SWEEP, 0 until Anim.SWEEP.frames) }
                     } else when {
                         Math.random() < 0.4 -> playFrames(Anim.THINKING, 0 until Anim.THINKING.frames)
-                        // The long idle would stop her walk for half a minute: three of its poses are enough.
-                        Math.random() < 0.5 -> playFrames(Anim.IDLE, 0 until 3)
+                        // The long idle would stop her walk for half a minute: its first poses are enough.
+                        Math.random() < 0.5 -> playFrames(Anim.IDLE, 0 until 4)
                         else -> playFrames(Anim.IDLE2, 0 until Anim.IDLE2.frames)
                     }
                     continue
