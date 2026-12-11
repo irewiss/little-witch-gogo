@@ -37,9 +37,10 @@ enum class Anim(
     /**
      * Standing, looking around calmly (Raphael's clean GIF, 2026-12-11; replaces the sheet-6 idle everywhere).
      * Every pose holds 3 to 4 s (Raphael): frameMs is 304 ms, so 10 = 3.0 s and 13 = 4.0 s. She breathes during the holds.
+     * Frames 3 and 6 are in-betweens (head turning to the next pose): about 0.6 s, so the turns read as movement.
      * The portraits use frame 1. Never mirrored: the crystal eye stays on her left eye.
      */
-    IDLE("idle", 8, 483, directional = true, holds = doubleArrayOf(13.0, 11.0, 10.0, 12.0, 11.0, 10.0, 12.0, 11.5)),
+    IDLE("idle", 8, 483, directional = true, holds = doubleArrayOf(13.0, 11.0, 2.0, 12.0, 11.0, 2.0, 12.0, 11.5)),
     /**
      * Her second idle (Raphael's GIF, 2026-12-11), cycled with [IDLE]: a pause, a sigh, a yawn, then she shifts her
      * weight and balances on one foot in quick frames, and settles with a content puff.
