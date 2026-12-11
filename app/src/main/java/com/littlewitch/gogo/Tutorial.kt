@@ -340,9 +340,11 @@ object Tutorial {
     private fun awayHint(ctx: Context): Hint = Hint(null,
         "Gogo keeps going when the game is closed!\nYour real steps always count, even with the game closed.\n" +
             (if (Signals.hasUsageAccess(ctx)) "Your phone time counts as study time for Focus." else "Share your screen time in Settings, and your phone time counts as study time too.") +
-            "\n\nGogo's own steps in Explore only count while the game is open.\nSo walk with your phone, and come back to see what she found!",
+            // True to the code: idle steps are counted by the game's own clock, which runs only while the game is on
+            // screen (in the background or with the screen off, nothing is added).
+            "\n\nWhen you're not walking, Gogo only explores while the game is open on your screen.\nSo walk with your phone, and come back to see what she found!",
         ok = "Got it", first = AWAY_HINT, modal = true, right = true,
-        bold = listOf("real steps", "phone time", "study time", "only count while the game is open"))
+        bold = listOf("real steps", "phone time", "study time", "only explores while the game is open on your screen"))
 
     /** The line at the top of the Craft window during the infusion lesson. */
     fun infusionNote(ctx: Context): String? = when {
