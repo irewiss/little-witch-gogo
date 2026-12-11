@@ -185,14 +185,14 @@ object Atlas {
 
     /**
      * Explorer points a search needs (idle Explore gives 67 a minute; real steps count one each):
-     * 10, 15, 20 minutes in the second, third and fourth Location.
+     * 5 minutes in the second Location (Mouhtsue, halved by Raphael 2026-12-11), then 15, 20 in the third and fourth.
      * Home is the tutorial and runs on time instead ([searchMinMs]), so it works even when her idle steps are used up.
      */
     fun searchNeed(ctx: Context, at: Place): Long {
         val loc = locationOf(at) ?: return 0
         if (loc.id == HOME_ID || tutorialSearch(ctx, at)) return 0
         val i = opened(ctx).indexOfFirst { it.id == loc.id }.coerceAtLeast(1)
-        return (5 + 5 * i) * GogoLog.IDLE_STEPS_PER_MIN
+        return (if (i == 1) 5 else 5 + 5 * i) * GogoLog.IDLE_STEPS_PER_MIN
     }
     /** The tutorial searches in Kamouhnarimon run on time ([Tutorial.searchMs]). */
     fun searchMinMs(at: Place): Long = if (locationOf(at)?.id == HOME_ID) Tutorial.searchMs(at) else 0L

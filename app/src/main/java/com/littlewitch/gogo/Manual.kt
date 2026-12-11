@@ -64,7 +64,7 @@ object Manual {
                 Block.P("Then open the map and tap the new Scene to go there."),
                 Block.Points(listOf(
                     "In Kamouhnarimon, Gogo's home, a search takes between a few seconds and about 20 seconds.",
-                    "In the other Locations, a search takes 10, 15 or 20 minutes of Explore: the further the Location, the longer. Your real steps count too, and they make it go faster.",
+                    "In the other Locations, a search takes 5 minutes of Explore in Mouhtsue, then 15 or 20 further away. Your real steps count too, and they make it go faster.",
                 )),
                 Block.Says("Red crystal grows over everything. If I find it, the way opens."),
             ), opens = { _, _ -> true }),
