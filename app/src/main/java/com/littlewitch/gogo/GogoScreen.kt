@@ -223,6 +223,11 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     var lastShakeAt by remember { mutableLongStateOf(0L) }
     var shakeCount by remember { mutableIntStateOf(0) }
     var shakePending by remember { mutableStateOf(false) }
+    // The tutorial's last stretch to Mouhtsue (Raphael, 2026-12-11): only steps, shakes and Explore time from the moment
+    // it starts count, live. Counted here, since the normal step counting is off during the tutorial.
+    var legOn by remember { mutableStateOf(false) }
+    var legSteps by remember { mutableLongStateOf(0L) }
+    val legCount = remember { longArrayOf(0, 0, 0, 0) } // counter steps, detector steps, shakes, last shake time
     var walking by remember { mutableStateOf(false) }
 
     // ---- Focus / Explore switch (Raphael, 2026-12-07)
@@ -363,6 +368,13 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     var tutPaused by remember { mutableStateOf(Tutorial.paused(ctx)) }
     /** A tutorial window waits for the player: Gogo stands still in her slow front idle. */
     var tutHold by remember { mutableStateOf(false) }
+    // A tutorial window holds the game until it is read (Raphael, 2026-12-11): the step window last put up, and the
+    // page it is on. It stays "unread" while another window briefly hides it, so a search or purification that
+    // finishes meanwhile still waits for the player to reach the last page (Next, or Skip).
+    var tutShown by remember { mutableStateOf<Tutorial.Hint?>(null) }
+    var tutPage by remember { mutableStateOf<Pair<Tutorial.Hint, Int>?>(null) }
+    fun tutReading(): Boolean = tutShown?.let { h ->
+        (tutPage?.takeIf { it.first == h }?.second ?: 0) < tutorialPages(h).lastIndex } == true
     // A teleport on screen: no input but a tap that skips to her arrival, no tutorial finger (Raphael, 2026-12-10).
     var teleActive by remember { mutableStateOf(false) }
     var teleSkip by remember { mutableStateOf(false) }
@@ -497,6 +509,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         }
     }
     fun onCounter(now: Long, v: Long) {
+        if (legOn && liveCounter >= 0 && v > liveCounter) legCount[0] += v - liveCounter
         if (liveCounter >= 0 && v > liveCounter) {
             lastStepAt = now
             counterSteps.addLast(now to (v - liveCounter))
@@ -513,6 +526,14 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         if (dev < 13f) return
         if (shakePeaks.isEmpty() || now - shakePeaks.last() > 120) shakePeaks.addLast(now)
         while (shakePeaks.isNotEmpty() && now - shakePeaks.first() > 1_200) shakePeaks.removeFirst()
+        // The last stretch: a generous shake, two jolts, about one a second, each worth a few steps.
+        if (legOn) {
+            if (shakePeaks.size >= 2 && now - legCount[3] > 700) {
+                legCount[3] = now; legCount[2]++; shakePeaks.clear()
+                Sound.play(Sound.Sfx.CLICK)
+            }
+            return
+        }
         if (shakePeaks.size >= 3 && now - lastShakeAt > 4_000) {
             lastShakeAt = now
             shakePeaks.clear()
@@ -521,6 +542,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         }
     }
     fun onDetectorStep(now: Long) {
+        if (legOn) legCount[1]++
         lastStepAt = now
         detectorSteps.addLast(now)
         checkWalking(now)
@@ -948,7 +970,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     /** Explorer points read live inside the director (searches count them). */
     fun pointsNow(): Long {
         val sn = snap
-        val live = if (sn != null && sn.lastCounter >= 0 && liveCounter > sn.lastCounter) liveCounter - sn.lastCounter else 0L
+        val live = if (Tutorial.paused(ctx)) 0L // steps during the tutorial don't count
+            else if (sn != null && sn.lastCounter >= 0 && liveCounter > sn.lastCounter) liveCounter - sn.lastCounter else 0L
         return GogoLog.explorerPoints(ctx) + live
     }
 
@@ -1175,20 +1198,50 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 val p = tstep.at
                 Sound.play(Sound.Sfx.SPELL)
                 withContext(Dispatchers.IO) { SpriteBank.frames(ctx, Anim.PURIFY) }
+                // One purification = one play of the animation, exactly as long as the bar (Raphael, 2026-12-11):
+                // she lifts the crystal and closes her eyes (frames 1-2), the spell swirls round it (3-4, looped)
+                // for as long as it takes, then it turns turquoise and she smiles (5-8), the last frame ending as
+                // the bar fills. Before, the whole 8 frames looped, so the crystal went turquoise and red again.
+                // A tutorial window still being read holds the swirl (and the bar) until its last page.
+                val total = Tutorial.PURIFY_MS
+                val releaseMs = (4 until Anim.PURIFY.frames).sumOf { Anim.PURIFY.ms(it) }
+                val releaseAt = total - releaseMs
                 val start = System.currentTimeMillis()
+                fun el() = System.currentTimeMillis() - start
                 tutPurify = 0f
                 tutTick++
+                anim = Anim.PURIFY
                 var fi = 0
                 var finished = false
-                while (isActive) {
-                    val fr = ((System.currentTimeMillis() - start).toFloat() / Tutorial.PURIFY_MS).coerceIn(0f, 1f)
-                    tutPurify = fr
-                    if (fr >= 1f) { finished = true; break }
-                    if (mode != Mode.FOCUS || place != p) break
+                var broke = false
+                // Lift and swirl, up to the moment the change must start.
+                loop@ while (isActive) {
+                    val f = if (fi < 2) fi else 2 + (fi - 2) % 2
                     anim = Anim.PURIFY
-                    frame = fi % Anim.PURIFY.frames
+                    frame = f
+                    val end = el() + Anim.PURIFY.ms(f)
+                    while (el() < end) {
+                        if (mode != Mode.FOCUS || place != p) { broke = true; break@loop }
+                        if (fi >= 2 && el() >= releaseAt && !tutReading()) break@loop
+                        tutPurify = (minOf(el(), releaseAt).toFloat() / total).coerceIn(0f, 1f)
+                        delay(minOf(80L, end - el(), if (fi >= 2 && el() < releaseAt) releaseAt - el() else 80L).coerceAtLeast(1L))
+                    }
                     fi++
-                    delay(Anim.PURIFY.ms(frame))
+                }
+                // The change: frames 5-8, the bar running on from where it stopped to full.
+                if (!broke && isActive) {
+                    val rel = el()
+                    for (f in 4 until Anim.PURIFY.frames) {
+                        anim = Anim.PURIFY
+                        frame = f
+                        val end = el() + Anim.PURIFY.ms(f)
+                        while (el() < end) {
+                            tutPurify = ((releaseAt + el() - rel).toFloat() / total).coerceIn(0f, 1f)
+                            delay(minOf(80L, end - el()).coerceAtLeast(1L))
+                        }
+                    }
+                    tutPurify = 1f
+                    finished = true
                 }
                 tutPurify = null
                 if (finished) {
@@ -1218,7 +1271,11 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 val f = Atlas.searchProgress(ctx, at, pointsNow())
                 searchAt = at
                 searchFrac = f
-                if (f >= 1f) {
+                if (f >= 1f && tutReading()) {
+                    // Found, but the player is still reading the window: the bar waits full while she keeps looking,
+                    // and the find plays the moment the last page is reached.
+                    magnifyPose { if (tutReading()) 0f else 1f }
+                } else if (f >= 1f) {
                     Sound.play(Sound.Sfx.FOUND)
                     // Found the red crystal in this Scene: she picks it up (Raphael's GIF, 2026-12-10).
                     playFrames(Anim.FIND_RED, 0 until Anim.FIND_RED.frames)
@@ -1774,9 +1831,38 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         ctx.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
+    // The last stretch to Mouhtsue: walked, shaken, or idled in Explore, from now on only. Each shake is 6 steps;
+    // Explore walks her on at the idle pace (about 67 a minute), so 30 steps take about 20 s of walking, 5 shakes,
+    // or under half a minute in Explore.
+    val legNow = remember(tutTick, atlasTick, craftTick) { Tutorial.step(ctx) == Tutorial.Step.LastLeg }
+    LaunchedEffect(legNow) {
+        legOn = legNow
+        if (!legNow) return@LaunchedEffect
+        val base = Tutorial.legSteps(ctx)
+        legCount.fill(0)
+        var idle = 0.0
+        legSteps = base
+        while (isActive) {
+            delay(250)
+            if (mode == Mode.EXPLORE) idle += 0.25 * GogoLog.IDLE_STEPS_PER_MIN / 60.0
+            val total = base + maxOf(legCount[0], legCount[1]) + legCount[2] * 6 + idle.toLong()
+            if (total != legSteps) { legSteps = total.coerceAtMost(Tutorial.LEG); withContext(Dispatchers.IO) { Tutorial.setLeg(ctx, total) } }
+            if (total >= Tutorial.LEG) {
+                withContext(Dispatchers.IO) { Tutorial.finishLeg(ctx) }
+                Sound.play(Sound.Sfx.FOUND)
+                showBanner("✓ Gogo reached Mouhtsue · it is open", always = true)
+                questDot = true
+                tutTick++; atlasTick++
+                break
+            }
+        }
+    }
+
     // ---- derived numbers
     val s = snap
-    val liveSinceSync = if (s != null && s.lastCounter >= 0 && liveCounter > s.lastCounter) liveCounter - s.lastCounter else 0L
+    // Nothing of the normal game moves during the tutorial (Raphael, 2026-12-11), live steps included.
+    val liveSinceSync = if (tutPaused) 0L
+        else if (s != null && s.lastCounter >= 0 && liveCounter > s.lastCounter) liveCounter - s.lastCounter else 0L
     // Steps today = real steps (synced + live) + Explore's idle steps; both count for everything.
     val realToday = GogoLog.realStepsToday(ctx) + liveSinceSync
     val stepsToday = realToday + idleToday
@@ -2062,20 +2148,6 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         // The top centre has one bar at a time (the Trail's ley line or a search), and the cards and notes that pop up
         // there go under it, never on it (Raphael, 2026-12-10: a discovery card covered the ley line bar).
         val panelOpen = showGrimoire || showCraft || showInventory || showSteps || showSettings || showLog || showMap
-        // Searching a Scene: what she's looking for, and how far she has got.
-        val sa = searchAt
-        if ((sa != null && sa == place && !outing) || TestHooks.searchDemo) {
-            val nx = sa?.let { Atlas.locationOf(it) }?.let { Atlas.nextLocked(ctx, it) }
-            // Small, at the bottom right, just left of the menu (Raphael, 2026-12-10: at "Small" it ran into the switch).
-            // Placed in this box's own dp from the interface size, not from measured pixels: the HUD row ends about
-            // 480 dp x uiScale from the left, the menu column takes about 100 dp x uiScale on the right.
-            val endPad = 100.dp * uiScale + 16.dp
-            val hudEnd = 480.dp * uiScale + 12.dp
-            val trackW = (maxWidth - endPad - hudEnd).coerceIn(120.dp, 220.dp)
-            SearchTrack(if (nx != null) "Path to ${nx.inText}" else "Looking for the red crystal",
-                if (TestHooks.searchDemo) 0.4f else searchFrac,
-                Modifier.align(Alignment.BottomEnd).padding(end = endPad, bottom = 12.dp).width(trackW))
-        }
         // The Mending Circle: a small button under the title while this Scene still has ash.
         if (place != Places.TRAIL && !outing && Mend.mendable(place) &&
             !(Tutorial.kamonLocked(ctx) && Atlas.locationOf(place)?.id == Atlas.HOME_ID)) {
@@ -2194,12 +2266,21 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             val tp = tutPurify
             val purifyMin = remember(clockNow, crystals) { GogoLog.purifyMinutes(ctx).coerceIn(0, GogoLog.PURIFY_MIN) }
             val purifyBar = when {
-                tp != null -> "Purifying the red crystal" to tp
+                tp != null -> (if (tp >= 1f) "The crystal is pure!" else "Purifying the red crystal") to tp
                 mode == Mode.FOCUS && crystals.first > 0 && !Tutorial.paused(ctx) ->
                     "Purifying a red crystal · $purifyMin / ${GogoLog.PURIFY_MIN} min" to purifyMin / GogoLog.PURIFY_MIN.toFloat()
                 else -> null
             }
-            ModeSwitch(mode, modeSub, realToday >= GogoLog.WALK_BOOST_STEPS, progress = purifyBar) { m ->
+            // Searching a Scene sits in the same place above the switch (Raphael, 2026-12-11). Search only runs in
+            // Explore and purifying only in Focus, so the two never meet; if they ever did, purifying wins.
+            val sa = searchAt
+            val searchBar = if (TestHooks.searchDemo) "Path to the Tea Garden" to 0.4f
+                else if (legOn) "Ley line to Mouhtsue · ${Tutorial.LEG - legSteps} steps left" to legSteps / Tutorial.LEG.toFloat()
+                else if (sa != null && sa == place && !outing && mode == Mode.EXPLORE) {
+                    val nx = Atlas.locationOf(sa)?.let { Atlas.nextLocked(ctx, it) }
+                    (if (searchFrac >= 1f) "Found it!" else if (nx != null) "Path to ${nx.inText}" else "Looking for the red crystal") to searchFrac
+                } else null
+            ModeSwitch(mode, modeSub, realToday >= GogoLog.WALK_BOOST_STEPS, progress = purifyBar, search = searchBar) { m ->
                 if (m == mode && autoExplore) {
                     // Explore tapped during a walk that switched it on: stay in Explore afterwards.
                     setAutoExplore(false)
@@ -2368,7 +2449,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                         Sound.play(Sound.Sfx.FOUND)
                         drinkAnim = Anim.EATING; drinkPending = true; interrupt++
                         val n = Tutorial.snacksEaten(ctx)
-                        showBanner(if (n >= Tutorial.SNACKS) "✓ Gogo ate the last snack and reached Mouhtsue · it is open"
+                        showBanner(if (n >= Tutorial.SNACKS) "✓ Gogo ate the last snack · ${Tutorial.LEG} steps to Mouhtsue"
                             else "✓ Gogo ate a snack and walked ${java.text.NumberFormat.getIntegerInstance().format(walked)} steps toward Mouhtsue · $n of ${Tutorial.SNACKS}", always = true)
                         questDot = true
                         craftTick++; tutTick++; atlasTick++
@@ -2789,7 +2870,9 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             // A window that waits for the player holds her in her slow front idle (Raphael, 2026-12-10).
             val hold = h?.target != null && h.first == null
             LaunchedEffect(hold) { tutHold = hold }
+            LaunchedEffect(h) { tutShown = h?.takeIf { it.first == null } }
             if (h != null) TutorialOverlay(h, gogoX = if (place == Places.TRAIL) null else scene.feetX(offsetX), onMap = showMap,
+                page = tutPage?.takeIf { it.first == h }?.second ?: 0, onPage = { tutPage = h to it },
                 onOk = { h.first?.let { Tutorial.seeFirst(ctx, it) }; tutTick++ })
         } else {
             LaunchedEffect(Unit) { tutHold = false }

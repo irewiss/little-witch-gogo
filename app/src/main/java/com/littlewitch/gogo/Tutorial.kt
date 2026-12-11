@@ -115,8 +115,10 @@ object Tutorial {
         data class Purify(val at: Place) : Step()
         /** Kamouhnarimon is clean: make three trail snacks in Craft (the crafting lesson). */
         object Craft : Step()
-        /** Give Gogo the three snacks: each carries her a stretch of the ley line, and the third reaches Mouhtsue. */
+        /** Give Gogo the three snacks: each carries her a stretch of the ley line, and the third almost reaches Mouhtsue. */
         object Eat : Step()
+        /** The last [LEG] steps to Mouhtsue: walked, shaken, or idled in Explore, live (Raphael, 2026-12-11). */
+        object LastLeg : Step()
     }
 
     /** Where the tutorial is now, or null when it is over. */
@@ -132,6 +134,7 @@ object Tutorial {
         if (!flag(ctx, "walkRead")) return null // the lesson on steps and ley lines is on screen
         if (snacksMade(ctx) < SNACKS) return Step.Craft
         if (snacksEaten(ctx) < SNACKS) return Step.Eat
+        if (!Atlas.isOpen(ctx, Atlas.FOREST)) return Step.LastLeg
         val m = MOUHTSUE_FIRST
         if (!found(ctx, m)) return Step.Search(m)
         if (!flag(ctx, "mDone")) return Step.Purify(m)
@@ -168,19 +171,32 @@ object Tutorial {
 
     /**
      * Gogo eats one tutorial snack and walks a stretch of the ley line: the steps are shared out so the third snack
-     * reaches Mouhtsue, which opens. Returns the steps she walked, or 0 when there was no snack.
+     * leaves her [LEG] steps short of Mouhtsue (Raphael, 2026-12-11: snacks help, but Trails are mostly walked).
+     * Returns the steps she walked, or 0 when there was no snack.
      */
     fun eatSnack(ctx: Context): Long {
         val r = com.littlewitch.gogo.Craft.byId("trailSnack") ?: return 0
         if (!com.littlewitch.gogo.Craft.takeFromShelf(ctx, r)) return 0
         val eaten = snacksEaten(ctx)
         val left = (SNACKS - eaten).coerceAtLeast(1)
-        val toGo = Atlas.pointsToNext(ctx, GogoLog.explorerPoints(ctx)) ?: 0L
-        val steps = maxOf(200L, (toGo + left - 1) / left + 1)
+        val toGo = ((Atlas.pointsToNext(ctx, GogoLog.explorerPoints(ctx)) ?: 0L) - LEG).coerceAtLeast(0)
+        val steps = if (left == 1) toGo else (toGo + left - 1) / left
         GogoLog.addSteps(ctx, steps)
         prefs(ctx).edit().putInt("snacksEaten", eaten + 1).apply()
-        if (eaten + 1 >= SNACKS && !Atlas.isOpen(ctx, Atlas.FOREST)) Atlas.forceOpenNext(ctx)
-        return steps
+        return steps.coerceAtLeast(1)
+    }
+
+    /** The last stretch to Mouhtsue after the snacks: about 20 seconds of walking (Raphael, 2026-12-11). */
+    const val LEG = 30L
+    /** Steps the player gave to the last stretch, kept if the app is closed in the middle. */
+    fun legSteps(ctx: Context) = prefs(ctx).getLong("leg", 0)
+    fun setLeg(ctx: Context, n: Long) = prefs(ctx).edit().putLong("leg", n.coerceAtMost(LEG)).apply()
+    /** The last stretch is walked: the ley line reaches Mouhtsue, and it opens. */
+    fun finishLeg(ctx: Context) {
+        val toGo = Atlas.pointsToNext(ctx, GogoLog.explorerPoints(ctx)) ?: 0L
+        if (toGo > 0) GogoLog.addSteps(ctx, toGo)
+        if (!Atlas.isOpen(ctx, Atlas.FOREST)) Atlas.forceOpenNext(ctx)
+        setLeg(ctx, LEG)
     }
 
     /** How long a tutorial search takes: 2 seconds in the Atelier, half a minute in the other Scenes. */
@@ -230,9 +246,10 @@ object Tutorial {
     // Lifted with the reward, like everything else the tutorial holds (the first Trail's guidance has its own window).
     fun quiet(ctx: Context) = paused(ctx)
 
-    // ---- While the tutorial runs, the normal game waits (Raphael, 2026-12-10): steps and Focus time still count, but
-    // finds, chests, level-ups, research purifications, new Locations, Pouic, story beats, check-ins, the daily note
-    // and the menus' red dots all wait. The player gets everything at once, as the tutorial's reward.
+    // ---- While the tutorial runs, the normal game is off (Raphael, 2026-12-11: "The tutorial is the tutorial"): steps,
+    // Focus time, idle steps and the ley lines don't count, and nothing is saved up or paid out at the end. Finds,
+    // chests, level-ups, research purifications, new Locations, Pouic, story beats, check-ins, the daily note and the
+    // menus' red dots wait for the normal game. Only the tutorial's own crystals and trail snacks count.
 
     /** The normal game waits: the tutorial runs, and its reward hasn't been collected yet. */
     fun paused(ctx: Context) = !done(ctx) && !flag(ctx, "rewarded")
@@ -240,22 +257,11 @@ object Tutorial {
     /** Kamouhnarimon is clean: the "Quest complete" scroll and its reward are waiting. */
     fun rewardDue(ctx: Context) = paused(ctx) && flag(ctx, "mDone")
 
-    /** Finds made during the tutorial, kept for its reward. */
-    @Synchronized
-    fun holdFinds(ctx: Context, found: List<Item>) {
-        if (found.isEmpty()) return
-        val old = prefs(ctx).getString("held", "").orEmpty()
-        prefs(ctx).edit().putString("held", (listOf(old).filter { it.isNotEmpty() } + found.map { it.id }).joinToString(",")).apply()
-    }
-    fun heldFinds(ctx: Context): List<Item> =
-        prefs(ctx).getString("held", "").orEmpty().split(',').mapNotNull { Loot.byId(it.takeIf { s -> s.isNotEmpty() }) }
-
-    /** The reward is collected: the held finds go to the bag (and into one "Found!" pop-up), and the game goes on. */
+    /** The tutorial ends and the normal game starts. Nothing was saved up, so nothing is paid out. */
     @Synchronized
     fun collectReward(ctx: Context) {
-        val finds = heldFinds(ctx)
         prefs(ctx).edit().remove("held").putBoolean("f_rewarded", true).putBoolean("done", true).apply()
-        Loot.add(ctx, finds)
+        GogoLog.settleTutorial(ctx)
     }
 
     /** The quest scroll's label when every Scene of Kamouhnarimon is clean; the road quest starts from it. */
@@ -361,7 +367,7 @@ object Tutorial {
                     "Press Explore.", atX = 0.75f, mode = Mode.EXPLORE, explain = EXPLORE_DOES)
                 // Never ask for a mode that is already on (Raphael, 2026-12-10): Explore is still on from the last
                 // search, so she starts this one by herself, and the window says so.
-                return Hint(null, "${you(p)} Explore is on, so Gogo is already searching for its red crystal. The bar at the bottom shows how close she is.",
+                return Hint(null, "${you(p)} Explore is on, so Gogo is already searching for its red crystal. The bar above the switch shows how close she is.",
                     mode = Mode.EXPLORE, explain = EXPLORE_DOES)
             }
             is Step.Purify -> {
@@ -381,6 +387,10 @@ object Tutorial {
             Step.Craft -> if (mapOpen) null else Hint("craft", "Mouhtsue is two valleys away, and it is still in the fog. Gogo needs food for the road. There are ingredients for three trail snacks in her bag.",
                 "Open Craft and make 3 trail snacks.",
                 explain = "Crafting turns what Explore finds into teas, potions and snacks. Later, a brew bubbles while Gogo is in Focus. For this lesson, each snack is ready at once.")
+            Step.LastLeg -> if (mapOpen) null else Hint(null,
+                "The snacks carried Gogo almost all the way. Mouhtsue is just ahead: $LEG steps left. Snacks help, but most of a Trail is walked.",
+                "Walk a few steps with your phone, or shake it.",
+                explain = "Every step you take with your phone moves her on. If you can't walk, shake the phone: each shake is a few steps. In Explore she also walks on by herself, slowly. After the tutorial, this is how Trails are finished: by walking, or by leaving the game open in Explore while you get on with your day.")
             Step.Eat -> if (mapOpen) null else Hint("craft", "The snacks are on the shelf. Each one carries Gogo a stretch of the ley line toward Mouhtsue.",
                 "Open Craft and give her the snacks: tap Use on the shelf.")
         }
@@ -390,6 +400,7 @@ object Tutorial {
     fun craftNote(ctx: Context): String? = when (step(ctx)) {
         Step.Craft -> "Tap Brew on the trail snack. Make three (${snacksMade(ctx)} of $SNACKS so far). For this lesson each one is ready at once."
         Step.Eat -> "Now give Gogo the snacks: tap Use on the shelf (${snacksEaten(ctx)} of $SNACKS eaten). Each one carries her a stretch of the ley line toward Mouhtsue."
+        Step.LastLeg -> "Gogo is $LEG steps from Mouhtsue. Close Craft, then walk a few steps or shake your phone."
         is Step.Search -> if (!flag(ctx, "mArrived")) "Mouhtsue is open! Close Craft and open the map to go there." else null
         else -> null
     }
@@ -411,7 +422,8 @@ fun Modifier.tutorialTarget(id: String): Modifier = composed {
  * and sits beside it, never on it. The window is a small worn scroll near the top of the screen.
  */
 @Composable
-fun TutorialOverlay(hint: Tutorial.Hint, gogoX: Float? = null, onMap: Boolean = false, onOk: () -> Unit) {
+fun TutorialOverlay(hint: Tutorial.Hint, gogoX: Float? = null, onMap: Boolean = false,
+                    page: Int = 0, onPage: (Int) -> Unit = {}, onOk: () -> Unit) {
     var t by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) { val s0 = System.nanoTime(); while (true) withFrameNanos { t = (it - s0) / 1e9f } }
     val density = LocalDensity.current
@@ -429,7 +441,20 @@ fun TutorialOverlay(hint: Tutorial.Hint, gogoX: Float? = null, onMap: Boolean = 
         val minLeft = (gogoX ?: 0f) + 60 * dp // clear of her hair and hat
         // Narrower (down to 250 dp) before it slides over the menu, for big interface or display sizes.
         val w = (menuLeft - gap - minLeft).coerceIn(240 * dp, 300 * dp)
-        val winMod = if (onMap) Modifier.offset { IntOffset((16 * dp).roundToInt(), (96 * dp).roundToInt()) }.width(300.dp)
+        // On the map, with a Location card open: a compact window in the free space above the card, between its left
+        // edge and the close button, so the map on the left stays clear (Raphael, 2026-12-11). It sits just above the
+        // card, and never higher than the top of the screen.
+        val card = TutorialTargets.rects["loccard"]
+        var winH by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+        val compact = onMap && card != null
+        val winMod = if (compact) {
+            val closeLeft = TutorialTargets.rects["mapclose"]?.left ?: (screenW - 64 * dp)
+            val ww = (closeLeft - 10 * dp - card!!.left).coerceIn(240 * dp, 440 * dp)
+            val x = (closeLeft - 10 * dp - ww).coerceAtLeast(8 * dp)
+            val y = (card.top - 8 * dp - winH).coerceAtLeast(8 * dp)
+            Modifier.offset { IntOffset(x.roundToInt(), y.roundToInt()) }.width(with(density) { ww.toDp() })
+                .onGloballyPositioned { winH = it.size.height }
+        } else if (onMap) Modifier.offset { IntOffset((16 * dp).roundToInt(), (96 * dp).roundToInt()) }.width(300.dp)
         else if (hint.first == null) {
             // Small windows sit top left, under the Open map and Quest tabs and under the mending card when there is one
             // (Raphael, 2026-12-10). If the finger points at something up there, the window moves to its right instead.
@@ -450,36 +475,43 @@ fun TutorialOverlay(hint: Tutorial.Hint, gogoX: Float? = null, onMap: Boolean = 
             .padding(3.dp).clip(RoundedCornerShape(11.dp)).background(androidx.compose.ui.graphics.Color(0xFFF6EAD0))
             .border(1.5.dp, androidx.compose.ui.graphics.Color(0xFFC9963A), RoundedCornerShape(11.dp))) {
             // Small pages of one or two sentences, with Next; a tap on the window also turns the page, Back goes back
-            // (Raphael, 2026-12-10: no big blocks of text, key words in bold).
+            // (Raphael, 2026-12-10: no big blocks of text, key words in bold). The page lives in the game screen: until
+            // the last page is reached, the step's search or purification waits (Raphael, 2026-12-11).
             val pages = remember(hint) { tutorialPages(hint) }
-            var page by remember(hint) { androidx.compose.runtime.mutableIntStateOf(0) }
             val last = page >= pages.lastIndex
-            androidx.activity.compose.BackHandler(enabled = page > 0) { page-- }
+            androidx.activity.compose.BackHandler(enabled = page > 0) { onPage(page - 1) }
+            val fs = if (compact) 15.sp else 17.sp
+            val lh = if (compact) 18.sp else 20.sp
             Column(Modifier.clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) {
-                    if (!last) page++
-                }.padding(horizontal = 18.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    if (!last) onPage(page + 1)
+                }.padding(horizontal = if (compact) 14.dp else 18.dp, vertical = if (compact) 7.dp else 12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally) {
                 androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(hint.mode?.let { (if (it == Mode.EXPLORE) "EXPLORE" else "FOCUS") + " · THE CORE OF THE GAME" } ?: "",
                         color = Parch.Ink.copy(alpha = 0.6f), fontSize = 10.sp, letterSpacing = 1.2.sp, fontWeight = FontWeight.Bold,
                         modifier = Modifier.weight(1f))
                     if (pages.size > 1) Text("${page + 1} / ${pages.size}", color = Parch.Ink.copy(alpha = 0.55f), fontSize = 11.sp,
                         fontWeight = FontWeight.Bold)
+                    // Skip to the last page (the instruction stays there), for players who know it already.
+                    if (!last) Text("Skip", color = Parch.Title, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(start = 10.dp).clip(RoundedCornerShape(6.dp))
+                            .clickable { onPage(pages.lastIndex) }.padding(horizontal = 6.dp, vertical = 4.dp))
                 }
                 Spacer(Modifier.height(4.dp))
                 val pg = pages[page]
                 Text(keyWords(pg.text), color = if (pg.core) Parch.Title else Parch.Ink, fontFamily = Cormorant,
                     fontWeight = if (pg.core) FontWeight.SemiBold else FontWeight.Normal,
                     fontStyle = if (pg.core) androidx.compose.ui.text.font.FontStyle.Italic else null,
-                    fontSize = 17.sp, lineHeight = 20.sp,
+                    fontSize = fs, lineHeight = lh,
                     textAlign = if (pg.core) androidx.compose.ui.text.style.TextAlign.Center else null,
                     modifier = Modifier.fillMaxWidth())
                 if (last && hint.action.isNotEmpty()) {
                     Spacer(Modifier.height(4.dp))
-                    Text(hint.action, color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                    Text(hint.action, color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = fs)
                 }
                 if (!last) {
                     Spacer(Modifier.height(6.dp))
-                    ScrollButton("Next", main = true) { page++ }
+                    ScrollButton("Next", main = true) { onPage(page + 1) }
                 } else hint.ok?.let { label ->
                     Spacer(Modifier.height(6.dp))
                     ScrollButton(label, main = true, onClick = onOk)
@@ -489,11 +521,16 @@ fun TutorialOverlay(hint: Tutorial.Hint, gogoX: Float? = null, onMap: Boolean = 
         // The finger: above a target in the lower half of the screen (pointing down), below one in the upper half.
         val r = hint.target?.let { TutorialTargets.rects[it] }
         if (r != null && hint.side) {
-            // From the left, pointing right, at the middle of the target: it covers neither its picture nor its name.
+            // From the side, at the middle of the target: it covers neither its picture nor its name. From the left
+            // by default; a target in the right half with room beside it is pointed at from the right, so in the
+            // map's two columns of Scene tiles the finger never sits on the left-hand tile (Raphael's screenshot,
+            // 2026-12-11: "Tap the Tea Garden" with the finger on the Observatory).
             val bob = with(density) { 6.dp.toPx() } * sin(t * 2f * PI.toFloat())
             val size = with(density) { 40.dp.toPx() }
-            Text("👉", fontSize = 32.sp, modifier = Modifier.offset {
-                IntOffset((r.left - size - 2f - bob).roundToInt(), (r.center.y - size / 2).roundToInt()) })
+            val fromRight = r.center.x > screenW / 2 && screenW - r.right >= size * 0.6f
+            Text(if (fromRight) "👈" else "👉", fontSize = 32.sp, modifier = Modifier.offset {
+                IntOffset((if (fromRight) minOf(r.right + 2f + bob, screenW - size) else r.left - size - 2f - bob).roundToInt(),
+                    (r.center.y - size / 2).roundToInt()) })
         } else if (r != null) {
             val below = r.center.y < screenH / 2
             val bob = with(density) { 6.dp.toPx() } * sin(t * 2f * PI.toFloat())
@@ -537,23 +574,13 @@ private fun QuestGoals(ctx: Context) {
 /** "Quest complete": the goals, all done, and the reward for the tutorial (the normal game waited until now). */
 @Composable
 fun TutorialQuestDone(ctx: Context) {
-    val nf = remember { java.text.NumberFormat.getIntegerInstance() }
-    val steps = remember { GogoLog.lifetimeSteps(ctx) }
-    val minutes = remember { GogoLog.lifetimeResearch(ctx) }
-    val finds = remember { Tutorial.heldFinds(ctx).size }
-    val chests = remember { GogoLog.chestsHeld(ctx) }
-    val rLv = remember { Levels.research(minutes).level }
-    val eLv = remember { Levels.exploration(GogoLog.explorerPoints(ctx)).level }
     Text("The way into Mouhtsue is open", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp)
     Spacer(Modifier.height(4.dp))
     RoadGoals(ctx)
     Spacer(Modifier.height(8.dp))
-    Text("Your reward", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+    Text("The real journey starts now", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp)
     val parts = buildList {
-        add("Gogo counted everything while you learned: ${nf.format(steps)} steps and ${nf.format(minutes)} minutes of Focus.")
-        add("Research level $rLv and Exploration level $eLv, with the discoveries that come with them.")
-        if (finds > 0) add("$finds ${if (finds == 1) "thing" else "things"} she found and kept for you.")
-        if (chests > 0) add("$chests step ${if (chests == 1) "chest" else "chests"} to dig up.")
+        add("Your steps and your Focus time count now: they raise Gogo's levels, grow the ley lines and fill her bag.")
         add("From now on, Focus and Explore are yours to use as you like. The Trails are open, and Mouhtsue has more places to open.")
         add("If you forget how something works, the \"?\" button beside the Focus and Explore switch explains it.")
     }

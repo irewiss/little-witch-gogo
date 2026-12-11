@@ -184,7 +184,8 @@ object GogoLog {
         val exploreBase = if (p.getString("exploreDay", null) == today) p.getLong("exploreMs", 0) else 0L
         e.putString("exploreDay", today).putLong("exploreMs", exploreBase + ms)
         var added = 0L
-        if (use == AppUse.IDLE_STEPS) {
+        // No idle steps during the tutorial (Raphael, 2026-12-11).
+        if (use == AppUse.IDLE_STEPS && !Tutorial.paused(ctx)) {
             val sameDay = p.getString("idleDay", null) == today
             var idle = if (sameDay) p.getLong("idleToday", 0) else 0L
             val speed = if (now < p.getLong("idleFastUntil", 0)) 2 else 1
@@ -230,14 +231,14 @@ object GogoLog {
     /** Idle steps earned today in Explore, out of [IDLE_STEPS_PER_DAY]. */
     fun idleStepsToday(ctx: Context): Long = idleOn(prefs(ctx), dayKey())
     /** Real steps today (sensor or Health Connect, synced). */
-    fun realStepsToday(ctx: Context): Long = prefs(ctx).let { if (it.getString("day", null) == dayKey()) it.getLong("stepsToday", 0) else 0L }
+    fun realStepsToday(ctx: Context): Long = prefs(ctx).let {
+        if (it.getString("day", null) == dayKey()) (it.getLong("stepsToday", 0) - it.getLong("tutSteps", 0)).coerceAtLeast(0) else 0L }
     fun walkBoost(ctx: Context): Boolean = realStepsToday(ctx) >= WALK_BOOST_STEPS
 
     private fun walkEntry(ctx: Context, t: Long, steps: Long): LogEntry {
         val found = Loot.forWalk(steps, Atlas.lootCap(ctx), ctx, Atlas.lootLocation(ctx))
-        // During the tutorial the finds wait, and come together in its reward.
+        // No finds during the tutorial, and none saved for later (Raphael, 2026-12-11).
         if (Tutorial.paused(ctx)) {
-            Tutorial.holdFinds(ctx, found)
             return LogEntry(t, Kind.WALK, Story.steps(steps), Story.walk(steps, emptyList()))
         }
         Loot.add(ctx, found)
@@ -247,7 +248,6 @@ object GogoLog {
     private fun studyEntry(ctx: Context, t: Long, minutes: Long, signal: String): LogEntry {
         val found = Loot.forStudy(Atlas.lootCap(ctx), ctx, Atlas.lootLocation(ctx))
         if (Tutorial.paused(ctx)) {
-            Tutorial.holdFinds(ctx, found)
             return LogEntry(t, Kind.PHONE, signal, Story.phone(minutes, emptyList()))
         }
         Loot.add(ctx, found)
@@ -274,8 +274,9 @@ object GogoLog {
         val e = p.edit()
         val out = ArrayList<LogEntry>()
         val today = dayKey(now)
-        // The tutorial runs: steps and Focus time still count, but finds, chests, level-ups, purifications by research,
-        // new Locations and Pouic wait until its reward (Raphael, 2026-12-10).
+        // The tutorial runs: nothing of the normal game moves (Raphael, 2026-12-11: "it doesn't pay anything at the
+        // end"). Steps walked and Focus time during it are not counted at all: the counters move on past them, so they
+        // are never credited later either. Only the tutorial's own scripted gains (its crystals, the trail snacks) count.
         val held = Tutorial.paused(ctx)
 
         if (!p.getBoolean("hello", false)) {
@@ -284,6 +285,10 @@ object GogoLog {
         }
 
         var stepsToday = p.getLong("stepsToday", 0)
+        // Of today's steps, those walked during the tutorial: in stepsToday (so they are never credited twice), and
+        // taken out of everything else.
+        var tutSteps = p.getLong("tutSteps", 0)
+        fun visible() = (stepsToday - tutSteps).coerceAtLeast(0)
         var pending = p.getLong("pending", 0)
         var lastPhoneMin = p.getLong("lastPhoneMin", 0)
         var lastCounter = p.getLong("lastCounter", -1)
@@ -302,7 +307,8 @@ object GogoLog {
             val add = minutes.coerceAtMost(LEY_MIN_PER_DAY - leyToday).coerceAtLeast(0)
             leyMin += add; leyToday += add
         }
-        fun points() = lifetime + realLifetime / 4 + leyMin * LEY_STEPS_PER_MIN
+        val scriptPts = p.getLong("scriptPts", 0)
+        fun points() = lifetime + realLifetime / 4 + leyMin * LEY_STEPS_PER_MIN + scriptPts
         val exploreLvBefore = if (p.contains("exploreLv")) p.getInt("exploreLv", 1) else Levels.exploration(points()).level
         // Research minutes: lifetime total, and how many of today's minutes are already in it.
         var research = p.getLong("lifetimeResearch", 0)
@@ -339,24 +345,25 @@ object GogoLog {
             hcDays?.get(savedDay)?.let { hc ->
                 if (hc > stepsToday) {
                     val late = hc - stepsToday
-                    pending += late; lifetime += late; realLifetime += late; stepsToday = hc
+                    if (held) tutSteps += late else { pending += late; lifetime += late; realLifetime += late }
+                    stepsToday = hc
                 }
             }
             val savedIdle = idleOn(p, savedDay)
             val yScreen = Signals.screenDay(ctx, savedStart, savedEnd)?.onMillis?.div(60_000)
             val yPhone = if (yScreen != null) (yScreen - (if (p.getString("exploreDay", null) == savedDay) p.getLong("exploreMs", 0) / 60_000 else 0L))
                 .coerceAtLeast(lastPhoneMin) else lastPhoneMin
-            if (researchToday >= 0 && yPhone > researchToday) addResearch(yPhone - researchToday, stepsToday >= WALK_BOOST_STEPS)
+            if (researchToday >= 0 && yPhone > researchToday && !held) addResearch(yPhone - researchToday, visible() >= WALK_BOOST_STEPS)
             leyToday = 0
             resDay = 0
             // Chests the saved day earned late (Health Connect catching up).
             if (p.getString("chestDay", null) == savedDay) {
-                chestsPending += (chestsFor(stepsToday + savedIdle) - p.getInt("chestsToday", 0)).coerceAtLeast(0)
+                if (!held) chestsPending += (chestsFor(visible() + savedIdle) - p.getInt("chestsToday", 0)).coerceAtLeast(0)
             }
             if (pending >= WALK_MIN_STEPS) out += walkEntry(ctx, savedEnd - 120_000, pending)
-            if (stepsToday + savedIdle > 0 || yPhone > 0) {
-                out += LogEntry(savedEnd - 1_000, Kind.DAY, "${Story.steps(stepsToday + savedIdle)} · ${Story.duration(yPhone)}",
-                    Story.daySummary(stepsToday + savedIdle, yPhone))
+            if (visible() + savedIdle > 0 || yPhone > 0) {
+                out += LogEntry(savedEnd - 1_000, Kind.DAY, "${Story.steps(visible() + savedIdle)} · ${Story.duration(yPhone)}",
+                    Story.daySummary(visible() + savedIdle, yPhone))
             }
             // Days in between, when the app wasn't opened at all.
             if (hcDays != null) {
@@ -364,7 +371,7 @@ object GogoLog {
                 while (d < startOfDay(now)) {
                     val next = startOfDay(d + 26 * 3_600_000L)
                     val steps = hcDays[dayKey(d)] ?: 0L
-                    if (steps > 0) {
+                    if (steps > 0 && !held) {
                         lifetime += steps; realLifetime += steps
                         val phone = Signals.screenDay(ctx, d, next)?.onMillis?.div(60_000) ?: 0L
                         leyToday = 0; resDay = 0
@@ -378,7 +385,7 @@ object GogoLog {
                     d = next
                 }
             }
-            stepsToday = 0; pending = 0; lastPhoneMin = 0
+            stepsToday = 0; tutSteps = 0; pending = 0; lastPhoneMin = 0
             if (researchToday >= 0) researchToday = 0
             e.putString("day", today)
         }
@@ -397,7 +404,8 @@ object GogoLog {
             else -> stepsToday + sensorDelta
         }
         val credit = (credited - stepsToday).coerceAtLeast(0)
-        stepsToday += credit; pending += credit; lifetime += credit; realLifetime += credit
+        stepsToday += credit
+        if (held) tutSteps += credit else { pending += credit; lifetime += credit; realLifetime += credit }
         val idleToday = idleOn(p, today)
         if (lifetime >= POUIC_STEPS && !p.getBoolean("pouic", false) && !held) {
             e.putBoolean("pouic", true)
@@ -416,14 +424,15 @@ object GogoLog {
         // Study time = screen-on time (needs screen-time access) minus the time in Explore, or at least the Focus time in Gogo's app.
         val phoneMin = maxOf((screen?.onMillis?.div(60_000) ?: 0L) - exploreMinutesToday(p, now), appMin)
         val d = phoneMin - lastPhoneMin
-        if (d >= PHONE_MIN_MINUTES) {
+        if (held) lastPhoneMin = maxOf(lastPhoneMin, phoneMin)
+        else if (d >= PHONE_MIN_MINUTES) {
             val sig = if (screen != null) Story.duration(d) + " of screen time" else Story.duration(d) + " with Gogo's app open"
             out += studyEntry(ctx, now, d, sig)
             lastPhoneMin = phoneMin
         }
         // Chests earned today.
         if (chestsToday < 0) chestsToday = 0
-        val earned = chestsFor(stepsToday + idleToday)
+        val earned = chestsFor(visible() + idleToday)
         if (earned > chestsToday && !held) {
             chestsPending += earned - chestsToday
             chestsToday = earned
@@ -433,7 +442,7 @@ object GogoLog {
         // Research starts counting when Gogo arrives: screen time from before the first visit doesn't count.
         if (researchToday < 0) researchToday = phoneMin
         if (phoneMin > researchToday) {
-            addResearch(phoneMin - researchToday, stepsToday >= WALK_BOOST_STEPS)
+            if (!held) addResearch(phoneMin - researchToday, visible() >= WALK_BOOST_STEPS)
             researchToday = phoneMin
         }
         // Research purifies red crystals, one every PURIFY_MIN minutes.
@@ -463,7 +472,8 @@ object GogoLog {
         }
 
         // Level ups. Each Research level gives a discovery for the Grimoire.
-        // While the tutorial holds them, the levels from before it are kept, and the level-ups all come at its end.
+        // While the tutorial runs, the levels stay as they were. Its scripted walk to Mouhtsue (the trail snacks) does
+        // move the Explorer points; [settleTutorial] takes those levels in silently at its end, with no level-ups.
         val exploreLv = if (held) exploreLvBefore else Levels.exploration(points()).level
         for (lv in exploreLvBefore + 1..exploreLv) {
             out += LogEntry(now, Kind.LEVEL, "Exploration level $lv", Story.exploreLevel(lv))
@@ -508,7 +518,7 @@ object GogoLog {
             e.putLong("chargingSince", 0)
         }
 
-        e.putLong("stepsToday", stepsToday).putLong("lifetimeSteps", lifetime).putLong("realLifetime", realLifetime)
+        e.putLong("stepsToday", stepsToday).putLong("tutSteps", tutSteps).putLong("lifetimeSteps", lifetime).putLong("realLifetime", realLifetime)
             .putLong("researchDayMin", resDay).putLong("researchBoostQ", resQ)
             .putLong("brewMin", brewMin).putLong("brewAcc", brewAcc)
             .putInt("exploreLv", exploreLv)
@@ -521,15 +531,25 @@ object GogoLog {
             .apply()
         append(ctx, out)
 
-        return Snapshot(stepsToday + idleToday, phoneMin, screen?.unlocks ?: 0, walked, lastCounter, charging, out)
+        return Snapshot(visible() + idleToday, phoneMin, screen?.unlocks ?: 0, walked, lastCounter, charging, out)
     }
 
     fun lifetimeSteps(ctx: Context): Long = prefs(ctx).getLong("lifetimeSteps", 0)
-    /** Steps given at once (the tutorial's trail snacks): they count like idle steps, for the ley line too. */
+
+    /** The tutorial ends: the levels catch up with its scripted walk, silently (no payout, Raphael 2026-12-11). */
+    @Synchronized
+    fun settleTutorial(ctx: Context) {
+        prefs(ctx).edit().putInt("exploreLv", Levels.exploration(explorerPoints(ctx)).level)
+            .remove("heldResearchLv").apply()
+    }
+    /**
+     * Ley line points given at once (the tutorial's trail snacks): they carry the ley line to Mouhtsue and nothing else.
+     * They are not steps, so they bring no walk, finds, chests or Pouic (Raphael, 2026-12-11: no payout).
+     */
     @Synchronized
     fun addSteps(ctx: Context, n: Long) {
         val p = prefs(ctx)
-        p.edit().putLong("lifetimeSteps", p.getLong("lifetimeSteps", 0) + n).putLong("pending", p.getLong("pending", 0) + n).apply()
+        p.edit().putLong("scriptPts", p.getLong("scriptPts", 0) + n).apply()
     }
     fun lifetimeResearch(ctx: Context): Long = prefs(ctx).getLong("lifetimeResearch", 0)
     /** Chests waiting, with those the tutorial held back (today's steps passed them, the chest isn't given yet). */
@@ -542,7 +562,8 @@ object GogoLog {
     /** Explorer points: lifetime steps plus the research minutes counted for the ley lines. */
     fun explorerPoints(ctx: Context): Long = prefs(ctx).let { p ->
         val life = p.getLong("lifetimeSteps", 0)
-        life + (if (p.contains("realLifetime")) p.getLong("realLifetime", 0) else life) / 4 + p.getLong("leyMin", 0) * LEY_STEPS_PER_MIN
+        life + (if (p.contains("realLifetime")) p.getLong("realLifetime", 0) else life) / 4 + p.getLong("leyMin", 0) * LEY_STEPS_PER_MIN +
+            p.getLong("scriptPts", 0)
     }
 
     /** Research minutes already put toward the next red crystal (one purifies every [PURIFY_MIN]). */
@@ -570,6 +591,7 @@ object GogoLog {
         val base = p.getLong("lifetimeResearch", 0)
         val counted = p.getLong("researchToday", -1)
         val room = (RESEARCH_MAX_MIN - p.getLong("researchDayMin", 0)).coerceAtLeast(0)
+        if (Tutorial.paused(ctx)) return base // Focus time during the tutorial doesn't count
         return base + if (counted >= 0 && p.getString("day", null) == dayKey()) (phoneMinToday - counted).coerceIn(0, room) else 0L
     }
     fun hasPouic(ctx: Context): Boolean = prefs(ctx).getBoolean("pouic", false)

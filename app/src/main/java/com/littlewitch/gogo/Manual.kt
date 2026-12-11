@@ -58,7 +58,7 @@ object Manual {
             "Each Location on the map has several Scenes: the places where Gogo spends her time. When Gogo first reaches a Location, only one of its Scenes is open.",
             listOf(
                 Block.P("A red crystal has grown over the way from each Scene to the next. To open the next Scene, Gogo has to find that crystal."),
-                Block.P("Put the switch on Explore in the last open Scene. Gogo searches it, and the bar at the bottom of the screen, right of the switch, shows how close she is: Gogo's head moves along it. When the bar is full, she finds the crystal, the way to the next Scene opens, and she keeps the crystal in her bag."),
+                Block.P("Put the switch on Explore in the last open Scene. Gogo searches it, and the bar just above the switch shows how close she is: Gogo's head moves along it. When the bar is full, she finds the crystal, the way to the next Scene opens, and she keeps the crystal in her bag."),
                 Block.P("Then open the map and tap the new Scene to go there."),
                 Block.Points(listOf(
                     "In Kamouhnarimon, Gogo's home, a search takes between a few seconds and half a minute.",
@@ -83,7 +83,7 @@ object Manual {
                 Block.P("On the map, a gold \"!\" marks the Locations where a quest step or a story is waiting."),
                 Block.P("The important moments of the story open in a book. Tap the page or press Next to read on. Skip closes it. The Grimoire keeps every page under Story, so you can read them again."),
                 Block.P("Chapter 1 is Tea for Two: bring the old Tea Garden of Kamouhnarimon back to life. It needs three tea cuttings from three Locations, ten turquoise crystals, and the memories of two people."),
-                Block.P("While the tutorial runs, new finds, chests and level-ups wait. You get all of them together when the tutorial ends."),
+                Block.P("The tutorial is only the tutorial: while it runs, your steps, Focus time, idle steps and the ley lines don't count, and nothing is saved up for later. The normal game starts when it ends."),
             ), opens = { ctx, _ -> Chapter.done(ctx, "1") || afterTutorial(ctx) }),
 
         Page("purify", "Purifying red crystals", R.drawable.ui_ic_quill,
