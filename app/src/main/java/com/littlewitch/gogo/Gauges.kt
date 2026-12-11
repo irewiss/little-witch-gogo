@@ -248,6 +248,8 @@ fun ModeSwitch(mode: Mode, sub: String, boost: Boolean, modifier: Modifier = Mod
                undisturbed: Boolean = false,
                /** In Explore: what she does ("Search here" or "Go on a Trail"), as a tag that asks again when tapped. */
                roam: String? = null, onRoam: () -> Unit = {},
+               /** On a Trail: Focus sends her home, so its half reads "Focus ⌂" (Raphael, 2026-12-11). */
+               focusHome: Boolean = false,
                /** A small floating hint above the search bar, and a soft gold glow around it (Raphael, 2026-12-11). */
                searchPrompt: String? = null, onMode: (Mode) -> Unit) {
     val pos by animateFloatAsState(if (mode == Mode.EXPLORE) 1f else 0f, tween(280), label = "mode")
@@ -313,7 +315,7 @@ fun ModeSwitch(mode: Mode, sub: String, boost: Boolean, modifier: Modifier = Mod
             )
             Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
                 // Each half is a tutorial target of its own, so a spotlight can light (and let through) only one.
-                ModeHalf("Focus", R.drawable.ui_ic_quill, 1f - pos, Modifier.weight(1f).tutorialTarget("focus"))
+                ModeHalf(if (focusHome) "Focus ⌂" else "Focus", R.drawable.ui_ic_quill, 1f - pos, Modifier.weight(1f).tutorialTarget("focus"))
                 ModeHalf("Explore", R.drawable.ui_ic_steps, pos, Modifier.weight(1f).tutorialTarget("explore"))
             }
         }

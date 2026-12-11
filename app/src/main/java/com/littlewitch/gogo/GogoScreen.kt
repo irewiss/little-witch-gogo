@@ -324,6 +324,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     /** "Choose Gogo's next Ley Line" is on screen; and whether it was already offered since the app came up. */
     var lineAsk by remember { mutableStateOf(false) }
     var lineOffered by remember { mutableStateOf(false) }
+    /** Focus was pressed on a Trail: once she is home, a one-time window says Focus brings her home. */
+    var focusHomeDue by remember { mutableStateOf(false) }
     /** No touch for a minute with the game on screen: research counts 25% more (Raphael, 2026-12-11). */
     var undisturbed by remember { mutableStateOf(false) }
     /** The tutorial's first Focus: one red crystal purified at once. */
@@ -2543,6 +2545,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 } else null
             ModeSwitch(mode, modeSub, realToday >= GogoLog.WALK_BOOST_STEPS, progress = purifyBar, search = searchBar,
                 undisturbed = undisturbed && mode == Mode.FOCUS && !walking && !outside,
+                focusHome = outing && mode == Mode.EXPLORE && Tutorial.done(ctx),
                 roam = if (mode == Mode.EXPLORE && Tutorial.done(ctx) && !autoExplore) when (Atlas.roam(ctx)) {
                     Atlas.Roam.AREA -> "Local area"
                     Atlas.Roam.TRAIL -> "Trail"
@@ -2571,7 +2574,10 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 } else if (m == mode) {
                     // Already on: nothing changes, but the tutorial looks again at what it should say.
                     tutTick++
-                } else switchMode(m)
+                } else {
+                    if (m == Mode.FOCUS && outing && Tutorial.done(ctx) && !Tutorial.seenFirst(ctx, Tutorial.FOCUS_HOME_HINT)) focusHomeDue = true
+                    switchMode(m)
+                }
             }
             val helpGlow = remember(tutTick, atlasTick, storyTick) { !Tutorial.done(ctx) }
             // A dot and a pulse while a page of the manual has opened and hasn't been read (Raphael, 2026-12-10).
@@ -3200,14 +3206,16 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             // The home pin's window waits until a Location card shows its first emerald.
             val pinUp = showMap && TutorialTargets.rects.containsKey(Tutorial.PIN_HINT)
             val h = remember(tutTick, pinUp, place, mode, outing, showMap, searchAt != null, storyTick, atlasTick, crystals, tutPurify != null, moving,
-                    invNew, grimNew, craftNew, stepsNew, logNew, tutPaused, chestsPending, legOn, areaEmpty, mendPending, mendTick) {
+                    invNew, grimNew, craftNew, stepsNew, logNew, tutPaused, chestsPending, legOn, areaEmpty, mendPending, mendTick, focusHomeDue) {
                 if (moving) null
                 else Tutorial.hint(ctx, place, mode, outing, showMap, searchAt != null, tutPurify != null)
                     // After the tutorial: the first time something new waits in a menu, the finger shows where (Raphael, 2026-12-10).
                     // Then the chest lesson (Raphael, 2026-12-11), then the first-time hints.
                     ?: if (showMap) (Tutorial.teaHint(ctx, place, true) ?: if (pinUp) Tutorial.pinHint(ctx) else null)
                     else if (tutPaused || mendPending) null else Tutorial.chestHint(ctx, chestsPending) ?: Tutorial.infusionHint(ctx, place, chestsPending) ?:
-                        Tutorial.teaLockedHint(ctx, place) ?: Tutorial.teaHint(ctx, place, false) ?: Tutorial.areaEmptyHint(ctx, areaEmpty) ?: Tutorial.firstHint(ctx, inv = invNew, story = storyNew.isNotEmpty(),
+                        Tutorial.teaLockedHint(ctx, place) ?: Tutorial.teaHint(ctx, place, false) ?: Tutorial.areaEmptyHint(ctx, areaEmpty)
+                        ?: Tutorial.focusHomeHint(ctx, focusHomeDue && !outing && place != Places.TRAIL, Atlas.stayScene(ctx)?.takeIf { Atlas.stay(ctx) })
+                        ?: Tutorial.firstHint(ctx, inv = invNew, story = storyNew.isNotEmpty(),
                         kinds = newDiscIds.mapNotNull { Discoveries.byId(it)?.kind }.toSet(), craft = craftNew, steps = stepsNew, log = logNew)
             }
             // A window that waits for the player holds her in her slow front idle (Raphael, 2026-12-10).
@@ -3221,6 +3229,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                         h.diagram -> Tutorial.setFlag(ctx, "legRead") // the last stretch starts counting now
                         h.first == Tutorial.CHEST_HINT -> openSteps()
                         h.first == Tutorial.INFUSION_HINT -> { Tutorial.findInfusion(ctx); craftTick++; openCraft() }
+                        h.first == Tutorial.FOCUS_HOME_HINT -> { Tutorial.seeFirst(ctx, Tutorial.FOCUS_HOME_HINT); focusHomeDue = false }
                         h.first == Tutorial.AREA_EMPTY_HINT -> { Tutorial.seeFirst(ctx, Tutorial.AREA_EMPTY_HINT); areaEmpty = null }
                         else -> h.first?.let { Tutorial.seeFirst(ctx, it) }
                     }
