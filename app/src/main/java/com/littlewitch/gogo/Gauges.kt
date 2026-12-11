@@ -485,7 +485,7 @@ fun StepsPanel(
                                 else Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                     ChestIcon(open = false, modifier = Modifier.offset(y = if (first) (-3f * bob).dp else 0.dp)
                                         .clip(RoundedCornerShape(6.dp)).clickable(onClick = onOpenChest))
-                                    if (first && guide) Text("👆", fontSize = 26.sp, modifier = Modifier.offset(y = (4f * bob).dp))
+                                    if (first && guide) PointerHand(0f, 32.dp, Modifier.offset(y = (4f * bob).dp))
                                 }
                             }
                         }

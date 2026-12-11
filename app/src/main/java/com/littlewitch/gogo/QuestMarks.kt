@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
@@ -97,4 +98,45 @@ fun keyWords(text: String): androidx.compose.ui.text.AnnotatedString = androidx.
         i = m.range.last + 1
     }
     append(text.substring(i))
+}
+
+/**
+ * The tutorial's pointing hand (Raphael, 2026-12-11: the yellow emoji didn't fit the UI). Drawn, so it has the game's
+ * colours on every phone: a parchment hand with a dark brown outline (visible on dark and light backgrounds) and a
+ * turquoise cuff. [degrees]: 0 points up, 90 right, 180 down, 270 left.
+ */
+@Composable
+fun PointerHand(degrees: Float, size: Dp = 40.dp, modifier: Modifier = Modifier) {
+    Canvas(modifier.size(size)) {
+        val k = this.size.minDimension / 112f
+        fun rr(x: Float, y: Float, w: Float, h: Float, r: Float) =
+            androidx.compose.ui.geometry.RoundRect(androidx.compose.ui.geometry.Rect((x + 6) * k, (y + 6) * k, (x + 6 + w) * k, (y + 6 + h) * k),
+                androidx.compose.ui.geometry.CornerRadius(r * k))
+        val finger = rr(38f, 4f, 20f, 58f, 10f)
+        val palm = rr(30f, 42f, 50f, 44f, 14f)
+        val thumb = rr(17f, 52f, 26f, 17f, 8.5f)
+        val cuff = rr(35f, 84f, 40f, 14f, 3f)
+        val outline = Color(0xFF4A3024)
+        val fill = Color(0xFFF6EAD0)
+        val c = Offset(this.size.width / 2, this.size.height / 2)
+        rotate(degrees, c) {
+            fun path(r: androidx.compose.ui.geometry.RoundRect) = Path().apply { addRoundRect(r) }
+            val edge = Stroke(width = 9f * k, join = StrokeJoin.Round)
+            val pivot = Offset(36f * k, 66f * k)
+            // Two passes: every part's thick outline first, then the fills, so the parts merge into one outlined hand.
+            for (pass in 0..1) {
+                fun part(r: androidx.compose.ui.geometry.RoundRect, color: Color) {
+                    val pth = path(r)
+                    if (pass == 0) { drawPath(pth, outline); drawPath(pth, outline, style = edge) } else drawPath(pth, color)
+                }
+                part(finger, fill); part(palm, fill)
+                rotate(-25f, pivot) { part(thumb, fill) }
+                part(cuff, CallInk)
+            }
+            val line = outline.copy(alpha = 0.55f)
+            listOf(61f, 72f, 82f).forEach { y ->
+                drawLine(line, Offset(66f * k, y * k), Offset(83f * k, y * k), strokeWidth = 2.5f * k, cap = StrokeCap.Round)
+            }
+        }
+    }
 }
