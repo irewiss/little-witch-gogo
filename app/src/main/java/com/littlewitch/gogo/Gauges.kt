@@ -471,10 +471,11 @@ fun StepsPanel(
                     // The chest lesson (Raphael, 2026-12-11): a big, gently pulsing "Tap the chests!" in the window's
                     // title lettering, and the pointing finger under the next chest to open.
                     val guide = lesson && chestsWaiting > 0
-                    if (guide) Text("Tap the chests!", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
+                    // Later, no finger, but the same hint while a chest is waiting (Raphael, 2026-12-11).
+                    if (chestsWaiting > 0) Text(if (guide) "Tap the chests!" else "Tap to open chests!", color = Parch.Title,
+                        fontFamily = Cormorant, fontWeight = FontWeight.Bold,
                         fontSize = (21f + 1.5f * bob).sp, style = TextStyle(lineHeight = 24.sp))
-                    else Text(if (chestsWaiting > 0) "Tap a chest to open it" else "All chests opened!",
-                        color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    else Text("All chests opened!", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                     (List(openedNow) { true } + List(chestsWaiting) { false }).chunked(6).forEachIndexed { row, chunk ->
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             chunk.forEachIndexed { i, open ->
