@@ -242,7 +242,7 @@ private fun GaugeLabel(title: String, sub: String) {
  */
 @Composable
 fun ModeSwitch(mode: Mode, sub: String, boost: Boolean, modifier: Modifier = Modifier,
-               progress: Pair<String, Float>? = null, onMode: (Mode) -> Unit) {
+               progress: Pair<String, Float>? = null, search: Pair<String, Float>? = null, onMode: (Mode) -> Unit) {
     val pos by animateFloatAsState(if (mode == Mode.EXPLORE) 1f else 0f, tween(280), label = "mode")
     Column(modifier.padding(bottom = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         if (boost) {
@@ -259,6 +259,10 @@ fun ModeSwitch(mode: Mode, sub: String, boost: Boolean, modifier: Modifier = Mod
                 Spacer(Modifier.height(3.dp))
                 GoldBar(progress.second, BarColor.TEAL, height = 8.dp)
             }
+        } else if (search != null) {
+            // A Scene search, in the same place and frame: Gogo's head moves along the path.
+            SearchTrack(search.first, search.second, Modifier.padding(bottom = 4.dp).width(212.dp).clip(RoundedCornerShape(10.dp))
+                .background(HudBrown.copy(alpha = 0.9f)).padding(start = 6.dp, end = 6.dp, top = 3.dp))
         }
         BoxWithConstraints(
             Modifier.width(212.dp).height(48.dp).tutorialTarget("mode")

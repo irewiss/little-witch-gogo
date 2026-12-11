@@ -361,7 +361,7 @@ object Tutorial {
                     "Press Explore.", atX = 0.75f, mode = Mode.EXPLORE, explain = EXPLORE_DOES)
                 // Never ask for a mode that is already on (Raphael, 2026-12-10): Explore is still on from the last
                 // search, so she starts this one by herself, and the window says so.
-                return Hint(null, "${you(p)} Explore is on, so Gogo is already searching for its red crystal. The bar at the bottom shows how close she is.",
+                return Hint(null, "${you(p)} Explore is on, so Gogo is already searching for its red crystal. The bar above the switch shows how close she is.",
                     mode = Mode.EXPLORE, explain = EXPLORE_DOES)
             }
             is Step.Purify -> {
@@ -411,7 +411,8 @@ fun Modifier.tutorialTarget(id: String): Modifier = composed {
  * and sits beside it, never on it. The window is a small worn scroll near the top of the screen.
  */
 @Composable
-fun TutorialOverlay(hint: Tutorial.Hint, gogoX: Float? = null, onMap: Boolean = false, onOk: () -> Unit) {
+fun TutorialOverlay(hint: Tutorial.Hint, gogoX: Float? = null, onMap: Boolean = false,
+                    page: Int = 0, onPage: (Int) -> Unit = {}, onOk: () -> Unit) {
     var t by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) { val s0 = System.nanoTime(); while (true) withFrameNanos { t = (it - s0) / 1e9f } }
     val density = LocalDensity.current
@@ -450,13 +451,13 @@ fun TutorialOverlay(hint: Tutorial.Hint, gogoX: Float? = null, onMap: Boolean = 
             .padding(3.dp).clip(RoundedCornerShape(11.dp)).background(androidx.compose.ui.graphics.Color(0xFFF6EAD0))
             .border(1.5.dp, androidx.compose.ui.graphics.Color(0xFFC9963A), RoundedCornerShape(11.dp))) {
             // Small pages of one or two sentences, with Next; a tap on the window also turns the page, Back goes back
-            // (Raphael, 2026-12-10: no big blocks of text, key words in bold).
+            // (Raphael, 2026-12-10: no big blocks of text, key words in bold). The page lives in the game screen: until
+            // the last page is reached, the step's search or purification waits (Raphael, 2026-12-11).
             val pages = remember(hint) { tutorialPages(hint) }
-            var page by remember(hint) { androidx.compose.runtime.mutableIntStateOf(0) }
             val last = page >= pages.lastIndex
-            androidx.activity.compose.BackHandler(enabled = page > 0) { page-- }
+            androidx.activity.compose.BackHandler(enabled = page > 0) { onPage(page - 1) }
             Column(Modifier.clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) {
-                    if (!last) page++
+                    if (!last) onPage(page + 1)
                 }.padding(horizontal = 18.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(hint.mode?.let { (if (it == Mode.EXPLORE) "EXPLORE" else "FOCUS") + " · THE CORE OF THE GAME" } ?: "",
@@ -464,6 +465,10 @@ fun TutorialOverlay(hint: Tutorial.Hint, gogoX: Float? = null, onMap: Boolean = 
                         modifier = Modifier.weight(1f))
                     if (pages.size > 1) Text("${page + 1} / ${pages.size}", color = Parch.Ink.copy(alpha = 0.55f), fontSize = 11.sp,
                         fontWeight = FontWeight.Bold)
+                    // Skip to the last page (the instruction stays there), for players who know it already.
+                    if (!last) Text("Skip", color = Parch.Title, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(start = 10.dp).clip(RoundedCornerShape(6.dp))
+                            .clickable { onPage(pages.lastIndex) }.padding(horizontal = 6.dp, vertical = 4.dp))
                 }
                 Spacer(Modifier.height(4.dp))
                 val pg = pages[page]
@@ -479,7 +484,7 @@ fun TutorialOverlay(hint: Tutorial.Hint, gogoX: Float? = null, onMap: Boolean = 
                 }
                 if (!last) {
                     Spacer(Modifier.height(6.dp))
-                    ScrollButton("Next", main = true) { page++ }
+                    ScrollButton("Next", main = true) { onPage(page + 1) }
                 } else hint.ok?.let { label ->
                     Spacer(Modifier.height(6.dp))
                     ScrollButton(label, main = true, onClick = onOk)

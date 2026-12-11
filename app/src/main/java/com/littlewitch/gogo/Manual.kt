@@ -58,7 +58,7 @@ object Manual {
             "Each Location on the map has several Scenes: the places where Gogo spends her time. When Gogo first reaches a Location, only one of its Scenes is open.",
             listOf(
                 Block.P("A red crystal has grown over the way from each Scene to the next. To open the next Scene, Gogo has to find that crystal."),
-                Block.P("Put the switch on Explore in the last open Scene. Gogo searches it, and the bar at the bottom of the screen, right of the switch, shows how close she is: Gogo's head moves along it. When the bar is full, she finds the crystal, the way to the next Scene opens, and she keeps the crystal in her bag."),
+                Block.P("Put the switch on Explore in the last open Scene. Gogo searches it, and the bar just above the switch shows how close she is: Gogo's head moves along it. When the bar is full, she finds the crystal, the way to the next Scene opens, and she keeps the crystal in her bag."),
                 Block.P("Then open the map and tap the new Scene to go there."),
                 Block.Points(listOf(
                     "In Kamouhnarimon, Gogo's home, a search takes between a few seconds and half a minute.",
