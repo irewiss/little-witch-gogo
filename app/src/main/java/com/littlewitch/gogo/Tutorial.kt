@@ -361,6 +361,19 @@ object Tutorial {
         }
     }
 
+    /**
+     * The home pin (Raphael, 2026-12-11): the first time the map shows a Location card after the tutorial, a locking
+     * window explains the emerald on the Scene tiles. The emerald is hidden during the tutorial, so this is the first
+     * time the player sees it.
+     */
+    const val PIN_HINT = "pin"
+    fun pinHint(ctx: Context): Hint? =
+        if (!done(ctx) || seenFirst(ctx, PIN_HINT)) null
+        else Hint(PIN_HINT, "Each Scene on the map has an emerald in its corner. Tap it to make that Scene Gogo's home base. " +
+            "After every walk or Trail, Gogo teleports back to the Scene with the lit emerald. " +
+            "With no emerald lit, she picks a quiet Scene to rest in by herself. Tap the lit emerald again to switch it off.",
+            ok = "Got it", first = PIN_HINT, modal = true)
+
     // The Focus/Explore switch is the core of the game (Raphael, 2026-12-10): every step that uses it says what the
     // mode does, where you are, and the same core line, the way cozy games repeat their one main rule.
     private const val EXPLORE_DOES = "In Explore, Gogo searches the place she is in and finds things for you: red crystals, ingredients, and the ways to new places. Your steps count, and so does time with the app open in Explore."

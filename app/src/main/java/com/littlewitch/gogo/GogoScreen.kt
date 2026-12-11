@@ -2924,13 +2924,16 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         if (tutFree) {
             // While she teleports to the Scene picked on the map, the window waits (it would say "Open the map" again).
             val moving = teleLock || anim == Anim.TELEPORTING
-            val h = remember(tutTick, place, mode, outing, showMap, searchAt != null, storyTick, atlasTick, crystals, tutPurify != null, moving,
+            // The home pin's window waits until a Location card shows its first emerald.
+            val pinUp = showMap && TutorialTargets.rects.containsKey(Tutorial.PIN_HINT)
+            val h = remember(tutTick, pinUp, place, mode, outing, showMap, searchAt != null, storyTick, atlasTick, crystals, tutPurify != null, moving,
                     invNew, grimNew, craftNew, stepsNew, logNew, tutPaused, chestsPending, legOn) {
                 if (moving) null
                 else Tutorial.hint(ctx, place, mode, outing, showMap, searchAt != null, tutPurify != null)
                     // After the tutorial: the first time something new waits in a menu, the finger shows where (Raphael, 2026-12-10).
                     // Then the chest lesson (Raphael, 2026-12-11), then the first-time hints.
-                    ?: if (tutPaused || showMap) null else Tutorial.chestHint(ctx, chestsPending) ?: Tutorial.firstHint(ctx, inv = invNew, story = storyNew.isNotEmpty(),
+                    ?: if (showMap) (if (pinUp) Tutorial.pinHint(ctx) else null)
+                    else if (tutPaused) null else Tutorial.chestHint(ctx, chestsPending) ?: Tutorial.firstHint(ctx, inv = invNew, story = storyNew.isNotEmpty(),
                         kinds = newDiscIds.mapNotNull { Discoveries.byId(it)?.kind }.toSet(), craft = craftNew, steps = stepsNew, log = logNew)
             }
             // A window that waits for the player holds her in her slow front idle (Raphael, 2026-12-10).
