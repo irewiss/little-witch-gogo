@@ -407,6 +407,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
      * check-in line after it. [greeting] is true while she waves: the tutorial window waits for her.
      */
     var greetPending by remember { mutableStateOf<List<String>?>(null) }
+    /** She just teleported into a Scene: she stands and takes it in before any work starts (Raphael, 2026-12-11). */
+    var arrivePending by remember { mutableStateOf(false) }
     var greeting by remember { mutableStateOf(false) }
     var greetAfter by remember { mutableStateOf<String?>(null) }
     /** No window, story, pop-up or teleport on screen: a wave can play. Set from the UI. */
@@ -945,6 +947,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         }
         try {
             ensureBg(to)
+            withContext(Dispatchers.IO) { SpriteBank.frames(ctx, Anim.IDLE); SpriteBank.frames(ctx, Anim.IDLE2) }
             offsetX = 0f
             flip = false
             sayCheckIn(line)
@@ -964,6 +967,12 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             }
         } finally {
             place = to
+            // Never carry a work pose (purify, research...) into the new Scene, even when the teleport was skipped:
+            // she arrives standing, then the director plays her idle before anything else.
+            if (to != Places.TRAIL) {
+                anim = Anim.IDLE; frame = 0
+                arrivePending = true
+            }
             teleActive = false
             teleSkip = false
         }
@@ -1664,6 +1673,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                     greetAfter = lines.getOrNull(1)
                     cycles(Anim.WAVE, 1)
                 }
+                arrivePending -> { arrivePending = false; cycles(Anim.IDLE, 1) }
                 pokePending -> { pokePending = false; cycles(pokeAnim, 1) }
                 tapPending -> { tapPending = false; cycles(Anim.THINKING, 1) }
                 else -> pickActivity()
@@ -2954,10 +2964,12 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
         }
 
         // The teleport lock: a clear layer over everything takes every tap, and a tap skips to her arrival.
+        // Only once the teleport has started: a tap while she finishes what she was doing (a purification) used to
+        // skip the whole teleport, so she arrived still in that pose (Raphael, 2026-12-11).
         if (teleLock) {
-            BackHandler(enabled = true) { teleSkip = true }
+            BackHandler(enabled = true) { if (teleActive) teleSkip = true }
             Box(Modifier.fillMaxSize().clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) {
-                teleSkip = true
+                if (teleActive) teleSkip = true
             })
         }
 
