@@ -489,6 +489,10 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     var showSettings by remember { mutableStateOf(startSettings) }
     var showWelcome by remember { mutableStateOf(!prefs.getBoolean("welcomed", false)) }
     var seconds by remember { mutableFloatStateOf(0f) }
+    // Level-up (Raphael, 2026-12-11): the sparkles burst when the circle's light peaks (frame 5) and fade out after.
+    LaunchedEffect(anim, frame) {
+        if (anim == Anim.CELEBRATE && frame == 4) sparkleAt = seconds
+    }
 
     var bubbleMs by remember { mutableLongStateOf(4_500L) }
     var holdUntil by remember { mutableLongStateOf(0L) }
@@ -633,7 +637,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             storyTick++
         }
         if (s.newEntries.any { it.kind == Kind.LEVEL || it.kind == Kind.DISCOVERY }) {
-            sparkleAt = seconds
+            // A level-up bursts its sparkles at the peak of its animation instead (see below).
+            if (s.newEntries.none { it.kind == Kind.LEVEL }) sparkleAt = seconds
             Sound.play(Sound.Sfx.SPELL)
             sayCheckIn(Story.levelUpLine(ctx))
             celebratePending = true

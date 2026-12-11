@@ -115,8 +115,12 @@ enum class Anim(
     PURIFY("purify", 8, 483, baseMs = 300, holds = doubleArrayOf(2.5, 2.0, 1.0, 1.0, 1.0, 0.8, 1.5, 2.0)),
     /** Daily step chest: she digs, finds the chest, opens it on red crystals (Raphael's sheet, frames 7-8 dropped). */
     CHEST("chest", 8, 474, baseMs = 230, holds = doubleArrayOf(2.0, 1.5, 1.5, 1.0, 1.0, 0.8, 1.0, 2.0)),
-    /** Level-up: crouch, jump for joy, land (Raphael's sheet 5 "Cheer (to victory)", 2026-12-09). */
-    CELEBRATE("victory", 7, 483, baseMs = 170, holds = doubleArrayOf(2.5, 1.5, 0.8, 0.7, 1.0, 0.8, 3.0)),
+    /**
+     * Level-up: a magic circle lights under her, light rises, then it fades (Raphael's GIF, 2026-12-11; replaces the
+     * sheet-5 victory jump). His GIF ran 830 ms a frame (5.0 s); here 4.0 s: the build-up frames 2-4 pass quicker,
+     * the peak (5) and the calm smile (6) hold. frameMs is 200 x 27/16 = 337 ms. The game's sparkles burst on frame 5.
+     */
+    CELEBRATE("levelup", 6, 501, baseMs = 200, frameW = 544, frameH = 544, holds = doubleArrayOf(1.5, 1.3, 1.3, 1.5, 3.0, 3.3)),
     /** On a Trail: she spots a puddle, startles, and hops over it (Raphael's sheets, 2026-12-05). 512 x 640 frames. */
     JUMP_RIGHT("jump_right", 8, 606, baseMs = 130, directional = true, frameH = 640, walk = true),
     JUMP_LEFT("jump_left", 8, 606, baseMs = 130, directional = true, frameH = 640, walk = true),
