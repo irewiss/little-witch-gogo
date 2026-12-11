@@ -69,6 +69,7 @@ enum class Anim(
     MAGNIFY("magnify", 7, 483, baseMs = 220, directional = true, holds = doubleArrayOf(15.0, 15.0, 15.0, 15.0, 15.0, 15.0, 9.0)),
     /** She spots a red crystal, picks it up and beams (Raphael's GIF, 2026-12-10): one quick movement, a held smile. */
     FIND_RED("find_red", 8, 483, baseMs = 180, directional = true, holds = doubleArrayOf(1.6, 1.0, 1.0, 1.0, 1.0, 1.0, 1.2, 5.0)),
+    /** Looks around, ending under a big "?". Raphael dislikes it (2026-12-11): nothing plays it now; frames kept for his remake. */
     THINKING("look_around", 7, 483, holds = doubleArrayOf(2.5, 4.0, 1.5, 4.0, 1.2, 0.8, 0.7)),
     /** Asleep hugging her knees, on her own: Pouic sleeps beside her on his own sheet (2026-12-05). */
     SLEEPING("sleeping", 8, 474, baseMs = 300),
