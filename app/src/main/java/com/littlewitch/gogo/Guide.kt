@@ -29,6 +29,14 @@ object Guide {
             out += Step("Purify your first red crystal", null, listOf("Switch to Focus with a red crystal in the bag."))
             return out
         }
+        // Mouhtsue first (Raphael, 2026-12-11): open its places with Explore while Focus builds Research for the seed.
+        Atlas.FOREST.let { f ->
+            val next = if (open(ctx, f)) Atlas.nextLocked(ctx, f) else null
+            val at = Atlas.searchScene(ctx, f)
+            if (next != null && at != null) out += Step("Open ${next.name.replaceFirst("The ", "the ")} in Mouhtsue", f.id, listOf(
+                "Teleport to ${at.name.replaceFirst("The ", "the ")} and switch to Explore.",
+                "Gogo searches for the red crystal that blocks the way: about ${Atlas.searchNeed(ctx, at) / GogoLog.IDLE_STEPS_PER_MIN} minutes, faster when you walk."))
+        }
         // The three Tea Seeds: Gogo picks each one up by herself when she is in the right place.
         // Format (Raphael, 2026-12-11): a short goal, then one "↳" line per instruction ("go there, do this").
         if (!d(ctx, "6")) {
@@ -82,11 +90,21 @@ object Guide {
      * Lantern Grove). Null when the Scene has nothing to mend, or the story blocks it (the Tea Garden early on).
      * [doing] is true when the player is already doing the right thing, so the on-screen hint can step aside.
      */
-    data class Here(val title: String, val why: String, val stage: Int, val cost: Int, val turq: Int, val red: Int,
-                    val action: String, val doing: Boolean)
+    data class Here(val title: String, val why: List<String>, val action: String, val doing: Boolean,
+                    /** Mending only: the stage and the crystals counted out. cost 0 = no counters. */
+                    val stage: Int = 0, val cost: Int = 0, val turq: Int = 0, val red: Int = 0)
 
     fun here(ctx: Context, place: Place, mode: Mode, chests: Int, researchDone: Boolean): Here? {
-        if (place == Places.TRAIL || !Tutorial.done(ctx) || !Mend.mendable(place)) return null
+        if (place == Places.TRAIL || !Tutorial.done(ctx)) return null
+        // The Turquoise Infusion lesson has its own windows: the hint only points back to Craft.
+        if (Tutorial.infusionDue(ctx, place, chests)) return null
+        if (Tutorial.infusionOn(ctx)) return Here("Heal the grove", listOf("Gogo found a recipe for a Turquoise Infusion."),
+            if (Tutorial.infusionMade(ctx)) "Open Craft and tap Use on the Turquoise Infusion!" else "Open Craft and brew the Turquoise Infusion!", doing = false)
+        return mendHere(ctx, place, mode, chests, researchDone) ?: openHere(ctx, place, mode)
+    }
+
+    private fun mendHere(ctx: Context, place: Place, mode: Mode, chests: Int, researchDone: Boolean): Here? {
+        if (!Mend.mendable(place)) return null
         val cost = Mend.cost(ctx, place) ?: return null
         if (Mend.storyBlocker(ctx, place) != null) return null
         val dmg = Mend.damage(place)
@@ -107,7 +125,22 @@ object Guide {
             mode != Mode.EXPLORE -> "Switch to Explore to find red crystals!"
             else -> { doing = true; "Gogo is exploring. Her steps earn chests of red crystals!" }
         }
-        return Here(dmg.action, why, Mend.stage(ctx, place), cost, turq, red, action, doing)
+        return Here(dmg.action, listOf(why, "In Focus, Gogo purifies 1 red crystal into 1 turquoise crystal every ${GogoLog.PURIFY_MIN} minutes."),
+            action, doing, Mend.stage(ctx, place), cost, turq, red)
+    }
+
+    /** This Location still has a closed Scene, and Gogo is where Explore searches for the way to it. */
+    private fun openHere(ctx: Context, place: Place, mode: Mode): Here? {
+        val loc = Atlas.locationOf(place) ?: return null
+        val next = Atlas.nextLocked(ctx, loc) ?: return null
+        if (Atlas.searchScene(ctx, loc) != place) return null
+        val mins = Atlas.searchNeed(ctx, place) / GogoLog.IDLE_STEPS_PER_MIN
+        val name = next.name.replaceFirst("The ", "the ")
+        return Here("Open the next place", listOf(
+            "A red crystal blocks the way to $name.",
+            "In Explore, Gogo searches for it: about $mins minutes, faster when you walk with your phone."),
+            if (mode == Mode.EXPLORE) "Gogo is searching. Watch the bar above the switch!" else "Switch to Explore to search for the way to $name!",
+            doing = mode == Mode.EXPLORE)
     }
 
     /** After Chapter 1's tea: the last pages of the chapter, then what comes next. */

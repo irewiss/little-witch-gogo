@@ -4,7 +4,7 @@ import android.content.Context
 import org.json.JSONObject
 
 /** What a brew does once Gogo drinks or uses it. */
-enum class Effect { RESEARCH_BOOST, IDLE_CAP, IDLE_SPEED, PURIFY, DISCOVERY }
+enum class Effect { RESEARCH_BOOST, IDLE_CAP, IDLE_SPEED, PURIFY, DISCOVERY, FOCUS }
 
 /** How a finished brew turned out. A failed one goes back into the bag: Gogo only loses the time. */
 data class BrewResult(val recipe: Recipe, val ok: Boolean)
@@ -35,6 +35,7 @@ data class Recipe(
         Effect.IDLE_SPEED -> "Explore: idle steps ×$amount for ${minutes} min"
         Effect.PURIFY -> "Purifies $amount red crystals at once"
         Effect.DISCOVERY -> "Gogo dreams up a new discovery"
+        Effect.FOCUS -> "+$amount min of Focus at once: purifies 1 red crystal"
     }
 }
 
@@ -51,6 +52,11 @@ object Craft {
         Recipe("trailSnack", "Pebble-and-moss trail snack", "Snack", null, listOf("acorn" to 1, "moss" to 1, "pebble" to 1), 0, 5,
             Effect.IDLE_CAP, 500, note = "The pebble is for flavour. Gogo spits it out. Usually.",
             perDay = 3), // more would let Explore's idle steps run all day (Raphael, 2026-12-08)
+        // Found in Mouhtsue after the tutorial (Raphael, 2026-12-11): Gogo knows it once the lesson gives it to her.
+        // Its Focus minutes go to purifying only (not Research levels), so it works past the daily Research cap too.
+        Recipe(Tutorial.INFUSION, "Turquoise Infusion", "Tea", Tutorial.INFUSION, listOf("leaf" to 1, "moonmint" to 1, "starAnise" to 1), 0, 5,
+            Effect.FOCUS, 10, note = "Mint, star anise and one crunchy leaf. It turns turquoise in the cup, and so does the next red crystal she touches.",
+            perDay = 3),
         Recipe("teaMoonmint", "Moonmint and honey", "Tea", "teaMoonmint", listOf("moonmint" to 2, "starAnise" to 1), 2, 15,
             Effect.RESEARCH_BOOST, 25, 120, "Cool like a summer night, sweet like a good excuse to sit down."),
         Recipe("teaStorm", "Storm-day black", "Tea", "teaStorm", listOf("leaf" to 3, "acorn" to 1), 2, 15,
@@ -74,7 +80,8 @@ object Craft {
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("gogo_craft", Context.MODE_PRIVATE)
 
     fun known(ctx: Context, r: Recipe, found: Collection<String> = Discoveries.found(ctx)): Boolean =
-        r.unlock == null || r.unlock in found || prefs(ctx).getBoolean("allKnown", false)
+        r.unlock == null || r.unlock in found || prefs(ctx).getBoolean("allKnown", false) ||
+            (r.id == Tutorial.INFUSION && Tutorial.flag(ctx, "infFound"))
 
     /** Ingredients still missing for [r], as item id to how many more. */
     fun missing(ctx: Context, r: Recipe): List<Pair<String, Int>> {
@@ -191,6 +198,7 @@ object Craft {
             Effect.RESEARCH_BOOST -> { GogoLog.setBrewBoost(ctx, r.amount, r.minutes.toLong()); "Mmm. My brain feels like a freshly sharpened quill." }
             Effect.IDLE_CAP -> { GogoLog.addIdleCap(ctx, r.amount.toLong()); "My legs feel brand new! I can walk a lot more today." }
             Effect.IDLE_SPEED -> { GogoLog.setIdleFast(ctx, r.minutes * 60_000L); "Whee! My feet are in a hurry!" }
+            Effect.FOCUS -> { val k = GogoLog.addPurifyMinutes(ctx, r.amount.toLong()); if (k > 0) "Ahh. Warm and minty. And look, the red crystal turned turquoise!" else "Ahh. Warm and minty. I'll purify faster now." }
             Effect.PURIFY -> { val k = GogoLog.purifyNow(ctx, r.amount); if (k > 0) "Fizz! $k red crystals, clean as rain. Well. Clean as tea." else "No red crystals to clean... I'll keep it for later. Oh. Too late, I drank it." }
             Effect.DISCOVERY -> {
                 val d = Discoveries.discover(ctx)

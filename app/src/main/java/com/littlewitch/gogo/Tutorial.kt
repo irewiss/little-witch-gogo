@@ -220,6 +220,75 @@ object Tutorial {
         else Hint("steps", "Your steps earned chests! Every 500 steps gives one chest. Chests hold red crystals!",
             "Open Steps and tap each chest.", ok = "Open Steps", side = true, first = CHEST_HINT, modal = true)
 
+    // ---- After the chest lesson: the Turquoise Infusion lesson (Raphael, 2026-12-11). In Mouhtsue, Gogo spots a
+    // recipe lying on the ground. The player brews it in Craft (ready at once, ingredients given), uses it, and its
+    // 10 minutes of Focus purify one red crystal on the spot: the Lantern Grove is healed. It teaches that Craft can
+    // speed up Focus, and it gives Mouhtsue a clean first Scene before the real loop starts.
+    const val INFUSION = "turqInfusion"
+    const val INFUSION_HINT = "infusion"
+    /** Gogo's line when she spots the recipe. */
+    const val INFUSION_LINE = "Oh, what's that lying there?"
+    private val GROVE: Place get() = Atlas.FOREST.scenes.first()
+
+    /** The lesson can start: tutorial over, chests opened (or none waiting), Gogo in Mouhtsue, the Grove still wilted. */
+    fun infusionDue(ctx: Context, place: Place, chestsWaiting: Int): Boolean =
+        done(ctx) && !flag(ctx, "infFound") && (chestLessonDone(ctx) || chestsWaiting <= 0) &&
+            Atlas.locationOf(place)?.id == Atlas.FOREST.id && Atlas.isOpen(ctx, Atlas.FOREST) && !Mend.full(ctx, GROVE)
+    /** Found and not yet used: the lesson is running. */
+    fun infusionOn(ctx: Context) = flag(ctx, "infFound") && !flag(ctx, "infUsed")
+    fun infusionMade(ctx: Context) = flag(ctx, "infMade")
+
+    /** The pop-up after Gogo's line: the recipe is found. Locks the game until "Open Craft". */
+    fun infusionHint(ctx: Context, place: Place, chestsWaiting: Int): Hint? =
+        if (!infusionDue(ctx, place, chestsWaiting) || !flag(ctx, "infSaid")) null
+        else Hint("craft", "Gogo found a new Craft recipe: the Turquoise Infusion! It gives Gogo 10 minutes of Focus at once. That is enough to purify one red crystal!",
+            "Open Craft and brew the Turquoise Infusion.", ok = "Open Craft", side = true, first = INFUSION_HINT, modal = true)
+
+    /** The recipe is found: Gogo knows it, and the ingredients for one are in the bag. */
+    fun findInfusion(ctx: Context) {
+        if (flag(ctx, "infFound")) return
+        val r = com.littlewitch.gogo.Craft.byId(INFUSION) ?: return
+        Loot.add(ctx, r.ingredients.flatMap { (id, n) -> List(n) { Loot.byId(id) } }.filterNotNull(), announce = false)
+        setFlag(ctx, "infFound")
+        GogoLog.log(ctx, LogEntry(GameClock.now(), Kind.CRAFT, "A recipe in the grass",
+            "Gogo found a page lying in the grass of the Lantern Grove: a recipe for a Turquoise Infusion, with its leaves tucked in beside it."))
+    }
+
+    /** The lesson's brew: ready at once, not counted in the day. */
+    fun brewInfusion(ctx: Context): Boolean {
+        val r = com.littlewitch.gogo.Craft.byId(INFUSION) ?: return false
+        if (com.littlewitch.gogo.Craft.missing(ctx, r).isNotEmpty()) return false
+        Loot.take(ctx, r.ingredients)
+        com.littlewitch.gogo.Craft.addToShelf(ctx, r)
+        setFlag(ctx, "infMade")
+        return true
+    }
+
+    /** Gogo drinks the lesson's infusion. Makes sure there is a red crystal to purify. False when there was none. */
+    fun drinkInfusion(ctx: Context): Boolean {
+        val r = com.littlewitch.gogo.Craft.byId(INFUSION) ?: return false
+        if (!com.littlewitch.gogo.Craft.takeFromShelf(ctx, r)) return false
+        if (GogoLog.redCrystals(ctx) <= 0) GogoLog.addRed(ctx, 1)
+        setFlag(ctx, "infUsed")
+        return true
+    }
+
+    /** The infusion's purification is over: one red crystal purified, and its magic heals the Lantern Grove. */
+    fun healGrove(ctx: Context) {
+        if (GogoLog.purifyNow(ctx, 1) > 0) GogoLog.spendTurquoise(ctx, 1)
+        Mend.setStage(ctx, GROVE, Mend.STAGES)
+        setFlag(ctx, "infDone")
+        GogoLog.log(ctx, LogEntry(GameClock.now(), Kind.CHEST, "The Lantern Grove is healed",
+            "Gogo drank the Turquoise Infusion and purified a red crystal on the spot. As it turned turquoise, its magic flowed back into the roots, and the Lantern Grove was green again."))
+    }
+
+    /** The line at the top of the Craft window during the infusion lesson. */
+    fun infusionNote(ctx: Context): String? = when {
+        !infusionOn(ctx) -> null
+        !infusionMade(ctx) -> "Tap Brew on the Turquoise Infusion. It is ready at once!"
+        else -> "Now tap Use on the Turquoise Infusion. Gogo purifies a red crystal right away!"
+    }
+
     /** How long a tutorial search takes: 2 seconds in the Atelier, half a minute in the other Scenes. */
     fun searchMs(p: Place): Long = if (p == Places.ATELIER) 2_000L else 30_000L
     /** How long the tutorial's purification takes, with its bar on screen. */

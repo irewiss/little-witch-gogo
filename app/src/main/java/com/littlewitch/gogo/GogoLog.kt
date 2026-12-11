@@ -158,6 +158,22 @@ object GogoLog {
         }
         return k
     }
+    /**
+     * Focus minutes given by a brew (the Turquoise Infusion): they go to purifying, like research minutes, but not to
+     * Research levels or the daily cap. Returns how many red crystals were purified.
+     */
+    @Synchronized
+    fun addPurifyMinutes(ctx: Context, min: Long): Int {
+        val p = prefs(ctx)
+        var reds = p.getInt("redCrystals", 0)
+        var m = p.getLong("purifyMin", 0) + min
+        var k = 0
+        while (reds > 0 && m >= PURIFY_MIN) { reds--; k++; m -= PURIFY_MIN }
+        if (reds == 0) m = 0
+        p.edit().putInt("redCrystals", reds).putInt("turquoise", p.getInt("turquoise", 0) + k).putLong("purifyMin", m).apply()
+        if (k > 0) Chapter.onPurified(ctx, k).forEach { log(ctx, it) }
+        return k
+    }
     /** Red crystals given by the story (Chapter 1, beat 1). */
     @Synchronized
     fun addRed(ctx: Context, n: Int) = prefs(ctx).let { it.edit().putInt("redCrystals", it.getInt("redCrystals", 0) + n).apply() }

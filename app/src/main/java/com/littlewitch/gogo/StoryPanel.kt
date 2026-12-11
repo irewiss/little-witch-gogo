@@ -267,13 +267,13 @@ private fun HereStep(h: Guide.Here) {
     Column(Modifier.fillMaxWidth().padding(vertical = 6.dp).clip(RoundedCornerShape(10.dp)).background(teal.copy(alpha = 0.12f))
         .border(1.5.dp, teal, RoundedCornerShape(10.dp)).padding(horizontal = 10.dp, vertical = 7.dp)) {
         Text("NEXT STEP · HERE", color = CallInk, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
-        Text("${h.title} (stage ${h.stage + 1} of ${Mend.STAGES})", color = Parch.Ink, fontWeight = FontWeight.Bold, fontSize = 16.sp, lineHeight = 20.sp, style = Lnum)
-        HowLine(h.why)
-        HowLine("In Focus, Gogo purifies 1 red crystal into 1 turquoise crystal every ${GogoLog.PURIFY_MIN} minutes.")
-        HowLine("Stage ${h.stage + 1} needs ${h.cost} turquoise crystals.")
-        Spacer(Modifier.height(6.dp))
+        Text(if (h.cost > 0) "${h.title} (stage ${h.stage + 1} of ${Mend.STAGES})" else h.title,
+            color = Parch.Ink, fontWeight = FontWeight.Bold, fontSize = 16.sp, lineHeight = 20.sp, style = Lnum)
+        h.why.forEach { HowLine(it) }
+        if (h.cost > 0) HowLine("Stage ${h.stage + 1} needs ${h.cost} turquoise crystals.")
+        if (h.cost > 0) Spacer(Modifier.height(6.dp))
         // The counters: what is in the bag, and how much of this stage is purified.
-        Row(Modifier.padding(start = 28.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (h.cost > 0) Row(Modifier.padding(start = 28.dp), verticalAlignment = Alignment.CenterVertically) {
             Image(painterResource(R.drawable.ui_ic_crystal), null, Modifier.size(24.dp), colorFilter = RedCrystal)
             Text(" ${h.red} red in the bag", color = Parch.Ink, fontWeight = FontWeight.Bold, fontSize = 15.sp, style = Lnum)
             Spacer(Modifier.width(16.dp))
@@ -281,7 +281,7 @@ private fun HereStep(h: Guide.Here) {
             Text(" ${minOf(h.turq, h.cost)} / ${h.cost} turquoise", color = if (h.turq >= h.cost) CallInk else Parch.Ink,
                 fontWeight = FontWeight.Bold, fontSize = 15.sp, style = Lnum)
         }
-        if (h.red > 0 && h.turq < h.cost) {
+        if (h.cost > 0 && h.red > 0 && h.turq < h.cost) {
             val m = GogoLog.purifyMinutes(ctx).coerceIn(0, GogoLog.PURIFY_MIN)
             Spacer(Modifier.height(4.dp))
             Column(Modifier.padding(start = 28.dp)) {
