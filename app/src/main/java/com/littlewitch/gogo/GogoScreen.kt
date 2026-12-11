@@ -2506,6 +2506,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 if (mode == Mode.EXPLORE) { Sound.play(Sound.Sfx.CLICK); brewAsk = r } else startBrew(r)
             }, tutorialNote = remember(craftTick, tutTick, atlasTick) { Tutorial.craftNote(ctx) },
             tutorialFocus = if (tutCraft == Tutorial.Step.Craft || tutCraft == Tutorial.Step.Eat) Craft.byId("trailSnack") else null,
+            tutorialUse = tutCraft == Tutorial.Step.Eat,
             onUse = { r ->
                 if (tutCraft == Tutorial.Step.Eat && r.id == "trailSnack") {
                     val walked = Tutorial.eatSnack(ctx)
