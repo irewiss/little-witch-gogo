@@ -148,8 +148,9 @@ object Story {
         Anim.SWEEP -> listOf("All this ash has to go somewhere.", "A clean garden grows better. My teacher said that.",
             "Sweep, sweep. One more corner.").pick()
         Anim.CAST_SPELL -> listOf("Practice time. Step one, step two… careful with step two.", "Little spells first. Then the big ones.").pick()
-        Anim.MIX_POTION -> listOf("Two drops of moonleaf. No, three.", "Grind it fine, then stir slowly.",
-            "If it turns green, that's good. I think.").pick()
+        Anim.BREW -> listOf("Two drops of moonleaf. No, three.", "Moonleaf, two spoons. Science.",
+            "Stir clockwise... or was it the other way?", "If it turns green, that's good. I think.",
+            "Bubble, bubble... please don't explode.").pick()
         Anim.STRETCHING -> listOf("Mmmh… good morning!", "Morning! Did you sleep well?").pick()
         Anim.TAP -> poked()
         Anim.WAVE -> tapHello()
@@ -160,20 +161,16 @@ object Story {
                 "Let's go for a walk! I'll come along.").pick()
         }
         Anim.WALK_LEFT, Anim.WALK_RIGHT -> listOf("Left foot, right foot...", "Hop, hop, no puddles.").pick()
-        Anim.BREWING -> listOf("Moonleaf, two spoons. Science.", "Tea first. The curse can wait five minutes.",
-            "Stir clockwise... or was it the other way?").pick()
         Anim.TEA2 -> listOf("This one is the good tea.", "Ahh. Warm all the way down.", "Tea with you is my favourite tea.").pick()
         Anim.DIG -> listOf("Something's buried here! Let me dig.", "A chest! Who hides a chest on a path?",
             "Dig, dig... found it!").pick()
         Anim.EATING -> listOf("Research goes better with tea.", "Mmh! Still warm.", "Hot tea. The only water I trust.").pick()
-        Anim.BREW_V2 -> listOf("Moonleaf, two spoons. Science.", "Stir clockwise... or was it the other way?",
-            "Bubble, bubble... please don't explode.").pick()
         Anim.CRAFT -> listOf("Steady hands, steady hands...", "Just a tiny bit more polish.",
             "Shh. The crystal is listening.").pick()
         Anim.TREASURE -> listOf("Ooh! Something shiny!", "A chest! I'll open it at home.",
             "Treasure! Thank you for walking with me!").pick()
-        Anim.BREW_V2_OK, Anim.BREW_V2_FAIL, Anim.CRAFT_OK, Anim.CRAFT_FAIL, Anim.BOOK_SPELL, Anim.CIRCLE_SPELL, Anim.CHEER,
-        Anim.TRIP, Anim.RUN, Anim.HOP_RUN, Anim.FLOAT, Anim.MIX_POTION_OK, Anim.MIX_POTION_FAIL,
+        Anim.BREW_OK, Anim.BREW_FAIL, Anim.CRAFT_OK, Anim.CRAFT_FAIL, Anim.BOOK_SPELL, Anim.CIRCLE_SPELL, Anim.CHEER,
+        Anim.TRIP, Anim.RUN, Anim.HOP_RUN, Anim.FLOAT,
         Anim.TELEPORTING, Anim.POUIC_WALK_LEFT, Anim.POUIC_WALK_RIGHT, Anim.POUIC_IDLE, Anim.POUIC_SLEEP, Anim.POUIC_EAT, Anim.POUIC_POUNCE, Anim.POUIC_DANCE, Anim.POUIC_SWAY, Anim.POUIC_LOOK_LEFT, Anim.POUIC_LOOK_UP, Anim.POUIC_SNIFF, Anim.POUIC_GLANCE, Anim.DISCOVERY, Anim.CELEBRATE, Anim.CHEST -> ""
     }
 

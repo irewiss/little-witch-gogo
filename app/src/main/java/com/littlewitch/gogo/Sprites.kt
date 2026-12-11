@@ -74,8 +74,12 @@ enum class Anim(
     SLEEPING("sleeping", 8, 474, baseMs = 300),
     /** Asleep lying on her arms, with her own "Zzz" (sheet 6). Alternates with [SLEEPING] every 20 minutes. */
     SLEEP_LIE("sleep_lie", 8, 483, baseMs = 400, frameW = 576),
-    /** Yawns, stretches, wakes up bright (sheet 6). Frames 1-2 are the sleepy stir. */
-    STRETCHING("stretch", 8, 483, holds = doubleArrayOf(3.0, 2.5, 1.5, 1.0, 3.0, 0.8, 1.5, 3.0)),
+    /**
+     * Yawns and stretches (Raphael's GIF, 2026-12-11; replaces the sheet-6 stretch). He asked for half his GIF's speed:
+     * 440 ms a frame (baseMs 261 x 27/16), with a little more time on the first look, the big yawn and the last pose.
+     * Frames 1-3 are also the sleepy stir when she is tapped asleep.
+     */
+    STRETCHING("stretch", 8, 483, baseMs = 261, holds = doubleArrayOf(1.5, 1.0, 1.0, 1.0, 1.0, 1.5, 1.0, 2.0)),
     /**
      * 8 frames, 2 steps each (Raphael's walk sheets, 2026-12-09 14:40). Anchored on her brooch so her body stays put;
      * the right walk gets a small added bob, the left walk's little hop is softened.
@@ -84,13 +88,18 @@ enum class Anim(
     WALK_RIGHT("walk_right", 8, 483, baseMs = 140, directional = true, walk = true),
     /** 24 frames (2026-12-09): 1-18 she casts and vanishes in a column of light, 19-24 she arrives. 512 x 544. */
     TELEPORTING("teleporting", 24, 497, baseMs = 90, frameH = 544, holds = doubleArrayOf(4.0, 2.0, 1.5, 2.5, 1.5, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.5, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 3.0)),
-    BREWING("brewing", 7, 458),
-    /** Soft-illustration style (Raphael, 2026-12-08), to compare with the chibi sets: the cauldron, stirred in a loop. */
-    BREW_V2("brew_v2", 8, 475, baseMs = 200),
-    /** The cauldron brew worked: a bottle pops out. Played once after a few [BREW_V2] loops. */
-    BREW_V2_OK("brew_v2_ok", 8, 475, baseMs = 230, holds = doubleArrayOf(1.0, 1.0, 1.0, 1.0, 1.0, 1.5, 1.0, 2.0)),
-    /** The cauldron brew went wrong: black smoke, dizzy Gogo. */
-    BREW_V2_FAIL("brew_v2_fail", 8, 474, baseMs = 230, holds = doubleArrayOf(1.0, 1.0, 1.0, 1.0, 1.0, 2.0, 1.5, 2.0)),
+    /*
+     * Brewing a potion at her cauldron, with books and bottles on the ground (Raphael's GIF, 2026-12-11). It replaces
+     * every earlier potion animation (mixing table, soft cauldron, old chibi cauldron). One folder of 9 frames:
+     * 1 rest pose, 2-5 stirring back and forth, 6 bubbles rise, 7 she startles, 8 a purple puff, 9 a proud grin.
+     * The frame is 512 x 544: the props reach below her feet, so the floor line sits inside the drawn ground.
+     */
+    /** The stir, in a loop: a short pause on the rest pose, then four quick stirs. */
+    BREW("cauldron", 5, 514, baseMs = 150, frameH = 544, holds = doubleArrayOf(3.0, 1.0, 1.0, 1.0, 1.0)),
+    /** The potion is ready: bubbles, a start, the puff, and her grin (frames 6-9). Played after one last stir. */
+    BREW_OK("cauldron", 4, 514, baseMs = 230, frameH = 544, first = 6, holds = doubleArrayOf(1.5, 2.0, 2.0, 4.0)),
+    /** The potion went wrong: it stops on the puff (frames 6-8) until a failure ending is drawn. */
+    BREW_FAIL("cauldron", 3, 514, baseMs = 230, frameH = 544, first = 6, holds = doubleArrayOf(1.5, 2.0, 4.5)),
     /** A book spell: she reads, the book glows and vanishes in a flash (2026-12-09). Replaces the soft "book to library". */
     BOOK_SPELL("book_spell", 7, 483, baseMs = 200, frameW = 544, holds = doubleArrayOf(4.0, 2.5, 1.5, 1.0, 0.8, 1.5, 3.0)),
     /** Writing at her desk; on frame 5 she gets an idea (2026-12-09). Replaces the soft research sheet. */
@@ -138,12 +147,6 @@ enum class Anim(
     CIRCLE_SPELL("circle_spell", 7, 483, baseMs = 200, frameW = 608, holds = doubleArrayOf(2.5, 1.5, 1.5, 1.0, 1.0, 1.5, 3.0)),
     /** Practising a small spell at home. */
     CAST_SPELL("cast_spell", 7, 483, baseMs = 200, holds = doubleArrayOf(2.5, 1.5, 2.0, 1.5, 1.0, 1.2, 3.0)),
-    /** Mixing a potion at her table, in a loop (frames 1-4 of the sheet). */
-    MIX_POTION("mix_potion", 4, 483, baseMs = 220, holds = doubleArrayOf(1.5, 1.0, 1.3, 1.0)),
-    /** The potion worked: she holds up the green bottle (the whole sheet). */
-    MIX_POTION_OK("mix_potion", 7, 483, baseMs = 230, holds = doubleArrayOf(1.5, 1.0, 1.3, 1.0, 1.5, 1.0, 3.0)),
-    /** The potion went wrong: it stops on the puff of smoke (frames 1-6) until a failure sheet exists. */
-    MIX_POTION_FAIL("mix_potion", 6, 483, baseMs = 230, holds = doubleArrayOf(1.5, 1.0, 1.3, 1.0, 1.5, 2.5)),
     /** Floating above a ring of light. Not used yet. */
     FLOAT("float", 7, 513, baseMs = 200, frameH = 576, holds = doubleArrayOf(2.0, 1.2, 1.0, 2.0, 2.0, 1.0, 2.0)),
     /** Pouic the otter, trotting after Gogo outdoors (Raphael's new Pouic sheet, 2026-12-09). Drawn on Gogo's floor line. */
@@ -192,7 +195,7 @@ enum class Anim(
      * spells learned, brew results, the search, waking up) always play to the end.
      */
     val pokeable: Boolean get() = this in setOf(IDLE, IDLE2, THINKING, READING, RESEARCH_THINK, WRITE, EATING, TEA2,
-        CAST_SPELL, SWEEP, MIX_POTION, BREW_V2, BREWING, CRAFT)
+        CAST_SPELL, SWEEP, BREW, CRAFT)
 
     /** Long holds breathe: a slight bob from the feet while the pose waits (drawn in Scene.drawActors). */
     val breathes: Boolean get() = this == MAGNIFY || this == IDLE || this == IDLE2
