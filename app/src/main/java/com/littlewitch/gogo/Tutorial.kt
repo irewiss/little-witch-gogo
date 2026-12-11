@@ -606,7 +606,9 @@ private fun QuestGoals(ctx: Context) {
             Text(p.name.removePrefix("The "), color = if (found && clean) Parch.Title.copy(alpha = 0.6f) else Parch.Title,
                 fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 17.sp, modifier = Modifier.weight(1f))
             cell(found)
-            cell(if (purify) Tutorial.clean(ctx, p) else null)
+            // The Atelier was never purified, but it starts clean: once its crystal is found, its row is all green
+            // like the others (Raphael, 2026-12-11).
+            cell(if (purify) Tutorial.clean(ctx, p) else found)
         }
     }
     androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().padding(bottom = 2.dp), verticalAlignment = Alignment.Bottom) {
