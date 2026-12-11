@@ -2295,7 +2295,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             onMap = {
                 Sound.play(Sound.Sfx.CLICK); closeAll()
                 if (Tutorial.wantsMouhtsue(ctx)) mapFocus = Atlas.FOREST
-                else if (Tutorial.wantsHome(ctx)) mapFocus = Atlas.HOME
+                else if (Tutorial.wantsHome(ctx) || Tutorial.teaLessonOn(ctx)) mapFocus = Atlas.HOME
                 showMap = true
             },
             // The quest scroll: what the current quest asks, and the goals reached so far.
@@ -2329,7 +2329,12 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 Column(Modifier.align(Alignment.TopStart).padding(start = 22.dp, top = 128.dp).width(236.dp)
                     .tutorialTarget("mend").clip(RoundedCornerShape(12.dp)).background(HudBrown.copy(alpha = 0.92f))
                     .border(2.dp, Gold.copy(alpha = glow), RoundedCornerShape(12.dp))
-                    .clickable { Sound.play(Sound.Sfx.CLICK); mendOpen = true }.padding(horizontal = 12.dp, vertical = 7.dp)) {
+                    .clickable {
+                        Sound.play(Sound.Sfx.CLICK)
+                        // The teleport-home lesson ends here: the Mending Circle's own window takes over.
+                        if (Tutorial.teaLessonOn(ctx)) { Tutorial.seeFirst(ctx, Tutorial.TEA_LESSON); tutTick++ }
+                        mendOpen = true
+                    }.padding(horizontal = 12.dp, vertical = 7.dp)) {
                     Text("✦ ${Mend.damage(place).action}", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                     Spacer(Modifier.height(3.dp))
                     GoldBar(ms / Mend.STAGES.toFloat(), BarColor.TEAL, height = 8.dp)
@@ -3184,13 +3189,14 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             // The home pin's window waits until a Location card shows its first emerald.
             val pinUp = showMap && TutorialTargets.rects.containsKey(Tutorial.PIN_HINT)
             val h = remember(tutTick, pinUp, place, mode, outing, showMap, searchAt != null, storyTick, atlasTick, crystals, tutPurify != null, moving,
-                    invNew, grimNew, craftNew, stepsNew, logNew, tutPaused, chestsPending, legOn, areaEmpty) {
+                    invNew, grimNew, craftNew, stepsNew, logNew, tutPaused, chestsPending, legOn, areaEmpty, mendPending, mendTick) {
                 if (moving) null
                 else Tutorial.hint(ctx, place, mode, outing, showMap, searchAt != null, tutPurify != null)
                     // After the tutorial: the first time something new waits in a menu, the finger shows where (Raphael, 2026-12-10).
                     // Then the chest lesson (Raphael, 2026-12-11), then the first-time hints.
-                    ?: if (showMap) (if (pinUp) Tutorial.pinHint(ctx) else null)
-                    else if (tutPaused) null else Tutorial.chestHint(ctx, chestsPending) ?: Tutorial.infusionHint(ctx, place, chestsPending) ?: Tutorial.areaEmptyHint(ctx, areaEmpty) ?: Tutorial.firstHint(ctx, inv = invNew, story = storyNew.isNotEmpty(),
+                    ?: if (showMap) (Tutorial.teaHint(ctx, place, true) ?: if (pinUp) Tutorial.pinHint(ctx) else null)
+                    else if (tutPaused || mendPending) null else Tutorial.chestHint(ctx, chestsPending) ?: Tutorial.infusionHint(ctx, place, chestsPending) ?:
+                        Tutorial.teaLockedHint(ctx, place) ?: Tutorial.teaHint(ctx, place, false) ?: Tutorial.areaEmptyHint(ctx, areaEmpty) ?: Tutorial.firstHint(ctx, inv = invNew, story = storyNew.isNotEmpty(),
                         kinds = newDiscIds.mapNotNull { Discoveries.byId(it)?.kind }.toSet(), craft = craftNew, steps = stepsNew, log = logNew)
             }
             // A window that waits for the player holds her in her slow front idle (Raphael, 2026-12-10).

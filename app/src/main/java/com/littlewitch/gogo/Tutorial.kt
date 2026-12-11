@@ -290,6 +290,60 @@ object Tutorial {
             "Gogo drank the Turquoise Infusion and purified a red crystal on the spot. As it turned turquoise, its magic flowed back into the roots, and the Lantern Grove was green again."))
     }
 
+    // ---- Back to the Tea Garden (Raphael, 2026-12-11: completionists will want to finish it, so show them how to
+    // teleport home). Once, the first time Gogo has enough turquoise for the garden's next stage while she is away from
+    // Kamouhnarimon. Map (opened on Kamouhnarimon's card), then the Tea Garden tile, then the Mending Circle card.
+    const val TEA_LESSON = "teaBack"
+    private val TEA: Place get() = Places.TEA_GARDEN
+
+    /** The lesson is running (started, and the Mending Circle card not tapped yet). */
+    fun teaLessonOn(ctx: Context) = flag(ctx, "teaGo") && !seenFirst(ctx, TEA_LESSON)
+
+    private fun teaReady(ctx: Context): Boolean {
+        val cost = Mend.cost(ctx, TEA) ?: return false
+        return Mend.blocker(ctx, TEA) == null && GogoLog.turquoiseCrystals(ctx) >= cost
+    }
+
+    fun teaHint(ctx: Context, place: Place, mapOpen: Boolean): Hint? {
+        if (!done(ctx) || seenFirst(ctx, TEA_LESSON)) return null
+        if (!flag(ctx, "teaGo")) {
+            // Not before the Mouhtsue lessons are over, not on a Trail, not at home already.
+            val lessonsOver = !infusionOn(ctx) && (flag(ctx, "infDone") || Mend.full(ctx, GROVE)) && chestLessonDone(ctx)
+            if (!lessonsOver || place == Places.TRAIL || Atlas.locationOf(place)?.id == Atlas.HOME_ID || !teaReady(ctx)) return null
+            setFlag(ctx, "teaGo")
+        }
+        // The crystals went elsewhere (a brew): the lesson ends quietly; the Quest still shows the goal.
+        if (!teaReady(ctx)) { seeFirst(ctx, TEA_LESSON); return null }
+        val cost = Mend.cost(ctx, TEA) ?: 0
+        val stress = listOf("Gogo", "teleport", "for free")
+        return when {
+            place == TEA -> if (mapOpen) null else Hint("mend", "Gogo is back in the Tea Garden!\nThe tea bushes are still under the ash.",
+                "Tap Sweep away the ash!", bold = stress)
+            mapOpen -> Hint("scene:${TEA.id}", "This is Kamouhnarimon, Gogo's home!\nGogo can teleport to any open place, for free!",
+                "Tap the Tea Garden!", side = true, bold = stress)
+            else -> Hint("map", "Gogo has $cost turquoise crystals!\nThe Tea Garden in Kamouhnarimon still needs help.\nLet's teleport back home!",
+                "Open the map!", bold = stress)
+        }
+    }
+
+    /** The Tea Garden's last stage waits for the story (Raphael's text, 2026-12-11). Shown once, the first time. */
+    const val TEA_LOCKED = "teaLocked"
+    fun teaLockedHint(ctx: Context, place: Place): Hint? =
+        if (!done(ctx) || place != TEA || seenFirst(ctx, TEA_LOCKED) || Mend.stage(ctx, TEA) != Mend.STAGES - 1 ||
+            Mend.storyBlocker(ctx, TEA) == null) null
+        else Hint(null, "The Tea Garden still needs help!\nMake sure to come back later to remove the ash of the volcano.\nMore secrets are still sleeping beneath...",
+            ok = "Got it", first = TEA_LOCKED, modal = true, spot = "mend", bold = listOf("More secrets are still sleeping beneath"))
+
+    // ---- What goes on with the game closed (Raphael, 2026-12-11): told once in the tutorial, right after the snacks,
+    // before the last stretch asks the player to walk.
+    const val AWAY_HINT = "awayRules"
+    private fun awayHint(ctx: Context): Hint = Hint(null,
+        "Gogo keeps going when the game is closed!\nYour real steps always count, even with the game closed.\n" +
+            (if (Signals.hasUsageAccess(ctx)) "Your phone time counts as study time for Focus." else "Share your screen time in Settings, and your phone time counts as study time too.") +
+            "\n\nGogo's own steps in Explore only count while the game is open.\nSo walk with your phone, and come back to see what she found!",
+        ok = "Got it", first = AWAY_HINT, modal = true, right = true,
+        bold = listOf("real steps", "phone time", "study time", "only count while the game is open"))
+
     /** The line at the top of the Craft window during the infusion lesson. */
     fun infusionNote(ctx: Context): String? = when {
         !infusionOn(ctx) -> null
@@ -530,7 +584,7 @@ object Tutorial {
             Step.Craft -> if (mapOpen) null else Hint("craft", "Next stop: Mouhtsue, two valleys away!\nGogo needs food for the road.\nShe has everything for 3 trail snacks!",
                 "Open Craft and make 3 trail snacks!", right = true, bold = listOf("Gogo"),
                 explain = "Craft turns what Explore finds into teas, potions and snacks!\nBrews usually take Focus time.\nThese snacks are ready at once!")
-            Step.LastLeg -> if (mapOpen || legRead(ctx)) null else Hint(null,
+            Step.LastLeg -> if (mapOpen || legRead(ctx)) null else if (!seenFirst(ctx, AWAY_HINT)) awayHint(ctx) else Hint(null,
                 "The snacks carried Gogo 1,500 steps along the ley line! Only $LEG steps left to Mouhtsue.",
                 "Walk with your phone, or shake it!",
                 ok = "Let's go!", modal = true, diagram = true, right = true,

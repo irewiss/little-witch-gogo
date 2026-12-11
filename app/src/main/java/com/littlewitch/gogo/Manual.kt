@@ -208,7 +208,7 @@ object Manual {
             ), opens = { ctx, _ -> afterTutorial(ctx) }),
 
         Page("pouic", "Companions", R.drawable.ui_ic_star,
-            "Companions are animals that choose to travel with Gogo. Pouic the otter is the first.",
+            "Companions are animals that choose to travel with Gogo. Pouic the otter is the first, and many more will join along the way.",
             listOf(
                 Block.P("Pouic joins her once she has walked 3,000 steps in all, idle or real. After that she follows Gogo on the Trails and around the Scenes."),
                 Block.P("When a companion joins, a story page tells how they met, then a \"Companion unlocked!\" window shows them. Every companion you have met is kept in the Inventory, under the crystals."),
@@ -218,7 +218,7 @@ object Manual {
         Page("rest", "Resting, notes and visits", R.drawable.ui_ic_quill,
             "Gogo's life goes on while the app is closed.",
             listOf(
-                Block.P("When the phone is charging, she naps. Your steps and screen time still count while the app is closed, and she catches up the next time you open it."),
+                Block.P("When the phone is charging, she naps. Your steps and screen time still count while the app is closed, and she catches up the next time you open it. Her own idle steps in Explore only count while the app is open."),
                 Block.P("If you have been away for more than 30 minutes, a \"While you were away\" scroll tells you what she did."),
                 Block.P("She sends you at most one note a day, between 11:00 and 20:00, and only when you haven't opened the app for 5 hours. You can turn the note off in Settings."),
                 Block.Says("I don't like being ignored. One note a day is my limit, I promise."),

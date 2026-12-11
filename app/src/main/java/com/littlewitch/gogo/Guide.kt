@@ -76,7 +76,7 @@ object Guide {
         if (stage < Mend.STAGES) {
             val cost = Mend.cost(ctx, tea) ?: 0
             val last = stage == Mend.STAGES - 1
-            out += Step("Mend the Tea Garden (stage ${stage + 1} of ${Mend.STAGES})", Atlas.HOME_ID, listOfNotNull(
+            out += Step("Finish the Tea Garden (stage ${stage + 1} of ${Mend.STAGES})", Atlas.HOME_ID, listOfNotNull(
                 "Get $cost turquoise crystals: purify red crystals in Focus.",
                 if (last) "Bring the three Tea Seeds and remember the two people." else null,
                 "Teleport to the Tea Garden in Kamouhnarimon and tap its card at the top left."))
@@ -106,6 +106,10 @@ object Guide {
     private fun mendHere(ctx: Context, place: Place, mode: Mode, chests: Int, researchDone: Boolean): Here? {
         if (!Mend.mendable(place)) return null
         val cost = Mend.cost(ctx, place) ?: return null
+        // The Tea Garden's last stage waits for the story: say so instead of showing nothing (Raphael, 2026-12-11).
+        if (place == Places.TEA_GARDEN && Mend.stage(ctx, place) == Mend.STAGES - 1 && Mend.storyBlocker(ctx, place) != null)
+            return Here("Come back later", listOf("The last of the ash covers something old.", "More secrets are still sleeping beneath..."),
+                "The last stage needs the three Tea Seeds and the two people Gogo remembers. See the Quest.", doing = false)
         if (Mend.storyBlocker(ctx, place) != null) return null
         val dmg = Mend.damage(place)
         val turq = GogoLog.turquoiseCrystals(ctx)
