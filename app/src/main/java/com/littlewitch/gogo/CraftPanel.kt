@@ -25,6 +25,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -49,7 +51,9 @@ private val Short = Color(0xFFB3261E)
 fun CraftPanel(tick: Int, turquoise: Int, onBrew: (Recipe) -> Unit, onUse: (Recipe) -> Unit, onClose: () -> Unit,
                focus: Recipe? = null, onItem: (String) -> Unit = {},
                /** The crafting lesson's line, shown at the top of the recipes, and the recipe it is about. */
-               tutorialNote: String? = null, tutorialFocus: Recipe? = null) {
+               tutorialNote: String? = null, tutorialFocus: Recipe? = null,
+               /** The lesson wants Use on the shelf now (else Brew on the recipe): the small finger points there. */
+               tutorialUse: Boolean = false) {
     val ctx = LocalContext.current
     val brewing = remember(tick) { Craft.brewing(ctx) }
     val left = remember(tick) { Craft.brewLeft(ctx) }
@@ -94,6 +98,7 @@ fun CraftPanel(tick: Int, turquoise: Int, onBrew: (Recipe) -> Unit, onUse: (Reci
                             Text("${r.name}${if (n > 1) " ×$n" else ""}", color = Parch.Ink, fontSize = 13.sp, fontWeight = FontWeight.Bold, style = Lnum)
                             Text(r.effectText, color = Parch.Accent, fontSize = 11.sp, style = Lnum)
                         }
+                        if (r == tutorialFocus && tutorialUse) TapFinger()
                         SmallButton("Use", true, glow = r == tutorialFocus) { onUse(r) }
                     }
                 }
@@ -127,7 +132,7 @@ fun CraftPanel(tick: Int, turquoise: Int, onBrew: (Recipe) -> Unit, onUse: (Reci
                     LazyColumn(state = list, verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(end = 10.dp)) {
                         itemsIndexed(order) { _, r ->
                             RecipeCard(r, Craft.known(ctx, r, found), have, turquoise, brewing == null, r == focus || r == tutorialFocus, onItem,
-                                tutorial = r == tutorialFocus) { onBrew(r) }
+                                tutorial = r == tutorialFocus, point = r == tutorialFocus && !tutorialUse) { onBrew(r) }
                         }
                     }
                     ScrollBar(list, Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(5.dp))
@@ -160,6 +165,20 @@ private fun ScrollBar(list: androidx.compose.foundation.lazy.LazyListState, modi
     }
 }
 
+/**
+ * A small pointing finger just left of the button the crafting lesson wants tapped (Raphael, 2026-12-11). It bobs
+ * toward the button like the big tutorial finger, and goes away when the lesson moves on.
+ */
+@Composable
+private fun TapFinger() {
+    val t = androidx.compose.animation.core.rememberInfiniteTransition(label = "tapFinger")
+    val dx by t.animateFloat(initialValue = 0f, targetValue = 5f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            animation = androidx.compose.animation.core.tween<Float>(500),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse), label = "dx")
+    Text("👉", fontSize = 20.sp, modifier = Modifier.padding(end = 2.dp).offset { androidx.compose.ui.unit.IntOffset(dx.dp.roundToPx(), 0) })
+}
+
 @Composable
 private fun SmallButton(text: String, enabled: Boolean, glow: Boolean = false, onClick: () -> Unit) {
     Text(text, color = if (enabled) HudCream else Parch.Ink.copy(alpha = 0.4f), fontSize = 13.sp, fontWeight = FontWeight.Bold,
@@ -172,7 +191,7 @@ private fun SmallButton(text: String, enabled: Boolean, glow: Boolean = false, o
 
 @Composable
 private fun RecipeCard(r: Recipe, known: Boolean, have: Map<String, Int>, turquoise: Int, cauldronFree: Boolean, focused: Boolean,
-                       onItem: (String) -> Unit, tutorial: Boolean = false, onBrew: () -> Unit) {
+                       onItem: (String) -> Unit, tutorial: Boolean = false, point: Boolean = false, onBrew: () -> Unit) {
     val ctx = LocalContext.current
     val left = remember(r, have, cauldronFree) { Craft.leftToday(ctx, r) }
     val short = r.ingredients.any { (id, n) -> (have[id] ?: 0) < n } || turquoise < r.turquoise || (left == 0 && !tutorial)
@@ -232,6 +251,7 @@ private fun RecipeCard(r: Recipe, known: Boolean, have: Map<String, Int>, turquo
         if (known) {
             Spacer(Modifier.width(6.dp))
             val can = cauldronFree && !short
+            if (point && can) TapFinger()
             SmallButton(if (!cauldronFree) "Busy" else "Brew", can, glow = tutorial) { if (can) onBrew() else why = true }
         }
     }

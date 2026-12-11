@@ -217,8 +217,8 @@ object Tutorial {
     const val CHEST_HINT = "chests"
     fun chestHint(ctx: Context, waiting: Int): Hint? =
         if (!done(ctx) || chestLessonDone(ctx) || waiting <= 0) null
-        else Hint("steps", "Your steps have earned chests! The 1,530 steps Gogo walked to Mouhtsue passed the 500, 1,000 and 1,500 marks, and each mark gives a chest. Chests hold red crystals.",
-            "Open Steps and tap each chest to open it.", ok = "Open Steps", side = true, first = CHEST_HINT, modal = true)
+        else Hint("steps", "Your steps earned chests! Every 500 steps gives one chest. Chests hold red crystals!",
+            "Open Steps and tap each chest.", ok = "Open Steps", side = true, first = CHEST_HINT, modal = true)
 
     /** How long a tutorial search takes: 2 seconds in the Atelier, half a minute in the other Scenes. */
     fun searchMs(p: Place): Long = if (p == Places.ATELIER) 2_000L else 30_000L
@@ -346,17 +346,17 @@ object Tutorial {
      */
     fun firstHint(ctx: Context, inv: Boolean, story: Boolean, kinds: Collection<DKind>, craft: Boolean, steps: Boolean, log: Boolean): Hint? {
         if (!done(ctx)) return null
-        fun h(target: String, id: String, words: String) = Hint(target, words, "Tap it to look.", ok = "Got it", side = true, first = id)
+        fun h(target: String, id: String, words: String) = Hint(target, words, "Tap it to have a look.", ok = "Got it", side = true, first = id)
         val kind = kinds.firstOrNull { !seenFirst(ctx, "d_${it.name}") }
         return when {
             Companions.newIds(ctx).isNotEmpty() && Companions.pending(ctx) == null && !seenFirst(ctx, "comp") -> h("inv", "comp",
-                "A companion has joined Gogo. Every companion you meet is kept in the Inventory, under the crystals.")
-            inv && !seenFirst(ctx, "inv") -> h("inv", "inv", "Gogo found something new. Everything she finds goes in the Inventory, with a red dot until you look at it.")
-            story && !seenFirst(ctx, "story") -> h("grim", "story", "A new page of the story is written. You can read the whole story again in the Grimoire, under Story.")
-            kind != null -> h("grim", "d_${kind.name}", "Gogo has her first ${kind.label.lowercase()}. ${kind.plural} are kept in the Grimoire.")
-            craft && !seenFirst(ctx, "craft") -> h("craft", "craft", "Something is ready in Craft. Finished brews wait on the shelf until you use them.")
-            steps && !seenFirst(ctx, "steps") -> h("steps", "steps", "Your steps today, and the chests they earn, are in Steps.")
-            log && !seenFirst(ctx, "log") -> h("log", "log", "Everything Gogo does is written in the Log: walks, finds, chests and research.")
+                "A new companion joined Gogo! You can find her in the Inventory, under the crystals.")
+            inv && !seenFirst(ctx, "inv") -> h("inv", "inv", "Gogo found something new! Her finds are in the Inventory. A red dot shows what you haven't seen yet.")
+            story && !seenFirst(ctx, "story") -> h("grim", "story", "A new story page is written! Read it in the Grimoire, under Story.")
+            kind != null -> h("grim", "d_${kind.name}", "Gogo has her first ${kind.label.lowercase()}! ${kind.plural} are kept in the Grimoire.")
+            craft && !seenFirst(ctx, "craft") -> h("craft", "craft", "Something is ready in Craft! Finished brews wait on the shelf until you use them.")
+            steps && !seenFirst(ctx, "steps") -> h("steps", "steps", "Your steps today and the chests they earn are in Steps!")
+            log && !seenFirst(ctx, "log") -> h("log", "log", "The Log keeps everything Gogo does: walks, finds, chests and research!")
             else -> null
         }
     }
@@ -376,10 +376,17 @@ object Tutorial {
 
     // The Focus/Explore switch is the core of the game (Raphael, 2026-12-10): every step that uses it says what the
     // mode does, where you are, and the same core line, the way cozy games repeat their one main rule.
-    private const val EXPLORE_DOES = "In Explore, Gogo searches the place she is in and finds things for you: red crystals, ingredients, and the ways to new places. Your steps count, and so does time with the app open in Explore."
-    private const val FOCUS_DOES = "In Focus, Gogo studies and purifies the red crystals that Explore found. Time with the app open in Focus is her study time."
-    const val CORE = "Explore finds. Focus purifies. Switching between the two is how you play."
-    private fun you(p: Place) = if (p == Places.ATELIER) "You're in the Atelier, Gogo's home." else "You're in ${short(p)}."
+    private const val EXPLORE_DOES = "In Explore, Gogo searches the place she is in! She finds red crystals, ingredients and the way to new places. Your steps help her, and so does time with the game open."
+    private const val FOCUS_DOES = "In Focus, Gogo studies and purifies the red crystals Explore found! Time with the game open in Focus is her study time."
+    const val CORE = "Explore finds. Focus purifies. Switch between the two to play!"
+    private fun you(p: Place) = if (p == Places.ATELIER) "This is the Atelier, Gogo's home!" else "You're in ${short(p)}."
+    // What a mode does is said once, the first time it is used (Explore in the Atelier, Focus in the Cave); after that
+    // only the short core line comes back (Raphael, 2026-12-11: don't repeat explanations already given).
+    private fun firstTime(p: Place, m: Mode) = when {
+        m == Mode.EXPLORE && p == Places.ATELIER -> EXPLORE_DOES
+        m == Mode.FOCUS && p == Places.CAVE -> FOCUS_DOES
+        else -> ""
+    }
     private fun around(p: Place) = if (p == Places.TEA_GARDEN) "the garden" else "the room"
 
     private fun short(p: Place) = p.name.replaceFirst("The ", "the ")
@@ -389,56 +396,56 @@ object Tutorial {
         if (!Chapter.done(ctx, "1")) return null
         val st = step(ctx) ?: return null
         fun goTo(p: Place, why: String): Hint =
-            if (mapOpen) Hint("scene:${p.id}", why, "Tap ${short(p)} to go there.", side = true)
+            if (mapOpen) Hint("scene:${p.id}", why, "Tap ${short(p)}.", side = true)
             else Hint("map", why, "Open the map.")
         return when (st) {
             is Step.Search -> {
                 val p = st.at
-                if (place != p) return goTo(p, if (p == MOUHTSUE_FIRST) "Gogo reached Mouhtsue. Its first place is ${short(p)}. Teleport her there through its Magic Circle."
-                    else "The way to ${short(p)} is open. Let's go and look.")
+                if (place != p) return goTo(p, if (p == MOUHTSUE_FIRST) "Gogo reached Mouhtsue! Its first place is ${short(p)}. Teleport her there!"
+                    else "The way to ${short(p)} is open! Let's go and see.")
                 if (mapOpen) return null
                 if (mode != Mode.EXPLORE) return Hint("mode",
-                    if (p == MOUHTSUE_FIRST) "${you(p)} Red crystal grows thick in Mouhtsue, and one has grown over the way to the next place."
-                    else "${you(p)} A red crystal is hidden somewhere ${if (p == Places.ATELIER) "in this room" else "here"}.",
-                    "Press Explore.", atX = 0.75f, mode = Mode.EXPLORE, explain = EXPLORE_DOES)
+                    if (p == MOUHTSUE_FIRST) "${you(p)} A red crystal blocks the way to the next place."
+                    else "${you(p)} A red crystal is hidden ${if (p == Places.ATELIER) "in this room" else "here"}.",
+                    "Press Explore.", atX = 0.75f, mode = Mode.EXPLORE, explain = firstTime(p, Mode.EXPLORE))
                 // Never ask for a mode that is already on (Raphael, 2026-12-10): Explore is still on from the last
                 // search, so she starts this one by herself, and the window says so.
-                return Hint(null, "${you(p)} Explore is on, so Gogo is already searching for its red crystal. The bar above the switch shows how close she is.",
-                    mode = Mode.EXPLORE, explain = EXPLORE_DOES)
+                return Hint(null, "${you(p)} Explore is on, so Gogo is already searching! The bar above the switch shows how close she is.",
+                    mode = Mode.EXPLORE, explain = firstTime(p, Mode.EXPLORE))
             }
             is Step.Purify -> {
                 val p = st.at
-                if (place != p) return goTo(p, "The red crystal from ${short(p)} is still in my bag. Let's go back there and purify it.")
+                if (place != p) return goTo(p, "The red crystal from ${short(p)} is still in Gogo's bag. Go back there to purify it!")
                 if (mapOpen) return null
                 if (mode != Mode.FOCUS) return Hint("mode",
-                    if (p == Places.CAVE) "Gogo found the red crystal of the Glowing Cave. A red crystal holds magic it took from the place where it grew. When Gogo purifies it, it turns turquoise and the magic flows back out. Purify this one here, and it will clean the cave."
-                    else if (p == MOUHTSUE_FIRST) "Gogo found the red crystal that had grown over the way out of ${short(p)}. Purify it here, and the way to the next place opens. That is how you open new places from now on."
-                    else "Gogo found the red crystal of ${short(p)}. Purify it here, and ${short(p)} will be clean again.",
-                    "Press Focus.", atX = 0.25f, mode = Mode.FOCUS, explain = FOCUS_DOES)
-                return Hint(null, if (p == MOUHTSUE_FIRST) "${you(p)} Focus is on, so Gogo is purifying the red crystal. Watch the bar above the switch."
-                    else "${you(p)} Focus is on, so Gogo is purifying its red crystal. Watch the bar above the switch, and ${around(p)} around the Magic Circle.",
-                    mode = Mode.FOCUS, explain = FOCUS_DOES)
+                    if (p == Places.CAVE) "Gogo found the cave's red crystal! Red crystals steal magic from the place they grow in. Purify it here to give the magic back and clean the cave."
+                    else if (p == MOUHTSUE_FIRST) "Gogo found the red crystal blocking the way! Purify it here to open the next place. This is how you open new places from now on."
+                    else "Gogo found the red crystal of ${short(p)}! Purify it here to clean ${short(p)}.",
+                    "Press Focus.", atX = 0.25f, mode = Mode.FOCUS, explain = firstTime(p, Mode.FOCUS))
+                return Hint(null, if (p == MOUHTSUE_FIRST) "${you(p)} Focus is on, so Gogo is purifying! Watch the bar above the switch."
+                    else "${you(p)} Focus is on, so Gogo is purifying! Watch the bar above the switch, and ${around(p)} around the Magic Circle.",
+                    mode = Mode.FOCUS, explain = firstTime(p, Mode.FOCUS))
             }
             // The road to Mouhtsue: the Craft window has its own note while it is open (CraftPanel's tutorial line).
-            Step.Craft -> if (mapOpen) null else Hint("craft", "Mouhtsue is two valleys away, and it is still in the fog. Gogo needs food for the road. There are ingredients for three trail snacks in her bag.",
+            Step.Craft -> if (mapOpen) null else Hint("craft", "Next stop: Mouhtsue, two valleys away! Gogo needs food for the road. She has what she needs for 3 trail snacks.",
                 "Open Craft and make 3 trail snacks.",
-                explain = "Crafting turns what Explore finds into teas, potions and snacks. Later, a brew bubbles while Gogo is in Focus. For this lesson, each snack is ready at once.")
+                explain = "Craft turns what Explore finds into teas, potions and snacks! Brews usually take Focus time, but these snacks are ready at once.")
             Step.LastLeg -> if (mapOpen || legRead(ctx)) null else Hint(null,
-                "Gogo walks from one Location to the next along a ley line. The snacks carried her 1,500 steps toward Mouhtsue. She has $LEG steps left to go.",
-                "Shake your phone or walk with it to bring her there.",
+                "The snacks carried Gogo 1,500 steps along the ley line! Only $LEG steps left to Mouhtsue.",
+                "Walk with your phone, or shake it, to bring her there!",
                 ok = "Let's go!", modal = true, diagram = true,
-                explain = "Snacks help on the way, but most of a ley line is walked. Every step you take with your phone moves her on. If you can't walk, shake the phone: each shake is a few steps. In Explore, she also walks on by herself, slowly.")
-            Step.Eat -> if (mapOpen) null else Hint("craft", "The snacks are on the shelf. Each one carries Gogo a stretch of the ley line toward Mouhtsue.",
-                "Open Craft and give her the snacks: tap Use on the shelf.")
+                explain = "Every step you take with your phone moves Gogo on! Each shake gives a few steps. In Explore, she also walks slowly by herself.")
+            Step.Eat -> if (mapOpen) null else Hint("craft", "Each snack gives Gogo 500 steps right away! Every step brings her closer to Mouhtsue.",
+                "Open Craft and tap the Use button on each snack.")
         }
     }
 
     /** The line at the top of the Craft window during the crafting lesson, or null. */
     fun craftNote(ctx: Context): String? = when (step(ctx)) {
-        Step.Craft -> "Tap Brew on the trail snack. Make three (${snacksMade(ctx)} of $SNACKS so far). For this lesson each one is ready at once."
-        Step.Eat -> "Now give Gogo the snacks: tap Use on the shelf (${snacksEaten(ctx)} of $SNACKS eaten). Each one carries her a stretch of the ley line toward Mouhtsue."
-        Step.LastLeg -> "Gogo has $LEG steps left to Mouhtsue. Close Craft to see how to finish the way."
-        is Step.Search -> if (!flag(ctx, "mArrived")) "Mouhtsue is open! Close Craft and open the map to go there." else null
+        Step.Craft -> "Tap Brew on the trail snack 3 times (${snacksMade(ctx)} of $SNACKS made)."
+        Step.Eat -> "Now tap Use on each snack (${snacksEaten(ctx)} of $SNACKS eaten). Each one gives Gogo 500 steps!"
+        Step.LastLeg -> "Only $LEG steps left to Mouhtsue! Close Craft to see how to get there."
+        is Step.Search -> if (!flag(ctx, "mArrived")) "Mouhtsue is open! Close Craft and open the map." else null
         else -> null
     }
 }
@@ -551,7 +558,8 @@ fun TutorialOverlay(hint: Tutorial.Hint, gogoX: Float? = null, onMap: Boolean = 
                     modifier = Modifier.fillMaxWidth())
                 if (last && hint.action.isNotEmpty()) {
                     Spacer(Modifier.height(4.dp))
-                    Text(hint.action, color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = fs)
+                    Text("→ " + hint.action, color = CallInk, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = fs,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 }
                 if (!last) {
                     Spacer(Modifier.height(6.dp))
@@ -592,7 +600,7 @@ fun TutorialOverlay(hint: Tutorial.Hint, gogoX: Float? = null, onMap: Boolean = 
 fun TutorialQuest(ctx: Context) {
     Text("Clean up Kamouhnarimon", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp)
     Spacer(Modifier.height(4.dp))
-    Text(keyWords("Each place here hides one red crystal. Explore finds it and opens the way to the next place. Focus purifies it, and that cleans the place. The Trails open once every place is clean."),
+    Text(keyWords("Each place here hides a red crystal. Explore finds it and opens the next place. Focus purifies it and cleans the place. Clean every place to open the Trails!"),
         color = Parch.Ink, fontFamily = Cormorant, fontSize = 16.sp, lineHeight = 19.sp)
     GoalsHeading("Steps")
     QuestGoals(ctx)
@@ -619,7 +627,9 @@ private fun QuestGoals(ctx: Context) {
             Text(p.name.removePrefix("The "), color = if (found && clean) Parch.Title.copy(alpha = 0.6f) else Parch.Title,
                 fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 17.sp, modifier = Modifier.weight(1f))
             cell(found)
-            cell(if (purify) Tutorial.clean(ctx, p) else null)
+            // The Atelier was never purified, but it starts clean: once its crystal is found, its row is all green
+            // like the others (Raphael, 2026-12-11).
+            cell(if (purify) Tutorial.clean(ctx, p) else found)
         }
     }
     androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().padding(bottom = 2.dp), verticalAlignment = Alignment.Bottom) {
@@ -646,10 +656,10 @@ fun TutorialQuestDone(ctx: Context) {
     Spacer(Modifier.height(4.dp))
     Text("The real journey starts now", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp)
     val parts = buildList {
-        add("From now on, your steps and your Focus time count: they raise Gogo's levels, grow the ley lines and fill her bag.")
-        add("The 3 trail snacks and the last 30 steps add up to 1,530 steps, and they count as steps you walked today. They have earned today's first chests. The next window shows you how to open them.")
-        add("From now on, Focus and Explore are yours to use as you like. The Trails are open, and Mouhtsue has more places to open.")
-        add("If you forget how something works, the \"?\" button beside the Focus and Explore switch explains it.")
+        add("From now on, your steps and Focus time raise Gogo's levels, grow the ley lines and fill her bag!")
+        add("Your 1,530 tutorial steps count for today, and they earned your first chests! The next window shows how to open them.")
+        add("Use Focus and Explore as you like. The Trails are open, and Mouhtsue has more places to open!")
+        add("Forgot how something works? Tap the \"?\" button beside the Focus and Explore switch.")
     }
     parts.forEach { Text(keyWords("· $it"), color = Parch.Ink, fontFamily = Cormorant, fontSize = 16.sp, lineHeight = 19.sp) }
     GoalsHeading("What you did")
@@ -673,7 +683,7 @@ fun TutorialRoad(ctx: Context) {
 }
 
 // Matches the flow since 2026-12-11: snacks, then walk or shake the last stretch; arriving ends the tutorial.
-private const val ROAD_TEXT = "Mouhtsue is a forest town two valleys away, and it is still hidden in the fog. Gogo needs food for the road. Make three trail snacks in Craft and give them to Gogo. Each snack carries her 500 steps along the ley line. Then walk with your phone, or shake it, to bring her the rest of the way. When she reaches Mouhtsue, the tutorial is over."
+private const val ROAD_TEXT = "Mouhtsue is a forest town two valleys away, hidden in the fog. Make 3 trail snacks in Craft and give them to Gogo. Each snack gives her 500 steps along the ley line! Then walk with your phone, or shake it, for the rest of the way. When she reaches Mouhtsue, the tutorial is over."
 
 /** "Quest complete" for Kamouhnarimon: the next quest first, which starts when this closes, then the goals, all done. */
 @Composable
@@ -694,13 +704,13 @@ fun TutorialKamonDone(ctx: Context) {
  */
 val WALK_LESSON: List<Pair<String, String>> = listOf(
     "How Gogo travels" to
-        "Places on the map are joined by ley lines. To reach a new place, Gogo has to grow the ley line all the way there, and steps are what make it grow. On a Trail, the bar at the top shows how far the line has got. Tap it to see how many steps are left.",
+        "Places on the map are joined by ley lines. Steps make a ley line grow! When it reaches a new place, Gogo can go there. On a Trail, the bar at the top shows how far the line has grown. Tap it to see how many steps are left.",
     "Walking with your phone" to
-        "Your own steps are the fastest way. Every step you take with your phone counts for Gogo, and a quarter more on top. When the game feels you walking, it switches to Explore by itself, and Gogo walks with you. When you stop, she walks on for 2 or 3 minutes, then goes back to Focus.",
+        "Walking is the fastest way! Every step you take with your phone counts for Gogo, plus a quarter more. When you walk, the game switches to Explore and Gogo walks with you. When you stop, she walks 2 or 3 more minutes, then goes back to Focus.",
     "Where your steps come from" to
-        "The game counts your steps with your phone's own step counter. For that it needs the Physical activity permission. If you also allow Health Connect (where Samsung Health and Google Fit keep your steps), Gogo also gets the steps you walked while the game was closed, each on the right day. The game reads your step count and nothing else. Without the step permission, real walking doesn't count, but everything else still works.",
+        "The game uses your phone's step counter. It needs the Physical activity permission for that. Allow Health Connect too, and Gogo also gets the steps you walked while the game was closed! The game reads your step count and nothing else. Without the permission, walking doesn't count, but everything else works.",
     "When you aren't walking" to
-        "Explore keeps Gogo moving while the phone is still: about 67 steps a minute while the game is open, up to 6,000 a day. Focus grows the ley line too, more slowly: each minute of research adds 15 steps, up to 2 hours a day. Trail snacks from Craft give Explore 500 more steps for the day. Now, let's make Gogo some snacks for the road.",
+        "In Explore, Gogo keeps walking while your phone is still: about 67 steps a minute, up to 6,000 a day. Focus grows the ley line too, more slowly: 15 steps a minute, up to 2 hours a day. Trail snacks give 500 more steps! Now, let's make Gogo some snacks for the road.",
 )
 
 /** One page of the lesson, in the story window's style, with Next (and no way to close it before the end). */
@@ -735,7 +745,8 @@ fun tutorialPages(h: Tutorial.Hint): List<TutPage> {
         val out = mutableListOf<String>()
         for (sn in sentences) {
             val cur = out.lastOrNull()
-            if (cur != null && cur.length + sn.length < 120 && !cur.contains(". ")) out[out.lastIndex] = "$cur $sn" else out += sn
+            // Short sentences, one per line, up to three on a page (Raphael's style, 2026-12-11).
+            if (cur != null && cur.length + sn.length < 170 && cur.count { it == '\n' } < 2) out[out.lastIndex] = "$cur\n$sn" else out += sn
         }
         return out
     }

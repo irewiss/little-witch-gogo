@@ -2520,6 +2520,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 if (mode == Mode.EXPLORE) { Sound.play(Sound.Sfx.CLICK); brewAsk = r } else startBrew(r)
             }, tutorialNote = remember(craftTick, tutTick, atlasTick) { Tutorial.craftNote(ctx) },
             tutorialFocus = if (tutCraft == Tutorial.Step.Craft || tutCraft == Tutorial.Step.Eat) Craft.byId("trailSnack") else null,
+            tutorialUse = tutCraft == Tutorial.Step.Eat,
             onUse = { r ->
                 if (tutCraft == Tutorial.Step.Eat && r.id == "trailSnack") {
                     val walked = Tutorial.eatSnack(ctx)
@@ -2694,7 +2695,22 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             val cardUp = newDiscovery != null || newPlace != null || brewReady != null
             val tw = TutorialTargets.rects["tutwin"]
             val bnTop = 10.dp + belowBar + (if (cardUp) 64.dp else 0.dp)
-            val bnMod = if (tw != null) {
+            val dens = LocalDensity.current
+            val screenWdp = maxWidth
+            val bnMod = if (tw != null && with(dens) { tw.center.x.toDp() } < screenWdp / 2) {
+                // The window is on the left (small windows, and on the map): the note goes in the top right corner,
+                // right of the window, so it covers neither (Raphael, 2026-12-11: with the Small interface the window
+                // sits higher and hid the note). It keeps clear of the menu buttons and, on the map, of the close button.
+                val menu = TutorialTargets.rects["menu"]
+                val menuHigh = !showMap && menu != null && with(dens) { menu.top.toDp() } < bnTop + 52.dp
+                val endPad = when {
+                    showMap -> 64.dp
+                    menuHigh -> screenWdp - with(dens) { menu!!.left.toDp() } + 8.dp
+                    else -> 12.dp
+                }
+                val room = screenWdp - endPad - with(dens) { tw.right.toDp() } - 12.dp
+                Modifier.align(Alignment.TopEnd).padding(end = endPad, top = bnTop).widthIn(max = room.coerceAtLeast(160.dp))
+            } else if (tw != null) {
                 val leftEdge = 262.dp
                 val room = with(LocalDensity.current) { tw.left.toDp() } - leftEdge - 8.dp
                 Modifier.align(Alignment.TopStart).padding(start = leftEdge, top = maxOf(bnTop, 64.dp)).widthIn(max = room.coerceAtLeast(160.dp))
