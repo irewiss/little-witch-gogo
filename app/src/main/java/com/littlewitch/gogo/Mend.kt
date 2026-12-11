@@ -7,7 +7,7 @@ import androidx.compose.ui.graphics.ImageBitmap
  * The Mending Circle (Raphael, 2026-12-09; design doc "Gogo: the scene-unlock loop").
  * Every Scene except the Atelier and the Hidden Scenes starts under ash. Turquoise crystals set into the Scene's
  * Magic Circle clear it in three stages, outward from the circle. A fully mended Scene gives finds one rarity better.
- * The Tea Garden keeps its own paintings and its story: its last stage also needs the three cuttings and the two people.
+ * The Tea Garden keeps its own paintings and its story: its last stage also needs the three Tea Seeds and the two people.
  */
 object Mend {
     const val STAGES = 3
@@ -83,13 +83,18 @@ object Mend {
     /** What stops the next stage, in plain words, or null when Gogo can do it now. */
     fun blocker(ctx: Context, p: Place): String? {
         val c = cost(ctx, p) ?: return "This place is already restored."
-        if (p == Places.TEA_GARDEN) {
-            if (!Chapter.done(ctx, "2")) return "Gogo hasn't told you about the garden yet."
-            if (stage(ctx, p) == STAGES - 1 && !(Chapter.cuttings(ctx) == 3 && Chapter.peopleRemembered(ctx) == 2))
-                return "The last stage also needs the three tea cuttings and the two people Gogo remembers."
-        }
+        storyBlocker(ctx, p)?.let { return it }
         val have = GogoLog.turquoiseCrystals(ctx)
         if (have < c) return "Needs $c turquoise crystals. You have $have."
+        return null
+    }
+
+    /** What the story still needs before the next stage, apart from turquoise (only the Tea Garden has any). */
+    fun storyBlocker(ctx: Context, p: Place): String? {
+        if (p != Places.TEA_GARDEN || cost(ctx, p) == null) return null
+        if (!Chapter.done(ctx, "2")) return "Gogo hasn't told you about the garden yet."
+        if (stage(ctx, p) == STAGES - 1 && !(Chapter.cuttings(ctx) == 3 && Chapter.peopleRemembered(ctx) == 2))
+            return "The last stage also needs the three Tea Seeds and the two people Gogo remembers."
         return null
     }
 

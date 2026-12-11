@@ -39,6 +39,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -2229,6 +2231,40 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 }
             }
         }
+        // What to do in this Scene (Raphael, 2026-12-11: after the tutorial, players arrived in the Lantern Grove and
+        // didn't know what to do). Game-craft rule: always show the next concrete action. A hint at the top centre, the
+        // freest spot on every Scene; it never takes a tap, and steps aside while the player is already doing it.
+        val researchDone = researchToday >= GogoLog.RESEARCH_MAX_MIN
+        val hereJob = remember(place, mendTick, storyTick, crystals, mode, chestsPending, researchDone, outing) {
+            if (outing) null else Guide.here(ctx, place, mode, chestsPending, researchDone)
+        }
+        val tutOver = remember(tutTick, storyTick) { Tutorial.done(ctx) }
+        if (hereJob != null && !hereJob.doing && !panelOpen) {
+            val glow by rememberInfiniteTransition(label = "hereHint").animateFloat(0.45f, 1f,
+                infiniteRepeatable(tween(1400), RepeatMode.Reverse), label = "hereGlow")
+            Column(Modifier.align(Alignment.TopCenter).padding(top = 12.dp).widthIn(max = 330.dp)
+                .clip(RoundedCornerShape(12.dp)).background(Color.Black.copy(alpha = 0.55f))
+                .border(1.5.dp, Color(0xFF6FD0D0).copy(alpha = glow), RoundedCornerShape(12.dp))
+                .padding(horizontal = 12.dp, vertical = 6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("✦ ${hereJob.title.uppercase()}", color = Color(0xFF8FE3DF), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                Text(hereJob.action, color = Color.White, fontSize = 14.sp, lineHeight = 17.sp, fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.Center)
+            }
+        }
+        // The crystals in the bag, always on show after the tutorial (Raphael, 2026-12-11), left of the menu column.
+        if (tutOver && !panelOpen) {
+            Row(Modifier.align(Alignment.TopEnd).padding(top = 12.dp, end = 96.dp).clip(RoundedCornerShape(14.dp))
+                .background(HudBrown.copy(alpha = 0.88f)).border(1.5.dp, Gold.copy(alpha = 0.8f), RoundedCornerShape(14.dp))
+                .clickable { Sound.play(Sound.Sfx.CLICK); openInventory() }.padding(horizontal = 10.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Image(painterResource(R.drawable.ui_ic_crystal), "Red crystals", Modifier.size(22.dp), colorFilter = RedCrystal)
+                Text(" ${crystals.first}", color = HudCream, fontWeight = FontWeight.Bold, fontSize = 15.sp, style = TextStyle(fontFeatureSettings = "lnum"))
+                Spacer(Modifier.width(12.dp))
+                Image(painterResource(R.drawable.ui_ic_crystal), "Turquoise crystals", Modifier.size(22.dp))
+                Text(" ${crystals.second}", color = HudCream, fontWeight = FontWeight.Bold, fontSize = 15.sp, style = TextStyle(fontFeatureSettings = "lnum"))
+            }
+        }
         // On a Trail: where she's going, and how far. Hidden behind open windows (it peeked over the Crafting scroll).
         if (place == Places.TRAIL && !panelOpen) {
             val frac = if (dest != null && !trailExploring) ((outingSteps - trailStartSteps).toFloat() / TRAIL_STEPS).coerceIn(0f, 1f)
@@ -2326,6 +2362,9 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
             val purifyMin = remember(clockNow, crystals) { GogoLog.purifyMinutes(ctx).coerceIn(0, GogoLog.PURIFY_MIN) }
             val purifyBar = when {
                 tp != null -> (if (tp >= 1f) "The crystal is pure!" else "Purifying the red crystal") to tp
+                // Purifying runs on research minutes, so it stops with the daily Research cap: say so, not a frozen bar.
+                mode == Mode.FOCUS && crystals.first > 0 && !Tutorial.paused(ctx) && researchToday >= GogoLog.RESEARCH_MAX_MIN ->
+                    "Purifying paused · Research done for today" to purifyMin / GogoLog.PURIFY_MIN.toFloat()
                 mode == Mode.FOCUS && crystals.first > 0 && !Tutorial.paused(ctx) ->
                     "Purifying a red crystal · $purifyMin / ${GogoLog.PURIFY_MIN} min" to purifyMin / GogoLog.PURIFY_MIN.toFloat()
                 else -> null
@@ -2898,7 +2937,7 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                         else if (kamonDone) TutorialKamonDone(ctx)
                         else if (Tutorial.onRoad(ctx)) TutorialRoad(ctx)
                         else if (Tutorial.questActive(ctx)) TutorialQuest(ctx)
-                        else ChapterGoals(storyTick, onGive = {})
+                        else ChapterGoals(storyTick, onGive = {}, here = if (outing) null else Guide.here(ctx, place, mode, chestsPending, researchToday >= GogoLog.RESEARCH_MAX_MIN))
                     }
                     Spacer(Modifier.height(6.dp))
                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {

@@ -207,26 +207,30 @@ private fun Locked(title: String, hint: String) {
 
 /** The chapter card: the goal and its five parts. Also shown on its own when the chapter begins. */
 @Composable
-fun ChapterGoals(tick: Int, onGive: () -> Unit) {
+fun ChapterGoals(tick: Int, onGive: () -> Unit, here: Guide.Here? = null) {
     val ctx = LocalContext.current
     val lv = remember(tick) { Levels.research(GogoLog.researchMinutes(ctx, GogoLog.appMinutesToday(ctx))).level }
     Heading(Chapter.TITLE, Chapter.GOAL)
-    // Where to go next (Raphael, 2026-12-09): the first step, set apart, before the list.
+    // Where to go next (Raphael, 2026-12-09): the first step, set apart, before the list. The Scene Gogo is in comes
+    // first when it needs healing (Raphael, 2026-12-11): it is what the player can do right now, right here.
     val next = remember(tick, lv) { Guide.next(ctx, lv) }
-    if (next != null) NextStep(next.text)
+    if (here != null) HereStep(here) else if (next != null) NextStep(next)
     GoalList(tick, onGive)
-    val steps = remember(tick, lv) { Guide.chapterSteps(ctx, lv).drop(1) + Guide.afterChapter(ctx).let { a -> if (Guide.chapterSteps(ctx, lv).isEmpty()) a.drop(1) else a } }
+    val steps = remember(tick, lv, here) {
+        val skip = if (here != null) 0 else 1
+        Guide.chapterSteps(ctx, lv).drop(skip) + Guide.afterChapter(ctx).let { a -> if (Guide.chapterSteps(ctx, lv).isEmpty()) a.drop(skip) else a }
+    }
     if (steps.isNotEmpty()) {
         Spacer(Modifier.height(8.dp))
         Sub("Also to do")
-        steps.forEach { GuideLine(it.text) }
+        steps.forEach { GuideLine(it) }
     }
     val stories = remember(tick, lv) { Guide.stories(ctx, lv) }
     if (stories.isNotEmpty()) {
         Spacer(Modifier.height(8.dp))
         Sub("Stories waiting")
         Body("Gogo has something to say in these places. The Map marks them with a gold \"!\".", italic = true)
-        stories.forEach { GuideLine(it.text) }
+        stories.forEach { GuideLine(it) }
     }
     if (Chapter.complete(ctx)) {
         Spacer(Modifier.height(8.dp))
@@ -236,19 +240,69 @@ fun ChapterGoals(tick: Int, onGive: () -> Unit) {
 }
 
 @Composable
-private fun NextStep(text: String) {
+private fun NextStep(step: Guide.Step) {
     Column(Modifier.fillMaxWidth().padding(vertical = 6.dp).clip(RoundedCornerShape(10.dp)).background(Amber.copy(alpha = 0.16f))
         .border(1.5.dp, Amber, RoundedCornerShape(10.dp)).padding(horizontal = 10.dp, vertical = 6.dp)) {
         Text("NEXT STEP", color = Amber, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
-        Text(keyWords(text), color = Parch.Ink, fontSize = 15.sp, lineHeight = 19.sp, style = Lnum)
+        Text(keyWords(step.text), color = Parch.Ink, fontWeight = FontWeight.Bold, fontSize = 16.sp, lineHeight = 20.sp, style = Lnum)
+        step.how.forEach { HowLine(it) }
+    }
+}
+
+/** One instruction under a goal, behind a bent arrow (Raphael, 2026-12-11: the goal, then "go there, do this"). */
+@Composable
+private fun HowLine(text: String, call: Boolean = false) {
+    Row(Modifier.fillMaxWidth().padding(start = 6.dp, top = 2.dp)) {
+        Text(if (call) "➜" else "↳", color = if (call) CallInk else Amber, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(22.dp))
+        Text(if (call) androidx.compose.ui.text.AnnotatedString(text) else keyWords(text), color = if (call) CallInk else Parch.Ink,
+            fontWeight = if (call) FontWeight.Bold else FontWeight.Normal, fontSize = 15.sp, lineHeight = 19.sp, style = Lnum, modifier = Modifier.weight(1f))
+    }
+}
+
+/** The job in this Scene: the goal, how to do it, and the crystals counted out (Raphael, 2026-12-11). */
+@Composable
+private fun HereStep(h: Guide.Here) {
+    val ctx = LocalContext.current
+    val teal = Color(0xFF2C9C93)
+    Column(Modifier.fillMaxWidth().padding(vertical = 6.dp).clip(RoundedCornerShape(10.dp)).background(teal.copy(alpha = 0.12f))
+        .border(1.5.dp, teal, RoundedCornerShape(10.dp)).padding(horizontal = 10.dp, vertical = 7.dp)) {
+        Text("NEXT STEP · HERE", color = CallInk, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+        Text("${h.title} (stage ${h.stage + 1} of ${Mend.STAGES})", color = Parch.Ink, fontWeight = FontWeight.Bold, fontSize = 16.sp, lineHeight = 20.sp, style = Lnum)
+        HowLine(h.why)
+        HowLine("In Focus, Gogo purifies 1 red crystal into 1 turquoise crystal every ${GogoLog.PURIFY_MIN} minutes.")
+        HowLine("Stage ${h.stage + 1} needs ${h.cost} turquoise crystals.")
+        Spacer(Modifier.height(6.dp))
+        // The counters: what is in the bag, and how much of this stage is purified.
+        Row(Modifier.padding(start = 28.dp), verticalAlignment = Alignment.CenterVertically) {
+            Image(painterResource(R.drawable.ui_ic_crystal), null, Modifier.size(24.dp), colorFilter = RedCrystal)
+            Text(" ${h.red} red in the bag", color = Parch.Ink, fontWeight = FontWeight.Bold, fontSize = 15.sp, style = Lnum)
+            Spacer(Modifier.width(16.dp))
+            Image(painterResource(R.drawable.ui_ic_crystal), null, Modifier.size(24.dp))
+            Text(" ${minOf(h.turq, h.cost)} / ${h.cost} turquoise", color = if (h.turq >= h.cost) CallInk else Parch.Ink,
+                fontWeight = FontWeight.Bold, fontSize = 15.sp, style = Lnum)
+        }
+        if (h.red > 0 && h.turq < h.cost) {
+            val m = GogoLog.purifyMinutes(ctx).coerceIn(0, GogoLog.PURIFY_MIN)
+            Spacer(Modifier.height(4.dp))
+            Column(Modifier.padding(start = 28.dp)) {
+                Text("Next turquoise: $m / ${GogoLog.PURIFY_MIN} min of Focus", color = Parch.Ink.copy(alpha = 0.75f), fontSize = 13.sp, style = Lnum)
+                GoldBar(m / GogoLog.PURIFY_MIN.toFloat(), BarColor.TEAL, Modifier.widthIn(max = 260.dp), height = 8.dp)
+            }
+        }
+        Spacer(Modifier.height(4.dp))
+        HowLine(h.action, call = true)
     }
 }
 
 @Composable
-private fun GuideLine(text: String) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
-        Text("▸", color = Amber, fontSize = 14.sp, modifier = Modifier.width(18.dp))
-        Text(keyWords(text), color = Parch.Ink, fontSize = 14.5.sp, lineHeight = 19.sp, style = Lnum, modifier = Modifier.weight(1f))
+private fun GuideLine(step: Guide.Step) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
+        Row(Modifier.fillMaxWidth()) {
+            Text("▸", color = Amber, fontSize = 14.sp, modifier = Modifier.width(18.dp))
+            Text(keyWords(step.text), color = Parch.Ink, fontWeight = if (step.how.isEmpty()) FontWeight.Normal else FontWeight.Bold,
+                fontSize = 14.5.sp, lineHeight = 19.sp, style = Lnum, modifier = Modifier.weight(1f))
+        }
+        Column(Modifier.padding(start = 12.dp)) { step.how.forEach { HowLine(it) } }
     }
 }
 
@@ -274,12 +328,12 @@ fun GoalList(tick: Int, onGive: () -> Unit) {
             fontStyle = FontStyle.Italic, modifier = Modifier.padding(start = 24.dp, top = 2.dp))
         return
     }
-    Goal(complete || Chapter.done(ctx, "6"), "Grove tea cutting (Mouhtsue)")
-    Goal(complete || Chapter.done(ctx, "9s"), "Sky tea cutting (Fukuyamouh)")
-    Goal(complete || Chapter.done(ctx, "10"), "Temple tea cutting (Himouhji)")
+    Goal(complete || Chapter.done(ctx, "6"), "Grove Tea Seed (Lantern Grove, Mouhtsue)")
+    Goal(complete || Chapter.done(ctx, "9s"), "Sky Tea Seed (Sky Garden, Fukuyamouh)")
+    Goal(complete || Chapter.done(ctx, "10"), "Temple Tea Seed (Himouhji)")
     Goal(Chapter.peopleRemembered(ctx) == 2, "Remember two people (${Chapter.peopleRemembered(ctx)}/2)")
     // The turquoise goes in through the Tea Garden's Magic Circle (Mending Circle, 2026-12-09).
-    Goal(given >= Chapter.TURQUOISE_GOAL, "Mend the Tea Garden at its Magic Circle ($given/${Chapter.TURQUOISE_GOAL} turquoise, $turq in the purse)")
+    Goal(given >= Chapter.TURQUOISE_GOAL, "Mend the Tea Garden with turquoise crystals ($given / ${Chapter.TURQUOISE_GOAL} set in its Magic Circle, $turq in the bag)")
     if (!complete && Chapter.goalsDone(ctx)) Body("Everything is ready. Gogo will brew the first pot as soon as she is home.", italic = true)
 }
 

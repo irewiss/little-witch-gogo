@@ -73,7 +73,8 @@ private val KEY_WORDS: Regex by lazy {
     val fixed = listOf("Explore", "Focus", "red crystals?", "turquoise(?: crystals?)?", "crystals?", "Magic Circle", "ley lines?",
         "(?:trail )?snacks?", "Trails?", "chests?", "Inventory", "Grimoire", "Craft", "Steps", "Log", "Open map", "the map", "Quest",
         "(?:\\d[\\d,]*\\s)?steps", "purif(?:y|ies|ied|ying)", "Locations?", "Scenes?", "ingredients", "teas", "potions",
-        "brews?", "shelf", "Brew", "Use", "Teleport", "shake", "Physical activity", "Health Connect", "levels", "companions?")
+        "brews?", "shelf", "Brew", "Use", "Teleport", "shake", "(?:Grove |Sky |Temple )?Tea Seeds?", "Research level \\d+",
+        "Research", "Heal the grove", "Sweep away the ash", "Tidy and repair", "memor(?:y|ies)", "Physical activity", "Health Connect", "levels", "companions?")
     val places = (1..24).map { Atlas.name(it) } +
         (Atlas.playable.flatMap { it.scenes + listOfNotNull(it.hidden) } + listOf(Places.ATELIER, Places.TEA_GARDEN))
             .map { it.name.removePrefix("The ") }

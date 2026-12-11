@@ -72,9 +72,9 @@ object Loot {
         Item("wick", "Everlasting wick", Rarity.UNCOMMON, Source.WALK, "Still warm. Always warm.", home = setOf(8)),
         Item("seaGlass", "Sea glass", Rarity.COMMON, Source.WALK, "The sea gave it back, eventually.", home = setOf(11)),
         Item("nameStone", "Chiselled name stone", Rarity.RARE, Source.WALK, "A name used to be here.", home = setOf(14)),
-        Item("cuttingGrove", "Grove tea cutting", Rarity.RARE, Source.WALK, "From under the biggest lantern tree. It smells of pine smoke.", quest = true),
-        Item("cuttingSky", "Sky tea cutting", Rarity.RARE, Source.WALK, "From a floating island. Its leaves tilt toward the sun like they're listening.", quest = true),
-        Item("cuttingTemple", "Temple tea cutting", Rarity.RARE, Source.WALK, "Older than the village. Gogo carried it home with both hands.", quest = true),
+        Item("cuttingGrove", "Grove Tea Seed", Rarity.RARE, Source.WALK, "From under the biggest lantern tree. It smells of pine smoke.", quest = true),
+        Item("cuttingSky", "Sky Tea Seed", Rarity.RARE, Source.WALK, "From a floating island. Set it down and it rolls toward the sun.", quest = true),
+        Item("cuttingTemple", "Temple Tea Seed", Rarity.RARE, Source.WALK, "Older than the village. Gogo carried it home with both hands.", quest = true),
 
         // Studying: Basic
         Item("inkBlot", "Interesting ink blot", Rarity.BASIC, Source.STUDY, "Looks like a cat. Or a teapot."),
