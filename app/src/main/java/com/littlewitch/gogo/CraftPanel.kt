@@ -25,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -171,8 +172,10 @@ private fun ScrollBar(list: androidx.compose.foundation.lazy.LazyListState, modi
 @Composable
 private fun TapFinger() {
     val t = androidx.compose.animation.core.rememberInfiniteTransition(label = "tapFinger")
-    val dx by t.animateFloat(0f, 5f, androidx.compose.animation.core.infiniteRepeatable(
-        androidx.compose.animation.core.tween(500), androidx.compose.animation.core.RepeatMode.Reverse), label = "dx")
+    val dx by t.animateFloat(initialValue = 0f, targetValue = 5f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            animation = androidx.compose.animation.core.tween<Float>(500),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse), label = "dx")
     Text("👉", fontSize = 20.sp, modifier = Modifier.padding(end = 2.dp).offset { androidx.compose.ui.unit.IntOffset(dx.dp.roundToPx(), 0) })
 }
 
