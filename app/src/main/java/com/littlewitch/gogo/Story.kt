@@ -174,7 +174,7 @@ object Story {
             "Treasure! Thank you for walking with me!").pick()
         Anim.BREW_V2_OK, Anim.BREW_V2_FAIL, Anim.CRAFT_OK, Anim.CRAFT_FAIL, Anim.BOOK_SPELL, Anim.CIRCLE_SPELL, Anim.CHEER,
         Anim.TRIP, Anim.RUN, Anim.HOP_RUN, Anim.FLOAT, Anim.MIX_POTION_OK, Anim.MIX_POTION_FAIL,
-        Anim.TELEPORTING, Anim.POUIC_WALK_LEFT, Anim.POUIC_WALK_RIGHT, Anim.POUIC_IDLE, Anim.POUIC_SLEEP, Anim.POUIC_EAT, Anim.POUIC_POUNCE, Anim.POUIC_DANCE, Anim.POUIC_LOOK_LEFT, Anim.POUIC_LOOK_UP, Anim.POUIC_SNIFF, Anim.POUIC_GLANCE, Anim.DISCOVERY, Anim.CELEBRATE, Anim.CHEST -> ""
+        Anim.TELEPORTING, Anim.POUIC_WALK_LEFT, Anim.POUIC_WALK_RIGHT, Anim.POUIC_IDLE, Anim.POUIC_SLEEP, Anim.POUIC_EAT, Anim.POUIC_POUNCE, Anim.POUIC_DANCE, Anim.POUIC_SWAY, Anim.POUIC_LOOK_LEFT, Anim.POUIC_LOOK_UP, Anim.POUIC_SNIFF, Anim.POUIC_GLANCE, Anim.DISCOVERY, Anim.CELEBRATE, Anim.CHEST -> ""
     }
 
     fun chest(reds: Int): String = listOf(

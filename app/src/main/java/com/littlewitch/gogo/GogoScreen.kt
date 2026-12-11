@@ -569,6 +569,8 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
     var pouicHomeAnim by remember { mutableStateOf(Anim.POUIC_IDLE) }
     /** Pouic's last look around, so the next one is a different one. */
     var lastPouicLook by remember { mutableStateOf<Anim?>(null) }
+    /** Pouic's last dance, so the two dances take turns. */
+    var lastPouicDance by remember { mutableStateOf<Anim?>(null) }
     /** Frame of the dream cloud over sleeping Gogo, or -1 when there is none. */
     var cloudFrame by remember { mutableIntStateOf(-1) }
     fun pouicStart(fromX: Float) {
@@ -1768,14 +1770,18 @@ fun GogoScreen(resumeCount: Int, isResumed: Boolean = true, titleUp: Boolean = f
                 val move = when {
                     roll < 0.15 -> Anim.POUIC_EAT
                     roll < 0.25 -> Anim.POUIC_POUNCE
-                    danceOk && roll < 0.45 -> Anim.POUIC_DANCE
+                    // Two dances now (Raphael, 2026-12-11): they take turns, so neither plays twice in a row.
+                    danceOk && roll < 0.45 -> (if (lastPouicDance == Anim.POUIC_DANCE) Anim.POUIC_SWAY else Anim.POUIC_DANCE)
+                        .also { lastPouicDance = it }
                     lookOk && roll < 0.75 -> POUIC_LOOKS.filter { it != lastPouicLook }.random().also { lastPouicLook = it }
                     else -> Anim.POUIC_IDLE
                 }
                 withContext(Dispatchers.IO) { SpriteBank.frames(ctx, move) }
                 pouicHomeAnim = move
-                for (f in 0 until move.frames) {
-                    if (anim.asleep) break
+                // The sway is a short loop: it plays 3 times in a row to read as a dance.
+                val loops = if (move == Anim.POUIC_SWAY) 3 else 1
+                loop@ for (l in 0 until loops) for (f in 0 until move.frames) {
+                    if (anim.asleep) break@loop
                     pouicHomeFrame = f
                     delay(move.ms(f))
                 }
