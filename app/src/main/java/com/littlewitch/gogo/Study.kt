@@ -46,16 +46,21 @@ object Study {
 
     // ---- Leaving the game. The time is saved, so a session also pauses when Android closes the game while away.
     fun onLeave(ctx: Context) {
-        if (get(ctx).state == State.RUNNING) prefs(ctx).edit().putLong("leftAt", System.currentTimeMillis()).apply()
+        if (get(ctx).state != State.RUNNING) return
+        // The screen turning off is not leaving: the session goes on (Raphael, 2026-12-14). Only switching away pauses it.
+        val screenOn = (ctx.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager).isInteractive
+        prefs(ctx).edit().putLong(if (screenOn) "leftAt" else "screenOffAt", System.currentTimeMillis()).apply()
     }
 
     /** Back on screen: up to 10 s away counts as study; longer pauses the session (no sticker). */
     fun onReturn(ctx: Context) {
         val p = prefs(ctx)
         val leftAt = p.getLong("leftAt", 0L)
-        p.edit().remove("leftAt").apply()
+        val offAt = p.getLong("screenOffAt", 0L)
+        p.edit().remove("leftAt").remove("screenOffAt").apply()
         val s = get(ctx)
         if (s.state != State.RUNNING) return
+        if (offAt > 0L) { tick(ctx, (System.currentTimeMillis() - offAt).coerceAtLeast(0)); return }
         // No saved time but still running: the game was closed without a pause (rare). Treat it as a long absence.
         val away = if (leftAt == 0L) Long.MAX_VALUE else System.currentTimeMillis() - leftAt
         if (away in 0..GRACE_MS) tick(ctx, away)

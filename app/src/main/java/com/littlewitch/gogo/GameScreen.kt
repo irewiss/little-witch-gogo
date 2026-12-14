@@ -75,6 +75,8 @@ import kotlin.math.sin
 private const val HUD_FADE_MS = 5_000L
 /** During a Study session the screen dims after this long without a touch. */
 private const val STUDY_DIM_MS = 20_000L
+/** During a Study session the phone may turn the screen off after this long without a touch (Raphael, 2026-12-14). */
+private const val STUDY_SLEEP_MS = 5 * 60_000L
 /** A crystal that isn't found after this long starts to glow (concept v3: ~10 s). */
 private const val GLOW_AFTER_S = 10f
 
@@ -233,7 +235,14 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
     var dim by remember { mutableStateOf(false) }
     LaunchedEffect(studying, resumed) {
         dim = false
-        while (studying && resumed) { delay(1_000); dim = Touch.idleMs() > STUDY_DIM_MS }
+        while (studying && resumed) {
+            delay(1_000)
+            dim = Touch.idleMs() > STUDY_DIM_MS
+            // After 5 minutes without a touch the phone may turn the screen off; the session keeps going.
+            if (Touch.idleMs() > STUDY_SLEEP_MS) activity.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            else activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+        activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
     LaunchedEffect(dim) {
         activity.window.attributes = activity.window.attributes.apply {
