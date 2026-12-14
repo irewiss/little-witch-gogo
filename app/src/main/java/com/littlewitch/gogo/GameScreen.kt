@@ -522,7 +522,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                 Spacer(Modifier.height(6.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     HudButton("Pause") { Study.pause(ctx); study = Study.get(ctx) }
-                    HudButton("Stop here") { Study.stop(ctx); study = Study.get(ctx); tryCheckIn() }
+                    HudButton("End Study") { Study.stop(ctx); study = Study.get(ctx); tryCheckIn() }
                 }
             }
         }
@@ -533,7 +533,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                 Body("**%d:%02d** left. Nothing is lost!".format(left / 60, left % 60), center = true, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(12.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)) {
-                    ScrollButton("Stop here", main = false) { Study.stop(ctx); study = Study.get(ctx); tryCheckIn() }
+                    ScrollButton("End Study", main = false) { Study.stop(ctx); study = Study.get(ctx); tryCheckIn() }
                     ScrollButton("Resume", main = true) { Study.resume(ctx); study = Study.get(ctx); Touch.last = SystemClock.uptimeMillis() }
                 }
             }
