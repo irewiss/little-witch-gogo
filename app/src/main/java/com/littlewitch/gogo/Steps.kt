@@ -1,0 +1,94 @@
+package com.littlewitch.gogo
+
+import android.content.Context
+
+/**
+ * The step ledger. Steps come from Health Connect (per day, even while the game is closed) and the phone's step
+ * counter (live, as a fallback). The larger of the two counts for each day, so no step counts twice.
+ * Steps not yet shown in a check-in wait in [pending]; those walked on day one also in [pendingDayOne] (they count x3).
+ * Wheelchair pushes count: Health Connect stores them as steps on most phones.
+ */
+object Steps {
+    private fun prefs(ctx: Context) = ctx.applicationContext.getSharedPreferences("gogo_v3_steps", Context.MODE_PRIVATE)
+
+    fun today(ctx: Context): Long = prefs(ctx).let { if (it.getString("day", null) == dayKey()) it.getLong("today", 0) else 0L }
+    fun pending(ctx: Context): Long = prefs(ctx).getLong("pending", 0)
+    fun pendingDayOne(ctx: Context): Long = prefs(ctx).getLong("pendingDayOne", 0)
+
+    /** The check-in showed these steps: clear them. */
+    fun take(ctx: Context) = prefs(ctx).edit().putLong("pending", 0).putLong("pendingDayOne", 0).apply()
+
+    /** Test tool: steps as if walked now. */
+    fun addTest(ctx: Context, save: Save, n: Long) {
+        val p = prefs(ctx)
+        val day = dayKey()
+        val e = p.edit()
+        if (p.getString("day", null) != day) e.putString("day", day).putLong("today", 0)
+        e.putLong("today", (if (p.getString("day", null) == day) p.getLong("today", 0) else 0L) + n)
+        e.putLong("pending", p.getLong("pending", 0) + n)
+        if (save.isDayOne(day)) e.putLong("pendingDayOne", p.getLong("pendingDayOne", 0) + n)
+        e.apply()
+    }
+
+    /**
+     * Brings the ledger up to date. [counter]: the step counter's reading (steps since boot), or null.
+     * [hc]: Health Connect's steps per day, or null. The first sync ever sets the starting point and credits nothing.
+     */
+    @Synchronized
+    fun sync(ctx: Context, save: Save, counter: Long?, hc: Map<String, Long>?) {
+        val p = prefs(ctx)
+        val e = p.edit()
+        val today = dayKey()
+        val first = !p.contains("day")
+        var savedDay = p.getString("day", today) ?: today
+        var stepsToday = p.getLong("today", 0)
+        var pending = p.getLong("pending", 0)
+        var dayOne = p.getLong("pendingDayOne", 0)
+        var lastCounter = p.getLong("lastCounter", -1)
+        fun credit(n: Long, day: String) {
+            if (n <= 0) return
+            pending += n
+            if (save.isDayOne(day)) dayOne += n
+        }
+        if (first) {
+            // Steps walked before the game was installed are not credited: a fresh start.
+            stepsToday = hc?.get(today) ?: 0L
+            savedDay = today
+        }
+        val dayChanged = savedDay != today
+        if (dayChanged) {
+            // Health Connect often gets the last steps of a day late.
+            hc?.get(savedDay)?.let { if (it > stepsToday) credit(it - stepsToday, savedDay) }
+            // Days the game wasn't opened at all.
+            if (hc != null) {
+                var d = startOfDay(startOfDay() - 1) // yesterday
+                val stop = dayStartOf(savedDay)
+                while (stop != null && d > stop) {
+                    credit(hc[dayKey(d)] ?: 0L, dayKey(d))
+                    d = startOfDay(d - 1)
+                }
+            }
+            stepsToday = 0
+        }
+        val delta = if (counter != null && lastCounter >= 0) {
+            if (counter >= lastCounter) counter - lastCounter else counter // a reboot resets the counter
+        } else 0L
+        if (counter != null) lastCounter = counter
+        val hcToday = hc?.get(today)
+        val credited = when {
+            first -> stepsToday
+            hcToday != null && dayChanged -> maxOf(hcToday, 0L)
+            hcToday != null -> maxOf(hcToday, stepsToday + delta)
+            else -> stepsToday + delta
+        }
+        if (!first) credit((credited - stepsToday).coerceAtLeast(0), today)
+        stepsToday = maxOf(stepsToday, credited)
+        e.putString("day", today).putLong("today", stepsToday).putLong("pending", pending).putLong("pendingDayOne", dayOne)
+            .putLong("lastCounter", lastCounter).apply()
+    }
+
+    private fun dayStartOf(key: String): Long? = runCatching {
+        val (y, m, d) = key.split('-').map { it.toInt() }
+        java.util.Calendar.getInstance().apply { clear(); set(y, m - 1, d) }.timeInMillis
+    }.getOrNull()
+}

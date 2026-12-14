@@ -1,189 +1,275 @@
 package com.littlewitch.gogo
 
 import android.content.Context
-import org.json.JSONObject
-import kotlin.random.Random
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlin.math.roundToInt
+
+/** How long the Trail recap of a Walk lasts (concept v3: under ~15 s, skippable). */
+private const val TRAIL_RECAP_S = 10f
 
 /**
- * The lines Gogo says when you check on her, one per visit.
- * Source: the "Gogo check-in lines (demo)" doc, approved by Raphael on 2026-12-02.
+ * The check-in: a short Trail recap after a Walk, then Gogo tells what happened (visual novel), then the rewards.
+ * [bg] is the current Scene's painting, blurred behind the dialogue.
  */
-object CheckIn {
-    enum class Moment { MORNING, NIGHT, WALK, PHONE, CHARGING, LORE, EVERYDAY, JOKE, CAVE, SKY, TEMPLE }
+@Composable
+fun CheckInScreen(recap: Recap, bg: List<ImageBitmap>?, save: Save, onDone: () -> Unit) {
+    var phase by remember { mutableIntStateOf(if (recap.isWalk) 0 else 1) }
+    when (phase) {
+        0 -> TrailRecap(recap) { phase = 1 }
+        1 -> DialogueScreen(recap.beats, bg) { phase = 2 }
+        else -> RewardScreen(recap, save, onDone)
+    }
+}
 
-    private val lines: Map<Moment, List<String>> = mapOf(
-        Moment.MORNING to listOf(
-            "Morning! I already had two cups of tea. Maybe three.",
-            "You're up! I was starting to talk to the books.",
-            "I dreamt the crystals were humming again. It was only a dream, but I checked the windowsill anyway.",
-            "Good morning! My hat slept on the floor, it's grumpy.",
-            "New day, new spell to get wrong. Let's go!",
-            "Did you sleep well? My crystal eye kept glowing all night.",
-        ),
-        Moment.NIGHT to listOf(
-            "It's late... Shouldn't you be asleep? I won't tell anyone.",
-            "The candles are getting short. One more chapter, then bed.",
-            "At night the crystals outside hum. I sleep with my hat over my ears.",
-            "You're here! The Atelier is too quiet at night.",
-            "I'm brewing chamomile. Want some? Oh. Right. Screen.",
-            "Stars look the same as before the curse. That helps a little.",
-        ),
-        Moment.WALK to listOf(
-            "I'm back! My boots are full of grass and I regret nothing.",
-            "We went so far! I almost found the edge of the map.",
-            "I found something shiny. Let me check it's not cursed first.",
-            "I took the long way round. There was a puddle on the short way.",
-            "Walking with you is the best. My legs disagree.",
-            "I saw a fox today! It walked right past a red crystal and didn't even look at it. Good fox.",
-        ),
-        Moment.PHONE to listOf(
-            "I read half a book while you were busy! Ask me anything about mushrooms.",
-            "You've been busy! I took notes. Some are even readable.",
-            "I studied so much my crystal eye is tired.",
-            "Chapter twelve says crystals remember things. I don't like chapter twelve.",
-            "I tried the spell from page 40. The ceiling is purple now.",
-            "You and your phone, me and my books. We make a good team.",
-        ),
-        Moment.CHARGING to listOf(
-            "Zzz... five more minutes... Zzz",
-            "(mumbling) ...no, the blue potion... the other blue...",
-            "Zzz... the otter is stealing my blanket... Zzz",
-            "(half awake) Oh, hi. Recharging too. Zzz",
-        ),
-        Moment.LORE to listOf(
-            "Everyone traded crystals like treasure. Nobody asked what the crystals wanted.",
-            "My teacher's spell was meant to protect the whole village. It only saved me. I'm still working on everyone else.",
-            "My crystal eye itches when I'm close to a big crystal. Useful. Annoying.",
-            "I can see you and hear you. Can you hear me? Blink twice. Wait, I can't see that.",
-            "There are statues in the village square. I say good morning to them anyway.",
-            "The curse only took people. The animals are all fine. I talk to the birds a lot.",
-            "I purified a tiny crystal today. It went from scary to just pretty.",
-            "Before you, I talked to my teapot. The teapot never answered.",
-            "If the curse breaks, do you think they'll remember me?",
-            "Every crystal I purify, I write down where I found it. One day that list is going to tell me something.",
-        ),
-        Moment.EVERYDAY to listOf(
-            "Rain? No problem, I have a spell. Puddles? Big problem. Puddles are cold.",
-            "Coffee? Never heard of it. Is it a kind of tea?",
-            "I tidied the Atelier! Don't open the cupboard.",
-            "My hat has a name. I won't tell you. It's embarrassing for the hat.",
-            "Mishap count this week: three. A personal best!",
-            "Hot water is fine: tea, baths. Cold water is not fine anywhere.",
-        ),
-        Moment.JOKE to listOf(
-            "I used to be an adventurer like you. Then I took a crystal to the eye.",
-            "I put on my robe and witch hat. Then I sat on the hat.",
-            "The cauldron is on fire. This is fine. This is tea.",
-            "Spell result: task failed successfully.",
-            "I am once again asking you to go for a walk.",
-            "Instructions unclear. The broom is now a teapot.",
-            "Hold my tea. ...Okay, you can give it back.",
-            "It's dangerous to go alone! Take me. I'm small, I fit in a pocket.",
-            "One does not simply walk into a puddle.",
-            "Have you tried turning the spell off and on again?",
-        ),
-        // For the later scenes.
-        Moment.CAVE to listOf(
-            "I like this place... If only it wasn't so... wet.",
-            "The mushrooms glow when I talk to them. Or I'm very tired.",
-            "If you hear a splash, I wasn't here.",
-        ),
-        Moment.SKY to listOf(
-            "Up here the clouds are close enough to pet. They're damp. I don't pet them.",
-            "Tea tastes better at this altitude. That's science.",
-        ),
-        Moment.TEMPLE to listOf(
-            "Someone built this for their gods. Now it's for moss and me.",
-            "The vines are taking over. Fair, they were here first.",
-        ),
-    )
-
-    /**
-     * Chapter 1 check-ins (game plan v5): each is a short group of bubbles. [ok] says when it may be said
-     * (spoiler tier, who has been remembered).
-     */
-    private class Group(val lines: List<String>, val ok: (Context) -> Boolean = { true })
-    private val chapterLore = listOf(
-        Group(listOf("I used to have a teacher who hummed whenever he was wrong.",
-            "He never knew he did it. Some days the whole Observatory hummed from morning to night, and I never told him, because it was the nicest sound in the building.")),
-        Group(listOf("Pouic tells me the lake is perfectly fine.",
-            "Pouic is an otter. Her opinion on water is the opinion of someone who has never once had to dry a hat.")) { GogoLog.hasPouic(it) },
-        Group(listOf("Every crystal I purify is one less thing humming in the dark.",
-            "The nights are getting quieter. I'm sleeping a little better every week, and I think that's thanks to you.")) { Chapter.purified(it) >= 3 },
-        Group(listOf("I keep a list of names now. It's very short.",
-            "But every name on it belongs to someone who was nearly forgotten and isn't any more. That makes it the most important thing I own.")) { Chapter.done(it, "11") },
-        Group(listOf("Two hundred and twelve steps up to the Observatory. I've counted them more times than I can tell you.",
-            "Halfway up there's an old iron railing, rough with rust. It caught me once, when I was running late and slipped on the moss. I pat it every time I go past. It seems only polite.")),
-        Group(listOf("Sunday is bath night. A big copper tub of hot water, a towel warming by the fire, and Pouic sulking outside the door because I won't let her in.",
-            "I know. A witch who's afraid of rivers, sitting happily in a bath. Hot water is different. Hot water is on my side.")),
-        Group(listOf("The birds have come back to the Observatory roof.",
-            "They don't know it's a sad place. They just think it's a good roof with a nice view. Some mornings, I almost agree with them.")),
-        Group(listOf("Tomo's lanterns were still burning last night. I counted: forty-one, every one of them, steady as anything.",
-            "Good lanterns. Good Tomo.")) { Chapter.done(it, "11") },
-        Group(listOf("I visited Biscuit's field today. He has all the grass in the world and nobody to take it from him.",
-            "He didn't miss me at all, which I've decided to find comforting.")) { Chapter.done(it, "12") },
-        // Tier 1: after "Tea for two"
-        Group(listOf("Amasu used to say that a good spell is a polite request to the world.",
-            "Mine are more like shouting across a crowded room. The world still answers, most of the time. It just sounds a little annoyed.")) { Chapter.tier(it) >= 1 },
-        Group(listOf("I took Amasu his cup this morning.",
-            "He never liked my tea, not once in four years, and he still doesn't. It's nice to know that some things about a person never change.")) { Chapter.tier(it) >= 1 },
-        Group(listOf("My father's purse still hangs on its nail behind the bakery counter.",
-            "There are coins in it that he never knew came from me. He counted them twice and thought a customer had overpaid. I never told him. I think I'd like to, one day.")) { Chapter.tier(it) >= 1 },
-        Group(listOf("The night Amasu left, he asked me to keep watch over three red stones and write down everything that changed, every morning and every evening.",
-            "I've kept that crystal book every single day since. I've never missed one. These days, it's mostly about you.")) { Chapter.tier(it) >= 1 },
-        Group(listOf("The wall around the old houses stays warm at night, even in the rain.",
-            "I lean against it when I read. It feels like leaning on something that's glad I'm there.")) { Chapter.tier(it) >= 1 },
-        Group(listOf("I dreamt the ground was breathing again. Slow and deep, like someone asleep in the next room.",
-            "It's a good dream. I'm trying to have it more often.")) { Chapter.done(it, "14") },
-    )
-
-    private const val NO_REPEAT_MS = 7L * 24 * 60 * 60 * 1000
-    private const val MIN_GAP_MS = 2L * 60 * 1000
-
-    data class Visit(
-        val charging: Boolean,
-        val walkedSinceLast: Long,
-        val firstVisitToday: Boolean,
-        val tod: TimeOfDay,
-        val phoneMinutesToday: Long,
-    )
-
-    /** The line for this visit (one bubble, or a few in a row), or null if Gogo spoke less than two minutes ago. */
-    @Synchronized
-    fun lineFor(ctx: Context, v: Visit, now: Long = GameClock.now()): List<String>? {
-        val p = ctx.getSharedPreferences("gogo_checkin", Context.MODE_PRIVATE)
-        if (now - p.getLong("lastAt", 0) < MIN_GAP_MS) return null
-        val lastPhone = if (p.getString("phoneDay", null) == dayKey(now)) p.getLong("phoneMin", 0) else 0L
-
-        val moment = when {
-            v.charging -> Moment.CHARGING
-            v.walkedSinceLast > 0 -> Moment.WALK
-            v.firstVisitToday && v.tod != TimeOfDay.NIGHT -> Moment.MORNING
-            v.phoneMinutesToday - lastPhone >= 30 -> Moment.PHONE
-            v.tod == TimeOfDay.NIGHT && Random.nextFloat() < 0.5f -> Moment.NIGHT
-            else -> listOf(Moment.LORE, Moment.EVERYDAY, Moment.JOKE, Moment.JOKE).let { it[Random.nextInt(it.size)] }
+@Composable
+fun TrailRecap(recap: Recap, onDone: () -> Unit) {
+    val ctx = LocalContext.current
+    var art by remember { mutableStateOf<TrailArt?>(null) }
+    var walk by remember { mutableStateOf<List<ImageBitmap>>(emptyList()) }
+    var otter by remember { mutableStateOf<List<ImageBitmap>>(emptyList()) }
+    LaunchedEffect(Unit) {
+        withContext(Dispatchers.IO) {
+            walk = SpriteBank.frames(ctx, Anim.WALK_RIGHT)
+            if (recap.pouic) otter = SpriteBank.frames(ctx, Anim.POUIC_WALK_RIGHT)
+            art = loadTrailArt(ctx, Trails.forWalk(recap.trailLoc, World.HOME.id))
         }
-
-        val shown = try { JSONObject(p.getString("shown", "{}")!!) } catch (e: Exception) { JSONObject() }
-        fun fresh(line: String) = now - shown.optLong(line, 0) > NO_REPEAT_MS
-        // A Chapter 1 group is kept as its bubbles joined with "\n" (one key for the week's no-repeat rule).
-        val story = chapterLore.filter { it.ok(ctx) }.map { it.lines.joinToString("\n") }
-        val pool = lines.getValue(moment) + if (moment == Moment.LORE) story else emptyList()
-        var candidates = pool.filter(::fresh)
-        if (candidates.isEmpty()) {
-            // This moment is used up for the week: try the general pools, then allow repeats.
-            candidates = (lines.getValue(Moment.LORE) + story + lines.getValue(Moment.EVERYDAY) + lines.getValue(Moment.JOKE))
-                .filter(::fresh)
-                .ifEmpty { pool }
+    }
+    var t by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(art) {
+        if (art == null) return@LaunchedEffect
+        val s0 = System.nanoTime()
+        while (t < TRAIL_RECAP_S) withFrameNanos { t = (it - s0) / 1e9f }
+        onDone()
+    }
+    val finds = remember { recap.finds.flatMap { (k, v) -> List(v.coerceAtMost(3)) { k } }.shuffled().take(6) }
+    val icons = Materials.all.associate { it.id to ImageBitmap.imageResource(it.icon) }
+    val tod = remember { timeOfDayNow() }
+    Box(Modifier.fillMaxSize().background(Color.Black)) {
+        val a = art
+        if (a != null) BoxWithConstraints(Modifier.fillMaxSize()) {
+            val screen = with(LocalDensity.current) { Size(maxWidth.toPx(), maxHeight.toPx()) }
+            val layout = remember(screen) { SceneLayout(screen, Places.TRAIL) }
+            Canvas(Modifier.fillMaxSize()) {
+                val frame = if (walk.isNotEmpty()) walk[((t * 1000 / Anim.WALK_RIGHT.frameMs).toInt()) % walk.size] else null
+                val pf = if (otter.isNotEmpty()) otter[((t * 1000 / Anim.POUIC_WALK_RIGHT.frameMs).toInt()) % otter.size] else null
+                drawTrail(layout, a, tod, t, t * 260f, frame, Anim.WALK_RIGHT, pf, if (pf != null) Anim.POUIC_WALK_RIGHT else null, -260f)
+                // Highlights: each find pops up over her head and floats away.
+                finds.forEachIndexed { i, id ->
+                    val at = (i + 1) * (TRAIL_RECAP_S - 1f) / (finds.size + 1)
+                    val k = (t - at) / 1.6f
+                    if (k in 0f..1f) {
+                        val img = icons[id] ?: return@forEachIndexed
+                        val size = 120f * layout.scale * (0.8f + 0.4f * k)
+                        val cx = layout.feetX(0f)
+                        val cy = layout.headTop(Anim.WALK_RIGHT) - 60f * layout.scale - k * 140f * layout.scale
+                        drawImage(img, IntOffset.Zero, IntSize(img.width, img.height),
+                            IntOffset((cx - size / 2).roundToInt(), (cy - size / 2).roundToInt()), IntSize(size.roundToInt(), size.roundToInt()),
+                            alpha = (1f - k * k), filterQuality = FilterQuality.High)
+                    }
+                }
+            }
         }
-        val line = candidates[Random.nextInt(candidates.size)]
-        shown.put(line, now)
-        p.edit()
-            .putString("shown", shown.toString())
-            .putLong("lastAt", now)
-            .putString("phoneDay", dayKey(now))
-            .putLong("phoneMin", v.phoneMinutesToday)
-            .apply()
-        return line.split("\n")
+        Text("Gogo's walk toward ${World.loc(recap.trailLoc)?.name ?: "the Trail"}", color = HudCream, fontFamily = Cormorant,
+            fontWeight = FontWeight.Bold, fontSize = 22.sp, modifier = Modifier.align(Alignment.TopCenter).padding(top = 14.dp)
+                .clip(RoundedCornerShape(12.dp)).background(HudBrown.copy(alpha = 0.85f)).padding(horizontal = 16.dp, vertical = 4.dp))
+        HudButton("Skip ›", Modifier.align(Alignment.BottomEnd).padding(16.dp)) { onDone() }
+    }
+}
+
+// ---------------------------------------------------------------- Visual novel
+
+/** Placeholder portraits until Raphael's waist-up expressions exist (assets/portraits/<expression>.webp). */
+private fun portraitFallback(expr: String): Pair<Anim, Int> = when (expr) {
+    "sad" -> Anim.IDLE2 to 1
+    "scared", "surprised" -> Anim.TAP to 1
+    "thinking" -> Anim.IDLE to 3
+    "cheeky" -> Anim.WAVE to 4
+    else -> Anim.CHEER to 3
+}
+
+private fun portrait(ctx: Context, expr: String): ImageBitmap? {
+    val path = "portraits/$expr.webp"
+    val has = runCatching { ctx.assets.list("portraits")?.contains("$expr.webp") == true }.getOrDefault(false)
+    if (has) return runCatching { loadAssetBitmap(ctx, path) }.getOrNull()
+    val (anim, i) = portraitFallback(expr)
+    return SpriteBank.frames(ctx, anim).getOrNull(i)
+}
+
+@Composable
+fun DialogueScreen(beats: List<Dialogue.Beat>, bg: List<ImageBitmap>?, onDone: () -> Unit) {
+    val ctx = LocalContext.current
+    var i by remember { mutableIntStateOf(0) }
+    /** The reaction line after an answer, shown before moving on. */
+    var reaction by remember { mutableStateOf<String?>(null) }
+    if (beats.isEmpty()) { LaunchedEffect(Unit) { onDone() }; return }
+    val beat = beats[i.coerceAtMost(beats.lastIndex)]
+    val expr = when (beat) { is Dialogue.Beat.Line -> beat.expr; is Dialogue.Beat.Choice -> beat.expr }
+    var face by remember { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(expr) { face = withContext(Dispatchers.IO) { portrait(ctx, expr) } }
+    fun next() { Sfx.play(if (i % 2 == 0) R.raw.sfx_page1 else R.raw.sfx_page2, 0.5f); reaction = null; if (i >= beats.lastIndex) onDone() else i++ }
+    Box(Modifier.fillMaxSize().background(Color(0xFF1B1410))
+        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
+            if (beat is Dialogue.Beat.Line || reaction != null) next()
+        }) {
+        // The Scene behind, blurred and dimmed.
+        if (bg != null) BlurredScene(bg, Modifier.fillMaxSize().blur(14.dp))
+        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f)))
+        // Gogo, large, on the left.
+        face?.let { f ->
+            Canvas(Modifier.fillMaxHeight().width(420.dp).align(Alignment.BottomStart)) {
+                // Waist up: the top 70% of the frame, scaled to the screen height.
+                val srcH = (f.height * 0.72f).roundToInt()
+                val k = size.height * 1.05f / srcH
+                val w = f.width * k
+                drawImage(f, IntOffset(0, 0), IntSize(f.width, srcH),
+                    IntOffset(((size.width - w) / 2).roundToInt(), (size.height - srcH * k).roundToInt() + (size.height * 0.08f).roundToInt()),
+                    IntSize(w.roundToInt(), (srcH * k).roundToInt()), filterQuality = FilterQuality.High)
+            }
+        }
+        // The text box.
+        Column(Modifier.align(Alignment.BottomEnd).padding(end = 18.dp, bottom = 14.dp).width(560.dp)) {
+            Text("Gogo", color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 20.sp,
+                modifier = Modifier.padding(start = 34.dp).clip(RoundedCornerShape(topStart = 10.dp, topEnd = 10.dp))
+                    .background(Color(0xFFF6D98A)).padding(horizontal = 14.dp, vertical = 2.dp))
+            ScrollWindow(Modifier.fillMaxWidth().height(170.dp)) {
+                val text = reaction ?: when (beat) { is Dialogue.Beat.Line -> beat.text; is Dialogue.Beat.Choice -> null }
+                if (text != null) {
+                    Text(text, color = Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = tsp(21), lineHeight = tsp(25))
+                    Spacer(Modifier.weight(1f))
+                    Text("Tap to continue ›", color = Parch.Ink.copy(alpha = 0.5f), fontSize = 13.sp, modifier = Modifier.align(Alignment.End))
+                } else if (beat is Dialogue.Beat.Choice) {
+                    beat.answers.forEach { (answer, react) ->
+                        Text("› $answer", color = CallInk, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(20),
+                            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Parch.Ink.copy(alpha = 0.06f))
+                                .clickable { if (react.isBlank()) next() else reaction = react }.padding(horizontal = 10.dp, vertical = 6.dp))
+                        Spacer(Modifier.height(6.dp))
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** A Scene's painting, filling the box (for the blurred dialogue background). */
+@Composable
+fun BlurredScene(bg: List<ImageBitmap>, modifier: Modifier) {
+    Canvas(modifier) { drawStrips(bg) }
+}
+
+/** The strips side by side, filling the height, centred. */
+fun DrawScope.drawStrips(bg: List<ImageBitmap>) {
+    val h = bg.first().height.toFloat()
+    val totalW = bg.sumOf { it.width }.toFloat()
+    val k = maxOf(size.height / h, size.width / totalW)
+    var x = (size.width - totalW * k) / 2f
+    val y = (size.height - h * k) / 2f
+    bg.forEach { img ->
+        drawImage(img, IntOffset.Zero, IntSize(img.width, img.height), IntOffset(x.roundToInt(), y.roundToInt()),
+            IntSize((img.width * k).roundToInt() + 1, (h * k).roundToInt()), filterQuality = FilterQuality.Low)
+        x += img.width * k
+    }
+}
+
+// ---------------------------------------------------------------- Rewards
+
+@Composable
+fun RewardScreen(recap: Recap, save: Save, onDone: () -> Unit) {
+    val next = World.next(save.points)
+    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.6f))
+        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}, contentAlignment = Alignment.Center) {
+        ScrollWindow(Modifier.width(600.dp).height(340.dp)) {
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
+                Title(when {
+                    recap.isWalk && recap.studyMin > 0 -> "Back from her Walk and her studies!"
+                    recap.isWalk -> "Back from her Walk!"
+                    else -> "Study done!"
+                })
+                val how = buildList {
+                    if (recap.isWalk) add("${"%,d".format(recap.walkSteps)} steps")
+                    if (recap.studyMin > 0) add("${recap.studyMin} min of Study")
+                }.joinToString(" · ")
+                Body("$how → **+${"%,d".format(recap.points)} points**" +
+                    (if (recap.dayOne) " (day one counts ×3!)" else "") + (if (recap.boosted) " (+20% snack)" else ""), center = true)
+                Spacer(Modifier.height(6.dp))
+                if (next != null) {
+                    Body("Ley line to **${next.name}**", center = true, size = 15)
+                    GoldBar(World.leyFrac(save.points), BarColor.TEAL, Modifier.width(300.dp), height = 12.dp)
+                } else Body("The ley lines reached the wall of red crystal. More soon!", center = true, size = 15)
+                Spacer(Modifier.height(6.dp))
+                val lv = save.level
+                Body(if (recap.levelAfter > recap.levelBefore) "**Witchcraft level ${recap.levelAfter}!** New things to make and new spots to decorate."
+                    else "Witchcraft level $lv", center = true, size = 15)
+                GoldBar(((save.xp - World.xpFor(lv)).toFloat() / (World.xpFor(lv + 1) - World.xpFor(lv))), BarColor.LILAC,
+                    Modifier.width(300.dp), height = 10.dp)
+                Spacer(Modifier.height(8.dp))
+                if (recap.milestones.isNotEmpty()) Body("Step goal reached: **" + recap.milestones.joinToString(", ") { "%,d".format(it) } + "**" +
+                    (if (7_000L in recap.milestones) " · a healthy day!" else ""), center = true, size = 15)
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    recap.finds.forEach { (id, n) ->
+                        val m = Materials.byId(id) ?: return@forEach
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Image(painterResource(m.icon), null, Modifier.size(46.dp))
+                            Text("${m.name} ×$n", color = Parch.Ink, fontSize = tsp(12), textAlign = TextAlign.Center)
+                        }
+                    }
+                }
+                recap.made?.let { r -> ItemRow(r.icon, "Gogo made a ${r.name}!", "Place it from **Menu → Decorate**.") }
+                recap.sticker?.let { s -> ItemRow(s.icon, "New sticker: ${s.name}", if (recap.unbroken) "For a Study session with no pause!" else "For a healthy day!") }
+                Spacer(Modifier.height(8.dp))
+                ScrollButton("Continue", main = true, onClick = onDone)
+            }
+        }
     }
 }

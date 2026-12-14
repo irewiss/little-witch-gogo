@@ -42,16 +42,6 @@ object Parch {
     val Gold = Color(0xFFB07A22)
 }
 
-/** Rarity colours that read on parchment (the WoW-style ones are made for dark backgrounds). */
-val Rarity.ink: Color get() = when (this) {
-    Rarity.BASIC -> Color(0xFF7A746C)
-    Rarity.COMMON -> Parch.Ink
-    Rarity.UNCOMMON -> Color(0xFF2E7D32)
-    Rarity.RARE -> Color(0xFF1560B8)
-    Rarity.EPIC -> Color(0xFF7B1FA2)
-    Rarity.LEGENDARY -> Color(0xFFC25E00)
-}
-
 /**
  * A worn parchment sheet between two rolled ends. The worn, stained part is the rim;
  * the middle is clean paper where the text goes ([content] is padded into it).
@@ -82,8 +72,8 @@ fun ScrollWindow(
 @Composable
 fun ConfirmScroll(question: String, detail: String?, yes: String, no: String, onYes: () -> Unit, onNo: () -> Unit,
                   height: androidx.compose.ui.unit.Dp? = null) {
-    // One answer per question: a double tap on "Use 3 turquoise" must not spend twice, and a tap on Yes then the
-    // backdrop must not answer both. A plain flag, so two taps in the same frame both see it.
+    // One answer per question: a double tap must not answer twice, and a tap on Yes then the backdrop must not
+    // answer both. A plain flag, so two taps in the same frame both see it.
     val answered = remember(question, detail) { booleanArrayOf(false) }
     val yesOnce = { if (!answered[0]) { answered[0] = true; onYes() } }
     val noOnce = { if (!answered[0]) { answered[0] = true; onNo() } }

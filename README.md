@@ -1,24 +1,41 @@
 # Little Witch Gogo
 
-A cosy Android companion: Gogo, a clumsy little witch, lives in her Atelier and reacts to what you really do with your day.
+A cosy Android companion. Gogo, a clumsy little witch, lives through your real life:
 
-- You walk → Gogo goes out exploring and brings things back.
-- You use your phone → Gogo studies her books.
-- Your phone charges → Gogo naps.
-- First time you open the app each day → Gogo stretches.
+- You **walk** → Gogo explores the world (steps from Health Connect, or the phone's step counter).
+- You **study** with the phone down and the game open → Gogo studies at home.
+- You come back → Gogo tells you what happened, and brings back things to craft, collect and place in her home.
 
-Only counters are read (steps, screen-on time, unlocks, charging). Never app names or content. No server: everything stays on the phone.
+No GPS, no location, nothing read from the phone but the step count. No server: everything stays on the phone.
 
 ## Install on a phone
 
 Every push to `main` builds an APK on GitHub Actions and publishes it as the **latest** release.
 Open the latest release on the phone, tap the `.apk`, and allow installs from the browser when Android asks.
-New builds install over the old one and keep Gogo's log (they share a demo signing key in `keystore/`).
+New builds install over the old one (they share a demo signing key in `keystore/`, for testing only).
+
+## Writing Gogo's lines
+
+All dialogue is in `app/src/main/assets/dialogue/gogo.txt`. The format is explained at the top of that file.
+
+## Code map
+
+| File | What it does |
+| --- | --- |
+| `Content.kt` | Materials, recipes, stickers, Locations and Scenes, pacing numbers |
+| `Save.kt` | The save (preferences `gogo_v3`) |
+| `Steps.kt`, `Health.kt`, `Sensors.kt` | Step counting |
+| `Study.kt` | Study sessions |
+| `Game.kt` | Check-in rules, crafting |
+| `Goals.kt` | Gogo's list |
+| `Dialogue.kt` | Reads the dialogue files |
+| `Tutorial.kt` | First session |
+| `GameScreen.kt` | Main screen |
+| `CheckIn.kt` | Trail recap, dialogue screen, rewards |
+| `MapScreen.kt` | World map |
+| `Panels.kt` | Windows (menu, crafting, album, journal, settings...) |
+| `Sprites.kt`, `Scene.kt`, `Place.kt`, `Trail.kt` | Animations and drawing |
 
 ## Build locally
 
-Android SDK 35 and JDK 17: `./gradlew assembleDebug`.
-
-## Art
-
-Animations come from the "Gogo Animation Cleaned" Drive folder (512 x 512, 180 ms per frame), backgrounds from "[Backgrounds]".
+Android SDK 36 and JDK 17: `./gradlew assembleDebug`.

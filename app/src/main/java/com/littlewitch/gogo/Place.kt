@@ -28,36 +28,58 @@ data class Place(
     val paintedAtNight: Boolean = false,
     val ambience: Int = 0,
     val id: String = name,
+    /** The painting in side-by-side strips (each under 4096 px wide, the GPU's texture limit). Default: one image. */
+    val tiles: List<String> = listOf(asset),
+    /** Where the red crystals hide when Gogo senses them here (painting pixels). */
+    val crystalSpots: List<Pt> = emptyList(),
+    /** A companion's favourite spot here (Pouic by the fire in the Atelier), or null: she sits near Gogo. */
+    val homeSpot: Pt? = null,
+    /** Fixed decoration spots (Home Ground only). */
+    val slots: List<Slot> = emptyList(),
 )
 
+/** A fixed spot for one piece of decoration: [at] is where its bottom centre stands, [h] its height in painting pixels. */
+data class Slot(val id: String, val name: String, val at: Pt, val h: Float)
+
 object Places {
+    /**
+     * Raphael's wide Atelier (2026-12-14): 4344 x 1448 (the clean painting upscaled x2), in two strips.
+     * Swipe to pan. A wider final version is coming: only the numbers below change.
+     */
     val ATELIER = Place(
         name = "The Atelier",
-        asset = "places/library.webp",
-        width = 1672,
-        height = 941,
-        gogoFeet = Pt(985f, 742f),
-        gogoScale = 0.9f,
-        circle = Pt(985f, 688f),
-        circleRx = 385f,
-        circleRy = 85f,
+        asset = "places/atelier_wide_0.webp",
+        tiles = listOf("places/atelier_wide_0.webp", "places/atelier_wide_1.webp"),
+        width = 4344,
+        height = 1448,
+        gogoFeet = Pt(2330f, 1240f),
+        gogoScale = 1.15f,
+        circle = Pt(2330f, 1185f),
+        circleRx = 690f,
+        circleRy = 140f,
         glows = listOf(
-            Glow(Pt(120f, 262f), 95f),
-            Glow(Pt(750f, 140f), 60f),
-            Glow(Pt(1243f, 125f), 60f),
-            Glow(Pt(1617f, 268f), 95f),
-            Glow(Pt(800f, 505f), 55f),
-            Glow(Pt(1235f, 428f), 55f),
-            Glow(Pt(330f, 560f), 150f),
-            Glow(Pt(205f, 778f), 90f),
-            Glow(Pt(1622f, 700f), 110f),
-            Glow(Pt(600f, 800f), 55f),
-            Glow(Pt(985f, 110f), 120f, warm = false),
-            Glow(Pt(1590f, 455f), 60f, warm = false),
+            Glow(Pt(870f, 960f), 220f),
+            Glow(Pt(1135f, 140f), 90f),
+            Glow(Pt(4260f, 280f), 90f),
+            Glow(Pt(3210f, 450f), 70f),
+            Glow(Pt(2320f, 60f), 170f, warm = false),
+            Glow(Pt(3300f, 820f), 170f, warm = false),
+            Glow(Pt(3060f, 780f), 60f, warm = false),
+            Glow(Pt(4080f, 410f), 80f, warm = false),
         ),
-        window = floatArrayOf(872f, 212f, 1138f, 492f),
+        window = floatArrayOf(2090f, 300f, 2670f, 820f),
+        walkRange = 900f,
         ambience = R.raw.amb_atelier,
         id = "atelier",
+        crystalSpots = listOf(Pt(1560f, 610f), Pt(2880f, 1000f), Pt(4170f, 1010f)),
+        homeSpot = Pt(1330f, 1240f),
+        slots = listOf(
+            Slot("mantel", "Mantelpiece", Pt(870f, 560f), 170f),
+            Slot("window", "Window ledge", Pt(2200f, 830f), 150f),
+            Slot("floor_left", "Floor by the shelves", Pt(1500f, 1190f), 260f),
+            Slot("desk", "Desk corner", Pt(3560f, 870f), 140f),
+            Slot("floor_right", "Floor by the rug", Pt(3020f, 1260f), 240f),
+        ),
     )
 
     val TEMPLE = Place(
@@ -184,8 +206,7 @@ object Places {
     )
 
     /**
-     * Chapter 1 (2026-12-09): the old tea garden behind the Observatory. Three paintings (ash, halfway, restored)
-     * are blended by the chapter's progress ([Chapter.gardenProgress], see [loadGardenBitmap]).
+     * The old tea garden behind the Observatory, still under ash. tea_garden_restored.webp is kept for when it is healed.
      */
     val TEA_GARDEN = Place(
         name = "The Tea Garden", asset = "places/tea_garden_ash.webp", width = 1672, height = 941,
@@ -195,15 +216,11 @@ object Places {
         walkRange = 320f, ambience = R.raw.amb_sky, id = "tea_garden",
     )
 
-    /** Where Gogo goes while you walk. */
     val OUTDOOR = listOf(TEMPLE, SKY, GROVE, RED_RUINS, SEASIDE, UNNAMED_TEMPLE, TEA_GARDEN)
-    /** Where she does her research while the phone stays still. */
     val INDOOR = listOf(ATELIER, CAVE, CARAVAN, OBSERVATORY, GALAXY_DOME, GRAND_LIBRARY)
     /** Places with water: she still goes, but she isn't happy about it. */
     val WATERY = setOf(CAVE, SEASIDE, GRAND_LIBRARY)
 
-    /** Outdoor tag: only picks what she does there (the research desk stays indoors). It never locks a Scene. */
-    fun isOutdoor(p: Place) = p in OUTDOOR || p == TRAIL
 
     val ALL = OUTDOOR + INDOOR
     fun byId(id: String?): Place? = ALL.firstOrNull { it.id == id }

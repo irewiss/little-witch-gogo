@@ -21,12 +21,22 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-/** Maps background-image pixels to screen pixels (the painting is cropped to fill the screen). */
-class SceneLayout(screen: Size, val place: Place) {
+/**
+ * Maps painting pixels to screen pixels. The painting fills the screen height (or width, if it is narrower than the
+ * screen); a painting wider than the screen pans sideways: [panX] is the painting x at the screen's left edge
+ * (null = centred). Wide Home Ground Scenes are about 2x the screen (concept v3).
+ */
+class SceneLayout(screen: Size, val place: Place, panX: Float? = null) {
     val scale: Float = max(screen.width / place.width, screen.height / place.height)
-    val dx: Float = (screen.width - place.width * scale) / 2f
+    /** How far the painting can pan, in painting pixels. */
+    val maxPan: Float = (place.width - screen.width / scale).coerceAtLeast(0f)
+    val pan: Float = (panX ?: (maxPan / 2f)).coerceIn(0f, maxPan)
+    val dx: Float = if (maxPan > 0f) -pan * scale else (screen.width - place.width * scale) / 2f
     val dy: Float = (screen.height - place.height * scale) / 2f
 
+    /** Screen to painting pixels. */
+    fun ix(sx: Float) = (sx - dx) / scale
+    fun iy(sy: Float) = (sy - dy) / scale
     fun x(ix: Float) = dx + ix * scale
     fun y(iy: Float) = dy + iy * scale
     fun pt(p: Pt) = Offset(x(p.x), y(p.y))
@@ -52,36 +62,43 @@ private val COOL = Color(0xFF8FB8FF)
 
 fun DrawScope.drawScene(
     layout: SceneLayout,
-    bg: ImageBitmap,
+    /** The painting's strips, left to right. */
+    bg: List<ImageBitmap>,
     tod: TimeOfDay,
     sprite: ImageBitmap?,
     anim: Anim?,
     t: Float, // seconds, for flicker and pulse
     offsetX: Float = 0f,
     flip: Boolean = false,
-    /** Pouic's frame, animation and position (image pixels from Gogo's spot), or null when he isn't here. */
+    /** A companion's frame, animation and position (painting pixels from Gogo's spot), or null. */
     companion: ImageBitmap? = null,
     companionAnim: Anim? = null,
     companionX: Float = 0f,
-    /** Ash over the painting until the Scene is mended (Mending Circle, 2026-12-09). */
-    ash: AshLayer? = null,
+    /** The magic circle glows brighter (crystals placed, or waiting for them). */
+    circleLit: Float = 0f,
+    /** Drawn on the painting, under Gogo: decorations. */
+    props: (DrawScope.() -> Unit)? = null,
 ) {
     val place = layout.place
     val s = layout.scale
 
-    // 1. The painting, colour graded for the time of day.
-    drawImage(
-        image = bg,
-        srcOffset = IntOffset.Zero,
-        srcSize = IntSize(bg.width, bg.height),
-        dstOffset = IntOffset(layout.dx.roundToInt(), layout.dy.roundToInt()),
-        dstSize = IntSize((place.width * s).roundToInt(), (place.height * s).roundToInt()),
-        colorFilter = ColorFilter.colorMatrix(sceneMatrix(tod, place.paintedAtNight)),
-        filterQuality = FilterQuality.High,
-    )
-
-    // 1b. Ash: Raphael's ash painting (or a grey placeholder), cleared outward from the Magic Circle.
-    ash?.let { drawAsh(layout, bg, tod, it) }
+    // 1. The painting, colour graded for the time of day, strip by strip.
+    val grade = ColorFilter.colorMatrix(sceneMatrix(tod, place.paintedAtNight))
+    var left = 0f
+    for (img in bg) {
+        val x0 = layout.x(left)
+        val x1 = layout.x(left + img.width * place.height.toFloat() / img.height)
+        drawImage(
+            image = img,
+            srcOffset = IntOffset.Zero,
+            srcSize = IntSize(img.width, img.height),
+            dstOffset = IntOffset(x0.roundToInt(), layout.dy.roundToInt()),
+            dstSize = IntSize((x1.roundToInt() - x0.roundToInt()), (place.height * s).roundToInt()),
+            colorFilter = grade,
+            filterQuality = FilterQuality.High,
+        )
+        left += img.width * place.height.toFloat() / img.height
+    }
 
     // 2. Daylight through the window.
     place.window?.let { w ->
@@ -111,9 +128,7 @@ fun DrawScope.drawScene(
         val c = layout.pt(g.at)
         val radius = g.radius * s * 1.6f
         val col = if (g.warm) WARM else COOL
-        // Under the ash or the mess, lamps and candles are out (indoor) or dimmed (outdoor) until the ring reaches them.
-        val lit = ash?.let { a -> a.unlit + (1f - a.unlit) * ashClear(layout, a, c) } ?: 1f
-        if (lit <= 0.01f) return@forEachIndexed
+        val lit = 1f
         drawCircle(
             brush = Brush.radialGradient(
                 listOf(col.copy(alpha = glowStrength * flicker * lit), Color.Transparent), c, radius
@@ -131,13 +146,15 @@ fun DrawScope.drawScene(
     withTransform({ scale(1f, place.circleRy / place.circleRx, pivot = cc) }) {
         drawCircle(
             brush = Brush.radialGradient(
-                listOf(WARM.copy(alpha = 0.10f + 0.14f * pulse), Color.Transparent), cc, rx
+                listOf((if (circleLit > 0f) Color(0xFF39D6C0) else WARM).copy(alpha = 0.10f + 0.14f * pulse + 0.3f * circleLit), Color.Transparent), cc, rx
             ),
             radius = rx,
             center = cc,
             blendMode = BlendMode.Screen,
         )
     }
+
+    props?.invoke(this)
 
     drawActors(layout, tod, sprite, anim, offsetX, flip, companion, companionAnim, companionX, t)
 
@@ -157,24 +174,7 @@ fun DrawScope.drawScene(
     )
 }
 
-/** The dream cloud, above and to the right of sleeping Gogo's hat. [cloud] is a 256 x 256 frame. */
-fun DrawScope.drawDreamCloud(layout: SceneLayout, cloud: ImageBitmap, offsetX: Float, tod: TimeOfDay) {
-    val k = layout.spriteK
-    val size = 230f * k
-    val cx = layout.feetX(offsetX) + 150f * k
-    val cy = layout.y(layout.place.gogoFeet.y) - Anim.SLEEPING.floorY * k
-    drawImage(
-        image = cloud,
-        srcOffset = IntOffset.Zero,
-        srcSize = IntSize(cloud.width, cloud.height),
-        dstOffset = IntOffset((cx - size / 2f).roundToInt(), (cy - size / 2f).roundToInt()),
-        dstSize = IntSize(size.roundToInt(), size.roundToInt()),
-        colorFilter = ColorFilter.colorMatrix(spriteMatrix(if (layout.place.paintedAtNight) TimeOfDay.TWILIGHT else tod)),
-        filterQuality = FilterQuality.High,
-    )
-}
-
-/** Pouic behind Gogo, then Gogo, each with a soft contact shadow. */
+/** The companion behind Gogo, then Gogo, each with a soft contact shadow. */
 fun DrawScope.drawActors(
     layout: SceneLayout,
     tod: TimeOfDay,
@@ -188,7 +188,7 @@ fun DrawScope.drawActors(
     t: Float = 0f,
 ) {
     val place = layout.place
-    // 5. Pouic behind Gogo, with his own small shadow.
+    // 5. The companion behind Gogo, with her own small shadow.
     if (companion != null && companionAnim != null) {
         val r = layout.spriteRect(companionAnim, companionX)
         val feet = layout.pt(Pt(place.gogoFeet.x + companionX, place.gogoFeet.y))
@@ -244,49 +244,3 @@ fun DrawScope.drawActors(
 }
 
 
-/** The ash over a Scene: [art] is the ash painting (null: the painting greyed out), [reach] how far it is cleared. */
-class AshLayer(val art: ImageBitmap?, val reach: Float, val tint: Color = Color(0xFF5E5852), val unlit: Float = 0.5f)
-
-/** How clean the ground is at [p]: 1 inside the cleared ring, 0 under the ash, soft at the edge (same shape as [drawAsh]'s hole). */
-private fun ashClear(layout: SceneLayout, ash: AshLayer, p: Offset): Float {
-    if (ash.reach <= 0f) return 0f
-    val place = layout.place
-    val c = layout.pt(place.circle)
-    val rx = place.circleRx * ash.reach * layout.scale
-    val ry = rx * ((place.circleRy / place.circleRx).coerceIn(0.25f, 1f) * 1.8f).coerceAtMost(1f)
-    val dx = (p.x - c.x) / rx
-    val dy = (p.y - c.y) / ry
-    val d = kotlin.math.sqrt(dx * dx + dy * dy)
-    return ((1f - d) / 0.28f).coerceIn(0f, 1f)
-}
-
-private fun DrawScope.drawAsh(layout: SceneLayout, bg: ImageBitmap, tod: TimeOfDay, ash: AshLayer) {
-    val place = layout.place
-    val s = layout.scale
-    val dstOff = IntOffset(layout.dx.roundToInt(), layout.dy.roundToInt())
-    val dstSize = IntSize((place.width * s).roundToInt(), (place.height * s).roundToInt())
-    drawIntoCanvas { it.saveLayer(Rect(0f, 0f, size.width, size.height), Paint()) }
-    val art = ash.art
-    if (art != null) {
-        drawImage(art, IntOffset.Zero, IntSize(art.width, art.height), dstOff, dstSize,
-            colorFilter = ColorFilter.colorMatrix(sceneMatrix(tod, place.paintedAtNight)), filterQuality = FilterQuality.High)
-    } else {
-        val m = ColorMatrix().apply { setToSaturation(0.12f) }
-        m.timesAssign(sceneMatrix(tod, place.paintedAtNight))
-        drawImage(bg, IntOffset.Zero, IntSize(bg.width, bg.height), dstOff, dstSize,
-            colorFilter = ColorFilter.colorMatrix(m), filterQuality = FilterQuality.Low)
-        drawRect(ash.tint.copy(alpha = 0.42f), Offset(dstOff.x.toFloat(), dstOff.y.toFloat()),
-            Size(dstSize.width.toFloat(), dstSize.height.toFloat()))
-    }
-    if (ash.reach > 0f) {
-        // The cleared ground: an ellipse around the circle, flattened like the circle on the floor, soft at the edge.
-        val c = layout.pt(place.circle)
-        val rx = place.circleRx * ash.reach * s
-        val flat = (place.circleRy / place.circleRx).coerceIn(0.25f, 1f) * 1.8f
-        withTransform({ scale(1f, flat.coerceAtMost(1f), c) }) {
-            drawCircle(Brush.radialGradient(0f to Color.Black, 0.72f to Color.Black, 1f to Color.Transparent, center = c, radius = rx),
-                rx, c, blendMode = BlendMode.DstOut)
-        }
-    }
-    drawIntoCanvas { it.restore() }
-}

@@ -1,556 +1,302 @@
 package com.littlewitch.gogo
 
-import android.content.Context
-import android.graphics.BitmapFactory
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.foundation.layout.offset
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import java.text.NumberFormat
 
-private val PanelBg = Color(0xFF2A1B3D)
-private val PanelGold = Color(0xFFF2C46D)
-private val PanelPaper = Color(0xFFFFF8EC)
-private val Lnum = TextStyle(fontFeatureSettings = "lnum")
-/** Turns the turquoise crystal icon red, keeping its shading. */
-internal val RedCrystal = ColorFilter.colorMatrix(androidx.compose.ui.graphics.ColorMatrix(floatArrayOf(
-    0f, 1f, 0f, 0f, 0f,
-    0.55f, 0f, 0f, 0f, 0f,
-    0.55f, 0f, 0f, 0f, 0f,
-    0f, 0f, 0f, 1f, 0f,
-)))
+/** "Large" text setting: window text only (concept v3). */
+val LocalTextScale = compositionLocalOf { 1f }
 
-/** Icon for each item, from Raphael's two item packs (2026-12-05). */
-@DrawableRes
-fun itemIcon(id: String): Int = when (id) {
-    "pebble" -> R.drawable.item_pebble
-    "acorn" -> R.drawable.item_acorn
-    "twig" -> R.drawable.item_twig
-    "leaf" -> R.drawable.item_leaf
-    "moss" -> R.drawable.item_moss
-    "moonmint" -> R.drawable.item_moonmint
-    "ribbon" -> R.drawable.item_ribbon
-    "feather" -> R.drawable.item_feather
-    "starAnise" -> R.drawable.item_star_anise
-    "snailShell" -> R.drawable.item_snail_shell
-    "fireflyJar" -> R.drawable.item_firefly_jar
-    "gigglecap" -> R.drawable.item_gigglecap
-    "dullShard" -> R.drawable.item_dull_shard
-    "mapCorner" -> R.drawable.item_map_corner
-    "statueTear" -> R.drawable.item_statue_tear
-    "cloudWool" -> R.drawable.item_cloud_wool
-    "templeBell" -> R.drawable.item_temple_bell
-    "singingShard" -> R.drawable.item_singing_shard
-    "dragonScale" -> R.drawable.item_dragon_scale
-    "firstCrystalSplinter" -> R.drawable.item_first_crystal
-    "inkBlot" -> R.drawable.item_ink_blot
-    "bookmark" -> R.drawable.item_bookmark
-    "doodle" -> R.drawable.item_doodle
-    "teaRecipe" -> R.drawable.item_tea_recipe
-    "notes" -> R.drawable.item_notes
-    "spellPage" -> R.drawable.item_spell_page
-    "crystalMoods" -> R.drawable.item_crystal_moods
-    "purifyRite" -> R.drawable.item_purify_rite
-    "letter" -> R.drawable.item_letter
-    "tradeLedger" -> R.drawable.item_trade_ledger
-    "lostSpell" -> R.drawable.item_lost_spell
-    "spectacles" -> R.drawable.item_spectacles
-    "ashBead" -> R.drawable.item_ash_bead
-    "wick" -> R.drawable.item_wick
-    "seaGlass" -> R.drawable.item_sea_glass
-    "nameStone" -> R.drawable.item_name_stone
-    "readingLens" -> R.drawable.item_reading_lens
-    "redPieces" -> R.drawable.item_red_pieces
-    "cuttingGrove" -> R.drawable.item_cutting_grove
-    "cuttingSky" -> R.drawable.item_cutting_sky
-    "cuttingTemple" -> R.drawable.item_cutting_temple
-    else -> R.drawable.ui_ic_book_open
-}
-
-@DrawableRes
-fun discoveryIcon(k: DKind): Int = when (k) {
-    DKind.SPELL -> R.drawable.ui_ic_grimoire
-    DKind.LORE -> R.drawable.ui_ic_book_open
-    DKind.MEMORY -> R.drawable.item_singing_shard
-    DKind.POSTCARD -> R.drawable.item_map_corner
-    DKind.POTION -> R.drawable.ui_ic_craft
-    DKind.ARCANA -> R.drawable.item_dull_shard
-    DKind.SKILL -> R.drawable.ui_ic_progress
-    DKind.TEA -> R.drawable.item_moonmint
-    DKind.CREATURE -> R.drawable.item_feather
-    DKind.CONSTELLATION -> R.drawable.ui_ic_star
-    DKind.STORY -> R.drawable.ui_ic_book_open
-}
-
-/** Large centred window used by the Inventory and the Grimoire. */
 @Composable
-fun BigPanel(title: String, onClose: () -> Unit,
-             /** The tutorial wants this window closed now: a small finger bobs toward the ✕ (Raphael, 2026-12-11). */
-             pointClose: Boolean = false, content: @Composable () -> Unit) {
-    Box(
-        Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)).clickable(onClick = onClose),
-        contentAlignment = Alignment.Center
-    ) {
-        ScrollWindow(
-            Modifier.fillMaxWidth(0.92f).fillMaxHeight(0.95f).pointerInput(Unit) { detectTapGestures { } },
-            padH = 26.dp, padV = 16.dp,
-        ) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(title, color = Parch.Title, fontSize = 26.sp, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f))
-                if (pointClose) {
-                    val t = androidx.compose.animation.core.rememberInfiniteTransition(label = "closeFinger")
-                    val dx by t.animateFloat(initialValue = 0f, targetValue = 6f,
-                        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
-                            animation = androidx.compose.animation.core.tween<Float>(500),
-                            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse), label = "dx")
-                    PointerHand(90f, 32.dp, Modifier.offset { androidx.compose.ui.unit.IntOffset(dx.dp.roundToPx(), 0) })
-                }
-                Text("✕", color = Parch.Ink, fontSize = 22.sp, modifier = Modifier.clickable(onClick = onClose).padding(8.dp))
-            }
-            content()
+fun tsp(n: Int): TextUnit = (n * LocalTextScale.current).sp
+
+@Composable
+fun Title(text: String) = Text(text, color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(24),
+    textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+
+@Composable
+fun Body(text: String, modifier: Modifier = Modifier, center: Boolean = false, size: Int = 16) =
+    Text(rich(text), fontSize = tsp(size), lineHeight = tsp(size + 4), modifier = modifier,
+        textAlign = if (center) TextAlign.Center else TextAlign.Start)
+
+/** A parchment window over a dimmed screen. Tapping outside closes it. */
+@Composable
+fun Modal(onClose: () -> Unit, width: Dp = 520.dp, height: Dp = 330.dp, content: @Composable ColumnScope.() -> Unit) {
+    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f))
+        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClose),
+        contentAlignment = Alignment.Center) {
+        ScrollWindow(Modifier.width(width).height(height)
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}) {
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), content = content)
         }
+        Text("✕", color = HudCream, fontSize = 22.sp, modifier = Modifier.align(Alignment.TopEnd).padding(12.dp)
+            .clip(RoundedCornerShape(20.dp)).background(HudBrown.copy(alpha = 0.85f)).clickable(onClick = onClose)
+            .padding(horizontal = 12.dp, vertical = 4.dp))
     }
 }
 
-/** One level with its bar, for the portrait column. */
+/** A round brown HUD button with a label. */
 @Composable
-private fun LevelBlock(name: String, lv: Levels.Lv, unit: String, color: BarColor) {
-    val nf = remember { NumberFormat.getIntegerInstance() }
-    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-        Row(verticalAlignment = Alignment.Bottom) {
-            Text(name, color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 16.sp,
-                modifier = Modifier.weight(1f), style = Lnum)
-            Text("Lv ${lv.level}", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp, style = Lnum)
-        }
-        GoldBar(lv.frac, color, height = 10.dp)
-        Text(if (lv.max) "Max level for the demo!" else "${nf.format(lv.intoLevel)} / ${nf.format(lv.span)} $unit to level ${lv.level + 1}",
-            color = Parch.Ink.copy(alpha = 0.65f), fontSize = 11.sp, style = Lnum)
-    }
-}
-
-/** Gogo in a round frame with her two levels. */
-@Composable
-fun GogoPortrait(explore: Levels.Lv, research: Levels.Lv, modifier: Modifier = Modifier) {
-    val ctx = LocalContext.current
-    val idle = remember { SpriteBank.frames(ctx, Anim.IDLE)[0] }
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(
-            Modifier.size(104.dp).clip(CircleShape).background(PanelPaper.copy(alpha = 0.92f))
-                .border(3.dp, HudGoldLine, CircleShape),
-            contentAlignment = Alignment.Center
-        ) {
-            // The figure sits in the lower part of the 512 px frame: zoom in a little.
-            Image(idle, null, Modifier.size(150.dp).padding(top = 22.dp), contentScale = ContentScale.Fit)
-        }
-        Text("Gogo", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 20.sp)
-        LevelBlock("Exploration", explore, "steps", BarColor.TEAL)
-        LevelBlock("Research", research, "min", BarColor.AMBER)
-    }
-}
-
-// ---------------------------------------------------------------- Inventory
-
-@Composable
-private fun CrystalRow(@DrawableRes icon: Int, filter: ColorFilter?, n: Int, label: String) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 2.dp)) {
-        Image(painterResource(icon), null, Modifier.size(26.dp),
-            colorFilter = filter)
-        Spacer(Modifier.width(6.dp))
-        Text("$n", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp, style = Lnum)
-        Spacer(Modifier.width(6.dp))
-        Text(label, color = Parch.Ink.copy(alpha = 0.75f), fontSize = 12.sp)
+fun HudButton(text: String, modifier: Modifier = Modifier, big: Boolean = false, dot: Boolean = false, onClick: () -> Unit) {
+    Box(modifier) {
+        Text(text, color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = if (big) 22.sp else 17.sp,
+            modifier = Modifier.clip(RoundedCornerShape(22.dp)).background(HudBrown.copy(alpha = 0.9f))
+                .border(1.5.dp, HudGoldLine, RoundedCornerShape(22.dp)).clickable(onClick = debounced(onClick))
+                .padding(horizontal = if (big) 22.dp else 14.dp, vertical = if (big) 10.dp else 6.dp))
+        if (dot) Box(Modifier.align(Alignment.TopEnd).size(12.dp).clip(RoundedCornerShape(6.dp)).background(CrystalRed))
     }
 }
 
 @Composable
-fun InventoryPanel(found: Map<Item, Int>, known: Set<Item>, explore: Levels.Lv, research: Levels.Lv, reds: Int, turquoise: Int, newIds: Set<String>,
-                   onClose: () -> Unit, startOn: Item? = null, crystalsNew: Boolean = false, onSeen: (String) -> Unit = {}) {
-    var selected by remember { mutableStateOf<Item?>(startOn ?: known.filter { it.id in newIds }.maxByOrNull { it.rarity } ?: known.maxByOrNull { it.rarity }) }
-    /** Filter tabs: everything, recipe ingredients, or the finds from her books. */
-    var tab by remember { mutableStateOf(0) }
-    // Dots stay on while the Inventory is open; they clear when it closes (GogoScreen.seeInventory).
-    /** The item held down: shown big, with its story on a small scroll. */
-    var held by remember { mutableStateOf<Item?>(null) }
-    BackHandler(enabled = held != null) { held = null }
-    // The item on show loses its dot at once (Raphael, 2026-12-09); the others keep theirs until the window closes.
-    LaunchedEffect(selected, newIds) { selected?.id?.takeIf { it in newIds }?.let(onSeen) }
-    Box(Modifier.fillMaxSize()) {
-    BigPanel("Inventory", onClose) {
-        Row(Modifier.fillMaxSize()) {
-            Column(Modifier.width(178.dp).fillMaxHeight().verticalScroll(rememberScrollState())) {
-                GogoPortrait(explore, research, Modifier.fillMaxWidth())
-                Spacer(Modifier.height(6.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Crystals", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                    if (crystalsNew) { Spacer(Modifier.width(6.dp)); NewDot(size = 12.dp) }
-                }
-                CrystalRow(R.drawable.ui_ic_crystal, RedCrystal, reds, "red, to purify")
-                CrystalRow(R.drawable.ui_ic_crystal, null, turquoise, "purified")
-                Text("Research purifies one red crystal every 10 min.", color = Parch.Ink.copy(alpha = 0.55f), fontSize = 11.sp)
-                CompanionList()
-            }
-            Spacer(Modifier.width(16.dp))
-            Column(Modifier.weight(1f).fillMaxHeight()) {
-                val tabNames = listOf("All", "Ingredients", "Books")
-                FileTabs(tabNames.map { FileTab(it, it) }, tabNames[tab], onSelect = { tab = tabNames.indexOf(it) })
-                Spacer(Modifier.height(4.dp))
-                Text("${known.size} of ${Loot.items.count { it.tier == 0 || it in known }} found · hold an item to look closer", color = Parch.Ink.copy(alpha = 0.7f),
-                    fontSize = 12.sp, style = Lnum, maxLines = 1)
-                Spacer(Modifier.height(4.dp))
-                val ingredients = remember { Craft.recipes.flatMap { r -> r.ingredients.map { it.first } }.toSet() }
-                val ordered = remember(tab) {
-                    Loot.items.sortedWith(compareBy<Item> { it.source }.thenBy { it.rarity }).filter {
-                        // Items from later in the story stay off the shelf until found.
-                        (it.tier == 0 || it in known) &&
-                        when (tab) { 1 -> it.id in ingredients; 2 -> it.source != Source.WALK; else -> true }
-                    }
-                }
-                LazyVerticalGrid(
-                    GridCells.Adaptive(58.dp),
-                    Modifier.weight(1f).fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    items(ordered) { item ->
-                        ItemSlot(item, found[item] ?: 0, item in known, item == selected, item.id in newIds,
-                            onHold = { selected = item; held = item }) { selected = item }
-                    }
-                }
-                Spacer(Modifier.height(6.dp))
-                ItemDetail(selected, selected?.let { found[it] } ?: 0, selected != null && selected in known)
-            }
-        }
-    }
-    held?.let { ItemZoom(it, found[it] ?: 0, it in known) { held = null } }
-    }
-}
-
-/** An item up close: the icon large, its story on a small scroll. Tap anywhere to put it back. */
-@Composable
-private fun ItemZoom(item: Item, count: Int, known: Boolean, onClose: () -> Unit) {
-    val have = known
-    Box(
-        Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)).clickable(onClick = onClose),
-        contentAlignment = Alignment.Center
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(230.dp), contentAlignment = Alignment.Center) {
-                androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
-                    drawCircle(androidx.compose.ui.graphics.Brush.radialGradient(
-                        listOf(Color(item.rarity.color).copy(alpha = 0.45f), Color.Transparent)), size.minDimension / 2)
-                }
-                Image(painterResource(itemIcon(item.id)), item.name, Modifier.size(200.dp).alpha(if (have) 1f else 0.35f),
-                    colorFilter = if (have) null else ColorFilter.tint(Color(0xFF0E0816)))
-            }
-            Spacer(Modifier.width(8.dp))
-            ScrollWindow(Modifier.width(420.dp).height(270.dp), roller = 22.dp, padH = 16.dp, padV = 18.dp) {
-                Text(if (have) item.name else "???", color = if (have) item.rarity.ink else Parch.Ink.copy(alpha = 0.6f),
-                    fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp, style = Lnum, maxLines = 2)
-                Text(item.rarity.label + (if (item.source == Source.WALK) " · found outside" else " · found in a book") +
-                    if (count > 1) " · ×$count" else "", color = Parch.Ink.copy(alpha = 0.6f), fontSize = 12.sp, style = Lnum)
-                Spacer(Modifier.height(6.dp))
-                Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-                    Text(
-                        if (have) item.lore else if (item.source == Source.WALK) "Not found yet. Keep walking!" else "Not found yet. Gogo needs more research time.",
-                        color = Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, lineHeight = 21.sp,
-                        fontStyle = FontStyle.Italic,
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ItemSlot(item: Item, count: Int, known: Boolean, selected: Boolean, isNew: Boolean, onHold: () -> Unit, onClick: () -> Unit) {
-    val have = known
-    val edge = if (have) item.rarity.ink else Parch.Ink.copy(alpha = 0.15f)
-    Box(
-        Modifier.aspectRatio(1f).clip(RoundedCornerShape(10.dp))
-            .background(if (selected) Parch.Ink.copy(alpha = 0.18f) else Parch.Ink.copy(alpha = 0.07f))
-            .border(if (selected) 2.dp else 1.dp, if (selected) Parch.Title else edge.copy(alpha = if (have) 0.7f else 1f), RoundedCornerShape(10.dp))
-            .pointerInput(item) { detectTapGestures(onTap = { onClick() }, onLongPress = { onHold() }) },
-        contentAlignment = Alignment.Center
-    ) {
-        Image(
-            painterResource(itemIcon(item.id)), null, Modifier.fillMaxSize(0.72f).alpha(if (have) 1f else 0.35f),
-            colorFilter = if (have) null else ColorFilter.tint(Color(0xFF0E0816))
-        )
-        if (!have) Text("?", color = Parch.Ink.copy(alpha = 0.5f), fontSize = 18.sp, fontWeight = FontWeight.Bold)
-        if (isNew) NewDot(Modifier.align(Alignment.TopEnd).padding(2.dp), size = 13.dp)
-        if (count > 1 || (known && count == 0)) {
-            Text("×$count", color = Parch.Ink, fontSize = 10.sp, fontWeight = FontWeight.Bold, style = Lnum,
-                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 4.dp, bottom = 1.dp))
-        }
-    }
-}
-
-@Composable
-private fun ItemDetail(item: Item?, count: Int, known: Boolean) {
-    Row(
-        Modifier.fillMaxWidth().height(76.dp).clip(RoundedCornerShape(12.dp)).background(Parch.Ink.copy(alpha = 0.07f)).padding(8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        if (item == null) {
-            Text("Nothing on the shelf yet. Go for a walk, or keep Gogo company while she does her research.",
-                color = Parch.Ink.copy(alpha = 0.8f), fontSize = 13.sp)
-            return@Row
-        }
-        val have = known
-        Image(painterResource(itemIcon(item.id)), null, Modifier.size(56.dp).alpha(if (have) 1f else 0.3f),
-            colorFilter = if (have) null else ColorFilter.tint(Color(0xFF0E0816)))
+fun ItemRow(icon: Int, name: String, detail: String, dim: Boolean = false, action: String? = null, onAction: (() -> Unit)? = null) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).alpha(if (dim) 0.5f else 1f), verticalAlignment = Alignment.CenterVertically) {
+        Image(painterResource(icon), null, Modifier.size(42.dp))
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
-            Text(if (have) item.name else "???", color = if (have) item.rarity.ink else Parch.Ink.copy(alpha = 0.6f),
-                fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-            Text(item.rarity.label + (if (item.source == Source.WALK) " · found outside" else " · found in a book") +
-                (if (count > 1) " · ×$count" else "") + " · hold an item to read its story",
-                color = Parch.Ink.copy(alpha = 0.55f), fontSize = 11.sp, style = Lnum, maxLines = 1)
-            // Ingredients say what they go into (secret recipes stay secret).
-            val ctx = LocalContext.current
-            val usedIn = remember(item) {
-                Craft.recipes.filter { r -> r.ingredients.any { it.first == item.id } }
-                    .map { r -> if (Craft.known(ctx, r)) r.name else "a recipe not yet found" }.distinct()
-            }
-            if (usedIn.isNotEmpty()) {
-                Text("Used in: " + usedIn.joinToString(", "), color = Parch.Accent, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-            }
-            Text(if (have) item.flavor else if (item.source == Source.WALK) "Not found yet. Keep walking!" else "Not found yet. Gogo needs more research time.",
-                color = Parch.Ink.copy(alpha = 0.85f), fontSize = 13.sp, maxLines = if (usedIn.isNotEmpty()) 1 else 2)
+            Text(name, color = Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(18))
+            Text(rich(detail), fontSize = tsp(14), lineHeight = tsp(17))
+        }
+        if (action != null && onAction != null) ScrollButton(action, main = true, onClick = onAction)
+    }
+}
+
+fun costText(save: Save, cost: Map<String, Int>) = cost.entries.joinToString(" · ") { (k, v) ->
+    val m = Materials.byId(k)
+    "${m?.name ?: k} ${save.count(k)}/$v"
+}
+
+// ---------------------------------------------------------------- Menu
+
+@Composable
+fun MenuPanel(onPick: (String) -> Unit, onClose: () -> Unit) {
+    Modal(onClose, width = 360.dp, height = 340.dp) {
+        Title("Menu")
+        Spacer(Modifier.height(8.dp))
+        listOf("map" to "World map", "craft" to "Make something", "decorate" to "Decorate", "album" to "Album",
+            "journal" to "Journal", "settings" to "Settings").forEach { (id, label) ->
+            Text(label, color = Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(20),
+                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { onPick(id) }.padding(vertical = 6.dp),
+                textAlign = TextAlign.Center)
         }
     }
 }
 
-// ---------------------------------------------------------------- Grimoire (discoveries)
-
-internal fun loadThumb(ctx: Context, path: String): ImageBitmap? = try {
-    ctx.assets.open(path).use {
-        BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = 4 })?.asImageBitmap()
-    }
-} catch (e: Exception) { null }
+// ---------------------------------------------------------------- Crafting
 
 @Composable
-fun GrimoirePanel(foundIds: List<String>, explore: Levels.Lv, research: Levels.Lv, newIds: Set<String>,
-                  onClose: () -> Unit, startOn: Discovery? = null, onBrew: (Recipe) -> Unit = {},
-                  /** Chapter 1: the Story section (2026-12-09). */
-                  storyNew: Set<String> = emptySet(), storyTick: Int = 0, startStory: String? = null,
-                  onReplay: (String) -> Unit = {}, onGive: () -> Unit = {},
-                  onSeen: (String) -> Unit = {}, onSeenStory: (Set<String>) -> Unit = {}) {
-    val ctx0 = LocalContext.current
-    val have = remember(foundIds) { foundIds.toSet() }
-    // The Story tab opens first when the story has something new (or a chapter page was asked for).
-    // The Story tab is the default once the chapter has started (Raphael, 2026-12-09); a page asked for by name wins.
-    var story by remember {
-        mutableStateOf(startStory != null || (startOn?.let { it.kind == DKind.STORY } ?: Chapter.started(ctx0)))
-    }
-    val firstNew = foundIds.lastOrNull { it in newIds }?.let { Discoveries.byId(it) }
-    var kind by remember { mutableStateOf(startOn?.kind ?: firstNew?.kind ?: foundIds.lastOrNull()?.let { Discoveries.byId(it)?.kind } ?: DKind.SPELL) }
-    var selected by remember { mutableStateOf(startOn ?: firstNew ?: foundIds.lastOrNull()?.let { Discoveries.byId(it) }) }
-    // The page on show loses its dot at once (Raphael, 2026-12-09); the others keep theirs until the window closes.
-    LaunchedEffect(selected, story, newIds) { if (!story) selected?.id?.takeIf { it in newIds }?.let(onSeen) }
-    BigPanel("Grimoire", onClose) {
-        val tabs = buildList {
-            if (Chapter.started(ctx0)) add(FileTab("story", "Story", R.drawable.ui_ic_book_open, storyNew.isNotEmpty()))
-            DKind.entries.filter { it != DKind.STORY }.forEach { k ->
-                val list = Discoveries.all.filter { it.kind == k }
-                add(FileTab(k.name, "${k.plural} ${list.count { it.id in have }}/${list.size}", discoveryIcon(k), list.any { it.id in newIds }))
-            }
-        }
-        FileTabs(tabs, if (story) "story" else kind.name, onSelect = { key ->
-            if (key == "story") story = true else {
-                val k = DKind.valueOf(key)
-                val list = Discoveries.all.filter { it.kind == k }
-                story = false; kind = k; selected = list.lastOrNull { it.id in newIds } ?: list.lastOrNull { it.id in have }
-            }
-        })
+fun CraftPanel(save: Save, ver: Int, onCraft: (Recipe) -> Unit, onClose: () -> Unit) {
+    Modal(onClose, width = 560.dp, height = 340.dp) {
+        Title("Make something")
+        val busy = Recipes.byId(save.crafting)
+        Body(if (busy != null) "Gogo is making a **${busy.name}** during your next Walk or Study."
+            else "Furniture is made during your next **Walk** or **Study**. Snacks are made now.", center = true, size = 15)
         Spacer(Modifier.height(6.dp))
-        if (story) {
-            StoryBook(startStory ?: startOn?.takeIf { it.kind == DKind.STORY }?.id, storyNew, onReplay, storyTick, onGive, onSeenStory)
-            return@BigPanel
+        Recipes.all.forEach { r ->
+            val known = r.level <= save.level
+            val can = known && save.canPay(r.cost) && !(r.kind == RecipeKind.FURNITURE && busy != null)
+            val what = if (r.kind == RecipeKind.FURNITURE) "Furniture" else r.effect
+            ItemRow(r.icon, if (known) r.name else "???",
+                if (known) "$what\n${costText(save, r.cost)}" else "Learned at **Witchcraft level ${r.level}**",
+                dim = !known, action = if (can) "Make" else null, onAction = { onCraft(r) })
         }
-        if (have.isEmpty()) {
-            Text(
-                "Nothing here yet. Each time Gogo's Research level goes up (Research Lv ${research.level} now, " +
-                    "${research.span - research.intoLevel} min to go), she discovers something: a spell, a page of the story, " +
-                    "a freed memory, a postcard, a potion, a rune, a skill, a tea, a creature or a constellation.",
-                color = Parch.Ink.copy(alpha = 0.8f), fontSize = 14.sp
-            )
-            return@BigPanel
-        }
-        Row(Modifier.fillMaxSize()) {
-            val list = Discoveries.all.filter { it.kind == kind }
-            LazyColumn(Modifier.width(200.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                items(list) { d ->
-                    val got = d.id in have
-                    val on = d == selected
-                        Row(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
-                            .background(if (on) Parch.Ink.copy(alpha = 0.16f) else Color.Transparent)
-                            .clickable(enabled = got) { selected = d }
-                            .padding(horizontal = 8.dp, vertical = 5.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            if (got) d.title else "???",
-                            color = if (got) Parch.Ink else Parch.Ink.copy(alpha = 0.35f),
-                            fontSize = 14.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal, maxLines = 1,
-                            modifier = Modifier.weight(1f, fill = false)
-                        )
-                        if (d.id in newIds) { Spacer(Modifier.width(6.dp)); NewDot(size = 12.dp) }
+    }
+}
+
+// ---------------------------------------------------------------- Album (collection with empty slots)
+
+@Composable
+fun AlbumPanel(save: Save, onClose: () -> Unit) {
+    Modal(onClose, width = 600.dp, height = 340.dp) {
+        Title("Album")
+        @Composable fun grid(title: String, items: List<Triple<Int, String, Boolean>>) {
+            Text(title, color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(18))
+            items.chunked(6).forEach { row ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    row.forEach { (icon, name, has) ->
+                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Box(Modifier.size(48.dp).clip(RoundedCornerShape(10.dp)).background(Parch.Ink.copy(alpha = 0.08f)),
+                                contentAlignment = Alignment.Center) {
+                                if (has) Image(painterResource(icon), null, Modifier.size(44.dp))
+                                else Text("?", color = Parch.Ink.copy(alpha = 0.35f), fontSize = 22.sp)
+                            }
+                            Text(if (has) name else "???", color = Parch.Ink, fontSize = tsp(12), textAlign = TextAlign.Center, maxLines = 2)
+                        }
                     }
+                    repeat(6 - row.size) { Spacer(Modifier.weight(1f)) }
                 }
-            }
-            Spacer(Modifier.width(14.dp))
-            val d = selected?.takeIf { it.kind == kind && it.id in have }
-            Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState())) {
-                if (d == null) {
-                    Text("Gogo hasn't found any ${kind.plural.lowercase()} yet.", color = Parch.Ink.copy(alpha = 0.7f), fontSize = 14.sp)
-                    return@Column
-                }
-                Text(d.kind.label, color = Parch.Title.copy(alpha = 0.8f), fontSize = 12.sp, fontStyle = FontStyle.Italic)
-                Text(d.title, color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 24.sp, style = Lnum)
-                Spacer(Modifier.height(6.dp))
-                val place = d.place
-                if (place != null) {
-                    val ctx = LocalContext.current
-                    val thumb by produceState<ImageBitmap?>(null, place) { value = withContext(Dispatchers.IO) { loadThumb(ctx, place.asset) } }
-                    Box(
-                        Modifier.fillMaxWidth(0.8f).aspectRatio(place.width.toFloat() / place.height)
-                            .clip(RoundedCornerShape(6.dp)).background(PanelPaper).padding(6.dp)
-                    ) {
-                        thumb?.let { Image(it, d.title, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
-                    }
-                    Spacer(Modifier.height(6.dp))
-                }
-                Text(d.text, color = Parch.Ink, fontSize = 15.sp, lineHeight = 21.sp,
-                    fontStyle = if (d.kind == DKind.MEMORY) FontStyle.Italic else FontStyle.Normal)
-                // A tea or potion page: straight to the recipe in the Craft window.
-                Craft.recipes.firstOrNull { it.unlock == d.id }?.let { r ->
-                    Spacer(Modifier.height(8.dp))
-                    Text("Brew it · ${r.name}", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 16.sp,
-                        modifier = Modifier.clip(RoundedCornerShape(16.dp)).background(HudBrown).clickable(onClick = debounced({ onBrew(r) }))
-                            .padding(horizontal = 14.dp, vertical = 5.dp))
-                }
+                Spacer(Modifier.height(4.dp))
             }
         }
+        grid("Materials", Materials.all.map { Triple(it.icon, "${it.name} ×${save.count(it.id)}", save.seen(it.id)) })
+        grid("Furniture", Recipes.all.filter { it.kind == RecipeKind.FURNITURE }.map { Triple(it.icon, it.name, save.made(it.id)) })
+        grid("Stickers", Stickers.all.map { Triple(it.icon, it.name, save.hasSticker(it.id)) })
     }
 }
 
-/** Small card that pops up when a discovery happens; tap to open the Grimoire. */
+// ---------------------------------------------------------------- Journal (archive of check-ins)
+
 @Composable
-fun DiscoveryToast(d: Discovery, onOpen: () -> Unit, modifier: Modifier = Modifier) {
-    Row(
-        modifier.clip(RoundedCornerShape(14.dp)).background(PanelBg.copy(alpha = 0.95f))
-            .border(2.dp, PanelGold, RoundedCornerShape(14.dp))
-            .clickable(onClick = onOpen)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Image(painterResource(discoveryIcon(d.kind)), null, Modifier.size(34.dp))
-        Spacer(Modifier.width(10.dp))
-        Column {
-            Text("New discovery · ${d.kind.label}", color = PanelGold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            Text(d.title, color = Color.White, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 19.sp,
-                textAlign = TextAlign.Start, style = Lnum)
-            Text("Tap to open the Grimoire", color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp)
+fun JournalPanel(save: Save, onClose: () -> Unit) {
+    Modal(onClose, width = 600.dp, height = 340.dp) {
+        Title("Journal")
+        val fmt = remember { java.text.SimpleDateFormat("d MMM, HH:mm", java.util.Locale.getDefault()) }
+        val log = save.log()
+        if (log.isEmpty()) Body("Nothing yet. Walks and Study sessions appear here.", center = true)
+        log.forEach { (t, title, detail) ->
+            Text("${fmt.format(java.util.Date(t))} · $title", color = Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(16))
+            Text(detail, color = Parch.Ink.copy(alpha = 0.8f), fontSize = tsp(14))
+            Spacer(Modifier.height(6.dp))
         }
     }
 }
 
-/** Small card when a brew is ready on the shelf; tap to open the Craft window. */
+// ---------------------------------------------------------------- Gogo's list
+
 @Composable
-fun BrewReadyToast(r: Recipe, onOpen: () -> Unit, modifier: Modifier = Modifier) {
-    Row(
-        modifier.clip(RoundedCornerShape(14.dp)).background(PanelBg.copy(alpha = 0.95f))
-            .border(2.dp, PanelGold, RoundedCornerShape(14.dp))
-            .clickable(onClick = onOpen)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Image(painterResource(if (r.kind == "Tea") R.drawable.item_moonmint else if (r.kind == "Snack") R.drawable.item_acorn else R.drawable.ui_ic_craft),
-            null, Modifier.size(34.dp))
-        Spacer(Modifier.width(10.dp))
-        Column {
-            Text("Ready on the shelf · ${r.kind}", color = PanelGold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            Text(r.name, color = Color.White, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 19.sp, style = Lnum)
-            Text("Tap to use it", color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp)
+fun ListPanel(goals: List<Goals.Goal>, done: List<Boolean>, progress: List<Long>, doneToday: Int,
+              onCollect: (Int) -> Unit, onGo: (Goals.Go) -> Unit, onClose: () -> Unit) {
+    Modal(onClose, width = 560.dp, height = 320.dp) {
+        Title("Gogo's list")
+        Body("Each goal gives **Witchcraft** and materials. All 3 today give a **gift box**! ($doneToday/3)", center = true, size = 15)
+        Spacer(Modifier.height(8.dp))
+        goals.forEachIndexed { i, g ->
+            Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(g.text, color = Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(18))
+                    if (g.target > 1) Text("${"%,d".format(progress[i].coerceIn(0, g.target))} / ${"%,d".format(g.target)}",
+                        color = Parch.Ink.copy(alpha = 0.7f), fontSize = tsp(14))
+                }
+                if (done[i]) ScrollButton("Collect", main = true) { onCollect(i) }
+                else ScrollButton("Go", main = false) { onGo(g.kind.go) }
+            }
         }
     }
 }
 
-/** Small card when a new Location or Hidden Scene opens; tap to see it on the map. */
+// ---------------------------------------------------------------- Study picker
+
 @Composable
-fun PlaceToast(loc: Location, headline: String, onOpen: () -> Unit, modifier: Modifier = Modifier) {
-    Row(
-        modifier.clip(RoundedCornerShape(14.dp)).background(PanelBg.copy(alpha = 0.95f))
-            .border(2.dp, PanelGold, RoundedCornerShape(14.dp))
-            .clickable(onClick = onOpen)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Image(painterResource(R.drawable.item_map_corner), null, Modifier.size(34.dp))
-        Spacer(Modifier.width(10.dp))
-        Column {
-            Text(headline, color = PanelGold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            Text(loc.name, color = Color.White, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 19.sp, style = Lnum)
-            Text("Tap to see it on the map", color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp)
+fun StudyPick(tutorial: Boolean, onPick: (Int) -> Unit, onClose: () -> Unit) {
+    Modal(onClose, width = 520.dp, height = 250.dp) {
+        Title("Study with Gogo")
+        Body("Put your phone down and keep the game open.", center = true, modifier = Modifier.fillMaxWidth())
+        Body("Leaving the game pauses the session. Resume any time!", center = true, modifier = Modifier.fillMaxWidth())
+        Spacer(Modifier.height(12.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+            (if (tutorial) listOf(Tutorial.STUDY_MIN) else Study.CHOICES).forEach { m ->
+                ScrollButton("$m min", main = true) { onPick(m) }
+            }
         }
+    }
+}
+
+// ---------------------------------------------------------------- Walk info
+
+@Composable
+fun WalkPanel(save: Save, stepsToday: Long, pending: Long, stepSource: String, onSeeWalk: (() -> Unit)?,
+              onConnectHealth: (() -> Unit)?, onAllowSensor: (() -> Unit)?, onMap: () -> Unit, onClose: () -> Unit) {
+    Modal(onClose, width = 560.dp, height = 330.dp) {
+        Title("Walk")
+        Body("Walk with your phone, the game can stay closed. Gogo explores on her own!", center = true, modifier = Modifier.fillMaxWidth())
+        Spacer(Modifier.height(6.dp))
+        Body("Today: **${"%,d".format(stepsToday)} steps**. Since her last story: **${"%,d".format(pending)}**.", center = true,
+            modifier = Modifier.fillMaxWidth())
+        Body("Heading to **${Game.walkTarget(save).name}**.", center = true, modifier = Modifier.fillMaxWidth())
+        Spacer(Modifier.height(6.dp))
+        val given = save.milestonesGiven(dayKey())
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)) {
+            World.MILESTONES.forEach { m ->
+                val got = m in given || stepsToday >= m
+                Text((if (got) "✓ " else "") + "%,d".format(m) + (if (m == 7_000L) " ♥" else ""), color = if (got) CallInk else Parch.Ink.copy(alpha = 0.6f),
+                    fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(15),
+                    modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(Parch.Ink.copy(alpha = 0.07f)).padding(horizontal = 8.dp, vertical = 3.dp))
+            }
+        }
+        Body("Step goals of the day. **7,000** is the healthy day!", center = true, size = 13, modifier = Modifier.fillMaxWidth())
+        Spacer(Modifier.height(8.dp))
+        Body("Steps from: $stepSource", center = true, size = 13, modifier = Modifier.fillMaxWidth())
+        Spacer(Modifier.height(6.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+            if (onSeeWalk != null) ScrollButton("See her walk", main = true, onClick = onSeeWalk)
+            ScrollButton("Choose where", main = false, onClick = onMap)
+            if (onConnectHealth != null) ScrollButton("Connect Health Connect", main = false, onClick = onConnectHealth)
+            if (onAllowSensor != null) ScrollButton("Allow step counter", main = false, onClick = onAllowSensor)
+        }
+    }
+}
+
+// ---------------------------------------------------------------- Settings
+
+@Composable
+fun SettingsPanel(save: Save, onChanged: () -> Unit, onTestSteps: () -> Unit, onFinishStudy: () -> Unit, onNewGame: () -> Unit,
+                  onClose: () -> Unit) {
+    Modal(onClose, width = 560.dp, height = 330.dp) {
+        Title("Settings")
+        @Composable fun toggle(label: String, detail: String, on: Boolean, flip: () -> Unit) {
+            Row(Modifier.fillMaxWidth().clickable { flip(); onChanged() }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(label, color = Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(18))
+                    Text(detail, color = Parch.Ink.copy(alpha = 0.75f), fontSize = tsp(13))
+                }
+                Text(if (on) "On" else "Off", color = if (on) CallInk else Parch.Ink.copy(alpha = 0.5f), fontFamily = Cormorant,
+                    fontWeight = FontWeight.Bold, fontSize = tsp(18))
+            }
+        }
+        toggle("Study pays the same as walking", "For players who can't walk much: a Study minute gives 100 points.", save.studyEqual) { save.studyEqual = !save.studyEqual }
+        toggle("Large text", "Bigger text in windows.", save.largeText) { save.largeText = !save.largeText }
+        Spacer(Modifier.height(10.dp))
+        Text("Test tools", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(18))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ScrollButton("+1,000 steps", main = false, onClick = onTestSteps)
+            ScrollButton("Finish Study now", main = false, onClick = onFinishStudy)
+            ScrollButton("Start a new game", main = false, onClick = onNewGame)
+        }
+        Spacer(Modifier.height(8.dp))
+        Text("Build ${BuildConfig.VERSION_NAME}", color = Parch.Ink.copy(alpha = 0.5f), fontSize = 12.sp)
+    }
+}
+
+// ---------------------------------------------------------------- Pick a decoration for a spot
+
+@Composable
+fun FurniturePick(save: Save, slot: Slot, onPick: (Recipe) -> Unit, onClose: () -> Unit) {
+    Modal(onClose, width = 480.dp, height = 300.dp) {
+        Title(slot.name)
+        val owned = Recipes.all.filter { it.kind == RecipeKind.FURNITURE && save.furniture(it.id) > 0 }
+        if (owned.isEmpty()) Body("Nothing to place yet. Make furniture with Gogo!", center = true, modifier = Modifier.fillMaxWidth())
+        owned.forEach { r -> ItemRow(r.icon, r.name, "×${save.furniture(r.id)}", action = "Place", onAction = { onPick(r) }) }
     }
 }

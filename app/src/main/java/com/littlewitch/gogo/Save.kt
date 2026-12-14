@@ -1,0 +1,134 @@
+package com.littlewitch.gogo
+
+import android.content.Context
+import android.content.SharedPreferences
+
+/**
+ * Everything the new loop keeps between sessions, in its own preferences file: old saves are ignored (fresh start,
+ * Raphael 2026-12-13). Small and flat on purpose.
+ */
+class Save(ctx: Context) {
+    val p: SharedPreferences = ctx.applicationContext.getSharedPreferences("gogo_v3", Context.MODE_PRIVATE)
+
+    /** The day of the first launch ("yyyy-MM-dd"): that day counts triple. */
+    val firstDay: String get() = p.getString("firstDay", null) ?: dayKey().also { p.edit().putString("firstDay", it).apply() }
+    fun isDayOne(day: String = dayKey()) = day == firstDay
+
+    /** Ley line points, all time. */
+    var points: Long
+        get() = p.getLong("points", 0)
+        set(v) = p.edit().putLong("points", v).apply()
+
+    /** Witchcraft XP, all time. */
+    var xp: Long
+        get() = p.getLong("xp", 0)
+        set(v) = p.edit().putLong("xp", v).apply()
+    val level: Int get() = World.level(xp)
+
+    var tutorial: Int
+        get() = p.getInt("tutorial", 0)
+        set(v) = p.edit().putInt("tutorial", v).apply()
+
+    /** The Scene Gogo is in. */
+    var scene: String
+        get() = p.getString("scene", "atelier") ?: "atelier"
+        set(v) = p.edit().putString("scene", v).apply()
+
+    /** Where the next Walk goes: a Location id, or 0 for "the next new Location". */
+    var destination: Int
+        get() = p.getInt("destination", 0)
+        set(v) = p.edit().putInt("destination", v).apply()
+
+    // ---- Scenes and red crystals.
+    fun sceneOpen(id: String) = id in (p.getStringSet("scenesOpen", null) ?: setOf("atelier"))
+    fun openScene(id: String) {
+        val s = (p.getStringSet("scenesOpen", null) ?: setOf("atelier")).toMutableSet(); s += id
+        p.edit().putStringSet("scenesOpen", s).apply()
+    }
+    /** The crystals of this Scene are on its circle: its next Scene is open. */
+    fun circleDone(id: String) = p.getBoolean("circle_$id", false)
+    fun setCircleDone(id: String) = p.edit().putBoolean("circle_$id", true).apply()
+    /** Which of this Scene's crystal spots were found, as bits (they wait in her bag until placed). */
+    fun found(id: String) = p.getInt("found_$id", 0)
+    fun setFound(id: String, mask: Int) = p.edit().putInt("found_$id", mask).apply()
+    /** Scenes whose crystals Gogo has already announced. */
+    fun sensedSeen(id: String) = p.getBoolean("sensed_$id", false)
+    fun setSensedSeen(id: String) = p.edit().putBoolean("sensed_$id", true).apply()
+    /** Locations whose arrival was announced. */
+    fun arrived(id: Int) = id == World.HOME.id || p.getBoolean("arrived_$id", false)
+    fun setArrived(id: Int) = p.edit().putBoolean("arrived_$id", true).apply()
+
+    // ---- Materials, furniture, stickers.
+    fun count(id: String) = p.getInt("mat_$id", 0)
+    fun add(id: String, n: Int = 1) {
+        p.edit().putInt("mat_$id", count(id) + n).putBoolean("seen_$id", true).apply()
+    }
+    fun seen(id: String) = p.getBoolean("seen_$id", false)
+    fun canPay(cost: Map<String, Int>) = cost.all { (k, v) -> count(k) >= v }
+    fun pay(cost: Map<String, Int>) { val e = p.edit(); cost.forEach { (k, v) -> e.putInt("mat_$k", count(k) - v) }; e.apply() }
+
+    /** Furniture owned and not placed. */
+    fun furniture(id: String) = p.getInt("furn_$id", 0)
+    fun addFurniture(id: String, n: Int = 1) = p.edit().putInt("furn_$id", furniture(id) + n).putBoolean("made_$id", true).apply()
+    fun made(id: String) = p.getBoolean("made_$id", false)
+    fun placed(slot: String): String? = p.getString("slot_$slot", null)
+    fun place(slot: String, furn: String) {
+        val old = placed(slot)
+        val e = p.edit().putString("slot_$slot", furn).putInt("furn_$furn", furniture(furn) - 1)
+        if (old != null) e.putInt("furn_$old", furniture(old) + 1)
+        e.apply()
+    }
+
+    /** The furniture Gogo will make during the next Walk or Study. */
+    var crafting: String?
+        get() = p.getString("crafting", null)
+        set(v) = p.edit().putString("crafting", v).apply()
+
+    /** A snack's boost waits for the next session. */
+    var boost: Boolean
+        get() = p.getBoolean("boost", false)
+        set(v) = p.edit().putBoolean("boost", v).apply()
+
+    fun hasSticker(id: String) = p.getBoolean("sticker_$id", false)
+    fun addSticker(id: String) = p.edit().putBoolean("sticker_$id", true).apply()
+    /** A sticker not owned yet, or null when the album is full. */
+    fun nextSticker(): Sticker? = Stickers.all.firstOrNull { !hasSticker(it.id) }
+
+    /** Pouic the otter (she/her) lives at home and joins the Walks. */
+    var pouic: Boolean
+        get() = p.getBoolean("pouic", false)
+        set(v) = p.edit().putBoolean("pouic", v).apply()
+
+    // ---- Settings.
+    var studyEqual: Boolean
+        get() = p.getBoolean("studyEqual", false)
+        set(v) = p.edit().putBoolean("studyEqual", v).apply()
+    var largeText: Boolean
+        get() = p.getBoolean("largeText", false)
+        set(v) = p.edit().putBoolean("largeText", v).apply()
+
+    // ---- Daily step milestones already given (per day).
+    fun milestonesGiven(day: String): Set<Long> =
+        (p.getStringSet("ms_$day", null) ?: emptySet()).mapNotNull { it.toLongOrNull() }.toSet()
+    fun giveMilestone(day: String, m: Long) {
+        val s = (p.getStringSet("ms_$day", null) ?: emptySet()).toMutableSet(); s += m.toString()
+        p.edit().putStringSet("ms_$day", s).apply()
+    }
+
+    // ---- Counters the goals read.
+    fun counter(k: String) = p.getLong("cnt_$k", 0)
+    fun bump(k: String, n: Long = 1) = p.edit().putLong("cnt_$k", counter(k) + n).apply()
+
+    /** The archive of check-ins: newest first, one line each ("time|title|detail"). */
+    fun log(): List<Triple<Long, String, String>> = (p.getString("log", "") ?: "").split('\n').filter { it.isNotBlank() }.mapNotNull {
+        val a = it.split('|', limit = 3); if (a.size < 3) null else Triple(a[0].toLongOrNull() ?: 0L, a[1], a[2])
+    }
+    fun addLog(title: String, detail: String) {
+        val line = "${GameClock.now()}|${title.replace('|', '/').replace('\n', ' ')}|${detail.replace('|', '/').replace('\n', ' ')}"
+        val all = listOf(line) + (p.getString("log", "") ?: "").split('\n').filter { it.isNotBlank() }.take(199)
+        p.edit().putString("log", all.joinToString("\n")).apply()
+    }
+
+    /** Start over: this save only. */
+    fun wipe() = p.edit().clear().apply()
+}
