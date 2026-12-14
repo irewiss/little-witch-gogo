@@ -29,6 +29,8 @@ class MainActivity : ComponentActivity() {
             hide(WindowInsetsCompat.Type.systemBars())
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
+        // The screen stays awake while the game is open (Raphael, 2026-12-14: it went to sleep far too quickly).
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         setContent {
             Box(Modifier.fillMaxSize().pointerInput(Unit) {
                 awaitPointerEventScope {

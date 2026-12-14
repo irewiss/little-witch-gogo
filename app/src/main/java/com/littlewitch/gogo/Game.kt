@@ -82,8 +82,10 @@ object Game {
         val studyMin = if (studyDone) study.minutesDone else 0
         val studyRate = if (save.studyEqual) World.POINTS_PER_STUDY_MIN_EQUAL else World.POINTS_PER_STUDY_MIN
         val dayOne = save.isDayOne()
+        // Study counts to the second, so even the 30-second tutorial session moves the bar.
+        val studyMs = if (studyDone) study.elapsedMs else 0L
         val base = steps * World.POINTS_PER_STEP + stepsDayOne * World.POINTS_PER_STEP * (World.DAY_ONE_MULT - 1) +
-            studyMin * studyRate * (if (dayOne) World.DAY_ONE_MULT else 1L)
+            studyMs * studyRate * (if (dayOne) World.DAY_ONE_MULT else 1L) / 60_000L
         val boosted = save.boost && base > 0
         val points = if (boosted) base * (100 + World.BOOST_PCT) / 100 else base
         if (boosted) save.boost = false

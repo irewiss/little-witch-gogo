@@ -216,9 +216,8 @@ fun StudyPick(tutorial: Boolean, onPick: (Int) -> Unit, onClose: () -> Unit) {
         Body("Leaving the game pauses the session. Resume any time!", center = true, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
-            (if (tutorial) listOf(Tutorial.STUDY_MIN) else Study.CHOICES).forEach { m ->
-                ScrollButton("$m min", main = true) { onPick(m) }
-            }
+            if (tutorial) ScrollButton("${Tutorial.STUDY_S} sec", main = true) { onPick(Tutorial.STUDY_S) }
+            else Study.CHOICES.forEach { m -> ScrollButton("$m min", main = true) { onPick(m * 60) } }
         }
     }
 }
@@ -275,7 +274,7 @@ fun SettingsPanel(save: Save, onChanged: () -> Unit, onTestSteps: () -> Unit, on
                     fontWeight = FontWeight.Bold, fontSize = tsp(18))
             }
         }
-        toggle("Study pays the same as walking", "For players who can't walk much: a Study minute gives 100 points.", save.studyEqual) { save.studyEqual = !save.studyEqual }
+        toggle("Study pays the same as walking", "For players who can't walk much: a Study minute gives 100 Ley energy.", save.studyEqual) { save.studyEqual = !save.studyEqual }
         toggle("Large text", "Bigger text in windows.", save.largeText) { save.largeText = !save.largeText }
         Spacer(Modifier.height(10.dp))
         Text("Test tools", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(18))

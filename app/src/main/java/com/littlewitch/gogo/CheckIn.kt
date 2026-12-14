@@ -240,11 +240,11 @@ fun RewardScreen(recap: Recap, save: Save, onDone: () -> Unit) {
                     if (recap.isWalk) add("${"%,d".format(recap.walkSteps)} steps")
                     if (recap.studyMin > 0) add("${recap.studyMin} min of Study")
                 }.joinToString(" · ")
-                Body("$how → **+${"%,d".format(recap.points)} points**" +
+                Body("$how → **+${"%,d".format(recap.points)} Ley energy**" +
                     (if (recap.dayOne) " (day one counts ×3!)" else "") + (if (recap.boosted) " (+20% snack)" else ""), center = true)
                 Spacer(Modifier.height(6.dp))
                 if (next != null) {
-                    Body("Ley line to **${next.name}**", center = true, size = 15)
+                    Body("Ley energy grows the ley line to **${next.name}**", center = true, size = 15)
                     GoldBar(World.leyFrac(save.points), BarColor.TEAL, Modifier.width(300.dp), height = 12.dp)
                 } else Body("The ley lines reached the wall of red crystal. More soon!", center = true, size = 15)
                 Spacer(Modifier.height(6.dp))

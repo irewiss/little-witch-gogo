@@ -320,11 +320,11 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
             if (next == null) Text("The ley lines hit a wall of red crystal. More soon!", color = HudCream, fontFamily = Cormorant,
                 fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
             else {
-                Text("Ley line to ${next.name}", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                Text("Ley energy → ${next.name}", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                 Spacer(Modifier.height(4.dp))
                 GoldBar(World.leyFrac(points), BarColor.TEAL, Modifier.width(220.dp), height = 9.dp)
                 val prev = reached.last().reachAt
-                Text("${"%,d".format(points - prev)} / ${"%,d".format(next.reachAt - prev)} points", color = HudCream,
+                Text("${"%,d".format(points - prev)} / ${"%,d".format(next.reachAt - prev)} Ley energy", color = HudCream,
                     fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
             }
         }
@@ -338,7 +338,7 @@ private fun LocationCard(save: Save, l: Loc, open: Boolean, here: Place, onTelep
         .padding(12.dp)) {
         Text(l.name, color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp)
         if (!open) {
-            Text(rich("Still in the fog. The ley line grows toward it with every **Walk** and **Study**."), fontSize = 15.sp)
+            Text(rich("Still in the fog. Your **Ley energy** grows the ley line toward it. **Walk** and **Study** to fill it!"), fontSize = 15.sp)
             return@Column
         }
         Text(rich("Teleporting is free. Tap a Scene to go there."), fontSize = 14.sp)
