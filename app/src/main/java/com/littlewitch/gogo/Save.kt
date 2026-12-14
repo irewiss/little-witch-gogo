@@ -45,6 +45,13 @@ class Save(ctx: Context) {
         val s = (p.getStringSet("scenesOpen", null) ?: setOf("atelier")).toMutableSet(); s += id
         p.edit().putStringSet("scenesOpen", s).apply()
     }
+    /** What the To-Go List held when last opened: it glows while something new or ready is there. */
+    var listSeen: String
+        get() = p.getString("listSeen", "") ?: ""
+        set(v) = p.edit().putString("listSeen", v).apply()
+    fun listSig(goals: List<Goals.Goal>) =
+        goals.joinToString(",") { "${it.kind}:${it.target}" } + "|" + (p.getStringSet("scenesOpen", null)?.size ?: 1) + "|" + points.let { World.reached(it).size }
+
     /** The crystals of this Scene are on its circle: its next Scene is open. */
     fun circleDone(id: String) = p.getBoolean("circle_$id", false)
     fun setCircleDone(id: String) = p.edit().putBoolean("circle_$id", true).apply()

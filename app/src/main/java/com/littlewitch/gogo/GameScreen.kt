@@ -454,7 +454,8 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
             if (tut >= Tutorial.DONE) {
                 // The menu: a column of cream medallions on the right (the beige UI Raphael prefers).
                 val goals = Goals.list(ctx, save)
-                HudButton("Gogo's To-Go List!", Modifier.align(Alignment.TopStart).padding(10.dp), big = true, dot = goals.any { it.done(ctx, save) }) { panel = "list" }
+                HudButton("Gogo's To-Go List!", Modifier.align(Alignment.TopStart).padding(10.dp), big = true, dot = goals.any { it.done(ctx, save) },
+                    glow = goals.any { it.done(ctx, save) } || save.listSig(goals) != save.listSeen) { panel = "list" }
                 Column(Modifier.align(Alignment.TopEnd).padding(top = 6.dp, end = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Medallion(R.drawable.ui_ic_progress, "Map", size = 52.dp) { panel = "map" }
                     Medallion(R.drawable.ui_ic_craft, "Make", size = 52.dp) { panel = "craft" }
@@ -604,6 +605,8 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                     changed(); play(Anim.WAVE); say("intro") { save.tutorial = Tutorial.STUDY; changed() } }) { panel = "" }
             panel == "list" -> {
                 val goals = Goals.list(ctx, save)
+                val sig = save.listSig(goals)
+                LaunchedEffect(sig) { save.listSeen = sig }
                 ListPanel(goals, goals.map { it.done(ctx, save) }, goals.map { it.progress(ctx, save) }, Goals.doneToday(save),
                     onCollect = { i ->
                         Goals.collect(ctx, save, i)?.let { r ->

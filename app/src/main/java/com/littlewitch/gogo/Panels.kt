@@ -5,6 +5,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Arrangement
@@ -72,8 +80,15 @@ fun Modal(onClose: () -> Unit, width: Dp = 520.dp, height: Dp = 330.dp, content:
 
 /** A round brown HUD button with a label. */
 @Composable
-fun HudButton(text: String, modifier: Modifier = Modifier, big: Boolean = false, dot: Boolean = false, onClick: () -> Unit) {
+fun HudButton(text: String, modifier: Modifier = Modifier, big: Boolean = false, dot: Boolean = false, glow: Boolean = false, onClick: () -> Unit) {
     Box(modifier) {
+        if (glow) {
+            // A soft golden pulse behind the button: something to do or somewhere new to go (Raphael, 2026-12-14).
+            val pulse by rememberInfiniteTransition(label = "glow").animateFloat(0.25f, 0.85f,
+                infiniteRepeatable(tween(1100), RepeatMode.Reverse), label = "glow")
+            Box(Modifier.matchParentSize().scale(1.12f, 1.35f).clip(RoundedCornerShape(28.dp))
+                .background(Brush.radialGradient(listOf(Color(0xFFFFE08A).copy(alpha = pulse), Color(0x00FFE08A)))))
+        }
         Text(text, color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = if (big) 22.sp else 17.sp,
             maxLines = 1, softWrap = false,
             modifier = Modifier.clip(RoundedCornerShape(22.dp)).background(HudParch.copy(alpha = 0.96f))
