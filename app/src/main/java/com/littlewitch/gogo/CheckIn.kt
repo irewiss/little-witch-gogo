@@ -158,7 +158,7 @@ fun DialogueScreen(beats: List<Dialogue.Beat>, bg: List<ImageBitmap>?, onDone: (
     val expr = when (beat) { is Dialogue.Beat.Line -> beat.expr; is Dialogue.Beat.Choice -> beat.expr }
     var face by remember { mutableStateOf<ImageBitmap?>(null) }
     LaunchedEffect(expr) { face = withContext(Dispatchers.IO) { portrait(ctx, expr) } }
-    fun next() { reaction = null; if (i >= beats.lastIndex) onDone() else i++ }
+    fun next() { Sfx.play(if (i % 2 == 0) R.raw.sfx_page1 else R.raw.sfx_page2, 0.5f); reaction = null; if (i >= beats.lastIndex) onDone() else i++ }
     Box(Modifier.fillMaxSize().background(Color(0xFF1B1410))
         .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
             if (beat is Dialogue.Beat.Line || reaction != null) next()

@@ -96,6 +96,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
     val activity = ctx as Activity
     val scope = rememberCoroutineScope()
     val save = remember { Save(ctx) }
+    LaunchedEffect(Unit) { Sfx.init(ctx) }
     // Bumped after every change to the save, so everything that reads it redraws.
     var ver by remember { mutableIntStateOf(0) }
     fun changed() { ver++ }
@@ -292,11 +293,13 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         if (World.locOf(p)?.id != fromLoc) save.bump("teleported")
         searching = false; decorate = false; panel = ""
         changed()
+        Sfx.play(R.raw.sfx_whoosh)
         play(Anim.WAVE)
     }
 
     fun placeCrystals() {
         val sd = sceneDef ?: return
+        Sfx.play(R.raw.sfx_spell)
         play(Anim.CIRCLE_SPELL) {
             save.setCircleDone(sd.place.id)
             save.setFound(sd.place.id, 0)
@@ -324,7 +327,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                     val m = foundMask or (1 shl i)
                     save.setFound(place.id, m)
                     searchT0 = t
-                    play(Anim.FIND_RED)
+                    play(Anim.FIND_RED); Sfx.play(R.raw.sfx_found)
                     if (m == allMask) {
                         searching = false
                         if (save.tutorial == Tutorial.SEARCH) save.tutorial = Tutorial.CIRCLE
@@ -347,7 +350,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         }
         // Gogo herself.
         val a = shown?.first ?: anim
-        if (layout.spriteRect(a).contains(o) && a.pokeable) play(if (Math.random() < 0.3) Anim.WAVE else Anim.TAP)
+        if (layout.spriteRect(a).contains(o) && a.pokeable) { Sfx.play(R.raw.sfx_tap); play(if (Math.random() < 0.3) Anim.WAVE else Anim.TAP) }
     }
 
     BackHandler(enabled = panel.isNotEmpty()) { panel = "" }
@@ -557,7 +560,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                 onMap = { panel = "map" }) { panel = "" }
             panel.startsWith("slot:") -> place.slots.firstOrNull { it.id == panel.removePrefix("slot:") }?.let { s ->
                 FurniturePick(save, s, onPick = { r ->
-                    save.place(s.id, r.id); save.bump("placed"); panel = ""; changed(); play(Anim.CHEER)
+                    save.place(s.id, r.id); save.bump("placed"); panel = ""; changed(); play(Anim.CHEER); Sfx.play(R.raw.sfx_found)
                     if (save.tutorial == Tutorial.LANTERN) {
                         decorate = false
                         save.tutorial = Tutorial.END
