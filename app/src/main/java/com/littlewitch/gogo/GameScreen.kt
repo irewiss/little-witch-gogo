@@ -141,6 +141,15 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         shown = a to f
     }
     fun play(a: Anim, then: (() -> Unit)? = null) { anim = a; animT0 = t; after = then }
+    // Pouic at home: sits, and now and then eats, dances or looks around. Each animation plays once.
+    var otterAnim by remember { mutableStateOf(Anim.POUIC_IDLE) }
+    var otterT0 by remember { mutableFloatStateOf(0f) }
+    var otterShown by remember { mutableStateOf<Pair<Anim, List<ImageBitmap>>?>(null) }
+    LaunchedEffect(otterAnim, save.pouic) {
+        if (!save.pouic) return@LaunchedEffect
+        val a = otterAnim
+        otterShown = a to withContext(Dispatchers.IO) { SpriteBank.frames(ctx, a) }
+    }
     fun nextBase(): Anim = when {
         Study.get(ctx).state == Study.State.RUNNING -> listOf(Anim.READING, Anim.READING, Anim.RESEARCH_THINK, Anim.WRITE).random()
         searching -> Anim.MAGNIFY
@@ -151,6 +160,11 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         while (true) withFrameNanos { now ->
             t = (now - s0) / 1e9f
             val a = anim
+            if (frameAt(otterAnim, ((t - otterT0) * 1000).toLong()) == null) {
+                otterAnim = if (Math.random() < 0.7) Anim.POUIC_IDLE
+                    else listOf(Anim.POUIC_EAT, Anim.POUIC_DANCE, Anim.POUIC_SWAY, Anim.POUIC_POUNCE, Anim.POUIC_SNIFF, Anim.POUIC_GLANCE).random()
+                otterT0 = t
+            }
             if (frameAt(a, ((t - animT0) * 1000).toLong()) == null) {
                 val cb = after
                 after = null
@@ -360,7 +374,11 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
             .pointerInput(place.id, screen) { detectTapGestures(onTap = { tapNow(it) }) }) {
             val sh = shown
             val frame = sh?.let { (a, f) -> frameAt(a, ((t - animT0) * 1000).toLong())?.let { f.getOrNull(it) } ?: f.lastOrNull() }
-            drawScene(layout, b, tod, frame, sh?.first, t, circleLit = if (placing) 0.5f + 0.5f * sin(t * 3f) else 0f, props = {
+            val os = otterShown
+            val otterFrame = os?.let { (a, f) -> frameAt(a, ((t - otterT0) * 1000).toLong())?.let { f.getOrNull(it) } ?: f.lastOrNull() }
+            val otterX = (place.homeSpot?.x ?: (place.gogoFeet.x - 330f)) - place.gogoFeet.x
+            drawScene(layout, b, tod, frame, sh?.first, t, companion = if (save.pouic) otterFrame else null,
+                companionAnim = os?.first, companionX = otterX, circleLit = if (placing) 0.5f + 0.5f * sin(t * 3f) else 0f, props = {
                 // Decorations on their fixed spots.
                 place.slots.forEach { s ->
                     val furn = save.placed(s.id)?.let { furnIcons[it] }

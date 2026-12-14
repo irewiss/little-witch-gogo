@@ -25,6 +25,8 @@ data class Recap(
     /** The Location whose Trail the walk recap shows. */
     val trailLoc: Int,
     val beats: List<Dialogue.Beat>,
+    /** Pouic came along on this Walk (or joined Gogo on it). */
+    val pouic: Boolean = false,
 ) {
     val isWalk get() = walkSteps > 0
 }
@@ -123,6 +125,9 @@ object Game {
         newLocs.forEach { l -> save.openScene(l.scenes.first().place.id) }
         val sensed = sensable(save).filter { !save.sensedSeen(it.place.id) }
         val levelAfter = save.level
+        // Pouic follows Gogo home from her first Walk, and comes along on every Walk after that.
+        val pouicNew = steps > 0 && !save.pouic
+        if (pouicNew) { save.pouic = true; finds["shell"] = (finds["shell"] ?: 0) + 1; save.add("shell") }
 
         // The dialogue: the walk or study block, then news.
         val tokens = mapOf("steps" to "%,d".format(steps), "minutes" to studyMin.toString(), "place" to target.name,
@@ -134,6 +139,7 @@ object Game {
             studyDone && !study.unbroken && study.elapsedMs < study.totalMs -> beats += Dialogue.block(ctx, "study_short", tokens)
             else -> beats += Dialogue.block(ctx, "study_back", tokens)
         }
+        if (pouicNew) beats += Dialogue.block(ctx, "pouic_joins", tokens)
         if (made != null) beats += Dialogue.block(ctx, "made_furniture", tokens + ("item" to made.name))
         if (levelAfter > levelBefore) beats += Dialogue.block(ctx, "levelup", tokens)
         if (!tutorial) {
@@ -150,7 +156,7 @@ object Game {
 
         return Recap(steps, studyMin, studyDone && study.unbroken, studyDone && study.elapsedMs >= study.totalMs, points, dayOne, boosted,
             finds, ms, sticker, made, levelBefore, levelAfter, if (tutorial) emptyList() else newLocs, if (tutorial) emptyList() else sensed,
-            target.id, beats)
+            target.id, beats, pouic = steps > 0 && save.pouic)
     }
 
     // ---- Crafting.

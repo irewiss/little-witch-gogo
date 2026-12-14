@@ -78,9 +78,11 @@ fun TrailRecap(recap: Recap, onDone: () -> Unit) {
     val ctx = LocalContext.current
     var art by remember { mutableStateOf<TrailArt?>(null) }
     var walk by remember { mutableStateOf<List<ImageBitmap>>(emptyList()) }
+    var otter by remember { mutableStateOf<List<ImageBitmap>>(emptyList()) }
     LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) {
             walk = SpriteBank.frames(ctx, Anim.WALK_RIGHT)
+            if (recap.pouic) otter = SpriteBank.frames(ctx, Anim.POUIC_WALK_RIGHT)
             art = loadTrailArt(ctx, Trails.forWalk(recap.trailLoc, World.HOME.id))
         }
     }
@@ -101,7 +103,8 @@ fun TrailRecap(recap: Recap, onDone: () -> Unit) {
             val layout = remember(screen) { SceneLayout(screen, Places.TRAIL) }
             Canvas(Modifier.fillMaxSize()) {
                 val frame = if (walk.isNotEmpty()) walk[((t * 1000 / Anim.WALK_RIGHT.frameMs).toInt()) % walk.size] else null
-                drawTrail(layout, a, tod, t, t * 260f, frame, Anim.WALK_RIGHT, null, null, 0f)
+                val pf = if (otter.isNotEmpty()) otter[((t * 1000 / Anim.POUIC_WALK_RIGHT.frameMs).toInt()) % otter.size] else null
+                drawTrail(layout, a, tod, t, t * 260f, frame, Anim.WALK_RIGHT, pf, if (pf != null) Anim.POUIC_WALK_RIGHT else null, -260f)
                 // Highlights: each find pops up over her head and floats away.
                 finds.forEachIndexed { i, id ->
                     val at = (i + 1) * (TRAIL_RECAP_S - 1f) / (finds.size + 1)

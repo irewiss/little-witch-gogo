@@ -94,6 +94,11 @@ class Save(ctx: Context) {
     /** A sticker not owned yet, or null when the album is full. */
     fun nextSticker(): Sticker? = Stickers.all.firstOrNull { !hasSticker(it.id) }
 
+    /** Pouic the otter (she/her) lives at home and joins the Walks. */
+    var pouic: Boolean
+        get() = p.getBoolean("pouic", false)
+        set(v) = p.edit().putBoolean("pouic", v).apply()
+
     // ---- Settings.
     var studyEqual: Boolean
         get() = p.getBoolean("studyEqual", false)

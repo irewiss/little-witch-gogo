@@ -32,6 +32,8 @@ data class Place(
     val tiles: List<String> = listOf(asset),
     /** Where the red crystals hide when Gogo senses them here (painting pixels). */
     val crystalSpots: List<Pt> = emptyList(),
+    /** A companion's favourite spot here (Pouic by the fire in the Atelier), or null: she sits near Gogo. */
+    val homeSpot: Pt? = null,
     /** Fixed decoration spots (Home Ground only). */
     val slots: List<Slot> = emptyList(),
 )
@@ -70,6 +72,7 @@ object Places {
         ambience = R.raw.amb_atelier,
         id = "atelier",
         crystalSpots = listOf(Pt(1560f, 610f), Pt(2880f, 1000f), Pt(4170f, 1010f)),
+        homeSpot = Pt(1330f, 1240f),
         slots = listOf(
             Slot("mantel", "Mantelpiece", Pt(870f, 560f), 170f),
             Slot("window", "Window ledge", Pt(2200f, 830f), 150f),
