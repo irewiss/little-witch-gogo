@@ -4,7 +4,7 @@ import android.content.Context
 import kotlin.random.Random
 
 /**
- * Gogo's list (concept v3): 3 concrete goals at a time, each with a button that takes the player there.
+ * Gogo's To-Go List (concept v3): 3 concrete goals at a time, each with a button that takes the player there.
  * Each goal gives Witchcraft XP and materials; all 3 in one day give a gift box (a sure sticker, a small chance of
  * a piece of furniture). The story never waits on these.
  */
@@ -99,7 +99,7 @@ object Goals {
             val furn = if (Random.nextInt(100) < 15) Recipes.all.filter { it.kind == RecipeKind.FURNITURE }.random().also { save.addFurniture(it.id) } else null
             gift = st to furn
         }
-        save.addLog("Gogo's list: ${g.text}", "+$XP Witchcraft · ${Game.findsText(finds)}" + (if (gift != null) " · gift box" else ""))
+        save.addLog("To-Go List: ${g.text}", "+$XP Witchcraft · ${Game.findsText(finds)}" + (if (gift != null) " · gift box" else ""))
         return Reward(g, finds, gift)
     }
 

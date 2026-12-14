@@ -454,7 +454,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
             if (tut >= Tutorial.DONE) {
                 // The menu: a column of cream medallions on the right (the beige UI Raphael prefers).
                 val goals = Goals.list(ctx, save)
-                HudButton("Gogo's list", Modifier.align(Alignment.TopStart).padding(12.dp), dot = goals.any { it.done(ctx, save) }) { panel = "list" }
+                HudButton("Gogo's To-Go List!", Modifier.align(Alignment.TopStart).padding(10.dp), big = true, dot = goals.any { it.done(ctx, save) }) { panel = "list" }
                 Column(Modifier.align(Alignment.TopEnd).padding(top = 6.dp, end = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Medallion(R.drawable.ui_ic_progress, "Map", size = 52.dp) { panel = "map" }
                     Medallion(R.drawable.ui_ic_craft, "Make", size = 52.dp) { panel = "craft" }
@@ -464,8 +464,8 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                     Medallion(R.drawable.ui_ic_settings, "Settings", size = 52.dp) { panel = "settings" }
                 }
             }
-            // Witchcraft level, top centre.
-            if (tut > Tutorial.STUDY) Column(Modifier.align(Alignment.TopCenter).padding(top = 10.dp).width(200.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            // Witchcraft level, centred between the big To-Go List button and the menu column.
+            if (tut > Tutorial.STUDY) Column(Modifier.align(Alignment.TopCenter).padding(start = 260.dp, end = 70.dp, top = 10.dp).width(200.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 val lv = save.level
                 Text("${place.name} · Witchcraft $lv", color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp,
                     modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(HudParch.copy(alpha = 0.95f))

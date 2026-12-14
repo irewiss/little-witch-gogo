@@ -5,6 +5,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -73,6 +75,7 @@ fun Modal(onClose: () -> Unit, width: Dp = 520.dp, height: Dp = 330.dp, content:
 fun HudButton(text: String, modifier: Modifier = Modifier, big: Boolean = false, dot: Boolean = false, onClick: () -> Unit) {
     Box(modifier) {
         Text(text, color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = if (big) 22.sp else 17.sp,
+            maxLines = 1, softWrap = false,
             modifier = Modifier.clip(RoundedCornerShape(22.dp)).background(HudParch.copy(alpha = 0.96f))
                 .border(2.dp, HudGoldLine, RoundedCornerShape(22.dp)).clickable(onClick = debounced(onClick))
                 .padding(horizontal = if (big) 22.dp else 14.dp, vertical = if (big) 10.dp else 6.dp))
@@ -197,7 +200,7 @@ fun JournalPanel(save: Save, onClose: () -> Unit) {
     }
 }
 
-// ---------------------------------------------------------------- Gogo's list
+// ---------------------------------------------------------------- Gogo's To-Go List
 
 /** How to do a goal: the quest-step format (a goal line, then "↳" instructions). */
 private fun howTo(k: Goals.Kind) = when (k) {
@@ -214,10 +217,11 @@ private fun howTo(k: Goals.Kind) = when (k) {
 fun ListPanel(goals: List<Goals.Goal>, done: List<Boolean>, progress: List<Long>, doneToday: Int,
               onCollect: (Int) -> Unit, onGo: (Goals.Go) -> Unit, onClose: () -> Unit) {
     Box(Modifier.fillMaxSize().clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClose)) {
-        ScrollWindow(Modifier.padding(start = 8.dp, top = 52.dp).width(430.dp).height(300.dp)
+        // Under the big button; never taller than the screen, whatever the text size (scrolls inside).
+        ScrollWindow(Modifier.padding(start = 8.dp, top = 64.dp, bottom = 8.dp).widthIn(max = 440.dp).fillMaxWidth(0.62f).heightIn(max = 320.dp)
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}, padV = 14.dp) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                Text("Gogo's list", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(22))
+                Text("Gogo's To-Go List!", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(22))
                 Body("Done today: **$doneToday/3**. All 3 give a **gift box**!", size = 14)
                 Spacer(Modifier.height(4.dp))
                 goals.forEachIndexed { i, g ->
