@@ -21,6 +21,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -332,33 +337,53 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
     }
 }
 
+/** A small copy of a place's painting for the map card (1/8 size, cached). */
+private val thumbs = HashMap<String, ImageBitmap>()
+private fun thumb(ctx: android.content.Context, p: Place): ImageBitmap? = thumbs[p.id] ?: runCatching {
+    ctx.assets.open(p.tiles.first()).use { s ->
+        android.graphics.BitmapFactory.decodeStream(s, null, android.graphics.BitmapFactory.Options().apply { inSampleSize = 8 })!!.asImageBitmap()
+    }
+}.getOrNull()?.also { thumbs[p.id] = it }
+
 @Composable
 private fun LocationCard(save: Save, l: Loc, open: Boolean, here: Place, onTeleport: (Place) -> Unit, onDestination: (Int) -> Unit, modifier: Modifier) {
-    Column(modifier.width(360.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFFF3E2C0)).border(2.dp, HudGoldLine, RoundedCornerShape(14.dp))
-        .padding(12.dp)) {
+    val ctx = LocalContext.current
+    Column(modifier.width(400.dp).heightIn(max = 330.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFFF3E2C0))
+        .border(2.dp, HudGoldLine, RoundedCornerShape(14.dp)).verticalScroll(rememberScrollState()).padding(12.dp)) {
         Text(l.name, color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp)
         if (!open) {
             Text(rich("Still in the fog. Your **Ley energy** grows the ley line toward it. **Walk** and **Study** to fill it!"), fontSize = 15.sp)
             return@Column
         }
-        Text(rich("Teleporting is free. Tap a Scene to go there."), fontSize = 14.sp)
+        Text(rich("Places to visit here. Teleporting is **free**!"), fontSize = 15.sp)
         Spacer(Modifier.height(6.dp))
         l.scenes.forEach { sd ->
             val isOpen = save.sceneOpen(sd.place.id)
+            val isHere = sd.place.id == here.id
             val sensed = isOpen && !save.circleDone(sd.place.id) && save.points >= sd.senseAt
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(if (sd.place.id == here.id) Turquoise.copy(alpha = 0.2f) else Color.Transparent)
-                .clickable(enabled = isOpen && sd.place.id != here.id) { onTeleport(sd.place) }.padding(horizontal = 8.dp, vertical = 5.dp),
-                verticalAlignment = Alignment.CenterVertically) {
-                Text(if (isOpen) sd.place.name else "Locked Scene", color = Parch.Ink.copy(alpha = if (isOpen) 1f else 0.45f),
-                    fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp, modifier = Modifier.weight(1f))
-                if (sensed) Text("red crystals!", color = CrystalRed, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                else if (sd.place.id == here.id) Text("Gogo is here", color = CallInk, fontSize = 13.sp)
+            val opener = World.locations.flatMap { it.scenes }.firstOrNull { it.opens == sd.place.id }
+            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                val img = remember(sd.place.id) { thumb(ctx, sd.place) }
+                Box(Modifier.width(96.dp).height(54.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFF3B2A20)), contentAlignment = Alignment.Center) {
+                    if (img != null) androidx.compose.foundation.Image(img, null, Modifier.fillMaxSize().alpha(if (isOpen) 1f else 0.25f),
+                        contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+                    if (!isOpen) Text("🔒", fontSize = 20.sp)
+                }
+                Spacer(Modifier.width(8.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(if (isOpen) sd.place.name else "Locked place", color = Parch.Ink.copy(alpha = if (isOpen) 1f else 0.6f),
+                        fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                    when {
+                        !isOpen && opener != null -> Text(rich("Opens when the **red crystals** of ${opener.place.name} go on its magic circle."), fontSize = 13.sp, lineHeight = 15.sp)
+                        sensed -> Text("Gogo senses red crystals here!", color = CrystalRed, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        isHere -> Text("Gogo is here", color = CallInk, fontSize = 13.sp)
+                    }
+                }
+                if (isOpen && !isHere) ScrollButton("Teleport", main = true) { onTeleport(sd.place) }
             }
         }
         Spacer(Modifier.height(6.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            val isDest = Game.walkTarget(save).id == l.id
-            ScrollButton(if (isDest) "Walks go here ✓" else "Walk here", main = !isDest) { onDestination(l.id) }
-        }
+        val isDest = Game.walkTarget(save).id == l.id
+        ScrollButton(if (isDest) "Your Walks go here ✓" else "Send my Walks here", main = !isDest) { onDestination(l.id) }
     }
 }
