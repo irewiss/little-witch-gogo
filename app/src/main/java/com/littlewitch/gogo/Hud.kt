@@ -36,6 +36,8 @@ val KeyAmber = Color(0xFF9A5B12)
 val CallInk = Color(0xFF0A6E5F)
 val Turquoise = Color(0xFF39D6C0)
 val CrystalRed = Color(0xFFE0304A)
+/** The beige parchment of HUD buttons and cards (Raphael prefers it, 2026-12-14). */
+val HudParch = Color(0xFFF6E7C6)
 private val GoldTop = Color(0xFFFBE3A0)
 private val GoldMid = Color(0xFFC08A30)
 private val TrackDark = Color(0xFF46302A)

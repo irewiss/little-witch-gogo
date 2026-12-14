@@ -72,10 +72,24 @@ fun Modal(onClose: () -> Unit, width: Dp = 520.dp, height: Dp = 330.dp, content:
 @Composable
 fun HudButton(text: String, modifier: Modifier = Modifier, big: Boolean = false, dot: Boolean = false, onClick: () -> Unit) {
     Box(modifier) {
-        Text(text, color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = if (big) 22.sp else 17.sp,
-            modifier = Modifier.clip(RoundedCornerShape(22.dp)).background(HudBrown.copy(alpha = 0.9f))
-                .border(1.5.dp, HudGoldLine, RoundedCornerShape(22.dp)).clickable(onClick = debounced(onClick))
+        Text(text, color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = if (big) 22.sp else 17.sp,
+            modifier = Modifier.clip(RoundedCornerShape(22.dp)).background(HudParch.copy(alpha = 0.96f))
+                .border(2.dp, HudGoldLine, RoundedCornerShape(22.dp)).clickable(onClick = debounced(onClick))
                 .padding(horizontal = if (big) 22.dp else 14.dp, vertical = if (big) 10.dp else 6.dp))
+        if (dot) Box(Modifier.align(Alignment.TopEnd).size(12.dp).clip(RoundedCornerShape(6.dp)).background(CrystalRed))
+    }
+}
+
+/** Round cream medallion with a gold frame, icon above the label: the old menu buttons (beige UI). */
+@Composable
+fun Medallion(icon: Int, label: String, size: Dp = 62.dp, dot: Boolean = false, onClick: () -> Unit) {
+    Box(Modifier.size(size).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = debounced(onClick)),
+        contentAlignment = Alignment.Center) {
+        Image(painterResource(R.drawable.ui_medallion), null, Modifier.fillMaxSize())
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Image(painterResource(icon), null, Modifier.size(size * 0.4f))
+            Text(label, color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 11.sp, lineHeight = 11.sp)
+        }
         if (dot) Box(Modifier.align(Alignment.TopEnd).size(12.dp).clip(RoundedCornerShape(6.dp)).background(CrystalRed))
     }
 }

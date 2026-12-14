@@ -11,6 +11,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -439,15 +440,24 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         val free = recap == null && vn == null && panel.isEmpty() && notice == null
         if (free && !searching && !dim) Box(Modifier.fillMaxSize().alpha(if (studying) maxOf(hudAlpha, 0.0f) else maxOf(hudAlpha, 0.25f))) {
             if (tut >= Tutorial.DONE) {
-                HudButton("☰ Menu", Modifier.align(Alignment.TopStart).padding(12.dp)) { panel = "menu" }
+                // The menu: a column of cream medallions on the right (the beige UI Raphael prefers).
                 val goals = Goals.list(ctx, save)
-                HudButton("Gogo's list", Modifier.align(Alignment.TopEnd).padding(12.dp), dot = goals.any { it.done(ctx, save) }) { panel = "list" }
+                HudButton("Gogo's list", Modifier.align(Alignment.TopStart).padding(12.dp), dot = goals.any { it.done(ctx, save) }) { panel = "list" }
+                Column(Modifier.align(Alignment.TopEnd).padding(top = 6.dp, end = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Medallion(R.drawable.ui_ic_progress, "Map", size = 52.dp) { panel = "map" }
+                    Medallion(R.drawable.ui_ic_craft, "Make", size = 52.dp) { panel = "craft" }
+                    Medallion(R.drawable.ui_ic_book_open, "Decorate", size = 52.dp) { decorate = true }
+                    Medallion(R.drawable.ui_ic_bag, "Album", size = 52.dp) { panel = "album" }
+                    Medallion(R.drawable.ui_ic_grimoire, "Journal", size = 52.dp) { panel = "journal" }
+                    Medallion(R.drawable.ui_ic_settings, "Settings", size = 52.dp) { panel = "settings" }
+                }
             }
             // Witchcraft level, top centre.
             if (tut > Tutorial.STUDY) Column(Modifier.align(Alignment.TopCenter).padding(top = 10.dp).width(200.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 val lv = save.level
-                Text("${place.name} · Witchcraft $lv", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp,
-                    modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(HudBrown.copy(alpha = 0.8f)).padding(horizontal = 10.dp, vertical = 2.dp))
+                Text("${place.name} · Witchcraft $lv", color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp,
+                    modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(HudParch.copy(alpha = 0.95f))
+                        .border(1.5.dp, HudGoldLine, RoundedCornerShape(10.dp)).padding(horizontal = 10.dp, vertical = 2.dp))
                 GoldBar((save.xp - World.xpFor(lv)).toFloat() / (World.xpFor(lv + 1) - World.xpFor(lv)), BarColor.LILAC, Modifier.padding(top = 3.dp), height = 7.dp)
             }
             // Walk / Study, bottom right.
@@ -480,21 +490,22 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                 (if (tut >= Tutorial.DONE) Steps.pending(ctx) else 0L)
             val nx = World.next(save.points)
             Column(Modifier.align(Alignment.BottomStart).padding(12.dp).width(230.dp).clip(RoundedCornerShape(12.dp))
-                .background(HudBrown.copy(alpha = 0.88f)).clickable(enabled = tut >= Tutorial.DONE) { panel = "map" }
+                .background(HudParch.copy(alpha = 0.96f)).border(2.dp, HudGoldLine, RoundedCornerShape(12.dp))
+                .clickable(enabled = tut >= Tutorial.DONE) { panel = "map" }
                 .padding(horizontal = 10.dp, vertical = 5.dp)) {
-                Text(if (nx != null) "Ley energy → ${nx.name}" else "Ley energy: the ley lines are complete", color = HudCream,
+                Text(if (nx != null) "Ley energy → ${nx.name}" else "Ley energy: the ley lines are complete", color = HudBrown,
                     fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                 GoldBar(World.leyFrac(save.points + live), BarColor.TEAL, height = 10.dp)
-                if (live > 0) Text("+${"%,d".format(live)} waiting for Gogo's story", color = Turquoise, fontFamily = Cormorant,
+                if (live > 0) Text("+${"%,d".format(live)} waiting for Gogo's story", color = CallInk, fontFamily = Cormorant,
                     fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
             }
         }
 
         // Searching: just the count.
         if (searching) {
-            Text("Find the red crystals · ${Integer.bitCount(foundMask)} / ${spots.size}", color = HudCream, fontFamily = Cormorant,
+            Text("Find the red crystals · ${Integer.bitCount(foundMask)} / ${spots.size}", color = HudBrown, fontFamily = Cormorant,
                 fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.align(Alignment.TopCenter).padding(top = 12.dp)
-                    .clip(RoundedCornerShape(12.dp)).background(HudBrown.copy(alpha = 0.85f)).padding(horizontal = 14.dp, vertical = 4.dp))
+                    .clip(RoundedCornerShape(12.dp)).background(HudParch.copy(alpha = 0.95f)).border(2.dp, HudGoldLine, RoundedCornerShape(12.dp)).padding(horizontal = 14.dp, vertical = 4.dp))
             Text("Swipe to look around", color = HudCream.copy(alpha = 0.8f), fontSize = 14.sp,
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp))
         }
@@ -502,9 +513,10 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         // ---- The Study session.
         if (studying && recap == null) {
             Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp).width(320.dp).clip(RoundedCornerShape(14.dp))
-                .background(HudBrown.copy(alpha = 0.85f)).padding(horizontal = 14.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                .background(HudParch.copy(alpha = 0.95f)).border(2.dp, HudGoldLine, RoundedCornerShape(14.dp))
+                .padding(horizontal = 14.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 val left = study.leftMs / 1000
-                Text("Studying · %d:%02d".format(left / 60, left % 60), color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp)
+                Text("Studying · %d:%02d".format(left / 60, left % 60), color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp)
                 GoldBar(study.frac, BarColor.AMBER, height = 9.dp)
                 Spacer(Modifier.height(6.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -650,9 +662,9 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         }
 
         toast?.let {
-            Text(rich(it, HudCream), fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp,
+            Text(rich(it, HudBrown), fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp,
                 modifier = Modifier.align(Alignment.TopCenter).padding(top = 64.dp).clip(RoundedCornerShape(14.dp))
-                    .background(HudBrown.copy(alpha = 0.92f)).padding(horizontal = 16.dp, vertical = 6.dp))
+                    .background(HudParch.copy(alpha = 0.97f)).border(2.dp, HudGoldLine, RoundedCornerShape(14.dp)).padding(horizontal = 16.dp, vertical = 6.dp))
         }
     }
     }
