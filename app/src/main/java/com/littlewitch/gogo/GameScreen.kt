@@ -472,7 +472,13 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
             }
             // Walk / Study, bottom right.
             if (study.state == Study.State.NONE) Row(Modifier.align(Alignment.BottomEnd).padding(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (tut >= Tutorial.DONE) HudButton("Walk", big = true, dot = Steps.pending(ctx) >= Game.WALK_MIN) { panel = "walk" }
+                // No Walk button: steps always count. A small step counter glows when a walk is waiting;
+                // tapping it shows the walk (Raphael, 2026-12-14).
+                if (tut >= Tutorial.DONE) {
+                    val waiting = Steps.pending(ctx) >= Game.WALK_MIN
+                    HudButton("👣 ${"%,d".format(Steps.today(ctx))}" + (if (waiting) " · See the walk ›" else ""),
+                        Modifier.align(Alignment.CenterVertically), glow = waiting) { panel = "walk" }
+                }
                 if (tut == Tutorial.STUDY || tut >= Tutorial.DONE) HudButton("Study", big = true) { panel = "study" }
             }
             if (study.state == Study.State.DONE) HudButton("Study done! See what she found ›", Modifier.align(Alignment.BottomEnd).padding(12.dp), big = true) {
