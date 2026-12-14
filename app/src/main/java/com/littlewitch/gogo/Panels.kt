@@ -199,22 +199,40 @@ fun JournalPanel(save: Save, onClose: () -> Unit) {
 
 // ---------------------------------------------------------------- Gogo's list
 
+/** How to do a goal: the quest-step format (a goal line, then "↳" instructions). */
+private fun howTo(k: Goals.Kind) = when (k) {
+    Goals.Kind.STEPS -> "↳ Walk with your phone. The game can stay closed."
+    Goals.Kind.STUDY -> "↳ Tap **Study** and pick a session."
+    Goals.Kind.CRAFT -> "↳ Open **Make** and pick a recipe."
+    Goals.Kind.PLACE -> "↳ Open **Decorate** and tap a glowing **+**."
+    Goals.Kind.TELEPORT -> "↳ Open the **Map** and tap **Teleport**."
+    Goals.Kind.SEARCH -> "↳ Go there and tap **Search for red crystals**."
+}
+
+/** Gogo's list: a parchment that drops down under its button (Raphael, 2026-12-14). Tap outside to close. */
 @Composable
 fun ListPanel(goals: List<Goals.Goal>, done: List<Boolean>, progress: List<Long>, doneToday: Int,
               onCollect: (Int) -> Unit, onGo: (Goals.Go) -> Unit, onClose: () -> Unit) {
-    Modal(onClose, width = 560.dp, height = 320.dp) {
-        Title("Gogo's list")
-        Body("Each goal gives **Witchcraft** and materials. All 3 today give a **gift box**! ($doneToday/3)", center = true, size = 15)
-        Spacer(Modifier.height(8.dp))
-        goals.forEachIndexed { i, g ->
-            Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(g.text, color = Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(18))
-                    if (g.target > 1) Text("${"%,d".format(progress[i].coerceIn(0, g.target))} / ${"%,d".format(g.target)}",
-                        color = Parch.Ink.copy(alpha = 0.7f), fontSize = tsp(14))
+    Box(Modifier.fillMaxSize().clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClose)) {
+        ScrollWindow(Modifier.padding(start = 8.dp, top = 52.dp).width(430.dp).height(300.dp)
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}, padV = 14.dp) {
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                Text("Gogo's list", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(22))
+                Body("Done today: **$doneToday/3**. All 3 give a **gift box**!", size = 14)
+                Spacer(Modifier.height(4.dp))
+                goals.forEachIndexed { i, g ->
+                    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text((if (done[i]) "✓ " else "") + g.text, color = if (done[i]) CallInk else Parch.Ink, fontFamily = Cormorant,
+                                fontWeight = FontWeight.Bold, fontSize = tsp(18))
+                            if (!done[i]) Body(howTo(g.kind), size = 14)
+                            if (g.target > 1 && !done[i]) Text("   ${"%,d".format(progress[i].coerceIn(0, g.target))} / ${"%,d".format(g.target)}",
+                                color = Parch.Ink.copy(alpha = 0.7f), fontSize = tsp(13))
+                        }
+                        if (done[i]) ScrollButton("Collect", main = true) { onCollect(i) }
+                        else ScrollButton("Go", main = false) { onGo(g.kind.go) }
+                    }
                 }
-                if (done[i]) ScrollButton("Collect", main = true) { onCollect(i) }
-                else ScrollButton("Go", main = false) { onGo(g.kind.go) }
             }
         }
     }
