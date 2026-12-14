@@ -267,13 +267,10 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
             save.setArrived(Tutorial.ARRIVAL.id)
             save.tutorial = Tutorial.DONE
             changed()
-            notice = listOf(
-                "New Location: **${Tutorial.ARRIVAL.name}**!",
-                "Your **Ley energy** grew the ley line all the way there.",
-                "Your **Walks** now head there.",
-                "Teleporting between open places is free: open the **Map**.",
-                "→ Go for a walk, or study with Gogo!",
-            )
+            // One next action only (Raphael, 2026-12-14: no stack of explanations). Mouhtsue, the map and
+            // teleporting are taught when the player first meets them.
+            val cave = World.scene("atelier")?.opens?.let { World.scene(it) }?.place
+            if (cave != null && save.sceneOpen(cave.id) && place.id != cave.id) goTo = cave
         }
     }
 
@@ -584,6 +581,13 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                             "Your **Ley energy** makes it grow.",
                             "Walk and study to fill it!",
                             "→ When the line arrives, the place opens.",
+                        )
+                    } else if (save.tutorial >= Tutorial.DONE && !save.p.getBoolean("locHelp", false)) {
+                        // Taught the first time the map opens after the tutorial: one window.
+                        save.p.edit().putBoolean("locHelp", true).apply()
+                        notice = listOf(
+                            "The ley line reached **${Tutorial.ARRIVAL.name}**!",
+                            "→ Tap it to see its places and **Teleport** there.",
                         )
                     }
                 }
