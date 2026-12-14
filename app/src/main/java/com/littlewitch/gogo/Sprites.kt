@@ -56,9 +56,9 @@ enum class Anim(
      * weight and balances on one foot in quick frames, and settles with a content puff.
      */
     IDLE2("idle2", 8, 483, directional = true, holds = doubleArrayOf(10.0, 3.0, 3.5, 1.4, 1.4, 1.6, 3.0, 6.0)),
-    /** Research at her desk, writing (Raphael's sheet, 2026-12-05). Alternates with [RESEARCH_THINK]. */
+    /** Studying at her desk, writing (Raphael's sheet, 2026-12-05). Alternates with [RESEARCH_THINK]. */
     READING("research_write", 8, 474, baseMs = 200, holds = doubleArrayOf(1.0, 1.0, 1.0, 1.6, 1.0, 1.0, 1.0, 1.4)),
-    /** Research at her desk: she lifts her head and thinks, then goes back to the book. */
+    /** Studying at her desk: she lifts her head and thinks, then goes back to the book. */
     RESEARCH_THINK("research_think", 8, 474, baseMs = 220, holds = doubleArrayOf(1.0, 1.0, 1.2, 4.0, 2.0, 1.0, 1.0, 1.5)),
     /** She looks around, curious: "!" then "?" (Raphael's sheet 5, 2026-12-09). Replaces the old thinking sheet. */
     /**
@@ -71,9 +71,9 @@ enum class Anim(
     FIND_RED("find_red", 8, 483, baseMs = 180, directional = true, holds = doubleArrayOf(1.6, 1.0, 1.0, 1.0, 1.0, 1.0, 1.2, 5.0)),
     /** Looks around, ending under a big "?". Raphael dislikes it (2026-12-11): nothing plays it now; frames kept for his remake. */
     THINKING("look_around", 7, 483, holds = doubleArrayOf(2.5, 4.0, 1.5, 4.0, 1.2, 0.8, 0.7)),
-    /** Asleep hugging her knees, on her own: Pouic sleeps beside her on his own sheet (2026-12-05). */
+    /** Asleep hugging her knees. Kept for a possible cutscene (sleeping on the charger is gone in the new loop). */
     SLEEPING("sleeping", 8, 474, baseMs = 300),
-    /** Asleep lying on her arms, with her own "Zzz" (sheet 6). Alternates with [SLEEPING] every 20 minutes. */
+    /** Asleep lying on her arms, with her own "Zzz" (sheet 6). Kept for a cutscene. */
     SLEEP_LIE("sleep_lie", 8, 483, baseMs = 400, frameW = 576),
     /**
      * Yawns and stretches (Raphael's GIF, 2026-12-11; replaces the sheet-6 stretch). He asked for half his GIF's speed:
@@ -119,11 +119,11 @@ enum class Anim(
     TREASURE("treasure", 8, 483, baseMs = 240, holds = doubleArrayOf(2.5, 1.2, 1.0, 1.5, 1.0, 0.8, 0.8, 2.0)),
     /** Digs with a little shovel and finds a chest that glows when she opens it (sheet 6): finds on a walk. */
     DIG("dig", 8, 483, baseMs = 220, holds = doubleArrayOf(2.5, 3.0, 2.0, 3.0, 2.5, 0.8, 0.7, 1.5)),
-    /** Research level-up reward: she finds a crystal, lifts it, hugs it (Raphael, 2026-12-04). */
+    /** She finds a crystal, lifts it, hugs it (Raphael, 2026-12-04). */
     DISCOVERY("discovery", 8, 474, baseMs = 260, holds = doubleArrayOf(2.5, 1.5, 1.0, 1.0, 1.0, 1.5, 1.0, 2.5)),
     /** Purify (Raphael's sheet, 2026-12-09): the red crystal turns turquoise in her hands; she smiles on the last frame. */
     PURIFY("purify", 8, 483, baseMs = 300, holds = doubleArrayOf(2.5, 2.0, 1.0, 1.0, 1.0, 0.8, 1.5, 2.0)),
-    /** Daily step chest: she digs, finds the chest, opens it on red crystals (Raphael's sheet, frames 7-8 dropped). */
+    /** She digs, finds a chest and opens it on red crystals (Raphael's sheet, frames 7-8 dropped). */
     CHEST("chest", 8, 474, baseMs = 230, holds = doubleArrayOf(2.0, 1.5, 1.5, 1.0, 1.0, 0.8, 1.0, 2.0)),
     /**
      * Level-up: a magic circle lights under her, light rises, then it fades (Raphael's GIF, 2026-12-11; replaces the
@@ -155,7 +155,7 @@ enum class Anim(
     POUIC_WALK_RIGHT("pouic_walk_right", 8, 483, baseMs = 110, directional = true, walk = true),
     /** Pouic at home: sits, looks up and squeaks, with pauses in between. Faces right, toward Gogo. */
     POUIC_IDLE("pouic_idle", 8, 483, baseMs = 140, directional = true),
-    /** A little dance (Raphael's sheet, 2026-12-10): played now and then at home while Gogo is in Focus and the phone is still. */
+    /** A little dance (Raphael's sheet, 2026-12-10): now and then at home. */
     POUIC_DANCE("pouic_dance", 16, 483, baseMs = 140, directional = true,
         holds = doubleArrayOf(4.0, 1.0, 1.0, 1.0, 1.5, 1.5, 2.0, 3.0, 1.0, 1.0, 1.0, 1.2, 1.2, 2.0, 1.5, 3.0)),
     /** Pouic asleep next to Gogo while she sleeps. */
@@ -226,7 +226,6 @@ const val GOGO_SIZE = 0.8f
 
 
 const val FRAME_SIZE = 512
-const val CLOUD_FRAMES = 8
 
 object SpriteBank {
     /**
@@ -257,41 +256,10 @@ object SpriteBank {
 
     /** Loads the animations she starts with; the others load the first time they play. */
     fun loadAll(context: Context) {
-        listOf(Anim.IDLE, Anim.WRITE, Anim.SLEEPING, Anim.POUIC_IDLE).forEach { frames(context, it) }
-        cloud(context)
+        listOf(Anim.IDLE, Anim.WAVE, Anim.READING).forEach { frames(context, it) }
     }
-
-    private var cloudFrames: List<ImageBitmap>? = null
-
-    /** The dream cloud over sleeping Gogo: it grows, then pops. 256 x 256 frames, not a Gogo animation. */
-    @Synchronized
-    fun cloud(context: Context): List<ImageBitmap> =
-        cloudFrames ?: (1..CLOUD_FRAMES).map { i ->
-            context.assets.open("gogo/sleep_cloud/%02d.webp".format(i)).use { BitmapFactory.decodeStream(it).asImageBitmap() }
-        }.also { cloudFrames = it }
 }
 
 fun loadAssetBitmap(context: Context, path: String): ImageBitmap =
     context.assets.open(path).use { BitmapFactory.decodeStream(it).asImageBitmap() }
 
-/**
- * The Tea Garden at [progress] (0 ash, 0.5 halfway, 1 restored): the two nearest paintings, cross-faded.
- * The three paintings line up within a couple of pixels.
- */
-fun loadGardenBitmap(context: Context, progress: Float): ImageBitmap {
-    val states = listOf("places/tea_garden_ash.webp", "places/tea_garden_halfway.webp", "places/tea_garden_restored.webp")
-    val x = progress.coerceIn(0f, 1f) * 2f
-    val i = x.toInt().coerceAtMost(1)
-    val t = x - i
-    fun load(p: String) = context.assets.open(p).use {
-        BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inMutable = true })!!
-    }
-    if (t < 0.02f) return load(states[i]).asImageBitmap()
-    if (t > 0.98f) return load(states[i + 1]).asImageBitmap()
-    val base = load(states[i])
-    val top = load(states[i + 1])
-    android.graphics.Canvas(base).drawBitmap(top, null,
-        android.graphics.Rect(0, 0, base.width, base.height), android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG).apply { alpha = (t * 255).toInt() })
-    top.recycle()
-    return base.asImageBitmap()
-}

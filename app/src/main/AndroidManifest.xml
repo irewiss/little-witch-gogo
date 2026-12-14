@@ -4,17 +4,11 @@
 
     <!-- Steps from the phone's step counter. -->
     <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
-    <!-- Screen-on time and unlocks only. The app never reads which apps you use or what you type. -->
-    <uses-permission
-        android:name="android.permission.PACKAGE_USAGE_STATS"
-        tools:ignore="ProtectedPermissions" />
 
     <!-- Step count from Health Connect (Samsung Health writes it there). Nothing else is read. -->
     <uses-permission android:name="android.permission.health.READ_STEPS" />
     <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND" />
 
-    <!-- One note from Gogo a day, at most. -->
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <uses-feature android:name="android.hardware.sensor.stepcounter" android:required="false" />
 
