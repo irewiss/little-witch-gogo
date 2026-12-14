@@ -179,7 +179,15 @@ private fun DrawScope.leyLine(pts: List<Offset>, k: Float, pulse: Float, zoom: F
  * its Scenes (teleport is free), and "Walk here" to send the next Walks there.
  */
 @Composable
-fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestination: (Int) -> Unit, onClose: () -> Unit) {
+fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestination: (Int) -> Unit,
+              /** The tutorial's spotlight: no cards; the ley line grows from [introFrom] to now, with this caption. */
+              intro: String? = null, introFrom: Long = 0L, onClose: () -> Unit) {
+    /** Two views (Raphael, 2026-12-14): the painted map, or only the ley lines on a starry sky. */
+    var starry by remember { mutableStateOf(false) }
+    var started by remember { mutableStateOf(intro == null) }
+    LaunchedEffect(Unit) { started = true }
+    val growT by androidx.compose.animation.core.animateFloatAsState(if (started) 1f else 0f,
+        androidx.compose.animation.core.tween(if (intro != null) 2_800 else 0, delayMillis = if (intro != null) 600 else 0), label = "grow")
     val ctx = LocalContext.current
     var art by remember { mutableStateOf<Pair<ImageBitmap, ImageBitmap>?>(null) }
     LaunchedEffect(Unit) {
@@ -187,7 +195,7 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
     }
     var t by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) { val s0 = System.nanoTime(); while (true) withFrameNanos { t = (it - s0) / 1e9f } }
-    val points = save.points
+    val points = if (intro != null) (introFrom + ((save.points - introFrom) * growT).toLong()) else save.points
     val reached = World.reached(points)
     val next = World.next(points)
     val hereLoc = World.locOf(here) ?: World.HOME
@@ -235,11 +243,18 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
                             selected = hit?.takeIf { hypot(ml.o(it.pos).x - p.x, ml.o(it.pos).y - p.y) < 60f * k + 30f }
                         }
                     }) {
-                        drawImage(map, IntOffset.Zero, IntSize(map.width, map.height), IntOffset(ml.dx.roundToInt(), ml.dy.roundToInt()),
+                        if (starry) {
+                            drawRect(Brush.verticalGradient(listOf(Color(0xFF0B1030), Color(0xFF1E1846))))
+                            for (i in 0 until 160) {
+                                val sx = ((i * 211.7f + 37f) % 1000f) / 1000f * size.width
+                                val sy = ((i * 97.3f + 11f) % 1000f) / 1000f * size.height
+                                drawCircle(Color.White.copy(alpha = 0.25f + 0.5f * (0.5f + 0.5f * sin(t * (1f + i % 5 * 0.3f) + i))), 1f + (i % 3), Offset(sx, sy))
+                            }
+                        } else drawImage(map, IntOffset.Zero, IntSize(map.width, map.height), IntOffset(ml.dx.roundToInt(), ml.dy.roundToInt()),
                             IntSize((Atlas.MAP_W * k).roundToInt(), (Atlas.MAP_H * k).roundToInt()), filterQuality = FilterQuality.High)
                     }
                     // Fog, with holes around reached Locations and along the ley lines.
-                    Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
+                    if (!starry) Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
                         drawImage(fog, IntOffset.Zero, IntSize(fog.width, fog.height), IntOffset(ml.dx.roundToInt(), ml.dy.roundToInt()),
                             IntSize((Atlas.MAP_W * k).roundToInt(), (Atlas.MAP_H * k).roundToInt()), filterQuality = FilterQuality.Low)
                         fun clear(c: Offset, r: Float, strength: Float = 1f) = drawCircle(
@@ -313,12 +328,27 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
                 }
             }
         }
-        Text("World Map", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp,
+        if (intro != null) {
+            Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp).width(460.dp).clip(RoundedCornerShape(14.dp))
+                .background(HudParch).border(2.dp, HudGoldLine, RoundedCornerShape(14.dp)).padding(12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally) {
+                intro.split('\n').forEach { Text(rich(it, HudBrown), fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp) }
+                Spacer(Modifier.height(6.dp))
+                if (growT >= 1f) ScrollButton("Continue", main = true, onClick = onClose)
+            }
+            return@BoxWithConstraints
+        }
+        Text(if (starry) "Ley lines" else "World Map", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp,
             modifier = Modifier.align(Alignment.TopStart).padding(14.dp).clip(RoundedCornerShape(12.dp))
                 .background(HudBrown.copy(alpha = 0.88f)).padding(horizontal = 14.dp, vertical = 4.dp))
         Text("✕", color = HudCream, fontSize = 24.sp, modifier = Modifier.align(Alignment.TopEnd).padding(top = 12.dp, end = 14.dp)
             .clip(RoundedCornerShape(20.dp)).background(HudBrown.copy(alpha = 0.85f)).clickable(onClick = onClose)
             .padding(horizontal = 12.dp, vertical = 4.dp))
+        // The two views.
+        Text(if (starry) "Show the map" else "Show only the ley lines", color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
+            fontSize = 16.sp, modifier = Modifier.align(Alignment.TopCenter).padding(top = 12.dp).clip(RoundedCornerShape(16.dp))
+                .background(HudParch).border(2.dp, HudGoldLine, RoundedCornerShape(16.dp)).clickable { starry = !starry }
+                .padding(horizontal = 14.dp, vertical = 4.dp))
         // Ley line progress, bottom left.
         Column(Modifier.align(Alignment.BottomStart).padding(14.dp).widthIn(max = 260.dp).clip(RoundedCornerShape(12.dp))
             .background(HudBrown.copy(alpha = 0.88f)).padding(horizontal = 12.dp, vertical = 6.dp)) {
@@ -331,6 +361,7 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
                 val prev = reached.last().reachAt
                 Text("${"%,d".format(points - prev)} / ${"%,d".format(next.reachAt - prev)} Ley energy", color = HudCream,
                     fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                Text("Walk and Study to grow it!", color = Turquoise, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 14.sp)
             }
         }
         selected?.let { l -> LocationCard(save, l, l in reached, here, onTeleport, onDestination, Modifier.align(Alignment.BottomEnd).padding(10.dp)) }

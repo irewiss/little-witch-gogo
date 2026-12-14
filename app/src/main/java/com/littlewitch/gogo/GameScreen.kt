@@ -470,7 +470,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
             }
             // Crystals Gogo senses: here (search), or elsewhere (go there).
             if (sensedHere && !placing && (tut == Tutorial.SENSE || tut == Tutorial.SEARCH || tut >= Tutorial.DONE)) {
-                HudButton("Search for red crystals", Modifier.align(Alignment.BottomCenter).padding(bottom = 70.dp), big = true) {
+                HudButton("Search for red crystals", Modifier.align(Alignment.BottomCenter).padding(bottom = 96.dp), big = true) {
                     searching = true; searchT0 = t; play(Anim.MAGNIFY)
                     if (save.tutorial == Tutorial.SENSE) save.tutorial = Tutorial.SEARCH
                     changed()
@@ -489,13 +489,14 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
             val live = (if (study.state != Study.State.NONE) study.elapsedMs * rate * (if (save.isDayOne()) World.DAY_ONE_MULT else 1L) / 60_000L else 0L) +
                 (if (tut >= Tutorial.DONE) Steps.pending(ctx) else 0L)
             val nx = World.next(save.points)
-            Column(Modifier.align(Alignment.BottomStart).padding(12.dp).width(230.dp).clip(RoundedCornerShape(12.dp))
+            Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp).width(320.dp).clip(RoundedCornerShape(12.dp))
                 .background(HudParch.copy(alpha = 0.96f)).border(2.dp, HudGoldLine, RoundedCornerShape(12.dp))
-                .clickable(enabled = tut >= Tutorial.DONE) { panel = "map" }
+                .clickable(enabled = tut >= Tutorial.DONE || tut == Tutorial.STUDY && !studying) { panel = "map" }
                 .padding(horizontal = 10.dp, vertical = 5.dp)) {
                 Text(if (nx != null) "Ley energy → ${nx.name}" else "Ley energy: the ley lines are complete", color = HudBrown,
                     fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                 GoldBar(World.leyFrac(save.points + live), BarColor.TEAL, height = 10.dp)
+                Text("Tap to see the ley lines ›", color = CallInk, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 if (live > 0) Text("+${"%,d".format(live)} waiting for Gogo's story", color = CallInk, fontFamily = Cormorant,
                     fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
             }
@@ -512,7 +513,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
 
         // ---- The Study session.
         if (studying && recap == null) {
-            Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp).width(320.dp).clip(RoundedCornerShape(14.dp))
+            Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 92.dp).width(320.dp).clip(RoundedCornerShape(14.dp))
                 .background(HudParch.copy(alpha = 0.95f)).border(2.dp, HudGoldLine, RoundedCornerShape(14.dp))
                 .padding(horizontal = 14.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 val left = study.leftMs / 1000
@@ -539,8 +540,12 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         }
 
         // ---- Tutorial window (left, never over the control it points to).
-        val tutText = Tutorial.text(tut)
-        val tutShow = tutText != null && free && !searching && !(tut == Tutorial.STUDY && study.state != Study.State.NONE) &&
+        val tutText = if (tut == Tutorial.STUDY && studying) listOf(
+            "Gogo is gathering **Ley energy**!",
+            "Ley energy opens **ley lines** to new places.",
+            "→ Watch the **Ley energy** bar fill!",
+        ) else Tutorial.text(tut)
+        val tutShow = tutText != null && free && !searching && !(tut == Tutorial.STUDY && study.state != Study.State.NONE && !studying) &&
             !(tut == Tutorial.CIRCLE && !placing)
         if (tutShow && tutText != null) {
             // The lantern's spot is on the left of the Atelier: that window goes right.
@@ -553,6 +558,9 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         // ---- Panels.
         when {
             panel == "menu" -> MenuPanel({ id -> panel = ""; if (id == "decorate") decorate = true else panel = id }) { panel = "" }
+            panel.startsWith("mapIntro:") -> MapScreen(save, place, onTeleport = {}, onDestination = {},
+                intro = "Your Study gathered **Ley energy**!\nIt grows the **ley line** toward **Mouhtsue**.\n→ Walk or study to open new places!",
+                introFrom = panel.removePrefix("mapIntro:").toLongOrNull() ?: 0L) { panel = ""; save.p.edit().putBoolean("mapHelp", true).apply(); say("tutorial_sense") }
             panel == "map" -> {
                 LaunchedEffect(Unit) {
                     if (!save.p.getBoolean("mapHelp", false)) {
@@ -635,7 +643,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                 changed()
                 if (save.tutorial == Tutorial.STUDY) {
                     save.tutorial = Tutorial.SENSE; changed()
-                    say("tutorial_sense")
+                    panel = "mapIntro:${save.points - r.points}"
                 } else if (r.levelAfter > r.levelBefore) toast = "Witchcraft level ${r.levelAfter}: new recipes and decoration spots!"
             }
         }
