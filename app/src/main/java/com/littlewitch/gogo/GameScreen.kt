@@ -520,8 +520,9 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
             Text("Find the red crystals · ${Integer.bitCount(foundMask)} / ${spots.size}", color = HudBrown, fontFamily = Cormorant,
                 fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.align(Alignment.TopCenter).padding(top = 12.dp)
                     .clip(RoundedCornerShape(12.dp)).background(HudParch.copy(alpha = 0.95f)).border(2.dp, HudGoldLine, RoundedCornerShape(12.dp)).padding(horizontal = 14.dp, vertical = 4.dp))
-            Text("Swipe to look around", color = HudCream.copy(alpha = 0.8f), fontSize = 14.sp,
-                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp))
+            Text("Swipe to look around", color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp,
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp).clip(RoundedCornerShape(12.dp))
+                    .background(HudParch.copy(alpha = 0.9f)).border(2.dp, HudGoldLine, RoundedCornerShape(12.dp)).padding(horizontal = 16.dp, vertical = 4.dp))
         }
 
         // ---- The Study session.
