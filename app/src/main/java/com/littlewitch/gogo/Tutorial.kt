@@ -38,7 +38,6 @@ object Tutorial {
         )
         LANTERN -> listOf(
             "Gogo made a **Firefly lantern**!",
-            "Decorations go on fixed spots in her home.",
             "→ Tap the glowing **+** to place it.",
         )
         else -> null
