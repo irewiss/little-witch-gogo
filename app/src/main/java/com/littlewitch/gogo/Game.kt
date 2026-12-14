@@ -70,7 +70,7 @@ object Game {
     fun checkIn(ctx: Context, save: Save, tutorial: Boolean = false): Recap? {
         val study = Study.get(ctx)
         val studyDone = study.state == Study.State.DONE
-        val steps = Steps.pending(ctx).let { if (it >= WALK_MIN) it else 0L }
+        val steps = if (tutorial) 0L else Steps.pending(ctx).let { if (it >= WALK_MIN) it else 0L }
         if (!studyDone && steps == 0L) return null
         val stepsDayOne = if (steps > 0) Steps.pendingDayOne(ctx) else 0L
         val levelBefore = save.level

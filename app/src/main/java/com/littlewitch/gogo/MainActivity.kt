@@ -49,7 +49,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onPause() {
-        Study.onLeave()
+        Study.onLeave(this)
         resumed.value = false
         super.onPause()
     }

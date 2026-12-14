@@ -164,7 +164,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
     val sensorLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { refreshTick++ }
 
     fun tryCheckIn() {
-        if (recap != null || vn != null) return
+        if (recap != null || vn != null || searching || decorate || (panel.isNotEmpty() && panel != "walk" && panel != "study")) return
         val tut = save.tutorial
         val s = Study.get(ctx)
         val due = if (tut < Tutorial.DONE) tut == Tutorial.STUDY && s.state == Study.State.DONE else Game.dueCheckIn(ctx)
@@ -176,7 +176,8 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         changed()
     }
 
-    suspend fun refresh() {
+    /** [checkIn]: show what happened since the last visit (when coming back to the game, not in the middle of play). */
+    suspend fun refresh(checkIn: Boolean) {
         val counter = withContext(Dispatchers.IO) { Sensors.readStepCounter(ctx) }
         val status = withContext(Dispatchers.IO) { Health.status(ctx) }
         val hc = if (status == Health.Status.CONNECTED) withContext(Dispatchers.IO) { Health.dailySteps(ctx) } else null
@@ -190,11 +191,12 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         }
         study = Study.get(ctx)
         changed()
-        tryCheckIn()
+        if (checkIn) tryCheckIn()
     }
     LaunchedEffect(resumes, resumed, refreshTick) {
         if (!resumed) return@LaunchedEffect
-        while (true) { refresh(); delay(60_000) }
+        refresh(checkIn = true)
+        while (true) { delay(60_000); refresh(checkIn = false) }
     }
 
     // ---- The Study session ticks while the game is on screen.
@@ -405,6 +407,9 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                 if (tut >= Tutorial.DONE) HudButton("Walk", big = true, dot = Steps.pending(ctx) >= Game.WALK_MIN) { panel = "walk" }
                 if (tut == Tutorial.STUDY || tut >= Tutorial.DONE) HudButton("Study", big = true) { panel = "study" }
             }
+            if (study.state == Study.State.DONE) HudButton("Study done! See what she found ›", Modifier.align(Alignment.BottomEnd).padding(12.dp), big = true) {
+                decorate = false; searching = false; tryCheckIn()
+            }
             // Crystals Gogo senses: here (search), or elsewhere (go there).
             if (sensedHere && !placing && (tut == Tutorial.SENSE || tut >= Tutorial.DONE)) {
                 HudButton("Search for red crystals", Modifier.align(Alignment.BottomCenter).padding(bottom = 70.dp), big = true) {
@@ -461,7 +466,9 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         val tutShow = tutText != null && free && !searching && !(tut == Tutorial.STUDY && study.state != Study.State.NONE) &&
             !(tut == Tutorial.CIRCLE && !placing)
         if (tutShow && tutText != null) {
-            ScrollWindow(Modifier.align(Alignment.CenterStart).padding(start = 12.dp).width(380.dp).height(190.dp)) {
+            // The lantern's spot is on the left of the Atelier: that window goes right.
+            val side = if (tut == Tutorial.LANTERN) Alignment.CenterEnd else Alignment.CenterStart
+            ScrollWindow(Modifier.align(side).padding(horizontal = 12.dp).width(380.dp).height(190.dp)) {
                 tutText.forEach { Body(it); Spacer(Modifier.height(4.dp)) }
             }
         }

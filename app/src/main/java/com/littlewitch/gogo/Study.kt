@@ -1,7 +1,6 @@
 package com.littlewitch.gogo
 
 import android.content.Context
-import android.os.SystemClock
 
 /**
  * A Study session (concept v3): the player picks 5, 15, 30, 45 or 60 minutes (1 in the tutorial) and puts the phone
@@ -45,17 +44,21 @@ object Study {
         return n
     }
 
-    // ---- Leaving the game.
-    @Volatile private var leftAt = 0L
-    fun onLeave() { leftAt = SystemClock.elapsedRealtime() }
+    // ---- Leaving the game. The time is saved, so a session also pauses when Android closes the game while away.
+    fun onLeave(ctx: Context) {
+        if (get(ctx).state == State.RUNNING) prefs(ctx).edit().putLong("leftAt", System.currentTimeMillis()).apply()
+    }
 
     /** Back on screen: up to 10 s away counts as study; longer pauses the session (no sticker). */
     fun onReturn(ctx: Context) {
+        val p = prefs(ctx)
+        val leftAt = p.getLong("leftAt", 0L)
+        p.edit().remove("leftAt").apply()
         val s = get(ctx)
-        if (s.state != State.RUNNING || leftAt == 0L) { leftAt = 0L; return }
-        val away = SystemClock.elapsedRealtime() - leftAt
-        leftAt = 0L
-        if (away <= GRACE_MS) tick(ctx, away)
+        if (s.state != State.RUNNING) return
+        // No saved time but still running: the game was closed without a pause (rare). Treat it as a long absence.
+        val away = if (leftAt == 0L) Long.MAX_VALUE else System.currentTimeMillis() - leftAt
+        if (away in 0..GRACE_MS) tick(ctx, away)
         else put(ctx, s.copy(state = State.PAUSED, unbroken = false))
     }
 
