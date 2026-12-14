@@ -117,7 +117,8 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
     var notice by remember { mutableStateOf<List<String>?>(null) }
     var toast by remember { mutableStateOf<String?>(null) }
     var searching by remember { mutableStateOf(false) }
-    var decorate by remember { mutableStateOf(false) }
+    // On from the start when the game was closed during the tutorial's lantern step.
+    var decorate by remember { mutableStateOf(save.tutorial == Tutorial.LANTERN) }
     var study by remember { mutableStateOf(Study.get(ctx)) }
     var stepSource by remember { mutableStateOf("checking…") }
     var hcAsk by remember { mutableStateOf(false) }
@@ -233,8 +234,27 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
     LaunchedEffect(Unit) { while (true) { delay(500); hudOn = Touch.idleMs() < HUD_FADE_MS } }
     val hudAlpha by animateFloatAsState(if (hudOn) 1f else 0f, tween(600), label = "hud")
 
-    // ---- Tutorial start.
+    fun finishTutorial() {
+        save.tutorial = Tutorial.END
+        say("tutorial_end") {
+            // The 1-minute Study on day one is worth 150 points: exactly the way to Mouhtsue.
+            if (save.points < Tutorial.ARRIVAL.reachAt) save.points = Tutorial.ARRIVAL.reachAt
+            save.openScene(Tutorial.ARRIVAL.scenes.first().place.id)
+            save.setArrived(Tutorial.ARRIVAL.id)
+            save.tutorial = Tutorial.DONE
+            changed()
+            notice = listOf(
+                "New Location: **${Tutorial.ARRIVAL.name}**!",
+                "The ley line reached it. Your **Walks** now head there.",
+                "Teleporting between open places is free: open the **Map**.",
+                "→ Go for a walk, or study with Gogo!",
+            )
+        }
+    }
+
+    // ---- Tutorial start (or its last step again, if the game was closed during it).
     LaunchedEffect(Unit) {
+        if (save.tutorial == Tutorial.END) { delay(500); finishTutorial() }
         if (save.tutorial == Tutorial.INTRO) {
             delay(700)
             play(Anim.WAVE)
@@ -411,7 +431,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                 decorate = false; searching = false; tryCheckIn()
             }
             // Crystals Gogo senses: here (search), or elsewhere (go there).
-            if (sensedHere && !placing && (tut == Tutorial.SENSE || tut >= Tutorial.DONE)) {
+            if (sensedHere && !placing && (tut == Tutorial.SENSE || tut == Tutorial.SEARCH || tut >= Tutorial.DONE)) {
                 HudButton("Search for red crystals", Modifier.align(Alignment.BottomCenter).padding(bottom = 70.dp), big = true) {
                     searching = true; searchT0 = t; play(Anim.MAGNIFY)
                     if (save.tutorial == Tutorial.SENSE) save.tutorial = Tutorial.SEARCH
@@ -523,20 +543,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                     if (save.tutorial == Tutorial.LANTERN) {
                         decorate = false
                         save.tutorial = Tutorial.END
-                        say("tutorial_end") {
-                            // The 1-minute Study on day one is worth 150 points: exactly the way to Mouhtsue.
-                            if (save.points < Tutorial.ARRIVAL.reachAt) save.points = Tutorial.ARRIVAL.reachAt
-                            save.openScene(Tutorial.ARRIVAL.scenes.first().place.id)
-                            save.setArrived(Tutorial.ARRIVAL.id)
-                            save.tutorial = Tutorial.DONE
-                            changed()
-                            notice = listOf(
-                                "New Location: **${Tutorial.ARRIVAL.name}**!",
-                                "The ley line reached it. Your **Walks** now head there.",
-                                "Teleporting between open places is free: open the **Map**.",
-                                "→ Go for a walk, or study with Gogo!",
-                            )
-                        }
+                        finishTutorial()
                     }
                 }) { panel = "" }
             }
