@@ -120,6 +120,8 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
     var vnThen by remember { mutableStateOf<(() -> Unit)?>(null) }
     var notice by remember { mutableStateOf<List<String>?>(null) }
     var toast by remember { mutableStateOf<String?>(null) }
+    /** A place that just opened: the window offers to go there (Raphael, 2026-12-14). */
+    var goTo by remember { mutableStateOf<Place?>(null) }
     var searching by remember { mutableStateOf(false) }
     // On from the start when the game was closed during the tutorial's lantern step.
     var decorate by remember { mutableStateOf(save.tutorial == Tutorial.LANTERN) }
@@ -297,14 +299,24 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
     val crystalImg = ImageBitmap.imageResource(R.drawable.item_first_crystal)
     val furnIcons = Recipes.all.associate { it.id to ImageBitmap.imageResource(it.icon) }
 
+    /** Every move between places plays the teleport: she casts and vanishes (frames 1-18),
+     *  the place changes, then she arrives (frames 19-24). */
+    var teleporting by remember { mutableStateOf(false) }
     fun teleport(p: Place) {
+        if (teleporting) return
+        if (p.id == place.id) { panel = ""; return }
         val fromLoc = World.locOf(place)?.id
-        save.scene = p.id
-        if (World.locOf(p)?.id != fromLoc) save.bump("teleported")
-        searching = false; decorate = false; panel = ""
-        changed()
+        searching = false; decorate = false; panel = ""; stand = null
+        teleporting = true
         Sfx.play(R.raw.sfx_whoosh)
-        play(Anim.WAVE)
+        play(Anim.TELEPORTING) { teleporting = false }
+        val vanish = (0 until 18).sumOf { Anim.TELEPORTING.ms(it) }
+        scope.launch {
+            delay(vanish)
+            save.scene = p.id
+            if (World.locOf(p)?.id != fromLoc) save.bump("teleported")
+            changed()
+        }
     }
 
     fun placeCrystals() {
@@ -323,7 +335,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                 vn = Dialogue.block(ctx, "tutorial_circle") + Dialogue.block(ctx, "tutorial_lantern")
                 vnThen = { save.tutorial = Tutorial.LANTERN; decorate = true; changed() }
             } else {
-                toast = opened?.let { "${it.place.name} is open!" } ?: "The crystals are on the circle."
+                if (opened != null) goTo = opened.place else toast = "The crystals are on the circle."
             }
         }
     }
@@ -633,6 +645,22 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                 lines.forEach { Body(it, center = true, modifier = Modifier.fillMaxWidth()); Spacer(Modifier.height(4.dp)) }
                 Spacer(Modifier.height(8.dp))
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { ScrollButton("OK", main = true) { notice = null } }
+            }
+        }
+
+        // ---- A place just opened: tap to go there.
+        goTo?.let { p ->
+            Modal({ goTo = null }, width = 460.dp, height = 220.dp) {
+                Body("The **${p.name.removePrefix("The ")}** is open!", center = true, size = 18, modifier = Modifier.fillMaxWidth())
+                Spacer(Modifier.height(10.dp))
+                Box(Modifier.fillMaxWidth().clickable { goTo = null; teleport(p) }, contentAlignment = Alignment.Center) {
+                    Body("→ Tap to go to the **${p.name.removePrefix("The ")}**", center = true, size = 18)
+                }
+                Spacer(Modifier.height(10.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                    ScrollButton("Stay here", main = false) { goTo = null }
+                    ScrollButton("Go there", main = true) { goTo = null; teleport(p) }
+                }
             }
         }
 
