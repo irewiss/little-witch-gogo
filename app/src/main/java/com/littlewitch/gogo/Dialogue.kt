@@ -3,7 +3,7 @@ package com.littlewitch.gogo
 import android.content.Context
 
 /**
- * Gogo's lines, written by Raphael in assets/dialogue/*.txt (format at the top of gogo.txt).
+ * Gogo's lines, written by Raphael in the text files in assets/dialogue (format at the top of gogo.txt).
  * A block is a list of beats: a line Gogo says (tap to continue), or a choice of two answers, each with Gogo's
  * reaction; the line after a choice is shared. Several blocks with the same id: one is picked at random.
  */
