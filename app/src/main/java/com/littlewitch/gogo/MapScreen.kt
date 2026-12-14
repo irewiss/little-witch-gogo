@@ -21,6 +21,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -174,7 +179,15 @@ private fun DrawScope.leyLine(pts: List<Offset>, k: Float, pulse: Float, zoom: F
  * its Scenes (teleport is free), and "Walk here" to send the next Walks there.
  */
 @Composable
-fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestination: (Int) -> Unit, onClose: () -> Unit) {
+fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestination: (Int) -> Unit,
+              /** The tutorial's spotlight: no cards; the ley line grows from [introFrom] to now, with this caption. */
+              intro: String? = null, introFrom: Long = 0L, onClose: () -> Unit) {
+    /** Two views (Raphael, 2026-12-14): the painted map, or only the ley lines on a starry sky. */
+    var starry by remember { mutableStateOf(false) }
+    var started by remember { mutableStateOf(intro == null) }
+    LaunchedEffect(Unit) { started = true }
+    val growT by androidx.compose.animation.core.animateFloatAsState(if (started) 1f else 0f,
+        androidx.compose.animation.core.tween(if (intro != null) 2_800 else 0, delayMillis = if (intro != null) 600 else 0), label = "grow")
     val ctx = LocalContext.current
     var art by remember { mutableStateOf<Pair<ImageBitmap, ImageBitmap>?>(null) }
     LaunchedEffect(Unit) {
@@ -182,7 +195,7 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
     }
     var t by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) { val s0 = System.nanoTime(); while (true) withFrameNanos { t = (it - s0) / 1e9f } }
-    val points = save.points
+    val points = if (intro != null) (introFrom + ((save.points - introFrom) * growT).toLong()) else save.points
     val reached = World.reached(points)
     val next = World.next(points)
     val hereLoc = World.locOf(here) ?: World.HOME
@@ -230,11 +243,18 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
                             selected = hit?.takeIf { hypot(ml.o(it.pos).x - p.x, ml.o(it.pos).y - p.y) < 60f * k + 30f }
                         }
                     }) {
-                        drawImage(map, IntOffset.Zero, IntSize(map.width, map.height), IntOffset(ml.dx.roundToInt(), ml.dy.roundToInt()),
+                        if (starry) {
+                            drawRect(Brush.verticalGradient(listOf(Color(0xFF0B1030), Color(0xFF1E1846))))
+                            for (i in 0 until 160) {
+                                val sx = ((i * 211.7f + 37f) % 1000f) / 1000f * size.width
+                                val sy = ((i * 97.3f + 11f) % 1000f) / 1000f * size.height
+                                drawCircle(Color.White.copy(alpha = 0.25f + 0.5f * (0.5f + 0.5f * sin(t * (1f + i % 5 * 0.3f) + i))), 1f + (i % 3), Offset(sx, sy))
+                            }
+                        } else drawImage(map, IntOffset.Zero, IntSize(map.width, map.height), IntOffset(ml.dx.roundToInt(), ml.dy.roundToInt()),
                             IntSize((Atlas.MAP_W * k).roundToInt(), (Atlas.MAP_H * k).roundToInt()), filterQuality = FilterQuality.High)
                     }
                     // Fog, with holes around reached Locations and along the ley lines.
-                    Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
+                    if (!starry) Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
                         drawImage(fog, IntOffset.Zero, IntSize(fog.width, fog.height), IntOffset(ml.dx.roundToInt(), ml.dy.roundToInt()),
                             IntSize((Atlas.MAP_W * k).roundToInt(), (Atlas.MAP_H * k).roundToInt()), filterQuality = FilterQuality.Low)
                         fun clear(c: Offset, r: Float, strength: Float = 1f) = drawCircle(
@@ -308,57 +328,93 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
                 }
             }
         }
-        Text("World Map", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp,
+        if (intro != null) {
+            Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp).width(460.dp).clip(RoundedCornerShape(14.dp))
+                .background(HudParch).border(2.dp, HudGoldLine, RoundedCornerShape(14.dp)).padding(12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally) {
+                intro.split('\n').forEach { Text(rich(it, HudBrown), fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp) }
+                Spacer(Modifier.height(6.dp))
+                if (growT >= 1f) ScrollButton("Continue", main = true, onClick = onClose)
+            }
+            return@BoxWithConstraints
+        }
+        Text(if (starry) "Ley lines" else "World Map", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp,
             modifier = Modifier.align(Alignment.TopStart).padding(14.dp).clip(RoundedCornerShape(12.dp))
                 .background(HudBrown.copy(alpha = 0.88f)).padding(horizontal = 14.dp, vertical = 4.dp))
         Text("✕", color = HudCream, fontSize = 24.sp, modifier = Modifier.align(Alignment.TopEnd).padding(top = 12.dp, end = 14.dp)
             .clip(RoundedCornerShape(20.dp)).background(HudBrown.copy(alpha = 0.85f)).clickable(onClick = onClose)
             .padding(horizontal = 12.dp, vertical = 4.dp))
+        // The two views.
+        Text(if (starry) "Show the map" else "Show only the ley lines", color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
+            fontSize = 16.sp, modifier = Modifier.align(Alignment.TopCenter).padding(top = 12.dp).clip(RoundedCornerShape(16.dp))
+                .background(HudParch).border(2.dp, HudGoldLine, RoundedCornerShape(16.dp)).clickable { starry = !starry }
+                .padding(horizontal = 14.dp, vertical = 4.dp))
         // Ley line progress, bottom left.
         Column(Modifier.align(Alignment.BottomStart).padding(14.dp).widthIn(max = 260.dp).clip(RoundedCornerShape(12.dp))
             .background(HudBrown.copy(alpha = 0.88f)).padding(horizontal = 12.dp, vertical = 6.dp)) {
             if (next == null) Text("The ley lines hit a wall of red crystal. More soon!", color = HudCream, fontFamily = Cormorant,
                 fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
             else {
-                Text("Ley line to ${next.name}", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                Text("Ley energy → ${next.name}", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                 Spacer(Modifier.height(4.dp))
                 GoldBar(World.leyFrac(points), BarColor.TEAL, Modifier.width(220.dp), height = 9.dp)
                 val prev = reached.last().reachAt
-                Text("${"%,d".format(points - prev)} / ${"%,d".format(next.reachAt - prev)} points", color = HudCream,
+                Text("${"%,d".format(points - prev)} / ${"%,d".format(next.reachAt - prev)} Ley energy", color = HudCream,
                     fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                Text("Walk and Study to grow it!", color = Turquoise, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 14.sp)
             }
         }
         selected?.let { l -> LocationCard(save, l, l in reached, here, onTeleport, onDestination, Modifier.align(Alignment.BottomEnd).padding(10.dp)) }
     }
 }
 
+/** A small copy of a place's painting for the map card (1/8 size, cached). */
+private val thumbs = HashMap<String, ImageBitmap>()
+private fun thumb(ctx: android.content.Context, p: Place): ImageBitmap? = thumbs[p.id] ?: runCatching {
+    ctx.assets.open(p.tiles.first()).use { s ->
+        android.graphics.BitmapFactory.decodeStream(s, null, android.graphics.BitmapFactory.Options().apply { inSampleSize = 8 })!!.asImageBitmap()
+    }
+}.getOrNull()?.also { thumbs[p.id] = it }
+
 @Composable
 private fun LocationCard(save: Save, l: Loc, open: Boolean, here: Place, onTeleport: (Place) -> Unit, onDestination: (Int) -> Unit, modifier: Modifier) {
-    Column(modifier.width(360.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFFF3E2C0)).border(2.dp, HudGoldLine, RoundedCornerShape(14.dp))
-        .padding(12.dp)) {
+    val ctx = LocalContext.current
+    Column(modifier.width(400.dp).heightIn(max = 330.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFFF3E2C0))
+        .border(2.dp, HudGoldLine, RoundedCornerShape(14.dp)).verticalScroll(rememberScrollState()).padding(12.dp)) {
         Text(l.name, color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp)
         if (!open) {
-            Text(rich("Still in the fog. The ley line grows toward it with every **Walk** and **Study**."), fontSize = 15.sp)
+            Text(rich("Still in the fog. Your **Ley energy** grows the ley line toward it. **Walk** and **Study** to fill it!"), fontSize = 15.sp)
             return@Column
         }
-        Text(rich("Teleporting is free. Tap a Scene to go there."), fontSize = 14.sp)
+        Text(rich("Places to visit here. Teleporting is **free**!"), fontSize = 15.sp)
         Spacer(Modifier.height(6.dp))
         l.scenes.forEach { sd ->
             val isOpen = save.sceneOpen(sd.place.id)
+            val isHere = sd.place.id == here.id
             val sensed = isOpen && !save.circleDone(sd.place.id) && save.points >= sd.senseAt
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(if (sd.place.id == here.id) Turquoise.copy(alpha = 0.2f) else Color.Transparent)
-                .clickable(enabled = isOpen && sd.place.id != here.id) { onTeleport(sd.place) }.padding(horizontal = 8.dp, vertical = 5.dp),
-                verticalAlignment = Alignment.CenterVertically) {
-                Text(if (isOpen) sd.place.name else "Locked Scene", color = Parch.Ink.copy(alpha = if (isOpen) 1f else 0.45f),
-                    fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp, modifier = Modifier.weight(1f))
-                if (sensed) Text("red crystals!", color = CrystalRed, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                else if (sd.place.id == here.id) Text("Gogo is here", color = CallInk, fontSize = 13.sp)
+            val opener = World.locations.flatMap { it.scenes }.firstOrNull { it.opens == sd.place.id }
+            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                val img = remember(sd.place.id) { thumb(ctx, sd.place) }
+                Box(Modifier.width(96.dp).height(54.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFF3B2A20)), contentAlignment = Alignment.Center) {
+                    if (img != null) androidx.compose.foundation.Image(img, null, Modifier.fillMaxSize().alpha(if (isOpen) 1f else 0.25f),
+                        contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+                    if (!isOpen) Text("🔒", fontSize = 20.sp)
+                }
+                Spacer(Modifier.width(8.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(if (isOpen) sd.place.name else "Locked place", color = Parch.Ink.copy(alpha = if (isOpen) 1f else 0.6f),
+                        fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                    when {
+                        !isOpen && opener != null -> Text(rich("Opens when the **red crystals** of ${opener.place.name} go on its magic circle."), fontSize = 13.sp, lineHeight = 15.sp)
+                        sensed -> Text("Gogo senses red crystals here!", color = CrystalRed, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        isHere -> Text("Gogo is here", color = CallInk, fontSize = 13.sp)
+                    }
+                }
+                if (isOpen && !isHere) ScrollButton("Teleport", main = true) { onTeleport(sd.place) }
             }
         }
         Spacer(Modifier.height(6.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            val isDest = Game.walkTarget(save).id == l.id
-            ScrollButton(if (isDest) "Walks go here ✓" else "Walk here", main = !isDest) { onDestination(l.id) }
-        }
+        val isDest = Game.walkTarget(save).id == l.id
+        ScrollButton(if (isDest) "Your Walks go here ✓" else "Send my Walks here", main = !isDest) { onDestination(l.id) }
     }
 }

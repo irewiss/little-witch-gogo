@@ -11,6 +11,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -75,6 +76,8 @@ import kotlin.math.sin
 private const val HUD_FADE_MS = 5_000L
 /** During a Study session the screen dims after this long without a touch. */
 private const val STUDY_DIM_MS = 20_000L
+/** During a Study session the phone may turn the screen off after this long without a touch (Raphael, 2026-12-14). */
+private const val STUDY_SLEEP_MS = 5 * 60_000L
 /** A crystal that isn't found after this long starts to glow (concept v3: ~10 s). */
 private const val GLOW_AFTER_S = 10f
 
@@ -117,6 +120,8 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
     var vnThen by remember { mutableStateOf<(() -> Unit)?>(null) }
     var notice by remember { mutableStateOf<List<String>?>(null) }
     var toast by remember { mutableStateOf<String?>(null) }
+    /** A place that just opened: the window offers to go there (Raphael, 2026-12-14). */
+    var goTo by remember { mutableStateOf<Place?>(null) }
     var searching by remember { mutableStateOf(false) }
     // On from the start when the game was closed during the tutorial's lantern step.
     var decorate by remember { mutableStateOf(save.tutorial == Tutorial.LANTERN) }
@@ -152,7 +157,8 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         otterShown = a to withContext(Dispatchers.IO) { SpriteBank.frames(ctx, a) }
     }
     fun nextBase(): Anim = when {
-        Study.get(ctx).state == Study.State.RUNNING -> listOf(Anim.READING, Anim.READING, Anim.RESEARCH_THINK, Anim.WRITE).random()
+        // Not WRITE (desk_write, the "!" idea): Raphael finds it too cartoonish next to the others (2026-12-14).
+        Study.get(ctx).state == Study.State.RUNNING -> listOf(Anim.READING, Anim.READING, Anim.RESEARCH_THINK).random()
         searching -> Anim.MAGNIFY
         else -> if (Math.random() < 0.25) Anim.IDLE2 else Anim.IDLE
     }
@@ -232,11 +238,14 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
     var dim by remember { mutableStateOf(false) }
     LaunchedEffect(studying, resumed) {
         dim = false
-        while (studying && resumed) { delay(1_000); dim = Touch.idleMs() > STUDY_DIM_MS }
-    }
-    DisposableEffect(studying) {
-        if (studying) activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        onDispose { activity.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
+        while (studying && resumed) {
+            delay(1_000)
+            dim = Touch.idleMs() > STUDY_DIM_MS
+            // After 5 minutes without a touch the phone may turn the screen off; the session keeps going.
+            if (Touch.idleMs() > STUDY_SLEEP_MS) activity.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            else activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+        activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
     LaunchedEffect(dim) {
         activity.window.attributes = activity.window.attributes.apply {
@@ -252,7 +261,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
     fun finishTutorial() {
         save.tutorial = Tutorial.END
         say("tutorial_end") {
-            // The 1-minute Study on day one is worth 150 points: exactly the way to Mouhtsue.
+            // The tutorial ends with the ley line reaching Mouhtsue (150 Ley energy).
             if (save.points < Tutorial.ARRIVAL.reachAt) save.points = Tutorial.ARRIVAL.reachAt
             save.openScene(Tutorial.ARRIVAL.scenes.first().place.id)
             save.setArrived(Tutorial.ARRIVAL.id)
@@ -260,7 +269,8 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
             changed()
             notice = listOf(
                 "New Location: **${Tutorial.ARRIVAL.name}**!",
-                "The ley line reached it. Your **Walks** now head there.",
+                "Your **Ley energy** grew the ley line all the way there.",
+                "Your **Walks** now head there.",
                 "Teleporting between open places is free: open the **Map**.",
                 "→ Go for a walk, or study with Gogo!",
             )
@@ -284,17 +294,29 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
     val foundMask = save.found(place.id)
     val placing = sensedHere && foundMask == allMask
     var searchT0 by remember { mutableFloatStateOf(0f) }
+    /** Where Gogo stands when not on her usual spot: at a crystal she picks up (Raphael, 2026-12-14). */
+    var stand by remember { mutableStateOf<Pt?>(null) }
     val crystalImg = ImageBitmap.imageResource(R.drawable.item_first_crystal)
     val furnIcons = Recipes.all.associate { it.id to ImageBitmap.imageResource(it.icon) }
 
+    /** Every move between places plays the teleport: she casts and vanishes (frames 1-18),
+     *  the place changes, then she arrives (frames 19-24). */
+    var teleporting by remember { mutableStateOf(false) }
     fun teleport(p: Place) {
+        if (teleporting) return
+        if (p.id == place.id) { panel = ""; return }
         val fromLoc = World.locOf(place)?.id
-        save.scene = p.id
-        if (World.locOf(p)?.id != fromLoc) save.bump("teleported")
-        searching = false; decorate = false; panel = ""
-        changed()
+        searching = false; decorate = false; panel = ""; stand = null
+        teleporting = true
         Sfx.play(R.raw.sfx_whoosh)
-        play(Anim.WAVE)
+        play(Anim.TELEPORTING) { teleporting = false }
+        val vanish = (0 until 18).sumOf { Anim.TELEPORTING.ms(it) }
+        scope.launch {
+            delay(vanish)
+            save.scene = p.id
+            if (World.locOf(p)?.id != fromLoc) save.bump("teleported")
+            changed()
+        }
     }
 
     fun placeCrystals() {
@@ -313,7 +335,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                 vn = Dialogue.block(ctx, "tutorial_circle") + Dialogue.block(ctx, "tutorial_lantern")
                 vnThen = { save.tutorial = Tutorial.LANTERN; decorate = true; changed() }
             } else {
-                toast = opened?.let { "${it.place.name} is open!" } ?: "The crystals are on the circle."
+                if (opened != null) goTo = opened.place else toast = "The crystals are on the circle."
             }
         }
     }
@@ -327,7 +349,10 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                     val m = foundMask or (1 shl i)
                     save.setFound(place.id, m)
                     searchT0 = t
-                    play(Anim.FIND_RED); Sfx.play(R.raw.sfx_found)
+                    // She appears where the crystal was and picks it up, then goes back to her spot.
+                    stand = Pt(s.x, s.y + place.height * 0.03f)
+                    play(Anim.FIND_RED) { stand = null }
+                    Sfx.play(R.raw.sfx_found)
                     if (m == allMask) {
                         searching = false
                         if (save.tutorial == Tutorial.SEARCH) save.tutorial = Tutorial.CIRCLE
@@ -364,6 +389,9 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         }
         var panX by remember(place.id, screen) { mutableFloatStateOf(start) }
         val layout = SceneLayout(screen, place, panX)
+        val standAt = stand
+        // The same view, with Gogo's feet moved: the painting lines up, only she (and Pouic's offset) changes place.
+        val gogoLayout = if (standAt != null) SceneLayout(screen, place.copy(gogoFeet = standAt), panX) else layout
         val layoutNow by rememberUpdatedState(layout)
         val tapNow by rememberUpdatedState<(Offset) -> Unit>({ o -> tapScene(layoutNow, o) })
         val tod = remember(resumes) { timeOfDayNow() }
@@ -380,8 +408,8 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
             val os = otterShown
             val otterFrame = os?.let { (a, f) -> frameAt(a, ((t - otterT0) * 1000).toLong())?.let { f.getOrNull(it) } ?: f.lastOrNull() }
             val otterX = (place.homeSpot?.x ?: (place.gogoFeet.x - 330f)) - place.gogoFeet.x
-            drawScene(layout, b, tod, frame, sh?.first, t, companion = if (save.pouic) otterFrame else null,
-                companionAnim = os?.first, companionX = otterX, circleLit = if (placing) 0.5f + 0.5f * sin(t * 3f) else 0f, props = {
+            drawScene(gogoLayout, b, tod, frame, sh?.first, t, companion = if (save.pouic) otterFrame else null,
+                companionAnim = os?.first, companionX = otterX - (gogoLayout.place.gogoFeet.x - place.gogoFeet.x), circleLit = if (placing) 0.5f + 0.5f * sin(t * 3f) else 0f, props = {
                 // Decorations on their fixed spots.
                 place.slots.forEach { s ->
                     val furn = save.placed(s.id)?.let { furnIcons[it] }
@@ -424,23 +452,25 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         val free = recap == null && vn == null && panel.isEmpty() && notice == null
         if (free && !searching && !dim) Box(Modifier.fillMaxSize().alpha(if (studying) maxOf(hudAlpha, 0.0f) else maxOf(hudAlpha, 0.25f))) {
             if (tut >= Tutorial.DONE) {
-                HudButton("☰ Menu", Modifier.align(Alignment.TopStart).padding(12.dp)) { panel = "menu" }
+                // The menu: a column of cream medallions on the right (the beige UI Raphael prefers).
                 val goals = Goals.list(ctx, save)
-                HudButton("Gogo's list", Modifier.align(Alignment.TopEnd).padding(12.dp), dot = goals.any { it.done(ctx, save) }) { panel = "list" }
-                // Ley line, bottom left.
-                val nx = World.next(save.points)
-                Column(Modifier.align(Alignment.BottomStart).padding(12.dp).width(210.dp).clip(RoundedCornerShape(12.dp))
-                    .background(HudBrown.copy(alpha = 0.85f)).clickable { panel = "map" }.padding(horizontal = 10.dp, vertical = 5.dp)) {
-                    Text(if (nx != null) "Ley line to ${nx.name}" else "The ley lines are complete", color = HudCream, fontFamily = Cormorant,
-                        fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                    GoldBar(World.leyFrac(save.points), BarColor.TEAL, height = 8.dp)
+                HudButton("Gogo's To-Go List!", Modifier.align(Alignment.TopStart).padding(10.dp), big = true, dot = goals.any { it.done(ctx, save) },
+                    glow = goals.any { it.done(ctx, save) } || save.listSig(goals) != save.listSeen) { panel = "list" }
+                Column(Modifier.align(Alignment.TopEnd).padding(top = 6.dp, end = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Medallion(R.drawable.ui_ic_progress, "Map", size = 52.dp) { panel = "map" }
+                    Medallion(R.drawable.ui_ic_craft, "Make", size = 52.dp) { panel = "craft" }
+                    Medallion(R.drawable.ui_ic_book_open, "Decorate", size = 52.dp) { decorate = true }
+                    Medallion(R.drawable.ui_ic_bag, "Album", size = 52.dp) { panel = "album" }
+                    Medallion(R.drawable.ui_ic_grimoire, "Journal", size = 52.dp) { panel = "journal" }
+                    Medallion(R.drawable.ui_ic_settings, "Settings", size = 52.dp) { panel = "settings" }
                 }
             }
-            // Witchcraft level, top centre.
-            if (tut > Tutorial.STUDY) Column(Modifier.align(Alignment.TopCenter).padding(top = 10.dp).width(200.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            // Witchcraft level, centred between the big To-Go List button and the menu column.
+            if (tut > Tutorial.STUDY) Column(Modifier.align(Alignment.TopCenter).padding(start = 260.dp, end = 70.dp, top = 10.dp).width(200.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 val lv = save.level
-                Text("${place.name} · Witchcraft $lv", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp,
-                    modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(HudBrown.copy(alpha = 0.8f)).padding(horizontal = 10.dp, vertical = 2.dp))
+                Text("${place.name} · Witchcraft $lv", color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp,
+                    modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(HudParch.copy(alpha = 0.95f))
+                        .border(1.5.dp, HudGoldLine, RoundedCornerShape(10.dp)).padding(horizontal = 10.dp, vertical = 2.dp))
                 GoldBar((save.xp - World.xpFor(lv)).toFloat() / (World.xpFor(lv + 1) - World.xpFor(lv)), BarColor.LILAC, Modifier.padding(top = 3.dp), height = 7.dp)
             }
             // Walk / Study, bottom right.
@@ -453,7 +483,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
             }
             // Crystals Gogo senses: here (search), or elsewhere (go there).
             if (sensedHere && !placing && (tut == Tutorial.SENSE || tut == Tutorial.SEARCH || tut >= Tutorial.DONE)) {
-                HudButton("Search for red crystals", Modifier.align(Alignment.BottomCenter).padding(bottom = 70.dp), big = true) {
+                HudButton("Search for red crystals", Modifier.align(Alignment.BottomCenter).padding(bottom = 96.dp), big = true) {
                     searching = true; searchT0 = t; play(Anim.MAGNIFY)
                     if (save.tutorial == Tutorial.SENSE) save.tutorial = Tutorial.SEARCH
                     changed()
@@ -466,26 +496,46 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
             if (decorate && tut >= Tutorial.DONE) HudButton("Done decorating", Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp)) { decorate = false }
         }
 
+        // Ley energy, bottom left: always in view (never fades), and it fills live while Gogo studies (Raphael, 2026-12-14).
+        if (tut >= Tutorial.STUDY && recap == null && vn == null && !searching && !dim && !panel.startsWith("map")) {
+            val rate = if (save.studyEqual) World.POINTS_PER_STUDY_MIN_EQUAL else World.POINTS_PER_STUDY_MIN
+            val live = (if (study.state != Study.State.NONE) study.elapsedMs * rate * (if (save.isDayOne()) World.DAY_ONE_MULT else 1L) / 60_000L else 0L) +
+                (if (tut >= Tutorial.DONE) Steps.pending(ctx) else 0L)
+            val nx = World.next(save.points)
+            Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp).width(320.dp).clip(RoundedCornerShape(12.dp))
+                .background(HudParch.copy(alpha = 0.96f)).border(2.dp, HudGoldLine, RoundedCornerShape(12.dp))
+                .clickable(enabled = tut >= Tutorial.DONE || tut == Tutorial.STUDY && !studying) { panel = "map" }
+                .padding(horizontal = 10.dp, vertical = 5.dp)) {
+                Text(if (nx != null) "Ley energy → ${nx.name}" else "Ley energy: the ley lines are complete", color = HudBrown,
+                    fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                GoldBar(World.leyFrac(save.points + live), BarColor.TEAL, height = 10.dp)
+                Text("Tap to see the ley lines ›", color = CallInk, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                if (live > 0) Text("+${"%,d".format(live)} waiting for Gogo's story", color = CallInk, fontFamily = Cormorant,
+                    fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+            }
+        }
+
         // Searching: just the count.
         if (searching) {
-            Text("Find the red crystals · ${Integer.bitCount(foundMask)} / ${spots.size}", color = HudCream, fontFamily = Cormorant,
+            Text("Find the red crystals · ${Integer.bitCount(foundMask)} / ${spots.size}", color = HudBrown, fontFamily = Cormorant,
                 fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.align(Alignment.TopCenter).padding(top = 12.dp)
-                    .clip(RoundedCornerShape(12.dp)).background(HudBrown.copy(alpha = 0.85f)).padding(horizontal = 14.dp, vertical = 4.dp))
+                    .clip(RoundedCornerShape(12.dp)).background(HudParch.copy(alpha = 0.95f)).border(2.dp, HudGoldLine, RoundedCornerShape(12.dp)).padding(horizontal = 14.dp, vertical = 4.dp))
             Text("Swipe to look around", color = HudCream.copy(alpha = 0.8f), fontSize = 14.sp,
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp))
         }
 
         // ---- The Study session.
         if (studying && recap == null) {
-            Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp).width(320.dp).clip(RoundedCornerShape(14.dp))
-                .background(HudBrown.copy(alpha = 0.85f)).padding(horizontal = 14.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 92.dp).width(320.dp).clip(RoundedCornerShape(14.dp))
+                .background(HudParch.copy(alpha = 0.95f)).border(2.dp, HudGoldLine, RoundedCornerShape(14.dp))
+                .padding(horizontal = 14.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 val left = study.leftMs / 1000
-                Text("Studying · %d:%02d".format(left / 60, left % 60), color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp)
+                Text("Studying · %d:%02d".format(left / 60, left % 60), color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp)
                 GoldBar(study.frac, BarColor.AMBER, height = 9.dp)
                 Spacer(Modifier.height(6.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     HudButton("Pause") { Study.pause(ctx); study = Study.get(ctx) }
-                    HudButton("Stop here") { Study.stop(ctx); study = Study.get(ctx); tryCheckIn() }
+                    HudButton("End Study") { Study.stop(ctx); study = Study.get(ctx); tryCheckIn() }
                 }
             }
         }
@@ -496,15 +546,19 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                 Body("**%d:%02d** left. Nothing is lost!".format(left / 60, left % 60), center = true, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(12.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)) {
-                    ScrollButton("Stop here", main = false) { Study.stop(ctx); study = Study.get(ctx); tryCheckIn() }
+                    ScrollButton("End Study", main = false) { Study.stop(ctx); study = Study.get(ctx); tryCheckIn() }
                     ScrollButton("Resume", main = true) { Study.resume(ctx); study = Study.get(ctx); Touch.last = SystemClock.uptimeMillis() }
                 }
             }
         }
 
         // ---- Tutorial window (left, never over the control it points to).
-        val tutText = Tutorial.text(tut)
-        val tutShow = tutText != null && free && !searching && !(tut == Tutorial.STUDY && study.state != Study.State.NONE) &&
+        val tutText = if (tut == Tutorial.STUDY && studying) listOf(
+            "Gogo is gathering **Ley energy**!",
+            "Ley energy opens **ley lines** to new places.",
+            "→ Watch the **Ley energy** bar fill!",
+        ) else Tutorial.text(tut)
+        val tutShow = tutText != null && free && !searching && !(tut == Tutorial.STUDY && study.state != Study.State.NONE && !studying) &&
             !(tut == Tutorial.CIRCLE && !placing)
         if (tutShow && tutText != null) {
             // The lantern's spot is on the left of the Atelier: that window goes right.
@@ -517,8 +571,24 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         // ---- Panels.
         when {
             panel == "menu" -> MenuPanel({ id -> panel = ""; if (id == "decorate") decorate = true else panel = id }) { panel = "" }
-            panel == "map" -> MapScreen(save, place, onTeleport = { teleport(it) },
+            panel.startsWith("mapIntro:") -> MapScreen(save, place, onTeleport = {}, onDestination = {},
+                intro = "Your Study gathered **Ley energy**!\nIt grows the **ley line** toward **Mouhtsue**.\n→ Walk or study to open new places!",
+                introFrom = panel.removePrefix("mapIntro:").toLongOrNull() ?: 0L) { panel = ""; save.p.edit().putBoolean("mapHelp", true).apply(); say("tutorial_sense") }
+            panel == "map" -> {
+                LaunchedEffect(Unit) {
+                    if (!save.p.getBoolean("mapHelp", false)) {
+                        save.p.edit().putBoolean("mapHelp", true).apply()
+                        notice = listOf(
+                            "The green **ley line** grows from home toward the next place.",
+                            "Your **Ley energy** makes it grow.",
+                            "Walk and study to fill it!",
+                            "→ When the line arrives, the place opens.",
+                        )
+                    }
+                }
+                MapScreen(save, place, onTeleport = { teleport(it) },
                 onDestination = { id -> save.destination = id; changed(); toast = "Walks now go to ${World.loc(id)?.name}." }) { panel = "" }
+            }
             panel == "craft" -> CraftPanel(save, ver, onCraft = { r ->
                 if (Game.craft(save, r)) {
                     changed()
@@ -535,6 +605,8 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                     changed(); play(Anim.WAVE); say("intro") { save.tutorial = Tutorial.STUDY; changed() } }) { panel = "" }
             panel == "list" -> {
                 val goals = Goals.list(ctx, save)
+                val sig = save.listSig(goals)
+                LaunchedEffect(sig) { save.listSeen = sig }
                 ListPanel(goals, goals.map { it.done(ctx, save) }, goals.map { it.progress(ctx, save) }, Goals.doneToday(save),
                     onCollect = { i ->
                         Goals.collect(ctx, save, i)?.let { r ->
@@ -579,6 +651,22 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
             }
         }
 
+        // ---- A place just opened: tap to go there.
+        goTo?.let { p ->
+            Modal({ goTo = null }, width = 460.dp, height = 220.dp) {
+                Body("The **${p.name.removePrefix("The ")}** is open!", center = true, size = 18, modifier = Modifier.fillMaxWidth())
+                Spacer(Modifier.height(10.dp))
+                Box(Modifier.fillMaxWidth().clickable { goTo = null; teleport(p) }, contentAlignment = Alignment.Center) {
+                    Body("→ Tap to go to the **${p.name.removePrefix("The ")}**", center = true, size = 18)
+                }
+                Spacer(Modifier.height(10.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                    ScrollButton("Stay here", main = false) { goTo = null }
+                    ScrollButton("Go there", main = true) { goTo = null; teleport(p) }
+                }
+            }
+        }
+
         // ---- Check-in, then dialogue.
         recap?.let { r ->
             CheckInScreen(r, bg, save) {
@@ -586,7 +674,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                 changed()
                 if (save.tutorial == Tutorial.STUDY) {
                     save.tutorial = Tutorial.SENSE; changed()
-                    say("tutorial_sense")
+                    panel = "mapIntro:${save.points - r.points}"
                 } else if (r.levelAfter > r.levelBefore) toast = "Witchcraft level ${r.levelAfter}: new recipes and decoration spots!"
             }
         }
@@ -613,9 +701,9 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         }
 
         toast?.let {
-            Text(rich(it, HudCream), fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp,
+            Text(rich(it, HudBrown), fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp,
                 modifier = Modifier.align(Alignment.TopCenter).padding(top = 64.dp).clip(RoundedCornerShape(14.dp))
-                    .background(HudBrown.copy(alpha = 0.92f)).padding(horizontal = 16.dp, vertical = 6.dp))
+                    .background(HudParch.copy(alpha = 0.97f)).border(2.dp, HudGoldLine, RoundedCornerShape(14.dp)).padding(horizontal = 16.dp, vertical = 6.dp))
         }
     }
     }

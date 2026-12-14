@@ -16,16 +16,16 @@ object Tutorial {
     const val END = 6
     const val DONE = 7
 
-    /** The tutorial's Study session lasts 1 minute (Raphael: ease in). */
-    const val STUDY_MIN = 1
+    /** The tutorial's Study session lasts 30 seconds (Raphael, 2026-12-14: enough to get the idea). */
+    const val STUDY_S = 30
     /** Mouhtsue is reached at the end of the tutorial. */
     val ARRIVAL: Loc get() = World.MOUHTSUE
 
     fun text(step: Int): List<String>? = when (step) {
         STUDY -> listOf(
             "Gogo **studies** while you put your phone down!",
-            "She studies only while the game is open.",
-            "→ Tap **Study** and start a 1-minute session.",
+            "Studying fills her **Ley energy** bar.",
+            "→ Tap **Study** and start a 30-second session.",
         )
         SENSE -> listOf(
             "Gogo senses **red crystals** hidden in the Atelier!",

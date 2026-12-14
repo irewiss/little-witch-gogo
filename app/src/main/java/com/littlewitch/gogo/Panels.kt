@@ -5,6 +5,16 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.runtime.getValue
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -70,12 +80,34 @@ fun Modal(onClose: () -> Unit, width: Dp = 520.dp, height: Dp = 330.dp, content:
 
 /** A round brown HUD button with a label. */
 @Composable
-fun HudButton(text: String, modifier: Modifier = Modifier, big: Boolean = false, dot: Boolean = false, onClick: () -> Unit) {
+fun HudButton(text: String, modifier: Modifier = Modifier, big: Boolean = false, dot: Boolean = false, glow: Boolean = false, onClick: () -> Unit) {
     Box(modifier) {
-        Text(text, color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = if (big) 22.sp else 17.sp,
-            modifier = Modifier.clip(RoundedCornerShape(22.dp)).background(HudBrown.copy(alpha = 0.9f))
-                .border(1.5.dp, HudGoldLine, RoundedCornerShape(22.dp)).clickable(onClick = debounced(onClick))
+        if (glow) {
+            // A soft golden pulse behind the button: something to do or somewhere new to go (Raphael, 2026-12-14).
+            val pulse by rememberInfiniteTransition(label = "glow").animateFloat(0.25f, 0.85f,
+                infiniteRepeatable(tween(1100), RepeatMode.Reverse), label = "glow")
+            Box(Modifier.matchParentSize().scale(1.12f, 1.35f).clip(RoundedCornerShape(28.dp))
+                .background(Brush.radialGradient(listOf(Color(0xFFFFE08A).copy(alpha = pulse), Color(0x00FFE08A)))))
+        }
+        Text(text, color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = if (big) 22.sp else 17.sp,
+            maxLines = 1, softWrap = false,
+            modifier = Modifier.clip(RoundedCornerShape(22.dp)).background(HudParch.copy(alpha = 0.96f))
+                .border(2.dp, HudGoldLine, RoundedCornerShape(22.dp)).clickable(onClick = debounced(onClick))
                 .padding(horizontal = if (big) 22.dp else 14.dp, vertical = if (big) 10.dp else 6.dp))
+        if (dot) Box(Modifier.align(Alignment.TopEnd).size(12.dp).clip(RoundedCornerShape(6.dp)).background(CrystalRed))
+    }
+}
+
+/** Round cream medallion with a gold frame, icon above the label: the old menu buttons (beige UI). */
+@Composable
+fun Medallion(icon: Int, label: String, size: Dp = 62.dp, dot: Boolean = false, onClick: () -> Unit) {
+    Box(Modifier.size(size).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = debounced(onClick)),
+        contentAlignment = Alignment.Center) {
+        Image(painterResource(R.drawable.ui_medallion), null, Modifier.fillMaxSize())
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Image(painterResource(icon), null, Modifier.size(size * 0.4f))
+            Text(label, color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 11.sp, lineHeight = 11.sp)
+        }
         if (dot) Box(Modifier.align(Alignment.TopEnd).size(12.dp).clip(RoundedCornerShape(6.dp)).background(CrystalRed))
     }
 }
@@ -183,24 +215,43 @@ fun JournalPanel(save: Save, onClose: () -> Unit) {
     }
 }
 
-// ---------------------------------------------------------------- Gogo's list
+// ---------------------------------------------------------------- Gogo's To-Go List
 
+/** How to do a goal: the quest-step format (a goal line, then "↳" instructions). */
+private fun howTo(k: Goals.Kind) = when (k) {
+    Goals.Kind.STEPS -> "↳ Walk with your phone. The game can stay closed."
+    Goals.Kind.STUDY -> "↳ Tap **Study** and pick a session."
+    Goals.Kind.CRAFT -> "↳ Open **Make** and pick a recipe."
+    Goals.Kind.PLACE -> "↳ Open **Decorate** and tap a glowing **+**."
+    Goals.Kind.TELEPORT -> "↳ Open the **Map** and tap **Teleport**."
+    Goals.Kind.SEARCH -> "↳ Go there and tap **Search for red crystals**."
+}
+
+/** Gogo's list: a parchment that drops down under its button (Raphael, 2026-12-14). Tap outside to close. */
 @Composable
 fun ListPanel(goals: List<Goals.Goal>, done: List<Boolean>, progress: List<Long>, doneToday: Int,
               onCollect: (Int) -> Unit, onGo: (Goals.Go) -> Unit, onClose: () -> Unit) {
-    Modal(onClose, width = 560.dp, height = 320.dp) {
-        Title("Gogo's list")
-        Body("Each goal gives **Witchcraft** and materials. All 3 today give a **gift box**! ($doneToday/3)", center = true, size = 15)
-        Spacer(Modifier.height(8.dp))
-        goals.forEachIndexed { i, g ->
-            Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(g.text, color = Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(18))
-                    if (g.target > 1) Text("${"%,d".format(progress[i].coerceIn(0, g.target))} / ${"%,d".format(g.target)}",
-                        color = Parch.Ink.copy(alpha = 0.7f), fontSize = tsp(14))
+    Box(Modifier.fillMaxSize().clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClose)) {
+        // Under the big button; never taller than the screen, whatever the text size (scrolls inside).
+        ScrollWindow(Modifier.padding(start = 8.dp, top = 64.dp, bottom = 8.dp).widthIn(max = 440.dp).fillMaxWidth(0.62f).heightIn(max = 320.dp)
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}, padV = 14.dp) {
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                Text("Gogo's To-Go List!", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(22))
+                Body("Done today: **$doneToday/3**. All 3 give a **gift box**!", size = 14)
+                Spacer(Modifier.height(4.dp))
+                goals.forEachIndexed { i, g ->
+                    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text((if (done[i]) "✓ " else "") + g.text, color = if (done[i]) CallInk else Parch.Ink, fontFamily = Cormorant,
+                                fontWeight = FontWeight.Bold, fontSize = tsp(18))
+                            if (!done[i]) Body(howTo(g.kind), size = 14)
+                            if (g.target > 1 && !done[i]) Text("   ${"%,d".format(progress[i].coerceIn(0, g.target))} / ${"%,d".format(g.target)}",
+                                color = Parch.Ink.copy(alpha = 0.7f), fontSize = tsp(13))
+                        }
+                        if (done[i]) ScrollButton("Collect", main = true) { onCollect(i) }
+                        else ScrollButton("Go", main = false) { onGo(g.kind.go) }
+                    }
                 }
-                if (done[i]) ScrollButton("Collect", main = true) { onCollect(i) }
-                else ScrollButton("Go", main = false) { onGo(g.kind.go) }
             }
         }
     }
@@ -216,9 +267,8 @@ fun StudyPick(tutorial: Boolean, onPick: (Int) -> Unit, onClose: () -> Unit) {
         Body("Leaving the game pauses the session. Resume any time!", center = true, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
-            (if (tutorial) listOf(Tutorial.STUDY_MIN) else Study.CHOICES).forEach { m ->
-                ScrollButton("$m min", main = true) { onPick(m) }
-            }
+            if (tutorial) ScrollButton("${Tutorial.STUDY_S} sec", main = true) { onPick(Tutorial.STUDY_S) }
+            else Study.CHOICES.forEach { m -> ScrollButton("$m min", main = true) { onPick(m * 60) } }
         }
     }
 }
@@ -275,7 +325,7 @@ fun SettingsPanel(save: Save, onChanged: () -> Unit, onTestSteps: () -> Unit, on
                     fontWeight = FontWeight.Bold, fontSize = tsp(18))
             }
         }
-        toggle("Study pays the same as walking", "For players who can't walk much: a Study minute gives 100 points.", save.studyEqual) { save.studyEqual = !save.studyEqual }
+        toggle("Study pays the same as walking", "For players who can't walk much: a Study minute gives 100 Ley energy.", save.studyEqual) { save.studyEqual = !save.studyEqual }
         toggle("Large text", "Bigger text in windows.", save.largeText) { save.largeText = !save.largeText }
         Spacer(Modifier.height(10.dp))
         Text("Test tools", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(18))
