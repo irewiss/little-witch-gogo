@@ -13,6 +13,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.runtime.getValue
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Arrangement
@@ -233,20 +234,20 @@ fun ListPanel(goals: List<Goals.Goal>, done: List<Boolean>, progress: List<Long>
               onCollect: (Int) -> Unit, onGo: (Goals.Go) -> Unit, onClose: () -> Unit) {
     Box(Modifier.fillMaxSize().clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClose)) {
         // Under the big button; never taller than the screen, whatever the text size (scrolls inside).
-        ScrollWindow(Modifier.padding(start = 8.dp, top = 64.dp, bottom = 8.dp).widthIn(max = 440.dp).fillMaxWidth(0.62f).heightIn(max = 320.dp)
+        ScrollWindow(Modifier.padding(start = 8.dp, top = 64.dp, bottom = 8.dp).widthIn(max = 760.dp).fillMaxWidth(0.8f).fillMaxHeight()
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}, padV = 14.dp) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                Text("Gogo's To-Go List!", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(22))
-                Body("Done today: **$doneToday/3**. All 3 give a **gift box**!", size = 14)
+                Text("Gogo's To-Go List!", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(28))
+                Body("Done today: **$doneToday/3**. All 3 give a **gift box**!", size = 18)
                 Spacer(Modifier.height(4.dp))
                 goals.forEachIndexed { i, g ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text((if (done[i]) "✓ " else "") + g.text, color = if (done[i]) CallInk else Parch.Ink, fontFamily = Cormorant,
-                                fontWeight = FontWeight.Bold, fontSize = tsp(18))
-                            if (!done[i]) Body(howTo(g.kind), size = 14)
+                                fontWeight = FontWeight.Bold, fontSize = tsp(23), lineHeight = tsp(27))
+                            if (!done[i]) Body(howTo(g.kind), size = 18)
                             if (g.target > 1 && !done[i]) Text("   ${"%,d".format(progress[i].coerceIn(0, g.target))} / ${"%,d".format(g.target)}",
-                                color = Parch.Ink.copy(alpha = 0.7f), fontSize = tsp(13))
+                                color = Parch.Ink.copy(alpha = 0.75f), fontSize = tsp(17))
                         }
                         if (done[i]) ScrollButton("Collect", main = true) { onCollect(i) }
                         else ScrollButton("Go", main = false) { onGo(g.kind.go) }
