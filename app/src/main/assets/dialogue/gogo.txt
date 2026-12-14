@@ -1,0 +1,87 @@
+# ============================================================
+# GOGO'S LINES. Raphael writes everything here (phone-friendly).
+#
+# HOW IT WORKS
+#   === block_name        starts a block. Keep the names as they are: the game asks for them.
+#   (happy)               Gogo's face for the next lines: happy, sad, scared, surprised, thinking, cheeky
+#   A plain line          Gogo says it. The player taps to continue.
+#   ? Answer              one answer the player can pick (write two)
+#   - Reaction            Gogo's reaction to the answer just above
+#   The plain line after the answers is shared: both answers lead to it.
+#   # A note             the game ignores lines starting with #
+#
+# WORDS THE GAME FILLS IN
+#   {steps}  steps walked     {minutes}  minutes studied
+#   {place}  where she went   {finds}    what she found, e.g. "3 twigs and a feather"
+#   {scene}  a Scene's name   {location} a Location's name   {item}  something she made
+#
+# Several blocks with the same name: the game picks one at random each time (good for walk_back, study_back).
+# Every line below in [brackets] is a placeholder that says what goes there. Replace it with your line.
+# ============================================================
+
+# ---------- FIRST SESSION (tutorial) ----------
+=== intro
+(happy)
+[Gogo waves: hello! She introduces herself.]
+[She explains the crystal eye: through it she can see and hear the player.]
+? [Player answer 1, e.g. surprised]
+- [Gogo's reaction to answer 1]
+? [Player answer 2, e.g. friendly]
+- [Gogo's reaction to answer 2]
+[She asks the player to study with her for a minute.]
+
+=== tutorial_study_back
+(happy)
+[After the 1-minute Study: she is pleased, she worked on something.]
+
+=== tutorial_sense
+(surprised)
+[She feels red crystals hidden in the Atelier. She asks the player to help find them.]
+
+=== tutorial_circle
+(thinking)
+[The crystals are on the magic circle: a path opens to the next Scene (the Glowing Cave).]
+
+=== tutorial_lantern
+(cheeky)
+[She made a little lantern for the Atelier and wants the player to pick its spot.]
+
+=== tutorial_end
+(happy)
+[She feels the ley line reach Mouhtsue.]
+Go for a walk, or come study with me!
+
+# ---------- CHECK-INS ----------
+=== walk_back
+(happy)
+[Gogo is back from a walk of {steps} steps toward {place}. She tells one thing she saw.]
+[She shows what she found: {finds}.]
+
+=== study_back
+(thinking)
+[Gogo studied {minutes} minutes with the player. She tells what she worked on.]
+[She shows what she found: {finds}.]
+
+=== study_short
+(sad)
+[The session was stopped early, after {minutes} minutes. She is fine with it, no blame.]
+
+=== sense
+(surprised)
+[She can feel red crystals in {scene}! She wants to look there.]
+
+=== arrive
+(happy)
+[The ley line reached {location}! A new place to explore.]
+
+=== levelup
+(cheeky)
+[Her Witchcraft got stronger. She learned something new.]
+
+=== made_furniture
+(happy)
+[She made the {item} during the session and is proud of it.]
+
+=== search_done
+(happy)
+[All the crystals are found. They go on the magic circle.]

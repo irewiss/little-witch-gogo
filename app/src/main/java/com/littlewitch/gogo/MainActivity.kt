@@ -1,0 +1,62 @@
+package com.littlewitch.gogo
+
+import android.os.Bundle
+import android.os.SystemClock
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+
+class MainActivity : ComponentActivity() {
+    /** Bumped on every resume, so the screen re-reads the step counters. */
+    private val resumes = mutableIntStateOf(0)
+    private val resumed = mutableStateOf(false)
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        Crash.install(this)
+        GameClock.init(this)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            hide(WindowInsetsCompat.Type.systemBars())
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        }
+        setContent {
+            Box(Modifier.fillMaxSize().pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) { awaitPointerEvent(PointerEventPass.Initial); Touch.last = SystemClock.uptimeMillis() }
+                }
+            }) {
+                GameScreen(resumes.intValue, resumed.value)
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Back within 10 s: the Study session never noticed. Longer: it waits, paused.
+        Study.onReturn(this)
+        resumed.value = true
+        resumes.intValue++
+    }
+
+    override fun onPause() {
+        Study.onLeave()
+        resumed.value = false
+        super.onPause()
+    }
+}
+
+/** The last touch anywhere (uptime ms): the HUD fades and the Study screen dims after a while without one. */
+object Touch {
+    @Volatile var last: Long = SystemClock.uptimeMillis()
+    fun idleMs(): Long = SystemClock.uptimeMillis() - last
+}
