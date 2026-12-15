@@ -597,70 +597,19 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         }
 
         // Ley energy, bottom left: always in view (never fades), and it fills live while Gogo studies (Raphael, 2026-12-14).
-        if (tut >= Tutorial.STUDY && recap == null && vn == null && !searching && !decorate && !panel.startsWith("map")) {
+        if (tut >= Tutorial.STUDY && recap == null && vn == null && !searching && !decorate && !tracing && !(tut == Tutorial.RUNES && placing) && !panel.startsWith("map")) {
             val rate = if (save.studyEqual) World.POINTS_PER_STUDY_MIN_EQUAL else World.POINTS_PER_STUDY_MIN
             val live = (if (study.state != Study.State.NONE) study.elapsedMs * rate * (if (save.isDayOne()) World.DAY_ONE_MULT else 1L) / 60_000L else 0L) +
                 (if (tut >= Tutorial.DONE) Steps.pending(ctx) else 0L)
             val nx = World.next(save.points)
-            Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp).width(320.dp).clip(RoundedCornerShape(12.dp))
-                .background(HudParch.copy(alpha = 0.96f)).border(2.dp, HudGoldLine, RoundedCornerShape(12.dp))
+            // Slim corner chip: it must never cover the magic circle's runes (Raphael, 2026-12-15).
+            Column(Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = 8.dp).width(190.dp).clip(RoundedCornerShape(10.dp))
+                .background(HudParch.copy(alpha = 0.96f)).border(1.5.dp, HudGoldLine, RoundedCornerShape(10.dp))
                 .clickable(enabled = tut >= Tutorial.DONE || tut == Tutorial.STUDY && !studying) { panel = "map" }
-                .padding(horizontal = 10.dp, vertical = 5.dp)) {
-                Text(if (nx != null) "Ley energy → ${nx.name}" else "Ley energy: the ley lines are complete", color = HudBrown,
-                    fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                GoldBar(World.leyFrac(save.points + live), BarColor.TEAL, height = 10.dp)
-                Text("Tap to see the ley lines ›", color = CallInk, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                if (live > 0) Text("+${"%,d".format(live)} waiting for Gogo's story", color = CallInk, fontFamily = Cormorant,
-                    fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-            }
-        }
-
-        // ---- The Study session.
-        if (studying && recap == null && study.auto) {
-            val m = study.elapsedMs / 60_000L; val sec = (study.elapsedMs / 1000) % 60
-            val next = Study.AUTO_MILESTONES.firstOrNull { it > m }
-            Text(rich("Studying · %d:%02d".format(m, sec) + (next?.let { " · next sticker in **${it - m} min**" } ?: "")), fontFamily = Cormorant,
-                fontWeight = FontWeight.Bold, fontSize = 18.sp, color = HudBrown,
-                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 96.dp).clip(RoundedCornerShape(14.dp))
-                    .background(HudParch.copy(alpha = 0.97f)).border(2.dp, HudGoldLine, RoundedCornerShape(14.dp)).padding(horizontal = 16.dp, vertical = 8.dp))
-        }
-        if (countdown > 0 && recap == null) {
-            Text(rich("Starting Study in **$countdown**…"), fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = HudBrown,
-                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 96.dp).clip(RoundedCornerShape(14.dp))
-                    .background(HudParch.copy(alpha = 0.9f)).border(2.dp, HudGoldLine, RoundedCornerShape(14.dp)).padding(horizontal = 14.dp, vertical = 5.dp))
-        }
-        if (studying && recap == null && !study.auto) {
-            val firstStudy = save.tutorial == Tutorial.STUDY || save.tutorial == Tutorial.STUDY2
-            Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 92.dp).width(if (firstStudy) 420.dp else 320.dp).clip(RoundedCornerShape(14.dp))
-                .background(HudParch.copy(alpha = 0.95f)).border(2.dp, HudGoldLine, RoundedCornerShape(14.dp))
-                .padding(horizontal = 14.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                if (firstStudy) {
-                    // Raphael, 2026-12-15: the explanation window covered this panel; it now lives inside it.
-                    Body("Gogo is gathering **Ley energy**!", center = true)
-                    Body(if (save.tutorial == Tutorial.STUDY) "It wakes the **magic circle**." else "It grows the **ley line** to **Mouhtsue**.", center = true)
-                    Body("→ Watch the **Ley energy** bar below fill!", center = true)
-                    Spacer(Modifier.height(6.dp))
-                }
-                val left = study.leftMs / 1000
-                Text("Studying · %d:%02d".format(left / 60, left % 60), color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp)
-                GoldBar(study.frac, BarColor.AMBER, height = 9.dp)
-                Spacer(Modifier.height(6.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    HudButton("Pause") { Study.pause(ctx); study = Study.get(ctx) }
-                    HudButton("End Study") { Study.stop(ctx); study = Study.get(ctx); tryCheckIn() }
-                }
-            }
-        }
-        if (study.state == Study.State.PAUSED && recap == null && vn == null) {
-            Modal({}, width = 460.dp, height = 220.dp) {
-                Title("Study paused")
-                val left = study.leftMs / 1000
-                Body("**%d:%02d** left. Nothing is lost!".format(left / 60, left % 60), center = true, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(12.dp))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)) {
-                    ScrollButton("End Study", main = false) { Study.stop(ctx); study = Study.get(ctx); tryCheckIn() }
-                    ScrollButton("Resume", main = true) { Study.resume(ctx); study = Study.get(ctx); Touch.last = SystemClock.uptimeMillis() }
-                }
+                .padding(horizontal = 8.dp, vertical = 4.dp)) {
+                Text(if (nx != null) "Ley energy → ${nx.name}" else "Ley lines complete", color = HudBrown, maxLines = 1,
+                    fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                GoldBar(World.leyFrac(save.points + live), BarColor.TEAL, height = 6.dp)
             }
         }
 
@@ -674,10 +623,10 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
             // sized to their text. The bottom of the screen (Search button, magic circle, Study panel, Ley bar,
             // Study button) and the right-hand menu stay clear. The lantern's spot is on the left: that one goes right.
             val side = Alignment.TopStart
-            val rows = tutText.sumOf { (it.replace("**", "").length + 37) / 38 }
-            ScrollWindow(Modifier.align(side).padding(horizontal = 8.dp, vertical = 6.dp).width(460.dp)
-                .height((60 + rows * 23 + tutText.size * 4).dp), padV = 16.dp) {
-                tutText.forEach { Body(it); Spacer(Modifier.height(4.dp)) }
+            val screenW = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
+            ScrollWindow(Modifier.align(side).padding(horizontal = 8.dp, vertical = 6.dp).width((screenW * 0.42f).dp.coerceAtMost(400.dp)),
+                roller = 22.dp, padH = 16.dp, padV = 18.dp, wrap = true) {
+                tutText.forEach { Body(it, size = 14); Spacer(Modifier.height(2.dp)) }
             }
         }
 
@@ -759,7 +708,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
 
         // ---- Notice window.
         notice?.let { lines ->
-            Modal({ notice = null }, width = 480.dp, height = 240.dp) {
+            Modal({ notice = null }, width = 420.dp, height = 210.dp) {
                 lines.forEach { Body(it, center = true, modifier = Modifier.fillMaxWidth()); Spacer(Modifier.height(4.dp)) }
                 Spacer(Modifier.height(8.dp))
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { ScrollButton("OK", main = true) { notice = null } }
