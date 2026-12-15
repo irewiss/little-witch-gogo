@@ -67,7 +67,8 @@ object Places {
             Glow(Pt(3060f, 780f), 60f, warm = false),
             Glow(Pt(4080f, 410f), 80f, warm = false),
         ),
-        window = floatArrayOf(2090f, 300f, 2670f, 820f),
+        // No daylight overlay: the old one drew a pale disc over the arched window (Raphael, 2026-12-15).
+        window = null,
         walkRange = 900f,
         ambience = R.raw.amb_atelier,
         id = "atelier",
