@@ -1,6 +1,7 @@
 package com.littlewitch.gogo
 
 import android.Manifest
+import android.os.Build
 import android.app.Activity
 import android.os.SystemClock
 import android.view.WindowManager
@@ -31,6 +32,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -120,7 +124,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
     val activity = ctx as Activity
     val scope = rememberCoroutineScope()
     val save = remember { Save(ctx) }
-    LaunchedEffect(Unit) { Sfx.init(ctx) }
+    LaunchedEffect(Unit) { Sfx.init(ctx); if (save.notify == 1) Notify.schedule(ctx) }
     // Bumped after every change to the save, so everything that reads it redraws.
     var ver by remember { mutableIntStateOf(0) }
     fun changed() { ver++ }
@@ -155,6 +159,22 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
     fun pad2(r: Rect?) = r?.let { Rect(it.left - 8f, it.top - 6f, it.right + 8f, it.bottom + 6f) }
     fun gMark(id: String) { if (!gSeen(id)) { save.p.edit().putBoolean("g_$id", true).apply(); guideVer++ } }
     var toast by remember { mutableStateOf<String?>(null) }
+    /** A small walk with no news: a short card with the finds instead of the full check-in (loop fix 3). */
+    var quickRecap by remember { mutableStateOf<Recap?>(null) }
+    LaunchedEffect(quickRecap) { if (quickRecap != null) { delay(3_200); quickRecap = null } }
+    /** Back after 2 days or more: Gogo says so first (loop fix 4). */
+    var welcomePending by remember { mutableStateOf(false) }
+    /** The Witchcraft level already announced: a higher one (from a goal, a craft, a circle...) gets its moment. */
+    var shownLevel by remember { mutableIntStateOf(save.level) }
+    /** Tapping Gogo or Pouic: a small bubble with a line and the snacks to give (loop fix 5). */
+    var gift by remember { mutableStateOf<Pair<String, Offset>?>(null) }
+    var giftLine by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(gift) { if (gift != null) { delay(6_000); gift = null } }
+    /** Asked once, after the first Walk: may Gogo send one note a day? */
+    var notifyAsk by remember { mutableStateOf(false) }
+    val notifyLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        save.notify = if (ok) 1 else 2; if (ok) Notify.schedule(ctx)
+    }
     /** A place that just opened: the window offers to go there (Raphael, 2026-12-14). */
     var goTo by remember { mutableStateOf<Place?>(null) }
     var searching by remember { mutableStateOf(false) }
@@ -236,7 +256,10 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         if (!due) return
         panel = ""
         searching = false
-        recap = Game.checkIn(ctx, save, tutorial = tut < Tutorial.DONE)
+        val r = Game.checkIn(ctx, save, tutorial = tut < Tutorial.DONE, welcomeBack = welcomePending && tut >= Tutorial.DONE)
+        if (tut >= Tutorial.DONE) welcomePending = false
+        shownLevel = save.level
+        if (r?.quick == true) { quickRecap = r; play(Anim.TAP); Sfx.play(R.raw.sfx_found, 0.5f) } else recap = r
         study = Study.get(ctx)
         changed()
     }
@@ -256,7 +279,20 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         }
         study = Study.get(ctx)
         changed()
-        if (checkIn) tryCheckIn()
+        if (checkIn) {
+            // Away 2 days or more: a welcome-back line opens the next check-in (or plays on its own).
+            val today = dayKey()
+            save.lastOpenDay?.let { last ->
+                val f = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+                val days = runCatching { (f.parse(today)!!.time - f.parse(last)!!.time) / 86_400_000L }.getOrDefault(0L)
+                if (days >= 2) welcomePending = true
+            }
+            save.lastOpenDay = today
+            tryCheckIn()
+            if (welcomePending && recap == null && quickRecap == null && vn == null && save.tutorial >= Tutorial.DONE) {
+                welcomePending = false; play(Anim.WAVE); say("welcome_back")
+            }
+        }
     }
     LaunchedEffect(resumes, resumed, refreshTick) {
         if (!resumed) return@LaunchedEffect
@@ -429,7 +465,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
             casting = false
             save.setCircleDone(sd.place.id)
             save.setFound(sd.place.id, 0)
-            save.xp = save.xp + 100
+            save.xp = save.xp + Xp.CIRCLE
             save.bump("searched")
             val opened = sd.opens?.let { World.scene(it) }
             opened?.let { save.openScene(it.place.id) }
@@ -460,9 +496,25 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                 if (kotlin.math.hypot(ix - s.at.x, iy - (s.at.y - s.h / 2)) < maxOf(s.h * 0.7f, place.height * 0.06f)) { if (s.id == "desk") gMark("deskplace"); panel = "slot:${s.id}"; return }
             }
         }
-        // Gogo herself.
+        // Pouic: she does a little trick, and a bubble offers the snacks (loop fix 5).
+        if (save.pouic && study.state == Study.State.NONE) {
+            val ox = (place.homeSpot?.x ?: (place.gogoFeet.x - 330f)) - place.gogoFeet.x
+            val pr = layout.spriteRect(otterAnim, ox)
+            if (pr.contains(o)) {
+                Sfx.play(R.raw.sfx_tap); otterAnim = listOf(Anim.POUIC_DANCE, Anim.POUIC_SNIFF, Anim.POUIC_POUNCE).random(); otterT0 = t
+                giftLine = null; gift = "pouic" to Offset(pr.center.x, pr.top); return
+            }
+        }
+        // Gogo herself: a reaction, one of her short lines, and the snacks to give.
         val a = shown?.first ?: anim
-        if ((deskStand()?.let { layout.withFeet(it) } ?: layout).spriteRect(a).contains(o) && a.pokeable) { Sfx.play(R.raw.sfx_tap); play(if (Math.random() < 0.3) Anim.WAVE else Anim.TAP) }
+        val gr = (deskStand()?.let { layout.withFeet(it) } ?: layout).spriteRect(a)
+        if (gr.contains(o) && a.pokeable) {
+            Sfx.play(R.raw.sfx_tap); play(if (Math.random() < 0.3) Anim.WAVE else Anim.TAP)
+            if (save.tutorial >= Tutorial.DONE && study.state == Study.State.NONE) {
+                giftLine = (Dialogue.block(ctx, "tap").firstOrNull() as? Dialogue.Beat.Line)?.text
+                gift = "gogo" to Offset(gr.center.x, gr.top + gr.height * 0.12f)
+            }
+        }
     }
 
     BackHandler(enabled = panel.isNotEmpty()) { panel = "" }
@@ -571,6 +623,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
             if (tut > Tutorial.STUDY) Box(Modifier.align(Alignment.TopCenter).padding(start = 250.dp, end = 50.dp, top = 6.dp)) {
                 val lv = save.level
                 PlacePlaque(place.name, lv, (save.xp - World.xpFor(lv)).toFloat() / (World.xpFor(lv + 1) - World.xpFor(lv)),
+                    next = if (tut >= Tutorial.DONE && lv < Levels.MAX) Levels.text(lv + 1).takeIf { it.isNotEmpty() } else null,
                     onClick = if (tut >= Tutorial.DONE) ({ menuOpen = false; gMark("map"); panel = "map" }) else null)
             }
             if (tut >= Tutorial.DONE) {
@@ -593,13 +646,14 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                                 Triple("Album", R.drawable.ui_ic_grimoire) { menuOpen = false; panel = "album" },
                                 Triple("Journal", R.drawable.ui_ic_quill) { menuOpen = false; panel = "journal" },
                                 Triple("Settings", R.drawable.ui_ic_settings) { menuOpen = false; panel = "settings" },
+                                Triple("Pen", R.drawable.item_snail_shell) { menuOpen = false; panel = "pen" },
                             )
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                items.chunked(2).forEachIndexed { r, row ->
+                                items.chunked(3).forEachIndexed { r, row ->
                                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                         row.forEachIndexed { c, (label, icon, go) ->
                                             // The lesson spotlight reads the medallion's place outside the pop-in scale.
-                                            PopIn(r * 2 + c, when (label) { "Map" -> Modifier.spot("map"); "Decorate" -> Modifier.spot("decorate"); else -> Modifier }) {
+                                            PopIn(r * 3 + c, when (label) { "Map" -> Modifier.spot("map"); "Decorate" -> Modifier.spot("decorate"); else -> Modifier }) {
                                                 Medallion(icon, label, size = 62.dp, compass = label == "Map", onClick = go)
                                             }
                                         }
@@ -763,14 +817,22 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
             panel == "craft" -> CraftPanel(save, ver, spot = { id -> if (id == "study_desk") Modifier.spot("deskMake") else Modifier }, onCraft = { r ->
                 if (Game.craft(save, r)) {
                     if (r.id == "study_desk") gMark("deskmake")
+                    save.xp = save.xp + if (r.kind == RecipeKind.SNACK) Xp.CRAFT_SNACK else Xp.CRAFT_FURNITURE
                     changed()
-                    if (r.kind == RecipeKind.SNACK) { panel = ""; play(Anim.BREW) { play(Anim.BREW_OK) }; toast = "${r.name} ready! Your next session gives 20% more." }
+                    if (r.kind == RecipeKind.SNACK) { panel = ""; play(Anim.BREW) { play(Anim.BREW_OK) }; toast = "**${r.name}** ready! Tap Gogo or Pouic to give it, or leave it in the **Pen**." }
                     else toast = "Gogo will make the ${r.name} during your next Walk or Study."
                 }
             }) { panel = "" }
             panel == "album" -> AlbumPanel(save) { panel = "" }
+            panel == "pen" -> PenScreen(save, ver, onLure = { id -> Game.give(save, id, "pen")?.let { toast = it }; changed() }) { panel = "" }
             panel == "journal" -> JournalPanel(save) { panel = "" }
             panel == "settings" -> SettingsPanel(save, onChanged = { changed() },
+                onNotify = {
+                    if (save.notify == 1) { save.notify = 2; Notify.cancel(ctx) }
+                    else if (Build.VERSION.SDK_INT >= 33 && !Notify.allowed(ctx)) notifyLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    else { save.notify = 1; Notify.schedule(ctx) }
+                    changed()
+                },
                 onTestSteps = { Steps.addTest(ctx, save, 1_000); changed(); toast = "+1,000 test steps" },
                 onFinishStudy = { Study.finishNow(ctx); study = Study.get(ctx); panel = ""; tryCheckIn() },
                 onNewGame = { save.wipe(); Steps.reset(ctx); Study.clear(ctx); study = Study.get(ctx); panel = ""; decorate = false; searching = false
@@ -804,7 +866,9 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                 onMap = { panel = "map" }) { panel = "" }
             panel.startsWith("slot:") -> place.slots.firstOrNull { it.id == panel.removePrefix("slot:") }?.let { s ->
                 FurniturePick(save, s, onPick = { r ->
-                    save.place(s.id, r.id); save.bump("placed"); panel = ""; changed(); play(Anim.CHEER); Sfx.play(R.raw.sfx_found)
+                    save.place(s.id, r.id); save.bump("placed")
+                    if (!save.placedOnce(r.id)) { save.markPlacedOnce(r.id); save.xp = save.xp + Xp.PLACE_NEW }
+                    panel = ""; changed(); play(Anim.CHEER); Sfx.play(R.raw.sfx_found)
                 }) { panel = "" }
             }
         }
@@ -849,7 +913,11 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                 } else if (save.tutorial == Tutorial.STUDY2) {
                     // The second one grew the ley line: show it reaching Mouhtsue, then the tutorial ends.
                     panel = "mapIntro:${save.points - r.points}"
-                } else if (r.levelAfter > r.levelBefore) toast = "Witchcraft level ${r.levelAfter}: new recipes and decoration spots!"
+                } else {
+                    shownLevel = save.level
+                    // After the first Walk: may Gogo send one note a day? (Asked once.)
+                    if (r.isWalk && save.notify == 0) notifyAsk = true
+                }
             }
         }
         vn?.let { beats ->
@@ -861,6 +929,78 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                 scope.launch { tryCheckIn() }
             }
         }
+
+        // ---- A Witchcraft level reached outside a check-in (a goal, a craft, a circle, a gift): its gifts, a cheer, a toast.
+        LaunchedEffect(ver, recap, vn) {
+            if (recap != null || vn != null) return@LaunchedEffect
+            val lv = save.level
+            if (lv > shownLevel && save.tutorial >= Tutorial.DONE) {
+                val gifts = Game.payLevels(save)
+                shownLevel = lv
+                play(Anim.CELEBRATE); Sfx.play(R.raw.sfx_spell, 0.6f)
+                toast = "**Witchcraft level $lv!** " + (listOf(Levels.text(lv)).filter { it.isNotEmpty() } + gifts).joinToString(" · ")
+            }
+        }
+
+        // ---- A small walk: a short card, the finds pop in, no full check-in (loop fix 3).
+        quickRecap?.let { q ->
+            Row(Modifier.align(Alignment.TopEnd).padding(top = 64.dp, end = 64.dp).clip(RoundedCornerShape(14.dp))
+                .background(HudParch.copy(alpha = 0.97f)).border(2.dp, HudGoldLine, RoundedCornerShape(14.dp))
+                .padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column {
+                    Text("A little walk: ${"%,d".format(q.walkSteps)} steps", color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                    Text(rich("**+${"%,d".format(q.points)} Ley energy** · +${q.xp} Witchcraft", HudBrown), fontSize = 14.sp)
+                }
+                Spacer(Modifier.width(8.dp))
+                q.finds.entries.take(5).forEachIndexed { i, (id, n) ->
+                    Materials.byId(id)?.let { m ->
+                        PopIn(i) {
+                            Box(contentAlignment = Alignment.BottomEnd) {
+                                Image(painterResource(m.icon), m.name, Modifier.size(36.dp))
+                                if (n > 1) Text("×$n", color = HudBrown, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // ---- Gogo's or Pouic's bubble: her line, and the snacks to give.
+        gift?.let { (who, at) ->
+            val snacks = Recipes.all.filter { it.kind == RecipeKind.SNACK && save.snacks(it.id) > 0 }
+            val line = if (who == "gogo") giftLine else null
+            if (line != null || snacks.isNotEmpty()) {
+                val d = LocalDensity.current
+                Box(Modifier.fillMaxSize().clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { gift = null })
+                Column(Modifier.offset { IntOffset((at.x - with(d) { 130.dp.toPx() }).toInt().coerceAtLeast(8), (at.y - with(d) { (if (snacks.isEmpty()) 64.dp else 110.dp).toPx() }).toInt().coerceAtLeast(8)) }
+                    .widthIn(max = 260.dp).clip(RoundedCornerShape(16.dp)).background(HudParch.copy(alpha = 0.97f))
+                    .border(2.dp, HudGoldLine, RoundedCornerShape(16.dp)).padding(horizontal = 12.dp, vertical = 6.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally) {
+                    line?.let { Text(rich(it, HudBrown), fontSize = 15.sp, textAlign = TextAlign.Center) }
+                    if (snacks.isNotEmpty()) {
+                        Text(if (who == "gogo") "Give Gogo a snack:" else "Give Pouic a snack:", color = HudBrown.copy(alpha = 0.75f), fontSize = 13.sp)
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            snacks.forEach { r ->
+                                HudButton("×${save.snacks(r.id)}", icon = { Image(painterResource(r.icon), r.name, it) }) {
+                                    Game.give(save, r.id, who)?.let { toast = it }
+                                    if (who == "pouic") { otterAnim = Anim.POUIC_EAT; otterT0 = t } else play(Anim.CHEER)
+                                    Sfx.play(R.raw.sfx_found, 0.6f); gift = null; changed()
+                                }
+                            }
+                        }
+                    }
+                }
+            } else gift = null
+        }
+
+        // ---- After the first Walk, once: Gogo's daily note.
+        if (notifyAsk && recap == null && vn == null) ConfirmScroll("Can Gogo send you a note when she's back from a walk?",
+            "One short note a day at most. You can turn it off in Settings.", yes = "Yes please", no = "No thanks",
+            onYes = {
+                notifyAsk = false
+                if (Build.VERSION.SDK_INT >= 33 && !Notify.allowed(ctx)) notifyLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                else { save.notify = 1; Notify.schedule(ctx) }
+            }, onNo = { notifyAsk = false; save.notify = 2 })
 
         toast?.let {
             Text(rich(it, HudBrown), fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp,

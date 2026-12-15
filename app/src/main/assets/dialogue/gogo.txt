@@ -94,3 +94,27 @@ Go for a walk, or come study with me!
 ? [Player answer 2]
 - [Gogo's reaction to answer 2]
 [Pouic will come along on every walk now.]
+
+# ---------- LOOP FIXES (2026-12-15) ----------
+# Back after 2 days or more away. No guilt: she is happy to see the player.
+=== welcome_back
+(happy)
+[Gogo is happy the player is back after a few days. She says she kept busy and has things to show.]
+
+# A new critter came to the Critter Pen. {critter} is its name.
+=== critter_joins
+(surprised)
+[A {critter} followed Gogo home! She puts it in the Critter Pen and says one thing about it.]
+
+# Tapping Gogo: one short line, picked at random. Write as many "=== tap" blocks as you like, one line each.
+=== tap
+(happy)
+[A short line when the player pokes Gogo.]
+
+=== tap
+(cheeky)
+[Another short line when poked.]
+
+=== tap
+(thinking)
+[A short line about what she is thinking right now.]

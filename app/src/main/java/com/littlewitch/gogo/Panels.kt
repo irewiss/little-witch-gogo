@@ -211,7 +211,8 @@ fun CraftPanel(save: Save, ver: Int, onCraft: (Recipe) -> Unit, spot: (String) -
             val known = r.level <= save.level
             val can = known && save.canPay(r.cost) && !(r.kind == RecipeKind.FURNITURE && busy != null)
             ItemRow(r.icon, if (known) r.name else "???",
-                if (known) (if (r.kind == RecipeKind.FURNITURE) "" else r.effect) else "Learned at **Witchcraft level ${r.level}**",
+                if (known) (if (r.kind == RecipeKind.FURNITURE) "" else r.effect + (if (save.snacks(r.id) > 0) " You have **${save.snacks(r.id)}**." else ""))
+                else "Learned at **Witchcraft level ${r.level}**",
                 dim = !known, action = if (can) "Make" else null, onAction = { onCraft(r) }, actionModifier = spot(r.id),
                 extra = if (known) ({ CostChips(save, r.cost) }) else null)
         }
@@ -245,8 +246,10 @@ fun AlbumPanel(save: Save, onClose: () -> Unit) {
             "stickers" to Stickers.all.map {
                 Cell(it.icon, it.name, save.hasSticker(it.id), "Stickers come from a **Study** with no pause, a **7,000-step** day, or all 3 goals of **Gogo's To-Go List**.") },
             "materials" to Materials.all.map { Cell(it.icon, "${it.name} ×${save.count(it.id)}", save.seen(it.id), materialHow(it.id)) },
+            // Placeholder icon until the critter art: the Pen shows them moving.
+            "critters" to Critters.all.map { Cell(R.drawable.item_snail_shell, it.name, save.hasCritter(it.id), it.where) },
         )
-        val labels = mapOf("furniture" to "Furniture", "stickers" to "Stickers", "materials" to "Materials")
+        val labels = mapOf("furniture" to "Furniture", "stickers" to "Stickers", "materials" to "Materials", "critters" to "Critters")
         // Counts on the tabs: the completionist's first question is "how many are left?".
         FileTabs(cells.map { (k, list) -> FileTab(k, "${labels[k]} ${list.count { it.has }}/${list.size}") }, tab, { tab = it; hint = null })
         Spacer(Modifier.height(6.dp))
@@ -402,7 +405,7 @@ fun WalkPanel(save: Save, stepsToday: Long, pending: Long, stepSource: String, o
 // ---------------------------------------------------------------- Settings
 
 @Composable
-fun SettingsPanel(save: Save, onChanged: () -> Unit, onTestSteps: () -> Unit, onFinishStudy: () -> Unit, onNewGame: () -> Unit,
+fun SettingsPanel(save: Save, onChanged: () -> Unit, onNotify: () -> Unit, onTestSteps: () -> Unit, onFinishStudy: () -> Unit, onNewGame: () -> Unit,
                   onClose: () -> Unit) {
     Modal(onClose, width = 560.dp, height = 330.dp) {
         Title("Settings")
@@ -418,6 +421,7 @@ fun SettingsPanel(save: Save, onChanged: () -> Unit, onTestSteps: () -> Unit, on
         }
         toggle("Study pays the same as walking", "For players who can't walk much: a Study minute gives 100 Ley energy.", save.studyEqual) { save.studyEqual = !save.studyEqual }
         toggle("Large text", "Bigger text in windows.", save.largeText) { save.largeText = !save.largeText }
+        toggle("Gogo's daily note", "One short note a day at most, when she is back from a walk.", save.notify == 1) { onNotify() }
         Spacer(Modifier.height(10.dp))
         Text("Test tools", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(18))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

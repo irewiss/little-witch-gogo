@@ -27,6 +27,14 @@ data class Recap(
     val beats: List<Dialogue.Beat>,
     /** Pouic came along on this Walk (or joined Gogo on it). */
     val pouic: Boolean = false,
+    /** Witchcraft XP from this check-in. */
+    val xp: Long = 0L,
+    /** A critter that joined the Critter Pen. */
+    val critter: Critter? = null,
+    /** What the Witchcraft levels reached gave (one line each). */
+    val gifts: List<String> = emptyList(),
+    /** A small walk with no news: a short toast instead of the full recap (loop fix 3). */
+    val quick: Boolean = false,
 ) {
     val isWalk get() = walkSteps > 0
 }
@@ -35,6 +43,11 @@ data class Recap(
 object Game {
     /** Steps that make a Walk worth a check-in. */
     const val WALK_MIN = 100L
+    /** Under this many steps, with no news, the check-in is a short toast (loop fix 3). */
+    const val QUICK_MAX = 1_000L
+    /** Chances that a critter comes home with a Walk of 1,000+ steps, or out of an unbroken 15-minute Study. */
+    const val CRITTER_WALK_PCT = 35
+    const val CRITTER_STUDY_PCT = 50
 
     fun findsText(finds: Map<String, Int>): String {
         val parts = finds.entries.sortedByDescending { it.value }.map { (id, n) ->
@@ -69,7 +82,7 @@ object Game {
      * Gathers what happened since the last check-in (a Walk, a Study session, or both), adds it to the save and
      * returns the recap, or null when there is nothing to show.
      */
-    fun checkIn(ctx: Context, save: Save, tutorial: Boolean = false): Recap? {
+    fun checkIn(ctx: Context, save: Save, tutorial: Boolean = false, welcomeBack: Boolean = false): Recap? {
         val study = Study.get(ctx)
         val studyDone = study.state == Study.State.DONE
         val steps = if (tutorial) 0L else Steps.pending(ctx).let { if (it >= WALK_MIN) it else 0L }
@@ -90,13 +103,29 @@ object Game {
         val points = if (boosted) base * (100 + World.BOOST_PCT) / 100 else base
         if (boosted) save.boost = false
         save.points = save.points + points
-        save.xp = save.xp + points
+        // Witchcraft XP comes from doing things, not from the amount (loop fix 6).
+        var xp = 0L
+        if (steps > 0) {
+            xp += Xp.WALK + (steps / 100).coerceAtMost(100)
+            if (save.firstOfDay("walk")) { xp += Xp.FIRST_OF_DAY; save.markFirstOfDay("walk") }
+        }
+        if (studyDone) {
+            xp += Xp.STUDY + (studyMin * 5L).coerceAtMost(150)
+            if (!tutorial && save.firstOfDay("study")) { xp += Xp.FIRST_OF_DAY; save.markFirstOfDay("study") }
+        }
 
         // Finds: a Walk finds things of the Location it heads to; a Study session finds things at home.
         val finds = LinkedHashMap<String, Int>()
         val target = walkTarget(save)
         if (steps > 0) roll(target.materials, (1 + steps / 300).toInt().coerceAtMost(12), finds)
-        if (studyMin > 0) roll(Materials.study, (1 + studyMin / 5).coerceAtMost(12), finds)
+        // Study finds: half Gogo's study things, half the materials of the place she studies in, so Study alone can
+        // make every recipe (loop fix 2). Studying in another Location is worth a teleport.
+        if (studyMin > 0) {
+            val n = (1 + studyMin / 5).coerceAtMost(12)
+            val here = World.locOf(Places.byId(save.scene) ?: Places.ATELIER) ?: World.HOME
+            roll(Materials.study, (n + 1) / 2, finds)
+            roll(here.materials, n / 2, finds)
+        }
         if (tutorial) { finds["twig"] = (finds["twig"] ?: 0) + 2; finds["wick"] = (finds["wick"] ?: 0) + 1 }
 
         // Step milestones of the day.
@@ -106,13 +135,26 @@ object Game {
         ms.forEach { m ->
             save.giveMilestone(day, m)
             roll(target.materials, World.milestoneFinds(m), finds)
-            save.xp = save.xp + World.milestoneXp(m)
+            xp += World.milestoneXp(m)
+        }
+        // Step goals of days the game was not opened (or not checked in) are still paid (loop fix 4).
+        val missed = mutableListOf<Long>()
+        if (!tutorial) {
+            Steps.pastDays(ctx).filterKeys { it != day }.forEach { (d, total) ->
+                val got = save.milestonesGiven(d)
+                World.MILESTONES.filter { it <= total && it !in got }.forEach { m ->
+                    save.giveMilestone(d, m); missed += m
+                    roll(target.materials, World.milestoneFinds(m), finds)
+                    xp += World.milestoneXp(m)
+                }
+            }
+            Steps.takePast(ctx)
         }
         finds.forEach { (k, v) -> save.add(k, v) }
 
         // A sticker for an unbroken Study session (even 5 minutes), and for the "healthy day".
         var sticker: Sticker? = null
-        if ((studyDone && study.unbroken && studyMin >= (if (study.auto) Study.AUTO_MILESTONES.first() else 1) && !tutorial) || 7_000L in ms) {
+        if ((studyDone && study.unbroken && studyMin >= (if (study.auto) Study.AUTO_MILESTONES.first() else 1) && !tutorial) || 7_000L in ms || 7_000L in missed) {
             sticker = save.nextSticker()?.also { save.addSticker(it.id) }
         }
 
@@ -126,15 +168,30 @@ object Game {
         val newLocs = World.reached(save.points).filter { it !in reachedBefore }
         newLocs.forEach { l -> save.openScene(l.scenes.first().place.id) }
         val sensed = sensable(save).filter { !save.sensedSeen(it.place.id) }
-        val levelAfter = save.level
         // Pouic follows Gogo home from her first Walk, and comes along on every Walk after that.
         val pouicNew = steps > 0 && !save.pouic
         if (pouicNew) { save.pouic = true; finds["shell"] = (finds["shell"] ?: 0) + 1; save.add("shell") }
 
+        // A critter for the Critter Pen: one at most per check-in, so each stays a small event.
+        // A snack left in the pen always brings its critter; then the healthy day, a long walk, a long unbroken Study.
+        var critter: Critter? = null
+        if (!tutorial) {
+            fun missing(list: List<Critter>) = list.filter { !save.hasCritter(it.id) }
+            critter = save.penLure?.let { lure -> missing(Critters.all.filter { it.lure == lure }).firstOrNull() ?: missing(Critters.all).randomOrNull() }
+                ?: (if (7_000L in ms || 7_000L in missed) missing(listOf(Critters.healthy)).firstOrNull() else null)
+                ?: (if (steps >= QUICK_MAX && !pouicNew && Random.nextInt(100) < CRITTER_WALK_PCT) missing(Critters.all.filter { it.loc == target.id }).randomOrNull() else null)
+                ?: (if (studyDone && study.unbroken && studyMin >= 15 && Random.nextInt(100) < CRITTER_STUDY_PCT) missing(Critters.study).randomOrNull() else null)
+            if (save.penLure != null) save.penLure = null
+            critter?.let { save.addCritter(it.id); xp += Xp.NEW_CRITTER }
+        }
+        save.xp = save.xp + xp
+        val gifts = payLevels(save)
+        val levelAfter = save.level
         // The dialogue: the walk or study block, then news.
         val tokens = mapOf("steps" to "%,d".format(steps), "minutes" to studyMin.toString(), "place" to target.name,
             "finds" to findsText(finds))
         val beats = mutableListOf<Dialogue.Beat>()
+        if (welcomeBack) beats += Dialogue.block(ctx, "welcome_back", tokens)
         when {
             tutorial -> beats += Dialogue.block(ctx, "tutorial_study_back", tokens)
             steps > 0 -> beats += Dialogue.block(ctx, "walk_back", tokens)
@@ -144,6 +201,7 @@ object Game {
         if (pouicNew) beats += Dialogue.block(ctx, "pouic_joins", tokens)
         if (made != null) beats += Dialogue.block(ctx, "made_furniture", tokens + ("item" to made.name))
         if (levelAfter > levelBefore) beats += Dialogue.block(ctx, "levelup", tokens)
+        critter?.let { beats += Dialogue.block(ctx, "critter_joins", tokens + ("critter" to it.name)) }
         if (!tutorial) {
             newLocs.forEach { l -> beats += Dialogue.block(ctx, "arrive", tokens + ("location" to l.name)); save.setArrived(l.id) }
             sensed.forEach { s -> beats += Dialogue.block(ctx, "sense", tokens + ("scene" to s.place.name)); save.setSensedSeen(s.place.id) }
@@ -156,9 +214,58 @@ object Game {
         }
         save.addLog(title, "+${"%,d".format(points)} points · found ${findsText(finds)}" + (made?.let { " · made a ${it.name}" } ?: ""))
 
+        val allMs = ms + missed
+        val quick = !tutorial && !welcomeBack && steps in WALK_MIN until QUICK_MAX && !studyDone && levelAfter == levelBefore &&
+            newLocs.isEmpty() && sensed.isEmpty() && made == null && !pouicNew && sticker == null && allMs.isEmpty() && critter == null && gifts.isEmpty()
         return Recap(steps, studyMin, studyDone && study.unbroken, studyDone && study.elapsedMs >= study.totalMs, points, dayOne, boosted,
-            finds, ms, sticker, made, levelBefore, levelAfter, if (tutorial) emptyList() else newLocs, if (tutorial) emptyList() else sensed,
-            target.id, beats, pouic = steps > 0 && save.pouic)
+            finds, allMs, sticker, made, levelBefore, levelAfter, if (tutorial) emptyList() else newLocs, if (tutorial) emptyList() else sensed,
+            target.id, beats, pouic = steps > 0 && save.pouic, xp = xp, critter = critter, gifts = gifts, quick = quick)
+    }
+
+    // ---- Witchcraft levels (loop fix 1): every level up to 20 gives something; the gifts are handed out once.
+    /** Hands out the gifts of the levels reached since the last call. Returns one line per gift. */
+    fun payLevels(save: Save): List<String> {
+        val out = mutableListOf<String>()
+        while (save.levelPaid < save.level) {
+            val n = save.levelPaid + 1
+            when (Levels.gifts[n]) {
+                Levels.Gift.STICKER -> save.nextSticker()?.let { save.addSticker(it.id); out += "Sticker: **${it.name}**" }
+                Levels.Gift.CRITTER -> (Critters.levelGifts.firstOrNull { !save.hasCritter(it.id) } ?: Critters.all.firstOrNull { !save.hasCritter(it.id) })
+                    ?.let { save.addCritter(it.id); out += "**${it.name}** joined the Critter Pen" }
+                Levels.Gift.BUNDLE -> {
+                    val b = LinkedHashMap<String, Int>(); roll(walkTarget(save).materials, 5, b)
+                    b.forEach { (k, v) -> save.add(k, v) }; out += "A bag of materials: ${findsText(b)}"
+                }
+                Levels.Gift.SNACKS -> { save.addSnack("moonmint_tea", 2); out += "**2 Moonmint teas**" }
+                null -> {}
+            }
+            save.levelPaid = n
+        }
+        return out
+    }
+
+    // ---- Snacks (loop fix 5): kept, then given.
+    /** Gives a snack to "gogo" (+20% on the next session), "pouic" (a heart; 5 hearts = her present) or "pen" (a lure).
+     *  Returns what happened, in the player's words, or null when there is no such snack. */
+    fun give(save: Save, snack: String, to: String): String? {
+        val r = Recipes.byId(snack) ?: return null
+        if (save.snacks(snack) <= 0) return null
+        if (to == "pen" && save.penLure != null) return null
+        save.addSnack(snack, -1)
+        if (save.giftsToday() < Xp.GIFTS_A_DAY) save.xp = save.xp + Xp.GIFT
+        save.bumpGifts()
+        return when (to) {
+            "gogo" -> { save.boost = true; "Gogo loved the ${r.name}! Your next Walk or Study gives **20%** more." }
+            "pouic" -> {
+                save.pouicHearts = save.pouicHearts + 1
+                if (save.pouicHearts % 5 == 0) {
+                    val st = save.nextSticker()
+                    if (st != null) { save.addSticker(st.id); "Pouic loves you! She brought you a sticker: **${st.name}**!" }
+                    else { save.add("shell", 2); save.add("sea_glass", 1); "Pouic loves you! She brought you **2 snail shells** and **a sea glass**!" }
+                } else "Pouic loved the ${r.name}! ♥ ${save.pouicHearts % 5}/5"
+            }
+            else -> { save.penLure = snack; "The ${r.name} is in the pen. A critter will come for it by your next Walk or Study!" }
+        }
     }
 
     // ---- Crafting.
@@ -169,7 +276,7 @@ object Game {
         if (!save.canPay(r.cost)) return false
         if (r.kind == RecipeKind.FURNITURE && save.crafting != null) return false
         save.pay(r.cost)
-        if (r.kind == RecipeKind.FURNITURE) save.crafting = r.id else save.boost = true
+        if (r.kind == RecipeKind.FURNITURE) save.crafting = r.id else save.addSnack(r.id)
         save.bump("crafted")
         return true
     }

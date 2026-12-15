@@ -246,7 +246,7 @@ fun ListScrollIcon(modifier: Modifier = Modifier) {
  * progress. Tapping it opens the map, when [onClick] is given.
  */
 @Composable
-fun PlacePlaque(title: String, level: Int, levelFrac: Float, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
+fun PlacePlaque(title: String, level: Int, levelFrac: Float, modifier: Modifier = Modifier, next: String? = null, onClick: (() -> Unit)? = null) {
     val src = remember { MutableInteractionSource() }
     val pressed by src.collectIsPressedAsState()
     val press by animateFloatAsState(if (pressed) 0.95f else 1f, label = "plaquePress")
@@ -271,6 +271,11 @@ fun PlacePlaque(title: String, level: Int, levelFrac: Float, modifier: Modifier 
             }
         }
         GoldBar(levelFrac, BarColor.LILAC, Modifier.width(150.dp).offset(x = 22.dp, y = (-3).dp), height = 7.dp)
+        // What the next level brings (loop fix 1): a reason to keep going, always in view.
+        if (next != null) Text("Next: $next", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 13.sp,
+            maxLines = 1, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.offset(x = 22.dp).width(190.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xCC4A3024))
+                .padding(horizontal = 8.dp, vertical = 1.dp))
     }
 }
 
