@@ -26,6 +26,8 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -564,36 +566,53 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         val free = recap == null && vn == null && panel.isEmpty() && notice == null && goTo == null
         val chargeDemo = tut == Tutorial.STUDY && free && (study.state == Study.State.RUNNING || study.state == Study.State.DONE)
         if (free && !searching) Box(Modifier.fillMaxSize().alpha(if (tut < Tutorial.DONE && !studying) 1f else if (studying) maxOf(hudAlpha, 0.0f) else maxOf(hudAlpha, 0.25f))) {
+            // The place plaque with the Witchcraft level, centred between the big To-Go List button and the menu roll
+            // (the earlier version's dark plaque). After the tutorial, a tap opens the map.
+            if (tut > Tutorial.STUDY) Box(Modifier.align(Alignment.TopCenter).padding(start = 250.dp, end = 50.dp, top = 6.dp)) {
+                val lv = save.level
+                PlacePlaque(place.name, lv, (save.xp - World.xpFor(lv)).toFloat() / (World.xpFor(lv + 1) - World.xpFor(lv)),
+                    onClick = if (tut >= Tutorial.DONE) ({ menuOpen = false; gMark("map"); panel = "map" }) else null)
+            }
             if (tut >= Tutorial.DONE) {
-                // The menu: a column of cream medallions on the right (the beige UI Raphael prefers).
+                // Top left: Gogo's To-Go List. Right edge: the menu roll (the beige UI Raphael prefers).
                 val goals = Goals.list(ctx, save)
                 HudButton("Gogo's To-Go List!", Modifier.align(Alignment.TopStart).padding(10.dp).spot("list"), big = true, dot = goals.any { it.done(ctx, save) },
-                    glow = goals.any { it.done(ctx, save) } || save.listSig(goals) != save.listSeen) { gMark("list"); panel = "list" }
-                // The menu hides in a parchment roll peeking from the right edge; a tap unrolls it (Raphael, 2026-12-15).
+                    glow = goals.any { it.done(ctx, save) } || save.listSig(goals) != save.listSeen, icon = { ListScrollIcon(it) }) { gMark("list"); panel = "list" }
+                // The menu hides in a parchment roll at the right edge; a tap unrolls the sheet out of it, to the left
+                // (Raphael, 2026-12-15). The roll stays put and grows to the sheet's height; the medallions pop in one by one.
                 // It glows until it has been opened once (first-press rule).
-                if (!menuOpen) MenuTab(Modifier.align(Alignment.TopEnd).padding(top = 8.dp).spot("menutab"), glow = !save.p.getBoolean("menuSeen", false)) {
-                    menuOpen = true; gMark("menu"); save.p.edit().putBoolean("menuSeen", true).apply()
-                }
                 if (menuOpen) Box(Modifier.fillMaxSize().clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { menuOpen = false })
-                AnimatedVisibility(menuOpen, Modifier.align(Alignment.TopEnd).padding(top = 4.dp),
-                    enter = expandHorizontally(expandFrom = Alignment.End) + fadeIn(), exit = shrinkHorizontally(shrinkTowards = Alignment.End) + fadeOut()) {
-                    MenuRoll {
-                        Medallion(R.drawable.ui_ic_progress, "Map", size = 52.dp, modifier = Modifier.spot("map")) { menuOpen = false; gMark("map"); panel = "map" }
-                        Medallion(R.drawable.ui_ic_craft, "Make", size = 52.dp) { menuOpen = false; panel = "craft" }
-                        Medallion(R.drawable.ui_ic_book_open, "Decorate", size = 52.dp, modifier = Modifier.spot("decorate")) { menuOpen = false; gMark("decorate"); decorate = true }
-                        Medallion(R.drawable.ui_ic_bag, "Album", size = 52.dp) { menuOpen = false; panel = "album" }
-                        Medallion(R.drawable.ui_ic_grimoire, "Journal", size = 52.dp) { menuOpen = false; panel = "journal" }
-                        Medallion(R.drawable.ui_ic_settings, "Settings", size = 52.dp) { menuOpen = false; panel = "settings" }
+                Row(Modifier.align(Alignment.TopEnd).padding(top = 6.dp), verticalAlignment = Alignment.Top) {
+                    AnimatedVisibility(menuOpen, enter = expandHorizontally(expandFrom = Alignment.End) + fadeIn(),
+                        exit = shrinkHorizontally(shrinkTowards = Alignment.End) + fadeOut()) {
+                        MenuSheet {
+                            val items = listOf<Triple<String, Int, () -> Unit>>(
+                                Triple("Map", 0) { menuOpen = false; gMark("map"); panel = "map" },
+                                Triple("Make", R.drawable.ui_ic_craft) { menuOpen = false; panel = "craft" },
+                                Triple("Decorate", R.drawable.furn_study_desk) { menuOpen = false; gMark("decorate"); decorate = true },
+                                Triple("Album", R.drawable.ui_ic_grimoire) { menuOpen = false; panel = "album" },
+                                Triple("Journal", R.drawable.ui_ic_quill) { menuOpen = false; panel = "journal" },
+                                Triple("Settings", R.drawable.ui_ic_settings) { menuOpen = false; panel = "settings" },
+                            )
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                items.chunked(2).forEachIndexed { r, row ->
+                                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        row.forEachIndexed { c, (label, icon, go) ->
+                                            // The lesson spotlight reads the medallion's place outside the pop-in scale.
+                                            PopIn(r * 2 + c, when (label) { "Map" -> Modifier.spot("map"); "Decorate" -> Modifier.spot("decorate"); else -> Modifier }) {
+                                                Medallion(icon, label, size = 62.dp, compass = label == "Map", onClick = go)
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    MenuRollTab(menuOpen, Modifier.spot("menutab"), glow = !save.p.getBoolean("menuSeen", false)) {
+                        if (menuOpen) menuOpen = false
+                        else { menuOpen = true; Sfx.play(R.raw.sfx_page2, 0.4f); gMark("menu"); save.p.edit().putBoolean("menuSeen", true).apply() }
                     }
                 }
-            }
-            // Witchcraft level, centred between the big To-Go List button and the menu column.
-            if (tut > Tutorial.STUDY) Column(Modifier.align(Alignment.TopCenter).padding(start = 260.dp, end = 70.dp, top = 10.dp).width(200.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                val lv = save.level
-                Text("${place.name} · Witchcraft $lv", color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp,
-                    modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(HudParch.copy(alpha = 0.95f))
-                        .border(1.5.dp, HudGoldLine, RoundedCornerShape(10.dp)).padding(horizontal = 10.dp, vertical = 2.dp))
-                GoldBar((save.xp - World.xpFor(lv)).toFloat() / (World.xpFor(lv + 1) - World.xpFor(lv)), BarColor.LILAC, Modifier.padding(top = 3.dp), height = 7.dp)
             }
             // Walk / Study, bottom right.
             if (study.state == Study.State.NONE) Row(Modifier.align(Alignment.BottomEnd).padding(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -602,8 +621,9 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                 if (tut >= Tutorial.DONE) {
                     val waiting = Steps.pending(ctx) >= Game.WALK_MIN
                     // Short labels: this row must end left of the Ley bar (layout rule, 2026-12-15).
-                    HudButton("👣 ${"%,d".format(Steps.today(ctx))}" + (if (waiting) " ›" else ""),
-                        Modifier.align(Alignment.CenterVertically).spot("steps"), glow = waiting) { if (waiting) gMark("steps"); panel = "walk" }
+                    HudButton("${"%,d".format(Steps.today(ctx))}" + (if (waiting) " ›" else ""),
+                        Modifier.align(Alignment.CenterVertically).spot("steps"), glow = waiting,
+                        icon = { Image(painterResource(R.drawable.ui_ic_steps), "Steps", it) }) { if (waiting) gMark("steps"); panel = "walk" }
                 }
             }
             if (study.state == Study.State.DONE) HudButton("See her finds ›", Modifier.align(Alignment.BottomEnd).padding(12.dp), big = true, glow = true) {
