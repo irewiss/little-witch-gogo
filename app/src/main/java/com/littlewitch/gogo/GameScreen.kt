@@ -89,6 +89,8 @@ private const val HUD_FADE_MS = 5_000L
 private const val STUDY_DIM_MS = 60_000L
 /** During a Study session the phone may turn the screen off after this long without a touch (Raphael, 2026-12-14). */
 private const val STUDY_SLEEP_MS = 5 * 60_000L
+/** After a Study ends the full Ley bar stays on screen this long before the check-in opens (it needs to read). */
+private const val STUDY_END_HOLD_MS = 800L
 /** A crystal that isn't found after this long starts to glow (concept v3: ~10 s). */
 private const val GLOW_AFTER_S = 10f
 
@@ -260,10 +262,14 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
             // Gogo's own Study ends at the first touch (the minutes done still count).
             if (study.auto && study.state == Study.State.RUNNING && Touch.idleMs() < 1_500L) {
                 Study.endAuto(ctx); study = Study.get(ctx); play(Anim.WAVE)
-                if (study.state == Study.State.DONE) tryCheckIn()
+                if (study.state == Study.State.DONE) tryCheckIn()  // a touch ended it: no hold
                 break
             }
-            if (study.state == Study.State.DONE) { play(Anim.CHEER); tryCheckIn(); break }
+            if (study.state == Study.State.DONE) {
+                // Short hold so the Ley bar's last fill reads, then the check-in. A separate coroutine: this one is
+                // cancelled the moment the state turns DONE (studying becomes false).
+                play(Anim.CHEER); scope.launch { delay(STUDY_END_HOLD_MS); tryCheckIn() }; break
+            }
         }
     }
     // Keep the screen awake during a session; dim it when nobody touches it.
