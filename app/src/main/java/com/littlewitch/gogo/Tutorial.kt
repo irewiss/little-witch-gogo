@@ -50,7 +50,7 @@ object Tutorial {
     /** Played by themselves during the first Study (no taps), over the magnified Ley bar. */
     val CHARGE_LINES = listOf(
         "Look what happens when you put your phone down!",
-        "Gogo is charging up her **mana** and reviving the **ley lines**!",
+        "Gogo is charging up **Ley energy** and reviving the **ley lines**!",
         "→ Wait until the **Ley bar** fills up.",
     )
     /** Time between two of those lines. */
