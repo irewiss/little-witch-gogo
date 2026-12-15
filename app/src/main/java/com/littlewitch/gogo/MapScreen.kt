@@ -376,11 +376,11 @@ private fun thumb(ctx: android.content.Context, p: Place): ImageBitmap? = thumbs
     }
 }.getOrNull()?.also { thumbs[p.id] = it }
 
-private fun viewImage(ctx: android.content.Context): ImageBitmap? = thumbs["view_home"] ?: runCatching {
-    ctx.assets.open("places/kamouhnarimon_view.webp").use { st ->
-        android.graphics.BitmapFactory.decodeStream(st, null, android.graphics.BitmapFactory.Options().apply { inSampleSize = 2 })!!.asImageBitmap()
+private fun viewImage(ctx: android.content.Context, name: String): ImageBitmap? = thumbs[name] ?: runCatching {
+    ctx.assets.open("places/$name.webp").use { st ->
+        android.graphics.BitmapFactory.decodeStream(st, null, android.graphics.BitmapFactory.Options().apply { inSampleSize = 4 })!!.asImageBitmap()
     }
-}.getOrNull()?.also { thumbs["view_home"] = it }
+}.getOrNull()?.also { thumbs[name] = it }
 
 @Composable
 private fun LocationCard(save: Save, l: Loc, open: Boolean, here: Place, onTeleport: (Place) -> Unit, onDestination: (Int) -> Unit, modifier: Modifier) {
@@ -390,9 +390,19 @@ private fun LocationCard(save: Save, l: Loc, open: Boolean, here: Place, onTelep
         Text(l.name, color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp)
         // The home town's view (Raphael's painting, 2026-12-15: Kamouhnarimon with Amasu's observatory on the hill).
         if (l == World.locations.first()) {
-            val view = remember { viewImage(ctx) }
-            if (view != null) androidx.compose.foundation.Image(view, null, Modifier.fillMaxWidth().height(160.dp).padding(vertical = 4.dp)
-                .clip(RoundedCornerShape(10.dp)), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+            // Under ash until every Scene of the town is restored; then the clean view fades in once (Raphael, 2026-12-15).
+            val restored = l.scenes.all { save.circleDone(it.place.id) }
+            val seen = remember { save.p.getBoolean("homeViewClean", false) }
+            val clean = remember { viewImage(ctx, "kamouhnarimon_view") }
+            val ash = remember { viewImage(ctx, "kamouhnarimon_view_ash") }
+            val reveal = remember { androidx.compose.animation.core.Animatable(if (restored && seen) 1f else 0f) }
+            LaunchedEffect(restored) {
+                if (restored && !seen) { kotlinx.coroutines.delay(500); reveal.animateTo(1f, androidx.compose.animation.core.tween(1800)); save.p.edit().putBoolean("homeViewClean", true).apply() }
+            }
+            Box(Modifier.fillMaxWidth().height(160.dp).padding(vertical = 4.dp).clip(RoundedCornerShape(10.dp))) {
+                if (ash != null && reveal.value < 1f) androidx.compose.foundation.Image(ash, null, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+                if (clean != null && reveal.value > 0f) androidx.compose.foundation.Image(clean, null, Modifier.fillMaxSize().alpha(reveal.value), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+            }
         }
         if (!open) {
             Text(rich("Still in the fog. Your **Ley energy** grows the ley line toward it. **Walk** and **Study** to fill it!"), fontSize = 15.sp)
