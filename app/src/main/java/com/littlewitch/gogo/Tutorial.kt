@@ -26,9 +26,10 @@ object Tutorial {
 
     fun text(step: Int): List<String>? = when (step) {
         STUDY -> listOf(
-            "Gogo **studies** while your phone rests.",
-            "Studying gathers **Ley energy**.",
-            "→ Put your phone down and stop touching it.",
+            // Raphael's lines (2026-12-15: guide every step). They come by themselves, no taps (see autoMs).
+            "→ Put your phone down and don't touch it.",
+            "Wait a second, you will see Gogo switch to **studying** by herself!",
+            "While she studies magic, her **Ley energy** goes up!",
         )
         RUNES -> listOf(
             "The **magic circle** woke up!",
@@ -53,6 +54,9 @@ object Tutorial {
         "Gogo is charging up **Ley energy** and reviving the **ley lines**!",
         "→ Wait until the **Ley bar** fills up.",
     )
+    /** The first Study's lesson plays its lines by themselves: the first one already says not to touch the phone. */
+    fun autoMs(step: Int): Long? = if (step == STUDY) 1_800L else null
+
     /** Time between two of those lines. */
     const val CHARGE_LINE_MS = 4_500L
 }
