@@ -3,95 +3,38 @@ package com.littlewitch.gogo
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
+import kotlin.math.sin
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.hypot
-import kotlin.math.sin
 import kotlin.random.Random
 
 /**
- * Activating a magic circle (Raphael, 2026-12-15; replaces the red-crystal search). Red crystals sleep in the runes
- * around the circle; once Study has charged it, the player draws one line through the runes in order. Each circle
- * has its own shape: 3 runes (triangle), 4 (square), 5 (star), 6 (hexagon), then again, turned a little.
- * Forgiving: lifting the finger keeps the progress, and a tap on the next rune counts too.
+ * Waking a magic circle (Raphael, 2026-12-15): once Study has charged it, the player taps the circle and a full-screen
+ * mini-game opens ([RuneGame]): one stone slab with 8 sockets, the same for every Scene. Each Scene lights only the sockets
+ * of its own pattern, and the player draws one line through them in order.
  */
 object Runes {
-    /** How many runes this Scene's circle has. */
-    fun count(placeId: String): Int {
-        Places.byId(placeId)?.runes?.takeIf { it.isNotEmpty() }?.let { return it.size }
-        val i = World.locations.flatMap { it.scenes }.indexOfFirst { it.place.id == placeId }.coerceAtLeast(0)
-        return 3 + i % 4
-    }
+    /** Sockets on the slab, clockwise from the top: 0 top, 1 upper right, 2 right, 3 lower right, 4 bottom, 5 lower left, 6 left, 7 upper left. */
+    private val TRIANGLE = listOf(0, 3, 5, 0)
+    private val SQUARE = listOf(0, 2, 4, 6, 0)
+    private val STAR = listOf(0, 3, 6, 2, 5, 0)
+    private val HEXAGON = listOf(0, 1, 3, 4, 5, 7, 0)
+    private val WOVEN = listOf(0, 4, 1, 5, 3, 7, 0)
+    private val OCTAGRAM = listOf(0, 3, 6, 1, 4, 7, 2, 5, 0)
+    private val LIBRARY = listOf(0, 2, 4, 6, 1, 3, 5, 7, 0)
 
-    /** The order the runes are joined in; the line ends where it began. Five runes make a star. */
-    fun path(n: Int): List<Int> {
-        val step = if (n == 5) 2 else 1
-        return (0..n).map { (it * step) % n }
-    }
-
-    /** Rune positions in painting pixels, on the circle's ring (the circle is an ellipse on the floor). */
-    fun points(place: Place, dust: Float = 1f): List<Pt> {
-        val n = count(place.id)
-        val clean = place.runesClean
-        if (clean != null && clean.size == place.runes.size && place.runes.size == n) {
-            val d = dust.coerceIn(0f, 1f)
-            return place.runes.indices.map { Pt(clean[it].x + (place.runes[it].x - clean[it].x) * d, clean[it].y + (place.runes[it].y - clean[it].y) * d) }
-        }
-        if (place.runes.size == n) return place.runes
-        val turn = (World.locations.flatMap { it.scenes }.indexOfFirst { it.place.id == place.id } / 4) * 0.4
-        return (0 until n).map { k ->
-            val a = -PI / 2 + turn + 2 * PI * k / n
-            Pt(place.circle.x + (place.circleRx * 0.78f * cos(a)).toFloat(), place.circle.y + (place.circleRy * 0.78f * sin(a)).toFloat())
-        }
-    }
-
-    /** The rune the player must reach next, or null when the circle is complete. */
-    fun pathOf(place: Place): List<Int> = place.runePath ?: path(count(place.id))
-
-    fun next(place: Place, progress: Int): Int? = pathOf(place).getOrNull(progress)
-
-    fun done(place: Place, progress: Int) = progress >= pathOf(place).size
-
-    /** Whether a touch at [o] (screen px) is on rune [i]. Generous on purpose. */
-    fun hits(layout: SceneLayout, place: Place, i: Int, o: Offset, snapPx: Float, dust: Float = 1f): Boolean {
-        val c = layout.pt(points(place, dust)[i])
-        return hypot(o.x - c.x, o.y - c.y) < snapPx
-    }
-
-    private val TRAIL = Color(0xFF7FF5E0)
-
-    /** Runes, the line drawn so far and the line following the finger. */
-    fun DrawScope.drawRunes(layout: SceneLayout, place: Place, progress: Int, finger: Offset?, t: Float, dust: Float = 1f) {
-        val pts = points(place, dust).map { layout.pt(it) }
-        val path = pathOf(place)
-        val r = place.height * 0.022f * layout.scale
-        // The line so far: a wide soft glow under a bright core.
-        for (j in 0 until (progress - 1).coerceAtLeast(0)) {
-            val a = pts[path[j]]; val b = pts[path[j + 1]]
-            drawLine(TRAIL.copy(alpha = 0.35f), a, b, r * 1.2f, StrokeCap.Round, blendMode = BlendMode.Screen)
-            drawLine(Color.White, a, b, r * 0.3f, StrokeCap.Round)
-        }
-        if (finger != null && progress in 1 until path.size) {
-            val a = pts[path[progress - 1]]
-            drawLine(TRAIL.copy(alpha = 0.3f), a, finger, r * 1.0f, StrokeCap.Round, blendMode = BlendMode.Screen)
-            drawLine(Color.White.copy(alpha = 0.85f), a, finger, r * 0.25f, StrokeCap.Round)
-        }
-        val reached = path.take(progress).toSet()
-        val nextI = path.getOrNull(progress)
-        pts.forEachIndexed { i, c ->
-            val isNext = i == nextI
-            val pulse = 0.5f + 0.5f * sin(t * 4f + i)
-            val glowCol = if (i in reached) TRAIL else CrystalRed
-            val gr = r * (if (isNext) 2.6f + 0.6f * pulse else 1.8f)
-            drawCircle(Brush.radialGradient(listOf(glowCol.copy(alpha = if (isNext) 0.85f else 0.5f), Color.Transparent), c, gr), gr, c,
-                blendMode = BlendMode.Screen)
-            drawCircle(if (i in reached) TRAIL else CrystalRed, r * 0.45f, c)
-            drawCircle(Color.White.copy(alpha = if (isNext) 0.6f + 0.4f * pulse else 0.5f), r, c, style = Stroke(r * 0.18f))
-        }
+    /** The order to join sockets in; it ends where it began. Easy to hard: triangle, square, star, hexagon, woven, {8/3}, the Library's own. */
+    fun pattern(placeId: String): List<Int> = when (placeId) {
+        "atelier" -> TRIANGLE
+        "cave" -> SQUARE
+        "observatory" -> STAR
+        "tea_garden" -> HEXAGON
+        "grove" -> WOVEN
+        "red_ruins" -> OCTAGRAM
+        "grand_library" -> LIBRARY
+        else -> SQUARE
     }
 
     /** Placeholder dust over a Scene that has not been woken yet, until Raphael's dusty paintings arrive.
