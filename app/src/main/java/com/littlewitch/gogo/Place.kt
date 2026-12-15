@@ -36,6 +36,14 @@ data class Place(
     val homeSpot: Pt? = null,
     /** Fixed decoration spots (Home Ground only). */
     val slots: List<Slot> = emptyList(),
+    /** The same painting before its circle wakes (dust, mess), same framing; empty = placeholder dust. */
+    val dustyTiles: List<String> = emptyList(),
+    /** Rune spots painted on the circle, in path order of [Runes.path]; empty = spread on the ring. */
+    val runes: List<Pt> = emptyList(),
+    /** The order to join [runes] in, when this circle has its own shape; null = the default for their number. */
+    val runePath: List<Int>? = null,
+    /** Rune points in the clean painting when its circle sits a little differently from the dusty one ([runes] = dusty); null = same. */
+    val runesClean: List<Pt>? = null,
 )
 
 /** A fixed spot for one piece of decoration: [at] is where its bottom centre stands, [h] its height in painting pixels. */
@@ -58,7 +66,6 @@ object Places {
         circleRx = 690f,
         circleRy = 140f,
         glows = listOf(
-            Glow(Pt(870f, 960f), 220f),
             Glow(Pt(1135f, 140f), 90f),
             Glow(Pt(4260f, 280f), 90f),
             Glow(Pt(3210f, 450f), 70f),
@@ -67,17 +74,20 @@ object Places {
             Glow(Pt(3060f, 780f), 60f, warm = false),
             Glow(Pt(4080f, 410f), 80f, warm = false),
         ),
-        window = floatArrayOf(2090f, 300f, 2670f, 820f),
+        // No daylight overlay: the old one drew a pale disc over the arched window (Raphael, 2026-12-15).
+        window = null,
         walkRange = 900f,
         ambience = R.raw.amb_atelier,
         id = "atelier",
         crystalSpots = listOf(Pt(1560f, 610f), Pt(2880f, 1000f), Pt(4170f, 1010f)),
-        homeSpot = Pt(1330f, 1240f),
+        // By the cauldron fire: Raphael's study desk now covers the fireplace (2026-12-15).
+        homeSpot = Pt(3250f, 1240f),
         slots = listOf(
             Slot("mantel", "Mantelpiece", Pt(870f, 560f), 170f),
             Slot("window", "Window ledge", Pt(2200f, 830f), 150f),
             Slot("floor_left", "Floor by the shelves", Pt(1500f, 1190f), 260f),
-            Slot("desk", "Desk corner", Pt(3560f, 870f), 140f),
+            // Raphael's study desk, painted onto the floor left of the circle (shown at 80%: 865 x 430 px, left foot at x 758, base at y 1297); only the study desk can go here.
+            Slot("desk", "Study desk", Pt(1191f, 1297f), 430f),
             Slot("floor_right", "Floor by the rug", Pt(3020f, 1260f), 240f),
         ),
     )
@@ -99,22 +109,23 @@ object Places {
         id = "temple",
     )
 
+    // Raphael's wide repaint (2026-12-15), AI-upscaled 2x to 4344x1448 in two strips like the Atelier, clean + dusty with the same framing. Circle measured on the
+    // painting; Gogo sized from the circle like the Atelier (scale ≈ rx x 0.00167); runes on the painted glyphs.
     val CAVE = Place(
         name = "The Glowing Cave",
-        asset = "places/cave.webp",
-        width = 1672, height = 941,
-        gogoFeet = Pt(853f, 690f),
-        gogoScale = 0.82f,
-        circle = Pt(853f, 627f), circleRx = 380f, circleRy = 80f,
-        glows = listOf(
-            Glow(Pt(247f, 240f), 70f), Glow(Pt(1607f, 420f), 70f), Glow(Pt(227f, 673f), 45f),
-            Glow(Pt(1200f, 240f), 110f, warm = false), Glow(Pt(1300f, 400f), 90f, warm = false),
-            Glow(Pt(1100f, 400f), 80f, warm = false), Glow(Pt(1493f, 733f), 70f, warm = false),
-        ),
-        walkRange = 300f,
+        asset = "places/cave_wide_0.webp",
+        width = 4344, height = 1448,
+        gogoFeet = Pt(2172f, 1168f),
+        gogoScale = 1.32f,
+        circle = Pt(2172f, 1090f), circleRx = 792f, circleRy = 200f,
+        glows = emptyList(),
+        walkRange = 1040f,
         paintedAtNight = true,
         ambience = R.raw.amb_cave,
         id = "cave",
+        tiles = listOf("places/cave_wide_0.webp", "places/cave_wide_1.webp"),
+        dustyTiles = listOf("places/cave_wide_dusty_0.webp", "places/cave_wide_dusty_1.webp"),
+        runes = listOf(Pt(2176f, 900f), Pt(2820f, 1036f), Pt(2176f, 1230f), Pt(1530f, 1036f)),
     )
 
     val SKY = Place(
@@ -135,18 +146,35 @@ object Places {
 
     // ---- Added in the "more places" patch. Feet sit just in front of each painting's magic circle.
     val GROVE = Place(
-        name = "The Lantern Grove", asset = "places/tree_grove.webp", width = 1670, height = 942,
-        gogoFeet = Pt(863f, 735f), gogoScale = 0.88f,
-        circle = Pt(863f, 683f), circleRx = 362f, circleRy = 85f,
-        glows = listOf(Glow(Pt(560f, 480f), 50f), Glow(Pt(1330f, 470f), 50f), Glow(Pt(300f, 440f), 60f), Glow(Pt(1480f, 430f), 55f)),
-        walkRange = 300f, ambience = R.raw.amb_temple, id = "grove",
+        name = "The Lantern Grove", asset = "places/grove_wide_0.webp", width = 4344, height = 1448,
+        // Raphael's wide repaint (2026-12-15), clean + wilted, AI-upscaled 2x.
+        gogoFeet = Pt(2170f, 1108f), gogoScale = 1.35f,
+        circle = Pt(2170f, 1030f), circleRx = 990f, circleRy = 200f,
+        glows = emptyList(),
+        walkRange = 1200f, ambience = R.raw.amb_temple, id = "grove",
+        tiles = listOf("places/grove_wide_0.webp", "places/grove_wide_1.webp"),
+        dustyTiles = listOf("places/grove_wide_wilted_0.webp", "places/grove_wide_wilted_1.webp"),
+        // The six glowing spots around the ring; its own shape: a woven line that crosses the circle.
+        runes = listOf(Pt(1630f, 908f), Pt(2710f, 908f), Pt(2976f, 1016f), Pt(2750f, 1164f), Pt(1600f, 1164f), Pt(1356f, 1016f)),
+        runePath = listOf(0, 3, 1, 4, 2, 5, 0),
     )
     val RED_RUINS = Place(
-        name = "The Red Ivy Ruins", asset = "places/ruins_red_ivy.webp", width = 1672, height = 941,
-        gogoFeet = Pt(1037f, 755f), gogoScale = 0.88f,
-        circle = Pt(1037f, 708f), circleRx = 447f, circleRy = 72f,
-        glows = listOf(Glow(Pt(373f, 690f), 45f), Glow(Pt(1565f, 820f), 55f), Glow(Pt(1525f, 620f), 35f)),
-        walkRange = 340f, ambience = R.raw.amb_temple, id = "red_ruins",
+        name = "The Red Ivy Ruins", asset = "places/red_ruins_wide_0.webp", width = 4344, height = 1448,
+        // Raphael's wide repaint (2026-12-15), clean + ash, AI-upscaled 2x. Circle measured on the painting (outer ring).
+        gogoFeet = Pt(2162f, 1136f), gogoScale = 1.35f,
+        circle = Pt(2162f, 1060f), circleRx = 998f, circleRy = 182f,
+        glows = emptyList(),
+        walkRange = 1200f, ambience = R.raw.amb_temple, id = "red_ruins",
+        tiles = listOf("places/red_ruins_wide_0.webp", "places/red_ruins_wide_1.webp"),
+        dustyTiles = listOf("places/red_ruins_wide_ash_0.webp", "places/red_ruins_wide_ash_1.webp"),
+        // The eight painted glyph medallions, clockwise from the top; its own shape: the {8/3} star (every third medallion).
+        // Ash painting: the eight glyph medallions, clockwise from the top; its own shape: the {8/3} star (every third medallion).
+        runes = listOf(Pt(2190f, 888f), Pt(2764f, 926f), Pt(3096f, 1046f), Pt(2760f, 1176f),
+            Pt(2188f, 1232f), Pt(1412f, 1126f), Pt(1454f, 946f), Pt(1620f, 920f)),
+        // The restored painting has a slightly flatter ring: same glyphs, y fitted to it.
+        runesClean = listOf(Pt(2190f, 880f), Pt(2764f, 914f), Pt(3096f, 1022f), Pt(2760f, 1140f),
+            Pt(2188f, 1190f), Pt(1412f, 1096f), Pt(1454f, 932f), Pt(1620f, 908f)),
+        runePath = listOf(0, 3, 6, 1, 4, 7, 2, 5, 0),
     )
     val SEASIDE = Place(
         name = "The Seaside Pavilion", asset = "places/seaside_pavilion.webp", width = 1670, height = 942,
@@ -163,11 +191,15 @@ object Places {
         ambience = R.raw.amb_atelier, id = "caravan",
     )
     val OBSERVATORY = Place(
-        name = "The Observatory", asset = "places/observatory.webp", width = 1671, height = 941,
-        gogoFeet = Pt(853f, 755f), gogoScale = 0.88f,
-        circle = Pt(853f, 703f), circleRx = 427f, circleRy = 88f,
-        glows = listOf(Glow(Pt(200f, 580f), 60f), Glow(Pt(1500f, 730f), 70f), Glow(Pt(1620f, 590f), 50f)),
+        name = "The Observatory", asset = "places/observatory_wide_0.webp", width = 4344, height = 1448,
+        gogoFeet = Pt(2038f, 1234f), gogoScale = 1.3f,
+        circle = Pt(2038f, 1168f), circleRx = 778f, circleRy = 168f,
+        glows = emptyList(), walkRange = 1040f,
         paintedAtNight = true, ambience = R.raw.amb_atelier, id = "observatory",
+        tiles = listOf("places/observatory_wide_0.webp", "places/observatory_wide_1.webp"),
+        dustyTiles = listOf("places/observatory_wide_dusty_0.webp", "places/observatory_wide_dusty_1.webp"),
+        // Five of the ten painted glyphs, for the star.
+        runes = listOf(Pt(2030f, 1010f), Pt(2676f, 1116f), Pt(2534f, 1234f), Pt(1550f, 1234f), Pt(1400f, 1116f)),
     )
     val GALAXY_DOME = Place(
         name = "The Galaxy Dome", asset = "places/galaxy_dome.webp", width = 1671, height = 941,
@@ -177,11 +209,18 @@ object Places {
         paintedAtNight = true, ambience = R.raw.amb_atelier, id = "galaxy",
     )
     val GRAND_LIBRARY = Place(
-        name = "The Grand Library", asset = "places/grand_library_pool.webp", width = 1671, height = 941,
-        gogoFeet = Pt(1130f, 792f), gogoScale = 0.92f,
-        circle = Pt(1130f, 738f), circleRx = 438f, circleRy = 97f,
-        glows = listOf(Glow(Pt(170f, 760f), 80f), Glow(Pt(560f, 590f), 40f), Glow(Pt(1650f, 520f), 50f)),
+        name = "The Grand Library", asset = "places/grand_library_wide_0.webp", width = 4344, height = 1448,
+        // Raphael's wide repaint (2026-12-15), clean + dusty, AI-upscaled 2x. Circle measured on the painting.
+        gogoFeet = Pt(2170f, 1245f), gogoScale = 1.3f,
+        circle = Pt(2170f, 1170f), circleRx = 840f, circleRy = 166f,
+        glows = emptyList(), walkRange = 1000f,
         paintedAtNight = true, ambience = R.raw.amb_cave, id = "grand_library",
+        tiles = listOf("places/grand_library_wide_0.webp", "places/grand_library_wide_1.webp"),
+        dustyTiles = listOf("places/grand_library_wide_dusty_0.webp", "places/grand_library_wide_dusty_1.webp"),
+        // The ten painted glyph medallions, clockwise from the top; its own shape: the {10/3} star (every third medallion).
+        runes = listOf(Pt(2175f, 1024f), Pt(2538f, 1048f), Pt(2756f, 1085f), Pt(2835f, 1132f), Pt(2678f, 1227f),
+            Pt(2175f, 1267f), Pt(1667f, 1227f), Pt(1505f, 1132f), Pt(1578f, 1085f), Pt(1800f, 1048f)),
+        runePath = listOf(0, 3, 6, 9, 2, 5, 8, 1, 4, 7, 0),
     )
 
     /** Not a painting: the side-scrolling walk between Locations, drawn from layers in assets/trail. */
@@ -206,14 +245,20 @@ object Places {
     )
 
     /**
-     * The old tea garden behind the Observatory, still under ash. tea_garden_restored.webp is kept for when it is healed.
+     * The old tea garden behind the Observatory, still under ash. 
      */
     val TEA_GARDEN = Place(
-        name = "The Tea Garden", asset = "places/tea_garden_ash.webp", width = 1672, height = 941,
-        gogoFeet = Pt(860f, 775f), gogoScale = 0.9f,
-        circle = Pt(860f, 728f), circleRx = 380f, circleRy = 80f,
-        glows = listOf(Glow(Pt(460f, 367f), 45f, warm = false), Glow(Pt(920f, 420f), 40f, warm = false), Glow(Pt(1500f, 320f), 55f, warm = false)),
-        walkRange = 320f, ambience = R.raw.amb_sky, id = "tea_garden",
+        name = "The Tea Garden", asset = "places/tea_garden_wide_0.webp", width = 4344, height = 1448,
+        // Raphael's wide repaint (2026-12-15), clean + ash, AI-upscaled 2x. Gogo a little smaller than the circle
+        // rule would give: this circle is very large.
+        gogoFeet = Pt(2160f, 1235f), gogoScale = 1.35f,
+        circle = Pt(2160f, 1160f), circleRx = 1020f, circleRy = 192f,
+        glows = emptyList(),
+        walkRange = 1200f, ambience = R.raw.amb_sky, id = "tea_garden",
+        tiles = listOf("places/tea_garden_wide_0.webp", "places/tea_garden_wide_1.webp"),
+        dustyTiles = listOf("places/tea_garden_wide_ash_0.webp", "places/tea_garden_wide_ash_1.webp"),
+        // The six glowing sockets, around the ring: a hexagon.
+        runes = listOf(Pt(1640f, 1016f), Pt(2696f, 1016f), Pt(2956f, 1116f), Pt(2770f, 1252f), Pt(1554f, 1252f), Pt(1356f, 1116f)),
     )
 
     val OUTDOOR = listOf(TEMPLE, SKY, GROVE, RED_RUINS, SEASIDE, UNNAMED_TEMPLE, TEA_GARDEN)

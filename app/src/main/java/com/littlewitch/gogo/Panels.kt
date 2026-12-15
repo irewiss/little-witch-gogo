@@ -16,6 +16,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -88,6 +90,31 @@ fun BoxScope.Glow() {
         infiniteRepeatable(tween(1100), RepeatMode.Reverse), label = "glow")
     Box(Modifier.matchParentSize().scale(1.12f, 1.35f).clip(RoundedCornerShape(28.dp))
         .background(Brush.radialGradient(listOf(Color(0xFFFFE08A).copy(alpha = pulse), Color(0x00FFE08A)))))
+}
+
+/** The edge of the rolled-up menu parchment, peeking from the right side of the screen. */
+@Composable
+fun MenuTab(modifier: Modifier = Modifier, glow: Boolean = false, dot: Boolean = false, onClick: () -> Unit) {
+    Box(modifier.width(40.dp).height(150.dp).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = debounced(onClick))) {
+        if (glow) Glow()
+        Row(Modifier.fillMaxSize()) {
+            Image(painterResource(R.drawable.ui_scroll_roller), null, Modifier.width(24.dp).fillMaxHeight(), contentScale = ContentScale.FillBounds)
+            Image(painterResource(R.drawable.ui_scroll_sheet), null, Modifier.weight(1f).fillMaxHeight().padding(vertical = 8.dp), contentScale = ContentScale.FillBounds)
+        }
+        if (dot) Box(Modifier.align(Alignment.TopStart).padding(2.dp).size(12.dp).clip(RoundedCornerShape(6.dp)).background(CrystalRed))
+    }
+}
+
+/** The menu parchment, unrolled: a roller on its left edge, the medallions on the sheet. */
+@Composable
+fun MenuRoll(content: @Composable ColumnScope.() -> Unit) {
+    Row(Modifier.height(IntrinsicSize.Min)) {
+        Image(painterResource(R.drawable.ui_scroll_roller), null, Modifier.width(24.dp).fillMaxHeight(), contentScale = ContentScale.FillBounds)
+        Box {
+            Image(painterResource(R.drawable.ui_scroll_sheet), null, Modifier.matchParentSize().padding(vertical = 6.dp), contentScale = ContentScale.FillBounds)
+            Column(Modifier.padding(horizontal = 8.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp), content = content)
+        }
+    }
 }
 
 /** A round brown HUD button with a label. */
@@ -226,11 +253,12 @@ fun JournalPanel(save: Save, onClose: () -> Unit) {
 /** How to do a goal: the quest-step format (a goal line, then "↳" instructions). */
 private fun howTo(k: Goals.Kind) = when (k) {
     Goals.Kind.STEPS -> "↳ Walk with your phone. The game can stay closed."
-    Goals.Kind.STUDY -> "↳ Tap **Study** and pick a session."
+    Goals.Kind.STUDY -> "↳ Put your phone down: Gogo studies after 15 seconds.\n↳ Or tap her **study desk** and pick a time."
+    Goals.Kind.DESK -> "↳ Open **Make** and pick the **Study desk**.\n↳ Then place it with **Decorate**."
     Goals.Kind.CRAFT -> "↳ Open **Make** and pick a recipe."
     Goals.Kind.PLACE -> "↳ Open **Decorate** and tap a glowing **+**."
     Goals.Kind.TELEPORT -> "↳ Open the **Map** and tap **Teleport**."
-    Goals.Kind.SEARCH -> "↳ Go there and tap **Search for red crystals**."
+    Goals.Kind.SEARCH -> "↳ Go there and draw a line through its glowing **runes**."
 }
 
 /** Gogo's list: a parchment that drops down under its button (Raphael, 2026-12-14). Tap outside to close. */
@@ -266,14 +294,14 @@ fun ListPanel(goals: List<Goals.Goal>, done: List<Boolean>, progress: List<Long>
 // ---------------------------------------------------------------- Study picker
 
 @Composable
-fun StudyPick(tutorial: Boolean, onPick: (Int) -> Unit, onClose: () -> Unit) {
+fun StudyPick(tutorialSeconds: Int?, onPick: (Int) -> Unit, onClose: () -> Unit) {
     Modal(onClose, width = 520.dp, height = 250.dp) {
         Title("Study with Gogo")
         Body("Put your phone down and keep the game open.", center = true, modifier = Modifier.fillMaxWidth())
         Body("Leaving the game pauses the session. Resume any time!", center = true, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
-            if (tutorial) ScrollButton("${Tutorial.STUDY_S} sec", main = true, glow = true) { onPick(Tutorial.STUDY_S) }
+            if (tutorialSeconds != null) ScrollButton(if (tutorialSeconds < 60) "$tutorialSeconds sec" else "${tutorialSeconds / 60} min", main = true, glow = true) { onPick(tutorialSeconds) }
             else Study.CHOICES.forEach { m -> ScrollButton("$m min", main = true) { onPick(m * 60) } }
         }
     }
@@ -351,7 +379,8 @@ fun SettingsPanel(save: Save, onChanged: () -> Unit, onTestSteps: () -> Unit, on
 fun FurniturePick(save: Save, slot: Slot, onPick: (Recipe) -> Unit, onClose: () -> Unit) {
     Modal(onClose, width = 480.dp, height = 300.dp) {
         Title(slot.name)
-        val owned = Recipes.all.filter { it.kind == RecipeKind.FURNITURE && save.furniture(it.id) > 0 }
+        // The study desk only fits its own spot, and nothing else goes there.
+        val owned = Recipes.all.filter { it.kind == RecipeKind.FURNITURE && save.furniture(it.id) > 0 && ((it.id == "study_desk") == (slot.id == "desk")) }
         if (owned.isEmpty()) Body("Nothing to place yet. Make furniture with Gogo!", center = true, modifier = Modifier.fillMaxWidth())
         owned.forEach { r -> ItemRow(r.icon, r.name, "×${save.furniture(r.id)}", action = "Place", onAction = { onPick(r) }) }
     }

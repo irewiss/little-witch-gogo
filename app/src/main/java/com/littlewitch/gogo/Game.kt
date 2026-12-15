@@ -59,7 +59,7 @@ object Game {
 
     /** Scenes whose crystals Gogo can sense now (open, circle not done, threshold reached). */
     fun sensable(save: Save): List<SceneDef> = World.locations.filter { it in World.reached(save.points) }.flatMap { it.scenes }
-        .filter { save.sceneOpen(it.place.id) && !save.circleDone(it.place.id) && save.points >= it.senseAt && (it.place.id != "atelier" || save.tutorial >= Tutorial.SENSE) }
+        .filter { save.sceneOpen(it.place.id) && !save.circleDone(it.place.id) && save.points >= it.senseAt && (it.place.id != "atelier" || save.tutorial >= Tutorial.RUNES) }
 
     private fun roll(pool: List<String>, n: Int, out: MutableMap<String, Int>) {
         repeat(n) { val m = pool[Random.nextInt(pool.size)]; out[m] = (out[m] ?: 0) + 1 }
@@ -112,7 +112,7 @@ object Game {
 
         // A sticker for an unbroken Study session (even 5 minutes), and for the "healthy day".
         var sticker: Sticker? = null
-        if ((studyDone && study.unbroken && studyMin >= 1 && !tutorial) || 7_000L in ms) {
+        if ((studyDone && study.unbroken && studyMin >= (if (study.auto) Study.AUTO_MILESTONES.first() else 1) && !tutorial) || 7_000L in ms) {
             sticker = save.nextSticker()?.also { save.addSticker(it.id) }
         }
 

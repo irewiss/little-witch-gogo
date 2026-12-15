@@ -376,12 +376,34 @@ private fun thumb(ctx: android.content.Context, p: Place): ImageBitmap? = thumbs
     }
 }.getOrNull()?.also { thumbs[p.id] = it }
 
+private fun viewImage(ctx: android.content.Context, name: String): ImageBitmap? = thumbs[name] ?: runCatching {
+    ctx.assets.open("places/$name.webp").use { st ->
+        android.graphics.BitmapFactory.decodeStream(st, null, android.graphics.BitmapFactory.Options().apply { inSampleSize = 4 })!!.asImageBitmap()
+    }
+}.getOrNull()?.also { thumbs[name] = it }
+
 @Composable
 private fun LocationCard(save: Save, l: Loc, open: Boolean, here: Place, onTeleport: (Place) -> Unit, onDestination: (Int) -> Unit, modifier: Modifier) {
     val ctx = LocalContext.current
     Column(modifier.width(400.dp).heightIn(max = 330.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFFF3E2C0))
         .border(2.dp, HudGoldLine, RoundedCornerShape(14.dp)).verticalScroll(rememberScrollState()).padding(12.dp)) {
         Text(l.name, color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp)
+        // The home town's view (Raphael's painting, 2026-12-15: Kamouhnarimon with Amasu's observatory on the hill).
+        if (l == World.locations.first()) {
+            // Under ash until every Scene of the town is restored; then the clean view fades in once (Raphael, 2026-12-15).
+            val restored = l.scenes.all { save.circleDone(it.place.id) }
+            val seen = remember { save.p.getBoolean("homeViewClean", false) }
+            val clean = remember { viewImage(ctx, "kamouhnarimon_view") }
+            val ash = remember { viewImage(ctx, "kamouhnarimon_view_ash") }
+            val reveal = remember { androidx.compose.animation.core.Animatable(if (restored && seen) 1f else 0f) }
+            LaunchedEffect(restored) {
+                if (restored && !seen) { kotlinx.coroutines.delay(500); reveal.animateTo(1f, androidx.compose.animation.core.tween(1800)); save.p.edit().putBoolean("homeViewClean", true).apply() }
+            }
+            Box(Modifier.fillMaxWidth().height(160.dp).padding(vertical = 4.dp).clip(RoundedCornerShape(10.dp))) {
+                if (ash != null && reveal.value < 1f) androidx.compose.foundation.Image(ash, null, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+                if (clean != null && reveal.value > 0f) androidx.compose.foundation.Image(clean, null, Modifier.fillMaxSize().alpha(reveal.value), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+            }
+        }
         if (!open) {
             Text(rich("Still in the fog. Your **Ley energy** grows the ley line toward it. **Walk** and **Study** to fill it!"), fontSize = 15.sp)
             return@Column
@@ -405,8 +427,8 @@ private fun LocationCard(save: Save, l: Loc, open: Boolean, here: Place, onTelep
                     Text(if (isOpen) sd.place.name else "Locked place", color = Parch.Ink.copy(alpha = if (isOpen) 1f else 0.6f),
                         fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                     when {
-                        !isOpen && opener != null -> Text(rich("Opens when the **red crystals** of ${opener.place.name} go on its magic circle."), fontSize = 13.sp, lineHeight = 15.sp)
-                        sensed -> Text("Gogo senses red crystals here!", color = CrystalRed, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        !isOpen && opener != null -> Text(rich("Opens when the **magic circle** of ${opener.place.name} wakes."), fontSize = 13.sp, lineHeight = 15.sp)
+                        sensed -> Text("Its magic circle is awake!", color = CrystalRed, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                         isHere -> Text("Gogo is here", color = CallInk, fontSize = 13.sp)
                     }
                 }

@@ -105,6 +105,11 @@ enum class Anim(
     BOOK_SPELL("book_spell", 7, 483, baseMs = 200, frameW = 544, holds = doubleArrayOf(4.0, 2.5, 1.5, 1.0, 0.8, 1.5, 3.0)),
     /** Writing at her desk; on frame 5 she gets an idea (2026-12-09). Replaces the soft research sheet. */
     WRITE("desk_write", 7, 483, baseMs = 240, frameW = 640, holds = doubleArrayOf(2.5, 2.5, 3.0, 1.0, 1.2, 2.0, 1.5)),
+    /**
+     * Studying behind her desk (Raphael's standing GIF, 2026-12-15): the game puts the desk's front over her from the waist
+     * down. Writes, writes, thinks with the pencil at her lips, writes, a happy idea, writes. Never mirrored.
+     */
+    STUDY_WRITE("study_write", 6, 483, baseMs = 220, directional = true, holds = doubleArrayOf(3.0, 2.5, 4.5, 2.5, 4.0, 2.5)),
     /** Crafting at her little table with a turquoise crystal, in a loop. */
     CRAFT("craft", 8, 476, baseMs = 200),
     /** The craft worked: the crystal glows, hearts. */
