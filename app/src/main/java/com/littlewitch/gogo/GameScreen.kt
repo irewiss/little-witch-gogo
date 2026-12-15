@@ -766,7 +766,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                 .graphicsLayer { scaleX = zoom; scaleY = zoom; transformOrigin = TransformOrigin(0f, 1f) }.spot("ley")
                 .width(190.dp).clip(RoundedCornerShape(10.dp))
                 .background(HudParch.copy(alpha = 0.96f)).border(1.5.dp, HudGoldLine, RoundedCornerShape(10.dp))
-                .clickable(enabled = tut >= Tutorial.DONE || tut == Tutorial.STUDY && !studying) { panel = "map" }
+                .clickable(enabled = tut >= Tutorial.DONE || tut == Tutorial.STUDY && !studying, onClick = debounced({ panel = "map" }))
                 .padding(horizontal = 8.dp, vertical = 4.dp)) {
                 Text(if (charging) "Ley energy → Magic circle" else if (nx != null) "Ley energy → ${nx.name}" else "Ley lines complete", color = HudBrown, maxLines = 1,
                     fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp)
@@ -895,13 +895,17 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                 onDestination = { id -> save.destination = id; changed(); toast = "Walks now go to ${World.loc(id)?.name}." }) { panel = "" }
             }
             panel == "craft" -> CraftPanel(save, ver, spot = { id -> if (id == "study_desk") Modifier.spot("deskMake") else Modifier }, onCraft = { r ->
-                if (Game.craft(save, r)) {
-                    if (r.id == "study_desk") gMark("deskmake")
-                    save.xp = save.xp + if (r.kind == RecipeKind.SNACK) Xp.CRAFT_SNACK else Xp.CRAFT_FURNITURE
-                    changed()
-                    if (r.kind == RecipeKind.SNACK) { panel = ""; play(Anim.BREW) { play(Anim.BREW_OK) }; toast = "**${r.name}** ready! Tap Gogo or Pouic to give it, or leave it in the **Pen**." }
-                    else toast = "Gogo will make the ${r.name} during your next Walk or Study."
+                Game.craft(save, r).also { ok ->
+                    if (ok) {
+                        if (r.id == "study_desk") gMark("deskmake")
+                        save.xp = save.xp + if (r.kind == RecipeKind.SNACK) Xp.CRAFT_SNACK else Xp.CRAFT_FURNITURE
+                        changed()
+                    }
                 }
+            }, onMade = { r ->
+                // After the reveal: a snack closes the window so the player sees Gogo make it at her table.
+                // Furniture keeps the window open (it is built during the next Walk or Study; the reveal said so).
+                if (r.kind == RecipeKind.SNACK) { panel = ""; play(Anim.CRAFT) { play(Anim.CRAFT_OK) } }
             }) { panel = "" }
             panel == "album" -> AlbumPanel(save) { panel = "" }
             panel == "pen" -> PenScreen(save, ver, onLure = { id -> Game.give(save, id, "pen")?.let { toast = it }; changed() }) { panel = "" }
@@ -970,7 +974,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
             Modal({ goTo = null }, width = 460.dp, height = 220.dp) {
                 Body("The **${p.name.removePrefix("The ")}** is open!", center = true, size = 18, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(10.dp))
-                Box(Modifier.fillMaxWidth().clickable { goTo = null; teleport(p) }, contentAlignment = Alignment.Center) {
+                Box(Modifier.fillMaxWidth().clickable(onClick = debounced({ goTo = null; teleport(p) })), contentAlignment = Alignment.Center) {
                     Body("→ Tap to go to the **${p.name.removePrefix("The ")}**", center = true, size = 18)
                 }
                 Spacer(Modifier.height(10.dp))

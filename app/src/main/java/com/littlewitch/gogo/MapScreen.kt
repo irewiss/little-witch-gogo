@@ -352,7 +352,7 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
         // The two views.
         Text(if (starry) "Show the map" else "Show only the ley lines", color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
             fontSize = 16.sp, modifier = Modifier.align(Alignment.TopCenter).padding(top = 12.dp).clip(RoundedCornerShape(16.dp))
-                .background(HudParch).border(2.dp, HudGoldLine, RoundedCornerShape(16.dp)).clickable { starry = !starry }
+                .background(HudParch).border(2.dp, HudGoldLine, RoundedCornerShape(16.dp)).clickable(onClick = debounced({ starry = !starry }, 250L))
                 .padding(horizontal = 14.dp, vertical = 4.dp))
         // Ley line progress, bottom left.
         Column(Modifier.align(Alignment.BottomStart).padding(14.dp).widthIn(max = 260.dp).clip(RoundedCornerShape(12.dp))

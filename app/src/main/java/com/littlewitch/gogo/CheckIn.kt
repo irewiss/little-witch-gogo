@@ -193,7 +193,7 @@ fun DialogueScreen(beats: List<Dialogue.Beat>, bg: List<ImageBitmap>?, onDone: (
                     beat.answers.forEach { (answer, react) ->
                         Text("› $answer", color = CallInk, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(20),
                             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Parch.Ink.copy(alpha = 0.06f))
-                                .clickable { if (react.isBlank()) next() else reaction = react }.padding(horizontal = 10.dp, vertical = 6.dp))
+                                .clickable(onClick = debounced({ if (react.isBlank()) next() else reaction = react })).padding(horizontal = 10.dp, vertical = 6.dp))
                         Spacer(Modifier.height(6.dp))
                     }
                 }

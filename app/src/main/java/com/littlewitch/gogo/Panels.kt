@@ -183,7 +183,7 @@ fun MenuPanel(onPick: (String) -> Unit, onClose: () -> Unit) {
         listOf("map" to "World map", "craft" to "Make something", "decorate" to "Decorate", "album" to "Album",
             "journal" to "Journal", "settings" to "Settings").forEach { (id, label) ->
             Text(label, color = Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(20),
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { onPick(id) }.padding(vertical = 6.dp),
+                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable(onClick = debounced({ onPick(id) })).padding(vertical = 6.dp),
                 textAlign = TextAlign.Center)
         }
     }
@@ -192,8 +192,11 @@ fun MenuPanel(onPick: (String) -> Unit, onClose: () -> Unit) {
 // ---------------------------------------------------------------- Crafting
 
 @Composable
-fun CraftPanel(save: Save, ver: Int, onCraft: (Recipe) -> Unit, spot: (String) -> Modifier = { Modifier }, onClose: () -> Unit) {
+fun CraftPanel(save: Save, ver: Int, onCraft: (Recipe) -> Boolean, onMade: (Recipe) -> Unit = {}, spot: (String) -> Modifier = { Modifier },
+               onClose: () -> Unit) = Box(Modifier.fillMaxSize()) {
     var tab by remember { mutableStateOf("furniture") }
+    // The recipe just made: its reveal plays over the window (ingredients swirl in, burst, result pops).
+    var made by remember { mutableStateOf<Recipe?>(null) }
     Modal(onClose, width = 580.dp, height = 340.dp) {
         Title("Make something")
         val busy = Recipes.byId(save.crafting)
@@ -213,10 +216,11 @@ fun CraftPanel(save: Save, ver: Int, onCraft: (Recipe) -> Unit, spot: (String) -
             ItemRow(r.icon, if (known) r.name else "???",
                 if (known) (if (r.kind == RecipeKind.FURNITURE) "" else r.effect + (if (save.snacks(r.id) > 0) " You have **${save.snacks(r.id)}**." else ""))
                 else "Learned at **Witchcraft level ${r.level}**",
-                dim = !known, action = if (can) "Make" else null, onAction = { onCraft(r) }, actionModifier = spot(r.id),
+                dim = !known, action = if (can) "Make" else null, onAction = { if (made == null && onCraft(r)) made = r }, actionModifier = spot(r.id),
                 extra = if (known) ({ CostChips(save, r.cost) }) else null)
         }
     }
+    made?.let { r -> MakeReveal(r) { made = null; onMade(r) } }
 }
 
 // ---------------------------------------------------------------- Album (collection with empty slots)
@@ -410,7 +414,7 @@ fun SettingsPanel(save: Save, onChanged: () -> Unit, onNotify: () -> Unit, onTes
     Modal(onClose, width = 560.dp, height = 330.dp) {
         Title("Settings")
         @Composable fun toggle(label: String, detail: String, on: Boolean, flip: () -> Unit) {
-            Row(Modifier.fillMaxWidth().clickable { flip(); onChanged() }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().clickable(onClick = debounced({ flip(); onChanged() }, 250L)).padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(label, color = Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(18))
                     Text(detail, color = Parch.Ink.copy(alpha = 0.75f), fontSize = tsp(13))

@@ -1,6 +1,10 @@
 package com.littlewitch.gogo
 
 import androidx.compose.foundation.Image
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.ui.draw.scale
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -105,13 +109,19 @@ fun ConfirmScroll(question: String, detail: String?, yes: String, no: String, on
 }
 
 @Composable
-fun ScrollButton(text: String, main: Boolean, glow: Boolean = false, onClick: () -> Unit) = Box {
+fun ScrollButton(text: String, main: Boolean, glow: Boolean = false, onClick: () -> Unit) {
+    val src = remember { MutableInteractionSource() }
+    // Squash while held, springy release: a button that moves under the finger feels pressed.
+    val pressed by src.collectIsPressedAsState()
+    val press by animateFloatAsState(if (pressed) 0.9f else 1f, spring(dampingRatio = 0.4f, stiffness = 700f), label = "btnPress")
+    Box(Modifier.scale(press)) {
     if (glow) Glow()
     Text(text, color = if (main) HudCream else Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp,
         modifier = Modifier.clip(RoundedCornerShape(18.dp))
             .background(if (main) HudBrown else Parch.Ink.copy(alpha = 0.1f))
-            .clickable(onClick = debounced(onClick))
+            .clickable(interactionSource = src, indication = null, onClick = debounced(onClick))
             .padding(horizontal = 18.dp, vertical = 10.dp))
+    }
 }
 
 /**
@@ -122,11 +132,12 @@ fun ScrollButton(text: String, main: Boolean, glow: Boolean = false, onClick: ()
 fun debounced(onClick: () -> Unit, ms: Long = 600L): () -> Unit {
     val last = remember { longArrayOf(Long.MIN_VALUE / 2) }
     val current by rememberUpdatedState(onClick)
+    val view = androidx.compose.ui.platform.LocalView.current
     return remember {
         {
             val t = android.os.SystemClock.uptimeMillis()
             // Every button clicks (Raphael, 2026-12-15); SoundPool follows the phone's media volume.
-            if (t - last[0] >= ms) { last[0] = t; Sfx.play(R.raw.sfx_click, 0.5f); current() }
+            if (t - last[0] >= ms) { last[0] = t; Sfx.play(R.raw.sfx_click, 0.5f); Haptic.tap(view); current() }
         }
     }
 }
