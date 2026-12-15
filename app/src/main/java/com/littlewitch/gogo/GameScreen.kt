@@ -162,7 +162,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
     var toast by remember { mutableStateOf<String?>(null) }
     /** A small walk with no news: a short card with the finds instead of the full check-in (loop fix 3). */
     var quickRecap by remember { mutableStateOf<Recap?>(null) }
-    LaunchedEffect(quickRecap) { if (quickRecap != null) { delay(3_200); quickRecap = null } }
+    LaunchedEffect(quickRecap) { if (quickRecap != null) { delay(4_500); quickRecap = null } }
     /** Back after 2 days or more: Gogo says so first (loop fix 4). */
     var welcomePending by remember { mutableStateOf(false) }
     /** The Witchcraft level already announced: a higher one (from a goal, a craft, a circle...) gets its moment. */
@@ -194,7 +194,8 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
     fun say(id: String, tokens: Map<String, String> = emptyMap(), then: (() -> Unit)? = null) {
         vn = Dialogue.block(ctx, id, tokens); vnThen = then
     }
-    LaunchedEffect(toast) { if (toast != null) { delay(3_500); toast = null } }
+    // Reading time (Raphael, 2026-12-15: "I couldn't read it"): 1 s per 15 characters, 4 s at least; a tap closes it.
+    LaunchedEffect(toast) { toast?.let { delay(readMs(it)); toast = null } }
 
     // ---- Gogo's animation: every animation plays once, then the next one is picked.
     var t by remember { mutableFloatStateOf(0f) }
@@ -1154,6 +1155,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         toast?.let {
             Text(rich(it, HudBrown), fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp,
                 modifier = Modifier.align(Alignment.TopEnd).padding(top = 64.dp, end = 72.dp).widthIn(max = 340.dp).clip(RoundedCornerShape(14.dp))
+                    .clickable { toast = null }
                     .background(HudParch.copy(alpha = 0.97f)).border(2.dp, HudGoldLine, RoundedCornerShape(14.dp)).padding(horizontal = 16.dp, vertical = 6.dp))
         }
 
@@ -1162,3 +1164,6 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
     }
     }
 }
+
+/** How long a short hint stays: 1 s per 15 characters of text (bold marks not counted), 4 s at least. */
+fun readMs(text: String): Long = maxOf(4_000L, text.replace("**", "").length * 1_000L / 15)
