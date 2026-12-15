@@ -650,7 +650,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
             panel == "settings" -> SettingsPanel(save, onChanged = { changed() },
                 onTestSteps = { Steps.addTest(ctx, save, 1_000); changed(); toast = "+1,000 test steps" },
                 onFinishStudy = { Study.finishNow(ctx); study = Study.get(ctx); panel = ""; tryCheckIn() },
-                onNewGame = { save.wipe(); Steps.take(ctx); Study.clear(ctx); study = Study.get(ctx); panel = ""; decorate = false; searching = false
+                onNewGame = { save.wipe(); Steps.reset(ctx); Study.clear(ctx); study = Study.get(ctx); panel = ""; decorate = false; searching = false
                     changed(); play(Anim.WAVE); say("intro") { save.tutorial = Tutorial.STUDY; changed() } }) { panel = "" }
             panel == "list" -> {
                 val goals = Goals.list(ctx, save)

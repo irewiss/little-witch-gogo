@@ -18,6 +18,9 @@ object Steps {
     /** The check-in showed these steps: clear them. */
     fun take(ctx: Context) = prefs(ctx).edit().putLong("pending", 0).putLong("pendingDayOne", 0).apply()
 
+    /** New game: forget everything, so only steps walked from now on count. */
+    fun reset(ctx: Context) = prefs(ctx).edit().clear().apply()
+
     /** Test tool: steps as if walked now. */
     fun addTest(ctx: Context, save: Save, n: Long) {
         val p = prefs(ctx)
@@ -35,7 +38,7 @@ object Steps {
      * [hc]: Health Connect's steps per day, or null. The first sync ever sets the starting point and credits nothing.
      */
     @Synchronized
-    fun sync(ctx: Context, save: Save, counter: Long?, hc: Map<String, Long>?) {
+    fun sync(ctx: Context, save: Save, counter: Long?, hcRaw: Map<String, Long>?) {
         val p = prefs(ctx)
         val e = p.edit()
         val today = dayKey()
@@ -52,8 +55,25 @@ object Steps {
         }
         if (first) {
             // Steps walked before the game was installed are not credited: a fresh start.
-            stepsToday = hc?.get(today) ?: 0L
+            stepsToday = 0L
             savedDay = today
+        }
+        // Baseline: Health Connect's total for the first day at the moment the game started (existing saves: none).
+        // Nothing before it counts. If Health Connect isn't readable yet, it is set at the first successful read.
+        if (first) p.edit().putBoolean("baseDone", false).apply()
+        if (!p.getBoolean("baseDone", true) && hcRaw != null) {
+            p.edit().putBoolean("baseDone", true).putString("baseDay", today)
+                .putLong("baseHc", ((hcRaw[today] ?: 0L) - stepsToday).coerceAtLeast(0)).apply()
+        }
+        val baseDay = p.getString("baseDay", null)
+        val baseHc = p.getLong("baseHc", 0)
+        val hc = hcRaw?.mapValues { (k, v) ->
+            when {
+                baseDay == null -> v
+                k < baseDay -> 0L
+                k == baseDay -> (v - baseHc).coerceAtLeast(0)
+                else -> v
+            }
         }
         val dayChanged = savedDay != today
         if (dayChanged) {
