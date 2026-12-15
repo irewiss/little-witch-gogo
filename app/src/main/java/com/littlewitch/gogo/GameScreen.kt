@@ -13,7 +13,12 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -59,6 +64,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
+import android.view.HapticFeedbackConstants
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
@@ -125,7 +132,8 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
     var goTo by remember { mutableStateOf<Place?>(null) }
     var searching by remember { mutableStateOf(false) }
     // On from the start when the game was closed during the tutorial's lantern step.
-    var decorate by remember { mutableStateOf(save.tutorial == Tutorial.LANTERN) }
+    var decorate by remember { mutableStateOf(false) }
+    var menuOpen by remember { mutableStateOf(false) }
     var study by remember { mutableStateOf(Study.get(ctx)) }
     var stepSource by remember { mutableStateOf("checking…") }
     var hcAsk by remember { mutableStateOf(false) }
@@ -190,7 +198,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         if (recap != null || vn != null || searching || decorate || (panel.isNotEmpty() && panel != "walk" && panel != "study")) return
         val tut = save.tutorial
         val s = Study.get(ctx)
-        val due = if (tut < Tutorial.DONE) tut == Tutorial.STUDY && s.state == Study.State.DONE else Game.dueCheckIn(ctx)
+        val due = if (tut < Tutorial.DONE) (tut == Tutorial.STUDY || tut == Tutorial.STUDY2) && s.state == Study.State.DONE else Game.dueCheckIn(ctx)
         if (!due) return
         panel = ""
         searching = false
@@ -277,6 +285,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
 
     // ---- Tutorial start (or its last step again, if the game was closed during it).
     LaunchedEffect(Unit) {
+        if (save.tutorial in 3..4) { save.tutorial = Tutorial.RUNES; changed() }  // old search steps
         if (save.tutorial == Tutorial.END) { delay(500); finishTutorial() }
         if (save.tutorial == Tutorial.INTRO) {
             delay(700)
@@ -290,7 +299,15 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
     val spots = crystalSpots(place)
     val allMask = (1 shl spots.size) - 1
     val foundMask = save.found(place.id)
-    val placing = sensedHere && foundMask == allMask
+    // A charged circle: its runes glow and wait for the player's line (Raphael, 2026-12-15).
+    val placing = sensedHere
+    var runeProg by remember(place.id) { mutableIntStateOf(0) }
+    var finger by remember { mutableStateOf<Offset?>(null) }
+    var tracing by remember { mutableStateOf(false) }
+    val view = LocalView.current
+    val density = LocalDensity.current
+    /** Scenes stay dusty until their circle wakes; then the dust blows away (placeholder until the dusty paintings). */
+    val dustA by animateFloatAsState(if (sceneDef != null && !save.circleDone(place.id)) 1f else 0f, tween(2400), label = "dust")
     var searchT0 by remember { mutableFloatStateOf(0f) }
     /** Where Gogo stands when not on her usual spot: at a crystal she picks up (Raphael, 2026-12-14). */
     var stand by remember { mutableStateOf<Pt?>(null) }
@@ -328,44 +345,30 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
             val opened = sd.opens?.let { World.scene(it) }
             opened?.let { save.openScene(it.place.id) }
             changed()
-            if (save.tutorial == Tutorial.CIRCLE) {
-                save.addFurniture("firefly_lantern")
-                vn = Dialogue.block(ctx, "tutorial_circle") + Dialogue.block(ctx, "tutorial_lantern")
-                vnThen = { save.tutorial = Tutorial.LANTERN; decorate = true; changed() }
+            if (save.tutorial == Tutorial.RUNES) {
+                vn = Dialogue.block(ctx, "tutorial_circle")
+                vnThen = { save.tutorial = Tutorial.STUDY2; changed() }
             } else {
                 if (opened != null) goTo = opened.place else toast = "The crystals are on the circle."
             }
         }
     }
 
+    /** A touch at [o] on the next rune joins it; the last one wakes the circle. */
+    fun runeAt(layout: SceneLayout, o: Offset): Boolean {
+        val i = Runes.next(place, runeProg) ?: return false
+        val snap = with(density) { 44.dp.toPx() }
+        if (!Runes.hits(layout, place, i, o, snap)) return false
+        runeProg++
+        view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+        Sfx.play(R.raw.sfx_found, 0.5f)
+        if (Runes.done(place, runeProg)) { tracing = false; finger = null; view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS); placeCrystals() }
+        return true
+    }
+
     fun tapScene(layout: SceneLayout, o: Offset) {
         val ix = layout.ix(o.x); val iy = layout.iy(o.y)
-        if (searching && sensedHere) {
-            val r = place.height * 0.06f
-            spots.forEachIndexed { i, s ->
-                if (foundMask and (1 shl i) == 0 && kotlin.math.hypot(ix - s.x, iy - s.y) < r * 1.3f) {
-                    val m = foundMask or (1 shl i)
-                    save.setFound(place.id, m)
-                    searchT0 = t
-                    // She appears where the crystal was and picks it up, then goes back to her spot.
-                    stand = Pt(s.x, s.y + place.height * 0.03f)
-                    play(Anim.FIND_RED) { stand = null }
-                    Sfx.play(R.raw.sfx_found)
-                    if (m == allMask) {
-                        searching = false
-                        if (save.tutorial == Tutorial.SEARCH) save.tutorial = Tutorial.CIRCLE
-                        else toast = "All the red crystals! Tap the magic circle."
-                    }
-                    changed()
-                    return
-                }
-            }
-            return
-        }
-        if (placing) {
-            val dx = (ix - place.circle.x) / place.circleRx; val dy = (iy - place.circle.y) / place.circleRy
-            if (dx * dx + dy * dy <= 1.4f) { placeCrystals(); return }
-        }
+        if (placing && runeAt(layout, o)) return
         if (decorate) {
             place.slots.filter { Game.slotOpen(save, it) && (save.tutorial >= Tutorial.DONE || it.id == "mantel") }.forEach { s ->
                 if (kotlin.math.hypot(ix - s.at.x, iy - (s.at.y - s.h / 2)) < maxOf(s.h * 0.7f, place.height * 0.06f)) { panel = "slot:${s.id}"; return }
@@ -392,13 +395,23 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         val gogoLayout = if (standAt != null) SceneLayout(screen, place.copy(gogoFeet = standAt), panX) else layout
         val layoutNow by rememberUpdatedState(layout)
         val tapNow by rememberUpdatedState<(Offset) -> Unit>({ o -> tapScene(layoutNow, o) })
+        val runeNow by rememberUpdatedState<(Offset) -> Boolean>({ o -> runeAt(layoutNow, o) })
+        val placingNow by rememberUpdatedState(placing)
         val tod = remember(resumes) { timeOfDayNow() }
 
         // ---- The Scene.
         val b = bg
         if (b != null) Canvas(Modifier.fillMaxSize()
             .pointerInput(place.id, screen) {
-                detectHorizontalDragGestures { _, amount -> panX = (panX - amount / layoutNow.scale).coerceIn(0f, layoutNow.maxPan) }
+                // A drag that starts on the next rune of a charged circle draws; any other drag pans the Scene.
+                detectDragGestures(
+                    onDragStart = { o -> tracing = placingNow && runeNow(o); if (tracing) finger = o },
+                    onDragEnd = { tracing = false; finger = null },
+                    onDragCancel = { tracing = false; finger = null },
+                ) { change, amount ->
+                    if (tracing) { finger = change.position; runeNow(change.position) }
+                    else panX = (panX - amount.x / layoutNow.scale).coerceIn(0f, layoutNow.maxPan)
+                }
             }
             .pointerInput(place.id, screen) { detectTapGestures(onTap = { tapNow(it) }) }) {
             val sh = shown
@@ -426,23 +439,20 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                         drawLine(Color.White, Offset(c.x, c.y - r * 0.5f), Offset(c.x, c.y + r * 0.5f), 4f)
                     }
                 }
-                // Red crystals hidden in the Scene while searching: small and half blended in; after 10 s they glow.
-                if (searching && sensedHere) {
-                    val size = place.height * 0.06f * layout.scale
-                    spots.forEachIndexed { i, s ->
-                        if (foundMask and (1 shl i) != 0) return@forEachIndexed
-                        val c = layout.pt(s)
-                        if (t - searchT0 > GLOW_AFTER_S) {
-                            val g = 0.5f + 0.5f * sin(t * 4f + i)
-                            drawCircle(Brush.radialGradient(listOf(CrystalRed.copy(alpha = 0.55f * g), Color.Transparent), c, size * 1.6f),
-                                size * 1.6f, c, blendMode = BlendMode.Screen)
-                        }
-                        drawImage(crystalImg, IntOffset.Zero, IntSize(crystalImg.width, crystalImg.height),
-                            IntOffset((c.x - size / 2).roundToInt(), (c.y - size / 2).roundToInt()), IntSize(size.roundToInt(), size.roundToInt()),
-                            alpha = 0.8f, filterQuality = FilterQuality.High)
-                    }
+                with(Runes) {
+                    drawDust(layout, place, dustA, t)
+                    if (placing) drawRunes(layout, place, runeProg, finger, t)
                 }
             })
+        }
+
+        // ---- Faint arrows at the edges of a wide Scene: it can be swiped (Raphael, 2026-12-15).
+        if (bg != null && layout.maxPan > 1f && recap == null && vn == null && panel.isEmpty() && !dim && !tracing) {
+            val a = 0.12f + 0.22f * (0.5f + 0.5f * sin(t * 1.6f))
+            if (panX > 4f) Text("‹", color = HudCream.copy(alpha = a), fontSize = 64.sp, fontWeight = FontWeight.Bold,
+                modifier = Modifier.align(Alignment.CenterStart).padding(start = 6.dp))
+            if (panX < layout.maxPan - 4f) Text("›", color = HudCream.copy(alpha = a), fontSize = 64.sp, fontWeight = FontWeight.Bold,
+                modifier = Modifier.align(Alignment.CenterEnd).padding(end = 6.dp))
         }
 
         // ---- HUD (fades; hidden while searching).
@@ -454,13 +464,22 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                 val goals = Goals.list(ctx, save)
                 HudButton("Gogo's To-Go List!", Modifier.align(Alignment.TopStart).padding(10.dp), big = true, dot = goals.any { it.done(ctx, save) },
                     glow = goals.any { it.done(ctx, save) } || save.listSig(goals) != save.listSeen) { panel = "list" }
-                Column(Modifier.align(Alignment.TopEnd).padding(top = 6.dp, end = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Medallion(R.drawable.ui_ic_progress, "Map", size = 52.dp) { panel = "map" }
-                    Medallion(R.drawable.ui_ic_craft, "Make", size = 52.dp) { panel = "craft" }
-                    Medallion(R.drawable.ui_ic_book_open, "Decorate", size = 52.dp) { decorate = true }
-                    Medallion(R.drawable.ui_ic_bag, "Album", size = 52.dp) { panel = "album" }
-                    Medallion(R.drawable.ui_ic_grimoire, "Journal", size = 52.dp) { panel = "journal" }
-                    Medallion(R.drawable.ui_ic_settings, "Settings", size = 52.dp) { panel = "settings" }
+                // The menu hides in a parchment roll peeking from the right edge; a tap unrolls it (Raphael, 2026-12-15).
+                // It glows until it has been opened once (first-press rule).
+                if (!menuOpen) MenuTab(Modifier.align(Alignment.TopEnd).padding(top = 8.dp), glow = !save.p.getBoolean("menuSeen", false)) {
+                    menuOpen = true; save.p.edit().putBoolean("menuSeen", true).apply()
+                }
+                if (menuOpen) Box(Modifier.fillMaxSize().clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { menuOpen = false })
+                AnimatedVisibility(menuOpen, Modifier.align(Alignment.TopEnd).padding(top = 4.dp),
+                    enter = expandHorizontally(expandFrom = Alignment.End) + fadeIn(), exit = shrinkHorizontally(shrinkTowards = Alignment.End) + fadeOut()) {
+                    MenuRoll {
+                        Medallion(R.drawable.ui_ic_progress, "Map", size = 52.dp) { menuOpen = false; panel = "map" }
+                        Medallion(R.drawable.ui_ic_craft, "Make", size = 52.dp) { menuOpen = false; panel = "craft" }
+                        Medallion(R.drawable.ui_ic_book_open, "Decorate", size = 52.dp) { menuOpen = false; decorate = true }
+                        Medallion(R.drawable.ui_ic_bag, "Album", size = 52.dp) { menuOpen = false; panel = "album" }
+                        Medallion(R.drawable.ui_ic_grimoire, "Journal", size = 52.dp) { menuOpen = false; panel = "journal" }
+                        Medallion(R.drawable.ui_ic_settings, "Settings", size = 52.dp) { menuOpen = false; panel = "settings" }
+                    }
                 }
             }
             // Witchcraft level, centred between the big To-Go List button and the menu column.
@@ -481,21 +500,15 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                     HudButton("👣 ${"%,d".format(Steps.today(ctx))}" + (if (waiting) " ›" else ""),
                         Modifier.align(Alignment.CenterVertically), glow = waiting) { panel = "walk" }
                 }
-                if (tut == Tutorial.STUDY || tut >= Tutorial.DONE) HudButton("Study", big = true, glow = tut == Tutorial.STUDY) { panel = "study" }
+                if (tut == Tutorial.STUDY || tut == Tutorial.STUDY2 || tut >= Tutorial.DONE) HudButton("Study", big = true, glow = tut == Tutorial.STUDY || tut == Tutorial.STUDY2) { panel = "study" }
             }
             if (study.state == Study.State.DONE) HudButton("See her finds ›", Modifier.align(Alignment.BottomEnd).padding(12.dp), big = true, glow = true) {
                 decorate = false; searching = false; tryCheckIn()
             }
             // Crystals Gogo senses: here (search), or elsewhere (go there).
-            if (sensedHere && !placing && (tut == Tutorial.SENSE || tut == Tutorial.SEARCH || tut >= Tutorial.DONE)) {
-                HudButton("Search for red crystals", Modifier.align(Alignment.BottomCenter).padding(bottom = 96.dp), big = true, glow = tut == Tutorial.SENSE) {
-                    searching = true; searchT0 = t; play(Anim.MAGNIFY)
-                    if (save.tutorial == Tutorial.SENSE) save.tutorial = Tutorial.SEARCH
-                    changed()
-                }
-            } else if (tut >= Tutorial.DONE) {
+            if (!placing && tut >= Tutorial.DONE) {
                 Game.sensable(save).firstOrNull { it.place.id != place.id }?.let { other ->
-                    HudButton("Gogo senses red crystals in ${other.place.name} ›", Modifier.align(Alignment.TopStart).padding(start = 10.dp, top = 66.dp)) { teleport(other.place) }
+                    HudButton("A magic circle is awake in ${other.place.name} ›", Modifier.align(Alignment.TopStart).padding(start = 10.dp, top = 66.dp)) { teleport(other.place) }
                 }
             }
             if (decorate && tut >= Tutorial.DONE) HudButton("Done decorating", Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp)) { decorate = false }
@@ -520,26 +533,16 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
             }
         }
 
-        // Searching: just the count.
-        if (searching) {
-            Text("Find the red crystals · ${Integer.bitCount(foundMask)} / ${spots.size}", color = HudBrown, fontFamily = Cormorant,
-                fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.align(Alignment.TopCenter).padding(top = 12.dp)
-                    .clip(RoundedCornerShape(12.dp)).background(HudParch.copy(alpha = 0.95f)).border(2.dp, HudGoldLine, RoundedCornerShape(12.dp)).padding(horizontal = 14.dp, vertical = 4.dp))
-            Text("Swipe to look around", color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp,
-                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp).clip(RoundedCornerShape(12.dp))
-                    .background(HudParch.copy(alpha = 0.9f)).border(2.dp, HudGoldLine, RoundedCornerShape(12.dp)).padding(horizontal = 16.dp, vertical = 4.dp))
-        }
-
         // ---- The Study session.
         if (studying && recap == null) {
-            val firstStudy = save.tutorial == Tutorial.STUDY
+            val firstStudy = save.tutorial == Tutorial.STUDY || save.tutorial == Tutorial.STUDY2
             Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 92.dp).width(if (firstStudy) 420.dp else 320.dp).clip(RoundedCornerShape(14.dp))
                 .background(HudParch.copy(alpha = 0.95f)).border(2.dp, HudGoldLine, RoundedCornerShape(14.dp))
                 .padding(horizontal = 14.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 if (firstStudy) {
                     // Raphael, 2026-12-15: the explanation window covered this panel; it now lives inside it.
                     Body("Gogo is gathering **Ley energy**!", center = true)
-                    Body("It opens **ley lines** to new places.", center = true)
+                    Body(if (save.tutorial == Tutorial.STUDY) "It wakes the **magic circle**." else "It grows the **ley line** to **Mouhtsue**.", center = true)
                     Body("→ Watch the **Ley energy** bar below fill!", center = true)
                     Spacer(Modifier.height(6.dp))
                 }
@@ -568,14 +571,14 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
 
         // ---- Tutorial window (left, never over the control it points to).
         // During the tutorial Study, the explanation sits inside the Study panel (no window on top of it).
-        val tutText = if (tut == Tutorial.STUDY && studying) null else Tutorial.text(tut)
-        val tutShow = tutText != null && free && !searching && !(tut == Tutorial.STUDY && study.state != Study.State.NONE && !studying) &&
-            !(tut == Tutorial.CIRCLE && !placing)
+        val tutText = if ((tut == Tutorial.STUDY || tut == Tutorial.STUDY2) && studying) null else Tutorial.text(tut)
+        val tutShow = tutText != null && free && !searching && !((tut == Tutorial.STUDY || tut == Tutorial.STUDY2) && study.state != Study.State.NONE && !studying) &&
+            !(tut == Tutorial.RUNES && !placing)
         if (tutShow && tutText != null) {
             // LAYOUT RULE (Raphael, 2026-12-15: windows must never overlap). Tutorial windows sit in a top corner,
             // sized to their text. The bottom of the screen (Search button, magic circle, Study panel, Ley bar,
             // Study button) and the right-hand menu stay clear. The lantern's spot is on the left: that one goes right.
-            val side = if (tut == Tutorial.LANTERN) Alignment.TopEnd else Alignment.TopStart
+            val side = Alignment.TopStart
             val rows = tutText.sumOf { (it.replace("**", "").length + 37) / 38 }
             ScrollWindow(Modifier.align(side).padding(horizontal = 8.dp, vertical = 6.dp).width(460.dp)
                 .height((60 + rows * 23 + tutText.size * 4).dp), padV = 16.dp) {
@@ -588,7 +591,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
             panel == "menu" -> MenuPanel({ id -> panel = ""; if (id == "decorate") decorate = true else panel = id }) { panel = "" }
             panel.startsWith("mapIntro:") -> MapScreen(save, place, onTeleport = {}, onDestination = {},
                 intro = "Your Study gathered **Ley energy**!\nIt grows the **ley line** toward **Mouhtsue**.\n→ Walk or study to open new places!",
-                introFrom = panel.removePrefix("mapIntro:").toLongOrNull() ?: 0L) { panel = ""; save.p.edit().putBoolean("mapHelp", true).apply(); say("tutorial_sense") }
+                introFrom = panel.removePrefix("mapIntro:").toLongOrNull() ?: 0L) { panel = ""; save.p.edit().putBoolean("mapHelp", true).apply(); finishTutorial() }
             panel == "map" -> {
                 LaunchedEffect(Unit) {
                     if (!save.p.getBoolean("mapHelp", false)) {
@@ -644,7 +647,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                         Goals.Go.SEARCH -> { Game.sensable(save).firstOrNull()?.let { if (it.place.id != place.id) teleport(it.place) }; "" }
                     } }) { panel = "" }
             }
-            panel == "study" -> StudyPick(tut < Tutorial.DONE, onPick = { m ->
+            panel == "study" -> StudyPick(when (tut) { Tutorial.STUDY -> Tutorial.STUDY_S; Tutorial.STUDY2 -> Tutorial.STUDY2_S; else -> null }, onPick = { m ->
                 Study.start(ctx, m); study = Study.get(ctx); panel = ""; Touch.last = SystemClock.uptimeMillis(); play(Anim.READING)
             }) { panel = "" }
             panel == "walk" -> WalkPanel(save, Steps.today(ctx), Steps.pending(ctx), stepSource,
@@ -655,11 +658,6 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
             panel.startsWith("slot:") -> place.slots.firstOrNull { it.id == panel.removePrefix("slot:") }?.let { s ->
                 FurniturePick(save, s, onPick = { r ->
                     save.place(s.id, r.id); save.bump("placed"); panel = ""; changed(); play(Anim.CHEER); Sfx.play(R.raw.sfx_found)
-                    if (save.tutorial == Tutorial.LANTERN) {
-                        decorate = false
-                        save.tutorial = Tutorial.END
-                        finishTutorial()
-                    }
                 }) { panel = "" }
             }
         }
@@ -695,7 +693,11 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                 recap = null
                 changed()
                 if (save.tutorial == Tutorial.STUDY) {
-                    save.tutorial = Tutorial.SENSE; changed()
+                    // The first Study woke the Atelier's circle.
+                    save.tutorial = Tutorial.RUNES; changed()
+                    say("tutorial_sense")
+                } else if (save.tutorial == Tutorial.STUDY2) {
+                    // The second one grew the ley line: show it reaching Mouhtsue, then the tutorial ends.
                     panel = "mapIntro:${save.points - r.points}"
                 } else if (r.levelAfter > r.levelBefore) toast = "Witchcraft level ${r.levelAfter}: new recipes and decoration spots!"
             }

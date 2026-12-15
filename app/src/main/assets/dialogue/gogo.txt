@@ -36,11 +36,11 @@
 
 === tutorial_sense
 (surprised)
-[She feels red crystals hidden in the Atelier. She asks the player to help find them.]
+[The Atelier is dusty and abandoned. The Study woke its magic circle: red crystals sleep in its runes. She asks the player to draw a line through them.]
 
 === tutorial_circle
 (thinking)
-[The crystals are on the magic circle: a path opens to the next Scene (the Glowing Cave).]
+[The circle wakes, the dust blows away, and the portal to the Glowing Cave opens. One more Study will open the ley line to Mouhtsue.]
 
 === tutorial_lantern
 (cheeky)

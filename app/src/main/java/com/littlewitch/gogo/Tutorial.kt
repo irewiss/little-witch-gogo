@@ -7,12 +7,12 @@ package com.littlewitch.gogo
  * time it comes up.
  */
 object Tutorial {
+    // Raphael, 2026-12-15: the Atelier starts dusty. Study 30 s wakes its magic circle; the player draws through its
+    // runes; the dust blows away and the Glowing Cave opens; Study 1 min opens the ley line to Mouhtsue.
     const val INTRO = 0
     const val STUDY = 1
-    const val SENSE = 2
-    const val SEARCH = 3
-    const val CIRCLE = 4
-    const val LANTERN = 5
+    const val RUNES = 2
+    const val STUDY2 = 5
     const val END = 6
     const val DONE = 7
 
@@ -21,24 +21,24 @@ object Tutorial {
     /** Mouhtsue is reached at the end of the tutorial. */
     val ARRIVAL: Loc get() = World.MOUHTSUE
 
+    /** The second tutorial Study: one minute. */
+    const val STUDY2_S = 60
+
     fun text(step: Int): List<String>? = when (step) {
         STUDY -> listOf(
             "Gogo **studies** while you put your phone down!",
-            "Studying fills her **Ley energy** bar.",
+            "Studying gathers **Ley energy**.",
             "→ Tap **Study** and start a 30-second session.",
         )
-        SENSE -> listOf(
-            "Gogo senses **red crystals** hidden in the Atelier!",
-            "Swipe to look around the room.",
-            "→ Tap **Search**, then tap the 3 crystals.",
+        RUNES -> listOf(
+            "The **magic circle** woke up!",
+            "**Red crystals** sleep in its **runes**.",
+            "→ Draw one line through the glowing runes.",
         )
-        CIRCLE -> listOf(
-            "You found all 3 **red crystals**!",
-            "→ Tap the **magic circle** to place them.",
-        )
-        LANTERN -> listOf(
-            "Gogo made a **Firefly lantern**!",
-            "→ Tap the glowing **+** to place it.",
+        STUDY2 -> listOf(
+            "The **Glowing Cave** is open!",
+            "More **Ley energy** opens the **ley line** to **Mouhtsue**.",
+            "→ Tap **Study** for 1 minute.",
         )
         else -> null
     }

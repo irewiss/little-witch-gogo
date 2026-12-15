@@ -19,7 +19,7 @@ object Goals {
             Kind.CRAFT -> "Make something with Gogo"
             Kind.PLACE -> "Place a decoration at home"
             Kind.TELEPORT -> "Visit another place on the map"
-            Kind.SEARCH -> "Find the red crystals Gogo senses"
+            Kind.SEARCH -> "Wake a magic circle"
         }
         fun progress(ctx: Context, save: Save): Long = when (kind) {
             Kind.STEPS -> Steps.today(ctx)
