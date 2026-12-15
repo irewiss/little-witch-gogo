@@ -77,6 +77,10 @@ import kotlinx.coroutines.withContext
  *
  * @param hole the lit target in screen pixels (null: nothing to press, so the veil only dims while the window is open)
  * @param closed true when this lesson was already dismissed (the window is not shown again)
+ * @param handsOff the last line is an instruction to stop touching the phone, so it is no button: [onClosed] runs
+ *   as soon as it has been typed, and the window stays until the caller removes it
+ * @param autoMs the lines come by themselves, one every [autoMs] ms, with no tap and no closing button (the
+ *   player has been told to leave the phone alone); taps go through to the game
  */
 @Composable
 fun GuideLesson(
@@ -86,6 +90,8 @@ fun GuideLesson(
     expr: String = "cheeky",
     closed: Boolean = false,
     oval: Boolean = true,
+    handsOff: Boolean = false,
+    autoMs: Long? = null,
     onClosed: () -> Unit,
 ) {
     val ctx = LocalContext.current
@@ -102,6 +108,11 @@ fun GuideLesson(
     }
     val lineDone = typed >= plainLen
     val last = shown >= lines.size
+    if (autoMs != null) LaunchedEffect(lines) {
+        while (shown < lines.size) { delay(autoMs); Sfx.play(if (shown % 2 == 0) R.raw.sfx_page1 else R.raw.sfx_page2, 0.5f); typed = 0; shown += 1 }
+    }
+    val tapNext = autoMs == null
+    if (handsOff) LaunchedEffect(last, lineDone) { if (last && lineDone) onClosed() }
     val screenW = LocalConfiguration.current.screenWidthDp
 
     if (isClosed) {
@@ -111,17 +122,17 @@ fun GuideLesson(
     }
     // While the window is open: tap anywhere = next line. Everything else stays untouched.
     Box(Modifier.fillMaxSize()
-        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
+        .then(if (!tapNext) Modifier else Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
             if (lineDone && !last) { Sfx.play(if (shown % 2 == 0) R.raw.sfx_page1 else R.raw.sfx_page2, 0.5f); shown += 1; typed = 0 }
-        }) {
+        })) {
         // No target: no dim either (a dark screen looked broken, Raphael 2026-12-15).
         if (hole != null) Veil(hole, blockOutside = false, oval = oval)
         ScrollWindow(Modifier.align(align).padding(horizontal = 8.dp, vertical = 6.dp)
             .width((screenW * 0.38f).dp.coerceAtMost(330.dp)).animateContentSize()
             // Taps on the window itself count as "next" too (the click above is on the parent).
-            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
+            .then(if (!tapNext) Modifier else Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
                 if (lineDone && !last) { Sfx.play(if (shown % 2 == 0) R.raw.sfx_page1 else R.raw.sfx_page2, 0.5f); shown += 1; typed = 0 }
-            },
+            }),
             roller = 22.dp, padH = 16.dp, padV = 18.dp, wrap = true) {
             Row(verticalAlignment = Alignment.Top) {
                 face?.let { f ->
@@ -141,7 +152,7 @@ fun GuideLesson(
                         val text = lines[i]
                         val isObjective = text.startsWith("→") && i == lines.lastIndex
                         val n = if (i < shown - 1) Int.MAX_VALUE else typed
-                        if (isObjective) {
+                        if (isObjective && !handsOff && autoMs == null) {
                             if (lineDone) ObjectiveButton(text) { isClosed = true; onClosed() }
                             else Text(richUpTo(text, n), fontSize = 15.sp, lineHeight = 19.sp)
                         } else {
@@ -150,12 +161,12 @@ fun GuideLesson(
                         Spacer(Modifier.height(3.dp))
                     }
                     // A small pulsing arrow says "tap to go on" once the line is read.
-                    if (lineDone && !last) {
+                    if (lineDone && !last && tapNext) {
                         val pulse by rememberInfiniteTransition(label = "next").animateFloat(0.3f, 1f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "next")
                         Text("tap ▾", color = HudBrown.copy(alpha = pulse), fontSize = 13.sp, modifier = Modifier.align(Alignment.End))
                     }
                     // A lesson whose last line is not an objective still needs a way to close.
-                    if (last && lineDone && !lines.last().startsWith("→")) {
+                    if (last && lineDone && tapNext && !handsOff && !lines.last().startsWith("→")) {
                         ObjectiveButton("→ Got it!") { isClosed = true; onClosed() }
                     }
                 }
