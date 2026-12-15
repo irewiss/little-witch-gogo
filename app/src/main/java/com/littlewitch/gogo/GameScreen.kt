@@ -143,11 +143,11 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
     /** The tutorial step whose guided lesson window the player has already dismissed (its spotlight may stay). */
     var guideDone by remember { mutableIntStateOf(-1) }
     /** First-use lessons after the tutorial (Guide.kt): targets register their bounds; a lesson is seen once its target is pressed. */
-    val spots = remember { androidx.compose.runtime.mutableStateMapOf<String, Rect>() }
+    val guideSpots = remember { androidx.compose.runtime.mutableStateMapOf<String, Rect>() }
     var guideVer by remember { mutableIntStateOf(0) }
-    fun Modifier.spot(k: String): Modifier = this.onGloballyPositioned { spots[k] = it.boundsInRoot() }
-    fun seen(id: String) = save.p.getBoolean("g_$id", false)
-    fun markSeen(id: String) { if (!seen(id)) { save.p.edit().putBoolean("g_$id", true).apply(); guideVer++ } }
+    fun Modifier.spot(k: String): Modifier = this.onGloballyPositioned { guideSpots[k] = it.boundsInRoot() }
+    fun gSeen(id: String) = save.p.getBoolean("g_$id", false)
+    fun gMark(id: String) { if (!gSeen(id)) { save.p.edit().putBoolean("g_$id", true).apply(); guideVer++ } }
     var toast by remember { mutableStateOf<String?>(null) }
     /** A place that just opened: the window offers to go there (Raphael, 2026-12-14). */
     var goTo by remember { mutableStateOf<Place?>(null) }
@@ -426,7 +426,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         val ix = layout.ix(o.x); val iy = layout.iy(o.y)
         // Gogo's study desk: a timed Study (the commitment mode).
         if (!decorate && study.state == Study.State.NONE) place.slots.firstOrNull { save.placed(it.id) == "study_desk" }?.let { s ->
-            if (kotlin.math.abs(ix - s.at.x) < s.h * 1.0f && iy in (s.at.y - s.h)..(s.at.y + s.h * 0.1f)) { markSeen("desk"); panel = "study"; return }
+            if (kotlin.math.abs(ix - s.at.x) < s.h * 1.0f && iy in (s.at.y - s.h)..(s.at.y + s.h * 0.1f)) { gMark("desk"); panel = "study"; return }
         }
         // A charged circle: a tap on it opens the rune mini-game.
         if (placing) {
@@ -545,19 +545,19 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                 // The menu: a column of cream medallions on the right (the beige UI Raphael prefers).
                 val goals = Goals.list(ctx, save)
                 HudButton("Gogo's To-Go List!", Modifier.align(Alignment.TopStart).padding(10.dp).spot("list"), big = true, dot = goals.any { it.done(ctx, save) },
-                    glow = goals.any { it.done(ctx, save) } || save.listSig(goals) != save.listSeen) { markSeen("list"); panel = "list" }
+                    glow = goals.any { it.done(ctx, save) } || save.listSig(goals) != save.listSeen) { gMark("list"); panel = "list" }
                 // The menu hides in a parchment roll peeking from the right edge; a tap unrolls it (Raphael, 2026-12-15).
                 // It glows until it has been opened once (first-press rule).
                 if (!menuOpen) MenuTab(Modifier.align(Alignment.TopEnd).padding(top = 8.dp).spot("menutab"), glow = !save.p.getBoolean("menuSeen", false)) {
-                    menuOpen = true; markSeen("menu"); save.p.edit().putBoolean("menuSeen", true).apply()
+                    menuOpen = true; gMark("menu"); save.p.edit().putBoolean("menuSeen", true).apply()
                 }
                 if (menuOpen) Box(Modifier.fillMaxSize().clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { menuOpen = false })
                 AnimatedVisibility(menuOpen, Modifier.align(Alignment.TopEnd).padding(top = 4.dp),
                     enter = expandHorizontally(expandFrom = Alignment.End) + fadeIn(), exit = shrinkHorizontally(shrinkTowards = Alignment.End) + fadeOut()) {
                     MenuRoll {
-                        Medallion(R.drawable.ui_ic_progress, "Map", size = 52.dp, modifier = Modifier.spot("map")) { menuOpen = false; markSeen("map"); panel = "map" }
+                        Medallion(R.drawable.ui_ic_progress, "Map", size = 52.dp, modifier = Modifier.spot("map")) { menuOpen = false; gMark("map"); panel = "map" }
                         Medallion(R.drawable.ui_ic_craft, "Make", size = 52.dp) { menuOpen = false; panel = "craft" }
-                        Medallion(R.drawable.ui_ic_book_open, "Decorate", size = 52.dp, modifier = Modifier.spot("decorate")) { menuOpen = false; markSeen("decorate"); decorate = true }
+                        Medallion(R.drawable.ui_ic_book_open, "Decorate", size = 52.dp, modifier = Modifier.spot("decorate")) { menuOpen = false; gMark("decorate"); decorate = true }
                         Medallion(R.drawable.ui_ic_bag, "Album", size = 52.dp) { menuOpen = false; panel = "album" }
                         Medallion(R.drawable.ui_ic_grimoire, "Journal", size = 52.dp) { menuOpen = false; panel = "journal" }
                         Medallion(R.drawable.ui_ic_settings, "Settings", size = 52.dp) { menuOpen = false; panel = "settings" }
@@ -580,7 +580,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                     val waiting = Steps.pending(ctx) >= Game.WALK_MIN
                     // Short labels: this row must end left of the Ley bar (layout rule, 2026-12-15).
                     HudButton("👣 ${"%,d".format(Steps.today(ctx))}" + (if (waiting) " ›" else ""),
-                        Modifier.align(Alignment.CenterVertically).spot("steps"), glow = waiting) { if (waiting) markSeen("steps"); panel = "walk" }
+                        Modifier.align(Alignment.CenterVertically).spot("steps"), glow = waiting) { if (waiting) gMark("steps"); panel = "walk" }
                 }
             }
             if (study.state == Study.State.DONE) HudButton("See her finds ›", Modifier.align(Alignment.BottomEnd).padding(12.dp), big = true, glow = true) {
@@ -645,21 +645,21 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                 val c = layout.pt(Pt(s.at.x, s.at.y - s.h / 2)); val r = s.h * layout.scale * 0.55f
                 Rect(c.x - r * 1.3f, c.y - r, c.x + r * 1.3f, c.y + r)
             }
-            class L(val id: String, val lines: List<String>, val hole: Rect?, val align: Alignment, val oval: Boolean = false)
+            class GL(val id: String, val lines: List<String>, val hole: Rect?, val align: Alignment, val oval: Boolean = false)
             fun pad(r: Rect?) = r?.let { Rect(it.left - 8f, it.top - 6f, it.right + 8f, it.bottom + 6f) }
             val lessons = listOf(
-                L("list", listOf("**Gogo's To-Go List** has three goals a day.", "Finish them all for a **gift box**!", "→ Open the list."),
-                    if (!seen("list")) pad(spots["list"]) else null, Alignment.CenterStart),
-                L("menu", listOf("The **menu** is hidden in this roll.", "→ Tap it to open."),
-                    if (seen("list") && !seen("menu") && !menuOpen) pad(spots["menutab"]) else null, Alignment.CenterStart),
-                L("map", listOf("The **Map** shows your **ley lines**.", "→ Open the Map."),
-                    if (menuOpen && seen("menu") && !seen("map")) pad(spots["map"]) else null, Alignment.CenterStart),
-                L("decorate", listOf("**Decorate** puts furniture in Gogo's home.", "→ Tap Decorate."),
-                    if (menuOpen && seen("map") && !seen("decorate")) pad(spots["decorate"]) else null, Alignment.CenterStart),
-                L("steps", listOf("Gogo explores while you **walk**.", "→ Tap your steps to see her walk."),
-                    if (waitingWalk && !seen("steps") && !menuOpen) pad(spots["steps"]) else null, Alignment.TopStart),
-                L("desk", listOf("Her **study desk** starts a timed **Study**.", "→ Tap the desk."),
-                    if (!seen("desk") && !menuOpen) deskHole else null, Alignment.TopStart, oval = true),
+                GL("list", listOf("**Gogo's To-Go List** has three goals a day.", "Finish them all for a **gift box**!", "→ Open the list."),
+                    if (!gSeen("list")) pad(guideSpots["list"]) else null, Alignment.CenterStart),
+                GL("menu", listOf("The **menu** is hidden in this roll.", "→ Tap it to open."),
+                    if (gSeen("list") && !gSeen("menu") && !menuOpen) pad(guideSpots["menutab"]) else null, Alignment.CenterStart),
+                GL("map", listOf("The **Map** shows your **ley lines**.", "→ Open the Map."),
+                    if (menuOpen && gSeen("menu") && !gSeen("map")) pad(guideSpots["map"]) else null, Alignment.CenterStart),
+                GL("decorate", listOf("**Decorate** puts furniture in Gogo's home.", "→ Tap Decorate."),
+                    if (menuOpen && gSeen("map") && !gSeen("decorate")) pad(guideSpots["decorate"]) else null, Alignment.CenterStart),
+                GL("steps", listOf("Gogo explores while you **walk**.", "→ Tap your steps to see her walk."),
+                    if (waitingWalk && !gSeen("steps") && !menuOpen) pad(guideSpots["steps"]) else null, Alignment.TopStart),
+                GL("desk", listOf("Her **study desk** starts a timed **Study**.", "→ Tap the desk."),
+                    if (!gSeen("desk") && !menuOpen) deskHole else null, Alignment.TopStart, oval = true),
             )
             lessons.firstOrNull { it.hole != null }?.let { l ->
                 androidx.compose.runtime.key(l.id) { GuideLesson(l.lines, l.hole, l.align, oval = l.oval) {} }
