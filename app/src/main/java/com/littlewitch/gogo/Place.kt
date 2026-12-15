@@ -86,8 +86,8 @@ object Places {
             Slot("mantel", "Mantelpiece", Pt(870f, 560f), 170f),
             Slot("window", "Window ledge", Pt(2200f, 830f), 150f),
             Slot("floor_left", "Floor by the shelves", Pt(1500f, 1190f), 260f),
-            // Raphael's study desk, painted onto the floor left of the circle (1081 x 537 px, base at y 1297); only the study desk can go here.
-            Slot("desk", "Study desk", Pt(1148f, 1297f), 537f),
+            // Raphael's study desk, painted onto the floor left of the circle (shown at 80%: 865 x 430 px, left foot at x 608, base at y 1297); only the study desk can go here.
+            Slot("desk", "Study desk", Pt(1041f, 1297f), 430f),
             Slot("floor_right", "Floor by the rug", Pt(3020f, 1260f), 240f),
         ),
     )
