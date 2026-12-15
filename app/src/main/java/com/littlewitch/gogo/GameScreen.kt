@@ -173,8 +173,15 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         val a = otterAnim
         otterShown = a to withContext(Dispatchers.IO) { SpriteBank.frames(ctx, a) }
     }
+    /** Where Gogo stands to study at her desk: behind it, her feet above its base so the front hides her from the waist down. Null: no desk, she studies where she is. */
+    fun deskStand(): Pt? {
+        if (Study.get(ctx).state != Study.State.RUNNING) return null
+        val s = place.slots.firstOrNull { it.id == "desk" && save.placed(it.id) == "study_desk" } ?: return null
+        return Pt(s.at.x, s.at.y - s.h * 0.74f)
+    }
     fun nextBase(): Anim = when {
         // Not WRITE (desk_write, the "!" idea): Raphael finds it too cartoonish next to the others (2026-12-14).
+        Study.get(ctx).state == Study.State.RUNNING && deskStand() != null -> Anim.STUDY_WRITE
         Study.get(ctx).state == Study.State.RUNNING -> listOf(Anim.READING, Anim.READING, Anim.RESEARCH_THINK).random()
         searching -> Anim.MAGNIFY
         else -> if (Math.random() < 0.25) Anim.IDLE2 else Anim.IDLE
@@ -240,6 +247,8 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
 
     // ---- The Study session ticks while the game is on screen.
     val studying = study.state == Study.State.RUNNING
+    // She sits down at her desk the moment a Study starts.
+    LaunchedEffect(studying) { if (studying && deskStand() != null) play(Anim.STUDY_WRITE) }
     LaunchedEffect(resumed, studying) {
         if (!resumed || !studying) return@LaunchedEffect
         var last = SystemClock.elapsedRealtime()
@@ -422,7 +431,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         }
         // Gogo herself.
         val a = shown?.first ?: anim
-        if (layout.spriteRect(a).contains(o) && a.pokeable) { Sfx.play(R.raw.sfx_tap); play(if (Math.random() < 0.3) Anim.WAVE else Anim.TAP) }
+        if ((deskStand()?.let { layout.withFeet(it) } ?: layout).spriteRect(a).contains(o) && a.pokeable) { Sfx.play(R.raw.sfx_tap); play(if (Math.random() < 0.3) Anim.WAVE else Anim.TAP) }
     }
 
     BackHandler(enabled = panel.isNotEmpty()) { panel = "" }
@@ -436,7 +445,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         }
         var panX by remember(place.id, screen) { mutableFloatStateOf(start) }
         val layout = SceneLayout(screen, place, panX)
-        val standAt = stand
+        val standAt = stand ?: deskStand()
         // The same view, with Gogo's feet moved: the painting lines up, only she (and Pouic's offset) changes place.
         val gogoLayout = if (standAt != null) SceneLayout(screen, place.copy(gogoFeet = standAt), panX) else layout
         val layoutNow by rememberUpdatedState(layout)

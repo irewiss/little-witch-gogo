@@ -26,7 +26,9 @@ import kotlin.math.sin
  * screen); a painting wider than the screen pans sideways: [panX] is the painting x at the screen's left edge
  * (null = centred). Wide Home Ground Scenes are about 2x the screen (concept v3).
  */
-class SceneLayout(screen: Size, val place: Place, panX: Float? = null) {
+class SceneLayout(val screen: Size, val place: Place, panX: Float? = null) {
+    /** The same view with Gogo standing elsewhere. */
+    fun withFeet(p: Pt) = SceneLayout(screen, place.copy(gogoFeet = p), pan)
     val scale: Float = max(screen.width / place.width, screen.height / place.height)
     /** How far the painting can pan, in painting pixels. */
     val maxPan: Float = (place.width - screen.width / scale).coerceAtLeast(0f)
