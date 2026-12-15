@@ -147,6 +147,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
     var guideVer by remember { mutableIntStateOf(0) }
     fun Modifier.spot(k: String): Modifier = this.onGloballyPositioned { guideSpots[k] = it.boundsInRoot() }
     fun gSeen(id: String) = save.p.getBoolean("g_$id", false)
+    fun pad2(r: Rect?) = r?.let { Rect(it.left - 8f, it.top - 6f, it.right + 8f, it.bottom + 6f) }
     fun gMark(id: String) { if (!gSeen(id)) { save.p.edit().putBoolean("g_$id", true).apply(); guideVer++ } }
     var toast by remember { mutableStateOf<String?>(null) }
     /** A place that just opened: the window offers to go there (Raphael, 2026-12-14). */
@@ -436,7 +437,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         }
         if (decorate) {
             place.slots.filter { Game.slotOpen(save, it) && (save.tutorial >= Tutorial.DONE || it.id == "mantel") }.forEach { s ->
-                if (kotlin.math.hypot(ix - s.at.x, iy - (s.at.y - s.h / 2)) < maxOf(s.h * 0.7f, place.height * 0.06f)) { panel = "slot:${s.id}"; return }
+                if (kotlin.math.hypot(ix - s.at.x, iy - (s.at.y - s.h / 2)) < maxOf(s.h * 0.7f, place.height * 0.06f)) { if (s.id == "desk") gMark("deskplace"); panel = "slot:${s.id}"; return }
             }
         }
         // Gogo herself.
@@ -638,7 +639,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         }
 
         // ---- First-use lessons after the tutorial: one at a time, each with its target lit (Raphael, 2026-12-15).
-        if (guideVer >= 0 && tut >= Tutorial.DONE && free && !searching && !decorate && !runeGame && !teleporting && study.state == Study.State.NONE) {
+        if (guideVer >= 0 && tut >= Tutorial.DONE && free && !searching && !runeGame && !teleporting && study.state == Study.State.NONE) {
             val waitingWalk = Steps.pending(ctx) >= Game.WALK_MIN
             val deskSlot2 = place.slots.firstOrNull { it.id == "desk" && save.placed(it.id) == "study_desk" }
             val deskHole = deskSlot2?.let { s ->
@@ -647,19 +648,31 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
             }
             class GL(val id: String, val lines: List<String>, val hole: Rect?, val align: Alignment, val oval: Boolean = false)
             fun pad(r: Rect?) = r?.let { Rect(it.left - 8f, it.top - 6f, it.right + 8f, it.bottom + 6f) }
+            val deskReady = place.slots.firstOrNull { it.id == "desk" }?.let { Game.slotOpen(save, it) && save.furniture("study_desk") > 0 && save.placed("desk") == null } == true
+            val deskAny = place.slots.firstOrNull { it.id == "desk" }
+            val deskSlotHole = deskAny?.let { s ->
+                val c = layout.pt(Pt(s.at.x, s.at.y - s.h / 2)); val r = s.h * layout.scale * 0.5f
+                Rect(c.x - r, c.y - r, c.x + r, c.y + r)
+            }
             val lessons = listOf(
+                GL("deskgo", listOf("Gogo made the **study desk**!", "→ Open the menu to place it."),
+                    if (deskReady && !gSeen("deskplace") && !menuOpen && !decorate) pad(guideSpots["menutab"]) else null, Alignment.CenterStart),
+                GL("deskgo2", listOf("→ Tap Decorate."),
+                    if (deskReady && !gSeen("deskplace") && menuOpen && !decorate) pad(guideSpots["decorate"]) else null, Alignment.CenterStart),
+                GL("deskplace", listOf("Put the **study desk** on its spot.", "→ Tap the glowing spot."),
+                    if (deskReady && !gSeen("deskplace") && decorate) deskSlotHole else null, Alignment.TopStart, oval = true),
                 GL("list", listOf("**Gogo's To-Go List** has three goals a day.", "Finish them all for a **gift box**!", "→ Open the list."),
-                    if (!gSeen("list")) pad(guideSpots["list"]) else null, Alignment.CenterStart),
+                    if (!decorate && !gSeen("list")) pad(guideSpots["list"]) else null, Alignment.CenterStart),
                 GL("menu", listOf("The **menu** is hidden in this roll.", "→ Tap it to open."),
-                    if (gSeen("list") && !gSeen("menu") && !menuOpen) pad(guideSpots["menutab"]) else null, Alignment.CenterStart),
+                    if (!decorate && gSeen("list") && !gSeen("menu") && !menuOpen) pad(guideSpots["menutab"]) else null, Alignment.CenterStart),
                 GL("map", listOf("The **Map** shows your **ley lines**.", "→ Open the Map."),
-                    if (menuOpen && gSeen("menu") && !gSeen("map")) pad(guideSpots["map"]) else null, Alignment.CenterStart),
+                    if (!decorate && menuOpen && gSeen("menu") && !gSeen("map")) pad(guideSpots["map"]) else null, Alignment.CenterStart),
                 GL("decorate", listOf("**Decorate** puts furniture in Gogo's home.", "→ Tap Decorate."),
-                    if (menuOpen && gSeen("map") && !gSeen("decorate")) pad(guideSpots["decorate"]) else null, Alignment.CenterStart),
+                    if (!decorate && menuOpen && gSeen("map") && !gSeen("decorate")) pad(guideSpots["decorate"]) else null, Alignment.CenterStart),
                 GL("steps", listOf("Gogo explores while you **walk**.", "→ Tap your steps to see her walk."),
-                    if (waitingWalk && !gSeen("steps") && !menuOpen) pad(guideSpots["steps"]) else null, Alignment.TopStart),
+                    if (!decorate && waitingWalk && !gSeen("steps") && !menuOpen) pad(guideSpots["steps"]) else null, Alignment.TopStart),
                 GL("desk", listOf("Her **study desk** starts a timed **Study**.", "→ Tap the desk."),
-                    if (!gSeen("desk") && !menuOpen) deskHole else null, Alignment.TopStart, oval = true),
+                    if (!decorate && !gSeen("desk") && !menuOpen) deskHole else null, Alignment.TopStart, oval = true),
             )
             lessons.firstOrNull { it.hole != null }?.let { l ->
                 androidx.compose.runtime.key(l.id) { GuideLesson(l.lines, l.hole, l.align, oval = l.oval) {} }
@@ -693,8 +706,9 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                 MapScreen(save, place, onTeleport = { teleport(it) },
                 onDestination = { id -> save.destination = id; changed(); toast = "Walks now go to ${World.loc(id)?.name}." }) { panel = "" }
             }
-            panel == "craft" -> CraftPanel(save, ver, onCraft = { r ->
+            panel == "craft" -> CraftPanel(save, ver, spot = { id -> if (id == "study_desk") Modifier.spot("deskMake") else Modifier }, onCraft = { r ->
                 if (Game.craft(save, r)) {
+                    if (r.id == "study_desk") gMark("deskmake")
                     changed()
                     if (r.kind == RecipeKind.SNACK) { panel = ""; play(Anim.BREW) { play(Anim.BREW_OK) }; toast = "${r.name} ready! Your next session gives 20% more." }
                     else toast = "Gogo will make the ${r.name} during your next Walk or Study."
@@ -738,6 +752,13 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                 FurniturePick(save, s, onPick = { r ->
                     save.place(s.id, r.id); save.bump("placed"); panel = ""; changed(); play(Anim.CHEER); Sfx.play(R.raw.sfx_found)
                 }) { panel = "" }
+            }
+        }
+
+        // ---- Desk lesson in the craft panel: the desk's Make button lit (first time, desk not built yet).
+        if (panel == "craft" && !gSeen("deskmake") && !save.made("study_desk") && save.crafting != "study_desk" && guideSpots["deskMake"] != null) {
+            androidx.compose.runtime.key("deskmake") {
+                GuideLesson(listOf("Gogo needs a **study desk**.", "→ Tap Make."), pad2(guideSpots["deskMake"]), Alignment.TopStart, oval = false) {}
             }
         }
 
