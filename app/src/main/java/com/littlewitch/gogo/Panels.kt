@@ -14,6 +14,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Arrangement
@@ -79,17 +80,21 @@ fun Modal(onClose: () -> Unit, width: Dp = 520.dp, height: Dp = 330.dp, content:
     }
 }
 
+/** A soft golden pulse behind a button, drawn inside its Box. RULE (Raphael, 2026-12-15): every button the game
+ *  asks the player to press for the first time glows; so do buttons with something waiting. */
+@Composable
+fun BoxScope.Glow() {
+    val pulse by rememberInfiniteTransition(label = "glow").animateFloat(0.25f, 0.85f,
+        infiniteRepeatable(tween(1100), RepeatMode.Reverse), label = "glow")
+    Box(Modifier.matchParentSize().scale(1.12f, 1.35f).clip(RoundedCornerShape(28.dp))
+        .background(Brush.radialGradient(listOf(Color(0xFFFFE08A).copy(alpha = pulse), Color(0x00FFE08A)))))
+}
+
 /** A round brown HUD button with a label. */
 @Composable
 fun HudButton(text: String, modifier: Modifier = Modifier, big: Boolean = false, dot: Boolean = false, glow: Boolean = false, onClick: () -> Unit) {
     Box(modifier) {
-        if (glow) {
-            // A soft golden pulse behind the button: something to do or somewhere new to go (Raphael, 2026-12-14).
-            val pulse by rememberInfiniteTransition(label = "glow").animateFloat(0.25f, 0.85f,
-                infiniteRepeatable(tween(1100), RepeatMode.Reverse), label = "glow")
-            Box(Modifier.matchParentSize().scale(1.12f, 1.35f).clip(RoundedCornerShape(28.dp))
-                .background(Brush.radialGradient(listOf(Color(0xFFFFE08A).copy(alpha = pulse), Color(0x00FFE08A)))))
-        }
+        if (glow) Glow()
         Text(text, color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = if (big) 22.sp else 17.sp,
             maxLines = 1, softWrap = false,
             modifier = Modifier.clip(RoundedCornerShape(22.dp)).background(HudParch.copy(alpha = 0.96f))
@@ -249,7 +254,7 @@ fun ListPanel(goals: List<Goals.Goal>, done: List<Boolean>, progress: List<Long>
                             if (g.target > 1 && !done[i]) Text("   ${"%,d".format(progress[i].coerceIn(0, g.target))} / ${"%,d".format(g.target)}",
                                 color = Parch.Ink.copy(alpha = 0.75f), fontSize = tsp(17))
                         }
-                        if (done[i]) ScrollButton("Collect", main = true) { onCollect(i) }
+                        if (done[i]) ScrollButton("Collect", main = true, glow = true) { onCollect(i) }
                         else ScrollButton("Go", main = false) { onGo(g.kind.go) }
                     }
                 }
@@ -268,7 +273,7 @@ fun StudyPick(tutorial: Boolean, onPick: (Int) -> Unit, onClose: () -> Unit) {
         Body("Leaving the game pauses the session. Resume any time!", center = true, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
-            if (tutorial) ScrollButton("${Tutorial.STUDY_S} sec", main = true) { onPick(Tutorial.STUDY_S) }
+            if (tutorial) ScrollButton("${Tutorial.STUDY_S} sec", main = true, glow = true) { onPick(Tutorial.STUDY_S) }
             else Study.CHOICES.forEach { m -> ScrollButton("$m min", main = true) { onPick(m * 60) } }
         }
     }

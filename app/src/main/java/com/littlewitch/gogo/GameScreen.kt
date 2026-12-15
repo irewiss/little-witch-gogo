@@ -479,14 +479,14 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                     HudButton("👣 ${"%,d".format(Steps.today(ctx))}" + (if (waiting) " · See the walk ›" else ""),
                         Modifier.align(Alignment.CenterVertically), glow = waiting) { panel = "walk" }
                 }
-                if (tut == Tutorial.STUDY || tut >= Tutorial.DONE) HudButton("Study", big = true) { panel = "study" }
+                if (tut == Tutorial.STUDY || tut >= Tutorial.DONE) HudButton("Study", big = true, glow = tut == Tutorial.STUDY) { panel = "study" }
             }
-            if (study.state == Study.State.DONE) HudButton("Study done! See what she found ›", Modifier.align(Alignment.BottomEnd).padding(12.dp), big = true) {
+            if (study.state == Study.State.DONE) HudButton("Study done! See what she found ›", Modifier.align(Alignment.BottomEnd).padding(12.dp), big = true, glow = true) {
                 decorate = false; searching = false; tryCheckIn()
             }
             // Crystals Gogo senses: here (search), or elsewhere (go there).
             if (sensedHere && !placing && (tut == Tutorial.SENSE || tut == Tutorial.SEARCH || tut >= Tutorial.DONE)) {
-                HudButton("Search for red crystals", Modifier.align(Alignment.BottomCenter).padding(bottom = 96.dp), big = true) {
+                HudButton("Search for red crystals", Modifier.align(Alignment.BottomCenter).padding(bottom = 96.dp), big = true, glow = tut == Tutorial.SENSE) {
                     searching = true; searchT0 = t; play(Anim.MAGNIFY)
                     if (save.tutorial == Tutorial.SENSE) save.tutorial = Tutorial.SEARCH
                     changed()
@@ -678,7 +678,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                 Spacer(Modifier.height(10.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                     ScrollButton("Stay here", main = false) { goTo = null }
-                    ScrollButton("Go there", main = true) { goTo = null; teleport(p) }
+                    ScrollButton("Go there", main = true, glow = true) { goTo = null; teleport(p) }
                 }
             }
         }
