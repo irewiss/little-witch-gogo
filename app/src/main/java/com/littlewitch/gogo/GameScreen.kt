@@ -404,7 +404,8 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
     val autoOkNow by rememberUpdatedState(autoOk)
     // The accelerometer listens only while a Study could start.
     // Also during the first Study lesson, whose lines move on when the phone lies still.
-    val listenStill = autoOk || (save.tutorial == Tutorial.STUDY && study.state == Study.State.NONE && resumed)
+    val tutStudying = (save.tutorial == Tutorial.STUDY || save.tutorial == Tutorial.STUDY2) && studying
+    val listenStill = autoOk || (save.tutorial == Tutorial.STUDY && study.state == Study.State.NONE && resumed) || (tutStudying && resumed)
     DisposableEffect(listenStill) {
         if (listenStill) Stillness.start(ctx)
         onDispose { Stillness.stop(ctx) }
@@ -420,6 +421,38 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
             moved = guideShown >= 2 && Stillness.sinceJoltMs() < 500L
         }
     }
+    // ---- Gogo's bubble during the tutorial Studies (Raphael, 2026-12-15). The second Study: a fun line every 7 s.
+    // Both: when the phone moves (a real jolt, seen within ~20 ms), one of her "don't move" lines at once (4 s apart
+    // at most), shown 3.5 s. Lines live in the dialogue file (study_chatter, study_shaky).
+    var bubble by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(tutStudying, save.tutorial, resumed) {
+        bubble = null
+        if (!tutStudying || !resumed) return@LaunchedEffect
+        val pool = if (save.tutorial == Tutorial.STUDY2) Dialogue.lines(ctx, "study_chatter").shuffled() else emptyList()
+        val shaky = Dialogue.lines(ctx, "study_shaky")
+        var i = 0
+        var until = 0L; var shakyLast = -10_000L; var lastShaky: String? = null
+        var nextAt = SystemClock.uptimeMillis() + 2_000L
+        while (true) {
+            delay(20)
+            val now = SystemClock.uptimeMillis()
+            if (shaky.isNotEmpty() && Stillness.sinceJoltMs() < 200L && now - shakyLast > 4_000L) {
+                val s = shaky.filter { it != lastShaky }.ifEmpty { shaky }.random()
+                bubble = s; lastShaky = s; shakyLast = now; until = now + 3_500L
+                nextAt = maxOf(nextAt, until + 1_500L)
+                continue
+            }
+            if (bubble != null && now >= until) bubble = null
+            if (bubble == null && pool.isNotEmpty() && now >= nextAt) {
+                bubble = pool[i % pool.size]; i++
+                until = now + Tutorial.BUBBLE_MS; nextAt = now + Tutorial.BUBBLE_EVERY_MS
+            }
+        }
+    }
+    // The second Study grows the ley line to Mouhtsue: bar and map reach it exactly when the Study ends.
+    val tutFrac by animateFloatAsState(if (save.tutorial == Tutorial.STUDY2 && study.state != Study.State.NONE) study.frac else 0f,
+        tween(1_000, easing = LinearEasing), label = "tutLey")
+    val tutLeyPts = save.points + ((Tutorial.ARRIVAL.reachAt - save.points).coerceAtLeast(0L) * tutFrac).toLong()
     LaunchedEffect(Unit) {
         while (true) {
             delay(20)
@@ -502,7 +535,10 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         if (placing) {
             val c = place.circle
             val ex = (ix - c.x) / (place.circleRx * 1.15f); val ey = (iy - c.y) / (place.circleRy * 1.6f)
-            if (ex * ex + ey * ey <= 1f) { Sfx.play(R.raw.sfx_spell, 0.5f); view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY); runeGame = true; return }
+            if (ex * ex + ey * ey <= 1f) {
+                // Tapping the lit circle also counts as the lesson's objective (its window may still be open).
+                if (save.tutorial == Tutorial.RUNES) guideDone = Tutorial.RUNES
+                Sfx.play(R.raw.sfx_spell, 0.5f); view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY); runeGame = true; return }
         }
         if (decorate) {
             place.slots.filter { Game.slotOpen(save, it) && (save.tutorial >= Tutorial.DONE || it.id == "mantel") }.forEach { s ->
@@ -718,10 +754,12 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
             // magnified under the spotlight (Raphael, 2026-12-15).
             val charging = tut == Tutorial.STUDY
             val nx = World.loc(chipId)
+            val growing = tut == Tutorial.STUDY2 && study.state != Study.State.NONE
             val rawFrac = if (charging) (if (study.state == Study.State.NONE) 0f else study.frac)
+                else if (growing) (tutLeyPts.toFloat() / Tutorial.ARRIVAL.reachAt).coerceIn(0f, 1f)  // full = Mouhtsue reached
                 else if (chipId == want) World.leyFrac(save.points + live) else 1f
             val chipAnim = remember(chipId, charging) { Animatable(if (chipFresh || charging) 0f else rawFrac) }
-            LaunchedEffect(chipId, rawFrac) { chipAnim.animateTo(rawFrac, tween(if (charging) 1_000 else 700, easing = LinearEasing)); chipFresh = false }
+            LaunchedEffect(chipId, rawFrac) { if (growing) chipAnim.snapTo(rawFrac) else chipAnim.animateTo(rawFrac, tween(if (charging) 1_000 else 700, easing = LinearEasing)); chipFresh = false }
             val zoom by animateFloatAsState(if (chargeDemo) 1.6f else 1f, tween(700), label = "leyZoom")
             // Slim corner chip: it must never cover the magic circle's runes (Raphael, 2026-12-15).
             Column(Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = 8.dp)
@@ -759,6 +797,33 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         // themselves, no taps (the player was just told to stop touching the phone).
         if (chargeDemo) androidx.compose.runtime.key("charge") {
             GuideLesson(Tutorial.CHARGE_LINES, pad2(guideSpots["ley"]), Alignment.TopStart, oval = false, autoMs = Tutorial.CHARGE_LINE_MS) {}
+        }
+
+        // ---- The second Study (Raphael, 2026-12-15): the map top right shows the ley line growing to Mouhtsue with the
+        // bar; a gentle reminder top left (its own corner, never over the map); Gogo's bubble over her head.
+        if (tut == Tutorial.STUDY2 && study.state != Study.State.NONE && free) {
+            Column(Modifier.align(Alignment.TopEnd).padding(10.dp).width(250.dp).clip(RoundedCornerShape(14.dp))
+                .background(HudParch).border(2.dp, HudGoldLine, RoundedCornerShape(14.dp))) {
+                Box(Modifier.fillMaxWidth().height(140.dp).clip(RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp))) {
+                    MapScreen(save, place, onTeleport = {}, onDestination = {}, live = tutLeyPts) {}
+                }
+                Text("Ley line → ${Tutorial.ARRIVAL.name}", color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp,
+                    modifier = Modifier.align(Alignment.CenterHorizontally).padding(vertical = 2.dp))
+            }
+            if (studying) {
+                var ri by remember { mutableIntStateOf(0) }
+                LaunchedEffect(Unit) { while (true) { delay(Tutorial.REMINDER_MS); ri++ } }
+                androidx.compose.runtime.key("reminder$ri") {
+                    GuideLesson(listOf(Tutorial.REMINDERS[ri % Tutorial.REMINDERS.size]), null, Alignment.TopStart, autoMs = 60_000L) {}
+                }
+            }
+        }
+        bubble?.let { line ->
+            if (free) {
+                val a = shown?.first ?: anim
+                val gr = (deskStand()?.let { layout.withFeet(it) } ?: layout).spriteRect(a)
+                StudyBubble(line, Offset(gr.center.x, gr.top + gr.height * 0.1f))
+            }
         }
 
         // ---- First-use lessons after the tutorial: one at a time, each with its target lit (Raphael, 2026-12-15).
@@ -927,7 +992,8 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                     say("tutorial_sense")
                 } else if (save.tutorial == Tutorial.STUDY2) {
                     // The second one grew the ley line: show it reaching Mouhtsue, then the tutorial ends.
-                    panel = "mapIntro:${save.points - r.points}"
+                    // The line already grew during the Study (map top right): here it shows as reached.
+                    panel = "mapIntro:${save.points}"
                 } else {
                     shownLevel = save.level
                     // After the first Walk: may Gogo send one note a day? (Asked once.)

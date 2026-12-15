@@ -131,18 +131,17 @@ fun GuideLesson(
         return
     }
     // While the window is open: tap anywhere = next line. Everything else stays untouched.
+    val next: () -> Unit = { if (lineDone && !last) { Sfx.play(if (shown % 2 == 0) R.raw.sfx_page1 else R.raw.sfx_page2, 0.5f); shown += 1; typed = 0 } }
+    // RULE (Raphael, 2026-12-15): the lit target always works, even while the window is still open. A player who
+    // does what the objective says (taps the target) goes straight on; taps anywhere else show the next line.
     Box(Modifier.fillMaxSize()
-        .then(if (!tapNext) Modifier else Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
-            if (lineDone && !last) { Sfx.play(if (shown % 2 == 0) R.raw.sfx_page1 else R.raw.sfx_page2, 0.5f); shown += 1; typed = 0 }
-        })) {
+        .then(if (!tapNext || hole != null) Modifier else Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { next() })) {
         // No target: no dim either (a dark screen looked broken, Raphael 2026-12-15).
-        if (hole != null) Veil(hole, blockOutside = false, oval = oval)
+        if (hole != null) Veil(hole, blockOutside = tapNext, oval = oval, onOutside = next)
         ScrollWindow(Modifier.align(align).padding(horizontal = 8.dp, vertical = 6.dp)
             .width((screenW * 0.38f).dp.coerceAtMost(330.dp)).animateContentSize()
             // Taps on the window itself count as "next" too (the click above is on the parent).
-            .then(if (!tapNext) Modifier else Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
-                if (lineDone && !last) { Sfx.play(if (shown % 2 == 0) R.raw.sfx_page1 else R.raw.sfx_page2, 0.5f); shown += 1; typed = 0 }
-            }),
+            .then(if (!tapNext) Modifier else Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { next() }),
             roller = 22.dp, padH = 16.dp, padV = 18.dp, wrap = true) {
             Row(verticalAlignment = Alignment.Top) {
                 face?.let { f ->
@@ -218,7 +217,7 @@ private fun richUpTo(line: String, n: Int): AnnotatedString {
  * swallowed (four blockers around it), so the target is the only thing the player can press.
  */
 @Composable
-fun Veil(hole: Rect, blockOutside: Boolean, oval: Boolean = true) {
+fun Veil(hole: Rect, blockOutside: Boolean, oval: Boolean = true, onOutside: () -> Unit = {}) {
     val pulse by rememberInfiniteTransition(label = "veil").animateFloat(0.35f, 0.95f, infiniteRepeatable(tween(1000), RepeatMode.Reverse), label = "veil")
     Box(Modifier.fillMaxSize()) {
         Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
@@ -244,7 +243,7 @@ fun Veil(hole: Rect, blockOutside: Boolean, oval: Boolean = true) {
                 if (r - l < 1f || b - t < 1f) return
                 with(d) {
                     Box(Modifier.offset(l.toDp(), t.toDp()).size((r - l).toDp(), (b - t).toDp())
-                        .clickable(interactionSource = noRipple, indication = null) {})
+                        .clickable(interactionSource = noRipple, indication = null) { onOutside() })
                 }
             }
             val w = with(d) { maxWidth.toPx() }; val h = with(d) { maxHeight.toPx() }
@@ -252,6 +251,37 @@ fun Veil(hole: Rect, blockOutside: Boolean, oval: Boolean = true) {
             Eat(0f, hole.bottom.coerceIn(0f, h), w, h)
             Eat(0f, hole.top.coerceIn(0f, h), hole.left.coerceIn(0f, w), hole.bottom.coerceIn(0f, h))
             Eat(hole.right.coerceIn(0f, w), hole.top.coerceIn(0f, h), w, hole.bottom.coerceIn(0f, h))
+        }
+    }
+}
+
+/**
+ * Gogo's speech bubble during a Study: centred above [anchor] (her head, screen pixels), kept on screen.
+ * It pops in softly and needs no tap.
+ */
+@Composable
+fun StudyBubble(line: String, anchor: Offset) {
+    val pop = remember(line) { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(line) { pop.animateTo(1f, tween(220)) }
+    androidx.compose.ui.layout.Layout(content = {
+        Column(Modifier.widthIn(max = 230.dp).graphicsLayer { alpha = pop.value; scaleX = 0.9f + 0.1f * pop.value; scaleY = scaleX
+                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f) },
+            horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(rich(line, HudBrown), fontSize = 15.sp, lineHeight = 19.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                modifier = Modifier.clip(RoundedCornerShape(16.dp)).background(HudParch.copy(alpha = 0.97f))
+                    .border(2.dp, HudGoldLine, RoundedCornerShape(16.dp)).padding(horizontal = 12.dp, vertical = 6.dp))
+            // The little tail pointing at her.
+            Canvas(Modifier.size(16.dp, 9.dp)) {
+                val p = androidx.compose.ui.graphics.Path().apply { moveTo(0f, 0f); lineTo(size.width, 0f); lineTo(size.width / 2f, size.height); close() }
+                drawPath(p, HudGoldLine)
+            }
+        }
+    }, modifier = Modifier.fillMaxSize()) { ms, c ->
+        val pl = ms.first().measure(c.copy(minWidth = 0, minHeight = 0))
+        layout(c.maxWidth, c.maxHeight) {
+            val x = (anchor.x - pl.width / 2f).toInt().coerceIn(8, (c.maxWidth - pl.width - 8).coerceAtLeast(8))
+            val y = (anchor.y - pl.height).toInt().coerceIn(8, (c.maxHeight - pl.height - 8).coerceAtLeast(8))
+            pl.place(x, y)
         }
     }
 }

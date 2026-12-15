@@ -68,5 +68,8 @@ object Dialogue {
         }
     }
 
+    /** Every line of a block (one-liners for speech bubbles; faces ignored). */
+    fun lines(ctx: Context, id: String): List<String> = block(ctx, id).filterIsInstance<Beat.Line>().map { it.text }
+
     fun has(ctx: Context, id: String) = load(ctx).containsKey(id)
 }

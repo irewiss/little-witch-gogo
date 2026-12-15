@@ -118,3 +118,46 @@ Go for a walk, or come study with me!
 === tap
 (thinking)
 [A short line about what she is thinking right now.]
+
+# ---------- STUDY BUBBLES (tutorial, second Study) ----------
+# One line per bubble. The game shows them in a random order while Gogo studies, one every 7 seconds.
+# Add, change or remove lines freely. Keep each one short: it must be read in 5 seconds.
+=== study_chatter
+(thinking)
+Seven times eight is fifty-six. I checked twice!
+Two cups of tea plus one cup of tea makes three cups of tea. Perfect maths.
+A circle has no corners. That's why magic loves circles.
+Pi is 3.14159… I always forget what comes after that.
+The square root of 144 is 12. Twelve is also how many cookies I want.
+1 + 1 = 2. 2 + 2 = 4. Magic is easy when it's maths!
+If a crystal grows one centimetre a day, it will be taller than me in four months.
+Shh, I'm counting runes. One, two, three… I lost count.
+A triangle rune holds things together. A square rune keeps things safe.
+I wrote "ley line" a hundred times. My hand is tired.
+This book says "stir gently". I always stir too fast.
+Oops, I drew a cat instead of a rune. It's a nice cat, though.
+This page is about fire spells. I'll read it later, far from the curtains.
+I learned a new word today: "resonance". I don't know what it means yet.
+My hat keeps falling over my eyes when I read. Hold on.
+One day I'll write my own spell book. Chapter one: tea.
+Ink, quill, book, tea. Everything a witch needs.
+If I study for one hour, I get one cake. That's the rule.
+I'm not scared of water. Only cold water. Hot water is tea!
+Note to self: hot tea is good, the cold river is bad.
+Otters hold hands when they sleep, so they don't drift apart. I read it in a book!
+Otters keep a favourite pebble in a little pocket under their arm. I want one too!
+Otters wash their faces with their paws, like cats. So cute!
+Otters juggle pebbles when they're bored. I can't even juggle two.
+Sea otters have the thickest fur of any animal. That is how they swim in cold water. Brrr!
+If I ever meet an otter, I'll share my tea with it.
+When I'm done, let's go and see Mouhtsue together!
+Thank you for studying with me. It's nicer with a friend.
+I can see you through my crystal eye. You look very focused!
+The ley line is growing. I can feel it in my fingertips!
+
+# Gogo's lines when the phone moves during a tutorial Study (one picked each time).
+=== study_shaky
+(surprised)
+Don't move! My writing goes all shaky when you move while I study!
+Whoa! My ink spilled. Please put the phone down.
+Hey, the whole room is wobbling! Let me study in peace.
