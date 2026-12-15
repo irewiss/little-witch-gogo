@@ -41,7 +41,7 @@ object Study {
     /** Phone lying still and untouched for this long starts Study (Raphael, 2026-12-15: 2-3 s). */
     const val STILL_AFTER_MS = 2_500L
     /** The tutorial starts as soon as it can: 1 s still and untouched, or 6 s untouched. */
-    const val TUT_STILL_MS = 1_000L
+    const val TUT_STILL_MS = 800L
     const val TUT_NO_TOUCH_MS = 6_000L
     const val AUTO_CAP_S = 60 * 60
     /** Sticker milestones for an unbroken auto session, in minutes (the timed sessions' lengths). */

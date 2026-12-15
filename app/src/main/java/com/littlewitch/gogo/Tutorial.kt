@@ -57,8 +57,16 @@ object Tutorial {
     /** The first Study's lesson plays its lines by themselves: the first one already says not to touch the phone. */
     fun autoMs(step: Int): Long? = if (step == STUDY) 1_200L else null
 
-    /** The next line of that lesson waits for the phone to lie still (1 s, untouched), or 4 s untouched in a hand. */
-    fun stillGate(): Boolean { val idle = Touch.idleMs(); return (idle >= 1_000L && Stillness.stillMs() >= 1_000L) || idle >= 4_000L }
+    /** The next line of that lesson waits until the phone has stayed still and untouched for 0.8 s. A phone held in
+     *  a hand (tremor, never perfectly still) moves on after 4 s untouched, unless it was really moved meanwhile. */
+    fun stillGate(): Boolean {
+        val idle = Touch.idleMs()
+        return (idle >= STILL_LINE_MS && Stillness.stillMs() >= STILL_LINE_MS) || (idle >= 4_000L && Stillness.sinceJoltMs() >= 2_000L)
+    }
+    const val STILL_LINE_MS = 800L
+
+    /** Shown in the lesson while the phone is being moved (after line 1 asked to put it down). */
+    const val MOVED_WARNING = "Oops, your phone moved! Put it down again."
 
     /** Time between two of those lines. */
     const val CHARGE_LINE_MS = 4_500L

@@ -371,9 +371,20 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         if (listenStill) Stillness.start(ctx)
         onDispose { Stillness.stop(ctx) }
     }
+    // The first Study lesson warns at once when the phone is picked up or bumped (checked every 20 ms; the sensor
+    // reads ~50 times a second), and the warning goes once it has lain still for half a second.
+    var moved by remember { mutableStateOf(false) }
+    var guideShown by remember { mutableIntStateOf(0) }  // lines shown in the first Study lesson
+    LaunchedEffect(listenStill) {
+        moved = false
+        while (listenStill && save.tutorial == Tutorial.STUDY) {
+            delay(20)
+            moved = guideShown >= 2 && Stillness.sinceJoltMs() < 500L
+        }
+    }
     LaunchedEffect(Unit) {
         while (true) {
-            delay(200)
+            delay(20)
             if (!autoOkNow) continue
             val idle = Touch.idleMs()
             val still = Stillness.stillMs()
@@ -666,7 +677,9 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                 val rx = place.circleRx * layout.scale * 1.15f; val ry = place.circleRy * layout.scale * 1.6f
                 Rect(c.x - rx, c.y - ry, c.x + rx, c.y + ry)
             } else null
-            GuideLesson(tutText, circleHole, Alignment.TopStart, closed = guideDone == tut, handsOff = Tutorial.handsOff(tut), autoMs = Tutorial.autoMs(tut), gate = if (tut == Tutorial.STUDY) Tutorial::stillGate else null, onClosed = { guideDone = tut })
+            GuideLesson(tutText, circleHole, Alignment.TopStart, closed = guideDone == tut, handsOff = Tutorial.handsOff(tut), autoMs = Tutorial.autoMs(tut), gate = if (tut == Tutorial.STUDY) Tutorial::stillGate else null,
+                warning = if (tut == Tutorial.STUDY && moved) Tutorial.MOVED_WARNING else null,
+                onLine = { guideShown = it }, onClosed = { guideDone = tut })
         }
         // The first Study: the game takes over. The spotlight stays on the magnified Ley bar and Gogo's lines come by
         // themselves, no taps (the player was just told to stop touching the phone).

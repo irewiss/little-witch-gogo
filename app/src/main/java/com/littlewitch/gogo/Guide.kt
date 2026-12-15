@@ -94,6 +94,8 @@ fun GuideLesson(
     handsOff: Boolean = false,
     autoMs: Long? = null,
     gate: (() -> Boolean)? = null,
+    warning: String? = null,
+    onLine: ((Int) -> Unit)? = null,
     onClosed: () -> Unit,
 ) {
     val ctx = LocalContext.current
@@ -114,10 +116,11 @@ fun GuideLesson(
         while (shown < lines.size) {
             delay(autoMs)
             while (typed < lines[shown - 1].replace("**", "").length) delay(50)
-            if (gate != null) while (!gate()) delay(100)
+            if (gate != null) while (!gate()) delay(20)
             Sfx.play(if (shown % 2 == 0) R.raw.sfx_page1 else R.raw.sfx_page2, 0.5f); typed = 0; shown += 1
         }
     }
+    if (onLine != null) LaunchedEffect(shown) { onLine(shown) }
     val tapNext = autoMs == null
     if (handsOff) LaunchedEffect(last, lineDone) { if (last && lineDone) onClosed() }
     val screenW = LocalConfiguration.current.screenWidthDp
@@ -167,6 +170,7 @@ fun GuideLesson(
                         }
                         Spacer(Modifier.height(3.dp))
                     }
+                    warning?.let { Text(it, fontSize = 15.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold, color = Color(0xFFB3261E)) }
                     // A small pulsing arrow says "tap to go on" once the line is read.
                     if (lineDone && !last && tapNext) {
                         val pulse by rememberInfiniteTransition(label = "next").animateFloat(0.3f, 1f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "next")
