@@ -133,8 +133,8 @@ fun HudButton(text: String, modifier: Modifier = Modifier, big: Boolean = false,
 
 /** Round cream medallion with a gold frame, icon above the label: the old menu buttons (beige UI). */
 @Composable
-fun Medallion(icon: Int, label: String, size: Dp = 62.dp, dot: Boolean = false, onClick: () -> Unit) {
-    Box(Modifier.size(size).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = debounced(onClick)),
+fun Medallion(icon: Int, label: String, size: Dp = 62.dp, dot: Boolean = false, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Box(modifier.size(size).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = debounced(onClick)),
         contentAlignment = Alignment.Center) {
         Image(painterResource(R.drawable.ui_medallion), null, Modifier.fillMaxSize())
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -146,7 +146,7 @@ fun Medallion(icon: Int, label: String, size: Dp = 62.dp, dot: Boolean = false, 
 }
 
 @Composable
-fun ItemRow(icon: Int, name: String, detail: String, dim: Boolean = false, action: String? = null, onAction: (() -> Unit)? = null) {
+fun ItemRow(icon: Int, name: String, detail: String, dim: Boolean = false, action: String? = null, onAction: (() -> Unit)? = null, actionModifier: Modifier = Modifier) {
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).alpha(if (dim) 0.5f else 1f), verticalAlignment = Alignment.CenterVertically) {
         Image(painterResource(icon), null, Modifier.size(42.dp))
         Spacer(Modifier.width(10.dp))
@@ -154,7 +154,7 @@ fun ItemRow(icon: Int, name: String, detail: String, dim: Boolean = false, actio
             Text(name, color = Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(18))
             Text(rich(detail), fontSize = tsp(14), lineHeight = tsp(17))
         }
-        if (action != null && onAction != null) ScrollButton(action, main = true, onClick = onAction)
+        if (action != null && onAction != null) Box(actionModifier) { ScrollButton(action, main = true, onClick = onAction) }
     }
 }
 
@@ -182,7 +182,7 @@ fun MenuPanel(onPick: (String) -> Unit, onClose: () -> Unit) {
 // ---------------------------------------------------------------- Crafting
 
 @Composable
-fun CraftPanel(save: Save, ver: Int, onCraft: (Recipe) -> Unit, onClose: () -> Unit) {
+fun CraftPanel(save: Save, ver: Int, onCraft: (Recipe) -> Unit, spot: (String) -> Modifier = { Modifier }, onClose: () -> Unit) {
     Modal(onClose, width = 560.dp, height = 340.dp) {
         Title("Make something")
         val busy = Recipes.byId(save.crafting)
@@ -195,7 +195,7 @@ fun CraftPanel(save: Save, ver: Int, onCraft: (Recipe) -> Unit, onClose: () -> U
             val what = if (r.kind == RecipeKind.FURNITURE) "Furniture" else r.effect
             ItemRow(r.icon, if (known) r.name else "???",
                 if (known) "$what\n${costText(save, r.cost)}" else "Learned at **Witchcraft level ${r.level}**",
-                dim = !known, action = if (can) "Make" else null, onAction = { onCraft(r) })
+                dim = !known, action = if (can) "Make" else null, onAction = { onCraft(r) }, actionModifier = spot(r.id))
         }
     }
 }

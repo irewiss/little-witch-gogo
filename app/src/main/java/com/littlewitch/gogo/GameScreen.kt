@@ -55,6 +55,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
@@ -89,6 +92,8 @@ private const val HUD_FADE_MS = 5_000L
 private const val STUDY_DIM_MS = 60_000L
 /** During a Study session the phone may turn the screen off after this long without a touch (Raphael, 2026-12-14). */
 private const val STUDY_SLEEP_MS = 5 * 60_000L
+/** After a Study ends the full Ley bar stays on screen this long before the check-in opens (it needs to read). */
+private const val STUDY_END_HOLD_MS = 800L
 /** A crystal that isn't found after this long starts to glow (concept v3: ~10 s). */
 private const val GLOW_AFTER_S = 10f
 
@@ -135,6 +140,15 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
     var vn by remember { mutableStateOf<List<Dialogue.Beat>?>(null) }
     var vnThen by remember { mutableStateOf<(() -> Unit)?>(null) }
     var notice by remember { mutableStateOf<List<String>?>(null) }
+    /** The tutorial step whose guided lesson window the player has already dismissed (its spotlight may stay). */
+    var guideDone by remember { mutableIntStateOf(-1) }
+    /** First-use lessons after the tutorial (Guide.kt): targets register their bounds; a lesson is seen once its target is pressed. */
+    val guideSpots = remember { androidx.compose.runtime.mutableStateMapOf<String, Rect>() }
+    var guideVer by remember { mutableIntStateOf(0) }
+    fun Modifier.spot(k: String): Modifier = this.onGloballyPositioned { guideSpots[k] = it.boundsInRoot() }
+    fun gSeen(id: String) = save.p.getBoolean("g_$id", false)
+    fun pad2(r: Rect?) = r?.let { Rect(it.left - 8f, it.top - 6f, it.right + 8f, it.bottom + 6f) }
+    fun gMark(id: String) { if (!gSeen(id)) { save.p.edit().putBoolean("g_$id", true).apply(); guideVer++ } }
     var toast by remember { mutableStateOf<String?>(null) }
     /** A place that just opened: the window offers to go there (Raphael, 2026-12-14). */
     var goTo by remember { mutableStateOf<Place?>(null) }
@@ -260,10 +274,14 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
             // Gogo's own Study ends at the first touch (the minutes done still count).
             if (study.auto && study.state == Study.State.RUNNING && Touch.idleMs() < 1_500L) {
                 Study.endAuto(ctx); study = Study.get(ctx); play(Anim.WAVE)
-                if (study.state == Study.State.DONE) tryCheckIn()
+                if (study.state == Study.State.DONE) tryCheckIn()  // a touch ended it: no hold
                 break
             }
-            if (study.state == Study.State.DONE) { play(Anim.CHEER); tryCheckIn(); break }
+            if (study.state == Study.State.DONE) {
+                // Short hold so the Ley bar's last fill reads, then the check-in. A separate coroutine: this one is
+                // cancelled the moment the state turns DONE (studying becomes false).
+                play(Anim.CHEER); scope.launch { delay(STUDY_END_HOLD_MS); tryCheckIn() }; break
+            }
         }
     }
     // Keep the screen awake during a session; dim it when nobody touches it.
@@ -325,6 +343,8 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
     val foundMask = save.found(place.id)
     // A charged circle: its runes glow and wait for the player's line (Raphael, 2026-12-15).
     val placing = sensedHere
+    var chipId by remember { mutableIntStateOf(World.next(save.points)?.id ?: -1) }  // Location the Ley chip shows
+    var chipFresh by remember { mutableStateOf(false) }
     var runeGame by remember { mutableStateOf(false) }  // the rune mini-game (RuneGame.kt) is open
     val view = LocalView.current
     val density = LocalDensity.current
@@ -338,7 +358,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
     // Never while something else is going on: a window, the map, the menu, decorating, drawing runes, a Study.
     val autoOk = resumed && recap == null && vn == null && panel.isEmpty() && notice == null && goTo == null && !decorate &&
         !menuOpen && !runeGame && study.state == Study.State.NONE &&
-        (save.tutorial == Tutorial.STUDY || save.tutorial == Tutorial.STUDY2 || save.tutorial >= Tutorial.DONE)
+        (((save.tutorial == Tutorial.STUDY || save.tutorial == Tutorial.STUDY2) && guideDone == save.tutorial) || save.tutorial >= Tutorial.DONE)
     val autoOkNow by rememberUpdatedState(autoOk)
     var countdown by remember { mutableIntStateOf(0) }
     LaunchedEffect(Unit) {
@@ -407,7 +427,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         val ix = layout.ix(o.x); val iy = layout.iy(o.y)
         // Gogo's study desk: a timed Study (the commitment mode).
         if (!decorate && study.state == Study.State.NONE) place.slots.firstOrNull { save.placed(it.id) == "study_desk" }?.let { s ->
-            if (kotlin.math.abs(ix - s.at.x) < s.h * 1.0f && iy in (s.at.y - s.h)..(s.at.y + s.h * 0.1f)) { panel = "study"; return }
+            if (kotlin.math.abs(ix - s.at.x) < s.h * 1.0f && iy in (s.at.y - s.h)..(s.at.y + s.h * 0.1f)) { gMark("desk"); panel = "study"; return }
         }
         // A charged circle: a tap on it opens the rune mini-game.
         if (placing) {
@@ -417,7 +437,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         }
         if (decorate) {
             place.slots.filter { Game.slotOpen(save, it) && (save.tutorial >= Tutorial.DONE || it.id == "mantel") }.forEach { s ->
-                if (kotlin.math.hypot(ix - s.at.x, iy - (s.at.y - s.h / 2)) < maxOf(s.h * 0.7f, place.height * 0.06f)) { panel = "slot:${s.id}"; return }
+                if (kotlin.math.hypot(ix - s.at.x, iy - (s.at.y - s.h / 2)) < maxOf(s.h * 0.7f, place.height * 0.06f)) { if (s.id == "desk") gMark("deskplace"); panel = "slot:${s.id}"; return }
             }
         }
         // Gogo herself.
@@ -525,20 +545,20 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
             if (tut >= Tutorial.DONE) {
                 // The menu: a column of cream medallions on the right (the beige UI Raphael prefers).
                 val goals = Goals.list(ctx, save)
-                HudButton("Gogo's To-Go List!", Modifier.align(Alignment.TopStart).padding(10.dp), big = true, dot = goals.any { it.done(ctx, save) },
-                    glow = goals.any { it.done(ctx, save) } || save.listSig(goals) != save.listSeen) { panel = "list" }
+                HudButton("Gogo's To-Go List!", Modifier.align(Alignment.TopStart).padding(10.dp).spot("list"), big = true, dot = goals.any { it.done(ctx, save) },
+                    glow = goals.any { it.done(ctx, save) } || save.listSig(goals) != save.listSeen) { gMark("list"); panel = "list" }
                 // The menu hides in a parchment roll peeking from the right edge; a tap unrolls it (Raphael, 2026-12-15).
                 // It glows until it has been opened once (first-press rule).
-                if (!menuOpen) MenuTab(Modifier.align(Alignment.TopEnd).padding(top = 8.dp), glow = !save.p.getBoolean("menuSeen", false)) {
-                    menuOpen = true; save.p.edit().putBoolean("menuSeen", true).apply()
+                if (!menuOpen) MenuTab(Modifier.align(Alignment.TopEnd).padding(top = 8.dp).spot("menutab"), glow = !save.p.getBoolean("menuSeen", false)) {
+                    menuOpen = true; gMark("menu"); save.p.edit().putBoolean("menuSeen", true).apply()
                 }
                 if (menuOpen) Box(Modifier.fillMaxSize().clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { menuOpen = false })
                 AnimatedVisibility(menuOpen, Modifier.align(Alignment.TopEnd).padding(top = 4.dp),
                     enter = expandHorizontally(expandFrom = Alignment.End) + fadeIn(), exit = shrinkHorizontally(shrinkTowards = Alignment.End) + fadeOut()) {
                     MenuRoll {
-                        Medallion(R.drawable.ui_ic_progress, "Map", size = 52.dp) { menuOpen = false; panel = "map" }
+                        Medallion(R.drawable.ui_ic_progress, "Map", size = 52.dp, modifier = Modifier.spot("map")) { menuOpen = false; gMark("map"); panel = "map" }
                         Medallion(R.drawable.ui_ic_craft, "Make", size = 52.dp) { menuOpen = false; panel = "craft" }
-                        Medallion(R.drawable.ui_ic_book_open, "Decorate", size = 52.dp) { menuOpen = false; decorate = true }
+                        Medallion(R.drawable.ui_ic_book_open, "Decorate", size = 52.dp, modifier = Modifier.spot("decorate")) { menuOpen = false; gMark("decorate"); decorate = true }
                         Medallion(R.drawable.ui_ic_bag, "Album", size = 52.dp) { menuOpen = false; panel = "album" }
                         Medallion(R.drawable.ui_ic_grimoire, "Journal", size = 52.dp) { menuOpen = false; panel = "journal" }
                         Medallion(R.drawable.ui_ic_settings, "Settings", size = 52.dp) { menuOpen = false; panel = "settings" }
@@ -561,7 +581,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                     val waiting = Steps.pending(ctx) >= Game.WALK_MIN
                     // Short labels: this row must end left of the Ley bar (layout rule, 2026-12-15).
                     HudButton("👣 ${"%,d".format(Steps.today(ctx))}" + (if (waiting) " ›" else ""),
-                        Modifier.align(Alignment.CenterVertically), glow = waiting) { panel = "walk" }
+                        Modifier.align(Alignment.CenterVertically).spot("steps"), glow = waiting) { if (waiting) gMark("steps"); panel = "walk" }
                 }
             }
             if (study.state == Study.State.DONE) HudButton("See her finds ›", Modifier.align(Alignment.BottomEnd).padding(12.dp), big = true, glow = true) {
@@ -581,7 +601,14 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
             val rate = if (save.studyEqual) World.POINTS_PER_STUDY_MIN_EQUAL else World.POINTS_PER_STUDY_MIN
             val live = (if (study.state != Study.State.NONE) study.elapsedMs * rate * (if (save.isDayOne()) World.DAY_ONE_MULT else 1L) / 60_000L else 0L) +
                 (if (tut >= Tutorial.DONE) Steps.pending(ctx) else 0L)
-            val nx = World.next(save.points)
+            // The chip stays on the Location it was filling until the opening moment has been shown (Study done window,
+            // map intro), then switches to the next Location's bar, which animates in from empty (Raphael, 2026-12-15).
+            val want = World.next(save.points)?.id ?: -1
+            LaunchedEffect(want) { if (want != chipId) { delay(700); chipId = want; chipFresh = true } }
+            val nx = World.loc(chipId)
+            val rawFrac = if (chipId == want) World.leyFrac(save.points + live) else 1f
+            val chipAnim = remember(chipId) { Animatable(if (chipFresh) 0f else rawFrac) }
+            LaunchedEffect(chipId, rawFrac) { chipAnim.animateTo(rawFrac, tween(700)); chipFresh = false }
             // Slim corner chip: it must never cover the magic circle's runes (Raphael, 2026-12-15).
             Column(Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = 8.dp).width(190.dp).clip(RoundedCornerShape(10.dp))
                 .background(HudParch.copy(alpha = 0.96f)).border(1.5.dp, HudGoldLine, RoundedCornerShape(10.dp))
@@ -589,7 +616,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                 .padding(horizontal = 8.dp, vertical = 4.dp)) {
                 Text(if (nx != null) "Ley energy → ${nx.name}" else "Ley lines complete", color = HudBrown, maxLines = 1,
                     fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                GoldBar(World.leyFrac(save.points + live), BarColor.TEAL, height = 6.dp)
+                GoldBar(chipAnim.value, BarColor.TEAL, height = 6.dp)
             }
         }
 
@@ -597,16 +624,58 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         // During the tutorial Study, the explanation sits inside the Study panel (no window on top of it).
         val tutText = if ((tut == Tutorial.STUDY || tut == Tutorial.STUDY2) && studying) null else Tutorial.text(tut)
         val tutShow = tutText != null && free && !searching && !((tut == Tutorial.STUDY || tut == Tutorial.STUDY2) && study.state != Study.State.NONE && !studying) &&
-            !(tut == Tutorial.RUNES && !placing)
+            !(tut == Tutorial.RUNES && !placing) && !runeGame
         if (tutShow && tutText != null) {
             // LAYOUT RULE (Raphael, 2026-12-15: windows must never overlap). Tutorial windows sit in a top corner,
             // sized to their text. The bottom of the screen (Search button, magic circle, Study panel, Ley bar,
             // Study button) and the right-hand menu stay clear. The lantern's spot is on the left: that one goes right.
-            val side = Alignment.TopStart
-            val screenW = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
-            ScrollWindow(Modifier.align(side).padding(horizontal = 8.dp, vertical = 6.dp).width((screenW * 0.38f).dp.coerceAtMost(330.dp)),
-                roller = 22.dp, padH = 16.dp, padV = 18.dp, wrap = true) {
-                tutText.forEach { Body(it, size = 15); Spacer(Modifier.height(2.dp)) }
+            // The lesson is a guided spotlight (Guide.kt): Gogo's lines grow one at a time, the last one is the objective.
+            val circleHole = if (tut == Tutorial.RUNES) {
+                val c = layout.pt(place.circle)
+                val rx = place.circleRx * layout.scale * 1.15f; val ry = place.circleRy * layout.scale * 1.6f
+                Rect(c.x - rx, c.y - ry, c.x + rx, c.y + ry)
+            } else null
+            GuideLesson(tutText, circleHole, Alignment.TopStart, closed = guideDone == tut, onClosed = { guideDone = tut })
+        }
+
+        // ---- First-use lessons after the tutorial: one at a time, each with its target lit (Raphael, 2026-12-15).
+        if (guideVer >= 0 && tut >= Tutorial.DONE && free && !searching && !runeGame && !teleporting && study.state == Study.State.NONE) {
+            val waitingWalk = Steps.pending(ctx) >= Game.WALK_MIN
+            val deskSlot2 = place.slots.firstOrNull { it.id == "desk" && save.placed(it.id) == "study_desk" }
+            val deskHole = deskSlot2?.let { s ->
+                val c = layout.pt(Pt(s.at.x, s.at.y - s.h / 2)); val r = s.h * layout.scale * 0.55f
+                Rect(c.x - r * 1.3f, c.y - r, c.x + r * 1.3f, c.y + r)
+            }
+            class GL(val id: String, val lines: List<String>, val hole: Rect?, val align: Alignment, val oval: Boolean = false)
+            fun pad(r: Rect?) = r?.let { Rect(it.left - 8f, it.top - 6f, it.right + 8f, it.bottom + 6f) }
+            val deskReady = place.slots.firstOrNull { it.id == "desk" }?.let { Game.slotOpen(save, it) && save.furniture("study_desk") > 0 && save.placed("desk") == null } == true
+            val deskAny = place.slots.firstOrNull { it.id == "desk" }
+            val deskSlotHole = deskAny?.let { s ->
+                val c = layout.pt(Pt(s.at.x, s.at.y - s.h / 2)); val r = s.h * layout.scale * 0.5f
+                Rect(c.x - r, c.y - r, c.x + r, c.y + r)
+            }
+            val lessons = listOf(
+                GL("deskgo", listOf("Gogo made the **study desk**!", "→ Open the menu to place it."),
+                    if (deskReady && !gSeen("deskplace") && !menuOpen && !decorate) pad(guideSpots["menutab"]) else null, Alignment.CenterStart),
+                GL("deskgo2", listOf("→ Tap Decorate."),
+                    if (deskReady && !gSeen("deskplace") && menuOpen && !decorate) pad(guideSpots["decorate"]) else null, Alignment.CenterStart),
+                GL("deskplace", listOf("Put the **study desk** on its spot.", "→ Tap the glowing spot."),
+                    if (deskReady && !gSeen("deskplace") && decorate) deskSlotHole else null, Alignment.TopStart, oval = true),
+                GL("list", listOf("**Gogo's To-Go List** has three goals a day.", "Finish them all for a **gift box**!", "→ Open the list."),
+                    if (!decorate && !gSeen("list")) pad(guideSpots["list"]) else null, Alignment.CenterStart),
+                GL("menu", listOf("The **menu** is hidden in this roll.", "→ Tap it to open."),
+                    if (!decorate && gSeen("list") && !gSeen("menu") && !menuOpen) pad(guideSpots["menutab"]) else null, Alignment.CenterStart),
+                GL("map", listOf("The **Map** shows your **ley lines**.", "→ Open the Map."),
+                    if (!decorate && menuOpen && gSeen("menu") && !gSeen("map")) pad(guideSpots["map"]) else null, Alignment.CenterStart),
+                GL("decorate", listOf("**Decorate** puts furniture in Gogo's home.", "→ Tap Decorate."),
+                    if (!decorate && menuOpen && gSeen("map") && !gSeen("decorate")) pad(guideSpots["decorate"]) else null, Alignment.CenterStart),
+                GL("steps", listOf("Gogo explores while you **walk**.", "→ Tap your steps to see her walk."),
+                    if (!decorate && waitingWalk && !gSeen("steps") && !menuOpen) pad(guideSpots["steps"]) else null, Alignment.TopStart),
+                GL("desk", listOf("Her **study desk** starts a timed **Study**.", "→ Tap the desk."),
+                    if (!decorate && !gSeen("desk") && !menuOpen) deskHole else null, Alignment.TopStart, oval = true),
+            )
+            lessons.firstOrNull { it.hole != null }?.let { l ->
+                androidx.compose.runtime.key(l.id) { GuideLesson(l.lines, l.hole, l.align, oval = l.oval) {} }
             }
         }
 
@@ -622,9 +691,8 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                         save.p.edit().putBoolean("mapHelp", true).apply()
                         notice = listOf(
                             "The green **ley line** grows from home toward the next place.",
-                            "Your **Ley energy** makes it grow.",
-                            "Walk and study to fill it!",
-                            "→ When the line arrives, the place opens.",
+                            "Walking and studying give **Ley energy**. It makes the line grow!",
+                            "→ Walk or study to open the place.",
                         )
                     } else if (save.tutorial >= Tutorial.DONE && !save.p.getBoolean("locHelp", false)) {
                         // Taught the first time the map opens after the tutorial: one window.
@@ -638,8 +706,9 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                 MapScreen(save, place, onTeleport = { teleport(it) },
                 onDestination = { id -> save.destination = id; changed(); toast = "Walks now go to ${World.loc(id)?.name}." }) { panel = "" }
             }
-            panel == "craft" -> CraftPanel(save, ver, onCraft = { r ->
+            panel == "craft" -> CraftPanel(save, ver, spot = { id -> if (id == "study_desk") Modifier.spot("deskMake") else Modifier }, onCraft = { r ->
                 if (Game.craft(save, r)) {
+                    if (r.id == "study_desk") gMark("deskmake")
                     changed()
                     if (r.kind == RecipeKind.SNACK) { panel = ""; play(Anim.BREW) { play(Anim.BREW_OK) }; toast = "${r.name} ready! Your next session gives 20% more." }
                     else toast = "Gogo will make the ${r.name} during your next Walk or Study."
@@ -686,13 +755,16 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
             }
         }
 
+        // ---- Desk lesson in the craft panel: the desk's Make button lit (first time, desk not built yet).
+        if (panel == "craft" && !gSeen("deskmake") && !save.made("study_desk") && save.crafting != "study_desk" && guideSpots["deskMake"] != null) {
+            androidx.compose.runtime.key("deskmake") {
+                GuideLesson(listOf("Gogo needs a **study desk**.", "→ Tap Make."), pad2(guideSpots["deskMake"]), Alignment.TopStart, oval = false) {}
+            }
+        }
+
         // ---- Notice window.
         notice?.let { lines ->
-            Modal({ notice = null }, width = 420.dp, height = 210.dp) {
-                lines.forEach { Body(it, center = true, modifier = Modifier.fillMaxWidth()); Spacer(Modifier.height(4.dp)) }
-                Spacer(Modifier.height(8.dp))
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { ScrollButton("OK", main = true) { notice = null } }
-            }
+            GuideLesson(lines, null, Alignment.TopStart) { notice = null }
         }
 
         // ---- A place just opened: tap to go there.
