@@ -16,8 +16,8 @@ object Tutorial {
     const val END = 6
     const val DONE = 7
 
-    /** The tutorial's Study session lasts 30 seconds (Raphael, 2026-12-14: enough to get the idea). */
-    const val STUDY_S = 30
+    /** The tutorial's first Study: a 15-second charging demo (Raphael, 2026-12-15). */
+    const val STUDY_S = 15
     /** Mouhtsue is reached at the end of the tutorial. */
     val ARRIVAL: Loc get() = World.MOUHTSUE
 
@@ -26,9 +26,9 @@ object Tutorial {
 
     fun text(step: Int): List<String>? = when (step) {
         STUDY -> listOf(
-            "Put the phone down: Gogo **studies**!",
+            "Gogo **studies** while your phone rests.",
             "Studying gathers **Ley energy**.",
-            "→ Don't touch it for 15 seconds.",
+            "→ Put your phone down and stop touching it.",
         )
         RUNES -> listOf(
             "The **magic circle** woke up!",
@@ -42,4 +42,17 @@ object Tutorial {
         )
         else -> null
     }
+
+    /** The tutorial Study steps whose last line is an instruction, not a button: the game starts Study by itself
+     *  once the phone is down (Raphael, 2026-12-15: "stop touching" must not end with a button to tap). */
+    fun handsOff(step: Int) = step == STUDY || step == STUDY2
+
+    /** Played by themselves during the first Study (no taps), over the magnified Ley bar. */
+    val CHARGE_LINES = listOf(
+        "Look what happens when you put your phone down!",
+        "Gogo is charging up her **mana** and reviving the **ley lines**!",
+        "→ Wait until the **Ley bar** fills up.",
+    )
+    /** Time between two of those lines. */
+    const val CHARGE_LINE_MS = 4_500L
 }

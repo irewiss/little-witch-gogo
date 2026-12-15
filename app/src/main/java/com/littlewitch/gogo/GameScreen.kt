@@ -8,6 +8,9 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -354,20 +357,30 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
     LaunchedEffect(place.id, dustTarget) { dustAnim.animateTo(dustTarget, tween(2400)) }
     val dustA = dustAnim.value
 
-    // ---- Gogo studies by herself after 15 s without a touch (Raphael, 2026-12-15), with a countdown from 10.
+    // ---- Gogo studies by herself once the phone is put down (Raphael, 2026-12-15): lying still with no touch for
+    // 2.5 s (accelerometer, no permission needed), or 15 s with no touch for a phone held in a hand.
     // Never while something else is going on: a window, the map, the menu, decorating, drawing runes, a Study.
     val autoOk = resumed && recap == null && vn == null && panel.isEmpty() && notice == null && goTo == null && !decorate &&
         !menuOpen && !runeGame && study.state == Study.State.NONE &&
         (((save.tutorial == Tutorial.STUDY || save.tutorial == Tutorial.STUDY2) && guideDone == save.tutorial) || save.tutorial >= Tutorial.DONE)
     val autoOkNow by rememberUpdatedState(autoOk)
-    var countdown by remember { mutableIntStateOf(0) }
+    // The accelerometer listens only while a Study could start.
+    DisposableEffect(autoOk) {
+        if (autoOk) Stillness.start(ctx)
+        onDispose { Stillness.stop(ctx) }
+    }
     LaunchedEffect(Unit) {
         while (true) {
-            delay(250)
+            delay(200)
+            if (!autoOkNow) continue
             val idle = Touch.idleMs()
-            if (!autoOkNow || idle < 5_000L) { countdown = 0; continue }
-            if (idle < Study.AUTO_AFTER_MS) { countdown = ((Study.AUTO_AFTER_MS - idle + 999) / 1000).toInt(); continue }
-            countdown = 0
+            val still = Stillness.stillMs()
+            val go = if (save.tutorial == Tutorial.STUDY || save.tutorial == Tutorial.STUDY2)
+                // Tutorial: as soon as possible. 1 s still and untouched; or, for a phone held in a hand that never
+                // reads as still, 6 s with no touch, so nobody gets stuck.
+                (idle >= Study.TUT_STILL_MS && still >= Study.TUT_STILL_MS) || idle >= Study.TUT_NO_TOUCH_MS
+            else (idle >= Study.STILL_AFTER_MS && still >= Study.STILL_AFTER_MS) || idle >= Study.AUTO_AFTER_MS
+            if (!go) continue
             when (save.tutorial) {
                 // The tutorial's Studies are short fixed sessions.
                 Tutorial.STUDY -> Study.start(ctx, Tutorial.STUDY_S)
@@ -382,6 +395,9 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
     var stand by remember { mutableStateOf<Pt?>(null) }
     val crystalImg = ImageBitmap.imageResource(R.drawable.item_first_crystal)
     val furnIcons = Recipes.all.associate { it.id to ImageBitmap.imageResource(it.icon) }
+
+    /** Gogo casts on the circle after the rune game (she is hidden while the circle is explained before it). */
+    var casting by remember { mutableStateOf(false) }
 
     /** Every move between places plays the teleport: she casts and vanishes (frames 1-18),
      *  the place changes, then she arrives (frames 19-24). */
@@ -406,7 +422,9 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
     fun placeCrystals() {
         val sd = sceneDef ?: return
         Sfx.play(R.raw.sfx_spell)
+        casting = true
         play(Anim.CIRCLE_SPELL) {
+            casting = false
             save.setCircleDone(sd.place.id)
             save.setFound(sd.place.id, 0)
             save.xp = save.xp + 100
@@ -490,7 +508,10 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                     IntSize(w.roundToInt(), h.roundToInt()), colorFilter = ColorFilter.colorMatrix(sceneMatrix(tod, place.paintedAtNight)), filterQuality = FilterQuality.High)
             }
             val deskSlot = place.slots.firstOrNull { it.id == "desk" }
-            drawScene(gogoLayout, b, tod, frame, sh?.first, t, companion = if (save.pouic) otterFrame else null,
+            // Hidden while the tutorial explains the circle: the spotlight cut her in half (Raphael, 2026-12-15).
+            // She comes back to cast the spell once the runes are drawn.
+            val hideGogo = save.tutorial == Tutorial.RUNES && placing && !runeGame && !casting
+            drawScene(gogoLayout, b, tod, if (hideGogo) null else frame, sh?.first, t, companion = if (save.pouic) otterFrame else null,
                 companionAnim = os?.first, companionX = otterX - (gogoLayout.place.gogoFeet.x - place.gogoFeet.x), circleLit = if (placing) 0.5f + 0.5f * sin(t * 3f) else 0f, dusty = bgDusty, dustyA = dustA,
                 foreground = {
                     // Gogo and Pouic stand on the floor line: with their feet above the desk's base they are behind it.
@@ -541,6 +562,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         // ---- HUD (fades; hidden while searching).
         val tut = save.tutorial
         val free = recap == null && vn == null && panel.isEmpty() && notice == null && goTo == null
+        val chargeDemo = tut == Tutorial.STUDY && free && (study.state == Study.State.RUNNING || study.state == Study.State.DONE)
         if (free && !searching) Box(Modifier.fillMaxSize().alpha(if (tut < Tutorial.DONE && !studying) 1f else if (studying) maxOf(hudAlpha, 0.0f) else maxOf(hudAlpha, 0.25f))) {
             if (tut >= Tutorial.DONE) {
                 // The menu: a column of cream medallions on the right (the beige UI Raphael prefers).
@@ -605,16 +627,23 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
             // map intro), then switches to the next Location's bar, which animates in from empty (Raphael, 2026-12-15).
             val want = World.next(save.points)?.id ?: -1
             LaunchedEffect(want) { if (want != chipId) { delay(700); chipId = want; chipFresh = true } }
+            // The first tutorial Study charges the magic circle: its bar fills from empty to full in 15 s,
+            // magnified under the spotlight (Raphael, 2026-12-15).
+            val charging = tut == Tutorial.STUDY
             val nx = World.loc(chipId)
-            val rawFrac = if (chipId == want) World.leyFrac(save.points + live) else 1f
-            val chipAnim = remember(chipId) { Animatable(if (chipFresh) 0f else rawFrac) }
-            LaunchedEffect(chipId, rawFrac) { chipAnim.animateTo(rawFrac, tween(700)); chipFresh = false }
+            val rawFrac = if (charging) (if (study.state == Study.State.NONE) 0f else study.frac)
+                else if (chipId == want) World.leyFrac(save.points + live) else 1f
+            val chipAnim = remember(chipId, charging) { Animatable(if (chipFresh || charging) 0f else rawFrac) }
+            LaunchedEffect(chipId, rawFrac) { chipAnim.animateTo(rawFrac, tween(if (charging) 1_000 else 700, easing = LinearEasing)); chipFresh = false }
+            val zoom by animateFloatAsState(if (chargeDemo) 1.6f else 1f, tween(700), label = "leyZoom")
             // Slim corner chip: it must never cover the magic circle's runes (Raphael, 2026-12-15).
-            Column(Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = 8.dp).width(190.dp).clip(RoundedCornerShape(10.dp))
+            Column(Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = 8.dp)
+                .graphicsLayer { scaleX = zoom; scaleY = zoom; transformOrigin = TransformOrigin(0f, 1f) }.spot("ley")
+                .width(190.dp).clip(RoundedCornerShape(10.dp))
                 .background(HudParch.copy(alpha = 0.96f)).border(1.5.dp, HudGoldLine, RoundedCornerShape(10.dp))
                 .clickable(enabled = tut >= Tutorial.DONE || tut == Tutorial.STUDY && !studying) { panel = "map" }
                 .padding(horizontal = 8.dp, vertical = 4.dp)) {
-                Text(if (nx != null) "Ley energy → ${nx.name}" else "Ley lines complete", color = HudBrown, maxLines = 1,
+                Text(if (charging) "Ley energy → Magic circle" else if (nx != null) "Ley energy → ${nx.name}" else "Ley lines complete", color = HudBrown, maxLines = 1,
                     fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                 GoldBar(chipAnim.value, BarColor.TEAL, height = 6.dp)
             }
@@ -624,7 +653,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         // During the tutorial Study, the explanation sits inside the Study panel (no window on top of it).
         val tutText = if ((tut == Tutorial.STUDY || tut == Tutorial.STUDY2) && studying) null else Tutorial.text(tut)
         val tutShow = tutText != null && free && !searching && !((tut == Tutorial.STUDY || tut == Tutorial.STUDY2) && study.state != Study.State.NONE && !studying) &&
-            !(tut == Tutorial.RUNES && !placing) && !runeGame
+            !(tut == Tutorial.RUNES && !placing) && !runeGame && !casting
         if (tutShow && tutText != null) {
             // LAYOUT RULE (Raphael, 2026-12-15: windows must never overlap). Tutorial windows sit in a top corner,
             // sized to their text. The bottom of the screen (Search button, magic circle, Study panel, Ley bar,
@@ -635,7 +664,12 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                 val rx = place.circleRx * layout.scale * 1.15f; val ry = place.circleRy * layout.scale * 1.6f
                 Rect(c.x - rx, c.y - ry, c.x + rx, c.y + ry)
             } else null
-            GuideLesson(tutText, circleHole, Alignment.TopStart, closed = guideDone == tut, onClosed = { guideDone = tut })
+            GuideLesson(tutText, circleHole, Alignment.TopStart, closed = guideDone == tut, handsOff = Tutorial.handsOff(tut), onClosed = { guideDone = tut })
+        }
+        // The first Study: the game takes over. The spotlight stays on the magnified Ley bar and Gogo's lines come by
+        // themselves, no taps (the player was just told to stop touching the phone).
+        if (chargeDemo) androidx.compose.runtime.key("charge") {
+            GuideLesson(Tutorial.CHARGE_LINES, pad2(guideSpots["ley"]), Alignment.TopStart, oval = false, autoMs = Tutorial.CHARGE_LINE_MS) {}
         }
 
         // ---- First-use lessons after the tutorial: one at a time, each with its target lit (Raphael, 2026-12-15).
@@ -735,7 +769,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                         }
                     },
                     onGo = { go -> panel = when (go) {
-                        Goals.Go.WALK -> "walk"; Goals.Go.STUDY -> if (place.slots.any { save.placed(it.id) == "study_desk" }) "study" else { toast = "Put your phone down: Gogo studies after 15 seconds."; "" }; Goals.Go.CRAFT -> "craft"; Goals.Go.MAP -> "map"
+                        Goals.Go.WALK -> "walk"; Goals.Go.STUDY -> if (place.slots.any { save.placed(it.id) == "study_desk" }) "study" else { toast = "Put your phone down: Gogo starts studying."; "" }; Goals.Go.CRAFT -> "craft"; Goals.Go.MAP -> "map"
                         Goals.Go.DECORATE -> { decorate = true; "" }
                         Goals.Go.SEARCH -> { Game.sensable(save).firstOrNull()?.let { if (it.place.id != place.id) teleport(it.place) }; "" }
                     } }) { panel = "" }
