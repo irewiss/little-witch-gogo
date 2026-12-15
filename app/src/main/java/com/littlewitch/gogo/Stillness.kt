@@ -19,8 +19,11 @@ import kotlin.math.sqrt
 object Stillness {
     /** m/s² away from gravity that counts as moving. Hand tremor is roughly 0.1-0.5; a table is under 0.05. */
     private const val MOVE_MS2 = 0.15f
+    /** A real movement (the phone picked up or bumped), well above hand tremor: this one shows a warning. */
+    private const val JOLT_MS2 = 1.2f
 
     @Volatile private var lastMove = SystemClock.uptimeMillis()
+    @Volatile private var lastJolt = 0L
     @Volatile private var listening = false
     private val g = FloatArray(3)
     private var primed = false
@@ -32,7 +35,9 @@ object Stillness {
             val k = 0.1f
             g[0] += k * (x - g[0]); g[1] += k * (y - g[1]); g[2] += k * (z - g[2])
             val dx = x - g[0]; val dy = y - g[1]; val dz = z - g[2]
-            if (sqrt(dx * dx + dy * dy + dz * dz) > MOVE_MS2) lastMove = SystemClock.uptimeMillis()
+            val d = sqrt(dx * dx + dy * dy + dz * dz)
+            if (d > MOVE_MS2) lastMove = SystemClock.uptimeMillis()
+            if (d > JOLT_MS2) lastJolt = SystemClock.uptimeMillis()
         }
         override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
     }
@@ -46,8 +51,10 @@ object Stillness {
         val sm = ctx.getSystemService(Context.SENSOR_SERVICE) as SensorManager
         val s = sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) ?: return
         primed = false
+        lastJolt = 0L
         lastMove = SystemClock.uptimeMillis()  // nobody is "still" the instant listening starts
-        listening = sm.registerListener(listener, s, SensorManager.SENSOR_DELAY_UI)
+        // ~50 readings a second: a movement is seen within about 20 ms.
+        listening = sm.registerListener(listener, s, SensorManager.SENSOR_DELAY_GAME)
     }
 
     fun stop(ctx: Context) {
@@ -58,4 +65,7 @@ object Stillness {
 
     /** How long the phone has been still, in ms (0 when not listening). */
     fun stillMs(): Long = if (listening) SystemClock.uptimeMillis() - lastMove else 0L
+
+    /** How long since the phone was really moved (picked up, bumped), in ms; very large if never. */
+    fun sinceJoltMs(): Long = if (listening && lastJolt > 0L) SystemClock.uptimeMillis() - lastJolt else Long.MAX_VALUE
 }
