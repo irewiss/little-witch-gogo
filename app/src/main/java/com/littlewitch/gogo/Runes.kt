@@ -34,8 +34,13 @@ object Runes {
     }
 
     /** Rune positions in painting pixels, on the circle's ring (the circle is an ellipse on the floor). */
-    fun points(place: Place): List<Pt> {
+    fun points(place: Place, dust: Float = 1f): List<Pt> {
         val n = count(place.id)
+        val clean = place.runesClean
+        if (clean != null && clean.size == place.runes.size && place.runes.size == n) {
+            val d = dust.coerceIn(0f, 1f)
+            return place.runes.indices.map { Pt(clean[it].x + (place.runes[it].x - clean[it].x) * d, clean[it].y + (place.runes[it].y - clean[it].y) * d) }
+        }
         if (place.runes.size == n) return place.runes
         val turn = (World.locations.flatMap { it.scenes }.indexOfFirst { it.place.id == place.id } / 4) * 0.4
         return (0 until n).map { k ->
@@ -52,16 +57,16 @@ object Runes {
     fun done(place: Place, progress: Int) = progress >= pathOf(place).size
 
     /** Whether a touch at [o] (screen px) is on rune [i]. Generous on purpose. */
-    fun hits(layout: SceneLayout, place: Place, i: Int, o: Offset, snapPx: Float): Boolean {
-        val c = layout.pt(points(place)[i])
+    fun hits(layout: SceneLayout, place: Place, i: Int, o: Offset, snapPx: Float, dust: Float = 1f): Boolean {
+        val c = layout.pt(points(place, dust)[i])
         return hypot(o.x - c.x, o.y - c.y) < snapPx
     }
 
     private val TRAIL = Color(0xFF7FF5E0)
 
     /** Runes, the line drawn so far and the line following the finger. */
-    fun DrawScope.drawRunes(layout: SceneLayout, place: Place, progress: Int, finger: Offset?, t: Float) {
-        val pts = points(place).map { layout.pt(it) }
+    fun DrawScope.drawRunes(layout: SceneLayout, place: Place, progress: Int, finger: Offset?, t: Float, dust: Float = 1f) {
+        val pts = points(place, dust).map { layout.pt(it) }
         val path = pathOf(place)
         val r = place.height * 0.022f * layout.scale
         // The line so far: a wide soft glow under a bright core.

@@ -398,7 +398,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
     fun runeAt(layout: SceneLayout, o: Offset): Boolean {
         val i = Runes.next(place, runeProg) ?: return false
         val snap = with(density) { 44.dp.toPx() }
-        if (!Runes.hits(layout, place, i, o, snap)) return false
+        if (!Runes.hits(layout, place, i, o, snap, dustA)) return false
         runeProg++
         view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
         Sfx.play(R.raw.sfx_found, 0.5f)
@@ -485,7 +485,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                 }
                 with(Runes) {
                     drawDust(layout, place, dustA, t)
-                    if (placing) drawRunes(layout, place, runeProg, finger, t)
+                    if (placing) drawRunes(layout, place, runeProg, finger, t, dustA)
                 }
             })
         }

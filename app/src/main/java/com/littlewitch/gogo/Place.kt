@@ -42,6 +42,8 @@ data class Place(
     val runes: List<Pt> = emptyList(),
     /** The order to join [runes] in, when this circle has its own shape; null = the default for their number. */
     val runePath: List<Int>? = null,
+    /** Rune points in the clean painting when its circle sits a little differently from the dusty one ([runes] = dusty); null = same. */
+    val runesClean: List<Pt>? = null,
 )
 
 /** A fixed spot for one piece of decoration: [at] is where its bottom centre stands, [h] its height in painting pixels. */
@@ -165,8 +167,12 @@ object Places {
         tiles = listOf("places/red_ruins_wide_0.webp", "places/red_ruins_wide_1.webp"),
         dustyTiles = listOf("places/red_ruins_wide_ash_0.webp", "places/red_ruins_wide_ash_1.webp"),
         // The eight painted glyph medallions, clockwise from the top; its own shape: the {8/3} star (every third medallion).
-        runes = listOf(Pt(2190f, 884f), Pt(2764f, 920f), Pt(3096f, 1034f), Pt(2760f, 1158f),
-            Pt(2188f, 1211f), Pt(1412f, 1111f), Pt(1454f, 939f), Pt(1620f, 914f)),
+        // Ash painting: the eight glyph medallions, clockwise from the top; its own shape: the {8/3} star (every third medallion).
+        runes = listOf(Pt(2190f, 888f), Pt(2764f, 926f), Pt(3096f, 1046f), Pt(2760f, 1176f),
+            Pt(2188f, 1232f), Pt(1412f, 1126f), Pt(1454f, 946f), Pt(1620f, 920f)),
+        // The restored painting has a slightly flatter ring: same glyphs, y fitted to it.
+        runesClean = listOf(Pt(2190f, 880f), Pt(2764f, 914f), Pt(3096f, 1022f), Pt(2760f, 1140f),
+            Pt(2188f, 1190f), Pt(1412f, 1096f), Pt(1454f, 932f), Pt(1620f, 908f)),
         runePath = listOf(0, 3, 6, 1, 4, 7, 2, 5, 0),
     )
     val SEASIDE = Place(
