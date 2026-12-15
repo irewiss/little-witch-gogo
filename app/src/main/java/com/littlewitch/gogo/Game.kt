@@ -72,7 +72,18 @@ object Game {
 
     /** Scenes whose crystals Gogo can sense now (open, circle not done, threshold reached). */
     fun sensable(save: Save): List<SceneDef> = World.locations.filter { it in World.reached(save.points) }.flatMap { it.scenes }
-        .filter { save.sceneOpen(it.place.id) && !save.circleDone(it.place.id) && save.points >= it.senseAt && (it.place.id != "atelier" || save.tutorial >= Tutorial.RUNES) }
+        .filter { save.sceneOpen(it.place.id) && !save.circleDone(it.place.id) && (if (it.place.id == "atelier") save.tutorial >= Tutorial.RUNES else save.charge(it.place.id) >= World.charge(it.place.id)) }
+
+    /**
+     * Where a session's Ley energy wakes a circle: Study charges the Scene Gogo studies in. A Walk charges the Scene she
+     * set out from or, when that one has nothing left to wake, the first sleeping circle in story order, so a walk is
+     * never worth less than a Study (Raphael's rule).
+     */
+    fun chargeTarget(save: Save, walk: Boolean): String? {
+        val here = save.scene
+        if (save.needsCharge(here)) return here
+        return if (walk) World.allScenes.firstOrNull { save.needsCharge(it.place.id) }?.place?.id else null
+    }
 
     private fun roll(pool: List<String>, n: Int, out: MutableMap<String, Int>) {
         repeat(n) { val m = pool[Random.nextInt(pool.size)]; out[m] = (out[m] ?: 0) + 1 }
@@ -103,6 +114,13 @@ object Game {
         val points = if (boosted) base * (100 + World.BOOST_PCT) / 100 else base
         if (boosted) save.boost = false
         save.points = save.points + points
+        // The same energy wakes a sleeping magic circle (Scene unlock, 2026-12-15).
+        if (!tutorial && points > 0) {
+            val walkBase = steps + stepsDayOne * (World.DAY_ONE_MULT - 1)
+            val ws = if (steps > 0 && base > 0) points * walkBase / base else 0L  // the walk's share
+            if (points - ws > 0) chargeTarget(save, walk = false)?.let { id -> save.addCharge(id, points - ws) }
+            if (ws > 0) chargeTarget(save, walk = true)?.let { id -> save.addCharge(id, ws) }
+        }
         // Witchcraft XP comes from doing things, not from the amount (loop fix 6).
         var xp = 0L
         if (steps > 0) {
@@ -169,7 +187,8 @@ object Game {
         newLocs.forEach { l -> save.openScene(l.scenes.first().place.id) }
         val sensed = sensable(save).filter { !save.sensedSeen(it.place.id) }
         // Pouic follows Gogo home from her first Walk, and comes along on every Walk after that.
-        val pouicNew = steps > 0 && !save.pouic
+        // Pouic joins on the first Walk; a player who can't walk meets her at the first Study after the walking lesson.
+        val pouicNew = !save.pouic && (steps > 0 || (studyDone && !tutorial && save.p.getBoolean("g_steps", false)))
         if (pouicNew) { save.pouic = true; finds["shell"] = (finds["shell"] ?: 0) + 1; save.add("shell") }
 
         // A critter for the Critter Pen: one at most per check-in, so each stays a small event.
@@ -198,7 +217,7 @@ object Game {
             studyDone && !study.unbroken && study.elapsedMs < study.totalMs -> beats += Dialogue.block(ctx, "study_short", tokens)
             else -> beats += Dialogue.block(ctx, "study_back", tokens)
         }
-        if (pouicNew) beats += Dialogue.block(ctx, "pouic_joins", tokens)
+        if (pouicNew) beats += Dialogue.block(ctx, if (steps > 0) "pouic_joins" else "pouic_joins_home", tokens)
         if (made != null) beats += Dialogue.block(ctx, "made_furniture", tokens + ("item" to made.name))
         if (levelAfter > levelBefore) beats += Dialogue.block(ctx, "levelup", tokens)
         critter?.let { beats += Dialogue.block(ctx, "critter_joins", tokens + ("critter" to it.name)) }

@@ -81,4 +81,31 @@ object Tutorial {
 
     /** Time between two of those lines. */
     const val CHARGE_LINE_MS = 4_500L
+
+    /** Damage by kind of Scene (Raphael, 2026-12-09): indoor = dust and rubble, the Grove = wilted, outdoor = ash. */
+    fun damage(p: Place): String = when (p.id) {
+        "cave", "observatory", "caravan", "grand_library", "galaxy" -> "It is full of **dust** and **rubble**."
+        "grove" -> "Its plants have **wilted**."
+        else -> "It is covered in **ash**."
+    }
+
+    /** The Scene lesson, the first time Gogo stands in a Scene whose circle sleeps. One fact per line. */
+    fun sceneLines(p: Place, min: Long, steps: Long) = listOf(
+        "This is the **${p.name.removePrefix("The ")}**, a **Scene**.",
+        damage(p),
+        "Wake its **magic circle** to **restore** it!",
+        "**Study** here **$min min**, or **walk ${"%,d".format(steps)} steps**.",
+        "A restored Scene opens the **next Scene**.",
+        "→ Put your phone down: Gogo studies here.",
+    )
+
+    /** The big walking lesson (Raphael, 2026-12-15), over Gogo and Pouic walking on a Trail. */
+    fun walkLines(hasPouic: Boolean) = listOfNotNull(
+        "Gogo loves to **walk** with you!",
+        "Your **steps** count, even when the app is closed.",
+        "Walking gives **twice** the **Ley energy** of Study!",
+        if (!hasPouic) "Your first walk brings **Pouic** the otter home!" else null,
+        "Come back after: Gogo shows you her **walk** and her **finds**.",
+        "→ Tap your steps to walk with Gogo.",
+    )
 }

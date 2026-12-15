@@ -100,8 +100,9 @@ object Stickers {
 }
 
 /**
- * A Scene of a Location. Its red crystals can be sensed once the ley line points reach [senseAt]; placing them on
- * its magic circle opens Scene [opens].
+ * A Scene of a Location. Its magic circle wakes once Gogo has gathered [World.charge] Ley energy IN this Scene
+ * (Raphael, 2026-12-15: "study 2, 4, 6, 8, 10 min in the previous scene"); its runes then restore the Scene and
+ * open Scene [opens]. [senseAt] is the old global threshold, kept only to move old saves over (Save.migrateCharge).
  */
 data class SceneDef(val place: Place, val senseAt: Long, val opens: String?)
 
@@ -148,6 +149,21 @@ object World {
     fun loc(id: Int) = locations.firstOrNull { it.id == id }
     fun locOf(place: Place) = locations.firstOrNull { l -> l.scenes.any { it.place.id == place.id } }
     fun scene(id: String) = locations.flatMap { it.scenes }.firstOrNull { it.place.id == id }
+
+    /** Every Scene in story order. */
+    val allScenes: List<SceneDef> get() = locations.flatMap { it.scenes }
+
+    /**
+     * Minutes of Study a Scene's circle needs, gathered in that Scene: 2, 4, 6, 8, 10... rising by 2 per Scene in
+     * story order (hidden Scenes included, when they are added to [locations]), 30 at most. The Atelier's circle is
+     * the tutorial's. Walking fills it too: the same Ley energy, 1 per step (so 2 min = 100 steps).
+     */
+    fun chargeMin(id: String): Int {
+        val i = allScenes.indexOfFirst { it.place.id == id }
+        return if (i <= 0) 0 else (i * 2).coerceAtMost(30)
+    }
+    /** That need in Ley energy (the Study rate without the accessibility option). */
+    fun charge(id: String): Long = chargeMin(id) * POINTS_PER_STUDY_MIN
 
     /** Locations reached with [points]. */
     fun reached(points: Long) = locations.filter { points >= it.reachAt }
