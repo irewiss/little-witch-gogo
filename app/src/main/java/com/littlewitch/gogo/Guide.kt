@@ -81,6 +81,7 @@ import kotlinx.coroutines.withContext
  *   as soon as it has been typed, and the window stays until the caller removes it
  * @param autoMs the lines come by themselves, one every [autoMs] ms, with no tap and no closing button (the
  *   player has been told to leave the phone alone); taps go through to the game
+ * @param gate with [autoMs]: the next line also waits until this is true (the phone lies still)
  */
 @Composable
 fun GuideLesson(
@@ -92,6 +93,7 @@ fun GuideLesson(
     oval: Boolean = true,
     handsOff: Boolean = false,
     autoMs: Long? = null,
+    gate: (() -> Boolean)? = null,
     onClosed: () -> Unit,
 ) {
     val ctx = LocalContext.current
@@ -109,7 +111,12 @@ fun GuideLesson(
     val lineDone = typed >= plainLen
     val last = shown >= lines.size
     if (autoMs != null) LaunchedEffect(lines) {
-        while (shown < lines.size) { delay(autoMs); Sfx.play(if (shown % 2 == 0) R.raw.sfx_page1 else R.raw.sfx_page2, 0.5f); typed = 0; shown += 1 }
+        while (shown < lines.size) {
+            delay(autoMs)
+            while (typed < lines[shown - 1].replace("**", "").length) delay(50)
+            if (gate != null) while (!gate()) delay(100)
+            Sfx.play(if (shown % 2 == 0) R.raw.sfx_page1 else R.raw.sfx_page2, 0.5f); typed = 0; shown += 1
+        }
     }
     val tapNext = autoMs == null
     if (handsOff) LaunchedEffect(last, lineDone) { if (last && lineDone) onClosed() }

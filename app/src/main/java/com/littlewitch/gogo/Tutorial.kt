@@ -26,7 +26,7 @@ object Tutorial {
 
     fun text(step: Int): List<String>? = when (step) {
         STUDY -> listOf(
-            // Raphael's lines (2026-12-15: guide every step). They come by themselves, no taps (see autoMs).
+            // Raphael's lines (2026-12-15: guide every step). No taps: each next line comes once the phone lies still.
             "→ Put your phone down and don't touch it.",
             "Wait a second, you will see Gogo switch to **studying** by herself!",
             "While she studies magic, her **Ley energy** goes up!",
@@ -55,7 +55,10 @@ object Tutorial {
         "→ Wait until the **Ley bar** fills up.",
     )
     /** The first Study's lesson plays its lines by themselves: the first one already says not to touch the phone. */
-    fun autoMs(step: Int): Long? = if (step == STUDY) 1_800L else null
+    fun autoMs(step: Int): Long? = if (step == STUDY) 1_200L else null
+
+    /** The next line of that lesson waits for the phone to lie still (1 s, untouched), or 4 s untouched in a hand. */
+    fun stillGate(): Boolean { val idle = Touch.idleMs(); return (idle >= 1_000L && Stillness.stillMs() >= 1_000L) || idle >= 4_000L }
 
     /** Time between two of those lines. */
     const val CHARGE_LINE_MS = 4_500L

@@ -365,8 +365,10 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         (((save.tutorial == Tutorial.STUDY || save.tutorial == Tutorial.STUDY2) && guideDone == save.tutorial) || save.tutorial >= Tutorial.DONE)
     val autoOkNow by rememberUpdatedState(autoOk)
     // The accelerometer listens only while a Study could start.
-    DisposableEffect(autoOk) {
-        if (autoOk) Stillness.start(ctx)
+    // Also during the first Study lesson, whose lines move on when the phone lies still.
+    val listenStill = autoOk || (save.tutorial == Tutorial.STUDY && study.state == Study.State.NONE && resumed)
+    DisposableEffect(listenStill) {
+        if (listenStill) Stillness.start(ctx)
         onDispose { Stillness.stop(ctx) }
     }
     LaunchedEffect(Unit) {
@@ -664,7 +666,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                 val rx = place.circleRx * layout.scale * 1.15f; val ry = place.circleRy * layout.scale * 1.6f
                 Rect(c.x - rx, c.y - ry, c.x + rx, c.y + ry)
             } else null
-            GuideLesson(tutText, circleHole, Alignment.TopStart, closed = guideDone == tut, handsOff = Tutorial.handsOff(tut), autoMs = Tutorial.autoMs(tut), onClosed = { guideDone = tut })
+            GuideLesson(tutText, circleHole, Alignment.TopStart, closed = guideDone == tut, handsOff = Tutorial.handsOff(tut), autoMs = Tutorial.autoMs(tut), gate = if (tut == Tutorial.STUDY) Tutorial::stillGate else null, onClosed = { guideDone = tut })
         }
         // The first Study: the game takes over. The spotlight stays on the magnified Ley bar and Gogo's lines come by
         // themselves, no taps (the player was just told to stop touching the phone).
