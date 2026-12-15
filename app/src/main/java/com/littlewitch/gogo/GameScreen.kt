@@ -331,6 +331,8 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
     val foundMask = save.found(place.id)
     // A charged circle: its runes glow and wait for the player's line (Raphael, 2026-12-15).
     val placing = sensedHere
+    var chipId by remember { mutableIntStateOf(World.next(save.points)?.id ?: -1) }  // Location the Ley chip shows
+    var chipFresh by remember { mutableStateOf(false) }
     var runeGame by remember { mutableStateOf(false) }  // the rune mini-game (RuneGame.kt) is open
     val view = LocalView.current
     val density = LocalDensity.current
@@ -587,7 +589,14 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
             val rate = if (save.studyEqual) World.POINTS_PER_STUDY_MIN_EQUAL else World.POINTS_PER_STUDY_MIN
             val live = (if (study.state != Study.State.NONE) study.elapsedMs * rate * (if (save.isDayOne()) World.DAY_ONE_MULT else 1L) / 60_000L else 0L) +
                 (if (tut >= Tutorial.DONE) Steps.pending(ctx) else 0L)
-            val nx = World.next(save.points)
+            // The chip stays on the Location it was filling until the opening moment has been shown (Study done window,
+            // map intro), then switches to the next Location's bar, which animates in from empty (Raphael, 2026-12-15).
+            val want = World.next(save.points)?.id ?: -1
+            LaunchedEffect(want) { if (want != chipId) { delay(700); chipId = want; chipFresh = true } }
+            val nx = World.loc(chipId)
+            val rawFrac = if (chipId == want) World.leyFrac(save.points + live) else 1f
+            val chipAnim = remember(chipId) { Animatable(if (chipFresh) 0f else rawFrac) }
+            LaunchedEffect(chipId, rawFrac) { chipAnim.animateTo(rawFrac, tween(700)); chipFresh = false }
             // Slim corner chip: it must never cover the magic circle's runes (Raphael, 2026-12-15).
             Column(Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = 8.dp).width(190.dp).clip(RoundedCornerShape(10.dp))
                 .background(HudParch.copy(alpha = 0.96f)).border(1.5.dp, HudGoldLine, RoundedCornerShape(10.dp))
@@ -595,7 +604,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                 .padding(horizontal = 8.dp, vertical = 4.dp)) {
                 Text(if (nx != null) "Ley energy → ${nx.name}" else "Ley lines complete", color = HudBrown, maxLines = 1,
                     fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                GoldBar(World.leyFrac(save.points + live), BarColor.TEAL, height = 6.dp)
+                GoldBar(chipAnim.value, BarColor.TEAL, height = 6.dp)
             }
         }
 
