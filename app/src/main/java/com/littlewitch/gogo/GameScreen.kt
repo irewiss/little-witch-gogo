@@ -246,6 +246,12 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
             val now = SystemClock.elapsedRealtime()
             study = Study.tick(ctx, now - last)
             last = now
+            // Gogo's own Study ends at the first touch (the minutes done still count).
+            if (study.auto && study.state == Study.State.RUNNING && Touch.idleMs() < 1_500L) {
+                Study.endAuto(ctx); study = Study.get(ctx); play(Anim.WAVE)
+                if (study.state == Study.State.DONE) tryCheckIn()
+                break
+            }
             if (study.state == Study.State.DONE) { play(Anim.CHEER); tryCheckIn(); break }
         }
     }
@@ -280,6 +286,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
             if (save.points < Tutorial.ARRIVAL.reachAt) save.points = Tutorial.ARRIVAL.reachAt
             save.openScene(Tutorial.ARRIVAL.scenes.first().place.id)
             save.setArrived(Tutorial.ARRIVAL.id)
+            save.add("twig", 2)  // enough for her study desk, the first To-Go goal
             save.tutorial = Tutorial.DONE
             changed()
             // One next action only (Raphael, 2026-12-14: no stack of explanations). Mouhtsue, the map and
@@ -317,6 +324,30 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
     val dustAnim = remember(place.id) { Animatable(dustTarget) }  // a new place starts as it is, no fade in
     LaunchedEffect(place.id, dustTarget) { dustAnim.animateTo(dustTarget, tween(2400)) }
     val dustA = dustAnim.value
+
+    // ---- Gogo studies by herself after 15 s without a touch (Raphael, 2026-12-15), with a countdown from 10.
+    // Never while something else is going on: a window, the map, the menu, decorating, drawing runes, a Study.
+    val autoOk = resumed && recap == null && vn == null && panel.isEmpty() && notice == null && goTo == null && !decorate &&
+        !menuOpen && !tracing && study.state == Study.State.NONE &&
+        (save.tutorial == Tutorial.STUDY || save.tutorial == Tutorial.STUDY2 || save.tutorial >= Tutorial.DONE)
+    val autoOkNow by rememberUpdatedState(autoOk)
+    var countdown by remember { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(250)
+            val idle = Touch.idleMs()
+            if (!autoOkNow || idle < 5_000L) { countdown = 0; continue }
+            if (idle < Study.AUTO_AFTER_MS) { countdown = ((Study.AUTO_AFTER_MS - idle + 999) / 1000).toInt(); continue }
+            countdown = 0
+            when (save.tutorial) {
+                // The tutorial's Studies are short fixed sessions.
+                Tutorial.STUDY -> Study.start(ctx, Tutorial.STUDY_S)
+                Tutorial.STUDY2 -> Study.start(ctx, Tutorial.STUDY2_S)
+                else -> Study.startAuto(ctx)
+            }
+            study = Study.get(ctx); play(Anim.READING)
+        }
+    }
     var searchT0 by remember { mutableFloatStateOf(0f) }
     /** Where Gogo stands when not on her usual spot: at a crystal she picks up (Raphael, 2026-12-14). */
     var stand by remember { mutableStateOf<Pt?>(null) }
@@ -377,6 +408,10 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
 
     fun tapScene(layout: SceneLayout, o: Offset) {
         val ix = layout.ix(o.x); val iy = layout.iy(o.y)
+        // Gogo's study desk: a timed Study (the commitment mode).
+        if (!decorate && study.state == Study.State.NONE) place.slots.firstOrNull { save.placed(it.id) == "study_desk" }?.let { s ->
+            if (kotlin.math.abs(ix - s.at.x) < s.h * 0.8f && iy in (s.at.y - s.h)..(s.at.y + s.h * 0.1f)) { panel = "study"; return }
+        }
         if (placing && runeAt(layout, o)) return
         if (decorate) {
             place.slots.filter { Game.slotOpen(save, it) && (save.tutorial >= Tutorial.DONE || it.id == "mantel") }.forEach { s ->
@@ -509,7 +544,6 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                     HudButton("👣 ${"%,d".format(Steps.today(ctx))}" + (if (waiting) " ›" else ""),
                         Modifier.align(Alignment.CenterVertically), glow = waiting) { panel = "walk" }
                 }
-                if (tut == Tutorial.STUDY || tut == Tutorial.STUDY2 || tut >= Tutorial.DONE) HudButton("Study", big = true, glow = tut == Tutorial.STUDY || tut == Tutorial.STUDY2) { panel = "study" }
             }
             if (study.state == Study.State.DONE) HudButton("See her finds ›", Modifier.align(Alignment.BottomEnd).padding(12.dp), big = true, glow = true) {
                 decorate = false; searching = false; tryCheckIn()
@@ -543,7 +577,20 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         }
 
         // ---- The Study session.
-        if (studying && recap == null) {
+        if (studying && recap == null && study.auto) {
+            val m = study.elapsedMs / 60_000L; val sec = (study.elapsedMs / 1000) % 60
+            val next = Study.AUTO_MILESTONES.firstOrNull { it > m }
+            Text(rich("Reading · %d:%02d".format(m, sec) + (next?.let { " · **${it - m} min** to the next sticker" } ?: "")), fontFamily = Cormorant,
+                fontWeight = FontWeight.Bold, fontSize = 18.sp, color = HudBrown,
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 96.dp).clip(RoundedCornerShape(14.dp))
+                    .background(HudParch.copy(alpha = 0.9f)).border(2.dp, HudGoldLine, RoundedCornerShape(14.dp)).padding(horizontal = 14.dp, vertical = 5.dp))
+        }
+        if (countdown > 0 && recap == null) {
+            Text(rich("Starting Study in **$countdown**…"), fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = HudBrown,
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 96.dp).clip(RoundedCornerShape(14.dp))
+                    .background(HudParch.copy(alpha = 0.9f)).border(2.dp, HudGoldLine, RoundedCornerShape(14.dp)).padding(horizontal = 14.dp, vertical = 5.dp))
+        }
+        if (studying && recap == null && !study.auto) {
             val firstStudy = save.tutorial == Tutorial.STUDY || save.tutorial == Tutorial.STUDY2
             Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 92.dp).width(if (firstStudy) 420.dp else 320.dp).clip(RoundedCornerShape(14.dp))
                 .background(HudParch.copy(alpha = 0.95f)).border(2.dp, HudGoldLine, RoundedCornerShape(14.dp))
@@ -651,7 +698,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                         }
                     },
                     onGo = { go -> panel = when (go) {
-                        Goals.Go.WALK -> "walk"; Goals.Go.STUDY -> "study"; Goals.Go.CRAFT -> "craft"; Goals.Go.MAP -> "map"
+                        Goals.Go.WALK -> "walk"; Goals.Go.STUDY -> if (place.slots.any { save.placed(it.id) == "study_desk" }) "study" else { toast = "Put your phone down: Gogo studies after 15 seconds."; "" }; Goals.Go.CRAFT -> "craft"; Goals.Go.MAP -> "map"
                         Goals.Go.DECORATE -> { decorate = true; "" }
                         Goals.Go.SEARCH -> { Game.sensable(save).firstOrNull()?.let { if (it.place.id != place.id) teleport(it.place) }; "" }
                     } }) { panel = "" }

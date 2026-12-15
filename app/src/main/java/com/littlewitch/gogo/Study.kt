@@ -16,7 +16,9 @@ object Study {
 
     enum class State { NONE, RUNNING, PAUSED, DONE }
 
-    data class Session(val seconds: Int, val elapsedMs: Long, val state: State, val unbroken: Boolean) {
+    /** [auto]: Gogo started it herself after 15 s without a touch (Raphael, 2026-12-15). Open-ended up to
+     *  [AUTO_CAP_S]; any touch ends it; it keeps counting while the phone is locked with the game open. */
+    data class Session(val seconds: Int, val elapsedMs: Long, val state: State, val unbroken: Boolean, val auto: Boolean = false) {
         val totalMs: Long get() = seconds * 1_000L
         val leftMs: Long get() = (totalMs - elapsedMs).coerceAtLeast(0)
         val frac: Float get() = (elapsedMs.toFloat() / totalMs).coerceIn(0f, 1f)
@@ -26,13 +28,27 @@ object Study {
     fun get(ctx: Context): Session {
         val p = prefs(ctx)
         val st = State.entries.getOrNull(p.getInt("state", 0)) ?: State.NONE
-        return Session(p.getInt("seconds", 0), p.getLong("elapsed", 0), st, p.getBoolean("unbroken", true))
+        return Session(p.getInt("seconds", 0), p.getLong("elapsed", 0), st, p.getBoolean("unbroken", true), p.getBoolean("auto", false))
     }
 
     private fun put(ctx: Context, s: Session) = prefs(ctx).edit().putInt("seconds", s.seconds).putLong("elapsed", s.elapsedMs)
-        .putInt("state", s.state.ordinal).putBoolean("unbroken", s.unbroken).apply()
+        .putInt("state", s.state.ordinal).putBoolean("unbroken", s.unbroken).putBoolean("auto", s.auto).apply()
 
     fun start(ctx: Context, seconds: Int) = put(ctx, Session(seconds, 0, State.RUNNING, true))
+
+    const val AUTO_AFTER_MS = 15_000L
+    const val AUTO_CAP_S = 60 * 60
+    /** Sticker milestones for an unbroken auto session, in minutes (the timed sessions' lengths). */
+    val AUTO_MILESTONES = listOf(15, 30, 45, 60)
+
+    fun startAuto(ctx: Context) = put(ctx, Session(AUTO_CAP_S, 0, State.RUNNING, true, auto = true))
+
+    /** A touch (or leaving the game) ends an auto session: under a minute it counts for nothing. */
+    fun endAuto(ctx: Context) {
+        val s = get(ctx)
+        if (!s.auto || s.state != State.RUNNING) return
+        if (s.elapsedMs < 60_000L) clear(ctx) else put(ctx, s.copy(state = State.DONE))
+    }
 
     /** Adds time while the game is on screen. Returns the session (DONE when the time is up). */
     fun tick(ctx: Context, ms: Long): Session {
@@ -49,6 +65,7 @@ object Study {
         if (get(ctx).state != State.RUNNING) return
         // The screen turning off is not leaving: the session goes on (Raphael, 2026-12-14). Only switching away pauses it.
         val screenOn = (ctx.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager).isInteractive
+        if (get(ctx).auto && screenOn) { endAuto(ctx); return }
         prefs(ctx).edit().putLong(if (screenOn) "leftAt" else "screenOffAt", System.currentTimeMillis()).apply()
     }
 

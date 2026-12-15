@@ -253,7 +253,8 @@ fun JournalPanel(save: Save, onClose: () -> Unit) {
 /** How to do a goal: the quest-step format (a goal line, then "↳" instructions). */
 private fun howTo(k: Goals.Kind) = when (k) {
     Goals.Kind.STEPS -> "↳ Walk with your phone. The game can stay closed."
-    Goals.Kind.STUDY -> "↳ Tap **Study** and pick a session."
+    Goals.Kind.STUDY -> "↳ Put your phone down: Gogo studies after 15 seconds.\n↳ Or tap her **study desk** and pick a time."
+    Goals.Kind.DESK -> "↳ Open **Make** and pick the **Study desk**.\n↳ Then place it with **Decorate**."
     Goals.Kind.CRAFT -> "↳ Open **Make** and pick a recipe."
     Goals.Kind.PLACE -> "↳ Open **Decorate** and tap a glowing **+**."
     Goals.Kind.TELEPORT -> "↳ Open the **Map** and tap **Teleport**."

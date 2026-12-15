@@ -49,6 +49,8 @@ data class Recipe(
 
 object Recipes {
     val all = listOf(
+        // Gogo's study desk: tap it to choose a timed Study (Raphael, 2026-12-15). Placeholder icon until his art.
+        Recipe("study_desk", "Study desk", RecipeKind.FURNITURE, R.drawable.ui_ic_book_open, mapOf("twig" to 2), 1),
         Recipe("firefly_lantern", "Firefly lantern", RecipeKind.FURNITURE, R.drawable.item_firefly_jar, mapOf("twig" to 2, "wick" to 1), 1),
         Recipe("moss_pot", "Potted moss", RecipeKind.FURNITURE, R.drawable.item_moss, mapOf("moss" to 3, "pebble" to 1), 2),
         Recipe("shell_chime", "Shell chime", RecipeKind.FURNITURE, R.drawable.item_snail_shell, mapOf("shell" to 3, "twig" to 1), 3),

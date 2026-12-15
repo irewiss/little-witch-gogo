@@ -10,7 +10,7 @@ import kotlin.random.Random
  */
 object Goals {
     enum class Go { WALK, STUDY, CRAFT, DECORATE, MAP, SEARCH }
-    enum class Kind(val go: Go) { STEPS(Go.WALK), STUDY(Go.STUDY), CRAFT(Go.CRAFT), PLACE(Go.DECORATE), TELEPORT(Go.MAP), SEARCH(Go.SEARCH) }
+    enum class Kind(val go: Go) { STEPS(Go.WALK), STUDY(Go.STUDY), CRAFT(Go.CRAFT), PLACE(Go.DECORATE), TELEPORT(Go.MAP), SEARCH(Go.SEARCH), DESK(Go.CRAFT) }
 
     data class Goal(val kind: Kind, val target: Long, val base: Long) {
         val text: String get() = when (kind) {
@@ -20,6 +20,7 @@ object Goals {
             Kind.PLACE -> "Place a decoration at home"
             Kind.TELEPORT -> "Visit another place on the map"
             Kind.SEARCH -> "Wake a magic circle"
+            Kind.DESK -> "Make Gogo a study desk"
         }
         fun progress(ctx: Context, save: Save): Long = when (kind) {
             Kind.STEPS -> Steps.today(ctx)
@@ -28,6 +29,7 @@ object Goals {
             Kind.PLACE -> save.counter("placed") - base
             Kind.TELEPORT -> save.counter("teleported") - base
             Kind.SEARCH -> save.counter("searched") - base
+            Kind.DESK -> if (save.made("study_desk")) 1L else 0L
         }
         fun done(ctx: Context, save: Save) = progress(ctx, save) >= target
         fun encode() = "${kind.name}:$target:$base"
@@ -42,13 +44,16 @@ object Goals {
 
     private fun counterOf(k: Kind) = when (k) {
         Kind.STUDY -> "studyMin"; Kind.CRAFT -> "crafted"; Kind.PLACE -> "placed"
-        Kind.TELEPORT -> "teleported"; Kind.SEARCH -> "searched"; Kind.STEPS -> ""
+        Kind.TELEPORT -> "teleported"; Kind.SEARCH -> "searched"; Kind.STEPS -> ""; Kind.DESK -> ""
     }
 
     private fun fresh(ctx: Context, save: Save, avoid: Set<Kind>): Goal {
+        // One of the first goals: the study desk, until she has one.
+        if (Kind.DESK !in avoid && !save.made("study_desk") && save.crafting != "study_desk") return Goal(Kind.DESK, 1L, 0L)
         val pool = Kind.entries.filter { it !in avoid }.filter {
             when (it) {
                 Kind.SEARCH -> Game.sensable(save).isNotEmpty()
+                Kind.DESK -> false
                 Kind.TELEPORT -> World.reached(save.points).size > 1
                 Kind.PLACE -> save.made("firefly_lantern") || Recipes.all.any { r -> save.furniture(r.id) > 0 }
                 Kind.STEPS -> Steps.today(ctx) < 7_000

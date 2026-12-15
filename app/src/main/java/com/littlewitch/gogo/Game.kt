@@ -112,7 +112,7 @@ object Game {
 
         // A sticker for an unbroken Study session (even 5 minutes), and for the "healthy day".
         var sticker: Sticker? = null
-        if ((studyDone && study.unbroken && studyMin >= 1 && !tutorial) || 7_000L in ms) {
+        if ((studyDone && study.unbroken && studyMin >= (if (study.auto) Study.AUTO_MILESTONES.first() else 1) && !tutorial) || 7_000L in ms) {
             sticker = save.nextSticker()?.also { save.addSticker(it.id) }
         }
 

@@ -46,6 +46,9 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         // Back within 10 s: the Study session never noticed. Longer: it waits, paused.
         Study.onReturn(this)
+        // Coming back counts as a touch (no auto-Study the moment the game reopens), unless Gogo is still
+        // studying by herself through a locked screen: then the first real touch ends it.
+        if (Study.get(this).let { !(it.auto && it.state == Study.State.RUNNING) }) Touch.last = SystemClock.uptimeMillis()
         resumed.value = true
         resumes.intValue++
     }
