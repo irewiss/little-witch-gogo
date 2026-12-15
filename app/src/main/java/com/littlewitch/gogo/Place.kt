@@ -158,15 +158,15 @@ object Places {
     val RED_RUINS = Place(
         name = "The Red Ivy Ruins", asset = "places/red_ruins_wide_0.webp", width = 4344, height = 1448,
         // Raphael's wide repaint (2026-12-15), clean + ash, AI-upscaled 2x. Circle measured on the painting (outer ring).
-        gogoFeet = Pt(2162f, 1148f), gogoScale = 1.35f,
-        circle = Pt(2162f, 1072f), circleRx = 998f, circleRy = 192f,
+        gogoFeet = Pt(2162f, 1136f), gogoScale = 1.35f,
+        circle = Pt(2162f, 1060f), circleRx = 998f, circleRy = 182f,
         glows = emptyList(),
         walkRange = 1200f, ambience = R.raw.amb_temple, id = "red_ruins",
         tiles = listOf("places/red_ruins_wide_0.webp", "places/red_ruins_wide_1.webp"),
         dustyTiles = listOf("places/red_ruins_wide_ash_0.webp", "places/red_ruins_wide_ash_1.webp"),
         // The eight painted glyph medallions, clockwise from the top; its own shape: the {8/3} star (every third medallion).
-        runes = listOf(Pt(2190f, 888f), Pt(2764f, 926f), Pt(3096f, 1046f), Pt(2760f, 1176f),
-            Pt(2188f, 1232f), Pt(1412f, 1126f), Pt(1454f, 946f), Pt(1620f, 920f)),
+        runes = listOf(Pt(2190f, 884f), Pt(2764f, 920f), Pt(3096f, 1034f), Pt(2760f, 1158f),
+            Pt(2188f, 1211f), Pt(1412f, 1111f), Pt(1454f, 939f), Pt(1620f, 914f)),
         runePath = listOf(0, 3, 6, 1, 4, 7, 2, 5, 0),
     )
     val SEASIDE = Place(
