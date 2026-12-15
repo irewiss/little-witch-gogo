@@ -624,7 +624,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
             // Study button) and the right-hand menu stay clear. The lantern's spot is on the left: that one goes right.
             val side = Alignment.TopStart
             val screenW = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
-            ScrollWindow(Modifier.align(side).padding(horizontal = 8.dp, vertical = 6.dp).width((screenW * 0.42f).dp.coerceAtMost(400.dp)),
+            ScrollWindow(Modifier.align(side).padding(horizontal = 8.dp, vertical = 6.dp).width((screenW * 0.38f).dp.coerceAtMost(330.dp)),
                 roller = 22.dp, padH = 16.dp, padV = 18.dp, wrap = true) {
                 tutText.forEach { Body(it, size = 15); Spacer(Modifier.height(2.dp)) }
             }

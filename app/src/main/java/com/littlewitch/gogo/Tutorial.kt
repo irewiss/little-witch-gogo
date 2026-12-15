@@ -26,9 +26,9 @@ object Tutorial {
 
     fun text(step: Int): List<String>? = when (step) {
         STUDY -> listOf(
-            "Put your phone down: Gogo will **study**!",
+            "Put the phone down: Gogo **studies**!",
             "Studying gathers **Ley energy**.",
-            "→ Don't touch the screen for 15 seconds.",
+            "→ Don't touch it for 15 seconds.",
         )
         RUNES -> listOf(
             "The **magic circle** woke up!",
@@ -37,8 +37,8 @@ object Tutorial {
         )
         STUDY2 -> listOf(
             "The **Glowing Cave** is open!",
-            "More **Ley energy** opens the **ley line** to **Mouhtsue**.",
-            "→ Put your phone down again: Gogo studies for 1 minute.",
+            "More **Ley energy** grows the **ley line**.",
+            "→ Put your phone down for 1 minute.",
         )
         else -> null
     }
