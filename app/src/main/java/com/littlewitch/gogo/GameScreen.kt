@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -446,8 +447,8 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
 
         // ---- HUD (fades; hidden while searching).
         val tut = save.tutorial
-        val free = recap == null && vn == null && panel.isEmpty() && notice == null
-        if (free && !searching && !dim) Box(Modifier.fillMaxSize().alpha(if (studying) maxOf(hudAlpha, 0.0f) else maxOf(hudAlpha, 0.25f))) {
+        val free = recap == null && vn == null && panel.isEmpty() && notice == null && goTo == null
+        if (free && !searching && !dim) Box(Modifier.fillMaxSize().alpha(if (tut < Tutorial.DONE && !studying) 1f else if (studying) maxOf(hudAlpha, 0.0f) else maxOf(hudAlpha, 0.25f))) {
             if (tut >= Tutorial.DONE) {
                 // The menu: a column of cream medallions on the right (the beige UI Raphael prefers).
                 val goals = Goals.list(ctx, save)
@@ -476,12 +477,13 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                 // tapping it shows the walk (Raphael, 2026-12-14).
                 if (tut >= Tutorial.DONE) {
                     val waiting = Steps.pending(ctx) >= Game.WALK_MIN
-                    HudButton("👣 ${"%,d".format(Steps.today(ctx))}" + (if (waiting) " · See the walk ›" else ""),
+                    // Short labels: this row must end left of the Ley bar (layout rule, 2026-12-15).
+                    HudButton("👣 ${"%,d".format(Steps.today(ctx))}" + (if (waiting) " ›" else ""),
                         Modifier.align(Alignment.CenterVertically), glow = waiting) { panel = "walk" }
                 }
                 if (tut == Tutorial.STUDY || tut >= Tutorial.DONE) HudButton("Study", big = true, glow = tut == Tutorial.STUDY) { panel = "study" }
             }
-            if (study.state == Study.State.DONE) HudButton("Study done! See what she found ›", Modifier.align(Alignment.BottomEnd).padding(12.dp), big = true, glow = true) {
+            if (study.state == Study.State.DONE) HudButton("See her finds ›", Modifier.align(Alignment.BottomEnd).padding(12.dp), big = true, glow = true) {
                 decorate = false; searching = false; tryCheckIn()
             }
             // Crystals Gogo senses: here (search), or elsewhere (go there).
@@ -493,14 +495,14 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                 }
             } else if (tut >= Tutorial.DONE) {
                 Game.sensable(save).firstOrNull { it.place.id != place.id }?.let { other ->
-                    HudButton("Gogo senses red crystals in ${other.place.name} ›", Modifier.align(Alignment.TopCenter).padding(top = 58.dp)) { teleport(other.place) }
+                    HudButton("Gogo senses red crystals in ${other.place.name} ›", Modifier.align(Alignment.TopStart).padding(start = 10.dp, top = 66.dp)) { teleport(other.place) }
                 }
             }
             if (decorate && tut >= Tutorial.DONE) HudButton("Done decorating", Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp)) { decorate = false }
         }
 
         // Ley energy, bottom left: always in view (never fades), and it fills live while Gogo studies (Raphael, 2026-12-14).
-        if (tut >= Tutorial.STUDY && recap == null && vn == null && !searching && !dim && !panel.startsWith("map")) {
+        if (tut >= Tutorial.STUDY && recap == null && vn == null && !searching && !decorate && !dim && !panel.startsWith("map")) {
             val rate = if (save.studyEqual) World.POINTS_PER_STUDY_MIN_EQUAL else World.POINTS_PER_STUDY_MIN
             val live = (if (study.state != Study.State.NONE) study.elapsedMs * rate * (if (save.isDayOne()) World.DAY_ONE_MULT else 1L) / 60_000L else 0L) +
                 (if (tut >= Tutorial.DONE) Steps.pending(ctx) else 0L)
@@ -570,9 +572,13 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         val tutShow = tutText != null && free && !searching && !(tut == Tutorial.STUDY && study.state != Study.State.NONE && !studying) &&
             !(tut == Tutorial.CIRCLE && !placing)
         if (tutShow && tutText != null) {
-            // The lantern's spot is on the left of the Atelier: that window goes right.
-            val side = if (tut == Tutorial.LANTERN) Alignment.CenterEnd else Alignment.CenterStart
-            ScrollWindow(Modifier.align(side).padding(horizontal = 12.dp).width(380.dp).height(190.dp)) {
+            // LAYOUT RULE (Raphael, 2026-12-15: windows must never overlap). Tutorial windows sit in a top corner,
+            // sized to their text. The bottom of the screen (Search button, magic circle, Study panel, Ley bar,
+            // Study button) and the right-hand menu stay clear. The lantern's spot is on the left: that one goes right.
+            val side = if (tut == Tutorial.LANTERN) Alignment.TopEnd else Alignment.TopStart
+            val rows = tutText.sumOf { (it.replace("**", "").length + 37) / 38 }
+            ScrollWindow(Modifier.align(side).padding(horizontal = 8.dp, vertical = 6.dp).width(460.dp)
+                .height((60 + rows * 23 + tutText.size * 4).dp), padV = 16.dp) {
                 tutText.forEach { Body(it); Spacer(Modifier.height(4.dp)) }
             }
         }
@@ -718,7 +724,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
 
         toast?.let {
             Text(rich(it, HudBrown), fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp,
-                modifier = Modifier.align(Alignment.TopCenter).padding(top = 64.dp).clip(RoundedCornerShape(14.dp))
+                modifier = Modifier.align(Alignment.TopEnd).padding(top = 64.dp, end = 72.dp).widthIn(max = 340.dp).clip(RoundedCornerShape(14.dp))
                     .background(HudParch.copy(alpha = 0.97f)).border(2.dp, HudGoldLine, RoundedCornerShape(14.dp)).padding(horizontal = 16.dp, vertical = 6.dp))
         }
     }
