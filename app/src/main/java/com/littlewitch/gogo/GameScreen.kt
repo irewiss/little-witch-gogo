@@ -479,14 +479,14 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                     HudButton("👣 ${"%,d".format(Steps.today(ctx))}" + (if (waiting) " · See the walk ›" else ""),
                         Modifier.align(Alignment.CenterVertically), glow = waiting) { panel = "walk" }
                 }
-                if (tut == Tutorial.STUDY || tut >= Tutorial.DONE) HudButton("Study", big = true) { panel = "study" }
+                if (tut == Tutorial.STUDY || tut >= Tutorial.DONE) HudButton("Study", big = true, glow = tut == Tutorial.STUDY) { panel = "study" }
             }
-            if (study.state == Study.State.DONE) HudButton("Study done! See what she found ›", Modifier.align(Alignment.BottomEnd).padding(12.dp), big = true) {
+            if (study.state == Study.State.DONE) HudButton("Study done! See what she found ›", Modifier.align(Alignment.BottomEnd).padding(12.dp), big = true, glow = true) {
                 decorate = false; searching = false; tryCheckIn()
             }
             // Crystals Gogo senses: here (search), or elsewhere (go there).
             if (sensedHere && !placing && (tut == Tutorial.SENSE || tut == Tutorial.SEARCH || tut >= Tutorial.DONE)) {
-                HudButton("Search for red crystals", Modifier.align(Alignment.BottomCenter).padding(bottom = 96.dp), big = true) {
+                HudButton("Search for red crystals", Modifier.align(Alignment.BottomCenter).padding(bottom = 96.dp), big = true, glow = tut == Tutorial.SENSE) {
                     searching = true; searchT0 = t; play(Anim.MAGNIFY)
                     if (save.tutorial == Tutorial.SENSE) save.tutorial = Tutorial.SEARCH
                     changed()
@@ -530,9 +530,17 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
 
         // ---- The Study session.
         if (studying && recap == null) {
-            Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 92.dp).width(320.dp).clip(RoundedCornerShape(14.dp))
+            val firstStudy = save.tutorial == Tutorial.STUDY
+            Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 92.dp).width(if (firstStudy) 420.dp else 320.dp).clip(RoundedCornerShape(14.dp))
                 .background(HudParch.copy(alpha = 0.95f)).border(2.dp, HudGoldLine, RoundedCornerShape(14.dp))
                 .padding(horizontal = 14.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                if (firstStudy) {
+                    // Raphael, 2026-12-15: the explanation window covered this panel; it now lives inside it.
+                    Body("Gogo is gathering **Ley energy**!", center = true)
+                    Body("It opens **ley lines** to new places.", center = true)
+                    Body("→ Watch the **Ley energy** bar below fill!", center = true)
+                    Spacer(Modifier.height(6.dp))
+                }
                 val left = study.leftMs / 1000
                 Text("Studying · %d:%02d".format(left / 60, left % 60), color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp)
                 GoldBar(study.frac, BarColor.AMBER, height = 9.dp)
@@ -557,11 +565,8 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         }
 
         // ---- Tutorial window (left, never over the control it points to).
-        val tutText = if (tut == Tutorial.STUDY && studying) listOf(
-            "Gogo is gathering **Ley energy**!",
-            "Ley energy opens **ley lines** to new places.",
-            "→ Watch the **Ley energy** bar fill!",
-        ) else Tutorial.text(tut)
+        // During the tutorial Study, the explanation sits inside the Study panel (no window on top of it).
+        val tutText = if (tut == Tutorial.STUDY && studying) null else Tutorial.text(tut)
         val tutShow = tutText != null && free && !searching && !(tut == Tutorial.STUDY && study.state != Study.State.NONE && !studying) &&
             !(tut == Tutorial.CIRCLE && !placing)
         if (tutShow && tutText != null) {
@@ -673,7 +678,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                 Spacer(Modifier.height(10.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                     ScrollButton("Stay here", main = false) { goTo = null }
-                    ScrollButton("Go there", main = true) { goTo = null; teleport(p) }
+                    ScrollButton("Go there", main = true, glow = true) { goTo = null; teleport(p) }
                 }
             }
         }

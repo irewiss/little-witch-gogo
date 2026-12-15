@@ -101,7 +101,8 @@ fun ConfirmScroll(question: String, detail: String?, yes: String, no: String, on
 }
 
 @Composable
-fun ScrollButton(text: String, main: Boolean, onClick: () -> Unit) {
+fun ScrollButton(text: String, main: Boolean, glow: Boolean = false, onClick: () -> Unit) = Box {
+    if (glow) Glow()
     Text(text, color = if (main) HudCream else Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp,
         modifier = Modifier.clip(RoundedCornerShape(18.dp))
             .background(if (main) HudBrown else Parch.Ink.copy(alpha = 0.1f))
@@ -120,7 +121,8 @@ fun debounced(onClick: () -> Unit, ms: Long = 600L): () -> Unit {
     return remember {
         {
             val t = android.os.SystemClock.uptimeMillis()
-            if (t - last[0] >= ms) { last[0] = t; current() }
+            // Every button clicks (Raphael, 2026-12-15); SoundPool follows the phone's media volume.
+            if (t - last[0] >= ms) { last[0] = t; Sfx.play(R.raw.sfx_click, 0.5f); current() }
         }
     }
 }
