@@ -502,7 +502,10 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         if (placing) {
             val c = place.circle
             val ex = (ix - c.x) / (place.circleRx * 1.15f); val ey = (iy - c.y) / (place.circleRy * 1.6f)
-            if (ex * ex + ey * ey <= 1f) { Sfx.play(R.raw.sfx_spell, 0.5f); view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY); runeGame = true; return }
+            if (ex * ex + ey * ey <= 1f) {
+                // Tapping the lit circle also counts as the lesson's objective (its window may still be open).
+                if (save.tutorial == Tutorial.RUNES) guideDone = Tutorial.RUNES
+                Sfx.play(R.raw.sfx_spell, 0.5f); view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY); runeGame = true; return }
         }
         if (decorate) {
             place.slots.filter { Game.slotOpen(save, it) && (save.tutorial >= Tutorial.DONE || it.id == "mantel") }.forEach { s ->

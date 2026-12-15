@@ -131,18 +131,17 @@ fun GuideLesson(
         return
     }
     // While the window is open: tap anywhere = next line. Everything else stays untouched.
+    val next: () -> Unit = { if (lineDone && !last) { Sfx.play(if (shown % 2 == 0) R.raw.sfx_page1 else R.raw.sfx_page2, 0.5f); shown += 1; typed = 0 } }
+    // RULE (Raphael, 2026-12-15): the lit target always works, even while the window is still open. A player who
+    // does what the objective says (taps the target) goes straight on; taps anywhere else show the next line.
     Box(Modifier.fillMaxSize()
-        .then(if (!tapNext) Modifier else Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
-            if (lineDone && !last) { Sfx.play(if (shown % 2 == 0) R.raw.sfx_page1 else R.raw.sfx_page2, 0.5f); shown += 1; typed = 0 }
-        })) {
+        .then(if (!tapNext || hole != null) Modifier else Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { next() })) {
         // No target: no dim either (a dark screen looked broken, Raphael 2026-12-15).
-        if (hole != null) Veil(hole, blockOutside = false, oval = oval)
+        if (hole != null) Veil(hole, blockOutside = tapNext, oval = oval, onOutside = next)
         ScrollWindow(Modifier.align(align).padding(horizontal = 8.dp, vertical = 6.dp)
             .width((screenW * 0.38f).dp.coerceAtMost(330.dp)).animateContentSize()
             // Taps on the window itself count as "next" too (the click above is on the parent).
-            .then(if (!tapNext) Modifier else Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
-                if (lineDone && !last) { Sfx.play(if (shown % 2 == 0) R.raw.sfx_page1 else R.raw.sfx_page2, 0.5f); shown += 1; typed = 0 }
-            }),
+            .then(if (!tapNext) Modifier else Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { next() }),
             roller = 22.dp, padH = 16.dp, padV = 18.dp, wrap = true) {
             Row(verticalAlignment = Alignment.Top) {
                 face?.let { f ->
@@ -218,7 +217,7 @@ private fun richUpTo(line: String, n: Int): AnnotatedString {
  * swallowed (four blockers around it), so the target is the only thing the player can press.
  */
 @Composable
-fun Veil(hole: Rect, blockOutside: Boolean, oval: Boolean = true) {
+fun Veil(hole: Rect, blockOutside: Boolean, oval: Boolean = true, onOutside: () -> Unit = {}) {
     val pulse by rememberInfiniteTransition(label = "veil").animateFloat(0.35f, 0.95f, infiniteRepeatable(tween(1000), RepeatMode.Reverse), label = "veil")
     Box(Modifier.fillMaxSize()) {
         Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
@@ -244,7 +243,7 @@ fun Veil(hole: Rect, blockOutside: Boolean, oval: Boolean = true) {
                 if (r - l < 1f || b - t < 1f) return
                 with(d) {
                     Box(Modifier.offset(l.toDp(), t.toDp()).size((r - l).toDp(), (b - t).toDp())
-                        .clickable(interactionSource = noRipple, indication = null) {})
+                        .clickable(interactionSource = noRipple, indication = null) { onOutside() })
                 }
             }
             val w = with(d) { maxWidth.toPx() }; val h = with(d) { maxHeight.toPx() }
