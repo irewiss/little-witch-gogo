@@ -57,10 +57,20 @@ object Recipes {
         Recipe("lens_stand", "Reading lens", RecipeKind.FURNITURE, R.drawable.item_reading_lens, mapOf("sea_glass" to 2, "twig" to 2), 4),
         Recipe("ribbon_garland", "Ribbon garland", RecipeKind.FURNITURE, R.drawable.item_ribbon, mapOf("cloud_wool" to 2, "feather" to 2), 5),
         Recipe("crystal_bell", "Crystal bell", RecipeKind.FURNITURE, R.drawable.item_temple_bell, mapOf("shard" to 2, "pebble" to 2), 6),
+        // Levels 8-20 (2026-12-15, loop fix 1). Placeholder icons until the furniture art (batch 2 of the art list).
+        Recipe("pouic_basket", "Pouic's basket", RecipeKind.FURNITURE, R.drawable.item_cutting_grove, mapOf("twig" to 3, "moss" to 2), 8),
+        Recipe("kettle_stove", "Kettle stove", RecipeKind.FURNITURE, R.drawable.item_tea_recipe, mapOf("pebble" to 3, "twig" to 2), 10),
+        Recipe("herb_bundle", "Hanging herbs", RecipeKind.FURNITURE, R.drawable.item_leaf, mapOf("leaf" to 3, "moonmint" to 2), 12),
+        Recipe("star_easel", "Star chart easel", RecipeKind.FURNITURE, R.drawable.item_map_corner, mapOf("twig" to 2, "notes" to 2, "ink" to 1), 14),
+        Recipe("cushion_pile", "Cushion pile", RecipeKind.FURNITURE, R.drawable.item_cloud_wool, mapOf("cloud_wool" to 3, "feather" to 2), 16),
+        Recipe("jar_shelf", "Crystal jar shelf", RecipeKind.FURNITURE, R.drawable.item_singing_shard, mapOf("shard" to 3, "sea_glass" to 2), 18),
+        Recipe("moon_lamp", "Moon lamp", RecipeKind.FURNITURE, R.drawable.item_crystal_moods, mapOf("shard" to 2, "spell_page" to 2, "wick" to 1), 20),
+        // Snacks are kept, then given (loop fix 5): to Gogo for +20% on the next session, to Pouic for a heart,
+        // or left in the Critter Pen to lure a new critter.
         Recipe("moonmint_tea", "Moonmint tea", RecipeKind.SNACK, R.drawable.item_moonmint, mapOf("moonmint" to 2), 1,
-            effect = "Your next Walk or Study gives 20% more."),
+            effect = "Give it to Gogo, Pouic, or the critters."),
         Recipe("acorn_cookie", "Acorn cookie", RecipeKind.SNACK, R.drawable.item_acorn, mapOf("acorn" to 2, "leaf" to 1), 2,
-            effect = "Your next Walk or Study gives 20% more."),
+            effect = "Give it to Gogo, Pouic, or the critters."),
     )
     fun byId(id: String?) = all.firstOrNull { it.id == id }
 }
@@ -80,6 +90,11 @@ object Stickers {
         Sticker("tea_recipe", "Tea recipe", R.drawable.item_tea_recipe),
         Sticker("crystal_moods", "Crystal moods", R.drawable.item_crystal_moods),
         Sticker("firefly", "Firefly jar", R.drawable.item_firefly_jar),
+        Sticker("dragon_scale", "Dragon scale", R.drawable.item_dragon_scale),
+        Sticker("singing_shard", "Singing shard", R.drawable.item_singing_shard),
+        Sticker("lost_spell", "Lost spell", R.drawable.item_lost_spell),
+        Sticker("sky_sprout", "Sky sprout", R.drawable.item_cutting_sky),
+        Sticker("temple_sprout", "Temple sprout", R.drawable.item_cutting_temple),
     )
     fun byId(id: String) = all.firstOrNull { it.id == id }
 }
@@ -146,13 +161,14 @@ object World {
         return ((points - prev).toFloat() / (nx.reachAt - prev)).coerceIn(0f, 1f)
     }
 
-    /** Witchcraft level from XP: level n needs 100 x n x (n-1) (L2 200, L3 600, L5 2,000, L10 9,000). */
+    /** Witchcraft level from XP: level n needs 50 x n x (n-1) (L2 100, L3 300, L5 1,000, L10 4,500, L20 19,000).
+     *  XP comes from doing different things, not from steps or minutes (loop fix 6): see [Xp]. */
     fun level(xp: Long): Int {
         var n = 1
         while (xpFor(n + 1) <= xp) n++
         return n
     }
-    fun xpFor(level: Int): Long = 100L * level * (level - 1)
+    fun xpFor(level: Int): Long = 50L * level * (level - 1)
 
     /** Decoration spots open with the Witchcraft level. */
     val slotLevel = mapOf("mantel" to 1, "window" to 2, "floor_left" to 3, "desk" to 1, "floor_right" to 5)
@@ -161,5 +177,95 @@ object World {
     val MILESTONES = listOf(1_000L, 3_000L, 5_000L, 7_000L, 10_000L)
     /** Extra finds and XP for each milestone. */
     fun milestoneFinds(m: Long) = when (m) { 1_000L -> 3; 7_000L -> 5; 10_000L -> 1; else -> 2 }
-    fun milestoneXp(m: Long) = when (m) { 1_000L -> 100L; 7_000L -> 300L; else -> 50L }
+    fun milestoneXp(m: Long) = when (m) { 1_000L -> 100L; 7_000L -> 200L; else -> 50L }
+}
+
+/**
+ * Witchcraft XP (loop fix 6, Raphael 2026-12-15): Ley energy comes only from steps and Study and grows the ley line;
+ * XP comes from doing different things, so the two bars mean two different things. Pacing aim: level 5-6 on day one,
+ * level 10 around day 3, level 20 around day 14.
+ */
+object Xp {
+    /** A Walk check-in: base + 1 per 100 steps (up to +100); the first Walk of the day adds [FIRST_OF_DAY]. */
+    const val WALK = 50L
+    /** A Study check-in: base + 5 per minute (up to +150); the first Study of the day adds [FIRST_OF_DAY]. */
+    const val STUDY = 50L
+    const val FIRST_OF_DAY = 100L
+    const val CIRCLE = 100L
+    const val CRAFT_FURNITURE = 50L
+    const val CRAFT_SNACK = 20L
+    /** The first time each piece of furniture is placed. */
+    const val PLACE_NEW = 40L
+    /** A snack given to Gogo, Pouic or the critters: up to 3 a day count. */
+    const val GIFT = 20L
+    const val GIFTS_A_DAY = 3
+    const val NEW_CRITTER = 60L
+}
+
+/**
+ * What each Witchcraft level gives (loop fix 1): every level up to 20 brings something real. Recipes and
+ * decoration spots open with the level (Recipe.level, World.slotLevel); the gifts below are handed out once.
+ */
+object Levels {
+    enum class Gift { STICKER, CRITTER, BUNDLE, SNACKS }
+    val gifts: Map<Int, Gift> = mapOf(
+        4 to Gift.STICKER, 6 to Gift.CRITTER, 7 to Gift.BUNDLE, 9 to Gift.STICKER, 11 to Gift.CRITTER, 13 to Gift.SNACKS,
+        15 to Gift.STICKER, 17 to Gift.CRITTER, 19 to Gift.BUNDLE, 3 to Gift.SNACKS,
+    )
+    const val MAX = 20
+
+    /** What level [n] brings, in the player's words, for the "Next" line and the level-up window. */
+    fun text(n: Int): String {
+        val parts = mutableListOf<String>()
+        Recipes.all.filter { it.level == n && n > 1 }.forEach { parts += "${it.name} recipe" }
+        World.slotLevel.filter { it.value == n && n > 1 }.keys.forEach { id -> Places.ATELIER.slots.firstOrNull { it.id == id }?.let { parts += "new spot: ${it.name}" } }
+        when (gifts[n]) {
+            Gift.STICKER -> parts += "a sticker"
+            Gift.CRITTER -> parts += "a new critter"
+            Gift.BUNDLE -> parts += "a bag of materials"
+            Gift.SNACKS -> parts += "2 snacks"
+            null -> {}
+        }
+        return parts.joinToString(", ").replaceFirstChar { it.uppercase() }
+    }
+}
+
+/**
+ * A critter for the Critter Pen (Raphael, 2026-12-15): about 20 small odd creatures that jump around and look
+ * silly. Names and looks are placeholders until Raphael draws them; [where] says how players find it.
+ * Art hook: assets/critters/<id>/ (an idle strip and a silly strip, see the art list). Until then a drawn blob.
+ */
+data class Critter(val id: String, val name: String, val color: Long, val where: String, val loc: Int? = null, val lure: String? = null)
+
+object Critters {
+    val all = listOf(
+        // Found at home, during an unbroken Study (rewards the phone-less moments).
+        Critter("dust_bunny", "Dust bunny", 0xFFBFB3A3, "Comes out during a long **Study** with no pause."),
+        Critter("ink_blob", "Ink blob", 0xFF3E4A7A, "Comes out during a long **Study** with no pause."),
+        Critter("teacup_mole", "Teacup mole", 0xFF9C6B4E, "Comes out during a long **Study** with no pause."),
+        Critter("candle_moth", "Candle moth", 0xFFF2D27A, "Comes out during a long **Study** with no pause."),
+        // Follow Gogo home from Walks (one kind per Location).
+        Critter("moss_puff", "Moss puff", 0xFF7DB86A, "Follows Gogo home from **Walks** to **Mouhtsue**.", loc = 8),
+        Critter("acorn_imp", "Acorn imp", 0xFFB07A3A, "Follows Gogo home from **Walks** to **Mouhtsue**.", loc = 8),
+        Critter("lantern_newt", "Lantern newt", 0xFFE8A33C, "Follows Gogo home from **Walks** to **Mouhtsue**.", loc = 8),
+        Critter("pebble_crab", "Pebble crab", 0xFFB8B0A0, "Follows Gogo home from **Walks** to **Kamouhnarimon**.", loc = 9),
+        Critter("twig_sprite", "Twig sprite", 0xFF8C6A42, "Follows Gogo home from **Walks** to **Kamouhnarimon**.", loc = 9),
+        Critter("shell_snail", "Shell snail", 0xFFE6B8A8, "Follows Gogo home from **Walks** to **Fukuyamouh**.", loc = 11),
+        Critter("foam_pup", "Foam pup", 0xFFDDEEF0, "Follows Gogo home from **Walks** to **Fukuyamouh**.", loc = 11),
+        Critter("kite_ray", "Kite ray", 0xFF6FA9D8, "Follows Gogo home from **Walks** to **Fukuyamouh**.", loc = 11),
+        Critter("cloud_lamb", "Cloud lamb", 0xFFF2F2F7, "Follows Gogo home from **Walks** to **Himouhji**.", loc = 14),
+        Critter("bell_beetle", "Bell beetle", 0xFFC9A13A, "Follows Gogo home from **Walks** to **Himouhji**.", loc = 14),
+        // Lured with a snack left in the pen.
+        Critter("mint_hopper", "Mint hopper", 0xFFA6E3C8, "Leave **Moonmint tea** in the pen.", lure = "moonmint_tea"),
+        Critter("cookie_hog", "Cookie hog", 0xFFD9A066, "Leave an **Acorn cookie** in the pen.", lure = "acorn_cookie"),
+        // Witchcraft level gifts, and the healthy day.
+        Critter("star_mouse", "Star mouse", 0xFFB9A6E8, "A gift at a **Witchcraft level**."),
+        Critter("button_owl", "Button owl", 0xFF8A7058, "A gift at a **Witchcraft level**."),
+        Critter("puddle_frog", "Puddle frog", 0xFF5FB3A0, "A gift at a **Witchcraft level**."),
+        Critter("sun_chick", "Sun chick", 0xFFFFD45C, "Arrives on a **7,000-step** healthy day."),
+    )
+    fun byId(id: String?) = all.firstOrNull { it.id == id }
+    val study get() = all.take(4)
+    val levelGifts get() = all.filter { it.where.contains("Witchcraft") }
+    val healthy get() = all.last()
 }

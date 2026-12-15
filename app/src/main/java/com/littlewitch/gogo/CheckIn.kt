@@ -249,8 +249,8 @@ fun RewardScreen(recap: Recap, save: Save, onDone: () -> Unit) {
                 } else Body("The ley lines reached the wall of red crystal. More soon!", center = true, size = 15)
                 Spacer(Modifier.height(6.dp))
                 val lv = save.level
-                Body(if (recap.levelAfter > recap.levelBefore) "**Witchcraft level ${recap.levelAfter}!** New things to make and new spots to decorate."
-                    else "Witchcraft level $lv", center = true, size = 15)
+                Body(if (recap.levelAfter > recap.levelBefore) "**Witchcraft level ${recap.levelAfter}!** " + Levels.text(recap.levelAfter)
+                    else "Witchcraft level $lv · **+${recap.xp}**", center = true, size = 15)
                 GoldBar(((save.xp - World.xpFor(lv)).toFloat() / (World.xpFor(lv + 1) - World.xpFor(lv))), BarColor.LILAC,
                     Modifier.width(300.dp), height = 10.dp)
                 Spacer(Modifier.height(8.dp))
@@ -265,6 +265,8 @@ fun RewardScreen(recap: Recap, save: Save, onDone: () -> Unit) {
                         }
                     }
                 }
+                recap.gifts.forEach { g -> Body("✦ $g", center = true, size = 15) }
+                recap.critter?.let { c -> ItemRow(R.drawable.item_snail_shell, "${c.name} joined the Critter Pen!", "Visit it from **Menu → Pen**.") }
                 recap.made?.let { r -> ItemRow(r.icon, "Gogo made a ${r.name}!", "Place it from **Menu → Decorate**.") }
                 recap.sticker?.let { s -> ItemRow(s.icon, "New sticker: ${s.name}", if (recap.unbroken) "For a Study session with no pause!" else "For a healthy day!") }
                 Spacer(Modifier.height(8.dp))

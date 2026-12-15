@@ -136,6 +136,55 @@ class Save(ctx: Context) {
         p.edit().putString("log", all.joinToString("\n")).apply()
     }
 
+    // ---- Loop fixes (2026-12-15).
+    /** The highest Witchcraft level whose gift was handed out. */
+    var levelPaid: Int
+        get() = p.getInt("levelPaid", 1)
+        set(v) = p.edit().putInt("levelPaid", v).apply()
+    /** "First Walk / first Study of the day" XP bonus: the day it was last given. */
+    fun firstOfDay(kind: String) = p.getString("first_$kind", null) != dayKey()
+    fun markFirstOfDay(kind: String) = p.edit().putString("first_$kind", dayKey()).apply()
+    /** XP for placing a piece only the first time that piece is placed. */
+    fun placedOnce(id: String) = p.getBoolean("placedOnce_$id", false)
+    fun markPlacedOnce(id: String) = p.edit().putBoolean("placedOnce_$id", true).apply()
+    /** Snacks kept until given. */
+    fun snacks(id: String) = p.getInt("snack_$id", 0)
+    fun addSnack(id: String, n: Int = 1) = p.edit().putInt("snack_$id", snacks(id) + n).apply()
+    fun snackTotal() = Recipes.all.filter { it.kind == RecipeKind.SNACK }.sumOf { snacks(it.id) }
+    /** Gifts given today (only the first few give XP). */
+    fun giftsToday() = if (p.getString("giftDay", null) == dayKey()) p.getInt("gifts", 0) else 0
+    fun bumpGifts() = p.edit().putString("giftDay", dayKey()).putInt("gifts", giftsToday() + 1).apply()
+    /** Pouic's hearts: every 5, she brings Gogo a present. */
+    var pouicHearts: Int
+        get() = p.getInt("pouicHearts", 0)
+        set(v) = p.edit().putInt("pouicHearts", v).apply()
+    // ---- The Critter Pen.
+    fun hasCritter(id: String) = p.getBoolean("critter_$id", false)
+    fun addCritter(id: String) = p.edit().putBoolean("critter_$id", true).apply()
+    fun critterCount() = Critters.all.count { hasCritter(it.id) }
+    /** A snack left in the pen: it lures its critter by the next check-in. */
+    var penLure: String?
+        get() = p.getString("penLure", null)
+        set(v) = p.edit().putString("penLure", v).apply()
+    // ---- Coming back.
+    /** The last day the game was opened, for the welcome-back line after 2 days or more away. */
+    var lastOpenDay: String?
+        get() = p.getString("lastOpenDay", null)
+        set(v) = p.edit().putString("lastOpenDay", v).apply()
+    /** Gogo's daily note (one notification a day at most, opt-in after the first walk). 0 never asked, 1 on, 2 off. */
+    var notify: Int
+        get() = p.getInt("notify", 0)
+        set(v) = p.edit().putInt("notify", v).apply()
+
+    /** Saves from before the loop fixes: XP was counted from Ley energy, so their level jumps up with the new curve.
+     *  Their level gifts are marked as given, so nobody gets ten gifts at once. Start over to see them one by one. */
+    fun migrateLoopFixes() {
+        if (p.getBoolean("loopFixes", false)) return
+        val e = p.edit().putBoolean("loopFixes", true)
+        if (xp > 0) e.putInt("levelPaid", level)
+        e.apply()
+    }
+
     /** Start over: this save only. */
     fun wipe() = p.edit().clear().apply()
 }

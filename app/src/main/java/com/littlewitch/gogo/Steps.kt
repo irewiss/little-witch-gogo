@@ -79,12 +79,15 @@ object Steps {
         if (dayChanged) {
             // Health Connect often gets the last steps of a day late.
             hc?.get(savedDay)?.let { if (it > stepsToday) credit(it - stepsToday, savedDay) }
+            // The day's full total, so its step goals can still be paid at the next check-in (loop fix 4).
+            if (!first) e.putLong("past_$savedDay", maxOf(stepsToday, hc?.get(savedDay) ?: 0L))
             // Days the game wasn't opened at all.
             if (hc != null) {
                 var d = startOfDay(startOfDay() - 1) // yesterday
                 val stop = dayStartOf(savedDay)
                 while (stop != null && d > stop) {
                     credit(hc[dayKey(d)] ?: 0L, dayKey(d))
+                    (hc[dayKey(d)] ?: 0L).let { if (it > 0) e.putLong("past_${dayKey(d)}", it) }
                     d = startOfDay(d - 1)
                 }
             }
@@ -106,6 +109,11 @@ object Steps {
         e.putString("day", today).putLong("today", stepsToday).putLong("pending", pending).putLong("pendingDayOne", dayOne)
             .putLong("lastCounter", lastCounter).apply()
     }
+
+    /** Past days (not today) seen since the last check-in, with their full step totals. Cleared by [takePast]. */
+    fun pastDays(ctx: Context): Map<String, Long> = prefs(ctx).all.filterKeys { it.startsWith("past_") }
+        .mapNotNull { (k, v) -> (v as? Long)?.let { k.removePrefix("past_") to it } }.toMap()
+    fun takePast(ctx: Context) { val e = prefs(ctx).edit(); pastDays(ctx).keys.forEach { e.remove("past_$it") }; e.apply() }
 
     private fun dayStartOf(key: String): Long? = runCatching {
         val (y, m, d) = key.split('-').map { it.toInt() }

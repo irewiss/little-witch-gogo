@@ -1,6 +1,16 @@
 package com.littlewitch.gogo
 
 import androidx.compose.foundation.Image
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.offset
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -58,27 +68,36 @@ val LocalTextScale = compositionLocalOf { 1f }
 fun tsp(n: Int): TextUnit = (n * LocalTextScale.current).sp
 
 @Composable
-fun Title(text: String) = Text(text, color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(24),
-    textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+fun Title(text: String) = Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+    Text(text, color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(24),
+        textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+    Flourish(Modifier.padding(bottom = 4.dp))
+}
 
 @Composable
 fun Body(text: String, modifier: Modifier = Modifier, center: Boolean = false, size: Int = 16) =
     Text(rich(text), fontSize = tsp(size), lineHeight = tsp(size + 4), modifier = modifier,
         textAlign = if (center) TextAlign.Center else TextAlign.Start)
 
-/** A parchment window over a dimmed screen. Tapping outside closes it. */
+/** A parchment window over a dimmed screen. Tapping outside closes it. It opens with a small spring and a page
+ *  sound (juice: a window that pops in reads as a thing you opened, not a screen that changed). */
 @Composable
 fun Modal(onClose: () -> Unit, width: Dp = 520.dp, height: Dp = 330.dp, content: @Composable ColumnScope.() -> Unit) {
-    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f))
+    val appear = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { Sfx.play(R.raw.sfx_page1, 0.35f); appear.animateTo(1f, spring(dampingRatio = 0.68f, stiffness = 620f)) }
+    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f * appear.value.coerceIn(0f, 1f)))
         .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClose),
         contentAlignment = Alignment.Center) {
-        ScrollWindow(Modifier.width(width).height(height)
-            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}) {
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), content = content)
+        Box(Modifier.graphicsLayer {
+            val v = appear.value
+            scaleX = 0.9f + 0.1f * v; scaleY = 0.9f + 0.1f * v; alpha = v.coerceIn(0f, 1f)
+        }) {
+            ScrollWindow(Modifier.width(width).height(height)
+                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}) {
+                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), content = content)
+            }
+            CloseSeal(Modifier.align(Alignment.TopEnd).offset(x = (-14).dp, y = (-6).dp), onClose)
         }
-        Text("✕", color = HudCream, fontSize = 22.sp, modifier = Modifier.align(Alignment.TopEnd).padding(12.dp)
-            .clip(RoundedCornerShape(20.dp)).background(HudBrown.copy(alpha = 0.85f)).clickable(onClick = onClose)
-            .padding(horizontal = 12.dp, vertical = 4.dp))
     }
 }
 
@@ -92,67 +111,58 @@ fun BoxScope.Glow() {
         .background(Brush.radialGradient(listOf(Color(0xFFFFE08A).copy(alpha = pulse), Color(0x00FFE08A)))))
 }
 
-/** The edge of the rolled-up menu parchment, peeking from the right side of the screen. */
-@Composable
-fun MenuTab(modifier: Modifier = Modifier, glow: Boolean = false, dot: Boolean = false, onClick: () -> Unit) {
-    Box(modifier.width(40.dp).height(150.dp).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = debounced(onClick))) {
-        if (glow) Glow()
-        Row(Modifier.fillMaxSize()) {
-            Image(painterResource(R.drawable.ui_scroll_roller), null, Modifier.width(24.dp).fillMaxHeight(), contentScale = ContentScale.FillBounds)
-            Image(painterResource(R.drawable.ui_scroll_sheet), null, Modifier.weight(1f).fillMaxHeight().padding(vertical = 8.dp), contentScale = ContentScale.FillBounds)
-        }
-        if (dot) Box(Modifier.align(Alignment.TopStart).padding(2.dp).size(12.dp).clip(RoundedCornerShape(6.dp)).background(CrystalRed))
-    }
-}
-
-/** The menu parchment, unrolled: a roller on its left edge, the medallions on the sheet. */
-@Composable
-fun MenuRoll(content: @Composable ColumnScope.() -> Unit) {
-    Row(Modifier.height(IntrinsicSize.Min)) {
-        Image(painterResource(R.drawable.ui_scroll_roller), null, Modifier.width(24.dp).fillMaxHeight(), contentScale = ContentScale.FillBounds)
-        Box {
-            Image(painterResource(R.drawable.ui_scroll_sheet), null, Modifier.matchParentSize().padding(vertical = 6.dp), contentScale = ContentScale.FillBounds)
-            Column(Modifier.padding(horizontal = 8.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp), content = content)
-        }
-    }
-}
-
 /** A round brown HUD button with a label. */
 @Composable
-fun HudButton(text: String, modifier: Modifier = Modifier, big: Boolean = false, dot: Boolean = false, glow: Boolean = false, onClick: () -> Unit) {
-    Box(modifier) {
+fun HudButton(text: String, modifier: Modifier = Modifier, big: Boolean = false, dot: Boolean = false, glow: Boolean = false,
+              icon: (@Composable (Modifier) -> Unit)? = null, onClick: () -> Unit) {
+    val src = remember { MutableInteractionSource() }
+    val pressed by src.collectIsPressedAsState()
+    val press by animateFloatAsState(if (pressed) 0.94f else 1f, label = "hudPress")
+    Box(modifier.scale(press)) {
         if (glow) Glow()
-        Text(text, color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = if (big) 22.sp else 17.sp,
-            maxLines = 1, softWrap = false,
-            modifier = Modifier.clip(RoundedCornerShape(22.dp)).background(HudParch.copy(alpha = 0.96f))
-                .border(2.dp, HudGoldLine, RoundedCornerShape(22.dp)).clickable(onClick = debounced(onClick))
-                .padding(horizontal = if (big) 22.dp else 14.dp, vertical = if (big) 10.dp else 6.dp))
-        if (dot) Box(Modifier.align(Alignment.TopEnd).size(12.dp).clip(RoundedCornerShape(6.dp)).background(CrystalRed))
+        Row(Modifier.shadow(3.dp, RoundedCornerShape(22.dp)).clip(RoundedCornerShape(22.dp))
+            .background(Brush.verticalGradient(listOf(Color(0xFFFFF6E0), HudParch)))
+            .border(2.dp, HudGoldLine, RoundedCornerShape(22.dp)).clickable(interactionSource = src, indication = null, onClick = debounced(onClick))
+            .padding(start = if (icon != null) (if (big) 12.dp else 8.dp) else (if (big) 22.dp else 14.dp), end = if (big) 22.dp else 14.dp,
+                top = if (big) 8.dp else 5.dp, bottom = if (big) 8.dp else 5.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            if (icon != null) { icon(Modifier.size(if (big) 30.dp else 24.dp)); Spacer(Modifier.width(6.dp)) }
+            Text(text, color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = if (big) 22.sp else 17.sp,
+                maxLines = 1, softWrap = false)
+        }
+        if (dot) NewDot(Modifier.align(Alignment.TopEnd).offset(x = 3.dp, y = (-3).dp))
     }
 }
 
 /** Round cream medallion with a gold frame, icon above the label: the old menu buttons (beige UI). */
 @Composable
-fun Medallion(icon: Int, label: String, size: Dp = 62.dp, dot: Boolean = false, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Box(modifier.size(size).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = debounced(onClick)),
+fun Medallion(icon: Int, label: String, size: Dp = 62.dp, dot: Boolean = false, compass: Boolean = false, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val src = remember { MutableInteractionSource() }
+    // Pressed: the medallion sinks in a little, like a real button (the earlier version had it).
+    val pressed by src.collectIsPressedAsState()
+    val press by animateFloatAsState(if (pressed) 0.88f else 1f, label = "medPress")
+    Box(modifier.size(size).scale(press).clickable(interactionSource = src, indication = null, onClick = debounced(onClick)),
         contentAlignment = Alignment.Center) {
         Image(painterResource(R.drawable.ui_medallion), null, Modifier.fillMaxSize())
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Image(painterResource(icon), null, Modifier.size(size * 0.4f))
-            Text(label, color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 11.sp, lineHeight = 11.sp)
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.offset(y = size * 0.02f)) {
+            if (compass) CompassIcon(Modifier.size(size * 0.4f)) else Image(painterResource(icon), null, Modifier.size(size * 0.4f))
+            Text(label, color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
+                fontSize = (size.value * if (label.length > 7) 0.17f else 0.19f).sp, lineHeight = (size.value * 0.2f).sp)
         }
-        if (dot) Box(Modifier.align(Alignment.TopEnd).size(12.dp).clip(RoundedCornerShape(6.dp)).background(CrystalRed))
+        if (dot) NewDot(Modifier.align(Alignment.TopEnd).offset(x = 2.dp, y = (-2).dp))
     }
 }
 
 @Composable
-fun ItemRow(icon: Int, name: String, detail: String, dim: Boolean = false, action: String? = null, onAction: (() -> Unit)? = null, actionModifier: Modifier = Modifier) {
+fun ItemRow(icon: Int, name: String, detail: String, dim: Boolean = false, action: String? = null, onAction: (() -> Unit)? = null,
+            actionModifier: Modifier = Modifier, extra: (@Composable () -> Unit)? = null) {
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).alpha(if (dim) 0.5f else 1f), verticalAlignment = Alignment.CenterVertically) {
         Image(painterResource(icon), null, Modifier.size(42.dp))
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             Text(name, color = Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(18))
-            Text(rich(detail), fontSize = tsp(14), lineHeight = tsp(17))
+            if (detail.isNotEmpty()) Text(rich(detail), fontSize = tsp(14), lineHeight = tsp(17))
+            extra?.invoke()
         }
         if (action != null && onAction != null) Box(actionModifier) { ScrollButton(action, main = true, onClick = onAction) }
     }
@@ -183,51 +193,87 @@ fun MenuPanel(onPick: (String) -> Unit, onClose: () -> Unit) {
 
 @Composable
 fun CraftPanel(save: Save, ver: Int, onCraft: (Recipe) -> Unit, spot: (String) -> Modifier = { Modifier }, onClose: () -> Unit) {
-    Modal(onClose, width = 560.dp, height = 340.dp) {
+    var tab by remember { mutableStateOf("furniture") }
+    Modal(onClose, width = 580.dp, height = 340.dp) {
         Title("Make something")
         val busy = Recipes.byId(save.crafting)
         Body(if (busy != null) "Gogo is making a **${busy.name}** during your next Walk or Study."
-            else "Furniture is made during your next **Walk** or **Study**. Snacks are made now.", center = true, size = 15)
-        Spacer(Modifier.height(6.dp))
-        Recipes.all.forEach { r ->
+            else if (tab == "furniture") "Furniture is made during your next **Walk** or **Study**." else "Snacks are made now.", center = true, size = 15,
+            modifier = Modifier.fillMaxWidth())
+        Spacer(Modifier.height(4.dp))
+        val kinds = listOf("furniture" to RecipeKind.FURNITURE, "snacks" to RecipeKind.SNACK)
+        FileTabs(kinds.map { (k, kind) ->
+            val known = Recipes.all.filter { it.kind == kind && it.level <= save.level }
+            FileTab(k, if (kind == RecipeKind.FURNITURE) "Furniture" else "Snacks", dot = known.any { save.canPay(it.cost) && !(kind == RecipeKind.FURNITURE && busy != null) })
+        }, tab, { tab = it })
+        Spacer(Modifier.height(4.dp))
+        Recipes.all.filter { it.kind == (if (tab == "furniture") RecipeKind.FURNITURE else RecipeKind.SNACK) }.forEach { r ->
             val known = r.level <= save.level
             val can = known && save.canPay(r.cost) && !(r.kind == RecipeKind.FURNITURE && busy != null)
-            val what = if (r.kind == RecipeKind.FURNITURE) "Furniture" else r.effect
             ItemRow(r.icon, if (known) r.name else "???",
-                if (known) "$what\n${costText(save, r.cost)}" else "Learned at **Witchcraft level ${r.level}**",
-                dim = !known, action = if (can) "Make" else null, onAction = { onCraft(r) }, actionModifier = spot(r.id))
+                if (known) (if (r.kind == RecipeKind.FURNITURE) "" else r.effect + (if (save.snacks(r.id) > 0) " You have **${save.snacks(r.id)}**." else ""))
+                else "Learned at **Witchcraft level ${r.level}**",
+                dim = !known, action = if (can) "Make" else null, onAction = { onCraft(r) }, actionModifier = spot(r.id),
+                extra = if (known) ({ CostChips(save, r.cost) }) else null)
         }
     }
 }
 
 // ---------------------------------------------------------------- Album (collection with empty slots)
 
+/** Where a material comes from, for the Album's hint line. */
+private fun materialHow(id: String): String {
+    val walks = World.locations.filter { id in it.materials }.map { "**${it.name}**" }
+    val study = id in Materials.study
+    return buildString {
+        if (walks.isNotEmpty()) append("Found on Walks to " + walks.joinToString(" and "))
+        if (study) append(if (walks.isNotEmpty()) ", and while you **Study**" else "Found while you **Study**")
+        append(".")
+    }
+}
+
 @Composable
 fun AlbumPanel(save: Save, onClose: () -> Unit) {
-    Modal(onClose, width = 600.dp, height = 340.dp) {
+    var tab by remember { mutableStateOf("furniture") }
+    // What a tapped slot says: its name when it is yours, how to get it when it is still "???".
+    var hint by remember { mutableStateOf<String?>(null) }
+    Modal(onClose, width = 620.dp, height = 340.dp) {
         Title("Album")
-        @Composable fun grid(title: String, items: List<Triple<Int, String, Boolean>>) {
-            Text(title, color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(18))
-            items.chunked(6).forEach { row ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    row.forEach { (icon, name, has) ->
-                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Box(Modifier.size(48.dp).clip(RoundedCornerShape(10.dp)).background(Parch.Ink.copy(alpha = 0.08f)),
-                                contentAlignment = Alignment.Center) {
-                                if (has) Image(painterResource(icon), null, Modifier.size(44.dp))
-                                else Text("?", color = Parch.Ink.copy(alpha = 0.35f), fontSize = 22.sp)
-                            }
-                            Text(if (has) name else "???", color = Parch.Ink, fontSize = tsp(12), textAlign = TextAlign.Center, maxLines = 2)
+        class Cell(val icon: Int, val name: String, val has: Boolean, val how: String)
+        val cells = mapOf(
+            "furniture" to Recipes.all.filter { it.kind == RecipeKind.FURNITURE }.map {
+                Cell(it.icon, it.name, save.made(it.id), "Learned at **Witchcraft level ${it.level}**. Then Gogo makes it in **Make**.") },
+            "stickers" to Stickers.all.map {
+                Cell(it.icon, it.name, save.hasSticker(it.id), "Stickers come from a **Study** with no pause, a **7,000-step** day, or all 3 goals of **Gogo's To-Go List**.") },
+            "materials" to Materials.all.map { Cell(it.icon, "${it.name} ×${save.count(it.id)}", save.seen(it.id), materialHow(it.id)) },
+            // Placeholder icon until the critter art: the Pen shows them moving.
+            "critters" to Critters.all.map { Cell(R.drawable.item_snail_shell, it.name, save.hasCritter(it.id), it.where) },
+        )
+        val labels = mapOf("furniture" to "Furniture", "stickers" to "Stickers", "materials" to "Materials", "critters" to "Critters")
+        // Counts on the tabs: the completionist's first question is "how many are left?".
+        FileTabs(cells.map { (k, list) -> FileTab(k, "${labels[k]} ${list.count { it.has }}/${list.size}") }, tab, { tab = it; hint = null })
+        Spacer(Modifier.height(6.dp))
+        Body(hint ?: "Tap a **???** to see how to get it.", center = true, size = 14, modifier = Modifier.fillMaxWidth())
+        Spacer(Modifier.height(6.dp))
+        cells.getValue(tab).chunked(6).forEach { row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                row.forEach { c ->
+                    Column(Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).clickable { hint = if (c.has) "**${c.name}**" else c.how },
+                        horizontalAlignment = Alignment.CenterHorizontally) {
+                        Box(Modifier.size(54.dp).clip(RoundedCornerShape(12.dp))
+                            .background(if (c.has) Color(0xFFFFF6E0) else Parch.Ink.copy(alpha = 0.07f))
+                            .border(if (c.has) 1.5.dp else 1.dp, if (c.has) HudGoldLine else Parch.Ink.copy(alpha = 0.18f), RoundedCornerShape(12.dp)),
+                            contentAlignment = Alignment.Center) {
+                            if (c.has) Image(painterResource(c.icon), null, Modifier.size(46.dp))
+                            else Text("?", color = Parch.Ink.copy(alpha = 0.35f), fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 24.sp)
                         }
+                        Text(if (c.has) c.name else "???", color = Parch.Ink, fontSize = tsp(12), textAlign = TextAlign.Center, maxLines = 2, lineHeight = tsp(14))
                     }
-                    repeat(6 - row.size) { Spacer(Modifier.weight(1f)) }
                 }
-                Spacer(Modifier.height(4.dp))
+                repeat(6 - row.size) { Spacer(Modifier.weight(1f)) }
             }
+            Spacer(Modifier.height(6.dp))
         }
-        grid("Materials", Materials.all.map { Triple(it.icon, "${it.name} ×${save.count(it.id)}", save.seen(it.id)) })
-        grid("Furniture", Recipes.all.filter { it.kind == RecipeKind.FURNITURE }.map { Triple(it.icon, it.name, save.made(it.id)) })
-        grid("Stickers", Stickers.all.map { Triple(it.icon, it.name, save.hasSticker(it.id)) })
     }
 }
 
@@ -237,13 +283,27 @@ fun AlbumPanel(save: Save, onClose: () -> Unit) {
 fun JournalPanel(save: Save, onClose: () -> Unit) {
     Modal(onClose, width = 600.dp, height = 340.dp) {
         Title("Journal")
-        val fmt = remember { java.text.SimpleDateFormat("d MMM, HH:mm", java.util.Locale.getDefault()) }
+        val dayFmt = remember { java.text.SimpleDateFormat("EEEE d MMMM", java.util.Locale.getDefault()) }
+        val timeFmt = remember { java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()) }
         val log = save.log()
-        if (log.isEmpty()) Body("Nothing yet. Walks and Study sessions appear here.", center = true)
+        if (log.isEmpty()) Body("Nothing yet. Walks and Study sessions appear here.", center = true, modifier = Modifier.fillMaxWidth())
+        var lastDay = ""
         log.forEach { (t, title, detail) ->
-            Text("${fmt.format(java.util.Date(t))} · $title", color = Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(16))
-            Text(detail, color = Parch.Ink.copy(alpha = 0.8f), fontSize = tsp(14))
-            Spacer(Modifier.height(6.dp))
+            // One heading per day, like the pages of a diary.
+            val day = dayFmt.format(java.util.Date(t))
+            if (day != lastDay) {
+                lastDay = day
+                Text(day, color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(18),
+                    modifier = Modifier.padding(top = 6.dp, bottom = 2.dp))
+            }
+            Row(Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
+                Text(timeFmt.format(java.util.Date(t)), color = Parch.Ink.copy(alpha = 0.55f), fontWeight = FontWeight.Bold, fontSize = tsp(13),
+                    modifier = Modifier.width(46.dp).padding(top = 2.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(title, color = Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(16))
+                    Text(detail, color = Parch.Ink.copy(alpha = 0.8f), fontSize = tsp(14))
+                }
+            }
         }
     }
 }
@@ -345,7 +405,7 @@ fun WalkPanel(save: Save, stepsToday: Long, pending: Long, stepSource: String, o
 // ---------------------------------------------------------------- Settings
 
 @Composable
-fun SettingsPanel(save: Save, onChanged: () -> Unit, onTestSteps: () -> Unit, onFinishStudy: () -> Unit, onNewGame: () -> Unit,
+fun SettingsPanel(save: Save, onChanged: () -> Unit, onNotify: () -> Unit, onTestSteps: () -> Unit, onFinishStudy: () -> Unit, onNewGame: () -> Unit,
                   onClose: () -> Unit) {
     Modal(onClose, width = 560.dp, height = 330.dp) {
         Title("Settings")
@@ -355,12 +415,13 @@ fun SettingsPanel(save: Save, onChanged: () -> Unit, onTestSteps: () -> Unit, on
                     Text(label, color = Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(18))
                     Text(detail, color = Parch.Ink.copy(alpha = 0.75f), fontSize = tsp(13))
                 }
-                Text(if (on) "On" else "Off", color = if (on) CallInk else Parch.Ink.copy(alpha = 0.5f), fontFamily = Cormorant,
-                    fontWeight = FontWeight.Bold, fontSize = tsp(18))
+                Spacer(Modifier.width(10.dp))
+                ParchSwitch(on)
             }
         }
         toggle("Study pays the same as walking", "For players who can't walk much: a Study minute gives 100 Ley energy.", save.studyEqual) { save.studyEqual = !save.studyEqual }
         toggle("Large text", "Bigger text in windows.", save.largeText) { save.largeText = !save.largeText }
+        toggle("Gogo's daily note", "One short note a day at most, when she is back from a walk.", save.notify == 1) { onNotify() }
         Spacer(Modifier.height(10.dp))
         Text("Test tools", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(18))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
