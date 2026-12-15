@@ -133,8 +133,8 @@ fun HudButton(text: String, modifier: Modifier = Modifier, big: Boolean = false,
 
 /** Round cream medallion with a gold frame, icon above the label: the old menu buttons (beige UI). */
 @Composable
-fun Medallion(icon: Int, label: String, size: Dp = 62.dp, dot: Boolean = false, onClick: () -> Unit) {
-    Box(Modifier.size(size).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = debounced(onClick)),
+fun Medallion(icon: Int, label: String, size: Dp = 62.dp, dot: Boolean = false, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Box(modifier.size(size).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = debounced(onClick)),
         contentAlignment = Alignment.Center) {
         Image(painterResource(R.drawable.ui_medallion), null, Modifier.fillMaxSize())
         Column(horizontalAlignment = Alignment.CenterHorizontally) {

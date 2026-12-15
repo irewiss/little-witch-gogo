@@ -85,6 +85,7 @@ fun GuideLesson(
     align: Alignment = Alignment.TopStart,
     expr: String = "cheeky",
     closed: Boolean = false,
+    oval: Boolean = true,
     onClosed: () -> Unit,
 ) {
     val ctx = LocalContext.current
@@ -105,7 +106,7 @@ fun GuideLesson(
 
     if (isClosed) {
         // The veil stays until the target is pressed (the caller stops showing this lesson then).
-        if (hole != null) Veil(hole, blockOutside = true)
+        if (hole != null) Veil(hole, blockOutside = true, oval = oval)
         return
     }
     // While the window is open: tap anywhere = next line. Everything else stays untouched.
@@ -113,7 +114,8 @@ fun GuideLesson(
         .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
             if (lineDone && !last) { Sfx.play(if (shown % 2 == 0) R.raw.sfx_page1 else R.raw.sfx_page2, 0.5f); shown += 1; typed = 0 }
         }) {
-        if (hole != null) Veil(hole, blockOutside = false) else Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f)))
+        // No target: no dim either (a dark screen looked broken, Raphael 2026-12-15).
+        if (hole != null) Veil(hole, blockOutside = false, oval = oval)
         ScrollWindow(Modifier.align(align).padding(horizontal = 8.dp, vertical = 6.dp)
             .width((screenW * 0.38f).dp.coerceAtMost(330.dp)).animateContentSize()
             // Taps on the window itself count as "next" too (the click above is on the parent).
@@ -194,15 +196,23 @@ private fun richUpTo(line: String, n: Int): AnnotatedString {
  * swallowed (four blockers around it), so the target is the only thing the player can press.
  */
 @Composable
-fun Veil(hole: Rect, blockOutside: Boolean) {
+fun Veil(hole: Rect, blockOutside: Boolean, oval: Boolean = true) {
     val pulse by rememberInfiniteTransition(label = "veil").animateFloat(0.35f, 0.95f, infiniteRepeatable(tween(1000), RepeatMode.Reverse), label = "veil")
     Box(Modifier.fillMaxSize()) {
         Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
             drawRect(Color.Black.copy(alpha = 0.55f))
-            drawOval(Color.Transparent, hole.topLeft, hole.size, blendMode = BlendMode.Clear)
-            drawOval(Color(0xFFFFE08A).copy(alpha = pulse), hole.topLeft, hole.size, style = Stroke(5f))
+            val gold = Color(0xFFFFE08A)
             val g = Rect(hole.left - 10f, hole.top - 10f, hole.right + 10f, hole.bottom + 10f)
-            drawOval(Color(0xFFFFE08A).copy(alpha = pulse * 0.35f), g.topLeft, g.size, style = Stroke(10f))
+            val cr = CornerRadius(minOf(hole.width, hole.height) / 2f)
+            if (oval) {
+                drawOval(Color.Transparent, hole.topLeft, hole.size, blendMode = BlendMode.Clear)
+                drawOval(gold.copy(alpha = pulse), hole.topLeft, hole.size, style = Stroke(5f))
+                drawOval(gold.copy(alpha = pulse * 0.35f), g.topLeft, g.size, style = Stroke(10f))
+            } else {
+                drawRoundRect(Color.Transparent, hole.topLeft, hole.size, cr, blendMode = BlendMode.Clear)
+                drawRoundRect(gold.copy(alpha = pulse), hole.topLeft, hole.size, cr, style = Stroke(5f))
+                drawRoundRect(gold.copy(alpha = pulse * 0.35f), g.topLeft, g.size, CornerRadius(cr.x + 10f), style = Stroke(10f))
+            }
         }
         if (blockOutside) BoxWithConstraints(Modifier.fillMaxSize()) {
             val d = LocalDensity.current
