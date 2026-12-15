@@ -40,6 +40,8 @@ data class Place(
     val dustyTiles: List<String> = emptyList(),
     /** Rune spots painted on the circle, in path order of [Runes.path]; empty = spread on the ring. */
     val runes: List<Pt> = emptyList(),
+    /** The order to join [runes] in, when this circle has its own shape; null = the default for their number. */
+    val runePath: List<Int>? = null,
 )
 
 /** A fixed spot for one piece of decoration: [at] is where its bottom centre stands, [h] its height in painting pixels. */
@@ -141,11 +143,17 @@ object Places {
 
     // ---- Added in the "more places" patch. Feet sit just in front of each painting's magic circle.
     val GROVE = Place(
-        name = "The Lantern Grove", asset = "places/tree_grove.webp", width = 1670, height = 942,
-        gogoFeet = Pt(863f, 735f), gogoScale = 0.88f,
-        circle = Pt(863f, 683f), circleRx = 362f, circleRy = 85f,
-        glows = listOf(Glow(Pt(560f, 480f), 50f), Glow(Pt(1330f, 470f), 50f), Glow(Pt(300f, 440f), 60f), Glow(Pt(1480f, 430f), 55f)),
-        walkRange = 300f, ambience = R.raw.amb_temple, id = "grove",
+        name = "The Lantern Grove", asset = "places/grove_wide_0.webp", width = 4344, height = 1448,
+        // Raphael's wide repaint (2026-12-15), clean + wilted, AI-upscaled 2x.
+        gogoFeet = Pt(2170f, 1108f), gogoScale = 1.35f,
+        circle = Pt(2170f, 1030f), circleRx = 990f, circleRy = 200f,
+        glows = emptyList(),
+        walkRange = 1200f, ambience = R.raw.amb_temple, id = "grove",
+        tiles = listOf("places/grove_wide_0.webp", "places/grove_wide_1.webp"),
+        dustyTiles = listOf("places/grove_wide_wilted_0.webp", "places/grove_wide_wilted_1.webp"),
+        // The six glowing spots around the ring; its own shape: a woven line that crosses the circle.
+        runes = listOf(Pt(1630f, 908f), Pt(2710f, 908f), Pt(2976f, 1016f), Pt(2750f, 1164f), Pt(1600f, 1164f), Pt(1356f, 1016f)),
+        runePath = listOf(0, 3, 1, 4, 2, 5, 0),
     )
     val RED_RUINS = Place(
         name = "The Red Ivy Ruins", asset = "places/ruins_red_ivy.webp", width = 1672, height = 941,

@@ -22,6 +22,7 @@ import kotlin.random.Random
 object Runes {
     /** How many runes this Scene's circle has. */
     fun count(placeId: String): Int {
+        Places.byId(placeId)?.runes?.takeIf { it.isNotEmpty() }?.let { return it.size }
         val i = World.locations.flatMap { it.scenes }.indexOfFirst { it.place.id == placeId }.coerceAtLeast(0)
         return 3 + i % 4
     }
@@ -44,9 +45,11 @@ object Runes {
     }
 
     /** The rune the player must reach next, or null when the circle is complete. */
-    fun next(place: Place, progress: Int): Int? = path(count(place.id)).getOrNull(progress)
+    fun pathOf(place: Place): List<Int> = place.runePath ?: path(count(place.id))
 
-    fun done(place: Place, progress: Int) = progress >= path(count(place.id)).size
+    fun next(place: Place, progress: Int): Int? = pathOf(place).getOrNull(progress)
+
+    fun done(place: Place, progress: Int) = progress >= pathOf(place).size
 
     /** Whether a touch at [o] (screen px) is on rune [i]. Generous on purpose. */
     fun hits(layout: SceneLayout, place: Place, i: Int, o: Offset, snapPx: Float): Boolean {
@@ -59,7 +62,7 @@ object Runes {
     /** Runes, the line drawn so far and the line following the finger. */
     fun DrawScope.drawRunes(layout: SceneLayout, place: Place, progress: Int, finger: Offset?, t: Float) {
         val pts = points(place).map { layout.pt(it) }
-        val path = path(pts.size)
+        val path = pathOf(place)
         val r = place.height * 0.022f * layout.scale
         // The line so far: a wide soft glow under a bright core.
         for (j in 0 until (progress - 1).coerceAtLeast(0)) {
