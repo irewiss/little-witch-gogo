@@ -208,11 +208,18 @@ object Places {
         paintedAtNight = true, ambience = R.raw.amb_atelier, id = "galaxy",
     )
     val GRAND_LIBRARY = Place(
-        name = "The Grand Library", asset = "places/grand_library_pool.webp", width = 1671, height = 941,
-        gogoFeet = Pt(1130f, 792f), gogoScale = 0.92f,
-        circle = Pt(1130f, 738f), circleRx = 438f, circleRy = 97f,
-        glows = listOf(Glow(Pt(170f, 760f), 80f), Glow(Pt(560f, 590f), 40f), Glow(Pt(1650f, 520f), 50f)),
+        name = "The Grand Library", asset = "places/grand_library_wide_0.webp", width = 4344, height = 1448,
+        // Raphael's wide repaint (2026-12-15), clean + dusty, AI-upscaled 2x. Circle measured on the painting.
+        gogoFeet = Pt(2170f, 1245f), gogoScale = 1.3f,
+        circle = Pt(2170f, 1170f), circleRx = 840f, circleRy = 166f,
+        glows = emptyList(), walkRange = 1000f,
         paintedAtNight = true, ambience = R.raw.amb_cave, id = "grand_library",
+        tiles = listOf("places/grand_library_wide_0.webp", "places/grand_library_wide_1.webp"),
+        dustyTiles = listOf("places/grand_library_wide_dusty_0.webp", "places/grand_library_wide_dusty_1.webp"),
+        // The ten painted glyph medallions, clockwise from the top; its own shape: the {10/3} star (every third medallion).
+        runes = listOf(Pt(2175f, 1024f), Pt(2538f, 1048f), Pt(2756f, 1085f), Pt(2835f, 1132f), Pt(2678f, 1227f),
+            Pt(2175f, 1267f), Pt(1667f, 1227f), Pt(1505f, 1132f), Pt(1578f, 1085f), Pt(1800f, 1048f)),
+        runePath = listOf(0, 3, 6, 9, 2, 5, 8, 1, 4, 7, 0),
     )
 
     /** Not a painting: the side-scrolling walk between Locations, drawn from layers in assets/trail. */
