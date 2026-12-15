@@ -68,6 +68,17 @@ object Tutorial {
     /** Shown in the lesson while the phone is being moved (after line 1 asked to put it down). */
     const val MOVED_WARNING = "Oops, your phone moved! Put it down again."
 
+    /** Gentle reminders during the second Study, top left, one at a time (each stays [REMINDER_MS]). */
+    val REMINDERS = listOf(
+        "→ Keep your phone down. Gogo is studying!",
+        "→ Don't touch the screen. The **ley line** is growing!",
+        "→ Leave your phone alone until the **Ley bar** is full.",
+    )
+    const val REMINDER_MS = 12_000L
+    /** Gogo's study bubbles (second Study): one every [BUBBLE_EVERY_MS], each on screen [BUBBLE_MS]. */
+    const val BUBBLE_EVERY_MS = 7_000L
+    const val BUBBLE_MS = 5_000L
+
     /** Time between two of those lines. */
     const val CHARGE_LINE_MS = 4_500L
 }

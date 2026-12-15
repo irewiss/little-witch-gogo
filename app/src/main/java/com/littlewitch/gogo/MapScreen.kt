@@ -181,7 +181,9 @@ private fun DrawScope.leyLine(pts: List<Offset>, k: Float, pulse: Float, zoom: F
 @Composable
 fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestination: (Int) -> Unit,
               /** The tutorial's spotlight: no cards; the ley line grows from [introFrom] to now, with this caption. */
-              intro: String? = null, introFrom: Long = 0L, onClose: () -> Unit) {
+              intro: String? = null, introFrom: Long = 0L,
+              /** A small live view (the tutorial's second Study): the ley line at these points, no text, no touch. */
+              live: Long? = null, onClose: () -> Unit) {
     /** Two views (Raphael, 2026-12-14): the painted map, or only the ley lines on a starry sky. */
     var starry by remember { mutableStateOf(false) }
     var started by remember { mutableStateOf(intro == null) }
@@ -195,7 +197,7 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
     }
     var t by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) { val s0 = System.nanoTime(); while (true) withFrameNanos { t = (it - s0) / 1e9f } }
-    val points = if (intro != null) (introFrom + ((save.points - introFrom) * growT).toLong()) else save.points
+    val points = if (live != null) live else if (intro != null) (introFrom + ((save.points - introFrom) * growT).toLong()) else save.points
     val reached = World.reached(points)
     val next = World.next(points)
     val hereLoc = World.locOf(here) ?: World.HOME
@@ -204,8 +206,8 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
     var pan by remember { mutableStateOf(Offset.Zero) }
     val measurer = rememberTextMeasurer()
     val gogoHead = remember { SpriteBank.frames(ctx, Anim.IDLE).firstOrNull() }
-    BackHandler(enabled = selected != null) { selected = null }
-    BackHandler(enabled = selected == null) { onClose() }
+    BackHandler(enabled = live == null && selected != null) { selected = null }
+    BackHandler(enabled = live == null && selected == null) { onClose() }
 
     BoxWithConstraints(Modifier.fillMaxSize().background(Color(0xFF1B1410)).pointerInput(Unit) { detectTapGestures { } }) {
         val screen = with(LocalDensity.current) { Size(maxWidth.toPx(), maxHeight.toPx()) }
@@ -225,6 +227,7 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
                 zoom = z
             }
             Box(Modifier.fillMaxSize().pointerInput(screen) {
+                if (live != null) return@pointerInput
                 detectTransformGestures { centroid, p, z, _ ->
                     val ns = (zoom * z).coerceIn(1f, MAX_ZOOM)
                     pan = clampOff(centroid - (centroid - pan) * (ns / zoom) + p, ns)
@@ -237,6 +240,7 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
                     translationX = pan.x; translationY = pan.y
                 }) {
                     Canvas(Modifier.fillMaxSize().pointerInput(points) {
+                        if (live != null) return@pointerInput
                         detectTapGestures { p ->
                             val cands = reached + listOfNotNull(next)
                             val hit = cands.minByOrNull { hypot(ml.o(it.pos).x - p.x, ml.o(it.pos).y - p.y) }
@@ -328,6 +332,7 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
                 }
             }
         }
+        if (live != null) return@BoxWithConstraints
         if (intro != null) {
             Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp).width(460.dp).clip(RoundedCornerShape(14.dp))
                 .background(HudParch).border(2.dp, HudGoldLine, RoundedCornerShape(14.dp)).padding(12.dp),

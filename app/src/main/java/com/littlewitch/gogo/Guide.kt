@@ -254,3 +254,34 @@ fun Veil(hole: Rect, blockOutside: Boolean, oval: Boolean = true, onOutside: () 
         }
     }
 }
+
+/**
+ * Gogo's speech bubble during a Study: centred above [anchor] (her head, screen pixels), kept on screen.
+ * It pops in softly and needs no tap.
+ */
+@Composable
+fun StudyBubble(line: String, anchor: Offset) {
+    val pop = remember(line) { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(line) { pop.animateTo(1f, tween(220)) }
+    androidx.compose.ui.layout.Layout(content = {
+        Column(Modifier.widthIn(max = 230.dp).graphicsLayer { alpha = pop.value; scaleX = 0.9f + 0.1f * pop.value; scaleY = scaleX
+                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f) },
+            horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(rich(line, HudBrown), fontSize = 15.sp, lineHeight = 19.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                modifier = Modifier.clip(RoundedCornerShape(16.dp)).background(HudParch.copy(alpha = 0.97f))
+                    .border(2.dp, HudGoldLine, RoundedCornerShape(16.dp)).padding(horizontal = 12.dp, vertical = 6.dp))
+            // The little tail pointing at her.
+            Canvas(Modifier.size(16.dp, 9.dp)) {
+                val p = androidx.compose.ui.graphics.Path().apply { moveTo(0f, 0f); lineTo(size.width, 0f); lineTo(size.width / 2f, size.height); close() }
+                drawPath(p, HudGoldLine)
+            }
+        }
+    }, modifier = Modifier.fillMaxSize()) { ms, c ->
+        val pl = ms.first().measure(c.copy(minWidth = 0, minHeight = 0))
+        layout(c.maxWidth, c.maxHeight) {
+            val x = (anchor.x - pl.width / 2f).toInt().coerceIn(8, (c.maxWidth - pl.width - 8).coerceAtLeast(8))
+            val y = (anchor.y - pl.height).toInt().coerceIn(8, (c.maxHeight - pl.height - 8).coerceAtLeast(8))
+            pl.place(x, y)
+        }
+    }
+}
