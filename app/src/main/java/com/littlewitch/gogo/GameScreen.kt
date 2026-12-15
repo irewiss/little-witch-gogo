@@ -19,6 +19,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -119,6 +120,11 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
     LaunchedEffect(place.id) {
         bg = null
         bg = withContext(Dispatchers.IO) { place.tiles.map { loadAssetBitmap(ctx, it) } }
+    }
+    var bgDusty by remember { mutableStateOf<List<ImageBitmap>?>(null) }
+    LaunchedEffect(place.id) {
+        bgDusty = null
+        if (place.dustyTiles.isNotEmpty()) bgDusty = withContext(Dispatchers.IO) { place.dustyTiles.map { loadAssetBitmap(ctx, it) } }
     }
 
     // ---- Windows and overlays.
@@ -307,7 +313,10 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
     val view = LocalView.current
     val density = LocalDensity.current
     /** Scenes stay dusty until their circle wakes; then the dust blows away (placeholder until the dusty paintings). */
-    val dustA by animateFloatAsState(if (sceneDef != null && !save.circleDone(place.id)) 1f else 0f, tween(2400), label = "dust")
+    val dustTarget = if (sceneDef != null && !save.circleDone(place.id)) 1f else 0f
+    val dustAnim = remember(place.id) { Animatable(dustTarget) }  // a new place starts as it is, no fade in
+    LaunchedEffect(place.id, dustTarget) { dustAnim.animateTo(dustTarget, tween(2400)) }
+    val dustA = dustAnim.value
     var searchT0 by remember { mutableFloatStateOf(0f) }
     /** Where Gogo stands when not on her usual spot: at a crystal she picks up (Raphael, 2026-12-14). */
     var stand by remember { mutableStateOf<Pt?>(null) }
@@ -420,7 +429,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
             val otterFrame = os?.let { (a, f) -> frameAt(a, ((t - otterT0) * 1000).toLong())?.let { f.getOrNull(it) } ?: f.lastOrNull() }
             val otterX = (place.homeSpot?.x ?: (place.gogoFeet.x - 330f)) - place.gogoFeet.x
             drawScene(gogoLayout, b, tod, frame, sh?.first, t, companion = if (save.pouic) otterFrame else null,
-                companionAnim = os?.first, companionX = otterX - (gogoLayout.place.gogoFeet.x - place.gogoFeet.x), circleLit = if (placing) 0.5f + 0.5f * sin(t * 3f) else 0f, props = {
+                companionAnim = os?.first, companionX = otterX - (gogoLayout.place.gogoFeet.x - place.gogoFeet.x), circleLit = if (placing) 0.5f + 0.5f * sin(t * 3f) else 0f, dusty = bgDusty, dustyA = dustA, props = {
                 // Decorations on their fixed spots.
                 place.slots.forEach { s ->
                     val furn = save.placed(s.id)?.let { furnIcons[it] }

@@ -376,12 +376,24 @@ private fun thumb(ctx: android.content.Context, p: Place): ImageBitmap? = thumbs
     }
 }.getOrNull()?.also { thumbs[p.id] = it }
 
+private fun viewImage(ctx: android.content.Context): ImageBitmap? = thumbs["view_home"] ?: runCatching {
+    ctx.assets.open("places/kamouhnarimon_view.webp").use { st ->
+        android.graphics.BitmapFactory.decodeStream(st, null, android.graphics.BitmapFactory.Options().apply { inSampleSize = 2 })!!.asImageBitmap()
+    }
+}.getOrNull()?.also { thumbs["view_home"] = it }
+
 @Composable
 private fun LocationCard(save: Save, l: Loc, open: Boolean, here: Place, onTeleport: (Place) -> Unit, onDestination: (Int) -> Unit, modifier: Modifier) {
     val ctx = LocalContext.current
     Column(modifier.width(400.dp).heightIn(max = 330.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFFF3E2C0))
         .border(2.dp, HudGoldLine, RoundedCornerShape(14.dp)).verticalScroll(rememberScrollState()).padding(12.dp)) {
         Text(l.name, color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp)
+        // The home town's view (Raphael's painting, 2026-12-15: Kamouhnarimon with Amasu's observatory on the hill).
+        if (l == World.locations.first()) {
+            val view = remember { viewImage(ctx) }
+            if (view != null) androidx.compose.foundation.Image(view, null, Modifier.fillMaxWidth().height(160.dp).padding(vertical = 4.dp)
+                .clip(RoundedCornerShape(10.dp)), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+        }
         if (!open) {
             Text(rich("Still in the fog. Your **Ley energy** grows the ley line toward it. **Walk** and **Study** to fill it!"), fontSize = 15.sp)
             return@Column
@@ -405,8 +417,8 @@ private fun LocationCard(save: Save, l: Loc, open: Boolean, here: Place, onTelep
                     Text(if (isOpen) sd.place.name else "Locked place", color = Parch.Ink.copy(alpha = if (isOpen) 1f else 0.6f),
                         fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                     when {
-                        !isOpen && opener != null -> Text(rich("Opens when the **red crystals** of ${opener.place.name} go on its magic circle."), fontSize = 13.sp, lineHeight = 15.sp)
-                        sensed -> Text("Gogo senses red crystals here!", color = CrystalRed, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        !isOpen && opener != null -> Text(rich("Opens when the **magic circle** of ${opener.place.name} wakes."), fontSize = 13.sp, lineHeight = 15.sp)
+                        sensed -> Text("Its magic circle is awake!", color = CrystalRed, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                         isHere -> Text("Gogo is here", color = CallInk, fontSize = 13.sp)
                     }
                 }

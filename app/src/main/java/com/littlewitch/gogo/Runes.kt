@@ -35,6 +35,7 @@ object Runes {
     /** Rune positions in painting pixels, on the circle's ring (the circle is an ellipse on the floor). */
     fun points(place: Place): List<Pt> {
         val n = count(place.id)
+        if (place.runes.size == n) return place.runes
         val turn = (World.locations.flatMap { it.scenes }.indexOfFirst { it.place.id == place.id } / 4) * 0.4
         return (0 until n).map { k ->
             val a = -PI / 2 + turn + 2 * PI * k / n
@@ -88,7 +89,7 @@ object Runes {
     /** Placeholder dust over a Scene that has not been woken yet, until Raphael's dusty paintings arrive.
      *  [amount] 1 = dusty, 0 = clean; in between the motes fly away from the circle. */
     fun DrawScope.drawDust(layout: SceneLayout, place: Place, amount: Float, t: Float) {
-        if (amount <= 0.001f) return
+        if (amount <= 0.001f || place.dustyTiles.isNotEmpty()) return
         drawRect(Color(0xFF5E5448).copy(alpha = 0.38f * amount), blendMode = BlendMode.Multiply)
         drawRect(Color(0xFFD9CDB8).copy(alpha = 0.16f * amount))
         val c = layout.pt(place.circle)

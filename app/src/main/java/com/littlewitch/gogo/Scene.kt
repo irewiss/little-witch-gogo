@@ -78,6 +78,9 @@ fun DrawScope.drawScene(
     circleLit: Float = 0f,
     /** Drawn on the painting, under Gogo: decorations. */
     props: (DrawScope.() -> Unit)? = null,
+    /** The dusty painting over the clean one: 1 = all dusty; below 1 a clean ring grows from the circle. */
+    dusty: List<ImageBitmap>? = null,
+    dustyA: Float = 0f,
 ) {
     val place = layout.place
     val s = layout.scale
@@ -98,6 +101,24 @@ fun DrawScope.drawScene(
             filterQuality = FilterQuality.High,
         )
         left += img.width * place.height.toFloat() / img.height
+    }
+    if (dusty != null && dustyA > 0.001f) {
+        val cc0 = layout.pt(place.circle)
+        drawContext.canvas.saveLayer(Rect(Offset.Zero, size), Paint())
+        var l2 = 0f
+        for (img in dusty) {
+            val x0 = layout.x(l2); val x1 = layout.x(l2 + img.width * place.height.toFloat() / img.height)
+            drawImage(img, IntOffset.Zero, IntSize(img.width, img.height), IntOffset(x0.roundToInt(), layout.dy.roundToInt()),
+                IntSize(x1.roundToInt() - x0.roundToInt(), (place.height * s).roundToInt()), colorFilter = grade, filterQuality = FilterQuality.High)
+            l2 += img.width * place.height.toFloat() / img.height
+        }
+        if (dustyA < 1f) {
+            // The dust blows away from the circle: a soft-edged hole that grows until it covers the screen.
+            val far = maxOf(size.width, size.height) * 1.5f
+            val rr = (1f - dustyA) * far + 1f
+            drawCircle(Brush.radialGradient(0.7f to Color.Black, 1f to Color.Transparent, center = cc0, radius = rr), rr, cc0, blendMode = BlendMode.DstOut)
+        }
+        drawContext.canvas.restore()
     }
 
     // 2. Daylight through the window.

@@ -36,6 +36,10 @@ data class Place(
     val homeSpot: Pt? = null,
     /** Fixed decoration spots (Home Ground only). */
     val slots: List<Slot> = emptyList(),
+    /** The same painting before its circle wakes (dust, mess), same framing; empty = placeholder dust. */
+    val dustyTiles: List<String> = emptyList(),
+    /** Rune spots painted on the circle, in path order of [Runes.path]; empty = spread on the ring. */
+    val runes: List<Pt> = emptyList(),
 )
 
 /** A fixed spot for one piece of decoration: [at] is where its bottom centre stands, [h] its height in painting pixels. */
@@ -100,22 +104,22 @@ object Places {
         id = "temple",
     )
 
+    // Raphael's wide repaint (2026-12-15), 2172x724, clean + dusty with the same framing. Circle measured on the
+    // painting; Gogo sized from the circle like the Atelier (scale ≈ rx x 0.00167); runes on the painted glyphs.
     val CAVE = Place(
         name = "The Glowing Cave",
-        asset = "places/cave.webp",
-        width = 1672, height = 941,
-        gogoFeet = Pt(853f, 690f),
-        gogoScale = 0.82f,
-        circle = Pt(853f, 627f), circleRx = 380f, circleRy = 80f,
-        glows = listOf(
-            Glow(Pt(247f, 240f), 70f), Glow(Pt(1607f, 420f), 70f), Glow(Pt(227f, 673f), 45f),
-            Glow(Pt(1200f, 240f), 110f, warm = false), Glow(Pt(1300f, 400f), 90f, warm = false),
-            Glow(Pt(1100f, 400f), 80f, warm = false), Glow(Pt(1493f, 733f), 70f, warm = false),
-        ),
-        walkRange = 300f,
+        asset = "places/cave_wide.webp",
+        width = 2172, height = 724,
+        gogoFeet = Pt(1086f, 584f),
+        gogoScale = 0.66f,
+        circle = Pt(1086f, 545f), circleRx = 396f, circleRy = 100f,
+        glows = emptyList(),
+        walkRange = 520f,
         paintedAtNight = true,
         ambience = R.raw.amb_cave,
         id = "cave",
+        dustyTiles = listOf("places/cave_wide_dusty.webp"),
+        runes = listOf(Pt(1088f, 450f), Pt(1410f, 518f), Pt(1088f, 615f), Pt(765f, 518f)),
     )
 
     val SKY = Place(
@@ -164,11 +168,14 @@ object Places {
         ambience = R.raw.amb_atelier, id = "caravan",
     )
     val OBSERVATORY = Place(
-        name = "The Observatory", asset = "places/observatory.webp", width = 1671, height = 941,
-        gogoFeet = Pt(853f, 755f), gogoScale = 0.88f,
-        circle = Pt(853f, 703f), circleRx = 427f, circleRy = 88f,
-        glows = listOf(Glow(Pt(200f, 580f), 60f), Glow(Pt(1500f, 730f), 70f), Glow(Pt(1620f, 590f), 50f)),
+        name = "The Observatory", asset = "places/observatory_wide.webp", width = 2172, height = 724,
+        gogoFeet = Pt(1019f, 617f), gogoScale = 0.65f,
+        circle = Pt(1019f, 584f), circleRx = 389f, circleRy = 84f,
+        glows = emptyList(), walkRange = 520f,
         paintedAtNight = true, ambience = R.raw.amb_atelier, id = "observatory",
+        dustyTiles = listOf("places/observatory_wide_dusty.webp"),
+        // Five of the ten painted glyphs, for the star.
+        runes = listOf(Pt(1015f, 505f), Pt(1338f, 558f), Pt(1267f, 617f), Pt(775f, 617f), Pt(700f, 558f)),
     )
     val GALAXY_DOME = Place(
         name = "The Galaxy Dome", asset = "places/galaxy_dome.webp", width = 1671, height = 941,
