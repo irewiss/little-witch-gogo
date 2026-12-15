@@ -325,9 +325,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
     val foundMask = save.found(place.id)
     // A charged circle: its runes glow and wait for the player's line (Raphael, 2026-12-15).
     val placing = sensedHere
-    var runeProg by remember(place.id) { mutableIntStateOf(0) }
-    var finger by remember { mutableStateOf<Offset?>(null) }
-    var tracing by remember { mutableStateOf(false) }
+    var runeGame by remember { mutableStateOf(false) }  // the rune mini-game (RuneGame.kt) is open
     val view = LocalView.current
     val density = LocalDensity.current
     /** Scenes stay dusty until their circle wakes; then the dust blows away (placeholder until the dusty paintings). */
@@ -339,7 +337,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
     // ---- Gogo studies by herself after 15 s without a touch (Raphael, 2026-12-15), with a countdown from 10.
     // Never while something else is going on: a window, the map, the menu, decorating, drawing runes, a Study.
     val autoOk = resumed && recap == null && vn == null && panel.isEmpty() && notice == null && goTo == null && !decorate &&
-        !menuOpen && !tracing && study.state == Study.State.NONE &&
+        !menuOpen && !runeGame && study.state == Study.State.NONE &&
         (save.tutorial == Tutorial.STUDY || save.tutorial == Tutorial.STUDY2 || save.tutorial >= Tutorial.DONE)
     val autoOkNow by rememberUpdatedState(autoOk)
     var countdown by remember { mutableIntStateOf(0) }
@@ -405,25 +403,18 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         }
     }
 
-    /** A touch at [o] on the next rune joins it; the last one wakes the circle. */
-    fun runeAt(layout: SceneLayout, o: Offset): Boolean {
-        val i = Runes.next(place, runeProg) ?: return false
-        val snap = with(density) { 44.dp.toPx() }
-        if (!Runes.hits(layout, place, i, o, snap, dustA)) return false
-        runeProg++
-        view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-        Sfx.play(R.raw.sfx_found, 0.5f)
-        if (Runes.done(place, runeProg)) { tracing = false; finger = null; view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS); placeCrystals() }
-        return true
-    }
-
     fun tapScene(layout: SceneLayout, o: Offset) {
         val ix = layout.ix(o.x); val iy = layout.iy(o.y)
         // Gogo's study desk: a timed Study (the commitment mode).
         if (!decorate && study.state == Study.State.NONE) place.slots.firstOrNull { save.placed(it.id) == "study_desk" }?.let { s ->
             if (kotlin.math.abs(ix - s.at.x) < s.h * 1.0f && iy in (s.at.y - s.h)..(s.at.y + s.h * 0.1f)) { panel = "study"; return }
         }
-        if (placing && runeAt(layout, o)) return
+        // A charged circle: a tap on it opens the rune mini-game.
+        if (placing) {
+            val c = place.circle
+            val ex = (ix - c.x) / (place.circleRx * 1.15f); val ey = (iy - c.y) / (place.circleRy * 1.6f)
+            if (ex * ex + ey * ey <= 1f) { Sfx.play(R.raw.sfx_spell, 0.5f); view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY); runeGame = true; return }
+        }
         if (decorate) {
             place.slots.filter { Game.slotOpen(save, it) && (save.tutorial >= Tutorial.DONE || it.id == "mantel") }.forEach { s ->
                 if (kotlin.math.hypot(ix - s.at.x, iy - (s.at.y - s.h / 2)) < maxOf(s.h * 0.7f, place.height * 0.06f)) { panel = "slot:${s.id}"; return }
@@ -450,23 +441,13 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         val gogoLayout = if (standAt != null) SceneLayout(screen, place.copy(gogoFeet = standAt), panX) else layout
         val layoutNow by rememberUpdatedState(layout)
         val tapNow by rememberUpdatedState<(Offset) -> Unit>({ o -> tapScene(layoutNow, o) })
-        val runeNow by rememberUpdatedState<(Offset) -> Boolean>({ o -> runeAt(layoutNow, o) })
-        val placingNow by rememberUpdatedState(placing)
         val tod = remember(resumes) { timeOfDayNow() }
 
         // ---- The Scene.
         val b = bg
         if (b != null) Canvas(Modifier.fillMaxSize()
             .pointerInput(place.id, screen) {
-                // A drag that starts on the next rune of a charged circle draws; any other drag pans the Scene.
-                detectDragGestures(
-                    onDragStart = { o -> tracing = placingNow && runeNow(o); if (tracing) finger = o },
-                    onDragEnd = { tracing = false; finger = null },
-                    onDragCancel = { tracing = false; finger = null },
-                ) { change, amount ->
-                    if (tracing) { finger = change.position; runeNow(change.position) }
-                    else panX = (panX - amount.x / layoutNow.scale).coerceIn(0f, layoutNow.maxPan)
-                }
+                detectDragGestures { _, amount -> panX = (panX - amount.x / layoutNow.scale).coerceIn(0f, layoutNow.maxPan) }
             }
             .pointerInput(place.id, screen) { detectTapGestures(onTap = { tapNow(it) }) }) {
             val sh = shown
@@ -524,13 +505,12 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                 }
                 with(Runes) {
                     drawDust(layout, place, dustA, t)
-                    if (placing) drawRunes(layout, place, runeProg, finger, t, dustA)
                 }
             })
         }
 
         // ---- Faint arrows at the edges of a wide Scene: it can be swiped (Raphael, 2026-12-15).
-        if (bg != null && layout.maxPan > 1f && recap == null && vn == null && panel.isEmpty() && !tracing) {
+        if (bg != null && layout.maxPan > 1f && recap == null && vn == null && panel.isEmpty() && !runeGame) {
             val a = 0.12f + 0.22f * (0.5f + 0.5f * sin(t * 1.6f))
             if (panX > 4f) Text("‹", color = HudCream.copy(alpha = a), fontSize = 64.sp, fontWeight = FontWeight.Bold,
                 modifier = Modifier.align(Alignment.CenterStart).padding(start = 6.dp))
@@ -597,7 +577,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         }
 
         // Ley energy, bottom left: always in view (never fades), and it fills live while Gogo studies (Raphael, 2026-12-14).
-        if (tut >= Tutorial.STUDY && recap == null && vn == null && !searching && !decorate && !tracing && !(tut == Tutorial.RUNES && placing) && !panel.startsWith("map")) {
+        if (tut >= Tutorial.STUDY && recap == null && vn == null && !searching && !decorate && !runeGame && !(tut == Tutorial.RUNES && placing) && !panel.startsWith("map")) {
             val rate = if (save.studyEqual) World.POINTS_PER_STUDY_MIN_EQUAL else World.POINTS_PER_STUDY_MIN
             val live = (if (study.state != Study.State.NONE) study.elapsedMs * rate * (if (save.isDayOne()) World.DAY_ONE_MULT else 1L) / 60_000L else 0L) +
                 (if (tut >= Tutorial.DONE) Steps.pending(ctx) else 0L)
@@ -761,6 +741,9 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                 modifier = Modifier.align(Alignment.TopEnd).padding(top = 64.dp, end = 72.dp).widthIn(max = 340.dp).clip(RoundedCornerShape(14.dp))
                     .background(HudParch.copy(alpha = 0.97f)).border(2.dp, HudGoldLine, RoundedCornerShape(14.dp)).padding(horizontal = 16.dp, vertical = 6.dp))
         }
+
+        // ---- The rune mini-game covers everything (HUD included) while it is open; when the line closes, the circle wakes.
+        if (runeGame) RuneGame(place, onClose = { runeGame = false }, onComplete = { runeGame = false; placeCrystals() })
     }
     }
 }

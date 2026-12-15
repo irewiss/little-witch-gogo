@@ -258,7 +258,7 @@ private fun howTo(k: Goals.Kind) = when (k) {
     Goals.Kind.CRAFT -> "↳ Open **Make** and pick a recipe."
     Goals.Kind.PLACE -> "↳ Open **Decorate** and tap a glowing **+**."
     Goals.Kind.TELEPORT -> "↳ Open the **Map** and tap **Teleport**."
-    Goals.Kind.SEARCH -> "↳ Go there and draw a line through its glowing **runes**."
+    Goals.Kind.SEARCH -> "↳ Go there and tap its glowing **magic circle**."
 }
 
 /** Gogo's list: a parchment that drops down under its button (Raphael, 2026-12-14). Tap outside to close. */

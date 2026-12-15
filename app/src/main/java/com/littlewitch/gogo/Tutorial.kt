@@ -33,7 +33,7 @@ object Tutorial {
         RUNES -> listOf(
             "The **magic circle** woke up!",
             "**Red crystals** sleep in its **runes**.",
-            "→ Draw one line through the glowing runes.",
+            "→ Tap the glowing circle.",
         )
         STUDY2 -> listOf(
             "The **Glowing Cave** is open!",
