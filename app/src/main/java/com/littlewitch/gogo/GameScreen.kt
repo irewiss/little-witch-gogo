@@ -59,6 +59,8 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -410,7 +412,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         val ix = layout.ix(o.x); val iy = layout.iy(o.y)
         // Gogo's study desk: a timed Study (the commitment mode).
         if (!decorate && study.state == Study.State.NONE) place.slots.firstOrNull { save.placed(it.id) == "study_desk" }?.let { s ->
-            if (kotlin.math.abs(ix - s.at.x) < s.h * 0.8f && iy in (s.at.y - s.h)..(s.at.y + s.h * 0.1f)) { panel = "study"; return }
+            if (kotlin.math.abs(ix - s.at.x) < s.h * 1.0f && iy in (s.at.y - s.h)..(s.at.y + s.h * 0.1f)) { panel = "study"; return }
         }
         if (placing && runeAt(layout, o)) return
         if (decorate) {
@@ -463,10 +465,38 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
             val os = otterShown
             val otterFrame = os?.let { (a, f) -> frameAt(a, ((t - otterT0) * 1000).toLong())?.let { f.getOrNull(it) } ?: f.lastOrNull() }
             val otterX = (place.homeSpot?.x ?: (place.gogoFeet.x - 330f)) - place.gogoFeet.x
+            // Big furniture (the study desk) is graded like the painting, with a soft contact shadow, and drawn over Gogo when her feet are above its base.
+            val feetY = standAt?.y ?: place.gogoFeet.y
+            fun DrawScope.bigFurniture(s: Slot, shadow: Boolean, body: Boolean) {
+                val furn = save.placed(s.id)?.let { furnIcons[it] } ?: return
+                val h = s.h * layout.scale; val w = h * furn.width / furn.height
+                val c = layout.pt(s.at)
+                if (shadow) {
+                    val sw = w * 1.04f; val sh = h * 0.2f
+                    drawOval(Brush.radialGradient(listOf(Color.Black.copy(alpha = 0.5f), Color.Transparent), Offset(c.x, c.y - sh * 0.15f), sw / 2f),
+                        Offset(c.x - sw / 2f, c.y - sh * 0.65f), Size(sw, sh))
+                }
+                if (body) drawImage(furn, IntOffset.Zero, IntSize(furn.width, furn.height), IntOffset((c.x - w / 2).roundToInt(), (c.y - h).roundToInt()),
+                    IntSize(w.roundToInt(), h.roundToInt()), colorFilter = ColorFilter.colorMatrix(sceneMatrix(tod, place.paintedAtNight)), filterQuality = FilterQuality.High)
+            }
+            val deskSlot = place.slots.firstOrNull { it.id == "desk" }
             drawScene(gogoLayout, b, tod, frame, sh?.first, t, companion = if (save.pouic) otterFrame else null,
-                companionAnim = os?.first, companionX = otterX - (gogoLayout.place.gogoFeet.x - place.gogoFeet.x), circleLit = if (placing) 0.5f + 0.5f * sin(t * 3f) else 0f, dusty = bgDusty, dustyA = dustA, props = {
+                companionAnim = os?.first, companionX = otterX - (gogoLayout.place.gogoFeet.x - place.gogoFeet.x), circleLit = if (placing) 0.5f + 0.5f * sin(t * 3f) else 0f, dusty = bgDusty, dustyA = dustA,
+                foreground = {
+                    // Gogo and Pouic stand on the floor line: with their feet above the desk's base they are behind it.
+                    if (deskSlot != null && feetY < deskSlot.at.y) bigFurniture(deskSlot, shadow = false, body = true)
+                    if (deskSlot != null && decorate && Game.slotOpen(save, deskSlot) && save.tutorial >= Tutorial.DONE) {
+                        val c = layout.pt(Pt(deskSlot.at.x, deskSlot.at.y - deskSlot.h / 2))
+                        val r = (28f + 4f * sin(t * 4f)) * layout.scale * place.height / 941f
+                        drawCircle(Brush.radialGradient(listOf(Turquoise.copy(alpha = 0.7f), Color.Transparent), c, r * 2.2f), r * 2.2f, c, blendMode = BlendMode.Screen)
+                        drawCircle(Color.White, r, c, style = Stroke(3f))
+                        drawLine(Color.White, Offset(c.x - r * 0.5f, c.y), Offset(c.x + r * 0.5f, c.y), 4f)
+                        drawLine(Color.White, Offset(c.x, c.y - r * 0.5f), Offset(c.x, c.y + r * 0.5f), 4f)
+                    }
+                }, props = {
                 // Decorations on their fixed spots.
                 place.slots.forEach { s ->
+                    if (s.id == "desk") { bigFurniture(s, shadow = true, body = feetY >= s.at.y); return@forEach }
                     val furn = save.placed(s.id)?.let { furnIcons[it] }
                     if (furn != null) {
                         val h = s.h * layout.scale; val w = h * furn.width / furn.height

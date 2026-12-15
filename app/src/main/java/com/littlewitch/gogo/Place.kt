@@ -66,7 +66,6 @@ object Places {
         circleRx = 690f,
         circleRy = 140f,
         glows = listOf(
-            Glow(Pt(870f, 960f), 220f),
             Glow(Pt(1135f, 140f), 90f),
             Glow(Pt(4260f, 280f), 90f),
             Glow(Pt(3210f, 450f), 70f),
@@ -81,12 +80,14 @@ object Places {
         ambience = R.raw.amb_atelier,
         id = "atelier",
         crystalSpots = listOf(Pt(1560f, 610f), Pt(2880f, 1000f), Pt(4170f, 1010f)),
-        homeSpot = Pt(1330f, 1240f),
+        // By the cauldron fire: Raphael's study desk now covers the fireplace (2026-12-15).
+        homeSpot = Pt(3250f, 1240f),
         slots = listOf(
             Slot("mantel", "Mantelpiece", Pt(870f, 560f), 170f),
             Slot("window", "Window ledge", Pt(2200f, 830f), 150f),
             Slot("floor_left", "Floor by the shelves", Pt(1500f, 1190f), 260f),
-            Slot("desk", "Desk corner", Pt(3560f, 870f), 140f),
+            // Raphael's study desk, painted onto the floor left of the circle (1081 x 537 px, base at y 1297); only the study desk can go here.
+            Slot("desk", "Study desk", Pt(1148f, 1297f), 537f),
             Slot("floor_right", "Floor by the rug", Pt(3020f, 1260f), 240f),
         ),
     )

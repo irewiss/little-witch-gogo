@@ -49,8 +49,8 @@ data class Recipe(
 
 object Recipes {
     val all = listOf(
-        // Gogo's study desk: tap it to choose a timed Study (Raphael, 2026-12-15). Placeholder icon until his art.
-        Recipe("study_desk", "Study desk", RecipeKind.FURNITURE, R.drawable.ui_ic_book_open, mapOf("twig" to 2), 1),
+        // Gogo's study desk: tap it to choose a timed Study (Raphael, 2026-12-15). Art by Raphael (2026-12-15).
+        Recipe("study_desk", "Study desk", RecipeKind.FURNITURE, R.drawable.furn_study_desk, mapOf("twig" to 2), 1),
         Recipe("firefly_lantern", "Firefly lantern", RecipeKind.FURNITURE, R.drawable.item_firefly_jar, mapOf("twig" to 2, "wick" to 1), 1),
         Recipe("moss_pot", "Potted moss", RecipeKind.FURNITURE, R.drawable.item_moss, mapOf("moss" to 3, "pebble" to 1), 2),
         Recipe("shell_chime", "Shell chime", RecipeKind.FURNITURE, R.drawable.item_snail_shell, mapOf("shell" to 3, "twig" to 1), 3),
@@ -155,7 +155,7 @@ object World {
     fun xpFor(level: Int): Long = 100L * level * (level - 1)
 
     /** Decoration spots open with the Witchcraft level. */
-    val slotLevel = mapOf("mantel" to 1, "window" to 2, "floor_left" to 3, "desk" to 4, "floor_right" to 5)
+    val slotLevel = mapOf("mantel" to 1, "window" to 2, "floor_left" to 3, "desk" to 1, "floor_right" to 5)
 
     /** Daily step milestones (concept v3): 1,000 "you went out!", 7,000 the "healthy day". */
     val MILESTONES = listOf(1_000L, 3_000L, 5_000L, 7_000L, 10_000L)

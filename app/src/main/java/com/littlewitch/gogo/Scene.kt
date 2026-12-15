@@ -81,6 +81,8 @@ fun DrawScope.drawScene(
     /** The dusty painting over the clean one: 1 = all dusty; below 1 a clean ring grows from the circle. */
     dusty: List<ImageBitmap>? = null,
     dustyA: Float = 0f,
+    /** Drawn over Gogo and the companion: furniture she stands behind. */
+    foreground: (DrawScope.() -> Unit)? = null,
 ) {
     val place = layout.place
     val s = layout.scale
@@ -178,6 +180,7 @@ fun DrawScope.drawScene(
     props?.invoke(this)
 
     drawActors(layout, tod, sprite, anim, offsetX, flip, companion, companionAnim, companionX, t)
+    foreground?.invoke(this)
 
     // 6. Vignette.
     val vig = when (tod) {
