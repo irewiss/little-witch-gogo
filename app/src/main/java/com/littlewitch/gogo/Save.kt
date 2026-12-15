@@ -176,6 +176,15 @@ class Save(ctx: Context) {
         get() = p.getInt("notify", 0)
         set(v) = p.edit().putInt("notify", v).apply()
 
+    /** Saves from before the loop fixes: XP was counted from Ley energy, so their level jumps up with the new curve.
+     *  Their level gifts are marked as given, so nobody gets ten gifts at once. Start over to see them one by one. */
+    fun migrateLoopFixes() {
+        if (p.getBoolean("loopFixes", false)) return
+        val e = p.edit().putBoolean("loopFixes", true)
+        if (xp > 0) e.putInt("levelPaid", level)
+        e.apply()
+    }
+
     /** Start over: this save only. */
     fun wipe() = p.edit().clear().apply()
 }

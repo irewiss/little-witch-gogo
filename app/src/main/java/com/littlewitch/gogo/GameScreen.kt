@@ -123,7 +123,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
     val ctx = LocalContext.current
     val activity = ctx as Activity
     val scope = rememberCoroutineScope()
-    val save = remember { Save(ctx) }
+    val save = remember { Save(ctx).also { it.migrateLoopFixes() } }
     LaunchedEffect(Unit) { Sfx.init(ctx); if (save.notify == 1) Notify.schedule(ctx) }
     // Bumped after every change to the save, so everything that reads it redraws.
     var ver by remember { mutableIntStateOf(0) }
