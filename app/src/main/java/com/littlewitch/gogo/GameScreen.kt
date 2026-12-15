@@ -608,7 +608,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                 .clickable(enabled = tut >= Tutorial.DONE || tut == Tutorial.STUDY && !studying) { panel = "map" }
                 .padding(horizontal = 8.dp, vertical = 4.dp)) {
                 Text(if (nx != null) "Ley energy → ${nx.name}" else "Ley lines complete", color = HudBrown, maxLines = 1,
-                    fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                 GoldBar(World.leyFrac(save.points + live), BarColor.TEAL, height = 6.dp)
             }
         }
@@ -626,7 +626,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
             val screenW = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
             ScrollWindow(Modifier.align(side).padding(horizontal = 8.dp, vertical = 6.dp).width((screenW * 0.42f).dp.coerceAtMost(400.dp)),
                 roller = 22.dp, padH = 16.dp, padV = 18.dp, wrap = true) {
-                tutText.forEach { Body(it, size = 14); Spacer(Modifier.height(2.dp)) }
+                tutText.forEach { Body(it, size = 15); Spacer(Modifier.height(2.dp)) }
             }
         }
 
