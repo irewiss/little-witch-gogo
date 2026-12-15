@@ -180,6 +180,8 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
     var goTo by remember { mutableStateOf<Place?>(null) }
     /** The Scene lesson's lines are still being read: Gogo must not start studying in the middle of them. */
     var sceneLessonReading by remember { mutableStateOf(false) }
+    /** Gogo is teleporting: nothing else may start (no auto-Study) until she has arrived (Raphael, 2026-12-15). */
+    var teleporting by remember { mutableStateOf(false) }
     var searching by remember { mutableStateOf(false) }
     // On from the start when the game was closed during the tutorial's lantern step.
     var decorate by remember { mutableStateOf(false) }
@@ -410,7 +412,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
     // ---- Gogo studies by herself once the phone is put down (Raphael, 2026-12-15): lying still with no touch for
     // 2.5 s (accelerometer, no permission needed), or 15 s with no touch for a phone held in a hand.
     // Never while something else is going on: a window, the map, the menu, decorating, drawing runes, a Study.
-    val autoOk = resumed && recap == null && vn == null && panel.isEmpty() && notice == null && goTo == null && !decorate && !sceneLessonReading &&
+    val autoOk = resumed && recap == null && vn == null && panel.isEmpty() && notice == null && goTo == null && !decorate && !sceneLessonReading && !teleporting &&
         !menuOpen && !runeGame && study.state == Study.State.NONE &&
         (((save.tutorial == Tutorial.STUDY || save.tutorial == Tutorial.STUDY2) && guideDone == save.tutorial) || save.tutorial >= Tutorial.DONE)
     val autoOkNow by rememberUpdatedState(autoOk)
@@ -497,7 +499,6 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
 
     /** Every move between places plays the teleport: she casts and vanishes (frames 1-18),
      *  the place changes, then she arrives (frames 19-24). */
-    var teleporting by remember { mutableStateOf(false) }
     fun teleport(p: Place) {
         if (p.id == save.p.getString("stayTo", null)) gMark("stay")
         if (teleporting) return
@@ -506,7 +507,8 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         searching = false; decorate = false; panel = ""; stand = null
         teleporting = true
         Sfx.play(R.raw.sfx_whoosh)
-        play(Anim.TELEPORTING) { teleporting = false }
+        // Teleport wins over everything: auto-Study waits, and the still/untouched timer restarts on arrival.
+        play(Anim.TELEPORTING) { teleporting = false; Touch.last = SystemClock.uptimeMillis() }
         val vanish = (0 until 18).sumOf { Anim.TELEPORTING.ms(it) }
         scope.launch {
             delay(vanish)
