@@ -85,8 +85,8 @@ import kotlin.math.sin
 
 /** The HUD fades after this long without a touch (concept v3: minimal HUD). */
 private const val HUD_FADE_MS = 5_000L
-/** During a Study session the screen dims after this long without a touch. */
-private const val STUDY_DIM_MS = 20_000L
+/** During a Study session the phone's brightness is lowered (never a dark overlay) after this long without a touch. */
+private const val STUDY_DIM_MS = 60_000L
 /** During a Study session the phone may turn the screen off after this long without a touch (Raphael, 2026-12-14). */
 private const val STUDY_SLEEP_MS = 5 * 60_000L
 /** A crystal that isn't found after this long starts to glow (concept v3: ~10 s). */
@@ -271,7 +271,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
     LaunchedEffect(studying, resumed) {
         dim = false
         while (studying && resumed) {
-            delay(1_000)
+            delay(250)
             dim = Touch.idleMs() > STUDY_DIM_MS
             // After 5 minutes without a touch the phone may turn the screen off; the session keeps going.
             if (Touch.idleMs() > STUDY_SLEEP_MS) activity.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -281,7 +281,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
     }
     LaunchedEffect(dim) {
         activity.window.attributes = activity.window.attributes.apply {
-            screenBrightness = if (dim) 0.03f else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+            screenBrightness = if (dim) 0.2f else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
         }
     }
 
@@ -530,7 +530,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         }
 
         // ---- Faint arrows at the edges of a wide Scene: it can be swiped (Raphael, 2026-12-15).
-        if (bg != null && layout.maxPan > 1f && recap == null && vn == null && panel.isEmpty() && !dim && !tracing) {
+        if (bg != null && layout.maxPan > 1f && recap == null && vn == null && panel.isEmpty() && !tracing) {
             val a = 0.12f + 0.22f * (0.5f + 0.5f * sin(t * 1.6f))
             if (panX > 4f) Text("‹", color = HudCream.copy(alpha = a), fontSize = 64.sp, fontWeight = FontWeight.Bold,
                 modifier = Modifier.align(Alignment.CenterStart).padding(start = 6.dp))
@@ -541,7 +541,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         // ---- HUD (fades; hidden while searching).
         val tut = save.tutorial
         val free = recap == null && vn == null && panel.isEmpty() && notice == null && goTo == null
-        if (free && !searching && !dim) Box(Modifier.fillMaxSize().alpha(if (tut < Tutorial.DONE && !studying) 1f else if (studying) maxOf(hudAlpha, 0.0f) else maxOf(hudAlpha, 0.25f))) {
+        if (free && !searching) Box(Modifier.fillMaxSize().alpha(if (tut < Tutorial.DONE && !studying) 1f else if (studying) maxOf(hudAlpha, 0.0f) else maxOf(hudAlpha, 0.25f))) {
             if (tut >= Tutorial.DONE) {
                 // The menu: a column of cream medallions on the right (the beige UI Raphael prefers).
                 val goals = Goals.list(ctx, save)
@@ -597,7 +597,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         }
 
         // Ley energy, bottom left: always in view (never fades), and it fills live while Gogo studies (Raphael, 2026-12-14).
-        if (tut >= Tutorial.STUDY && recap == null && vn == null && !searching && !decorate && !dim && !panel.startsWith("map")) {
+        if (tut >= Tutorial.STUDY && recap == null && vn == null && !searching && !decorate && !panel.startsWith("map")) {
             val rate = if (save.studyEqual) World.POINTS_PER_STUDY_MIN_EQUAL else World.POINTS_PER_STUDY_MIN
             val live = (if (study.state != Study.State.NONE) study.elapsedMs * rate * (if (save.isDayOne()) World.DAY_ONE_MULT else 1L) / 60_000L else 0L) +
                 (if (tut >= Tutorial.DONE) Steps.pending(ctx) else 0L)
@@ -619,10 +619,10 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         if (studying && recap == null && study.auto) {
             val m = study.elapsedMs / 60_000L; val sec = (study.elapsedMs / 1000) % 60
             val next = Study.AUTO_MILESTONES.firstOrNull { it > m }
-            Text(rich("Reading · %d:%02d".format(m, sec) + (next?.let { " · **${it - m} min** to the next sticker" } ?: "")), fontFamily = Cormorant,
+            Text(rich("Studying · %d:%02d".format(m, sec) + (next?.let { " · next sticker in **${it - m} min**" } ?: "")), fontFamily = Cormorant,
                 fontWeight = FontWeight.Bold, fontSize = 18.sp, color = HudBrown,
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 96.dp).clip(RoundedCornerShape(14.dp))
-                    .background(HudParch.copy(alpha = 0.9f)).border(2.dp, HudGoldLine, RoundedCornerShape(14.dp)).padding(horizontal = 14.dp, vertical = 5.dp))
+                    .background(HudParch.copy(alpha = 0.97f)).border(2.dp, HudGoldLine, RoundedCornerShape(14.dp)).padding(horizontal = 16.dp, vertical = 8.dp))
         }
         if (countdown > 0 && recap == null) {
             Text(rich("Starting Study in **$countdown**…"), fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = HudBrown,
@@ -804,18 +804,6 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                 vnThen = null
                 then?.invoke()
                 scope.launch { tryCheckIn() }
-            }
-        }
-
-        // ---- Dim screen during Study.
-        if (dim && studying) {
-            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.88f))
-                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
-                    Touch.last = SystemClock.uptimeMillis(); dim = false
-                }, contentAlignment = Alignment.Center) {
-                val left = study.leftMs / 1000
-                Text("Gogo is studying · %d:%02d left · tap to wake the screen".format(left / 60, left % 60),
-                    color = Color.White.copy(alpha = 0.4f), fontSize = 15.sp)
             }
         }
 
