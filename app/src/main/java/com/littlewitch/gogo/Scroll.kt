@@ -52,16 +52,20 @@ fun ScrollWindow(
     roller: Dp = 30.dp,
     padH: Dp = 30.dp,
     padV: Dp = 22.dp,
+    wrap: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    // [wrap]: the height follows the text (no fixed height, no empty paper, nothing can overflow).
     Box(modifier) {
         Image(painterResource(R.drawable.ui_scroll_sheet), null,
-            Modifier.fillMaxSize().padding(horizontal = roller * 0.5f, vertical = 8.dp), contentScale = ContentScale.FillBounds)
-        Image(painterResource(R.drawable.ui_scroll_roller), null,
-            Modifier.align(Alignment.CenterStart).width(roller).fillMaxHeight(), contentScale = ContentScale.FillBounds)
-        Image(painterResource(R.drawable.ui_scroll_roller), null,
-            Modifier.align(Alignment.CenterEnd).width(roller).fillMaxHeight(), contentScale = ContentScale.FillBounds)
-        Column(Modifier.fillMaxSize().padding(horizontal = roller + padH, vertical = padV), content = content)
+            Modifier.matchParentSize().padding(horizontal = roller * 0.5f, vertical = 8.dp), contentScale = ContentScale.FillBounds)
+        Box(Modifier.matchParentSize()) {
+            Image(painterResource(R.drawable.ui_scroll_roller), null,
+                Modifier.align(Alignment.CenterStart).width(roller).fillMaxHeight(), contentScale = ContentScale.FillBounds)
+            Image(painterResource(R.drawable.ui_scroll_roller), null,
+                Modifier.align(Alignment.CenterEnd).width(roller).fillMaxHeight(), contentScale = ContentScale.FillBounds)
+        }
+        Column(Modifier.then(if (wrap) Modifier else Modifier.fillMaxSize()).padding(horizontal = roller + padH, vertical = padV), content = content)
     }
 }
 
