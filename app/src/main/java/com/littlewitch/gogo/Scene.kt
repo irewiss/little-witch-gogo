@@ -139,14 +139,14 @@ fun DrawScope.drawScene(
         )
     }
 
-    // 4. The magic circle breathes slowly.
+    // 4. The magic circle breathes slowly; when the game asks for a tap on it, it glows 50% brighter (Raphael, 2026-12-15).
     val pulse = 0.5f + 0.5f * sin(t * 1.3f)
     val cc = layout.pt(place.circle)
     val rx = place.circleRx * s
     withTransform({ scale(1f, place.circleRy / place.circleRx, pivot = cc) }) {
         drawCircle(
             brush = Brush.radialGradient(
-                listOf((if (circleLit > 0f) Color(0xFF39D6C0) else WARM).copy(alpha = 0.10f + 0.14f * pulse + 0.3f * circleLit), Color.Transparent), cc, rx
+                listOf((if (circleLit > 0f) Color(0xFF39D6C0) else WARM).copy(alpha = ((0.10f + 0.14f * pulse + 0.3f * circleLit) * (if (circleLit > 0f) 1.5f else 1f)).coerceAtMost(1f)), Color.Transparent), cc, rx
             ),
             radius = rx,
             center = cc,
