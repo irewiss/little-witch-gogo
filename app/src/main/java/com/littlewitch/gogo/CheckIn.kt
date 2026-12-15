@@ -139,7 +139,7 @@ private fun portraitFallback(expr: String): Pair<Anim, Int> = when (expr) {
     else -> Anim.CHEER to 3
 }
 
-private fun portrait(ctx: Context, expr: String): ImageBitmap? {
+fun portrait(ctx: Context, expr: String): ImageBitmap? {
     val path = "portraits/$expr.webp"
     val has = runCatching { ctx.assets.list("portraits")?.contains("$expr.webp") == true }.getOrDefault(false)
     if (has) return runCatching { loadAssetBitmap(ctx, path) }.getOrNull()

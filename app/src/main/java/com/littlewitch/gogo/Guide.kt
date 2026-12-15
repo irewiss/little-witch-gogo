@@ -1,0 +1,225 @@
+package com.littlewitch.gogo
+
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+
+/**
+ * Guided lessons (Raphael, 2026-12-15): a grey veil with the target lit and glowing, and Gogo's speech window that
+ * grows one line at a time. Tap anywhere for the next line (only once the current one has finished typing, so
+ * tapping through without reading does not work). The last line starts with "→": it is the objective button.
+ * Pressing it closes the window; the veil stays on the target until the player has pressed it.
+ *
+ * Rules: at most 3 lines, one fact per line, compact window (<= 38% of the width), placed by the caller away
+ * from the target. Never chain lessons.
+ *
+ * @param hole the lit target in screen pixels (null: nothing to press, so the veil only dims while the window is open)
+ * @param closed true when this lesson was already dismissed (the window is not shown again)
+ */
+@Composable
+fun GuideLesson(
+    lines: List<String>,
+    hole: Rect?,
+    align: Alignment = Alignment.TopStart,
+    expr: String = "cheeky",
+    closed: Boolean = false,
+    onClosed: () -> Unit,
+) {
+    val ctx = LocalContext.current
+    var shown by remember(lines) { mutableIntStateOf(1) }
+    var typed by remember(lines) { mutableIntStateOf(0) }
+    var isClosed by remember(lines) { mutableStateOf(closed) }
+    var face by remember { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(expr) { face = withContext(Dispatchers.IO) { portrait(ctx, expr) } }
+    val plainLen = remember(lines, shown) { lines[shown - 1].replace("**", "").length }
+    // The typewriter: about 60 characters a second. A tap counts once the line has finished.
+    LaunchedEffect(lines, shown) {
+        typed = 0
+        while (typed < plainLen) { delay(16); typed += 1 }
+    }
+    val lineDone = typed >= plainLen
+    val last = shown >= lines.size
+    val screenW = LocalConfiguration.current.screenWidthDp
+
+    if (isClosed) {
+        // The veil stays until the target is pressed (the caller stops showing this lesson then).
+        if (hole != null) Veil(hole, blockOutside = true)
+        return
+    }
+    // While the window is open: tap anywhere = next line. Everything else stays untouched.
+    Box(Modifier.fillMaxSize()
+        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
+            if (lineDone && !last) { Sfx.play(if (shown % 2 == 0) R.raw.sfx_page1 else R.raw.sfx_page2, 0.5f); shown += 1; typed = 0 }
+        }) {
+        if (hole != null) Veil(hole, blockOutside = false) else Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f)))
+        ScrollWindow(Modifier.align(align).padding(horizontal = 8.dp, vertical = 6.dp)
+            .width((screenW * 0.38f).dp.coerceAtMost(330.dp)).animateContentSize()
+            // Taps on the window itself count as "next" too (the click above is on the parent).
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
+                if (lineDone && !last) { Sfx.play(if (shown % 2 == 0) R.raw.sfx_page1 else R.raw.sfx_page2, 0.5f); shown += 1; typed = 0 }
+            },
+            roller = 22.dp, padH = 16.dp, padV = 18.dp, wrap = true) {
+            Row(verticalAlignment = Alignment.Top) {
+                face?.let { f ->
+                    // Waist-up crop of Gogo, in a small round frame: she is the one speaking.
+                    Canvas(Modifier.size(46.dp).clip(CircleShape).background(HudParch).border(1.5.dp, HudGoldLine, CircleShape)) {
+                        val srcH = (f.height * 0.5f).toInt().coerceAtLeast(1)
+                        val k = size.height / srcH
+                        val w = f.width * k
+                        drawImage(f, srcOffset = IntOffset(0, 0), srcSize = IntSize(f.width, srcH),
+                            dstOffset = IntOffset(((size.width - w) / 2f).toInt(), 0),
+                            dstSize = IntSize(w.toInt().coerceAtLeast(1), size.height.toInt().coerceAtLeast(1)))
+                    }
+                    Spacer(Modifier.width(8.dp))
+                }
+                Column(Modifier.weight(1f)) {
+                    for (i in 0 until shown) {
+                        val text = lines[i]
+                        val isObjective = text.startsWith("→") && i == lines.lastIndex
+                        val n = if (i < shown - 1) Int.MAX_VALUE else typed
+                        if (isObjective) {
+                            if (lineDone) ObjectiveButton(text) { isClosed = true; onClosed() }
+                            else Text(richUpTo(text, n), fontSize = 15.sp, lineHeight = 19.sp)
+                        } else {
+                            Text(richUpTo(text, n), fontSize = 15.sp, lineHeight = 19.sp)
+                        }
+                        Spacer(Modifier.height(3.dp))
+                    }
+                    // A small pulsing arrow says "tap to go on" once the line is read.
+                    if (lineDone && !last) {
+                        val pulse by rememberInfiniteTransition(label = "next").animateFloat(0.3f, 1f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "next")
+                        Text("tap ▾", color = HudBrown.copy(alpha = pulse), fontSize = 13.sp, modifier = Modifier.align(Alignment.End))
+                    }
+                    // A lesson whose last line is not an objective still needs a way to close.
+                    if (last && lineDone && !lines.last().startsWith("→")) {
+                        ObjectiveButton("→ Got it!") { isClosed = true; onClosed() }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** The closing line of a lesson: a turquoise button with an arrow (CallInk). */
+@Composable
+private fun ObjectiveButton(text: String, onClick: () -> Unit) {
+    Box(Modifier.fillMaxWidth().padding(top = 2.dp)) {
+        Text(rich(text), fontFamily = Cormorant, fontSize = 16.sp, lineHeight = 20.sp,
+            modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(CallInk.copy(alpha = 0.12f))
+                .border(1.5.dp, CallInk, RoundedCornerShape(14.dp))
+                .clickable(onClick = debounced(onClick)).padding(horizontal = 10.dp, vertical = 6.dp))
+    }
+}
+
+/** Text with **key words** up to the first [n] visible characters. */
+private fun richUpTo(line: String, n: Int): AnnotatedString {
+    val call = line.startsWith("→")
+    var left = n
+    return buildAnnotatedString {
+        line.split("**").forEachIndexed { i, part ->
+            if (left <= 0) return@forEachIndexed
+            val take = part.take(left)
+            left -= take.length
+            val key = i % 2 == 1
+            withStyle(SpanStyle(color = when { call -> CallInk; key -> KeyAmber; else -> Parch.Ink },
+                fontWeight = if (key || call) FontWeight.Bold else null)) { append(take) }
+        }
+    }
+}
+
+/**
+ * The grey veil with a lit, pulsing opening on the target. With [blockOutside], every tap outside the opening is
+ * swallowed (four blockers around it), so the target is the only thing the player can press.
+ */
+@Composable
+fun Veil(hole: Rect, blockOutside: Boolean) {
+    val pulse by rememberInfiniteTransition(label = "veil").animateFloat(0.35f, 0.95f, infiniteRepeatable(tween(1000), RepeatMode.Reverse), label = "veil")
+    Box(Modifier.fillMaxSize()) {
+        Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
+            drawRect(Color.Black.copy(alpha = 0.55f))
+            drawOval(Color.Transparent, hole.topLeft, hole.size, blendMode = BlendMode.Clear)
+            drawOval(Color(0xFFFFE08A).copy(alpha = pulse), hole.topLeft, hole.size, style = Stroke(5f))
+            val g = Rect(hole.left - 10f, hole.top - 10f, hole.right + 10f, hole.bottom + 10f)
+            drawOval(Color(0xFFFFE08A).copy(alpha = pulse * 0.35f), g.topLeft, g.size, style = Stroke(10f))
+        }
+        if (blockOutside) BoxWithConstraints(Modifier.fillMaxSize()) {
+            val d = LocalDensity.current
+            val noRipple = remember { MutableInteractionSource() }
+            // Four blockers around the opening: the lit target is the only thing that can be pressed.
+            @Composable fun Eat(l: Float, t: Float, r: Float, b: Float) {
+                if (r - l < 1f || b - t < 1f) return
+                with(d) {
+                    Box(Modifier.offset(l.toDp(), t.toDp()).size((r - l).toDp(), (b - t).toDp())
+                        .clickable(interactionSource = noRipple, indication = null) {})
+                }
+            }
+            val w = with(d) { maxWidth.toPx() }; val h = with(d) { maxHeight.toPx() }
+            Eat(0f, 0f, w, hole.top.coerceIn(0f, h))
+            Eat(0f, hole.bottom.coerceIn(0f, h), w, h)
+            Eat(0f, hole.top.coerceIn(0f, h), hole.left.coerceIn(0f, w), hole.bottom.coerceIn(0f, h))
+            Eat(hole.right.coerceIn(0f, w), hole.top.coerceIn(0f, h), w, hole.bottom.coerceIn(0f, h))
+        }
+    }
+}

@@ -55,6 +55,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
@@ -137,6 +138,8 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
     var vn by remember { mutableStateOf<List<Dialogue.Beat>?>(null) }
     var vnThen by remember { mutableStateOf<(() -> Unit)?>(null) }
     var notice by remember { mutableStateOf<List<String>?>(null) }
+    /** The tutorial step whose guided lesson window the player has already dismissed (its spotlight may stay). */
+    var guideDone by remember { mutableIntStateOf(-1) }
     var toast by remember { mutableStateOf<String?>(null) }
     /** A place that just opened: the window offers to go there (Raphael, 2026-12-14). */
     var goTo by remember { mutableStateOf<Place?>(null) }
@@ -346,7 +349,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
     // Never while something else is going on: a window, the map, the menu, decorating, drawing runes, a Study.
     val autoOk = resumed && recap == null && vn == null && panel.isEmpty() && notice == null && goTo == null && !decorate &&
         !menuOpen && !runeGame && study.state == Study.State.NONE &&
-        (save.tutorial == Tutorial.STUDY || save.tutorial == Tutorial.STUDY2 || save.tutorial >= Tutorial.DONE)
+        (((save.tutorial == Tutorial.STUDY || save.tutorial == Tutorial.STUDY2) && guideDone == save.tutorial) || save.tutorial >= Tutorial.DONE)
     val autoOkNow by rememberUpdatedState(autoOk)
     var countdown by remember { mutableIntStateOf(0) }
     LaunchedEffect(Unit) {
@@ -612,17 +615,18 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         // During the tutorial Study, the explanation sits inside the Study panel (no window on top of it).
         val tutText = if ((tut == Tutorial.STUDY || tut == Tutorial.STUDY2) && studying) null else Tutorial.text(tut)
         val tutShow = tutText != null && free && !searching && !((tut == Tutorial.STUDY || tut == Tutorial.STUDY2) && study.state != Study.State.NONE && !studying) &&
-            !(tut == Tutorial.RUNES && !placing)
+            !(tut == Tutorial.RUNES && !placing) && !runeGame
         if (tutShow && tutText != null) {
             // LAYOUT RULE (Raphael, 2026-12-15: windows must never overlap). Tutorial windows sit in a top corner,
             // sized to their text. The bottom of the screen (Search button, magic circle, Study panel, Ley bar,
             // Study button) and the right-hand menu stay clear. The lantern's spot is on the left: that one goes right.
-            val side = Alignment.TopStart
-            val screenW = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
-            ScrollWindow(Modifier.align(side).padding(horizontal = 8.dp, vertical = 6.dp).width((screenW * 0.38f).dp.coerceAtMost(330.dp)),
-                roller = 22.dp, padH = 16.dp, padV = 18.dp, wrap = true) {
-                tutText.forEach { Body(it, size = 15); Spacer(Modifier.height(2.dp)) }
-            }
+            // The lesson is a guided spotlight (Guide.kt): Gogo's lines grow one at a time, the last one is the objective.
+            val circleHole = if (tut == Tutorial.RUNES) {
+                val c = layout.pt(place.circle)
+                val rx = place.circleRx * layout.scale * 1.15f; val ry = place.circleRy * layout.scale * 1.6f
+                Rect(c.x - rx, c.y - ry, c.x + rx, c.y + ry)
+            } else null
+            GuideLesson(tutText, circleHole, Alignment.TopStart, closed = guideDone == tut, onClosed = { guideDone = tut })
         }
 
         // ---- Panels.
@@ -637,9 +641,8 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                         save.p.edit().putBoolean("mapHelp", true).apply()
                         notice = listOf(
                             "The green **ley line** grows from home toward the next place.",
-                            "Your **Ley energy** makes it grow.",
-                            "Walk and study to fill it!",
-                            "→ When the line arrives, the place opens.",
+                            "Walking and studying give **Ley energy**. It makes the line grow!",
+                            "→ Walk or study to open the place.",
                         )
                     } else if (save.tutorial >= Tutorial.DONE && !save.p.getBoolean("locHelp", false)) {
                         // Taught the first time the map opens after the tutorial: one window.
@@ -703,11 +706,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
 
         // ---- Notice window.
         notice?.let { lines ->
-            Modal({ notice = null }, width = 420.dp, height = 210.dp) {
-                lines.forEach { Body(it, center = true, modifier = Modifier.fillMaxWidth()); Spacer(Modifier.height(4.dp)) }
-                Spacer(Modifier.height(8.dp))
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { ScrollButton("OK", main = true) { notice = null } }
-            }
+            GuideLesson(lines, null, Alignment.TopStart) { notice = null }
         }
 
         // ---- A place just opened: tap to go there.
