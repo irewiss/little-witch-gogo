@@ -184,7 +184,9 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
               /** The tutorial's spotlight: no cards; the ley line grows from [introFrom] to now, with this caption. */
               intro: String? = null, introFrom: Long = 0L,
               /** A small live view (the tutorial's second Study): the ley line at these points, no text, no touch. */
-              live: Long? = null, onClose: () -> Unit) {
+              live: Long? = null,
+              /** Open on this Location's card, with [glowScene]'s Teleport button glowing (the Stay-here lesson). */
+              focus: Loc? = null, glowScene: String? = null, onClose: () -> Unit) {
     /** Two views (Raphael, 2026-12-14): the painted map, or only the ley lines on a starry sky. */
     var starry by remember { mutableStateOf(false) }
     var started by remember { mutableStateOf(intro == null) }
@@ -202,7 +204,7 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
     val reached = World.reached(points)
     val next = World.next(points)
     val hereLoc = World.locOf(here) ?: World.HOME
-    var selected by remember { mutableStateOf<Loc?>(null) }
+    var selected by remember { mutableStateOf<Loc?>(focus) }
     var zoom by remember { mutableFloatStateOf(1f) }
     var pan by remember { mutableStateOf(Offset.Zero) }
     val measurer = rememberTextMeasurer()
@@ -383,7 +385,7 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
                 Text("Walk and Study to grow it!", color = Turquoise, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 14.sp)
             }
         }
-        selected?.let { l -> LocationCard(save, l, l in reached, here, onTeleport, onDestination, Modifier.align(Alignment.BottomEnd).padding(10.dp)) }
+        selected?.let { l -> LocationCard(save, l, l in reached, here, onTeleport, onDestination, glowScene, Modifier.align(Alignment.BottomEnd).padding(10.dp)) }
     }
 }
 
@@ -402,7 +404,7 @@ private fun viewImage(ctx: android.content.Context, name: String): ImageBitmap? 
 }.getOrNull()?.also { thumbs[name] = it }
 
 @Composable
-private fun LocationCard(save: Save, l: Loc, open: Boolean, here: Place, onTeleport: (Place) -> Unit, onDestination: (Int) -> Unit, modifier: Modifier) {
+private fun LocationCard(save: Save, l: Loc, open: Boolean, here: Place, onTeleport: (Place) -> Unit, onDestination: (Int) -> Unit, glowScene: String?, modifier: Modifier) {
     val ctx = LocalContext.current
     Column(modifier.width(400.dp).heightIn(max = 330.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFFF3E2C0))
         .border(2.dp, HudGoldLine, RoundedCornerShape(14.dp)).verticalScroll(rememberScrollState()).padding(12.dp)) {
@@ -453,7 +455,7 @@ private fun LocationCard(save: Save, l: Loc, open: Boolean, here: Place, onTelep
                         isHere -> Text("Gogo is here", color = CallInk, fontSize = 13.sp)
                     }
                 }
-                if (isOpen && !isHere) ScrollButton("Teleport", main = true) { onTeleport(sd.place) }
+                if (isOpen && !isHere) ScrollButton("Teleport", main = true, glow = sd.place.id == glowScene) { onTeleport(sd.place) }
             }
         }
         Spacer(Modifier.height(6.dp))
