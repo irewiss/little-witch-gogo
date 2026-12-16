@@ -1147,7 +1147,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             panel == "menu" -> MenuPanel({ id -> panel = ""; if (id == "decorate") startDecorate() else panel = id }) { panel = "" }
             // The line has just reached Mouhtsue on screen: say that, not "toward" (review 2026-12-16). Continue is the action.
             panel.startsWith("mapIntro:") -> MapScreen(save, place, onTeleport = {}, onDestination = {},
-                intro = "The **ley line** reached **${Tutorial.ARRIVAL.name}**!\nGogo can **teleport** there for free.\nWalking and studying grow the next line.",
+                intro = "The **ley line** reached **${Tutorial.ARRIVAL.name}**!\nGogo can now **teleport** there, for free.\n→ Tap Continue.",
                 introFrom = panel.removePrefix("mapIntro:").toLongOrNull() ?: 0L) {
                     panel = ""; save.p.edit().putBoolean("mapHelp", true).apply()
                     // The tutorial already showed this line growing: no cinematic for it later.
