@@ -38,8 +38,10 @@ object Tutorial {
         )
         STUDY2 -> listOf(
             "The **Glowing Cave** is open!",
-            // Says what this Study does: the map top right shows the line growing (review 2026-12-16).
-            "Now **Ley energy** grows the **ley line** to **Mouhtsue**.",
+            // The ley line is taught here, the first time it matters: this Study grows it, and the small map top right
+            // shows it growing (Raphael, 2026-12-16: not in the first Study's result). One fact per line.
+            "A **ley line** is a magic path to another town.",
+            "When Gogo studies, the **ley line** to **Mouhtsue** grows.",
             "→ Put your phone down for 1 minute.",
         )
         else -> null
@@ -102,7 +104,8 @@ object Tutorial {
     fun sceneLines(p: Place, min: Long, steps: Long) = listOf(
         damage(p),
         "Let's wake its **magic circle** to restore it!",
-        "I need **$min min** of **Study** here, or a walk of **${"%,d".format(steps)} steps**.",
+        // Walking is not named before its own lesson (the walk lesson comes after the first real Study).
+        "I need **$min min** of **Study** here.",
         "→ Put your phone down. Gogo will study here.",
     )
 
