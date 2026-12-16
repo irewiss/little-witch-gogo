@@ -177,7 +177,7 @@ private fun DrawScope.leyLine(pts: List<Offset>, k: Float, pulse: Float, zoom: F
     fun stroke(w: Float) = Stroke(w * u, cap = StrokeCap.Round, join = StrokeJoin.Round)
     val g = 0.8f + 0.2f * pulse
     listOf(64f to 0.07f, 50f to 0.10f, 38f to 0.15f, 29f to 0.22f).forEach { (w, a) -> drawPath(path, Ley.copy(alpha = a * g), style = stroke(w)) }
-    drawPath(path, Color.Black.copy(alpha = 0.85f), style = stroke(20.5f))
+    drawPath(path, Color.Black.copy(alpha = 0.85f), style = stroke(15.6f))  // black edge 2.45 per side (halved, Raphael 2026-12-16)
     drawPath(path, Ley.copy(alpha = 0.85f + 0.15f * pulse), style = stroke(10.7f))
     drawPath(path, LeyCore, style = stroke(3.8f))
 }
