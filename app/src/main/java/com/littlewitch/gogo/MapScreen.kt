@@ -184,7 +184,9 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
               /** The tutorial's spotlight: no cards; the ley line grows from [introFrom] to now, with this caption. */
               intro: String? = null, introFrom: Long = 0L,
               /** A small live view (the tutorial's second Study): the ley line at these points, no text, no touch. */
-              live: Long? = null, onClose: () -> Unit) {
+              live: Long? = null,
+              /** Ley lines connected since the last visit, oldest first: played as a short cinematic on the starry sky (Raphael, 2026-12-16). */
+              cinematic: List<Loc> = emptyList(), onCinematicDone: () -> Unit = {}, onClose: () -> Unit) {
     /** Two views (Raphael, 2026-12-14): the painted map, or only the ley lines on a starry sky. */
     var starry by remember { mutableStateOf(false) }
     var started by remember { mutableStateOf(intro == null) }
@@ -196,6 +198,13 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
     LaunchedEffect(Unit) {
         art = withContext(Dispatchers.IO) { loadAssetBitmap(ctx, "map/map.webp") to loadAssetBitmap(ctx, "map/map_fog.webp") }
     }
+    // Cinematic state: which new line is growing (-1 = none / finished) and how far (0..1), plus the fade back to the painted map.
+    var cineIdx by remember { mutableStateOf(if (cinematic.isEmpty()) -1 else 0) }
+    val cineGrow = remember { androidx.compose.animation.core.Animatable(0f) }
+    val cinePop = remember { androidx.compose.animation.core.Animatable(0f) }
+    val cineFade = remember { androidx.compose.animation.core.Animatable(1f) }
+    var cineSkip by remember { mutableStateOf(false) }
+    val view = androidx.compose.ui.platform.LocalView.current
     var t by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) { val s0 = System.nanoTime(); while (true) withFrameNanos { t = (it - s0) / 1e9f } }
     val points = if (live != null) live else if (intro != null) (introFrom + ((save.points - introFrom) * growT).toLong()) else save.points
@@ -235,6 +244,29 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
                 }
                 pan = clampOff(Offset(screen.width / 2, screen.height / 2) - mid * z, z)
                 zoom = z
+            }
+            // The cinematic: for each new Location, frame its line, grow it, pop the icon with a chime and a light buzz; then fade to the painted map.
+            LaunchedEffect(art, screen, cineSkip) {
+                if (cinematic.isEmpty()) return@LaunchedEffect
+                if (cineSkip) { cineIdx = -1; cineFade.animateTo(0f, androidx.compose.animation.core.tween(500)); onCinematicDone(); return@LaunchedEffect }
+                val fast = cinematic.size > 1
+                kotlinx.coroutines.delay(150)
+                for ((i, loc) in cinematic.withIndex()) {
+                    cineIdx = i; cineGrow.snapTo(0f); cinePop.snapTo(0f)
+                    val full = route(ml, leyOrigin(loc, reached).id, loc.id, 1f)
+                    val minX = full.minOf { it.x }; val maxX = full.maxOf { it.x }
+                    val minY = full.minOf { it.y }; val maxY = full.maxOf { it.y }
+                    val z = min(screen.width / (maxX - minX).coerceAtLeast(40f * k), screen.height / (maxY - minY).coerceAtLeast(40f * k)).times(0.6f).coerceIn(1.3f, 6f)
+                    pan = clampOff(Offset(screen.width / 2, screen.height / 2) - Offset((minX + maxX) / 2f, (minY + maxY) / 2f) * z, z)
+                    zoom = z
+                    cineGrow.animateTo(1f, androidx.compose.animation.core.tween(if (fast) 1_200 else 2_600, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+                    Sfx.play(R.raw.sfx_found, 0.7f); Haptic.tap(view)
+                    cinePop.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.45f, stiffness = 380f))
+                    kotlinx.coroutines.delay(if (fast) 250 else 600)
+                }
+                cineIdx = -1
+                cineFade.animateTo(0f, androidx.compose.animation.core.tween(900))
+                onCinematicDone()
             }
             Box(Modifier.fillMaxSize().pointerInput(screen) {
                 if (live != null) return@pointerInput
@@ -343,6 +375,51 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
                             }
                         }
                     }
+                    if (cinematic.isNotEmpty() && (cineIdx >= 0 || cineFade.value > 0f)) Canvas(Modifier.fillMaxSize().pointerInput(Unit) {
+                        // Tap to skip: jump to the end, the map fades back in.
+                        detectTapGestures { cineSkip = true }
+                    }) {
+                        val a = if (cineIdx < 0) cineFade.value else 1f
+                        drawRect(Brush.verticalGradient(listOf(Color(0xFF0B1030), Color(0xFF1E1846))), alpha = a)
+                        for (i in 0 until 160) {
+                            val sx = ((i * 211.7f + 37f) % 1000f) / 1000f * size.width
+                            val sy = ((i * 97.3f + 11f) % 1000f) / 1000f * size.height
+                            drawCircle(Color.White.copy(alpha = a * (0.25f + 0.5f * (0.5f + 0.5f * sin(t * (1f + i % 5 * 0.3f) + i)))), (1f + (i % 3)) / zoom, Offset(sx, sy))
+                        }
+                        val cur = cinematic.getOrNull(cineIdx.coerceAtLeast(0))
+                        val pulse = 0.5f + 0.5f * sin(t * 2.2f)
+                        // Lines and icons that already existed.
+                        val old = reached.filter { l -> cineIdx < 0 || cinematic.none { it.id == l.id } || l in cinematic.take(cineIdx) }
+                        old.filter { it.id != World.HOME.id }.forEach { l ->
+                            val pts = route(ml, leyOrigin(l, reached).id, l.id, 1f)
+                            leyLine(pts, k, pulse, zoom); fireflies(pts, t, l.id, k, zoom)
+                        }
+                        if (cur != null) {
+                            val pts = route(ml, leyOrigin(cur, reached).id, cur.id, cineGrow.value.coerceAtLeast(0.02f))
+                            leyLine(pts, k, pulse, zoom)
+                            val tip = pts.last(); val tr = (11f + 4f * pulse) * k / zoom
+                            if (cineGrow.value < 1f) drawCircle(Brush.radialGradient(listOf(LeyCore, Ley, Ley.copy(alpha = 0f)), tip, tr), tr, tip)
+                            else fireflies(pts, t, cur.id, k, zoom)
+                        }
+                        val icons = old + listOfNotNull(cur?.takeIf { cineGrow.value >= 1f })
+                        icons.distinctBy { it.id }.forEach { l ->
+                            val c = ml.o(l.pos)
+                            val s = if (l.id == cur?.id) cinePop.value.coerceAtLeast(0f) else 1f
+                            scale(s / zoom, c) {
+                                drawCircle(Brush.radialGradient(listOf(RingGold.copy(alpha = 0.35f), Color.Transparent), c, 60f * k), 60f * k, c, blendMode = BlendMode.Screen)
+                                drawCircle(RingGold, 27f * k, c, style = Stroke(6f * k))
+                                val label = measurer.measure(l.name, TextStyle(color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp))
+                                val lx = c.x - label.size.width / 2f; val ly = c.y - 32f * k - label.size.height - 4f
+                                drawRoundRect(HudBrown.copy(alpha = 0.8f), Offset(lx - 8f, ly - 2f), Size(label.size.width + 16f, label.size.height + 4f),
+                                    androidx.compose.ui.geometry.CornerRadius(10f, 10f))
+                                drawText(label, topLeft = Offset(lx, ly))
+                            }
+                        }
+                        if (cur != null && cineGrow.value < 1f) { // the start Location glows while the line leaves it
+                            val c = ml.o(leyOrigin(cur, reached).pos)
+                            scale(1f / zoom, c) { drawCircle(RingGold.copy(alpha = 0.5f + 0.5f * pulse), 36f * k, c, style = Stroke(3f * k)) }
+                        }
+                    }
                 }
             }
         }
@@ -357,6 +434,7 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
             }
             return@BoxWithConstraints
         }
+        if (cineIdx >= 0) return@BoxWithConstraints
         Text(if (starry) "Ley lines" else "World Map", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp,
             modifier = Modifier.align(Alignment.TopStart).padding(14.dp).clip(RoundedCornerShape(12.dp))
                 .background(HudBrown.copy(alpha = 0.88f)).padding(horizontal = 14.dp, vertical = 4.dp))
