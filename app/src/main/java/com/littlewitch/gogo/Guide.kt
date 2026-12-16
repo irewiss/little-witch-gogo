@@ -60,6 +60,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
@@ -96,6 +97,10 @@ fun GuideLesson(
     gate: (() -> Boolean)? = null,
     warning: String? = null,
     onLine: ((Int) -> Unit)? = null,
+    /** A wider window (the big walking lesson); null = the usual 38% of the screen. */
+    width: Dp? = null,
+    /** Drawn under the lines, across the window (the walking lesson's Trail). */
+    footer: (@Composable (allShown: Boolean) -> Unit)? = null,
     onClosed: () -> Unit,
 ) {
     val ctx = LocalContext.current
@@ -139,7 +144,7 @@ fun GuideLesson(
         // No target: no dim either (a dark screen looked broken, Raphael 2026-12-15).
         if (hole != null) Veil(hole, blockOutside = tapNext, oval = oval, onOutside = next)
         ScrollWindow(Modifier.align(align).padding(horizontal = 8.dp, vertical = 6.dp)
-            .width((screenW * 0.38f).dp.coerceAtMost(330.dp)).animateContentSize()
+            .width(width ?: (screenW * 0.38f).dp.coerceAtMost(330.dp)).animateContentSize()
             // Taps on the window itself count as "next" too (the click above is on the parent).
             .then(if (!tapNext) Modifier else Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { next() }),
             roller = 22.dp, padH = 16.dp, padV = 18.dp, wrap = true) {
@@ -181,6 +186,7 @@ fun GuideLesson(
                     }
                 }
             }
+            footer?.let { Spacer(Modifier.height(8.dp)); it(last && lineDone) }
         }
     }
 }

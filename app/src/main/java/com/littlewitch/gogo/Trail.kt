@@ -1,7 +1,13 @@
 package com.littlewitch.gogo
 
 import android.content.Context
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -165,4 +171,46 @@ fun DrawScope.drawTrail(
             center = Offset(size.width / 2f, size.height / 2f), radius = max(size.width, size.height) * 0.62f,
         )
     )
+}
+
+/**
+ * A band of the Trail with Gogo (and Pouic behind her) walking along it, for the walking lesson (Raphael,
+ * 2026-12-15: "something big, and fun"). The Trail is drawn as wide as the band; the view is moved so that her feet
+ * stand near its bottom edge.
+ */
+@androidx.compose.runtime.Composable
+fun TrailStrip(modifier: androidx.compose.ui.Modifier, pouic: Boolean = true) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    var art by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<TrailArt?>(null) }
+    var walk by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<List<ImageBitmap>>(emptyList()) }
+    var otter by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<List<ImageBitmap>>(emptyList()) }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            walk = SpriteBank.frames(ctx, Anim.WALK_RIGHT)
+            if (pouic) otter = SpriteBank.frames(ctx, Anim.POUIC_WALK_RIGHT)
+            art = loadTrailArt(ctx, Trails.MOUHTSUE)
+        }
+    }
+    var t by androidx.compose.runtime.remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+    androidx.compose.runtime.LaunchedEffect(art) {
+        if (art == null) return@LaunchedEffect
+        val s0 = System.nanoTime()
+        while (true) androidx.compose.runtime.withFrameNanos { t = (it - s0) / 1e9f }
+    }
+    val tod = androidx.compose.runtime.remember { timeOfDayNow() }
+    androidx.compose.foundation.Canvas(modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp))) {
+        val a = art ?: return@Canvas
+        // A virtual screen as wide as the band with the Trail's own proportions; then shift it up.
+        val virt = androidx.compose.ui.geometry.Size(size.width, size.width * Places.TRAIL.height / Places.TRAIL.width)
+        val layout = SceneLayout(virt, Places.TRAIL)
+        val feetY = layout.y(Places.TRAIL.gogoFeet.y)
+        val shift = size.height * 0.92f - feetY
+        val frame = if (walk.isNotEmpty()) walk[((t * 1000 / Anim.WALK_RIGHT.frameMs).toInt()) % walk.size] else null
+        val pf = if (otter.isNotEmpty()) otter[((t * 1000 / Anim.POUIC_WALK_RIGHT.frameMs).toInt()) % otter.size] else null
+        clipRect {
+            translate(top = shift) {
+                drawTrail(layout, a, tod, t, t * 260f, frame, Anim.WALK_RIGHT, pf, if (pf != null) Anim.POUIC_WALK_RIGHT else null, -260f)
+            }
+        }
+    }
 }

@@ -58,6 +58,20 @@ class Save(ctx: Context) {
     /** Which of this Scene's crystal spots were found, as bits (they wait in her bag until placed). */
     fun found(id: String) = p.getInt("found_$id", 0)
     fun setFound(id: String, mask: Int) = p.edit().putInt("found_$id", mask).apply()
+    /** Ley energy gathered in this Scene toward waking its circle (World.charge). */
+    fun charge(id: String) = p.getLong("charge_$id", 0L)
+    fun addCharge(id: String, n: Long) = p.edit().putLong("charge_$id", charge(id) + n).apply()
+    /** This Scene's circle still waits for energy gathered here. */
+    fun needsCharge(id: String) = World.scene(id) != null && id != "atelier" && sceneOpen(id) && !circleDone(id) && charge(id) < World.charge(id)
+    /** Old saves (global thresholds): a circle that was already awake stays awake. Runs once. */
+    fun migrateCharge() {
+        if (p.getBoolean("chargeMig", false)) return
+        World.allScenes.forEach { sd ->
+            if (sd.place.id != "atelier" && sceneOpen(sd.place.id) && !circleDone(sd.place.id) && points >= sd.senseAt)
+                p.edit().putLong("charge_${sd.place.id}", World.charge(sd.place.id)).apply()
+        }
+        p.edit().putBoolean("chargeMig", true).apply()
+    }
     /** Scenes whose crystals Gogo has already announced. */
     fun sensedSeen(id: String) = p.getBoolean("sensed_$id", false)
     fun setSensedSeen(id: String) = p.edit().putBoolean("sensed_$id", true).apply()
