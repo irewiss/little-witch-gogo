@@ -52,6 +52,8 @@ private val Gold = Color(0xFFFFD27A)
 
 object Haptic {
     fun tap(v: View) { v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP) }
+    /** The lightest tick: a counter step, a small "it landed". */
+    fun tick(v: View) { v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK) }
     fun success(v: View) {
         v.performHapticFeedback(if (Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.LONG_PRESS)
     }
@@ -132,6 +134,80 @@ fun MakeReveal(r: Recipe, pouic: Boolean = true, onDone: () -> Unit) {
             Spacer(Modifier.height(4.dp))
             Text(rich(if (furniture) "She builds it during your next **Walk** or **Study**." else (if (pouic) "Tap Gogo or Pouic to give it, or leave it in the **Pen**." else "Tap Gogo to give it, or leave it in the **Pen**."), HudCream, Gold),
                 fontSize = 16.sp, textAlign = TextAlign.Center, modifier = Modifier.width(420.dp))
+        }
+    }
+}
+
+
+/** Sparkles flying out from the centre of [modifier] once, gold and turquoise. [count] 10 for small news, 20 for big ones. */
+@Composable
+fun SparkBurst(modifier: Modifier, count: Int = 14, durationMs: Int = 900, onEnd: () -> Unit = {}) {
+    val b = remember { Animatable(0f) }
+    val end by rememberUpdatedState(onEnd)
+    LaunchedEffect(Unit) { b.animateTo(1f, tween(durationMs, easing = LinearEasing)); end() }
+    Canvas(modifier) {
+        val c = Offset(size.width / 2, size.height / 2)
+        val v = b.value
+        if (v <= 0f || v >= 1f) return@Canvas
+        // A soft flash first, then the sparkles.
+        drawCircle(Brush.radialGradient(listOf(Color(0xFFFFF1C0).copy(alpha = 0.6f * (1f - v)), Color.Transparent), center = c,
+            radius = size.minDimension * (0.2f + 0.3f * v)), radius = size.minDimension * (0.2f + 0.3f * v), center = c)
+        for (i in 0 until count) {
+            val a = (i.toFloat() / count) * 2 * PI.toFloat() + (i % 2) * 0.2f
+            val d = size.minDimension * (0.08f + 0.42f * v * (if (i % 2 == 0) 1f else 0.72f))
+            val p = Offset(c.x + cos(a) * d, c.y + sin(a) * d)
+            val col = if (i % 3 == 0) Color(0xFF7FE8D6) else Color(0xFFFFE08A)
+            val rr = 6f * (1f - v) + 1.5f
+            drawCircle(col.copy(alpha = 1f - v), radius = rr, center = p)
+            drawLine(col.copy(alpha = (1f - v) * 0.8f), Offset(p.x - rr * 1.8f, p.y), Offset(p.x + rr * 1.8f, p.y), strokeWidth = 2f)
+            drawLine(col.copy(alpha = (1f - v) * 0.8f), Offset(p.x, p.y - rr * 1.8f), Offset(p.x, p.y + rr * 1.8f), strokeWidth = 2f)
+        }
+    }
+}
+
+/**
+ * The big moment for rare rewards (a Witchcraft level, the daily gift box). Rare things get the loudest feedback:
+ * the screen dims, a glow swells, the title lands with a bounce and a burst, sound and a firm buzz together.
+ * Tap closes it after a short lock (so the tap that caused it does not skip it); it closes by itself after 3.5 s.
+ */
+@Composable
+fun CelebrateOverlay(title: String, lines: List<String>, icon: Int? = null, onDone: () -> Unit) {
+    val view = LocalView.current
+    val done by rememberUpdatedState(onDone)
+    val swell = remember { Animatable(0f) }
+    val pop = remember { Animatable(0f) }
+    var burst by remember { mutableStateOf(false) }
+    var canClose by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        Sfx.play(R.raw.sfx_whoosh, 0.4f)
+        swell.animateTo(1f, tween(420, easing = FastOutSlowInEasing))   // anticipation: the light gathers
+        Sfx.play(R.raw.sfx_spell, 0.7f); Sfx.play(R.raw.sfx_found, 0.6f)
+        Haptic.success(view)
+        burst = true
+        pop.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 360f))
+        delay(300); canClose = true
+        delay(3_200); done()
+    }
+    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f * swell.value))
+        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { if (canClose) done() },
+        contentAlignment = Alignment.Center) {
+        Box(Modifier.offset(y = (-30).dp).size(280.dp), contentAlignment = Alignment.Center) {
+            Canvas(Modifier.fillMaxSize()) {
+                val c = Offset(size.width / 2, size.height / 2)
+                val r = size.minDimension * (0.15f + 0.35f * swell.value)
+                drawCircle(Brush.radialGradient(listOf(Color(0xFFFFE9A8).copy(alpha = 0.55f * swell.value), Color.Transparent), center = c, radius = r),
+                    radius = r, center = c)
+            }
+            if (burst) SparkBurst(Modifier.fillMaxSize(), count = 20, durationMs = 1_100)
+            if (icon != null) Image(painterResource(icon), null, Modifier.size(110.dp).graphicsLayer {
+                val s = pop.value; scaleX = s; scaleY = s; alpha = s.coerceIn(0f, 1f)
+            })
+        }
+        Column(Modifier.offset(y = if (icon != null) 100.dp else 0.dp).graphicsLayer {
+                val s = 0.6f + 0.4f * pop.value; scaleX = s; scaleY = s; alpha = pop.value.coerceIn(0f, 1f) },
+            horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(rich(title, HudCream, Gold), fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 36.sp, textAlign = TextAlign.Center)
+            lines.forEach { Text(rich(it, HudCream, Gold), fontSize = 17.sp, textAlign = TextAlign.Center, modifier = Modifier.width(460.dp)) }
         }
     }
 }

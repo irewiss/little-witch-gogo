@@ -1,6 +1,16 @@
 package com.littlewitch.gogo
 
 import android.content.Context
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalView
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlin.math.roundToLong
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -231,14 +241,58 @@ fun DrawScope.drawStrips(bg: List<ImageBitmap>) {
 @Composable
 fun RewardScreen(recap: Recap, save: Save, onDone: () -> Unit) {
     val next = World.next(save.points)
-    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.6f))
+    val view = LocalView.current
+    // The result plays out in beats (anticipation, then payoff): the window lands, the Ley energy counts up while
+    // its bar fills from where it was, then the XP bar, then the finds pop in with a chime. Continue works at any time.
+    val appear = remember { Animatable(0f) }
+    val ley = remember { Animatable(0f) }       // 0 -> 1: the count-up and the Ley bar
+    val xpA = remember { Animatable(0f) }       // 0 -> 1 (-> 2 with a level-up: full, then the new level's bar)
+    var finds by remember { mutableStateOf(false) }
+    var levelBurst by remember { mutableStateOf(false) }
+    val tutorial = save.tutorial < Tutorial.DONE
+    val levelUp = recap.levelAfter > recap.levelBefore
+    LaunchedEffect(Unit) {
+        Sfx.play(R.raw.sfx_page1, 0.4f)
+        appear.animateTo(1f, spring(dampingRatio = 0.7f, stiffness = 520f))
+        if (!tutorial) {
+            // Soft ticks while the number climbs (a counter you can hear feels like it is being earned).
+            launch { repeat(8) { i -> delay(110); if (ley.value < 1f) { Sfx.play(R.raw.sfx_click, 0.22f); if (i % 2 == 0) Haptic.tick(view) } } }
+            ley.animateTo(1f, tween(950, easing = FastOutSlowInEasing))
+            if (save.p.getBoolean("lvHelp", false)) {
+                xpA.animateTo(1f, tween(650, easing = FastOutSlowInEasing))
+                if (levelUp) {
+                    levelBurst = true; Sfx.play(R.raw.sfx_spell, 0.6f); Haptic.success(view)
+                    xpA.animateTo(2f, tween(500))
+                }
+            }
+        } else delay(250)
+        finds = true
+        delay(120); Sfx.play(R.raw.sfx_found, 0.6f); Haptic.success(view)
+    }
+    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.6f * appear.value.coerceIn(0f, 1f)))
         .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}, contentAlignment = Alignment.Center) {
-        ScrollWindow(Modifier.width(600.dp).height(340.dp)) {
+        ScrollWindow(Modifier.width(600.dp).height(340.dp).graphicsLayer {
+            val k = 0.86f + 0.14f * appear.value; scaleX = k; scaleY = k; alpha = appear.value.coerceIn(0f, 1f) }) {
+            // The tutorial's Studies (Raphael, 2026-12-16: "We barely know what studying is"): only what she studied
+            // and what she found. Ley energy, the ley line and XP are each taught in their own lesson, later.
+            if (tutorial) {
+                Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                    val time = if (recap.studyMin > 0) "${recap.studyMin} minute" + (if (recap.studyMin > 1) "s" else "") else "${recap.studySec} seconds"
+                    Body("Gogo has studied for $time and found:", center = true, size = 18)
+                    Spacer(Modifier.height(10.dp))
+                    Box(Modifier.height(66.dp)) { if (finds) FindsRow(recap) }
+                    Spacer(Modifier.height(16.dp))
+                    Title("Study complete!")
+                    Spacer(Modifier.height(4.dp))
+                    ScrollButton("Continue", main = true, onClick = onDone)
+                }
+                return@ScrollWindow
+            }
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
                 Title(when {
                     recap.isWalk && recap.studyMin > 0 -> "Back from her Walk and her studies!"
                     recap.isWalk -> "Back from her Walk!"
-                    else -> "Study done!"
+                    else -> "Study complete!"
                 })
                 val how = buildList {
                     if (recap.isWalk) add("${"%,d".format(recap.walkSteps)} steps")
@@ -246,43 +300,77 @@ fun RewardScreen(recap: Recap, save: Save, onDone: () -> Unit) {
                     // Under a minute (the tutorial's 15 s, a circle filled in 40 s): seconds, not an empty "→ +37".
                     else if (recap.studySec > 0) add("${recap.studySec} s of Study")
                 }.joinToString(" · ")
-                Body("$how → **+${"%,d".format(recap.points)} Ley energy**" +
-                    (if (recap.dayOne) " (day one counts ×3!)" else "") + (if (recap.boosted) " (+20% snack)" else ""), center = true)
+                val shownPts = (recap.points * ley.value).roundToLong()
+                Body("$how → **+${"%,d".format(shownPts)} Ley energy**" +
+                    (if (recap.dayOne) " (×3 on your first day!)" else "") + (if (recap.boosted) " (+20% snack)" else ""), center = true)
                 Spacer(Modifier.height(6.dp))
                 // A town reached by this very check-in is the news (the tutorial's second Study reaches Mouhtsue):
                 // the bar must not jump to the next town as if nothing happened (review 2026-12-16).
-                val reachedNow = World.reached(save.points).filter { it !in World.reached(save.points - recap.points) }
+                val before = save.points - recap.points
+                val reachedNow = World.reached(save.points).filter { it !in World.reached(before) }
+                val fromFrac = World.leyFrac(before)
                 if (reachedNow.isNotEmpty()) {
                     Body("The ley line reached **${reachedNow.last().name}**!", center = true, size = 15)
-                    GoldBar(1f, BarColor.TEAL, Modifier.width(300.dp), height = 12.dp)
+                    Box(contentAlignment = Alignment.Center) {
+                        GoldBar(fromFrac + (1f - fromFrac) * ley.value, BarColor.TEAL, Modifier.width(300.dp), height = 12.dp)
+                        if (ley.value >= 1f) SparkBurst(Modifier.width(300.dp).height(80.dp), count = 12)
+                    }
                 } else if (next != null) {
                     Body("Ley energy grows the ley line to **${next.name}**", center = true, size = 15)
-                    GoldBar(World.leyFrac(save.points), BarColor.TEAL, Modifier.width(300.dp), height = 12.dp)
+                    val to = World.leyFrac(save.points)
+                    GoldBar(fromFrac + (to - fromFrac).coerceAtLeast(0f) * ley.value, BarColor.TEAL, Modifier.width(300.dp), height = 12.dp)
                 } else Body("The ley lines reached the wall of red crystal. More soon!", center = true, size = 15)
                 Spacer(Modifier.height(6.dp))
                 val lv = save.level
-                Body(if (recap.levelAfter > recap.levelBefore) "**Witchcraft level ${recap.levelAfter}!** " + Levels.text(recap.levelAfter)
-                    else "Witchcraft level $lv · **+${recap.xp} XP**", center = true, size = 15)
-                GoldBar(((save.xp - World.xpFor(lv)).toFloat() / (World.xpFor(lv + 1) - World.xpFor(lv))), BarColor.LILAC,
-                    Modifier.width(300.dp), height = 10.dp)
-                Spacer(Modifier.height(8.dp))
-                if (recap.milestones.isNotEmpty()) Body("Step goal reached: **" + recap.milestones.joinToString(", ") { "%,d".format(it) } + "**" +
-                    (if (7_000L in recap.milestones) " · a healthy day!" else ""), center = true, size = 15)
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    recap.finds.forEach { (id, n) ->
-                        val m = Materials.byId(id) ?: return@forEach
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Image(painterResource(m.icon), null, Modifier.size(46.dp))
-                            Text("${m.name} ×$n", color = Parch.Ink, fontSize = tsp(12), textAlign = TextAlign.Center)
-                        }
+                // XP and Witchcraft levels are taught at the first level-up (lvHelp): not shown before that lesson.
+                val xpTaught = save.p.getBoolean("lvHelp", false)
+                if (xpTaught) {
+                    fun frac(xp: Long, l: Int) = ((xp - World.xpFor(l)).toFloat() / (World.xpFor(l + 1) - World.xpFor(l))).coerceIn(0f, 1f)
+                    val xpFrom = frac(save.xp - recap.xp, recap.levelBefore)
+                    val xpTo = frac(save.xp, lv)
+                    val v = xpA.value
+                    val barFrac = if (!levelUp) xpFrom + (xpTo - xpFrom) * v.coerceAtMost(1f)
+                        else if (v <= 1f) xpFrom + (1f - xpFrom) * v else xpTo * (v - 1f)
+                    // The level line changes at the moment the bar fills, with a pop: that is the payoff.
+                    val lvPop by animateFloatAsState(if (levelBurst) 1f else 0f, spring(dampingRatio = 0.4f, stiffness = 400f), label = "lvPop")
+                    Box(contentAlignment = Alignment.Center) {
+                        Body(if (levelBurst) "**Witchcraft level ${recap.levelAfter}!** " + Levels.text(recap.levelAfter)
+                            else "Witchcraft level ${recap.levelBefore} · **+${(recap.xp * v.coerceAtMost(1f)).roundToLong()} XP**", center = true, size = 15,
+                            modifier = Modifier.graphicsLayer { val k = 1f + 0.15f * lvPop * (1f - lvPop).coerceAtLeast(0f) * 4f; scaleX = k; scaleY = k })
+                        if (levelBurst) SparkBurst(Modifier.width(320.dp).height(90.dp), count = 16)
                     }
+                    GoldBar(barFrac, BarColor.LILAC, Modifier.width(300.dp), height = 10.dp)
                 }
-                recap.gifts.forEach { g -> Body("✦ $g", center = true, size = 15) }
-                recap.critter?.let { c -> ItemRow(R.drawable.item_snail_shell, "${c.name} joined the Critter Pen!", "Visit it from **Menu → Pen**.") }
-                recap.made?.let { r -> ItemRow(r.icon, "Gogo made a ${r.name}!", "Place it from **Menu → Decorate**.") }
-                recap.sticker?.let { s -> ItemRow(s.icon, "New sticker: ${s.name}", if (recap.unbroken) "For a Study session with no pause!" else "For a healthy day!") }
+                Spacer(Modifier.height(8.dp))
+                if (finds) {
+                    // A step goal is a real-life achievement: it gets its own line with a mark, not a footnote.
+                    if (recap.milestones.isNotEmpty()) PopIn(0) { Body("✦ Step goal reached: **" + recap.milestones.joinToString(", ") { "%,d".format(it) } + "**" +
+                        (if (7_000L in recap.milestones) " · a healthy day!" else "") + " ✦", center = true, size = 16) }
+                    FindsRow(recap)
+                    recap.gifts.forEachIndexed { i, g -> PopIn(i + 3) { Body("✦ $g", center = true, size = 15) } }
+                    recap.critter?.let { c -> PopIn(5) { ItemRow(R.drawable.item_snail_shell, "${c.name} joined the Critter Pen!", "Visit it from **Menu → Pen**.") } }
+                    recap.made?.let { r -> PopIn(6) { ItemRow(r.icon, "Gogo made a ${r.name}!", "Place it from **Menu → Decorate**.") } }
+                    recap.sticker?.let { s -> PopIn(7) { ItemRow(s.icon, "New sticker: ${s.name}", if (recap.unbroken) "For a Study session with no pause!" else "For a healthy day!") } }
+                }
                 Spacer(Modifier.height(8.dp))
                 ScrollButton("Continue", main = true, onClick = onDone)
+            }
+        }
+    }
+}
+
+/** What she found, as icons with their names. */
+@Composable
+private fun FindsRow(recap: Recap) {
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+        // Each find pops in a beat after the one before (a staggered reveal reads as "one, and another, and another!").
+        recap.finds.entries.forEachIndexed { i, (id, n) ->
+            val m = Materials.byId(id) ?: return@forEachIndexed
+            PopIn(i) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Image(painterResource(m.icon), null, Modifier.size(46.dp))
+                    Text("${m.name} ×$n", color = Parch.Ink, fontSize = tsp(12), textAlign = TextAlign.Center)
+                }
             }
         }
     }

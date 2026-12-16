@@ -34,10 +34,41 @@ object LeyRoutes {
         "24-23" to intArrayOf(1303, 706, 1309, 693, 1309, 678, 1309, 664, 1316, 651, 1327, 643, 1341, 643, 1356, 643, 1368, 635, 1379, 624, 1389, 614, 1400, 604, 1414, 600, 1419, 597),
     )
 
-    /** Points from Location [a] to Location [b], or null when there is no road between them. */
+    private val smoothed = HashMap<String, List<Pt>>()
+
+    /**
+     * Points from Location [a] to Location [b], or null when there is no road between them. The raw search path is
+     * a staircase of short straight steps, so it is smoothed into round bends (Raphael, 2026-12-16): a few relaxing
+     * passes take out the stair wobble, then Chaikin corner cutting rounds every turn. Both ends stay on the circles,
+     * and the curve moves only a few map pixels from the land route, so it stays on land.
+     */
     fun between(a: Int, b: Int): List<Pt>? {
-        routes["$a-$b"]?.let { r -> return (r.indices step 2).map { Pt(r[it].toFloat(), r[it + 1].toFloat()) } }
-        routes["$b-$a"]?.let { r -> return (r.indices step 2).map { Pt(r[it].toFloat(), r[it + 1].toFloat()) }.reversed() }
-        return null
+        val fwd = routes["$a-$b"] != null
+        val key = if (fwd) "$a-$b" else "$b-$a"
+        val r = routes[key] ?: return null
+        val pts = smoothed.getOrPut(key) { smooth((r.indices step 2).map { Pt(r[it].toFloat(), r[it + 1].toFloat()) }) }
+        return if (fwd) pts else pts.reversed()
+    }
+
+    private fun smooth(raw: List<Pt>): List<Pt> {
+        var p = raw
+        repeat(2) {  // relax: each inner point moves halfway toward the middle of its neighbours
+            p = p.mapIndexed { i, q ->
+                if (i == 0 || i == p.size - 1) q
+                else Pt(q.x * 0.5f + (p[i - 1].x + p[i + 1].x) * 0.25f, q.y * 0.5f + (p[i - 1].y + p[i + 1].y) * 0.25f)
+            }
+        }
+        repeat(3) {  // Chaikin: replace each corner by two points at 1/4 and 3/4 of its segments
+            val out = ArrayList<Pt>(p.size * 2)
+            out += p.first()
+            for (i in 0 until p.size - 1) {
+                val s = p[i]; val e = p[i + 1]
+                if (i > 0) out += Pt(s.x * 0.75f + e.x * 0.25f, s.y * 0.75f + e.y * 0.25f)
+                if (i < p.size - 2) out += Pt(s.x * 0.25f + e.x * 0.75f, s.y * 0.25f + e.y * 0.75f)
+            }
+            out += p.last()
+            p = out
+        }
+        return p
     }
 }
