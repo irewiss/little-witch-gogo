@@ -114,6 +114,8 @@ private const val ARRIVE_CARD_MS = 2_400L
 private const val STUDY_STOP_QUIET_MS = 1_500L
 /** The dust takes 2.4 s to blow away after the runes; the next window waits for it. */
 private const val REVEAL_MS = 2_600L
+/** After a place's restoration (the window or toast that announces it closed): a breath before anything else. */
+private const val RESTORE_QUIET_MS = 1_500L
 
 /** Where a Scene's red crystals hide: its own spots, or three spread over the painting. */
 fun crystalSpots(p: Place): List<Pt> = p.crystalSpots.ifEmpty {
@@ -217,6 +219,14 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
     }
     /** The dust is blowing away after the runes: the next window waits until the place is clean. */
     var revealing by remember { mutableStateOf(false) }
+    /**
+     * A place's restoration is one cinematic (Raphael, 2026-12-16: in the Glowing Cave the Study cut into the dust
+     * blowing away): from the last rune, through Gogo's spell, the dust reveal and the "is open!" window (or the
+     * "restored" toast), until it closes. Nothing else starts during it: no Study, no other animation for Gogo, no
+     * snack bubble, lesson, level-up or check-in. Then a quiet beat; the stillness timer only counts from its end.
+     */
+    var restoring by remember { mutableStateOf(false) }
+    fun endRestore() { if (restoring) { restoring = false; hush(RESTORE_QUIET_MS) } }
     /** Decorate was picked away from home: Gogo teleports to the Atelier (the only place with spots), then decorating starts. */
     var decorateOnArrival by remember { mutableStateOf(false) }
     /** The tutorial's last window offers the Glowing Cave a second time (its opening was announced a minute before). */
@@ -247,7 +257,9 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         val f = withContext(Dispatchers.IO) { SpriteBank.frames(ctx, a) }
         shown = a to f
     }
-    fun play(a: Anim, then: (() -> Unit)? = null) { anim = a; animT0 = t; after = then }
+    /** Gogo's spell on the circle is never cut short: its ending restores the place (anything else waits for it). */
+    var casting by remember { mutableStateOf(false) }
+    fun play(a: Anim, then: (() -> Unit)? = null) { if (casting) return; anim = a; animT0 = t; after = then }
     // Pouic at home: sits, and now and then eats, dances or looks around. Each animation plays once.
     var otterAnim by remember { mutableStateOf(Anim.POUIC_IDLE) }
     var otterT0 by remember { mutableFloatStateOf(0f) }
@@ -294,7 +306,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
     val sensorLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { refreshTick++ }
 
     fun tryCheckIn() {
-        if (recap != null || vn != null || searching || decorate || (panel.isNotEmpty() && panel != "walk" && panel != "study")) return
+        if (restoring || recap != null || vn != null || searching || decorate || (panel.isNotEmpty() && panel != "walk" && panel != "study")) return
         val tut = save.tutorial
         val s = Study.get(ctx)
         val due = if (tut < Tutorial.DONE) (tut == Tutorial.STUDY || tut == Tutorial.STUDY2) && s.state == Study.State.DONE else Game.dueCheckIn(ctx)
@@ -491,7 +503,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
     // 2.5 s (accelerometer, no permission needed), or 15 s with no touch for a phone held in a hand.
     // Never while something else is going on: a window, the map, the menu, decorating, drawing runes, a Study.
     val autoOk = resumed && recap == null && vn == null && panel.isEmpty() && notice == null && goTo == null && !decorate && !lessonReading && !teleporting &&
-        !quiet && !revealing && !notifyAsk &&
+        !quiet && !revealing && !restoring && !casting && celebrate == null && !notifyAsk &&
         !menuOpen && !runeGame && study.state == Study.State.NONE &&
         (((save.tutorial == Tutorial.STUDY || save.tutorial == Tutorial.STUDY2) && guideDone == save.tutorial) || save.tutorial >= Tutorial.DONE)
     val autoOkNow by rememberUpdatedState(autoOk)
@@ -547,11 +559,15 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         tween(1_000, easing = LinearEasing), label = "tutLey")
     val tutLeyPts = save.points + ((Tutorial.ARRIVAL.reachAt - save.points).coerceAtLeast(0L) * tutFrac).toLong()
     LaunchedEffect(Unit) {
+        // When Study last could not start: the still/untouched time counts from then, so a cinematic, a window or a
+        // quiet beat never counts towards it (the phone lying still during the dust reveal used to start a Study at once).
+        var blockedAt = SystemClock.uptimeMillis()
         while (true) {
             delay(20)
-            if (!autoOkNow) continue
-            val idle = Touch.idleMs()
-            val still = Stillness.stillMs()
+            if (!autoOkNow) { blockedAt = SystemClock.uptimeMillis(); continue }
+            val since = SystemClock.uptimeMillis() - blockedAt
+            val idle = minOf(Touch.idleMs(), since)
+            val still = minOf(Stillness.stillMs(), since)
             val go = if (save.tutorial == Tutorial.STUDY || save.tutorial == Tutorial.STUDY2)
                 // Tutorial: as soon as possible. 1 s still and untouched; or, for a phone held in a hand that never
                 // reads as still, 6 s with no touch, so nobody gets stuck.
@@ -577,8 +593,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
     val basketNap = save.pouic && basketPlaced && study.state != Study.State.NONE
     val basketFrames = remember(basketPlaced) { if (basketPlaced) (1..8).map { loadAssetBitmap(ctx, "furn/pouic_basket/%02d.webp".format(it)) } else emptyList() }
 
-    /** Gogo casts on the circle after the rune game (she is hidden while the circle is explained before it). */
-    var casting by remember { mutableStateOf(false) }
+    // casting (declared with play()): Gogo casts on the circle after the rune game (she is hidden while the circle is explained before it).
     // Gogo (and Pouic) step out of view while a magic circle is spotlit: the veil's oval would cut through them
     // (Raphael, 2026-12-16, Lantern Grove). Every circle spotlight: the tutorial's runes lesson and the Scene lesson.
     // She comes back to cast the spell once the runes are drawn. Hidden, she cannot be tapped either.
@@ -591,7 +606,8 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
      *  the place changes, then she arrives (frames 19-24). */
     fun teleport(p: Place) {
         if (p.id == save.p.getString("stayTo", null)) gMark("stay")
-        if (teleporting) return
+        // Not during a place's restoration ("Go there" ends it first): the spell's animation would swallow the teleport.
+        if (teleporting || restoring) return
         if (p.id == place.id) { panel = ""; if (decorateOnArrival) { decorateOnArrival = false; decorate = true }; return }
         val fromLoc = World.locOf(place)?.id
         searching = false; decorate = false; panel = ""; stand = null; gift = null
@@ -645,7 +661,8 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
     fun placeCrystals() {
         val sd = sceneDef ?: return
         Sfx.play(R.raw.sfx_spell)
-        casting = true
+        restoring = true
+        casting = false  // play() refuses while casting: set it once the spell has started
         play(Anim.CIRCLE_SPELL) {
             casting = false
             save.setCircleDone(sd.place.id)
@@ -666,12 +683,16 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 revealing = false
                 if (save.tutorial == Tutorial.RUNES) {
                     vn = Dialogue.block(ctx, "tutorial_circle")
-                    vnThen = { save.tutorial = Tutorial.STUDY2; changed() }
-                } else {
-                    if (opened != null) goTo = opened.place else toast = "${sd.place.name} is restored!"
+                    vnThen = { endRestore(); save.tutorial = Tutorial.STUDY2; changed() }
+                } else if (opened != null) goTo = opened.place  // closing it ends the restoration
+                else {
+                    val msg = "${sd.place.name} is restored!"
+                    toast = msg
+                    delay(readMs(msg)); endRestore()
                 }
             }
         }
+        casting = true
     }
 
     fun tapScene(layout: SceneLayout, o: Offset) {
@@ -696,8 +717,10 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         }
         // Gogo and Pouic are not drawn: nothing to poke (taps through the lit circle opened her snack bubble).
         if (gogoHidden) return
+        // During the restoration Gogo is casting or cheering: a poke would cut that short (and lose the spell's ending).
+        if (restoring) return
         // The snack bubbles wait while a lesson or the arrival beat is on: one window at a time (Raphael, 2026-12-16).
-        val bubbleOk = save.tutorial >= Tutorial.DONE && study.state == Study.State.NONE && lessonOn == null && !quiet && !revealing
+        val bubbleOk = save.tutorial >= Tutorial.DONE && study.state == Study.State.NONE && lessonOn == null && !quiet && !revealing && !restoring
         // Pouic: she does a little trick, and a bubble offers the snacks (loop fix 5).
         if (save.pouic && study.state == Study.State.NONE) {
             val ox = (place.homeSpot?.x ?: (place.gogoFeet.x - 330f)) - place.gogoFeet.x
@@ -1060,7 +1083,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         // ARRIVAL RULE (Raphael, 2026-12-16, Lantern Grove: "a total mess"): no new lesson during the quiet beat after a
         // teleport or after a Study, while the dust of a restored place blows away, while a magic circle here is awake
         // (its runes come first: the top chip says so), or while a snack bubble or the note question is open.
-        if (guideVer >= 0 && tut >= Tutorial.DONE && free && !searching && !runeGame && !teleporting && !revealing && !casting && !placing && !notifyAsk) {
+        if (guideVer >= 0 && tut >= Tutorial.DONE && free && !searching && !runeGame && !teleporting && !revealing && !casting && !restoring && !placing && !notifyAsk) {
             val waitingWalk = Steps.pending(ctx) >= Game.WALK_MIN
             val deskSlot2 = place.slots.firstOrNull { it.id == "desk" && save.placed(it.id) == "study_desk" }
             val deskHole = deskSlot2?.let { s ->
@@ -1293,7 +1316,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         // ---- A place just opened: tap to go there.
         goTo?.let { p ->
             // Sized to its text, at the top so Gogo stays in view; the buttons are the only call to action.
-            fun stay() { goTo = null; goToAgain = false; if (!gSeen("stay")) save.p.edit().putString("stayTo", p.id).apply(); changed() }
+            fun stay() { goTo = null; goToAgain = false; endRestore(); if (!gSeen("stay")) save.p.edit().putString("stayTo", p.id).apply(); changed() }
             Modal({ stay() }, width = 420.dp, height = null, align = Alignment.TopCenter) {
                 // At the end of the tutorial the Cave's opening was announced a minute earlier: ask, don't announce again.
                 Body(if (goToAgain) "Go to the **${p.name.removePrefix("The ")}** now?" else "The **${p.name.removePrefix("The ")}** is open!",
@@ -1301,7 +1324,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 Spacer(Modifier.height(12.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                     ScrollButton("Stay here", main = false) { stay() }
-                    ScrollButton("Go there", main = true, glow = true) { goTo = null; goToAgain = false; teleport(p) }
+                    ScrollButton("Go there", main = true, glow = true) { goTo = null; goToAgain = false; restoring = false; teleport(p) }
                 }
             }
         }
@@ -1347,8 +1370,8 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         // ---- A Witchcraft level reached outside a check-in (a goal, a craft, a circle, a gift): its gifts, a cheer, a toast.
         // It waits while a lesson, the arrival beat, a Study, the dust reveal or the "is open!" window is on: one thing
         // at a time (2026-12-16).
-        LaunchedEffect(ver, recap, vn, lessonOn, quiet, studying, revealing, goTo) {
-            if (recap != null || vn != null || lessonOn != null || quiet || studying || revealing || teleporting || goTo != null) return@LaunchedEffect
+        LaunchedEffect(ver, recap, vn, lessonOn, quiet, studying, revealing, restoring, teleporting, goTo) {
+            if (recap != null || vn != null || lessonOn != null || quiet || studying || revealing || restoring || teleporting || goTo != null) return@LaunchedEffect
             val lv = save.level
             if (lv > shownLevel && save.tutorial >= Tutorial.DONE) {
                 val gifts = Game.payLevels(save)
