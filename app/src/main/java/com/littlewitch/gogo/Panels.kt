@@ -25,6 +25,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -61,6 +65,12 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+/**
+ * Keeps HUD and windows clear of a camera cutout. The game draws under it (shortEdges), and in landscape the
+ * punch hole sits on the left or right edge, right where the To-Go List, the menu and the close buttons are.
+ */
+fun Modifier.safe(): Modifier = this.windowInsetsPadding(WindowInsets.displayCutout)
+
 /** "Large" text setting: window text only (concept v3). */
 val LocalTextScale = compositionLocalOf { 1f }
 
@@ -86,17 +96,21 @@ fun Modal(onClose: () -> Unit, width: Dp = 520.dp, height: Dp? = 330.dp, align: 
     content: @Composable ColumnScope.() -> Unit) {
     val appear = remember { Animatable(0f) }
     LaunchedEffect(Unit) { Sfx.play(R.raw.sfx_page1, 0.35f); appear.animateTo(1f, spring(dampingRatio = 0.68f, stiffness = 620f)) }
-    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f * appear.value.coerceIn(0f, 1f)))
-        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClose),
+    BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f * appear.value.coerceIn(0f, 1f)))
+        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClose).safe(),
         contentAlignment = align) {
+        // Never wider or taller than the screen (a 640 x 360 phone, a notch, big system text): a window cut off at the
+        // edge hides its buttons. Its content scrolls instead (review 2026-12-16).
+        @Suppress("NAME_SHADOWING") val width = width.coerceAtMost(maxWidth - 24.dp)
+        @Suppress("NAME_SHADOWING") val height = height?.coerceAtMost(maxHeight - 24.dp)
         // height null: the window is as tall as its content (no empty paper below).
         Box(Modifier.then(if (align == Alignment.Center) Modifier else Modifier.padding(top = 14.dp)).graphicsLayer {
             val v = appear.value
             scaleX = 0.9f + 0.1f * v; scaleY = 0.9f + 0.1f * v; alpha = v.coerceIn(0f, 1f)
         }) {
-            if (height == null) ScrollWindow(Modifier.width(width)
+            if (height == null) ScrollWindow(Modifier.width(width).heightIn(max = maxHeight - 24.dp)
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}, wrap = true) {
-                Column(Modifier.fillMaxWidth(), content = content)
+                Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), content = content)
             } else ScrollWindow(Modifier.width(width).height(height)
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}) {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), content = content)
@@ -152,7 +166,7 @@ fun Medallion(icon: Int, label: String, size: Dp = 62.dp, dot: Boolean = false, 
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.offset(y = size * 0.02f)) {
             if (compass) CompassIcon(Modifier.size(size * 0.4f)) else Image(painterResource(icon), null, Modifier.size(size * 0.4f))
             Text(label, color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
-                fontSize = (size.value * if (label.length > 7) 0.17f else 0.19f).sp, lineHeight = (size.value * 0.2f).sp)
+                fontSize = maxOf(13f, size.value * if (label.length > 7) 0.17f else 0.19f).sp, lineHeight = maxOf(14f, size.value * 0.2f).sp, maxLines = 1, softWrap = false)
         }
         if (dot) NewDot(Modifier.align(Alignment.TopEnd).offset(x = 2.dp, y = (-2).dp))
     }
@@ -166,7 +180,7 @@ fun ItemRow(icon: Int, name: String, detail: String, dim: Boolean = false, actio
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             Text(name, color = Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(18))
-            if (detail.isNotEmpty()) Text(rich(detail), fontSize = tsp(14), lineHeight = tsp(17))
+            if (detail.isNotEmpty()) Text(rich(detail), fontSize = tsp(15), lineHeight = tsp(19))
             extra?.invoke()
         }
         if (action != null && onAction != null) Box(actionModifier) { ScrollButton(action, main = true, onClick = onAction) }
@@ -276,7 +290,7 @@ fun AlbumPanel(save: Save, onClose: () -> Unit) {
                             if (c.has) Image(painterResource(c.icon), null, Modifier.size(46.dp))
                             else Text("?", color = Parch.Ink.copy(alpha = 0.35f), fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 24.sp)
                         }
-                        Text(if (c.has) c.name else "???", color = Parch.Ink, fontSize = tsp(12), textAlign = TextAlign.Center, maxLines = 2, lineHeight = tsp(14))
+                        Text(if (c.has) c.name else "???", color = Parch.Ink, fontSize = tsp(13), textAlign = TextAlign.Center, maxLines = 2, lineHeight = tsp(15))
                     }
                 }
                 repeat(6 - row.size) { Spacer(Modifier.weight(1f)) }
@@ -306,11 +320,11 @@ fun JournalPanel(save: Save, onClose: () -> Unit) {
                     modifier = Modifier.padding(top = 6.dp, bottom = 2.dp))
             }
             Row(Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
-                Text(timeFmt.format(java.util.Date(t)), color = Parch.Ink.copy(alpha = 0.55f), fontWeight = FontWeight.Bold, fontSize = tsp(13),
+                Text(timeFmt.format(java.util.Date(t)), color = Parch.Ink.copy(alpha = 0.7f), fontWeight = FontWeight.Bold, fontSize = tsp(14),
                     modifier = Modifier.width(46.dp).padding(top = 2.dp))
                 Column(Modifier.weight(1f)) {
                     Text(title, color = Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(16))
-                    Text(detail, color = Parch.Ink.copy(alpha = 0.8f), fontSize = tsp(14))
+                    Text(detail, color = Parch.Ink.copy(alpha = 0.85f), fontSize = tsp(15), lineHeight = tsp(19))
                 }
             }
         }
@@ -436,7 +450,7 @@ fun SettingsPanel(save: Save, onChanged: () -> Unit, onNotify: () -> Unit, onTes
             Row(Modifier.fillMaxWidth().clickable(onClick = debounced({ flip(); onChanged() }, 250L)).padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(label, color = Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(18))
-                    Text(detail, color = Parch.Ink.copy(alpha = 0.75f), fontSize = tsp(13))
+                    Text(detail, color = Parch.Ink.copy(alpha = 0.85f), fontSize = tsp(14), lineHeight = tsp(18))
                 }
                 Spacer(Modifier.width(10.dp))
                 ParchSwitch(on)

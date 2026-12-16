@@ -270,7 +270,7 @@ fun RuneGame(place: Place, onClose: () -> Unit, onComplete: () -> Unit) {
             fontWeight = FontWeight.Bold, fontSize = 20.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             modifier = Modifier.align(Alignment.TopCenter).padding(top = 18.dp))
         // Close button.
-        if (doneAt < 0) Box(Modifier.align(Alignment.TopStart).padding(12.dp).size(48.dp).clip(CircleShape)
+        if (doneAt < 0) Box(Modifier.align(Alignment.TopStart).safe().padding(12.dp).size(48.dp).clip(CircleShape)
             .background(Color.Black.copy(alpha = 0.45f)).clickable { onClose() }, contentAlignment = Alignment.Center) {
             Text("✕", color = HudCream, fontSize = 20.sp, fontWeight = FontWeight.Bold)
         }

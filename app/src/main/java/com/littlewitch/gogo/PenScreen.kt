@@ -172,14 +172,14 @@ fun PenScreen(save: Save, ver: Int, onLure: (String) -> Unit, onClose: () -> Uni
 
         // Title plaque, top left.
         PlacePlaque("Critter Pen", save.level, (save.xp - World.xpFor(save.level)).toFloat() / (World.xpFor(save.level + 1) - World.xpFor(save.level)),
-            Modifier.align(Alignment.TopStart).padding(start = 10.dp, top = 6.dp))
+            Modifier.align(Alignment.TopStart).safe().padding(start = 10.dp, top = 6.dp))
         Text("Critters: ${owned.size}/${Critters.all.size}", color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp,
-            modifier = Modifier.align(Alignment.TopStart).padding(start = 262.dp, top = 18.dp).clip(RoundedCornerShape(12.dp))
+            modifier = Modifier.align(Alignment.TopStart).safe().padding(start = 262.dp, top = 18.dp).clip(RoundedCornerShape(12.dp))
                 .background(HudParch.copy(alpha = 0.95f)).border(1.5.dp, HudGoldLine, RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 3.dp))
-        CloseSeal(Modifier.align(Alignment.TopEnd).padding(10.dp), onClose)
+        CloseSeal(Modifier.align(Alignment.TopEnd).safe().padding(10.dp), onClose)
 
         // Bottom: what to do here. An empty pen says plainly how critters come.
-        Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp).widthIn(max = 560.dp).clip(RoundedCornerShape(14.dp))
+        Column(Modifier.align(Alignment.BottomCenter).safe().padding(start = 12.dp, end = 12.dp, bottom = 10.dp).widthIn(max = 560.dp).clip(RoundedCornerShape(14.dp))
             .background(HudParch.copy(alpha = 0.95f)).border(1.5.dp, HudGoldLine, RoundedCornerShape(14.dp)).padding(horizontal = 14.dp, vertical = 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
             val lure = Recipes.byId(save.penLure)

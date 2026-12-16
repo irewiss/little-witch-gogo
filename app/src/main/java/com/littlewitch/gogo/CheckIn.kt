@@ -25,6 +25,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -132,9 +134,9 @@ fun TrailRecap(recap: Recap, onDone: () -> Unit) {
             }
         }
         Text("Gogo's walk toward ${World.loc(recap.trailLoc)?.name ?: "the Trail"}", color = HudCream, fontFamily = Cormorant,
-            fontWeight = FontWeight.Bold, fontSize = 22.sp, modifier = Modifier.align(Alignment.TopCenter).padding(top = 14.dp)
+            fontWeight = FontWeight.Bold, fontSize = 22.sp, modifier = Modifier.align(Alignment.TopCenter).safe().padding(top = 14.dp)
                 .clip(RoundedCornerShape(12.dp)).background(HudBrown.copy(alpha = 0.85f)).padding(horizontal = 16.dp, vertical = 4.dp))
-        HudButton("Skip ›", Modifier.align(Alignment.BottomEnd).padding(16.dp)) { onDone() }
+        HudButton("Skip ›", Modifier.align(Alignment.BottomEnd).safe().padding(16.dp)) { onDone() }
     }
 }
 
@@ -193,16 +195,17 @@ fun DialogueScreen(beats: List<Dialogue.Beat>, bg: List<ImageBitmap>?, onDone: (
             }
         }
         // The text box.
-        Column(Modifier.align(Alignment.BottomEnd).padding(end = 18.dp, bottom = 14.dp).width(560.dp)) {
+        // At most 560 dp, never wider than the screen; as tall as its text (a fixed 170 dp cut the third answer with Large text).
+        Column(Modifier.align(Alignment.BottomEnd).safe().padding(start = 18.dp, end = 18.dp, bottom = 14.dp).widthIn(max = 560.dp).fillMaxWidth()) {
             Text("Gogo", color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 20.sp,
                 modifier = Modifier.padding(start = 34.dp).clip(RoundedCornerShape(topStart = 10.dp, topEnd = 10.dp))
                     .background(Color(0xFFF6D98A)).padding(horizontal = 14.dp, vertical = 2.dp))
-            ScrollWindow(Modifier.fillMaxWidth().height(170.dp)) {
+            ScrollWindow(Modifier.fillMaxWidth().heightIn(min = 170.dp), wrap = true) {
                 val text = reaction ?: when (beat) { is Dialogue.Beat.Line -> beat.text; is Dialogue.Beat.Choice -> null }
                 if (text != null) {
                     Text(text, color = Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = tsp(21), lineHeight = tsp(25))
-                    Spacer(Modifier.weight(1f))
-                    Text("Tap to continue ›", color = Parch.Ink.copy(alpha = 0.5f), fontSize = 13.sp, modifier = Modifier.align(Alignment.End))
+                    Spacer(Modifier.height(8.dp))
+                    Text("Tap to continue ›", color = Parch.Ink.copy(alpha = 0.7f), fontSize = tsp(15), modifier = Modifier.align(Alignment.End))
                 } else if (beat is Dialogue.Beat.Choice) {
                     beat.answers.forEach { (answer, react) ->
                         Text("› $answer", color = CallInk, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(20),
@@ -271,7 +274,7 @@ fun RewardScreen(recap: Recap, save: Save, onDone: () -> Unit) {
     }
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.6f * appear.value.coerceIn(0f, 1f)))
         .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}, contentAlignment = Alignment.Center) {
-        ScrollWindow(Modifier.width(600.dp).height(340.dp).graphicsLayer {
+        ScrollWindow(Modifier.safe().padding(12.dp).widthIn(max = 600.dp).fillMaxWidth().heightIn(max = 340.dp).fillMaxHeight().graphicsLayer {
             val k = 0.86f + 0.14f * appear.value; scaleX = k; scaleY = k; alpha = appear.value.coerceIn(0f, 1f) }) {
             // The tutorial's Studies (Raphael, 2026-12-16: "We barely know what studying is"): only what she studied
             // and what she found. Ley energy, the ley line and XP are each taught in their own lesson, later.
@@ -369,7 +372,7 @@ private fun FindsRow(recap: Recap) {
             PopIn(i) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Image(painterResource(m.icon), null, Modifier.size(46.dp))
-                    Text("${m.name} ×$n", color = Parch.Ink, fontSize = tsp(12), textAlign = TextAlign.Center)
+                    Text("${m.name} ×$n", color = Parch.Ink, fontSize = tsp(14), textAlign = TextAlign.Center)
                 }
             }
         }

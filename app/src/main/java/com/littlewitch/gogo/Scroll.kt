@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.remember
@@ -85,21 +87,27 @@ fun ConfirmScroll(question: String, detail: String?, yes: String, no: String, on
     val answered = remember(question, detail) { booleanArrayOf(false) }
     val yesOnce = { if (!answered[0]) { answered[0] = true; onYes() } }
     val noOnce = { if (!answered[0]) { answered[0] = true; onNo() } }
-    Box(
-        Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f))
-            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = noOnce),
+    // It pops in like the other windows (a question that just appears reads as a glitch); 0.45 dim fades in with it.
+    val appear = remember { androidx.compose.animation.core.Animatable(0f) }
+    androidx.compose.runtime.LaunchedEffect(Unit) { Sfx.play(R.raw.sfx_page1, 0.35f); appear.animateTo(1f, spring(dampingRatio = 0.68f, stiffness = 620f)) }
+    androidx.compose.foundation.layout.BoxWithConstraints(
+        Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f * appear.value.coerceIn(0f, 1f)))
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = noOnce).safe(),
         contentAlignment = Alignment.Center,
     ) {
-        ScrollWindow(Modifier.width(460.dp).height(height ?: if (detail != null) 232.dp else 180.dp)
-            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}) {
-            Text(question, color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp,
-                textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+        // Sized to its text (a fixed height clipped the buttons with big system text), never wider than the screen.
+        ScrollWindow(Modifier.width(460.dp.coerceAtMost(maxWidth - 24.dp))
+            .then(if (height != null) Modifier.height(height.coerceAtMost(maxHeight - 24.dp)) else Modifier.heightIn(min = 150.dp, max = maxHeight - 24.dp))
+            .graphicsLayer { val v = appear.value; scaleX = 0.9f + 0.1f * v; scaleY = scaleX; alpha = v.coerceIn(0f, 1f) }
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}, wrap = height == null) {
+            Text(question, color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(22),
+                lineHeight = tsp(26), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             if (detail != null) {
                 Spacer(Modifier.height(6.dp))
-                Text(detail, color = Parch.Ink.copy(alpha = 0.75f), fontSize = 14.sp, textAlign = TextAlign.Center,
+                Text(detail, color = Parch.Ink.copy(alpha = 0.85f), fontSize = tsp(15), lineHeight = tsp(19), textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth())
             }
-            Spacer(Modifier.weight(1f))
+            if (height != null) Spacer(Modifier.weight(1f)) else Spacer(Modifier.height(14.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)) {
                 ScrollButton(no, main = false, onClick = noOnce)
                 ScrollButton(yes, main = true, onClick = yesOnce)

@@ -92,7 +92,7 @@ private val RibbonTeal = Color(0xFF2B7A68)
 /** The menu roll's height while closed; it grows to the sheet's height when the menu unrolls. */
 private val ROLL_CLOSED = 132.dp
 /** The unrolled sheet: 3 rows of medallions. */
-val MENU_SHEET_H = 236.dp
+val MENU_SHEET_H = 256.dp
 
 /**
  * The rolled-up menu parchment at the right edge of the screen: a paper roll between two wooden knobs, tied with a
@@ -172,8 +172,8 @@ private fun DrawScope.drawMenuRoll(open: Boolean) {
 
 /** The menu sheet unrolled out of the roll: parchment with the medallions on it. */
 @Composable
-fun MenuSheet(content: @Composable () -> Unit) {
-    Box(Modifier.height(MENU_SHEET_H).padding(top = 9.dp, bottom = 9.dp)) {
+fun MenuSheet(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Box(modifier.height(MENU_SHEET_H).padding(top = 9.dp, bottom = 9.dp)) {
         Image(painterResource(R.drawable.ui_scroll_sheet), null, Modifier.matchParentSize(),
             contentScale = androidx.compose.ui.layout.ContentScale.FillBounds)
         Box(Modifier.padding(start = 16.dp, end = 6.dp, top = 8.dp, bottom = 8.dp)) { content() }
@@ -258,7 +258,16 @@ fun PlacePlaque(title: String, level: Int, levelFrac: Float, modifier: Modifier 
                 val w = maxWidth; val h = maxHeight
                 CompassIcon(Modifier.offset(x = w * 0.09f, y = h * 0.18f).size(h * 0.64f))
                 // The text sits over the divider drawn in the plaque (x 36%..92%, line at 56%).
-                val ts = when { title.length <= 12 -> 19.sp; title.length <= 16 -> 17.sp; else -> 14.sp }
+                // The biggest size that fits the plaque (19 down to 14 sp), measured: by letter count, 17-letter names
+                // dropped to 14 sp while "The Overgrown Temple" still fits at 15 (review 2026-12-16).
+                val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+                val dens = androidx.compose.ui.platform.LocalDensity.current
+                val fitW = with(dens) { (w * 0.6f).roundToPx() }
+                val ts = remember(title, fitW) {
+                    (19 downTo 14).firstOrNull { n ->
+                        measurer.measure(title, TextStyle(fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = n.sp), maxLines = 1, softWrap = false).size.width <= fitW
+                    }?.sp ?: 14.sp
+                }
                 Box(Modifier.offset(x = w * 0.34f).width(w * 0.6f).height(h * 0.55f), contentAlignment = Alignment.BottomCenter) {
                     Text(title, color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = ts, maxLines = 1,
                         softWrap = false, overflow = TextOverflow.Clip, textAlign = TextAlign.Center,
@@ -266,15 +275,16 @@ fun PlacePlaque(title: String, level: Int, levelFrac: Float, modifier: Modifier 
                 }
                 Box(Modifier.offset(x = w * 0.34f, y = h * 0.58f).width(w * 0.6f).height(h * 0.3f), contentAlignment = Alignment.TopCenter) {
                     Text("Witchcraft level $level", color = HudCream.copy(alpha = 0.85f), fontFamily = Cormorant, fontWeight = FontWeight.SemiBold,
-                        fontSize = 12.sp, maxLines = 1, softWrap = false, style = TextStyle(lineHeight = 13.sp))
+                        fontSize = 14.sp, maxLines = 1, softWrap = false, style = TextStyle(lineHeight = 15.sp))
                 }
             }
         }
         GoldBar(levelFrac, BarColor.LILAC, Modifier.width(150.dp).offset(x = 22.dp, y = (-3).dp), height = 7.dp)
         // What the next level brings (loop fix 1): a reason to keep going, always in view.
-        if (next != null) Text("Next: $next", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 13.sp,
-            maxLines = 1, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.offset(x = 22.dp).width(190.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xCC4A3024))
+        if (next != null) Text("Next: $next", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 14.sp,
+            // Two lines rather than "…": a reward the player can't read is no reason to keep going.
+            maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 16.sp,
+            modifier = Modifier.offset(x = 11.dp).width(214.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xCC4A3024))
                 .padding(horizontal = 8.dp, vertical = 1.dp))
     }
 }

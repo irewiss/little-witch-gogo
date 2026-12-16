@@ -811,16 +811,16 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         if (bg != null && layout.maxPan > 1f && recap == null && vn == null && panel.isEmpty() && !runeGame) {
             val a = 0.12f + 0.22f * (0.5f + 0.5f * sin(t * 1.6f))
             if (panX > 4f) Text("‹", color = HudCream.copy(alpha = a), fontSize = 64.sp, fontWeight = FontWeight.Bold,
-                modifier = Modifier.align(Alignment.CenterStart).padding(start = 6.dp))
+                modifier = Modifier.align(Alignment.CenterStart).safe().padding(start = 6.dp))
             if (panX < layout.maxPan - 4f) Text("›", color = HudCream.copy(alpha = a), fontSize = 64.sp, fontWeight = FontWeight.Bold,
-                modifier = Modifier.align(Alignment.CenterEnd).padding(end = 6.dp))
+                modifier = Modifier.align(Alignment.CenterEnd).safe().padding(end = 6.dp))
         }
 
         // ---- HUD (fades; hidden while searching).
         val tut = save.tutorial
         val free = recap == null && vn == null && panel.isEmpty() && notice == null && goTo == null
         val chargeDemo = tut == Tutorial.STUDY && free && (study.state == Study.State.RUNNING || study.state == Study.State.DONE)
-        if (free && !searching) Box(Modifier.fillMaxSize().alpha(if ((tut < Tutorial.DONE && !studying) || lessonOn != null) 1f else if (studying) maxOf(hudAlpha, 0.0f) else maxOf(hudAlpha, 0.25f))) {
+        if (free && !searching) Box(Modifier.fillMaxSize().safe().alpha(if ((tut < Tutorial.DONE && !studying) || lessonOn != null) 1f else if (studying) maxOf(hudAlpha, 0.0f) else maxOf(hudAlpha, 0.25f))) {
             // The place plaque with the Witchcraft level, centred between the big To-Go List button and the menu roll
             // (the earlier version's dark plaque). After the tutorial, a tap opens the map.
             if (tut > Tutorial.STUDY) Box(Modifier.align(Alignment.TopCenter).padding(start = 250.dp, end = 50.dp, top = 6.dp).spot("plaque")) {
@@ -841,7 +841,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 Row(Modifier.align(Alignment.TopEnd).padding(top = 6.dp), verticalAlignment = Alignment.Top) {
                     AnimatedVisibility(menuOpen, enter = expandHorizontally(expandFrom = Alignment.End) + fadeIn(),
                         exit = shrinkHorizontally(shrinkTowards = Alignment.End) + fadeOut()) {
-                        MenuSheet {
+                        MenuSheet(Modifier.spot("menusheet")) {
                             val items = listOf<Triple<String, Int, () -> Unit>>(
                                 Triple("Map", 0) { menuOpen = false; gMark("map"); panel = "map" },
                                 Triple("Make", R.drawable.ui_ic_craft) { menuOpen = false; panel = "craft" },
@@ -857,7 +857,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                                         row.forEachIndexed { c, (label, icon, go) ->
                                             // The lesson spotlight reads the medallion's place outside the pop-in scale.
                                             PopIn(r * 3 + c, when (label) { "Map" -> Modifier.spot("map"); "Decorate" -> Modifier.spot("decorate"); else -> Modifier }) {
-                                                Medallion(icon, label, size = 62.dp, compass = label == "Map", onClick = go)
+                                                Medallion(icon, label, size = 68.dp, compass = label == "Map", onClick = go)
                                             }
                                         }
                                     }
@@ -922,7 +922,10 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         // ---- This place's magic circle, top centre: its charge in plain numbers (Raphael, 2026-12-15: show the
         // requirement clearly). Out of the fading HUD (review 2026-12-16): it fills live while Gogo studies, which is
         // the answer to "what is she doing?", and it says when the circle is awake and what to do then.
-        if (free && !searching && !runeGame && !decorate && tut >= Tutorial.DONE && !cardOn && !casting && !revealing && (circleWaits || placing)) {
+        // The top-centre band stacks: plaque, then the magic circle chip (or the name card), measured, so none overlaps.
+        val belowPlaque = guideSpots["plaque"]?.takeIf { tut > Tutorial.STUDY }?.let { with(LocalDensity.current) { it.bottom.toDp() } + 4.dp } ?: 58.dp
+        val chipOn = free && !searching && !runeGame && !decorate && tut >= Tutorial.DONE && !cardOn && !casting && !revealing && (circleWaits || placing)
+        if (chipOn) {
             val mult = if (save.isDayOne()) World.DAY_ONE_MULT else 1L
             val rate = if (save.studyEqual) World.POINTS_PER_STUDY_MIN_EQUAL else World.POINTS_PER_STUDY_MIN
             val left = (circleNeed - save.charge(place.id) - circleLive).coerceAtLeast(0L)
@@ -931,27 +934,28 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             val countdown = if (!placing && studying && left > 0 && secs * 1_000L <= study.leftMs) secs.toInt() else null
             androidx.compose.runtime.key(place.id) {
                 CircleChip(circleFrac, placing, countdown,
-                    Modifier.align(Alignment.TopCenter).padding(start = 250.dp, end = 50.dp, top = 58.dp),
+                    // Under the place plaque, never over its level bar or "Next:" line (they overlapped by ~35 dp).
+                    Modifier.align(Alignment.TopCenter).safe().padding(start = 250.dp, end = 50.dp, top = belowPlaque).spot("chip"),
                     onTap = if (placing) debounced({ Sfx.play(R.raw.sfx_spell, 0.5f); runeGame = true }) else null) { pct ->
                     if (placing) {
                         // Awake: the next action, pointing at the glowing circle (the chip itself works too).
                         Text(rich("The **magic circle** is awake!", HudBrown), fontSize = 15.sp)
-                        Text(rich("→ Tap it to draw its runes.", HudBrown), fontSize = 14.sp)
+                        Text(rich("→ Tap it to draw its runes.", HudBrown), fontSize = 15.sp)
                     } else {
                         val min = ((left + rate * mult - 1) / (rate * mult)).coerceAtLeast(if (left > 0) 1 else 0)
                         // A walk under 100 steps does not count yet (it waits for more), so never ask for less.
                         val stepsLeft = ((left + mult - 1) / mult).coerceAtLeast(Game.WALK_MIN)
                         Text(rich("**Magic circle** $pct%", HudBrown), fontSize = 15.sp)
-                        if (left == 0L) Text(rich("It **wakes**!", HudBrown), fontSize = 14.sp)
-                        else if (study.state == Study.State.NONE) Text(rich("Study **$min min** or walk **${"%,d".format(stepsLeft)} steps**", HudBrown), fontSize = 14.sp)
-                        else if (countdown != null) Text(rich("Wakes in **" + (if (countdown >= 60) "${(countdown + 59) / 60} min" else "$countdown s") + "**", HudBrown), fontSize = 14.sp)
+                        if (left == 0L) Text(rich("It **wakes**!", HudBrown), fontSize = 15.sp)
+                        else if (study.state == Study.State.NONE) Text(rich("Study **$min min** or walk **${"%,d".format(stepsLeft)} steps**", HudBrown), fontSize = 15.sp)
+                        else if (countdown != null) Text(rich("Wakes in **" + (if (countdown >= 60) "${(countdown + 59) / 60} min" else "$countdown s") + "**", HudBrown), fontSize = 15.sp)
                     }
                 }
             }
         }
 
         // ---- A place seen for the first time: its name, big, as Gogo arrives (the classic area title card), then it fades.
-        AnimatedVisibility(cardOn && nameCard != null && recap == null && vn == null, Modifier.align(Alignment.TopCenter).padding(top = 92.dp),
+        AnimatedVisibility(cardOn && nameCard != null && recap == null && vn == null, Modifier.align(Alignment.TopCenter).padding(top = belowPlaque + 6.dp),
             enter = fadeIn(tween(500)), exit = fadeOut(tween(700))) {
             val card = nameCard
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -983,7 +987,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             LaunchedEffect(chipId, rawFrac) { if (growing) chipAnim.snapTo(rawFrac) else chipAnim.animateTo(rawFrac, tween(if (charging) 1_000 else 700, easing = LinearEasing)); chipFresh = false }
             val zoom by animateFloatAsState(if (chargeDemo) 1.6f else 1f, tween(700), label = "leyZoom")
             // Slim corner chip: it must never cover the magic circle's runes (Raphael, 2026-12-15).
-            Column(Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = 8.dp)
+            Column(Modifier.align(Alignment.BottomStart).safe().padding(start = 12.dp, bottom = 8.dp)
                 .graphicsLayer { scaleX = zoom; scaleY = zoom; transformOrigin = TransformOrigin(0f, 1f) }.spot("ley")
                 .width(190.dp).clip(RoundedCornerShape(10.dp))
                 .background(HudParch.copy(alpha = 0.96f)).border(1.5.dp, HudGoldLine, RoundedCornerShape(10.dp))
@@ -1110,7 +1114,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                                     studyAt == null -> "Can't go for a walk right now? **Study** with Gogo instead!"
                                     studyHere -> "Can't go for a walk right now? **Study** here to wake the **magic circle**."
                                     else -> "Can't go for a walk right now? **Study** in the **${studyAt.name.removePrefix("The ")}** to wake its **magic circle**."
-                                }, HudBrown), fontSize = 14.sp, lineHeight = 18.sp, modifier = Modifier.weight(1f))
+                                }, HudBrown), fontSize = tsp(15), lineHeight = tsp(19), modifier = Modifier.weight(1f))
                                 Spacer(Modifier.width(8.dp))
                                 ScrollButton(if (studyHere) "Study here" else "Go there", main = false) {
                                     gMark("steps")
@@ -1357,30 +1361,6 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             }
         }
 
-        // ---- A small walk: a short card, the finds pop in, no full check-in (loop fix 3).
-        quickRecap?.let { q ->
-            LaunchedEffect(q) { Haptic.tick(hv) }
-            Row(Modifier.align(Alignment.TopEnd).padding(top = 64.dp, end = 64.dp).slideIn(q).clip(RoundedCornerShape(14.dp))
-                .background(HudParch.copy(alpha = 0.97f)).border(2.dp, HudGoldLine, RoundedCornerShape(14.dp))
-                .padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column {
-                    Text("A little walk: ${"%,d".format(q.walkSteps)} steps", color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp)
-                    Text(rich("**+${"%,d".format(q.points)} Ley energy** · +${q.xp} XP", HudBrown), fontSize = 14.sp)
-                }
-                Spacer(Modifier.width(8.dp))
-                q.finds.entries.take(5).forEachIndexed { i, (id, n) ->
-                    Materials.byId(id)?.let { m ->
-                        PopIn(i) {
-                            Box(contentAlignment = Alignment.BottomEnd) {
-                                Image(painterResource(m.icon), m.name, Modifier.size(36.dp))
-                                if (n > 1) Text("×$n", color = HudBrown, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
         // ---- Gogo's or Pouic's bubble: her line, and the snacks to give.
         gift?.let { (who, at) ->
             val snacks = Recipes.all.filter { it.kind == RecipeKind.SNACK && save.snacks(it.id) > 0 }
@@ -1388,13 +1368,15 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             if (line != null || snacks.isNotEmpty()) {
                 val d = LocalDensity.current
                 Box(Modifier.fillMaxSize().clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { gift = null })
-                Column(Modifier.offset { IntOffset((at.x - with(d) { 130.dp.toPx() }).toInt().coerceAtLeast(8), (at.y - with(d) { (if (snacks.isEmpty()) 64.dp else 110.dp).toPx() }).toInt().coerceAtLeast(8)) }
+                // Kept on screen and left of the menu column (it ran off the right edge when Gogo stood there).
+                val maxX = with(d) { (maxWidth - 260.dp - 84.dp).toPx() }.toInt().coerceAtLeast(8)
+                Column(Modifier.offset { IntOffset((at.x - with(d) { 130.dp.toPx() }).toInt().coerceIn(8, maxX), (at.y - with(d) { (if (snacks.isEmpty()) 64.dp else 110.dp).toPx() }).toInt().coerceAtLeast(8)) }
                     .widthIn(max = 260.dp).clip(RoundedCornerShape(16.dp)).background(HudParch.copy(alpha = 0.97f))
                     .border(2.dp, HudGoldLine, RoundedCornerShape(16.dp)).padding(horizontal = 12.dp, vertical = 6.dp),
                     horizontalAlignment = Alignment.CenterHorizontally) {
-                    line?.let { Text(rich(it, HudBrown), fontSize = 15.sp, textAlign = TextAlign.Center) }
+                    line?.let { Text(rich(it, HudBrown), fontSize = tsp(15), lineHeight = tsp(19), textAlign = TextAlign.Center) }
                     if (snacks.isNotEmpty()) {
-                        Text(if (who == "gogo") "Give Gogo a snack:" else "Give Pouic a snack:", color = HudBrown.copy(alpha = 0.75f), fontSize = 13.sp)
+                        Text(if (who == "gogo") "Give Gogo a snack:" else "Give Pouic a snack:", color = HudBrown.copy(alpha = 0.85f), fontSize = 15.sp)
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             snacks.forEach { r ->
                                 HudButton("×${save.snacks(r.id)}", icon = { Image(painterResource(r.icon), r.name, it) }) {
@@ -1423,11 +1405,47 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 else { save.notify = 1; Notify.schedule(ctx) }
             }, onNo = { notifyAsk = false; save.notify = 2 })
 
-        toast?.let {
-            Text(rich(it, HudBrown), fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp,
-                modifier = Modifier.align(Alignment.TopEnd).padding(top = 64.dp, end = 72.dp).slideIn(it).widthIn(max = 340.dp).clip(RoundedCornerShape(14.dp))
-                    .clickable { toast = null }
-                    .background(HudParch.copy(alpha = 0.97f)).border(2.dp, HudGoldLine, RoundedCornerShape(14.dp)).padding(horizontal = 16.dp, vertical = 6.dp))
+        // ---- Toasts, top right beside the menu roll. One column, so the walk card and a toast stack instead of drawing over
+        // each other (they shared one spot), and it starts below the plaque and the magic circle chip, and below the open
+        // menu sheet (UX rule: a notification never covers a control or another message).
+        if (toast != null || quickRecap != null) {
+            val dd = LocalDensity.current
+            fun bottomOf(k: String) = guideSpots[k]?.let { with(dd) { it.bottom.toDp() } } ?: 0.dp
+            val top = maxOf(64.dp, if (tut > Tutorial.STUDY && free) bottomOf("plaque") + 8.dp else 0.dp, if (chipOn) bottomOf("chip") + 8.dp else 0.dp,
+                if (menuOpen) bottomOf("menusheet") + 8.dp else 0.dp)
+            Column(Modifier.align(Alignment.TopEnd).safe().padding(top = top, end = 72.dp).widthIn(max = 340.dp),
+                horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            // ---- A small walk: a short card, the finds pop in, no full check-in (loop fix 3).
+            quickRecap?.let { q ->
+                LaunchedEffect(q) { Haptic.tick(hv) }
+                Row(Modifier.slideIn(q).clip(RoundedCornerShape(14.dp))
+                    .background(HudParch.copy(alpha = 0.97f)).border(2.dp, HudGoldLine, RoundedCornerShape(14.dp))
+                    .padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column {
+                        Text("A little walk: ${"%,d".format(q.walkSteps)} steps", color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                        Text(rich("**+${"%,d".format(q.points)} Ley energy** · +${q.xp} XP", HudBrown), fontSize = 15.sp)
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    q.finds.entries.take(5).forEachIndexed { i, (id, n) ->
+                        Materials.byId(id)?.let { m ->
+                            PopIn(i) {
+                                Box(contentAlignment = Alignment.BottomEnd) {
+                                    Image(painterResource(m.icon), m.name, Modifier.size(36.dp))
+                                    if (n > 1) Text("×$n", color = HudBrown, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+                toast?.let {
+                    Text(rich(it, HudBrown), fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(18), lineHeight = tsp(22),
+                        modifier = Modifier.slideIn(it).clip(RoundedCornerShape(14.dp))
+                            .clickable { toast = null }
+                            .background(HudParch.copy(alpha = 0.97f)).border(2.dp, HudGoldLine, RoundedCornerShape(14.dp)).padding(horizontal = 16.dp, vertical = 6.dp))
+                }
+            }
         }
 
         // ---- Sparkles (furniture placed, a snack given), then the big moment of a rare reward, over everything but the runes.

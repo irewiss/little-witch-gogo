@@ -468,7 +468,7 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
         }
         if (live != null) return@BoxWithConstraints
         if (intro != null) {
-            Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp).width(460.dp).clip(RoundedCornerShape(14.dp))
+            Column(Modifier.align(Alignment.BottomCenter).safe().padding(bottom = 14.dp).width(460.dp.coerceAtMost(maxWidth - 24.dp)).clip(RoundedCornerShape(14.dp))
                 .background(HudParch).border(2.dp, HudGoldLine, RoundedCornerShape(14.dp)).padding(12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 intro.split('\n').forEach { Text(rich(it, HudBrown), fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp) }
@@ -479,9 +479,9 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
         }
         if (cineIdx >= 0) return@BoxWithConstraints
         Text(if (starry) "Ley lines" else "World Map", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp,
-            modifier = Modifier.align(Alignment.TopStart).padding(14.dp).clip(RoundedCornerShape(12.dp))
+            modifier = Modifier.align(Alignment.TopStart).safe().padding(14.dp).clip(RoundedCornerShape(12.dp))
                 .background(HudBrown.copy(alpha = 0.88f)).padding(horizontal = 14.dp, vertical = 4.dp))
-        Text("✕", color = HudCream, fontSize = 24.sp, modifier = Modifier.align(Alignment.TopEnd).padding(top = 12.dp, end = 14.dp)
+        Text("✕", color = HudCream, fontSize = 24.sp, modifier = Modifier.align(Alignment.TopEnd).safe().padding(top = 12.dp, end = 14.dp)
             .clip(RoundedCornerShape(20.dp)).background(HudBrown.copy(alpha = 0.85f)).clickable(onClick = onClose)
             .padding(horizontal = 12.dp, vertical = 4.dp))
         // The two views.
@@ -490,7 +490,7 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
                 .background(HudParch).border(2.dp, HudGoldLine, RoundedCornerShape(16.dp)).clickable(onClick = debounced({ starry = !starry }, 250L))
                 .padding(horizontal = 14.dp, vertical = 4.dp))
         // Ley line progress, bottom left.
-        Column(Modifier.align(Alignment.BottomStart).padding(14.dp).widthIn(max = 260.dp).clip(RoundedCornerShape(12.dp))
+        Column(Modifier.align(Alignment.BottomStart).safe().padding(14.dp).widthIn(max = 260.dp).clip(RoundedCornerShape(12.dp))
             .background(HudBrown.copy(alpha = 0.88f)).padding(horizontal = 12.dp, vertical = 6.dp)) {
             if (next == null) Text("The ley lines hit a wall of red crystal. More soon!", color = HudCream, fontFamily = Cormorant,
                 fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
@@ -501,10 +501,14 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
                 val prev = reached.last().reachAt
                 Text("${"%,d".format(points - prev)} / ${"%,d".format(next.reachAt - prev)} Ley energy", color = HudCream,
                     fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
-                Text("Walk and Study to grow it!", color = Turquoise, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Text("Walk and Study to grow it!", color = Turquoise, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp)
             }
         }
-        selected?.let { l -> LocationCard(save, l, l in reached, here, onTeleport, onDestination, glowScene, Modifier.align(Alignment.BottomEnd).padding(10.dp)) }
+        // The town card stays right of the Ley panel and under the ✕ and the view switch: it covered the ✕ on a 360 dp tall
+        // phone and the Ley panel on a 640 dp wide one (review 2026-12-16).
+        selected?.let { l -> LocationCard(save, l, l in reached, here, onTeleport, onDestination, glowScene,
+            Modifier.align(Alignment.BottomEnd).safe().padding(10.dp).width(400.dp.coerceAtMost(maxWidth - 300.dp).coerceAtLeast(320.dp))
+                .heightIn(max = (maxHeight - 66.dp).coerceIn(200.dp, 330.dp))) }
     }
 }
 
@@ -525,7 +529,7 @@ private fun viewImage(ctx: android.content.Context, name: String): ImageBitmap? 
 @Composable
 private fun LocationCard(save: Save, l: Loc, open: Boolean, here: Place, onTeleport: (Place) -> Unit, onDestination: (Int) -> Unit, glowScene: String?, modifier: Modifier) {
     val ctx = LocalContext.current
-    Column(modifier.width(400.dp).heightIn(max = 330.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFFF3E2C0))
+    Column(modifier.clip(RoundedCornerShape(14.dp)).background(Color(0xFFF3E2C0))
         .border(2.dp, HudGoldLine, RoundedCornerShape(14.dp)).verticalScroll(rememberScrollState()).padding(12.dp)) {
         Text(l.name, color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp)
         // The home town's view (Raphael's painting, 2026-12-15: Kamouhnarimon with Amasu's observatory on the hill).
@@ -569,11 +573,11 @@ private fun LocationCard(save: Save, l: Loc, open: Boolean, here: Place, onTelep
                         fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                     when {
                         // "restored", the word the lessons use for a place whose runes are drawn (review 2026-12-16).
-                        !isOpen && opener != null -> Text(rich("Opens when " + Tutorial.bold(opener.place).replaceFirst("The ", "the ") + " is restored."), fontSize = 13.sp, lineHeight = 15.sp)
-                        sensed -> Text("Its magic circle is awake!", color = CrystalRed, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        !isOpen && opener != null -> Text(rich("Opens when " + Tutorial.bold(opener.place).replaceFirst("The ", "the ") + " is restored."), fontSize = 15.sp, lineHeight = 18.sp)
+                        sensed -> Text("Its magic circle is awake!", color = CrystalRed, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                         waits -> Text(rich("**Magic circle** ${100 * save.charge(sd.place.id) / World.charge(sd.place.id).coerceAtLeast(1)}%: " +
-                            if (isHere) "**Study** or walk here to wake it." else "teleport there, then **Study** or walk."), fontSize = 13.sp, lineHeight = 15.sp)
-                        isHere -> Text("Gogo is here", color = CallInk, fontSize = 13.sp)
+                            if (isHere) "**Study** or walk here to wake it." else "teleport there, then **Study** or walk."), fontSize = 15.sp, lineHeight = 18.sp)
+                        isHere -> Text("Gogo is here", color = CallInk, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     }
                 }
                 if (isOpen && !isHere) ScrollButton("Teleport", main = true, glow = sd.place.id == glowScene) { onTeleport(sd.place) }
