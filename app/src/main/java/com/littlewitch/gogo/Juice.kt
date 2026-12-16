@@ -1,0 +1,137 @@
+package com.littlewitch.gogo
+
+import android.os.Build
+import android.view.HapticFeedbackConstants
+import android.view.View
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
+
+/** Haptics in one place. Light tick for taps, a firmer "it worked" for results (game juice: touch, sound, motion together). */
+private val Gold = Color(0xFFFFD27A)
+
+object Haptic {
+    fun tap(v: View) { v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP) }
+    fun success(v: View) {
+        v.performHapticFeedback(if (Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.LONG_PRESS)
+    }
+}
+
+/**
+ * The "Make" moment. The ingredients swirl into the middle and get used up, a flash and a burst of sparkles,
+ * then the result pops in with a bounce and one line says where it went. Tap (or wait) to go on.
+ * Timing: 0.55 s gather, then the pop. Anything longer than ~2 s before the result shows starts to feel slow.
+ */
+@Composable
+fun MakeReveal(r: Recipe, onDone: () -> Unit) {
+    val view = LocalView.current
+    val done by rememberUpdatedState(onDone)
+    val gather = remember { Animatable(0f) }   // 0 -> 1: ingredients fly in
+    val burst = remember { Animatable(0f) }    // 0 -> 1: sparkles fly out and fade
+    val pop = remember { Animatable(0f) }      // 0 -> 1 with overshoot: the result
+    var canClose by remember { mutableStateOf(false) }
+    LaunchedEffect(r.id) {
+        Sfx.play(R.raw.sfx_whoosh, 0.5f)
+        gather.animateTo(1f, tween(550, easing = FastOutSlowInEasing))
+        Sfx.play(R.raw.sfx_found, 0.8f)
+        Haptic.success(view)
+        launch { burst.animateTo(1f, tween(900, easing = LinearEasing)) }
+        pop.animateTo(1f, spring(dampingRatio = 0.42f, stiffness = 380f))
+        canClose = true
+        delay(2_600)
+        done()
+    }
+    // Each ingredient once per unit it costs (at most 8 icons), spread on a circle.
+    val icons = remember(r.id) {
+        r.cost.flatMap { (k, n) -> List(n.coerceAtMost(3)) { Materials.byId(k)?.icon } }.filterNotNull().take(8)
+    }
+    val furniture = r.kind == RecipeKind.FURNITURE
+    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f))
+        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { if (canClose) done() },
+        contentAlignment = Alignment.Center) {
+        Box(Modifier.offset(y = (-34).dp).size(260.dp), contentAlignment = Alignment.Center) {
+            // Soft golden glow that grows as the ingredients gather, then flashes.
+            Canvas(Modifier.fillMaxSize()) {
+                val c = Offset(size.width / 2, size.height / 2)
+                val g = gather.value
+                val flash = if (burst.value > 0f) (1f - burst.value) else 0f
+                drawCircle(Brush.radialGradient(listOf(Color(0xFFFFE9A8).copy(alpha = 0.25f + 0.35f * g + 0.4f * flash), Color.Transparent),
+                    center = c, radius = size.minDimension * (0.25f + 0.2f * g + 0.25f * flash)), center = c,
+                    radius = size.minDimension * (0.25f + 0.2f * g + 0.25f * flash))
+                // Burst: 16 sparkles, gold and turquoise, flying out and fading.
+                val b = burst.value
+                if (b > 0f && b < 1f) for (i in 0 until 16) {
+                    val a = (i / 16f) * 2 * PI.toFloat() + (i % 2) * 0.2f
+                    val d = size.minDimension * (0.12f + 0.42f * b * (if (i % 2 == 0) 1f else 0.75f))
+                    val p = Offset(c.x + cos(a) * d, c.y + sin(a) * d)
+                    val col = if (i % 3 == 0) Color(0xFF7FE8D6) else Color(0xFFFFE08A)
+                    val rr = 7f * (1f - b) + 1.5f
+                    drawCircle(col.copy(alpha = 1f - b), radius = rr, center = p)
+                    drawLine(col.copy(alpha = (1f - b) * 0.8f), Offset(p.x - rr * 1.8f, p.y), Offset(p.x + rr * 1.8f, p.y), strokeWidth = 2f)
+                    drawLine(col.copy(alpha = (1f - b) * 0.8f), Offset(p.x, p.y - rr * 1.8f), Offset(p.x, p.y + rr * 1.8f), strokeWidth = 2f)
+                }
+            }
+            // The ingredients: from a ring into the centre, shrinking and spinning, gone at the flash.
+            if (gather.value < 1f) icons.forEachIndexed { i, ic ->
+                val g = gather.value
+                val a = (i.toFloat() / icons.size) * 2 * PI.toFloat() - PI.toFloat() / 2 + g * 2.2f
+                val d = 100f * (1f - g)
+                Image(painterResource(ic), null, Modifier.size(44.dp)
+                    .offset(x = (cos(a) * d).dp, y = (sin(a) * d).dp)
+                    .graphicsLayer { val s = 1f - 0.7f * g; scaleX = s; scaleY = s; alpha = 1f - g * 0.6f; rotationZ = g * 200f })
+            }
+            // The result, with a springy overshoot.
+            Image(painterResource(r.icon), r.name, Modifier.size(110.dp).graphicsLayer {
+                val s = pop.value; scaleX = s; scaleY = s; alpha = s.coerceIn(0f, 1f)
+            })
+        }
+        Column(Modifier.offset(y = 110.dp).graphicsLayer { alpha = ((pop.value - 0.5f) * 2f).coerceIn(0f, 1f) },
+            horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(rich(if (furniture) "Gogo will make the **${r.name}**!" else "**${r.name}** made!", HudCream, Gold),
+                fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 24.sp, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(4.dp))
+            Text(rich(if (furniture) "She builds it during your next **Walk** or **Study**." else "Tap Gogo or Pouic to give it, or leave it in the **Pen**.", HudCream, Gold),
+                fontSize = 16.sp, textAlign = TextAlign.Center, modifier = Modifier.width(420.dp))
+        }
+    }
+}

@@ -75,14 +75,14 @@ fun GoldBar(frac: Float, color: BarColor, modifier: Modifier = Modifier, height:
  * Window text with key words: **word** is drawn bold amber. A line starting with "→" is the call to action and is
  * drawn turquoise. Plain text otherwise.
  */
-fun rich(line: String, base: Color = Parch.Ink): AnnotatedString = buildAnnotatedString {
+fun rich(line: String, base: Color = Parch.Ink, key: Color = KeyAmber): AnnotatedString = buildAnnotatedString {
     val call = line.startsWith("→")
     val parts = line.split("**")
     parts.forEachIndexed { i, part ->
-        val key = i % 2 == 1
+        val isKey = i % 2 == 1
         withStyle(SpanStyle(
-            color = when { call -> CallInk; key -> KeyAmber; else -> base },
-            fontWeight = if (key || call) FontWeight.Bold else null,
+            color = when { call -> CallInk; isKey -> key; else -> base },
+            fontWeight = if (isKey || call) FontWeight.Bold else null,
         )) { append(part) }
     }
 }
