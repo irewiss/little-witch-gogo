@@ -19,12 +19,16 @@ class MainActivity : ComponentActivity() {
     /** Bumped on every resume, so the screen re-reads the step counters. */
     private val resumes = mutableIntStateOf(0)
     private val resumed = mutableStateOf(false)
-    /** The title screen: on a cold start only, never when the game comes back from the background. */
+    /**
+     * The title screen: once per process start, never when the game comes back from the background.
+     * Not tied to savedInstanceState: after an update or when Android has closed the game in the background,
+     * reopening it restores the old activity WITH a saved state, and the title was skipped (build 359).
+     */
     private val title = mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        title.value = savedInstanceState == null
+        title.value = !TitleGate.shown
         Crash.install(this)
         GameClock.init(this)
         WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -43,7 +47,7 @@ class MainActivity : ComponentActivity() {
                 // The game loads under the title but counts as not resumed until it is gone (no check-in,
                 // Study or tutorial start hidden behind it).
                 GameScreen(resumes.intValue, resumed.value && !title.value, titleUp = title.value)
-                if (title.value) TitleScreen { title.value = false }
+                if (title.value) TitleScreen { TitleGate.shown = true; title.value = false }
             }
         }
     }
@@ -70,4 +74,9 @@ class MainActivity : ComponentActivity() {
 object Touch {
     @Volatile var last: Long = SystemClock.uptimeMillis()
     fun idleMs(): Long = SystemClock.uptimeMillis() - last
+}
+
+/** Lives as long as the process: a fresh process (first launch, after an update, after Android closed the game) shows the title once. */
+object TitleGate {
+    @Volatile var shown = false
 }

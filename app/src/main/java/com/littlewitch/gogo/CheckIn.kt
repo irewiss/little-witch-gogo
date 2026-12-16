@@ -234,11 +234,26 @@ fun RewardScreen(recap: Recap, save: Save, onDone: () -> Unit) {
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.6f))
         .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}, contentAlignment = Alignment.Center) {
         ScrollWindow(Modifier.width(600.dp).height(340.dp)) {
+            // The tutorial's Studies (Raphael, 2026-12-16: "We barely know what studying is"): only what she studied
+            // and what she found. Ley energy, the ley line and XP are each taught in their own lesson, later.
+            if (save.tutorial < Tutorial.DONE) {
+                Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                    val time = if (recap.studyMin > 0) "${recap.studyMin} minute" + (if (recap.studyMin > 1) "s" else "") else "${recap.studySec} seconds"
+                    Body("Gogo has studied for $time and found:", center = true, size = 18)
+                    Spacer(Modifier.height(10.dp))
+                    FindsRow(recap)
+                    Spacer(Modifier.height(16.dp))
+                    Title("Study complete!")
+                    Spacer(Modifier.height(4.dp))
+                    ScrollButton("Continue", main = true, onClick = onDone)
+                }
+                return@ScrollWindow
+            }
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
                 Title(when {
                     recap.isWalk && recap.studyMin > 0 -> "Back from her Walk and her studies!"
                     recap.isWalk -> "Back from her Walk!"
-                    else -> "Study done!"
+                    else -> "Study complete!"
                 })
                 val how = buildList {
                     if (recap.isWalk) add("${"%,d".format(recap.walkSteps)} steps")
@@ -247,7 +262,7 @@ fun RewardScreen(recap: Recap, save: Save, onDone: () -> Unit) {
                     else if (recap.studySec > 0) add("${recap.studySec} s of Study")
                 }.joinToString(" · ")
                 Body("$how → **+${"%,d".format(recap.points)} Ley energy**" +
-                    (if (recap.dayOne) " (day one counts ×3!)" else "") + (if (recap.boosted) " (+20% snack)" else ""), center = true)
+                    (if (recap.dayOne) " (×3 on your first day!)" else "") + (if (recap.boosted) " (+20% snack)" else ""), center = true)
                 Spacer(Modifier.height(6.dp))
                 // A town reached by this very check-in is the news (the tutorial's second Study reaches Mouhtsue):
                 // the bar must not jump to the next town as if nothing happened (review 2026-12-16).
@@ -261,28 +276,36 @@ fun RewardScreen(recap: Recap, save: Save, onDone: () -> Unit) {
                 } else Body("The ley lines reached the wall of red crystal. More soon!", center = true, size = 15)
                 Spacer(Modifier.height(6.dp))
                 val lv = save.level
-                Body(if (recap.levelAfter > recap.levelBefore) "**Witchcraft level ${recap.levelAfter}!** " + Levels.text(recap.levelAfter)
+                // XP and Witchcraft levels are taught at the first level-up (lvHelp): not shown before that lesson.
+                val xpTaught = save.p.getBoolean("lvHelp", false)
+                if (xpTaught) Body(if (recap.levelAfter > recap.levelBefore) "**Witchcraft level ${recap.levelAfter}!** " + Levels.text(recap.levelAfter)
                     else "Witchcraft level $lv · **+${recap.xp} XP**", center = true, size = 15)
-                GoldBar(((save.xp - World.xpFor(lv)).toFloat() / (World.xpFor(lv + 1) - World.xpFor(lv))), BarColor.LILAC,
+                if (xpTaught) GoldBar(((save.xp - World.xpFor(lv)).toFloat() / (World.xpFor(lv + 1) - World.xpFor(lv))), BarColor.LILAC,
                     Modifier.width(300.dp), height = 10.dp)
                 Spacer(Modifier.height(8.dp))
                 if (recap.milestones.isNotEmpty()) Body("Step goal reached: **" + recap.milestones.joinToString(", ") { "%,d".format(it) } + "**" +
                     (if (7_000L in recap.milestones) " · a healthy day!" else ""), center = true, size = 15)
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    recap.finds.forEach { (id, n) ->
-                        val m = Materials.byId(id) ?: return@forEach
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Image(painterResource(m.icon), null, Modifier.size(46.dp))
-                            Text("${m.name} ×$n", color = Parch.Ink, fontSize = tsp(12), textAlign = TextAlign.Center)
-                        }
-                    }
-                }
+                FindsRow(recap)
                 recap.gifts.forEach { g -> Body("✦ $g", center = true, size = 15) }
                 recap.critter?.let { c -> ItemRow(R.drawable.item_snail_shell, "${c.name} joined the Critter Pen!", "Visit it from **Menu → Pen**.") }
                 recap.made?.let { r -> ItemRow(r.icon, "Gogo made a ${r.name}!", "Place it from **Menu → Decorate**.") }
                 recap.sticker?.let { s -> ItemRow(s.icon, "New sticker: ${s.name}", if (recap.unbroken) "For a Study session with no pause!" else "For a healthy day!") }
                 Spacer(Modifier.height(8.dp))
                 ScrollButton("Continue", main = true, onClick = onDone)
+            }
+        }
+    }
+}
+
+/** What she found, as icons with their names. */
+@Composable
+private fun FindsRow(recap: Recap) {
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+        recap.finds.forEach { (id, n) ->
+            val m = Materials.byId(id) ?: return@forEach
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Image(painterResource(m.icon), null, Modifier.size(46.dp))
+                Text("${m.name} ×$n", color = Parch.Ink, fontSize = tsp(12), textAlign = TextAlign.Center)
             }
         }
     }
