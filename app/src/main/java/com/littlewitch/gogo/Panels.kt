@@ -221,7 +221,7 @@ fun CraftPanel(save: Save, ver: Int, onCraft: (Recipe) -> Boolean, onMade: (Reci
     Modal(onClose, width = 580.dp, height = 340.dp) {
         Title("Make something")
         val busy = Recipes.byId(save.crafting)
-        Body(if (busy != null) "Gogo is making a **${busy.name}** during your next Walk or Study."
+        Body(if (busy != null) "Gogo is building the **${busy.name}**: walk **${Game.WALK_MIN} steps** or **Study 1 min**."
             else if (tab == "furniture") "Furniture is made during your next **Walk** or **Study**." else "Snacks are made now.", center = true, size = 15,
             modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(4.dp))
