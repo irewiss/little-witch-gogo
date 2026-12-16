@@ -638,8 +638,10 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
             val deskSlot = place.slots.firstOrNull { it.id == "desk" }
             // Hidden while the tutorial explains the circle: the spotlight cut her in half (Raphael, 2026-12-15).
             // She comes back to cast the spell once the runes are drawn.
-            val hideGogo = save.tutorial == Tutorial.RUNES && placing && !runeGame && !casting
-            drawScene(gogoLayout, b, tod, if (hideGogo) null else frame, sh?.first, t, companion = if (save.pouic) otterFrame else null,
+            // Gogo (and Pouic) step out of view while a magic circle is spotlit: the veil's oval would cut through them
+            // (Raphael, 2026-12-16, Lantern Grove). Every circle spotlight: the tutorial's runes lesson and the Scene lesson.
+            val hideGogo = (save.tutorial == Tutorial.RUNES && placing && !runeGame && !casting) || lessonOn == "scene"
+            drawScene(gogoLayout, b, tod, if (hideGogo) null else frame, sh?.first, t, companion = if (save.pouic && !hideGogo) otterFrame else null,
                 companionAnim = os?.first, companionX = otterX - (gogoLayout.place.gogoFeet.x - place.gogoFeet.x), circleLit = if (placing) 0.5f + 0.5f * sin(t * 3f) else circleFrac * (0.3f + 0.1f * sin(t * 2f)), dusty = bgDusty, dustyA = dustA,
                 foreground = {
                     // Gogo and Pouic stand on the floor line: with their feet above the desk's base they are behind it.
