@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.ui.composed
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -69,7 +70,7 @@ import androidx.compose.ui.unit.sp
  * Keeps HUD and windows clear of a camera cutout. The game draws under it (shortEdges), and in landscape the
  * punch hole sits on the left or right edge, right where the To-Go List, the menu and the close buttons are.
  */
-fun Modifier.safe(): Modifier = this.windowInsetsPadding(WindowInsets.displayCutout)
+fun Modifier.safe(): Modifier = this.composed { windowInsetsPadding(WindowInsets.displayCutout) }
 
 /** "Large" text setting: window text only (concept v3). */
 val LocalTextScale = compositionLocalOf { 1f }
@@ -103,12 +104,13 @@ fun Modal(onClose: () -> Unit, width: Dp = 520.dp, height: Dp? = 330.dp, align: 
         // edge hides its buttons. Its content scrolls instead (review 2026-12-16).
         @Suppress("NAME_SHADOWING") val width = width.coerceAtMost(maxWidth - 24.dp)
         @Suppress("NAME_SHADOWING") val height = height?.coerceAtMost(maxHeight - 24.dp)
+        val maxH = maxHeight - 24.dp
         // height null: the window is as tall as its content (no empty paper below).
         Box(Modifier.then(if (align == Alignment.Center) Modifier else Modifier.padding(top = 14.dp)).graphicsLayer {
             val v = appear.value
             scaleX = 0.9f + 0.1f * v; scaleY = 0.9f + 0.1f * v; alpha = v.coerceIn(0f, 1f)
         }) {
-            if (height == null) ScrollWindow(Modifier.width(width).heightIn(max = maxHeight - 24.dp)
+            if (height == null) ScrollWindow(Modifier.width(width).heightIn(max = maxH)
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}, wrap = true) {
                 Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), content = content)
             } else ScrollWindow(Modifier.width(width).height(height)
