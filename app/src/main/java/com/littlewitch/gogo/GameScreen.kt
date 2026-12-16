@@ -696,7 +696,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                 val lv = save.level
                 PlacePlaque(place.name, lv, (save.xp - World.xpFor(lv)).toFloat() / (World.xpFor(lv + 1) - World.xpFor(lv)),
                     next = if (tut >= Tutorial.DONE && lv < Levels.MAX) Levels.text(lv + 1).takeIf { it.isNotEmpty() } else null,
-                    onClick = if (tut >= Tutorial.DONE) ({ menuOpen = false; gMark("map"); gMark("stay"); panel = "map" }) else null)
+                    onClick = if (tut >= Tutorial.DONE) ({ menuOpen = false; gMark("map"); panel = "map" }) else null)
             }
             if (tut >= Tutorial.DONE) {
                 // Top left: Gogo's To-Go List. Right edge: the menu roll (the beige UI Raphael prefers).
@@ -897,7 +897,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
             val studyAt = World.allScenes.firstOrNull { save.needsCharge(it.place.id) }?.place ?: place
             val lessons = listOf(
                 GL("scene", Tutorial.sceneLines(place, needMin, needSteps), if (showScene) circleHole else null, Alignment.TopStart, oval = true, handsOff = true),
-                GL("stay", listOf("The **${stayTo?.name?.removePrefix("The ")}** is waiting for you!", "Every open **Scene** is on the **Map**.", "→ Tap the place name to open the Map."),
+                GL("stay", listOf("The **${stayTo?.name?.removePrefix("The ")}** is waiting for you!", "Every open **Scene** is on the **Map**.", "Tap its **Teleport** button to go there.", "→ Tap the place name to open the Map."),
                     if (stayTo != null && stayTo.id != place.id && !gSeen("stay") && !decorate && !menuOpen) pad(guideSpots["plaque"]) else null, Alignment.TopStart),
                 GL("walk", Tutorial.walkLines(save.pouic), if (walkLesson) pad(guideSpots["steps"]) else null, Alignment.TopCenter,
                     width = (LocalConfiguration.current.screenWidthDp * 0.6f).dp.coerceAtMost(560.dp),
@@ -935,7 +935,9 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
             )
             lessons.firstOrNull { it.hole != null }?.let { l ->
                 androidx.compose.runtime.key(l.id + place.id) {
-                    if (l.handsOff) DisposableEffect(Unit) { sceneLessonReading = true; onDispose { sceneLessonReading = false } }
+                    // Any lesson on screen holds the automatic Study (Raphael, 2026-12-16: the Stay-here lesson vanished when
+                    // the phone lay still and Gogo started studying). A hands-off lesson lets it start once its lines are read.
+                    DisposableEffect(Unit) { sceneLessonReading = true; onDispose { sceneLessonReading = false } }
                     GuideLesson(l.lines, l.hole, l.align, oval = l.oval, handsOff = l.handsOff, width = l.width, footer = l.footer) {
                         if (l.handsOff) sceneLessonReading = false
                     }
@@ -967,7 +969,9 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                         )
                     }
                 }
-                MapScreen(save, place, onTeleport = { teleport(it) },
+                // Stay-here path: the Map opens on that Scene's Location, its Teleport button glowing.
+                val stayId = save.p.getString("stayTo", null)?.takeIf { !gSeen("stay") && it != place.id }
+                MapScreen(save, place, onTeleport = { teleport(it) }, focus = stayId?.let { Places.byId(it) }?.let { World.locOf(it) }, glowScene = stayId,
                 onDestination = { id -> save.destination = id; changed(); toast = "Walks now go to ${World.loc(id)?.name}." }) { panel = "" }
             }
             panel == "craft" -> CraftPanel(save, ver, spot = { id -> if (id == "study_desk") Modifier.spot("deskMake") else Modifier }, onCraft = { r ->
