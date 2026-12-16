@@ -185,6 +185,8 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
               intro: String? = null, introFrom: Long = 0L,
               /** A small live view (the tutorial's second Study): the ley line at these points, no text, no touch. */
               live: Long? = null,
+              /** Open on this Location's card, with [glowScene]'s Teleport button glowing (the Stay-here lesson). */
+              focus: Loc? = null, glowScene: String? = null,
               /** Ley lines connected since the last visit, oldest first: played as a short cinematic on the starry sky (Raphael, 2026-12-16). */
               cinematic: List<Loc> = emptyList(), onCinematicDone: () -> Unit = {}, onClose: () -> Unit) {
     /** Two views (Raphael, 2026-12-14): the painted map, or only the ley lines on a starry sky. */
@@ -211,7 +213,7 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
     val reached = World.reached(points)
     val next = World.next(points)
     val hereLoc = World.locOf(here) ?: World.HOME
-    var selected by remember { mutableStateOf<Loc?>(null) }
+    var selected by remember { mutableStateOf<Loc?>(focus) }
     var zoom by remember { mutableFloatStateOf(1f) }
     var pan by remember { mutableStateOf(Offset.Zero) }
     val measurer = rememberTextMeasurer()
@@ -239,8 +241,8 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
                     val minX = full.minOf { it.x }; val maxX = full.maxOf { it.x }
                     val minY = full.minOf { it.y }; val maxY = full.maxOf { it.y }
                     mid = Offset((minX + maxX) / 2f, (minY + maxY) / 2f)
-                    z = min(screen.width / (maxX - minX).coerceAtLeast(40f * k), screen.height / (maxY - minY).coerceAtLeast(40f * k)) * 0.6f
-                    z = z.coerceIn(1.5f, 8f)
+                    z = min(screen.width / (maxX - minX).coerceAtLeast(40f * k), screen.height / (maxY - minY).coerceAtLeast(40f * k)) * 0.9f
+                    z = z.coerceIn(2f, 12f)
                 }
                 pan = clampOff(Offset(screen.width / 2, screen.height / 2) - mid * z, z)
                 zoom = z
@@ -461,7 +463,7 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
                 Text("Walk and Study to grow it!", color = Turquoise, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 14.sp)
             }
         }
-        selected?.let { l -> LocationCard(save, l, l in reached, here, onTeleport, onDestination, Modifier.align(Alignment.BottomEnd).padding(10.dp)) }
+        selected?.let { l -> LocationCard(save, l, l in reached, here, onTeleport, onDestination, glowScene, Modifier.align(Alignment.BottomEnd).padding(10.dp)) }
     }
 }
 
@@ -480,7 +482,7 @@ private fun viewImage(ctx: android.content.Context, name: String): ImageBitmap? 
 }.getOrNull()?.also { thumbs[name] = it }
 
 @Composable
-private fun LocationCard(save: Save, l: Loc, open: Boolean, here: Place, onTeleport: (Place) -> Unit, onDestination: (Int) -> Unit, modifier: Modifier) {
+private fun LocationCard(save: Save, l: Loc, open: Boolean, here: Place, onTeleport: (Place) -> Unit, onDestination: (Int) -> Unit, glowScene: String?, modifier: Modifier) {
     val ctx = LocalContext.current
     Column(modifier.width(400.dp).heightIn(max = 330.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFFF3E2C0))
         .border(2.dp, HudGoldLine, RoundedCornerShape(14.dp)).verticalScroll(rememberScrollState()).padding(12.dp)) {
@@ -531,7 +533,7 @@ private fun LocationCard(save: Save, l: Loc, open: Boolean, here: Place, onTelep
                         isHere -> Text("Gogo is here", color = CallInk, fontSize = 13.sp)
                     }
                 }
-                if (isOpen && !isHere) ScrollButton("Teleport", main = true) { onTeleport(sd.place) }
+                if (isOpen && !isHere) ScrollButton("Teleport", main = true, glow = sd.place.id == glowScene) { onTeleport(sd.place) }
             }
         }
         Spacer(Modifier.height(6.dp))

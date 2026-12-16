@@ -152,7 +152,7 @@ fun GuideLesson(
                 face?.let { f ->
                     // Waist-up crop of Gogo, in a small round frame: she is the one speaking.
                     Canvas(Modifier.size(46.dp).clip(CircleShape).background(HudParch).border(1.5.dp, HudGoldLine, CircleShape)) {
-                        val srcH = (f.height * 0.5f).toInt().coerceAtLeast(1)
+                        val srcH = (f.height * portraitCrop(f, 0.5f) * (if (portraitCrop(f, 0.5f) == 1f) 0.62f else 1f)).toInt().coerceAtLeast(1)
                         val k = size.height / srcH
                         val w = f.width * k
                         drawImage(f, srcOffset = IntOffset(0, 0), srcSize = IntSize(f.width, srcH),

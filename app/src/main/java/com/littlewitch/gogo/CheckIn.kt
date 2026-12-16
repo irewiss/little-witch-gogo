@@ -139,10 +139,14 @@ private fun portraitFallback(expr: String): Pair<Anim, Int> = when (expr) {
     else -> Anim.CHEER to 3
 }
 
+/** Painted portraits are already waist-up, so they are drawn whole; sprite fallbacks are full-body frames and get cropped. */
+private val paintedPortraits = java.util.Collections.newSetFromMap(java.util.WeakHashMap<ImageBitmap, Boolean>())
+fun portraitCrop(f: ImageBitmap, spriteFrac: Float) = if (f in paintedPortraits) 1f else spriteFrac
+
 fun portrait(ctx: Context, expr: String): ImageBitmap? {
     val path = "portraits/$expr.webp"
     val has = runCatching { ctx.assets.list("portraits")?.contains("$expr.webp") == true }.getOrDefault(false)
-    if (has) return runCatching { loadAssetBitmap(ctx, path) }.getOrNull()
+    if (has) return runCatching { loadAssetBitmap(ctx, path) }.getOrNull()?.also { paintedPortraits.add(it) }
     val (anim, i) = portraitFallback(expr)
     return SpriteBank.frames(ctx, anim).getOrNull(i)
 }
@@ -170,7 +174,7 @@ fun DialogueScreen(beats: List<Dialogue.Beat>, bg: List<ImageBitmap>?, onDone: (
         face?.let { f ->
             Canvas(Modifier.fillMaxHeight().width(420.dp).align(Alignment.BottomStart)) {
                 // Waist up: the top 70% of the frame, scaled to the screen height.
-                val srcH = (f.height * 0.72f).roundToInt()
+                val srcH = (f.height * portraitCrop(f, 0.72f)).roundToInt()
                 val k = size.height * 1.05f / srcH
                 val w = f.width * k
                 drawImage(f, IntOffset(0, 0), IntSize(f.width, srcH),
