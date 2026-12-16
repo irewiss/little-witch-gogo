@@ -156,7 +156,7 @@ private fun DrawScope.fireflies(pts: List<Offset>, t: Float, seed: Int, k: Float
         val h = ((cycle * 7919 + i * 104729 + seed * 1299709) and 0x7fffffff) % 1000 / 1000f
         val c = pointAlong(pts, 0.08f + 0.84f * h)
         val ang = t * (1.4f + i * 0.3f) + i * 1.7f
-        val r = (9f + 4f * (i % 2)) * u
+        val r = (14f + 5f * (i % 2)) * u
         val p = Offset(c.x + kotlin.math.cos(ang) * r, c.y + sin(ang) * r * 0.7f)
         drawCircle(Brush.radialGradient(0f to FireflyGlow.copy(alpha = 0.95f * alpha), 0.35f to FireflyGlow.copy(alpha = 0.45f * alpha),
             1f to Color.Transparent, center = p, radius = 16f * u), 16f * u, p)
@@ -165,14 +165,40 @@ private fun DrawScope.fireflies(pts: List<Offset>, t: Float, seed: Int, k: Float
     }
 }
 
-/** A thin, very bright green line edged in black (Raphael, 2026-12-08), the same width on screen at any zoom. */
+/**
+ * A very bright green line edged in black inside a soft green glow, the same width on screen at any zoom.
+ * 2026-12-08: thin line, then 75% thicker. 2026-12-16 (Raphael): 1.8x thicker again, round bends (LeyRoutes smooths
+ * the route) and a wider, stronger glow. The glow is stacked wide strokes, faintest outside, drawn under the edge.
+ */
 private fun DrawScope.leyLine(pts: List<Offset>, k: Float, pulse: Float, zoom: Float = 1f) {
     if (pts.size < 2) return
     val path = Path().apply { moveTo(pts[0].x, pts[0].y); pts.drop(1).forEach { lineTo(it.x, it.y) } }
     val u = k / zoom
-    drawPath(path, Color.Black.copy(alpha = 0.85f), style = Stroke(11.4f * u, cap = StrokeCap.Round, join = StrokeJoin.Round))
-    drawPath(path, Ley.copy(alpha = 0.85f + 0.15f * pulse), style = Stroke(5.95f * u, cap = StrokeCap.Round, join = StrokeJoin.Round))
-    drawPath(path, LeyCore, style = Stroke(2.1f * u, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    fun stroke(w: Float) = Stroke(w * u, cap = StrokeCap.Round, join = StrokeJoin.Round)
+    val g = 0.8f + 0.2f * pulse
+    listOf(64f to 0.07f, 50f to 0.10f, 38f to 0.15f, 29f to 0.22f).forEach { (w, a) -> drawPath(path, Ley.copy(alpha = a * g), style = stroke(w)) }
+    drawPath(path, Color.Black.copy(alpha = 0.85f), style = stroke(15.6f))  // black edge 2.45 per side (halved, Raphael 2026-12-16)
+    drawPath(path, Ley.copy(alpha = 0.85f + 0.15f * pulse), style = stroke(10.7f))
+    drawPath(path, LeyCore, style = stroke(3.8f))
+}
+
+/**
+ * On-screen radius of a town medallion. It grows with the map as you zoom in, so the picture gets readable
+ * (Raphael, 2026-12-16), with a floor so it never shrinks below a tappable marker and a cap at 22% of the
+ * screen's short side so it never swallows the view. Past zoom ~2 it covers the painted star's ring (17 map px).
+ * Ley lines end at the town's centre and are drawn first, so the medallion always covers the line's end: the line
+ * looks plugged into its gold ring at any zoom.
+ */
+private fun DrawScope.townR(k: Float, zoom: Float) = min(max(38f * k, 17f * k * zoom), 0.22f * size.minDimension)
+
+private val GreyTown = androidx.compose.ui.graphics.ColorFilter.colorMatrix(androidx.compose.ui.graphics.ColorMatrix().apply { setToSaturation(0.15f) })
+
+/** A town medallion of radius [r] centred on [c]; [dim] = not reached yet (greyed). */
+private fun DrawScope.townIcon(img: ImageBitmap, c: Offset, r: Float, dim: Boolean = false) {
+    drawCircle(Color.Black.copy(alpha = 0.35f), r * 1.04f, c + Offset(0f, r * 0.06f))  // soft drop shadow
+    drawImage(img, IntOffset.Zero, IntSize(img.width, img.height), IntOffset((c.x - r).roundToInt(), (c.y - r).roundToInt()),
+        IntSize((2 * r).roundToInt(), (2 * r).roundToInt()), alpha = if (dim) 0.75f else 1f,
+        colorFilter = if (dim) GreyTown else null, filterQuality = FilterQuality.Low)
 }
 
 /**
@@ -199,6 +225,14 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
     var art by remember { mutableStateOf<Pair<ImageBitmap, ImageBitmap>?>(null) }
     LaunchedEffect(Unit) {
         art = withContext(Dispatchers.IO) { loadAssetBitmap(ctx, "map/map.webp") to loadAssetBitmap(ctx, "map/map_fog.webp") }
+    }
+    // Town medallions (Raphael, 2026-12-16): assets/map/towns/<Location id>.webp replace the painted star where they exist.
+    var towns by remember { mutableStateOf<Map<Int, ImageBitmap>>(emptyMap()) }
+    LaunchedEffect(Unit) {
+        towns = withContext(Dispatchers.IO) {
+            val have = ctx.assets.list("map/towns")?.toSet() ?: emptySet()
+            (1..24).mapNotNull { id -> "$id.webp".takeIf { it in have }?.let { id to loadAssetBitmap(ctx, "map/towns/$it") } }.toMap()
+        }
     }
     // Cinematic state: which new line is growing (-1 = none / finished) and how far (0..1), plus the fade back to the painted map.
     var cineIdx by remember { mutableStateOf(if (cinematic.isEmpty()) -1 else 0) }
@@ -338,11 +372,12 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
                             val pts = route(ml, leyOrigin(nx, reached).id, nx.id, World.leyFrac(points).coerceAtLeast(0.03f))
                             leyLine(pts, k * lw, pulse, zoom); fireflies(pts, t, nx.id + 50, k, zoom)
                             val tip = pts.last()
-                            val tr = (9f + 4f * pulse) * k / zoom
+                            val tr = (15f + 6f * pulse) * k / zoom
                             drawCircle(Color.Black.copy(alpha = 0.85f), tr * 0.62f, tip)
                             drawCircle(Brush.radialGradient(listOf(LeyCore, Ley, Ley.copy(alpha = 0f)), tip, tr), tr, tip)
                             val c = ml.o(nx.pos)
                             scale(1f / zoom, c) {
+                                towns[nx.id]?.let { townIcon(it, c, townR(k, zoom), dim = true) }
                                 drawCircle(Color(0xFF6E5A46).copy(alpha = 0.8f), 26f * k, c, style = Stroke(4f * k))
                                 val q = measurer.measure("?", TextStyle(color = Color(0xFF6E5A46), fontSize = 22.sp, fontWeight = FontWeight.Bold))
                                 drawText(q, topLeft = Offset(c.x - q.size.width / 2f, c.y - q.size.height / 2f))
@@ -352,11 +387,13 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
                             val c = ml.o(l.pos)
                             scale(1f / zoom, c) {
                                 drawCircle(Brush.radialGradient(listOf(RingGold.copy(alpha = 0.35f), Color.Transparent), c, 60f * k), 60f * k, c, blendMode = BlendMode.Screen)
-                                drawCircle(RingGold, 27f * k, c, style = Stroke(6f * k))
-                                if (save.destination == l.id) drawCircle(RingGold.copy(alpha = 0.4f + 0.6f * pulse), 38f * k, c, style = Stroke(3f * k))
+                                val icon = towns[l.id]
+                                val ir = if (icon != null) townR(k, zoom) else 27f * k
+                                if (icon != null) townIcon(icon, c, ir) else drawCircle(RingGold, 27f * k, c, style = Stroke(6f * k))
+                                if (save.destination == l.id) drawCircle(RingGold.copy(alpha = 0.4f + 0.6f * pulse), ir + 11f * k, c, style = Stroke(3f * k))
                                 val label = measurer.measure(l.name, TextStyle(color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp))
                                 val lx = c.x - label.size.width / 2f
-                                val ly = if (l.id == World.HOME.id && !routeDown) c.y + 32f * k else c.y - 32f * k - label.size.height - 4f
+                                val ly = if (l.id == World.HOME.id && !routeDown) c.y + ir + 5f * k else c.y - ir - 5f * k - label.size.height - 4f
                                 drawRoundRect(HudBrown.copy(alpha = 0.8f), Offset(lx - 8f, ly - 2f), Size(label.size.width + 16f, label.size.height + 4f),
                                     androidx.compose.ui.geometry.CornerRadius(10f, 10f))
                                 drawText(label, topLeft = Offset(lx, ly))
@@ -365,8 +402,10 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
                         // Gogo's head on the Location she is in.
                         if (gogoHead != null) {
                             val c0 = ml.o(hereLoc.pos)
-                            val r = 24f * k
-                            val center = Offset(c0.x, c0.y + 3f * k * sin(t * 2f) / zoom)
+                            val badge = hereLoc.id in towns  // on a medallion her head sits on its upper right, so the town stays readable
+                            val r = if (badge) 17f * k else 24f * k
+                            val off = if (badge) townR(k, zoom) * 0.72f / zoom else 0f
+                            val center = Offset(c0.x + off, c0.y - off + 3f * k * sin(t * 2f) / zoom)
                             scale(1f / zoom, center) {
                                 drawCircle(Color(0xFF2A1A2E), r, center)
                                 clipPath(Path().apply { addOval(androidx.compose.ui.geometry.Rect(center, r)) }) {
@@ -399,7 +438,7 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
                         if (cur != null) {
                             val pts = route(ml, leyOrigin(cur, reached).id, cur.id, cineGrow.value.coerceAtLeast(0.02f))
                             leyLine(pts, k, pulse, zoom)
-                            val tip = pts.last(); val tr = (11f + 4f * pulse) * k / zoom
+                            val tip = pts.last(); val tr = (19f + 6f * pulse) * k / zoom
                             if (cineGrow.value < 1f) drawCircle(Brush.radialGradient(listOf(LeyCore, Ley, Ley.copy(alpha = 0f)), tip, tr), tr, tip)
                             else fireflies(pts, t, cur.id, k, zoom)
                         }
@@ -409,9 +448,11 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
                             val s = if (l.id == cur?.id) cinePop.value.coerceAtLeast(0f) else 1f
                             scale(s / zoom, c) {
                                 drawCircle(Brush.radialGradient(listOf(RingGold.copy(alpha = 0.35f), Color.Transparent), c, 60f * k), 60f * k, c, blendMode = BlendMode.Screen)
-                                drawCircle(RingGold, 27f * k, c, style = Stroke(6f * k))
+                                val icon = towns[l.id]
+                                val ir = if (icon != null) townR(k, zoom) else 27f * k
+                                if (icon != null) townIcon(icon, c, ir) else drawCircle(RingGold, 27f * k, c, style = Stroke(6f * k))
                                 val label = measurer.measure(l.name, TextStyle(color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp))
-                                val lx = c.x - label.size.width / 2f; val ly = c.y - 32f * k - label.size.height - 4f
+                                val lx = c.x - label.size.width / 2f; val ly = c.y - ir - 5f * k - label.size.height - 4f
                                 drawRoundRect(HudBrown.copy(alpha = 0.8f), Offset(lx - 8f, ly - 2f), Size(label.size.width + 16f, label.size.height + 4f),
                                     androidx.compose.ui.geometry.CornerRadius(10f, 10f))
                                 drawText(label, topLeft = Offset(lx, ly))
