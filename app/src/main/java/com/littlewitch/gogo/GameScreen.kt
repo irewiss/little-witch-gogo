@@ -164,6 +164,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
     /** A rare reward's big moment (level-up, gift box, Pouic's 5th heart): title, lines, icon; then [celebrateThen]. */
     var celebrate by remember { mutableStateOf<Triple<String, List<String>, Int?>?>(null) }
     var celebrateThen by remember { mutableStateOf<(() -> Unit)?>(null) }
+    var celebrateSfx by remember { mutableStateOf<Int?>(null) }
     /** A small sparkle burst on screen (furniture placed, a snack given): where, how many sparkles, and a key to restart it. */
     var fx by remember { mutableStateOf<Triple<Offset, Int, Long>?>(null) }
     /** The tutorial step whose guided lesson window the player has already dismissed (its spotlight may stay). */
@@ -898,6 +899,18 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             if (study.state == Study.State.NONE) Row(Modifier.align(Alignment.BottomEnd).padding(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 // No Walk button: steps always count. A small step counter glows when a walk is waiting;
                 // tapping it shows the walk (Raphael, 2026-12-14).
+                // Furniture Gogo is building: always in view until it is revealed, so a craft never "disappears"
+                // (Raphael, build 387: "I don't see anything progressing"). Its ring fills with the walk; tap = what to do.
+                if (tut >= Tutorial.DONE) Recipes.byId(save.crafting)?.let { b ->
+                    val pend = Steps.pending(ctx)
+                    val ready = pend >= Game.WALK_MIN
+                    HudButton(if (ready) "${b.name} ready! ›" else "Building · ${pend.coerceAtLeast(0)}/${Game.WALK_MIN} steps",
+                        Modifier.align(Alignment.CenterVertically), glow = ready,
+                        icon = { BuildingIcon(b.icon, if (ready) 1f else pend.toFloat() / Game.WALK_MIN, it) }) {
+                        if (ready) { decorate = false; searching = false; tryCheckIn() }
+                        else toast = "Gogo is building the **${b.name}**. Walk **${Game.WALK_MIN} steps** or **Study 1 min** and it is ready!"
+                    }
+                }
                 if (tut >= Tutorial.DONE) {
                     val waiting = Steps.pending(ctx) >= Game.WALK_MIN
                     // Short labels: this row must end left of the Ley bar (layout rule, 2026-12-15).
@@ -1255,7 +1268,9 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                     else { save.notify = 1; Notify.schedule(ctx) }
                     changed()
                 },
-                onTestSteps = { Steps.addTest(ctx, save, 1_000); changed(); toast = "+1,000 test steps" },
+                // Like coming back from a real walk: close Settings and check in now (it only added pending steps, so nothing
+                // seemed to happen; Raphael, build 387).
+                onTestSteps = { Steps.addTest(ctx, save, 1_000); changed(); toast = "+1,000 test steps"; panel = ""; tryCheckIn() },
                 onFinishStudy = { Study.finishNow(ctx); study = Study.get(ctx); panel = ""; tryCheckIn() },
                 onNewGame = { save.wipe(); Steps.reset(ctx); Study.clear(ctx); study = Study.get(ctx); panel = ""; decorate = false; searching = false
                     changed(); play(Anim.WAVE); say("intro") { save.tutorial = Tutorial.STUDY; changed() } }) { panel = "" }
@@ -1334,6 +1349,11 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             CheckInScreen(r, bg, save) {
                 recap = null
                 changed()
+                // The furniture she built: its own big moment once the recap closes (a craft started earlier pays off now).
+                r.made?.let { m ->
+                    celebrateSfx = R.raw.sfx_make
+                    celebrate = Triple("**${m.name}** is ready!", listOf(if (r.isWalk) "Gogo built it during your Walk!" else "Gogo built it while you studied!", "→ Place it: **Menu → Decorate**."), m.icon)
+                }
                 if (save.tutorial == Tutorial.STUDY) {
                     // The first Study woke the Atelier's circle.
                     save.tutorial = Tutorial.RUNES; changed()
@@ -1481,7 +1501,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         }
         if (recap == null && vn == null) celebrate?.let { (title, lines, icon) ->
             androidx.compose.runtime.key(title, lines) {
-                CelebrateOverlay(title, lines, icon) { celebrate = null; val then = celebrateThen; celebrateThen = null; then?.invoke() }
+                CelebrateOverlay(title, lines, icon, sound = celebrateSfx ?: R.raw.sfx_spell) { celebrate = null; celebrateSfx = null; val then = celebrateThen; celebrateThen = null; then?.invoke() }
             }
         }
 

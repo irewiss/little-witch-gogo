@@ -5,6 +5,10 @@ import android.view.HapticFeedbackConstants
 import android.view.View
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -35,6 +39,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -132,7 +138,7 @@ fun MakeReveal(r: Recipe, pouic: Boolean = true, onDone: () -> Unit) {
             Text(rich(if (furniture) "Gogo will make the **${r.name}**!" else "**${r.name}** made!", HudCream, Gold),
                 fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 24.sp, textAlign = TextAlign.Center)
             Spacer(Modifier.height(4.dp))
-            Text(rich(if (furniture) "She builds it during your next **Walk** or **Study**." else (if (pouic) "Tap Gogo or Pouic to give it, or leave it in the **Pen**." else "Tap Gogo to give it, or leave it in the **Pen**."), HudCream, Gold),
+            Text(rich(if (furniture) "She builds it during your next **Walk** or **Study**.\n→ Walk **${Game.WALK_MIN} steps** or **Study 1 min**." else (if (pouic) "Tap Gogo or Pouic to give it, or leave it in the **Pen**." else "Tap Gogo to give it, or leave it in the **Pen**."), HudCream, Gold),
                 fontSize = 16.sp, textAlign = TextAlign.Center, modifier = Modifier.width(420.dp))
         }
     }
@@ -171,7 +177,7 @@ fun SparkBurst(modifier: Modifier, count: Int = 14, durationMs: Int = 900, onEnd
  * Tap closes it after a short lock (so the tap that caused it does not skip it); it closes by itself after 3.5 s.
  */
 @Composable
-fun CelebrateOverlay(title: String, lines: List<String>, icon: Int? = null, onDone: () -> Unit) {
+fun CelebrateOverlay(title: String, lines: List<String>, icon: Int? = null, sound: Int = R.raw.sfx_spell, onDone: () -> Unit) {
     val view = LocalView.current
     val done by rememberUpdatedState(onDone)
     val swell = remember { Animatable(0f) }
@@ -181,7 +187,7 @@ fun CelebrateOverlay(title: String, lines: List<String>, icon: Int? = null, onDo
     LaunchedEffect(Unit) {
         Sfx.play(R.raw.sfx_whoosh, 0.4f)
         swell.animateTo(1f, tween(420, easing = FastOutSlowInEasing))   // anticipation: the light gathers
-        Sfx.play(R.raw.sfx_spell, 0.7f); Sfx.play(R.raw.sfx_found, 0.6f)
+        Sfx.play(sound, 0.7f); Sfx.play(R.raw.sfx_found, 0.6f)
         Haptic.success(view)
         burst = true
         pop.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 360f))
@@ -209,5 +215,28 @@ fun CelebrateOverlay(title: String, lines: List<String>, icon: Int? = null, onDo
             Text(rich(title, HudCream, Gold), fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 36.sp, textAlign = TextAlign.Center)
             lines.forEach { Text(rich(it, HudCream, Gold), fontSize = 17.sp, textAlign = TextAlign.Center, modifier = Modifier.width(460.dp)) }
         }
+    }
+}
+
+
+/**
+ * The piece of furniture Gogo is building, for the HUD chip: its icon rocks gently (work in progress, never still, so
+ * the eye reads "something is happening"), a gold ring fills with [frac] (anticipation), and at 1 it bobs and glows.
+ */
+@Composable
+fun BuildingIcon(icon: Int, frac: Float, modifier: Modifier) {
+    val t = rememberInfiniteTransition(label = "build")
+    val rock by t.animateFloat(-7f, 7f, infiniteRepeatable(tween(700, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "rock")
+    val ready = frac >= 1f
+    Box(modifier, contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+            val w = size.minDimension * 0.12f
+            drawArc(Color(0x33000000), 0f, 360f, false, style = Stroke(w))
+            drawArc(if (ready) Color(0xFF7FE8D6) else Color(0xFFE0A93A), -90f, 360f * frac.coerceIn(0f, 1f), false, style = Stroke(w, cap = StrokeCap.Round))
+        }
+        Image(painterResource(icon), null, Modifier.fillMaxSize(0.72f).graphicsLayer {
+            rotationZ = if (ready) 0f else rock
+            val k = if (ready) 1f + 0.08f * (rock + 7f) / 14f else 1f; scaleX = k; scaleY = k
+        })
     }
 }
