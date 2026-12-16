@@ -156,7 +156,7 @@ private fun DrawScope.fireflies(pts: List<Offset>, t: Float, seed: Int, k: Float
         val h = ((cycle * 7919 + i * 104729 + seed * 1299709) and 0x7fffffff) % 1000 / 1000f
         val c = pointAlong(pts, 0.08f + 0.84f * h)
         val ang = t * (1.4f + i * 0.3f) + i * 1.7f
-        val r = (9f + 4f * (i % 2)) * u
+        val r = (14f + 5f * (i % 2)) * u
         val p = Offset(c.x + kotlin.math.cos(ang) * r, c.y + sin(ang) * r * 0.7f)
         drawCircle(Brush.radialGradient(0f to FireflyGlow.copy(alpha = 0.95f * alpha), 0.35f to FireflyGlow.copy(alpha = 0.45f * alpha),
             1f to Color.Transparent, center = p, radius = 16f * u), 16f * u, p)
@@ -165,14 +165,21 @@ private fun DrawScope.fireflies(pts: List<Offset>, t: Float, seed: Int, k: Float
     }
 }
 
-/** A thin, very bright green line edged in black (Raphael, 2026-12-08), the same width on screen at any zoom. */
+/**
+ * A very bright green line edged in black inside a soft green glow, the same width on screen at any zoom.
+ * 2026-12-08: thin line, then 75% thicker. 2026-12-16 (Raphael): 1.8x thicker again, round bends (LeyRoutes smooths
+ * the route) and a wider, stronger glow. The glow is stacked wide strokes, faintest outside, drawn under the edge.
+ */
 private fun DrawScope.leyLine(pts: List<Offset>, k: Float, pulse: Float, zoom: Float = 1f) {
     if (pts.size < 2) return
     val path = Path().apply { moveTo(pts[0].x, pts[0].y); pts.drop(1).forEach { lineTo(it.x, it.y) } }
     val u = k / zoom
-    drawPath(path, Color.Black.copy(alpha = 0.85f), style = Stroke(11.4f * u, cap = StrokeCap.Round, join = StrokeJoin.Round))
-    drawPath(path, Ley.copy(alpha = 0.85f + 0.15f * pulse), style = Stroke(5.95f * u, cap = StrokeCap.Round, join = StrokeJoin.Round))
-    drawPath(path, LeyCore, style = Stroke(2.1f * u, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    fun stroke(w: Float) = Stroke(w * u, cap = StrokeCap.Round, join = StrokeJoin.Round)
+    val g = 0.8f + 0.2f * pulse
+    listOf(64f to 0.07f, 50f to 0.10f, 38f to 0.15f, 29f to 0.22f).forEach { (w, a) -> drawPath(path, Ley.copy(alpha = a * g), style = stroke(w)) }
+    drawPath(path, Color.Black.copy(alpha = 0.85f), style = stroke(20.5f))
+    drawPath(path, Ley.copy(alpha = 0.85f + 0.15f * pulse), style = stroke(10.7f))
+    drawPath(path, LeyCore, style = stroke(3.8f))
 }
 
 /**
@@ -338,7 +345,7 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
                             val pts = route(ml, leyOrigin(nx, reached).id, nx.id, World.leyFrac(points).coerceAtLeast(0.03f))
                             leyLine(pts, k * lw, pulse, zoom); fireflies(pts, t, nx.id + 50, k, zoom)
                             val tip = pts.last()
-                            val tr = (9f + 4f * pulse) * k / zoom
+                            val tr = (15f + 6f * pulse) * k / zoom
                             drawCircle(Color.Black.copy(alpha = 0.85f), tr * 0.62f, tip)
                             drawCircle(Brush.radialGradient(listOf(LeyCore, Ley, Ley.copy(alpha = 0f)), tip, tr), tr, tip)
                             val c = ml.o(nx.pos)
@@ -399,7 +406,7 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
                         if (cur != null) {
                             val pts = route(ml, leyOrigin(cur, reached).id, cur.id, cineGrow.value.coerceAtLeast(0.02f))
                             leyLine(pts, k, pulse, zoom)
-                            val tip = pts.last(); val tr = (11f + 4f * pulse) * k / zoom
+                            val tip = pts.last(); val tr = (19f + 6f * pulse) * k / zoom
                             if (cineGrow.value < 1f) drawCircle(Brush.radialGradient(listOf(LeyCore, Ley, Ley.copy(alpha = 0f)), tip, tr), tr, tip)
                             else fireflies(pts, t, cur.id, k, zoom)
                         }
