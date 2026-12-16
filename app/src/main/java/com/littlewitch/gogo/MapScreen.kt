@@ -230,8 +230,8 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
                     val minX = full.minOf { it.x }; val maxX = full.maxOf { it.x }
                     val minY = full.minOf { it.y }; val maxY = full.maxOf { it.y }
                     mid = Offset((minX + maxX) / 2f, (minY + maxY) / 2f)
-                    z = min(screen.width / (maxX - minX).coerceAtLeast(40f * k), screen.height / (maxY - minY).coerceAtLeast(40f * k)) * 0.6f
-                    z = z.coerceIn(1.5f, 8f)
+                    z = min(screen.width / (maxX - minX).coerceAtLeast(40f * k), screen.height / (maxY - minY).coerceAtLeast(40f * k)) * 0.9f
+                    z = z.coerceIn(2f, 12f)
                 }
                 pan = clampOff(Offset(screen.width / 2, screen.height / 2) - mid * z, z)
                 zoom = z
