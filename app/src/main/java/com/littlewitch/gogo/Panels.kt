@@ -450,8 +450,8 @@ fun FurniturePick(save: Save, slot: Slot, onPick: (Recipe) -> Unit, onClose: () 
     Modal(onClose, width = 480.dp, height = 300.dp) {
         Title(slot.name)
         // The study desk only fits its own spot, and nothing else goes there.
-        val owned = Recipes.all.filter { it.kind == RecipeKind.FURNITURE && save.furniture(it.id) > 0 && ((it.id == "study_desk") == (slot.id == "desk")) }
-        if (owned.isEmpty()) Body("Nothing to place yet. Make furniture with Gogo!", center = true, modifier = Modifier.fillMaxWidth())
+        val owned = Recipes.all.filter { it.kind == RecipeKind.FURNITURE && save.furniture(it.id) > 0 && ((it.id == "study_desk") == (slot.id == "desk")) && (slot.id == "desk" || Furn.fits(it.id, slot.kind)) }
+        if (owned.isEmpty()) Body(if (slot.kind == SlotKind.WALL) "Nothing to hang yet. Make a hanging piece with Gogo!" else "Nothing to place yet. Make furniture with Gogo!", center = true, modifier = Modifier.fillMaxWidth())
         owned.forEach { r -> ItemRow(r.icon, r.name, "×${save.furniture(r.id)}", action = "Place", onAction = { onPick(r) }) }
     }
 }

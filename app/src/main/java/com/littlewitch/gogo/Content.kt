@@ -47,24 +47,50 @@ data class Recipe(
     val effect: String = "",
 )
 
+/** Where a piece of furniture can go: on the floor, on a shelf or ledge (small pieces), or hung on the wall. */
+enum class FurnSpot { FLOOR, SMALL, WALL }
+
+/** Furniture art (Raphael, 2026-12-16): where each piece goes and how tall it stands in painting pixels (Gogo is about 500). */
+object Furn {
+    private val spot = mapOf(
+        "star_easel" to FurnSpot.FLOOR, "crystal_bell" to FurnSpot.FLOOR, "kettle_stove" to FurnSpot.FLOOR, "lens_stand" to FurnSpot.FLOOR,
+        "pouic_basket" to FurnSpot.FLOOR, "cushion_pile" to FurnSpot.FLOOR,
+        "moss_pot" to FurnSpot.SMALL, "moon_lamp" to FurnSpot.SMALL,
+        "ribbon_garland" to FurnSpot.WALL, "herb_bundle" to FurnSpot.WALL, "shell_chime" to FurnSpot.WALL, "jar_shelf" to FurnSpot.WALL,
+    )
+    private val height = mapOf(
+        "star_easel" to 430f, "crystal_bell" to 340f, "kettle_stove" to 440f, "lens_stand" to 400f, "pouic_basket" to 170f, "cushion_pile" to 210f,
+        "moss_pot" to 200f, "moon_lamp" to 250f, "ribbon_garland" to 120f, "herb_bundle" to 230f, "shell_chime" to 280f, "jar_shelf" to 130f,
+    )
+    fun spot(id: String) = spot[id] ?: FurnSpot.FLOOR
+    /** Painted height of a piece, or null (the spot's own height). */
+    fun height(id: String): Float? = height[id]
+    /** Can [id] go in a slot of this kind? Floor spots take floor and small pieces, shelves only small ones, wall spots only hanging ones. */
+    fun fits(id: String, slot: SlotKind) = when (spot(id)) {
+        FurnSpot.FLOOR -> slot == SlotKind.FLOOR
+        FurnSpot.SMALL -> slot != SlotKind.WALL
+        FurnSpot.WALL -> slot == SlotKind.WALL
+    }
+}
+
 object Recipes {
     val all = listOf(
         // Gogo's study desk: tap it to choose a timed Study (Raphael, 2026-12-15). Art by Raphael (2026-12-15).
         Recipe("study_desk", "Study desk", RecipeKind.FURNITURE, R.drawable.furn_study_desk, mapOf("twig" to 2), 1),
         Recipe("firefly_lantern", "Firefly lantern", RecipeKind.FURNITURE, R.drawable.item_firefly_jar, mapOf("twig" to 2, "wick" to 1), 1),
-        Recipe("moss_pot", "Potted moss", RecipeKind.FURNITURE, R.drawable.item_moss, mapOf("moss" to 3, "pebble" to 1), 2),
-        Recipe("shell_chime", "Shell chime", RecipeKind.FURNITURE, R.drawable.item_snail_shell, mapOf("shell" to 3, "twig" to 1), 3),
-        Recipe("lens_stand", "Reading lens", RecipeKind.FURNITURE, R.drawable.item_reading_lens, mapOf("sea_glass" to 2, "twig" to 2), 4),
-        Recipe("ribbon_garland", "Ribbon garland", RecipeKind.FURNITURE, R.drawable.item_ribbon, mapOf("cloud_wool" to 2, "feather" to 2), 5),
-        Recipe("crystal_bell", "Crystal bell", RecipeKind.FURNITURE, R.drawable.item_temple_bell, mapOf("shard" to 2, "pebble" to 2), 6),
+        Recipe("moss_pot", "Potted moss", RecipeKind.FURNITURE, R.drawable.furn_moss_pot, mapOf("moss" to 3, "pebble" to 1), 2),
+        Recipe("shell_chime", "Shell chime", RecipeKind.FURNITURE, R.drawable.furn_shell_chime, mapOf("shell" to 3, "twig" to 1), 3),
+        Recipe("lens_stand", "Reading lens", RecipeKind.FURNITURE, R.drawable.furn_lens_stand, mapOf("sea_glass" to 2, "twig" to 2), 4),
+        Recipe("ribbon_garland", "Ribbon garland", RecipeKind.FURNITURE, R.drawable.furn_ribbon_garland, mapOf("cloud_wool" to 2, "feather" to 2), 5),
+        Recipe("crystal_bell", "Crystal bell", RecipeKind.FURNITURE, R.drawable.furn_crystal_bell, mapOf("shard" to 2, "pebble" to 2), 6),
         // Levels 8-20 (2026-12-15, loop fix 1). Placeholder icons until the furniture art (batch 2 of the art list).
-        Recipe("pouic_basket", "Pouic's basket", RecipeKind.FURNITURE, R.drawable.item_cutting_grove, mapOf("twig" to 3, "moss" to 2), 8),
-        Recipe("kettle_stove", "Kettle stove", RecipeKind.FURNITURE, R.drawable.item_tea_recipe, mapOf("pebble" to 3, "twig" to 2), 10),
-        Recipe("herb_bundle", "Hanging herbs", RecipeKind.FURNITURE, R.drawable.item_leaf, mapOf("leaf" to 3, "moonmint" to 2), 12),
-        Recipe("star_easel", "Star chart easel", RecipeKind.FURNITURE, R.drawable.item_map_corner, mapOf("twig" to 2, "notes" to 2, "ink" to 1), 14),
-        Recipe("cushion_pile", "Cushion pile", RecipeKind.FURNITURE, R.drawable.item_cloud_wool, mapOf("cloud_wool" to 3, "feather" to 2), 16),
-        Recipe("jar_shelf", "Crystal jar shelf", RecipeKind.FURNITURE, R.drawable.item_singing_shard, mapOf("shard" to 3, "sea_glass" to 2), 18),
-        Recipe("moon_lamp", "Moon lamp", RecipeKind.FURNITURE, R.drawable.item_crystal_moods, mapOf("shard" to 2, "spell_page" to 2, "wick" to 1), 20),
+        Recipe("pouic_basket", "Pouic's basket", RecipeKind.FURNITURE, R.drawable.furn_pouic_basket, mapOf("twig" to 3, "moss" to 2), 8),
+        Recipe("kettle_stove", "Kettle stove", RecipeKind.FURNITURE, R.drawable.furn_kettle_stove, mapOf("pebble" to 3, "twig" to 2), 10),
+        Recipe("herb_bundle", "Hanging herbs", RecipeKind.FURNITURE, R.drawable.furn_herb_bundle, mapOf("leaf" to 3, "moonmint" to 2), 12),
+        Recipe("star_easel", "Star chart easel", RecipeKind.FURNITURE, R.drawable.furn_star_easel, mapOf("twig" to 2, "notes" to 2, "ink" to 1), 14),
+        Recipe("cushion_pile", "Cushion pile", RecipeKind.FURNITURE, R.drawable.furn_cushion_pile, mapOf("cloud_wool" to 3, "feather" to 2), 16),
+        Recipe("jar_shelf", "Crystal jar shelf", RecipeKind.FURNITURE, R.drawable.furn_jar_shelf, mapOf("shard" to 3, "sea_glass" to 2), 18),
+        Recipe("moon_lamp", "Moon lamp", RecipeKind.FURNITURE, R.drawable.furn_moon_lamp, mapOf("shard" to 2, "spell_page" to 2, "wick" to 1), 20),
         // Snacks are kept, then given (loop fix 5): to Gogo for +20% on the next session, to Pouic for a heart,
         // or left in the Critter Pen to lure a new critter.
         Recipe("moonmint_tea", "Moonmint tea", RecipeKind.SNACK, R.drawable.item_moonmint, mapOf("moonmint" to 2), 1,
@@ -187,7 +213,8 @@ object World {
     fun xpFor(level: Int): Long = 50L * level * (level - 1)
 
     /** Decoration spots open with the Witchcraft level. */
-    val slotLevel = mapOf("mantel" to 1, "window" to 2, "floor_left" to 3, "desk" to 1, "floor_right" to 5)
+    val slotLevel = mapOf("mantel" to 1, "window" to 2, "floor_left" to 3, "desk" to 1, "floor_right" to 5,
+        "wall_a" to 3, "wall_b" to 5, "floor_far_left" to 6, "wall_c" to 9, "floor_far_right" to 12)
 
     /** Daily step milestones (concept v3): 1,000 "you went out!", 7,000 the "healthy day". */
     val MILESTONES = listOf(1_000L, 3_000L, 5_000L, 7_000L, 10_000L)

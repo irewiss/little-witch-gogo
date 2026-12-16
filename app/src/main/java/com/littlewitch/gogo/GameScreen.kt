@@ -501,6 +501,10 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
     var stand by remember { mutableStateOf<Pt?>(null) }
     val crystalImg = ImageBitmap.imageResource(R.drawable.item_first_crystal)
     val furnIcons = Recipes.all.associate { it.id to ImageBitmap.imageResource(it.icon) }
+    // Pouic's basket: while Gogo studies, Pouic sleeps in it (8 frames, 0.5 s each) instead of sitting by Gogo.
+    val basketPlaced = place.slots.any { save.placed(it.id) == "pouic_basket" }
+    val basketNap = save.pouic && basketPlaced && study.state != Study.State.NONE
+    val basketFrames = remember(basketPlaced) { if (basketPlaced) (1..8).map { loadAssetBitmap(ctx, "furn/pouic_basket/%02d.webp".format(it)) } else emptyList() }
 
     /** Gogo casts on the circle after the rune game (she is hidden while the circle is explained before it). */
     var casting by remember { mutableStateOf(false) }
@@ -623,7 +627,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
             val feetY = standAt?.y ?: place.gogoFeet.y
             fun DrawScope.bigFurniture(s: Slot, shadow: Boolean, body: Boolean) {
                 val furn = save.placed(s.id)?.let { furnIcons[it] } ?: return
-                val h = s.h * layout.scale; val w = h * furn.width / furn.height
+                val h = (Furn.height(save.placed(s.id) ?: "") ?: s.h) * layout.scale; val w = h * furn.width / furn.height
                 val c = layout.pt(s.at)
                 if (shadow) {
                     val sw = w * 1.04f; val sh = h * 0.2f
@@ -637,7 +641,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
             // Hidden while the tutorial explains the circle: the spotlight cut her in half (Raphael, 2026-12-15).
             // She comes back to cast the spell once the runes are drawn.
             val hideGogo = save.tutorial == Tutorial.RUNES && placing && !runeGame && !casting
-            drawScene(gogoLayout, b, tod, if (hideGogo) null else frame, sh?.first, t, companion = if (save.pouic) otterFrame else null,
+            drawScene(gogoLayout, b, tod, if (hideGogo) null else frame, sh?.first, t, companion = if (save.pouic && !basketNap) otterFrame else null,
                 companionAnim = os?.first, companionX = otterX - (gogoLayout.place.gogoFeet.x - place.gogoFeet.x), circleLit = if (placing) 0.5f + 0.5f * sin(t * 3f) else circleFrac * (0.3f + 0.1f * sin(t * 2f)), dusty = bgDusty, dustyA = dustA,
                 foreground = {
                     // Gogo and Pouic stand on the floor line: with their feet above the desk's base they are behind it.
@@ -654,9 +658,11 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                 // Decorations on their fixed spots.
                 place.slots.forEach { s ->
                     if (s.id == "desk") { bigFurniture(s, shadow = true, body = feetY >= s.at.y); return@forEach }
-                    val furn = save.placed(s.id)?.let { furnIcons[it] }
+                    val placedId = save.placed(s.id)
+                    // Pouic naps in her basket while Gogo studies.
+                    val furn = if (placedId == "pouic_basket" && basketNap && basketFrames.isNotEmpty()) basketFrames[((t * 2f).toInt()) % basketFrames.size] else placedId?.let { furnIcons[it] }
                     if (furn != null) {
-                        val h = s.h * layout.scale; val w = h * furn.width / furn.height
+                        val h = (Furn.height(placedId ?: "") ?: s.h) * layout.scale; val w = h * furn.width / furn.height
                         val c = layout.pt(s.at)
                         drawImage(furn, IntOffset.Zero, IntSize(furn.width, furn.height), IntOffset((c.x - w / 2).roundToInt(), (c.y - h).roundToInt()),
                             IntSize(w.roundToInt(), h.roundToInt()), filterQuality = FilterQuality.High)
