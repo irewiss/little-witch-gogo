@@ -183,11 +183,13 @@ private fun DrawScope.leyLine(pts: List<Offset>, k: Float, pulse: Float, zoom: F
 }
 
 /**
- * On-screen radius of a town medallion: never smaller than the painted star's ring under it (17 map px, its spikes may peek out like a compass behind it;
- * which grows with zoom), and never too small to read when zoomed out. Ley lines end at the town's centre and are
- * drawn first, so the medallion always covers the line's end: the line looks plugged into its gold ring at any zoom.
+ * On-screen radius of a town medallion. It grows with the map as you zoom in, so the picture gets readable
+ * (Raphael, 2026-12-16), with a floor so it never shrinks below a tappable marker and a cap at 22% of the
+ * screen's short side so it never swallows the view. Past zoom ~2 it covers the painted star's ring (17 map px).
+ * Ley lines end at the town's centre and are drawn first, so the medallion always covers the line's end: the line
+ * looks plugged into its gold ring at any zoom.
  */
-private fun townR(k: Float, zoom: Float) = max(34f * k, 17f * k * zoom)
+private fun DrawScope.townR(k: Float, zoom: Float) = min(max(38f * k, 17f * k * zoom), 0.22f * size.minDimension)
 
 private val GreyTown = androidx.compose.ui.graphics.ColorFilter.colorMatrix(androidx.compose.ui.graphics.ColorMatrix().apply { setToSaturation(0.15f) })
 
@@ -229,7 +231,7 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
     LaunchedEffect(Unit) {
         towns = withContext(Dispatchers.IO) {
             val have = ctx.assets.list("map/towns")?.toSet() ?: emptySet()
-            World.locations.mapNotNull { l -> "${l.id}.webp".takeIf { it in have }?.let { l.id to loadAssetBitmap(ctx, "map/towns/$it") } }.toMap()
+            (1..24).mapNotNull { id -> "$id.webp".takeIf { it in have }?.let { id to loadAssetBitmap(ctx, "map/towns/$it") } }.toMap()
         }
     }
     // Cinematic state: which new line is growing (-1 = none / finished) and how far (0..1), plus the fade back to the painted map.
