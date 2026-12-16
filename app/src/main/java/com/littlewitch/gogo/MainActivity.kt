@@ -19,9 +19,12 @@ class MainActivity : ComponentActivity() {
     /** Bumped on every resume, so the screen re-reads the step counters. */
     private val resumes = mutableIntStateOf(0)
     private val resumed = mutableStateOf(false)
+    /** The title screen: on a cold start only, never when the game comes back from the background. */
+    private val title = mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        title.value = savedInstanceState == null
         Crash.install(this)
         GameClock.init(this)
         WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -37,7 +40,10 @@ class MainActivity : ComponentActivity() {
                     while (true) { awaitPointerEvent(PointerEventPass.Initial); Touch.last = SystemClock.uptimeMillis() }
                 }
             }) {
-                GameScreen(resumes.intValue, resumed.value)
+                // The game loads under the title but counts as not resumed until it is gone (no check-in,
+                // Study or tutorial start hidden behind it).
+                GameScreen(resumes.intValue, resumed.value && !title.value, titleUp = title.value)
+                if (title.value) TitleScreen { title.value = false }
             }
         }
     }

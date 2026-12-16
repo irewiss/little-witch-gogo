@@ -127,7 +127,7 @@ private fun frameAt(anim: Anim, ms: Long): Int? {
 }
 
 @Composable
-fun GameScreen(resumes: Int, resumed: Boolean) {
+fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
     val ctx = LocalContext.current
     val activity = ctx as Activity
     val scope = rememberCoroutineScope()
@@ -437,8 +437,9 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         }
     }
 
-    // ---- Tutorial start (or its last step again, if the game was closed during it).
-    LaunchedEffect(Unit) {
+    // ---- Tutorial start (or its last step again, if the game was closed during it). Waits for the title screen.
+    LaunchedEffect(titleUp) {
+        if (titleUp) return@LaunchedEffect
         if (save.tutorial in 3..4) { save.tutorial = Tutorial.RUNES; changed() }  // old search steps
         if (save.tutorial == Tutorial.END) { delay(500); finishTutorial() }
         if (save.tutorial == Tutorial.INTRO) {
