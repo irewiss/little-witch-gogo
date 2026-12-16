@@ -157,6 +157,12 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
     var vn by remember { mutableStateOf<List<Dialogue.Beat>?>(null) }
     var vnThen by remember { mutableStateOf<(() -> Unit)?>(null) }
     var notice by remember { mutableStateOf<List<String>?>(null) }
+    val hv = LocalView.current
+    /** A rare reward's big moment (level-up, gift box, Pouic's 5th heart): title, lines, icon; then [celebrateThen]. */
+    var celebrate by remember { mutableStateOf<Triple<String, List<String>, Int?>?>(null) }
+    var celebrateThen by remember { mutableStateOf<(() -> Unit)?>(null) }
+    /** A small sparkle burst on screen (furniture placed, a snack given): where, how many sparkles, and a key to restart it. */
+    var fx by remember { mutableStateOf<Triple<Offset, Int, Long>?>(null) }
     /** The tutorial step whose guided lesson window the player has already dismissed (its spotlight may stay). */
     var guideDone by remember { mutableIntStateOf(-1) }
     /** First-use lessons after the tutorial (Guide.kt): targets register their bounds; a lesson is seen once its target is pressed. */
@@ -383,7 +389,9 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             if (study.state == Study.State.DONE) {
                 // Short hold so the Ley bar's last fill reads, then the check-in. A separate coroutine: this one is
                 // cancelled the moment the state turns DONE (studying becomes false).
-                play(Anim.CHEER); scope.launch { delay(STUDY_END_HOLD_MS); tryCheckIn() }; break
+                // A soft chime and the lightest tick: the phone may be on the table, so calm, but it should be heard.
+                play(Anim.CHEER); Sfx.play(R.raw.sfx_found, 0.35f); Haptic.tick(hv)
+                scope.launch { delay(STUDY_END_HOLD_MS); tryCheckIn() }; break
             }
         }
     }
@@ -645,6 +653,8 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             // Only then the next window (review 2026-12-16: the dialogue or "is open!" window used to hide it).
             revealing = true
             play(Anim.CHEER)
+            // The payoff lands with the dust: chime and a firm buzz at the moment the place comes back.
+            Sfx.play(R.raw.sfx_found, 0.8f); Haptic.success(hv)
             scope.launch {
                 delay(REVEAL_MS)
                 revealing = false
@@ -1223,9 +1233,13 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                     onCollect = { i ->
                         Goals.collect(ctx, save, i)?.let { r ->
                             changed()
-                            toast = "+${Goals.XP} XP · ${Game.findsText(r.finds)}" + (r.gift?.let { (s, f) ->
-                                " · Gift box: " + listOfNotNull(s?.name, f?.name).joinToString(" and ") } ?: "")
-                            play(Anim.CHEER)
+                            toast = "✓ **+${Goals.XP} XP** · ${Game.findsText(r.finds)}"
+                            play(Anim.CHEER); Sfx.play(R.raw.sfx_found, 0.6f); Haptic.success(hv)
+                            // The third goal of the day is the daily gift box: a rare payoff, so the big moment.
+                            r.gift?.let { (st, f) ->
+                                celebrate = Triple("**Gift box!**", listOf("Three goals done today!") + listOfNotNull(st?.let { "New sticker: **${it.name}**" }, f?.let { "Furniture: **${it.name}**" }),
+                                    st?.icon ?: f?.icon)
+                            }
                         }
                     },
                     onGo = { go -> panel = when (go) {
@@ -1246,7 +1260,9 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 FurniturePick(save, s, onPick = { r ->
                     save.place(s.id, r.id); save.bump("placed")
                     if (!save.placedOnce(r.id)) { save.markPlacedOnce(r.id); save.xp = save.xp + Xp.PLACE_NEW }
-                    panel = ""; changed(); play(Anim.CHEER); Sfx.play(R.raw.sfx_found)
+                    panel = ""; changed(); play(Anim.CHEER); Sfx.play(R.raw.sfx_found); Haptic.success(hv)
+                    // Sparkles where it lands: the eye goes to the new piece, not to Gogo.
+                    fx = Triple(layout.pt(Pt(s.at.x, s.at.y - s.h / 2)), 14, System.nanoTime())
                 }) { panel = "" }
             }
         }
@@ -1326,15 +1342,18 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             if (lv > shownLevel && save.tutorial >= Tutorial.DONE) {
                 val gifts = Game.payLevels(save)
                 shownLevel = lv
-                play(Anim.CELEBRATE); Sfx.play(R.raw.sfx_spell, 0.6f)
-                toast = "**Witchcraft level $lv!** " + (listOf(Levels.text(lv)).filter { it.isNotEmpty() } + gifts).joinToString(" · ")
-                levelHelp(lv)
+                play(Anim.CELEBRATE)
+                // A level is rare and earned: the big moment (sound and buzz are in the overlay). The "what is a level"
+                // window waits until it closes, so the two never stack.
+                celebrate = Triple("**Witchcraft level $lv!**", (listOf(Levels.text(lv)).filter { it.isNotEmpty() } + gifts), null)
+                celebrateThen = { levelHelp(lv) }
             }
         }
 
         // ---- A small walk: a short card, the finds pop in, no full check-in (loop fix 3).
         quickRecap?.let { q ->
-            Row(Modifier.align(Alignment.TopEnd).padding(top = 64.dp, end = 64.dp).clip(RoundedCornerShape(14.dp))
+            LaunchedEffect(q) { Haptic.tick(hv) }
+            Row(Modifier.align(Alignment.TopEnd).padding(top = 64.dp, end = 64.dp).slideIn(q).clip(RoundedCornerShape(14.dp))
                 .background(HudParch.copy(alpha = 0.97f)).border(2.dp, HudGoldLine, RoundedCornerShape(14.dp))
                 .padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column {
@@ -1372,9 +1391,14 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             snacks.forEach { r ->
                                 HudButton("×${save.snacks(r.id)}", icon = { Image(painterResource(r.icon), r.name, it) }) {
-                                    Game.give(save, r.id, who)?.let { toast = it }
+                                    Game.give(save, r.id, who)?.let { msg ->
+                                        // Pouic's 5th heart is a small milestone: it gets the big moment, not a toast.
+                                        if (msg.startsWith("Pouic loves you!")) celebrate = Triple("**Pouic loves you!**", listOf(msg.removePrefix("Pouic loves you! ")), null)
+                                        else toast = msg
+                                    }
                                     if (who == "pouic") { otterAnim = Anim.POUIC_EAT; otterT0 = t } else play(Anim.CHEER)
-                                    Sfx.play(R.raw.sfx_found, 0.6f); gift = null; changed()
+                                    Sfx.play(R.raw.sfx_found, 0.6f); Haptic.tick(hv); gift = null; changed()
+                                    fx = Triple(at, 10, System.nanoTime())
                                 }
                             }
                         }
@@ -1394,9 +1418,23 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
 
         toast?.let {
             Text(rich(it, HudBrown), fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp,
-                modifier = Modifier.align(Alignment.TopEnd).padding(top = 64.dp, end = 72.dp).widthIn(max = 340.dp).clip(RoundedCornerShape(14.dp))
+                modifier = Modifier.align(Alignment.TopEnd).padding(top = 64.dp, end = 72.dp).slideIn(it).widthIn(max = 340.dp).clip(RoundedCornerShape(14.dp))
                     .clickable { toast = null }
                     .background(HudParch.copy(alpha = 0.97f)).border(2.dp, HudGoldLine, RoundedCornerShape(14.dp)).padding(horizontal = 16.dp, vertical = 6.dp))
+        }
+
+        // ---- Sparkles (furniture placed, a snack given), then the big moment of a rare reward, over everything but the runes.
+        fx?.let { (at, n, k) ->
+            val d = LocalDensity.current
+            androidx.compose.runtime.key(k) {
+                SparkBurst(Modifier.offset { IntOffset((at.x - with(d) { 90.dp.toPx() }).toInt(), (at.y - with(d) { 90.dp.toPx() }).toInt()) }.size(180.dp),
+                    count = n) { if (fx?.third == k) fx = null }
+            }
+        }
+        if (recap == null && vn == null) celebrate?.let { (title, lines, icon) ->
+            androidx.compose.runtime.key(title, lines) {
+                CelebrateOverlay(title, lines, icon) { celebrate = null; val then = celebrateThen; celebrateThen = null; then?.invoke() }
+            }
         }
 
         // ---- The rune mini-game covers everything (HUD included) while it is open; when the line closes, the circle wakes.
@@ -1407,3 +1445,12 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
 
 /** How long a short hint stays: 1 s per 15 characters of text (bold marks not counted), 4 s at least. */
 fun readMs(text: String): Long = maxOf(4_000L, text.replace("**", "").length * 1_000L / 15)
+
+/** Small news slides down into place and fades in (a calm entrance for things seen many times a day). */
+@Composable
+fun Modifier.slideIn(key: Any): Modifier {
+    val a = remember(key) { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(key) { a.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.75f, stiffness = 500f)) }
+    val dy = with(LocalDensity.current) { 14.dp.toPx() }
+    return this.graphicsLayer { translationY = -dy * (1f - a.value); alpha = a.value.coerceIn(0f, 1f) }
+}
