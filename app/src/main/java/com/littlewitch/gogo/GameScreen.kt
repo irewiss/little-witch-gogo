@@ -957,9 +957,21 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
             panel == "menu" -> MenuPanel({ id -> panel = ""; if (id == "decorate") decorate = true else panel = id }) { panel = "" }
             panel.startsWith("mapIntro:") -> MapScreen(save, place, onTeleport = {}, onDestination = {},
                 intro = "Your Study gathered **Ley energy**!\nIt grows the **ley line** toward **Mouhtsue**.\n→ Walk or study to open new places!",
-                introFrom = panel.removePrefix("mapIntro:").toLongOrNull() ?: 0L) { panel = ""; save.p.edit().putBoolean("mapHelp", true).apply(); finishTutorial() }
+                introFrom = panel.removePrefix("mapIntro:").toLongOrNull() ?: 0L) {
+                    panel = ""; save.p.edit().putBoolean("mapHelp", true).apply()
+                    // The tutorial already showed this line growing: no cinematic for it later.
+                    save.p.edit().putInt("leySeen", World.reached(maxOf(save.points, Tutorial.ARRIVAL.reachAt)).size).apply(); finishTutorial() }
             panel == "map" -> {
-                LaunchedEffect(Unit) {
+                // Ley lines connected since the last visit play first, one after the other; the lessons wait until it ends.
+                val cine = remember {
+                    val all = World.reached(save.points)
+                    val seen = save.p.getInt("leySeen", -1).let { if (it < 0) all.size else it }
+                    if (save.tutorial >= Tutorial.DONE) all.drop(seen) else emptyList()
+                }
+                var cineDone by remember { mutableStateOf(cine.isEmpty()) }
+                LaunchedEffect(Unit) { save.p.edit().putInt("leySeen", World.reached(save.points).size).apply() }
+                LaunchedEffect(cineDone) {
+                    if (!cineDone) return@LaunchedEffect
                     if (!save.p.getBoolean("mapHelp", false)) {
                         save.p.edit().putBoolean("mapHelp", true).apply()
                         notice = listOf(
@@ -979,6 +991,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                 // Stay-here path: the Map opens on that Scene's Location, its Teleport button glowing.
                 val stayId = save.p.getString("stayTo", null)?.takeIf { !gSeen("stay") && it != place.id }
                 MapScreen(save, place, onTeleport = { teleport(it) }, focus = stayId?.let { Places.byId(it) }?.let { World.locOf(it) }, glowScene = stayId,
+                cinematic = cine, onCinematicDone = { cineDone = true },
                 onDestination = { id -> save.destination = id; changed(); toast = "Walks now go to ${World.loc(id)?.name}." }) { panel = "" }
             }
             panel == "craft" -> CraftPanel(save, ver, spot = { id -> if (id == "study_desk") Modifier.spot("deskMake") else Modifier }, onCraft = { r ->
