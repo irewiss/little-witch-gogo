@@ -35,6 +35,8 @@ data class Recap(
     val gifts: List<String> = emptyList(),
     /** A small walk with no news: a short toast instead of the full recap (loop fix 3). */
     val quick: Boolean = false,
+    /** Seconds of Study, for a session under a minute (the tutorial's 15 s, a circle filled in 40 s). */
+    val studySec: Int = 0,
 ) {
     val isWalk get() = walkSteps > 0
 }
@@ -223,22 +225,24 @@ object Game {
         critter?.let { beats += Dialogue.block(ctx, "critter_joins", tokens + ("critter" to it.name)) }
         if (!tutorial) {
             newLocs.forEach { l -> beats += Dialogue.block(ctx, "arrive", tokens + ("location" to l.name)); save.setArrived(l.id) }
-            sensed.forEach { s -> beats += Dialogue.block(ctx, "sense", tokens + ("scene" to s.place.name)); save.setSensedSeen(s.place.id) }
+            sensed.forEach { s -> beats += Dialogue.block(ctx, "sense", tokens + ("scene" to s.place.inText)); save.setSensedSeen(s.place.id) }
         }
 
         val title = buildString {
             if (steps > 0) append("Walk: ${"%,d".format(steps)} steps toward ${target.name}")
-            if (steps > 0 && studyMin > 0) append(" · ")
+            if (steps > 0 && studyDone) append(" · ")
             if (studyMin > 0) append("Study: $studyMin min")
+            else if (studyDone) append("Study: ${studyMs / 1_000L} s")
         }
-        save.addLog(title, "+${"%,d".format(points)} points · found ${findsText(finds)}" + (made?.let { " · made a ${it.name}" } ?: ""))
+        save.addLog(title, "+${"%,d".format(points)} Ley energy · found ${findsText(finds)}" + (made?.let { " · made a ${it.name}" } ?: ""))
 
         val allMs = ms + missed
         val quick = !tutorial && !welcomeBack && steps in WALK_MIN until QUICK_MAX && !studyDone && levelAfter == levelBefore &&
             newLocs.isEmpty() && sensed.isEmpty() && made == null && !pouicNew && sticker == null && allMs.isEmpty() && critter == null && gifts.isEmpty()
         return Recap(steps, studyMin, studyDone && study.unbroken, studyDone && study.elapsedMs >= study.totalMs, points, dayOne, boosted,
             finds, allMs, sticker, made, levelBefore, levelAfter, if (tutorial) emptyList() else newLocs, if (tutorial) emptyList() else sensed,
-            target.id, beats, pouic = steps > 0 && save.pouic, xp = xp, critter = critter, gifts = gifts, quick = quick)
+            target.id, beats, pouic = steps > 0 && save.pouic, xp = xp, critter = critter, gifts = gifts, quick = quick,
+            studySec = (studyMs / 1_000L).toInt())
     }
 
     // ---- Witchcraft levels (loop fix 1): every level up to 20 gives something; the gifts are handed out once.
@@ -274,7 +278,7 @@ object Game {
         if (save.giftsToday() < Xp.GIFTS_A_DAY) save.xp = save.xp + Xp.GIFT
         save.bumpGifts()
         return when (to) {
-            "gogo" -> { save.boost = true; "Gogo loved the ${r.name}! Your next Walk or Study gives **20%** more." }
+            "gogo" -> { save.boost = true; "Gogo loved the ${r.name}! Your next Walk or Study gives **20%** more **Ley energy**." }
             "pouic" -> {
                 save.pouicHearts = save.pouicHearts + 1
                 if (save.pouicHearts % 5 == 0) {

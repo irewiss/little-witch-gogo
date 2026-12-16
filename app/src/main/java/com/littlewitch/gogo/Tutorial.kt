@@ -1,10 +1,10 @@
 package com.littlewitch.gogo
 
 /**
- * The first session, about 3 minutes (concept v3): Gogo waves and explains the crystal eye; a 1-minute Study; the
- * first hidden-crystal search in the Atelier, which opens the Glowing Cave; one piece of furniture to place; then
- * "Go for a walk, or come study with me!" and the ley line reaches Mouhtsue. Everything else is taught the first
- * time it comes up.
+ * The first session, about 3 minutes: Gogo waves and explains the crystal eye; a 15-second Study charges the dusty
+ * Atelier's magic circle; the player draws its runes, the dust blows away and the Glowing Cave opens; a 1-minute Study
+ * grows the ley line to Mouhtsue; then "Go for a walk, or come study with me!". Everything else is taught the first
+ * time it comes up (GameScreen's first-use lessons).
  */
 object Tutorial {
     // Raphael, 2026-12-15: the Atelier starts dusty. Study 30 s wakes its magic circle; the player draws through its
@@ -33,12 +33,13 @@ object Tutorial {
         )
         RUNES -> listOf(
             "The **magic circle** woke up!",
-            "**Red crystals** sleep in its **runes**.",
+            "Connect its **runes** to restore the **Atelier**.",
             "→ Tap the glowing circle.",
         )
         STUDY2 -> listOf(
             "The **Glowing Cave** is open!",
-            "More **Ley energy** grows the **ley line**.",
+            // Says what this Study does: the map top right shows the line growing (review 2026-12-16).
+            "Now **Ley energy** grows the **ley line** to **Mouhtsue**.",
             "→ Put your phone down for 1 minute.",
         )
         else -> null
@@ -51,7 +52,8 @@ object Tutorial {
     /** Played by themselves during the first Study (no taps), over the magnified Ley bar. */
     val CHARGE_LINES = listOf(
         "Look what happens when you put your phone down!",
-        "Gogo is charging up **Ley energy** and reviving the **ley lines**!",
+        // Raphael's line, lightly fixed (review 2026-12-16): this Study fills the circle's bar, not the ley lines.
+        "Gogo is charging up **Ley energy** to wake the **magic circle**!",
         "→ Wait until the **Ley bar** fills up.",
     )
     /** The first Study's lesson plays its lines by themselves: the first one already says not to touch the phone. */
@@ -82,30 +84,36 @@ object Tutorial {
     /** Time between two of those lines. */
     const val CHARGE_LINE_MS = 4_500L
 
+    /** A place's name with its key word in bold: "The **Lantern Grove**". */
+    fun bold(p: Place): String = if (p.name.startsWith("The ")) "The **${p.name.removePrefix("The ")}**" else "**${p.name}**"
+
     /** Damage by kind of Scene (Raphael, 2026-12-09): indoor = dust and rubble, the Grove = wilted, outdoor = ash. */
     fun damage(p: Place): String = when (p.id) {
-        "cave", "observatory", "caravan", "grand_library", "galaxy" -> "It is full of **dust** and **rubble**."
-        "grove" -> "Its plants have **wilted**."
-        else -> "It is covered in **ash**."
+        "cave", "observatory", "caravan", "grand_library", "galaxy" -> "${bold(p)} is full of **dust** and **rubble**."
+        "grove" -> "${bold(p)} has **wilted**."
+        else -> "${bold(p)} is covered in **ash**."
     }
 
-    /** The Scene lesson, the first time Gogo stands in a Scene whose circle sleeps. One fact per line. */
+    /**
+     * The Scene lesson, the first time Gogo stands in a place whose circle sleeps. One fact per line, 4 lines (review
+     * 2026-12-16: it had 6). Players see "places" (the map's word), so "Scene" stays out of the text. The name card
+     * already showed where we are; the next place it opens is announced when it opens.
+     */
     fun sceneLines(p: Place, min: Long, steps: Long) = listOf(
-        "This is the **${p.name.removePrefix("The ")}**, a **Scene**.",
         damage(p),
-        "Wake its **magic circle** to **restore** it!",
-        "**Study** here **$min min**, or **walk ${"%,d".format(steps)} steps**.",
-        "A restored Scene opens the **next Scene**.",
-        "→ Put your phone down: Gogo studies here.",
+        "Wake its **magic circle** to restore it!",
+        "It needs **$min min** of **Study** here, or a walk of **${"%,d".format(steps)} steps**.",
+        "→ Put your phone down. Gogo will study here.",
     )
 
-    /** The big walking lesson (Raphael, 2026-12-15), over Gogo and Pouic walking on a Trail. */
-    fun walkLines(hasPouic: Boolean) = listOfNotNull(
-        "Gogo loves to **walk** with you!",
-        "Your **steps** count, even when the app is closed.",
-        "Walking gives **twice** the **Ley energy** of Study!",
+    /** The big walking lesson (Raphael, 2026-12-15), over Gogo and Pouic walking on a Trail. The objective names the
+     *  control that is lit (the step counter); it opens the walk window, where step counting is switched on. */
+    fun walkLines(hasPouic: Boolean, studyEqual: Boolean) = listOfNotNull(
+        "Gogo loves to **walk** with you! Your **steps** count, even with the game closed.",
+        // Not true with "Study pays the same as walking" on.
+        if (!studyEqual) "Walking gives **twice** the **Ley energy** of Study." else null,
+        "Back home, she shows you her **walk** and her **finds**.",
         if (!hasPouic) "Your first walk brings **Pouic** the otter home!" else null,
-        "Come back after: Gogo shows you her **walk** and her **finds**.",
-        "→ Tap your steps to walk with Gogo.",
+        "→ Tap your step counter.",
     )
 }

@@ -63,7 +63,7 @@ object Haptic {
  * Timing: 0.55 s gather, then the pop. Anything longer than ~2 s before the result shows starts to feel slow.
  */
 @Composable
-fun MakeReveal(r: Recipe, onDone: () -> Unit) {
+fun MakeReveal(r: Recipe, pouic: Boolean = true, onDone: () -> Unit) {
     val view = LocalView.current
     val done by rememberUpdatedState(onDone)
     val gather = remember { Animatable(0f) }   // 0 -> 1: ingredients fly in
@@ -130,7 +130,7 @@ fun MakeReveal(r: Recipe, onDone: () -> Unit) {
             Text(rich(if (furniture) "Gogo will make the **${r.name}**!" else "**${r.name}** made!", HudCream, Gold),
                 fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 24.sp, textAlign = TextAlign.Center)
             Spacer(Modifier.height(4.dp))
-            Text(rich(if (furniture) "She builds it during your next **Walk** or **Study**." else "Tap Gogo or Pouic to give it, or leave it in the **Pen**.", HudCream, Gold),
+            Text(rich(if (furniture) "She builds it during your next **Walk** or **Study**." else (if (pouic) "Tap Gogo or Pouic to give it, or leave it in the **Pen**." else "Tap Gogo to give it, or leave it in the **Pen**."), HudCream, Gold),
                 fontSize = 16.sp, textAlign = TextAlign.Center, modifier = Modifier.width(420.dp))
         }
     }

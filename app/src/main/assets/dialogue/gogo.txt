@@ -13,7 +13,8 @@
 # WORDS THE GAME FILLS IN
 #   {steps}  steps walked     {minutes}  minutes studied
 #   {place}  where she went   {finds}    what she found, e.g. "3 twigs and a feather"
-#   {scene}  a Scene's name   {location} a Location's name   {item}  something she made
+#   {scene}  a place's name, written for the middle of a sentence: "the Glowing Cave"
+#   {location} a town's name, e.g. Mouhtsue          {item}  something she made
 #
 # Several blocks with the same name: the game picks one at random each time (good for walk_back, study_back).
 # Every line below in [brackets] is a placeholder that says what goes there. Replace it with your line.
@@ -28,20 +29,24 @@
 - [Gogo's reaction to answer 1]
 ? [Player answer 2, e.g. friendly]
 - [Gogo's reaction to answer 2]
-[She asks the player to study with her for a minute.]
+[She asks the player to put the phone down so she can study. (This first Study lasts 15 seconds.)]
 
 === tutorial_study_back
 (happy)
-[After the 1-minute Study: she is pleased, she worked on something.]
+# Plays after BOTH tutorial Studies (15 seconds, then 1 minute): keep it general.
+[After a short Study: she is pleased, she worked on something.]
 
 === tutorial_sense
 (surprised)
 [The Atelier is dusty and abandoned. The Study woke its magic circle: red crystals sleep in its runes. She asks the player to draw a line through them.]
+# The lesson right after this says "Connect its runes to restore the Atelier. → Tap the glowing circle." Your lines can stay on the feeling; the lesson gives the instruction.
 
 === tutorial_circle
 (thinking)
-[The circle wakes, the dust blows away, and the portal to the Glowing Cave opens. One more Study will open the ley line to Mouhtsue.]
+# Plays once the dust has blown away (the player has just watched the Atelier come back).
+[The Atelier is clean again, and the way to the Glowing Cave is open. One more Study will open the ley line to Mouhtsue.]
 
+# Not used any more (the lantern step was dropped). Kept in case it comes back.
 === tutorial_lantern
 (cheeky)
 [She made a little lantern for the Atelier and wants the player to pick its spot.]
@@ -68,7 +73,7 @@ Go for a walk, or come study with me!
 
 === sense
 (surprised)
-[She can feel red crystals in {scene}! She wants to look there.]
+[The magic circle in {scene} is awake! She wants to go there and draw its runes.]
 
 === arrive
 (happy)
@@ -82,6 +87,7 @@ Go for a walk, or come study with me!
 (happy)
 [She made the {item} during the session and is proud of it.]
 
+# Not used any more (the crystal search was replaced by the runes).
 === search_done
 (happy)
 [All the crystals are found. They go on the magic circle.]
