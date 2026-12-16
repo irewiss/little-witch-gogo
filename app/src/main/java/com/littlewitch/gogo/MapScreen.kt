@@ -527,9 +527,11 @@ private fun LocationCard(save: Save, l: Loc, open: Boolean, here: Place, onTelep
                     Text(if (isOpen) sd.place.name else "Locked place", color = Parch.Ink.copy(alpha = if (isOpen) 1f else 0.6f),
                         fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                     when {
-                        !isOpen && opener != null -> Text(rich("Opens when the **magic circle** of ${opener.place.name} wakes."), fontSize = 13.sp, lineHeight = 15.sp)
+                        // "restored", the word the lessons use for a place whose runes are drawn (review 2026-12-16).
+                        !isOpen && opener != null -> Text(rich("Opens when " + Tutorial.bold(opener.place).replaceFirst("The ", "the ") + " is restored."), fontSize = 13.sp, lineHeight = 15.sp)
                         sensed -> Text("Its magic circle is awake!", color = CrystalRed, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                        waits -> Text(rich("**Magic circle** ${100 * save.charge(sd.place.id) / World.charge(sd.place.id).coerceAtLeast(1)}%: study or walk from here"), fontSize = 13.sp, lineHeight = 15.sp)
+                        waits -> Text(rich("**Magic circle** ${100 * save.charge(sd.place.id) / World.charge(sd.place.id).coerceAtLeast(1)}%: " +
+                            if (isHere) "**Study** or walk here to wake it." else "teleport there, then **Study** or walk."), fontSize = 13.sp, lineHeight = 15.sp)
                         isHere -> Text("Gogo is here", color = CallInk, fontSize = 13.sp)
                     }
                 }

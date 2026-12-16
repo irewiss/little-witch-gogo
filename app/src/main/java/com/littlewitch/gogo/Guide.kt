@@ -83,6 +83,9 @@ import kotlinx.coroutines.withContext
  * @param autoMs the lines come by themselves, one every [autoMs] ms, with no tap and no closing button (the
  *   player has been told to leave the phone alone); taps go through to the game
  * @param gate with [autoMs]: the next line also waits until this is true (the phone lies still)
+ * @param holeTaps taps inside the lit opening reach the game (the target can be pressed). False when the opening only
+ *   shows something (the Scene lesson's sleeping circle): there a tap is "next line", like anywhere else. Gogo stands
+ *   in that circle, and taps going through poked her and opened her snack bubble (Raphael, 2026-12-16, Lantern Grove).
  */
 @Composable
 fun GuideLesson(
@@ -101,6 +104,7 @@ fun GuideLesson(
     width: Dp? = null,
     /** Drawn under the lines, across the window (the walking lesson's Trail). */
     footer: (@Composable (allShown: Boolean) -> Unit)? = null,
+    holeTaps: Boolean = true,
     onClosed: () -> Unit,
 ) {
     val ctx = LocalContext.current
@@ -140,7 +144,7 @@ fun GuideLesson(
     // RULE (Raphael, 2026-12-15): the lit target always works, even while the window is still open. A player who
     // does what the objective says (taps the target) goes straight on; taps anywhere else show the next line.
     Box(Modifier.fillMaxSize()
-        .then(if (!tapNext || hole != null) Modifier else Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { next() })) {
+        .then(if (!tapNext || (hole != null && holeTaps)) Modifier else Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { next() })) {
         // No target: no dim either (a dark screen looked broken, Raphael 2026-12-15).
         if (hole != null) Veil(hole, blockOutside = tapNext, oval = oval, onOutside = next)
         ScrollWindow(Modifier.align(align).padding(horizontal = 8.dp, vertical = 6.dp)

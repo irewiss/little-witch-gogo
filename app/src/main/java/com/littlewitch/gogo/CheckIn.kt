@@ -243,18 +243,26 @@ fun RewardScreen(recap: Recap, save: Save, onDone: () -> Unit) {
                 val how = buildList {
                     if (recap.isWalk) add("${"%,d".format(recap.walkSteps)} steps")
                     if (recap.studyMin > 0) add("${recap.studyMin} min of Study")
+                    // Under a minute (the tutorial's 15 s, a circle filled in 40 s): seconds, not an empty "→ +37".
+                    else if (recap.studySec > 0) add("${recap.studySec} s of Study")
                 }.joinToString(" · ")
                 Body("$how → **+${"%,d".format(recap.points)} Ley energy**" +
                     (if (recap.dayOne) " (day one counts ×3!)" else "") + (if (recap.boosted) " (+20% snack)" else ""), center = true)
                 Spacer(Modifier.height(6.dp))
-                if (next != null) {
+                // A town reached by this very check-in is the news (the tutorial's second Study reaches Mouhtsue):
+                // the bar must not jump to the next town as if nothing happened (review 2026-12-16).
+                val reachedNow = World.reached(save.points).filter { it !in World.reached(save.points - recap.points) }
+                if (reachedNow.isNotEmpty()) {
+                    Body("The ley line reached **${reachedNow.last().name}**!", center = true, size = 15)
+                    GoldBar(1f, BarColor.TEAL, Modifier.width(300.dp), height = 12.dp)
+                } else if (next != null) {
                     Body("Ley energy grows the ley line to **${next.name}**", center = true, size = 15)
                     GoldBar(World.leyFrac(save.points), BarColor.TEAL, Modifier.width(300.dp), height = 12.dp)
                 } else Body("The ley lines reached the wall of red crystal. More soon!", center = true, size = 15)
                 Spacer(Modifier.height(6.dp))
                 val lv = save.level
                 Body(if (recap.levelAfter > recap.levelBefore) "**Witchcraft level ${recap.levelAfter}!** " + Levels.text(recap.levelAfter)
-                    else "Witchcraft level $lv · **+${recap.xp}**", center = true, size = 15)
+                    else "Witchcraft level $lv · **+${recap.xp} XP**", center = true, size = 15)
                 GoldBar(((save.xp - World.xpFor(lv)).toFloat() / (World.xpFor(lv + 1) - World.xpFor(lv))), BarColor.LILAC,
                     Modifier.width(300.dp), height = 10.dp)
                 Spacer(Modifier.height(8.dp))

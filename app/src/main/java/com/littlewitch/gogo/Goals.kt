@@ -18,7 +18,8 @@ object Goals {
             Kind.STUDY -> "Study for $target minutes"
             Kind.CRAFT -> "Make something with Gogo"
             Kind.PLACE -> "Place a decoration at home"
-            Kind.TELEPORT -> "Visit another place on the map"
+            // Counts a move to another town (Mouhtsue...), not another place in the same one (review 2026-12-16).
+            Kind.TELEPORT -> "Teleport to another town"
             Kind.SEARCH -> "Wake a magic circle"
             Kind.DESK -> "Make Gogo a study desk"
         }
@@ -104,7 +105,7 @@ object Goals {
             val furn = if (Random.nextInt(100) < 15) Recipes.all.filter { it.kind == RecipeKind.FURNITURE }.random().also { save.addFurniture(it.id) } else null
             gift = st to furn
         }
-        save.addLog("To-Go List: ${g.text}", "+$XP Witchcraft · ${Game.findsText(finds)}" + (if (gift != null) " · gift box" else ""))
+        save.addLog("To-Go List: ${g.text}", "+$XP XP · ${Game.findsText(finds)}" + (if (gift != null) " · gift box" else ""))
         return Reward(g, finds, gift)
     }
 
