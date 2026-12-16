@@ -1,6 +1,14 @@
 package com.littlewitch.gogo
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -76,6 +84,46 @@ fun ScrollWindow(
 }
 
 /**
+ * WINDOW RULE (Raphael, 2026-12-16): buttons are part of the window frame, never part of the text. Only the body
+ * scrolls, with a visible scrollbar; the buttons ([WindowButtons]) stay below it, always on screen.
+ *
+ * Use inside a [ScrollWindow] (or any Column with a height limit): the body takes the room the buttons leave.
+ * [fill] true keeps the buttons at the bottom of a fixed-height window; false lets a window that wraps its text
+ * end right under the text.
+ */
+@Composable
+fun ColumnScope.ScrollBody(
+    modifier: Modifier = Modifier,
+    fill: Boolean = false,
+    state: ScrollState = rememberScrollState(),
+    horizontalAlignment: Alignment.Horizontal = Alignment.Start,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(modifier.weight(1f, fill = fill).fillMaxWidth().scrollbar(state).verticalScroll(state).padding(end = 12.dp),
+        horizontalAlignment = horizontalAlignment, content = content)
+}
+
+/** A scrollbar on the right edge, shown only when there is more to read (a thin track and a brown thumb). */
+fun Modifier.scrollbar(state: ScrollState): Modifier = drawWithContent {
+    drawContent()
+    val max = state.maxValue
+    if (max <= 0 || max == Int.MAX_VALUE) return@drawWithContent
+    val w = 5.dp.toPx(); val x = size.width - w
+    val view = size.height
+    val thumb = (view * view / (view + max)).coerceAtLeast(24.dp.toPx())
+    val y = (view - thumb) * state.value / max
+    drawRoundRect(Parch.Ink.copy(alpha = 0.12f), Offset(x, 0f), Size(w, view), CornerRadius(w / 2, w / 2))
+    drawRoundRect(HudBrown.copy(alpha = 0.8f), Offset(x, y), Size(w, thumb), CornerRadius(w / 2, w / 2))
+}
+
+/** The button row of a window, under its [ScrollBody]: always visible, centred. */
+@Composable
+fun WindowButtons(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
+    Row(modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically, content = content)
+}
+
+/**
  * A small yes/no question on a scroll, over a dimmed screen. Tapping outside counts as [no].
  * [yes] is the main button; [no] cancels.
  */
@@ -100,15 +148,16 @@ fun ConfirmScroll(question: String, detail: String?, yes: String, no: String, on
             .then(if (height != null) Modifier.height(height.coerceAtMost(maxHeight - 24.dp)) else Modifier.heightIn(min = 150.dp, max = maxHeight - 24.dp))
             .graphicsLayer { val v = appear.value; scaleX = 0.9f + 0.1f * v; scaleY = scaleX; alpha = v.coerceIn(0f, 1f) }
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}, wrap = height == null) {
-            Text(question, color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(22),
-                lineHeight = tsp(26), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-            if (detail != null) {
-                Spacer(Modifier.height(6.dp))
-                Text(detail, color = Parch.Ink.copy(alpha = 0.85f), fontSize = tsp(15), lineHeight = tsp(19), textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth())
+            ScrollBody(fill = height != null) {
+                Text(question, color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(22),
+                    lineHeight = tsp(26), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                if (detail != null) {
+                    Spacer(Modifier.height(6.dp))
+                    Text(detail, color = Parch.Ink.copy(alpha = 0.85f), fontSize = tsp(15), lineHeight = tsp(19), textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth())
+                }
             }
-            if (height != null) Spacer(Modifier.weight(1f)) else Spacer(Modifier.height(14.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)) {
+            WindowButtons(Modifier.padding(top = 4.dp)) {
                 ScrollButton(no, main = false, onClick = noOnce)
                 ScrollButton(yes, main = true, onClick = yesOnce)
             }

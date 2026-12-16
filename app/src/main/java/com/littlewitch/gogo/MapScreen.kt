@@ -529,8 +529,10 @@ private fun viewImage(ctx: android.content.Context, name: String): ImageBitmap? 
 @Composable
 private fun LocationCard(save: Save, l: Loc, open: Boolean, here: Place, onTeleport: (Place) -> Unit, onDestination: (Int) -> Unit, glowScene: String?, modifier: Modifier) {
     val ctx = LocalContext.current
+    // The card's text scrolls; its button stays on the frame (WINDOW RULE, Scroll.kt).
     Column(modifier.clip(RoundedCornerShape(14.dp)).background(Color(0xFFF3E2C0))
-        .border(2.dp, HudGoldLine, RoundedCornerShape(14.dp)).verticalScroll(rememberScrollState()).padding(12.dp)) {
+        .border(2.dp, HudGoldLine, RoundedCornerShape(14.dp)).padding(12.dp)) {
+    ScrollBody {
         Text(l.name, color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp)
         // The home town's view (Raphael's painting, 2026-12-15: Kamouhnarimon with Amasu's observatory on the hill).
         if (l == World.locations.first()) {
@@ -550,7 +552,7 @@ private fun LocationCard(save: Save, l: Loc, open: Boolean, here: Place, onTelep
         }
         if (!open) {
             Text(rich("Still in the fog. Your **Ley energy** grows the ley line toward it. **Walk** and **Study** to fill it!"), fontSize = 15.sp)
-            return@Column
+            return@ScrollBody
         }
         Text(rich("Places to visit here. Teleporting is **free**!"), fontSize = 15.sp)
         Spacer(Modifier.height(6.dp))
@@ -583,8 +585,10 @@ private fun LocationCard(save: Save, l: Loc, open: Boolean, here: Place, onTelep
                 if (isOpen && !isHere) ScrollButton("Teleport", main = true, glow = sd.place.id == glowScene) { onTeleport(sd.place) }
             }
         }
-        Spacer(Modifier.height(6.dp))
+    }
         val isDest = Game.walkTarget(save).id == l.id
-        ScrollButton(if (isDest) "Your Walks go here ✓" else "Send my Walks here", main = !isDest) { onDestination(l.id) }
+        if (open) WindowButtons(Modifier.padding(top = 0.dp)) {
+            ScrollButton(if (isDest) "Your Walks go here ✓" else "Send my Walks here", main = !isDest) { onDestination(l.id) }
+        }
     }
 }

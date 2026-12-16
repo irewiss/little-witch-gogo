@@ -1317,15 +1317,13 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         goTo?.let { p ->
             // Sized to its text, at the top so Gogo stays in view; the buttons are the only call to action.
             fun stay() { goTo = null; goToAgain = false; endRestore(); if (!gSeen("stay")) save.p.edit().putString("stayTo", p.id).apply(); changed() }
-            Modal({ stay() }, width = 420.dp, height = null, align = Alignment.TopCenter) {
+            Modal({ stay() }, width = 420.dp, height = null, align = Alignment.TopCenter, buttons = {
+                ScrollButton("Stay here", main = false) { stay() }
+                ScrollButton("Go there", main = true, glow = true) { goTo = null; goToAgain = false; restoring = false; teleport(p) }
+            }) {
                 // At the end of the tutorial the Cave's opening was announced a minute earlier: ask, don't announce again.
                 Body(if (goToAgain) "Go to the **${p.name.removePrefix("The ")}** now?" else "The **${p.name.removePrefix("The ")}** is open!",
                     center = true, size = 18, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(12.dp))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                    ScrollButton("Stay here", main = false) { stay() }
-                    ScrollButton("Go there", main = true, glow = true) { goTo = null; goToAgain = false; restoring = false; teleport(p) }
-                }
             }
         }
 
