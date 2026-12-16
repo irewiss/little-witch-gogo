@@ -180,6 +180,8 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
     var goTo by remember { mutableStateOf<Place?>(null) }
     /** The Scene lesson's lines are still being read: Gogo must not start studying in the middle of them. */
     var sceneLessonReading by remember { mutableStateOf(false) }
+    /** The first-use lesson on screen now, if any: it stays up if a Study starts under it. */
+    var lessonOn by remember { mutableStateOf<String?>(null) }
     /** Gogo is teleporting: nothing else may start (no auto-Study) until she has arrived (Raphael, 2026-12-15). */
     var teleporting by remember { mutableStateOf(false) }
     var searching by remember { mutableStateOf(false) }
@@ -689,7 +691,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         val tut = save.tutorial
         val free = recap == null && vn == null && panel.isEmpty() && notice == null && goTo == null
         val chargeDemo = tut == Tutorial.STUDY && free && (study.state == Study.State.RUNNING || study.state == Study.State.DONE)
-        if (free && !searching) Box(Modifier.fillMaxSize().alpha(if (tut < Tutorial.DONE && !studying) 1f else if (studying) maxOf(hudAlpha, 0.0f) else maxOf(hudAlpha, 0.25f))) {
+        if (free && !searching) Box(Modifier.fillMaxSize().alpha(if ((tut < Tutorial.DONE && !studying) || lessonOn != null) 1f else if (studying) maxOf(hudAlpha, 0.0f) else maxOf(hudAlpha, 0.25f))) {
             // The place plaque with the Witchcraft level, centred between the big To-Go List button and the menu roll
             // (the earlier version's dark plaque). After the tutorial, a tap opens the map.
             if (tut > Tutorial.STUDY) Box(Modifier.align(Alignment.TopCenter).padding(start = 250.dp, end = 50.dp, top = 6.dp).spot("plaque")) {
@@ -864,7 +866,10 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         }
 
         // ---- First-use lessons after the tutorial: one at a time, each with its target lit (Raphael, 2026-12-15).
-        if (guideVer >= 0 && tut >= Tutorial.DONE && free && !searching && !runeGame && !teleporting && study.state == Study.State.NONE) {
+        // RULE (Raphael, 2026-12-16): the automatic Study never closes or hides a lesson. A lesson already on screen
+        // stays while Gogo studies underneath (a phone left on the table keeps earning); no NEW lesson opens during a
+        // Study, and the hands-off Scene lesson ends when its Study starts (that was its goal).
+        if (guideVer >= 0 && tut >= Tutorial.DONE && free && !searching && !runeGame && !teleporting) {
             val waitingWalk = Steps.pending(ctx) >= Game.WALK_MIN
             val deskSlot2 = place.slots.firstOrNull { it.id == "desk" && save.placed(it.id) == "study_desk" }
             val deskHole = deskSlot2?.let { s ->
@@ -897,7 +902,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
             val studyAt = World.allScenes.firstOrNull { save.needsCharge(it.place.id) }?.place ?: place
             val lessons = listOf(
                 GL("scene", Tutorial.sceneLines(place, needMin, needSteps), if (showScene) circleHole else null, Alignment.TopStart, oval = true, handsOff = true),
-                GL("stay", listOf("The **${stayTo?.name?.removePrefix("The ")}** is waiting for you!", "Every open **Scene** is on the **Map**.", "Tap its **Teleport** button to go there.", "→ Tap the place name to open the Map."),
+                GL("stay", listOf("The **${stayTo?.name?.removePrefix("The ")}** is waiting for you!", "Every open **Scene** is on the **Map**.", "Tap its **Teleport** button to go there.", "→ Tap the **${place.name.removePrefix("The ")}** sign above to open the Map."),
                     if (stayTo != null && stayTo.id != place.id && !gSeen("stay") && !decorate && !menuOpen) pad(guideSpots["plaque"]) else null, Alignment.TopStart),
                 GL("walk", Tutorial.walkLines(save.pouic), if (walkLesson) pad(guideSpots["steps"]) else null, Alignment.TopCenter,
                     width = (LocalConfiguration.current.screenWidthDp * 0.6f).dp.coerceAtMost(560.dp),
@@ -933,11 +938,11 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                 GL("desk", listOf("Her **study desk** starts a timed **Study**.", "→ Tap the desk."),
                     if (!decorate && !gSeen("desk") && !menuOpen) deskHole else null, Alignment.TopStart, oval = true),
             )
-            lessons.firstOrNull { it.hole != null }?.let { l ->
+            lessons.firstOrNull { it.hole != null && (study.state == Study.State.NONE || (it.id == lessonOn && !it.handsOff)) }?.let { l ->
                 androidx.compose.runtime.key(l.id + place.id) {
                     // Any lesson on screen holds the automatic Study (Raphael, 2026-12-16: the Stay-here lesson vanished when
                     // the phone lay still and Gogo started studying). A hands-off lesson lets it start once its lines are read.
-                    DisposableEffect(Unit) { sceneLessonReading = true; onDispose { sceneLessonReading = false } }
+                    DisposableEffect(Unit) { lessonOn = l.id; if (l.handsOff) sceneLessonReading = true; onDispose { lessonOn = null; sceneLessonReading = false } }
                     GuideLesson(l.lines, l.hole, l.align, oval = l.oval, handsOff = l.handsOff, width = l.width, footer = l.footer) {
                         if (l.handsOff) sceneLessonReading = false
                     }
