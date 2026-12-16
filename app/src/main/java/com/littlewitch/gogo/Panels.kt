@@ -82,17 +82,22 @@ fun Body(text: String, modifier: Modifier = Modifier, center: Boolean = false, s
 /** A parchment window over a dimmed screen. Tapping outside closes it. It opens with a small spring and a page
  *  sound (juice: a window that pops in reads as a thing you opened, not a screen that changed). */
 @Composable
-fun Modal(onClose: () -> Unit, width: Dp = 520.dp, height: Dp = 330.dp, content: @Composable ColumnScope.() -> Unit) {
+fun Modal(onClose: () -> Unit, width: Dp = 520.dp, height: Dp? = 330.dp, align: Alignment = Alignment.Center,
+    content: @Composable ColumnScope.() -> Unit) {
     val appear = remember { Animatable(0f) }
     LaunchedEffect(Unit) { Sfx.play(R.raw.sfx_page1, 0.35f); appear.animateTo(1f, spring(dampingRatio = 0.68f, stiffness = 620f)) }
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f * appear.value.coerceIn(0f, 1f)))
         .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClose),
-        contentAlignment = Alignment.Center) {
-        Box(Modifier.graphicsLayer {
+        contentAlignment = align) {
+        // height null: the window is as tall as its content (no empty paper below).
+        Box(Modifier.then(if (align == Alignment.Center) Modifier else Modifier.padding(top = 14.dp)).graphicsLayer {
             val v = appear.value
             scaleX = 0.9f + 0.1f * v; scaleY = 0.9f + 0.1f * v; alpha = v.coerceIn(0f, 1f)
         }) {
-            ScrollWindow(Modifier.width(width).height(height)
+            if (height == null) ScrollWindow(Modifier.width(width)
+                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}, wrap = true) {
+                Column(Modifier.fillMaxWidth(), content = content)
+            } else ScrollWindow(Modifier.width(width).height(height)
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}) {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), content = content)
             }

@@ -418,7 +418,8 @@ private fun LocationCard(save: Save, l: Loc, open: Boolean, here: Place, onTelep
         l.scenes.forEach { sd ->
             val isOpen = save.sceneOpen(sd.place.id)
             val isHere = sd.place.id == here.id
-            val sensed = isOpen && !save.circleDone(sd.place.id) && save.points >= sd.senseAt
+            val sensed = isOpen && !save.circleDone(sd.place.id) && Game.sensable(save).any { it.place.id == sd.place.id }
+            val waits = save.tutorial >= Tutorial.DONE && save.needsCharge(sd.place.id)
             val opener = World.locations.flatMap { it.scenes }.firstOrNull { it.opens == sd.place.id }
             Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 val img = remember(sd.place.id) { thumb(ctx, sd.place) }
@@ -434,6 +435,7 @@ private fun LocationCard(save: Save, l: Loc, open: Boolean, here: Place, onTelep
                     when {
                         !isOpen && opener != null -> Text(rich("Opens when the **magic circle** of ${opener.place.name} wakes."), fontSize = 13.sp, lineHeight = 15.sp)
                         sensed -> Text("Its magic circle is awake!", color = CrystalRed, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        waits -> Text(rich("**Magic circle** ${100 * save.charge(sd.place.id) / World.charge(sd.place.id).coerceAtLeast(1)}%: study or walk from here"), fontSize = 13.sp, lineHeight = 15.sp)
                         isHere -> Text("Gogo is here", color = CallInk, fontSize = 13.sp)
                     }
                 }

@@ -86,6 +86,10 @@ Go for a walk, or come study with me!
 (happy)
 [All the crystals are found. They go on the magic circle.]
 
+=== pouic_joins_home
+(surprised)
+[While Gogo studied, an otter wandered into the Atelier and curled up by the fire. She names her Pouic. Pouic is staying, and will join the walks.]
+
 === pouic_joins
 (surprised)
 [An otter followed Gogo all the way home from the walk! She names her Pouic. Pouic is staying.]
