@@ -61,6 +61,9 @@ object Places {
         name = "The Atelier",
         asset = "places/atelier_wide_0.webp",
         tiles = listOf("places/atelier_wide_0.webp", "places/atelier_wide_1.webp"),
+        // Raphael's dusty Atelier (2026-12-14), upscaled the same way as the clean one, aligned to it within 1 px.
+        // It replaces the dust drawn by code (Runes.drawDust skips places that have dusty paintings).
+        dustyTiles = listOf("places/atelier_wide_dusty_0.webp", "places/atelier_wide_dusty_1.webp"),
         width = 4344,
         height = 1448,
         gogoFeet = Pt(2330f, 1240f),
