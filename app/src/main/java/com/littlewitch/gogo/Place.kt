@@ -47,7 +47,10 @@ data class Place(
 )
 
 /** A fixed spot for one piece of decoration: [at] is where its bottom centre stands, [h] its height in painting pixels. */
-data class Slot(val id: String, val name: String, val at: Pt, val h: Float)
+data class Slot(val id: String, val name: String, val at: Pt, val h: Float, val kind: SlotKind = SlotKind.FLOOR)
+
+/** FLOOR spots take big and small pieces, SHELF (ledges, mantel) only small ones, WALL spots hold hanging pieces ([Slot.at] is the bottom centre of what hangs there). */
+enum class SlotKind { FLOOR, SHELF, WALL }
 
 object Places {
     /**
@@ -83,12 +86,18 @@ object Places {
         // By the cauldron fire: Raphael's study desk now covers the fireplace (2026-12-15).
         homeSpot = Pt(3250f, 1240f),
         slots = listOf(
-            Slot("mantel", "Mantelpiece", Pt(870f, 560f), 170f),
-            Slot("window", "Window ledge", Pt(2200f, 830f), 150f),
+            Slot("mantel", "Mantelpiece", Pt(870f, 560f), 170f, SlotKind.SHELF),
+            Slot("window", "Window ledge", Pt(2200f, 830f), 150f, SlotKind.SHELF),
             Slot("floor_left", "Floor by the shelves", Pt(1500f, 1190f), 260f),
             // Raphael's study desk, painted onto the floor left of the circle (shown at 80%: 865 x 430 px, left foot at x 758, base at y 1297); only the study desk can go here.
             Slot("desk", "Study desk", Pt(1191f, 1297f), 430f),
             Slot("floor_right", "Floor by the rug", Pt(3020f, 1260f), 240f),
+            Slot("floor_far_left", "Floor by the door", Pt(380f, 1320f), 300f),
+            Slot("floor_far_right", "Floor by the scrolls", Pt(4050f, 1390f), 300f),
+            // Hanging spots: [at] is the bottom of the piece, so a 230 px bundle hung from y 300 has at.y 530.
+            Slot("wall_a", "Wall by the shelves", Pt(1280f, 560f), 230f, SlotKind.WALL),
+            Slot("wall_b", "Wall by the window", Pt(2900f, 600f), 230f, SlotKind.WALL),
+            Slot("wall_c", "Wall by the lamp", Pt(600f, 640f), 230f, SlotKind.WALL),
         ),
     )
 
