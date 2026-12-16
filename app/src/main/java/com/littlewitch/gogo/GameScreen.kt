@@ -596,7 +596,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                 save.p.edit().putBoolean("visit_${p.id}", true).apply()
                 nameCard = (if (newTown) loc?.name else null) to p.name
                 cardOn = true
-            }
+            } else cardOn = false  // a card from the last arrival goes with it
             hush(1_600L)  // covers her arrival frames
             save.scene = p.id
             if (World.locOf(p)?.id != fromLoc) save.bump("teleported")
@@ -607,6 +607,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
     /** Decorate: the spots are in the Atelier for now, so from anywhere else Gogo goes home first (review 2026-12-16:
      *  Decorate away from home showed nothing at all, and the reward screen says "Place it from Menu → Decorate"). */
     fun startDecorate() {
+        if (teleporting) return  // the flag would fire at the end of this other trip
         if (place.slots.isNotEmpty()) { decorate = true; return }
         decorateOnArrival = true; teleport(Places.ATELIER)
     }
@@ -1052,7 +1053,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
             // The big walking lesson: after the first real Study, or as soon as steps wait (Raphael, 2026-12-15).
             val walkLesson = (save.p.getBoolean("walkReady", false) || waitingWalk) && !gSeen("steps") && !decorate && !menuOpen
             // Where a Study wakes a sleeping circle: here, else the first one in story order; none when all are awake.
-            val studyAt = World.allScenes.firstOrNull { save.needsCharge(it.place.id) }?.place
+            val studyAt = place.takeIf { save.needsCharge(it.id) } ?: World.allScenes.firstOrNull { save.needsCharge(it.place.id) }?.place
             val studyHere = studyAt == null || studyAt.id == place.id
             val deskHere = place.slots.any { save.placed(it.id) == "study_desk" }
             val lessons = listOf(
@@ -1270,7 +1271,10 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                     say("tutorial_sense")
                 } else if (save.tutorial == Tutorial.STUDY2) {
                     // The second one grew the ley line: show it reaching Mouhtsue, then the tutorial ends.
-                    // The line already grew during the Study (map top right): here it shows as reached.
+                    // The line already grew during the Study (map top right): here it shows as reached. Past day one the
+                    // Study gives a third as much, so top it up now (finishTutorial does the same a moment later):
+                    // the map must show what its caption says.
+                    if (save.points < Tutorial.ARRIVAL.reachAt) save.points = Tutorial.ARRIVAL.reachAt
                     panel = "mapIntro:${save.points}"
                 } else {
                     shownLevel = save.level
@@ -1294,9 +1298,10 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         }
 
         // ---- A Witchcraft level reached outside a check-in (a goal, a craft, a circle, a gift): its gifts, a cheer, a toast.
-        // It waits while a lesson, the arrival beat, a Study or the dust reveal is on: one thing at a time (2026-12-16).
-        LaunchedEffect(ver, recap, vn, lessonOn, quiet, studying, revealing) {
-            if (recap != null || vn != null || lessonOn != null || quiet || studying || revealing || teleporting) return@LaunchedEffect
+        // It waits while a lesson, the arrival beat, a Study, the dust reveal or the "is open!" window is on: one thing
+        // at a time (2026-12-16).
+        LaunchedEffect(ver, recap, vn, lessonOn, quiet, studying, revealing, goTo) {
+            if (recap != null || vn != null || lessonOn != null || quiet || studying || revealing || teleporting || goTo != null) return@LaunchedEffect
             val lv = save.level
             if (lv > shownLevel && save.tutorial >= Tutorial.DONE) {
                 val gifts = Game.payLevels(save)
