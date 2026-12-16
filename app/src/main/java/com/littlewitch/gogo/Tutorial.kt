@@ -101,19 +101,19 @@ object Tutorial {
      */
     fun sceneLines(p: Place, min: Long, steps: Long) = listOf(
         damage(p),
-        "Wake its **magic circle** to restore it!",
-        "It needs **$min min** of **Study** here, or a walk of **${"%,d".format(steps)} steps**.",
+        "Let's wake its **magic circle** to restore it!",
+        "I need **$min min** of **Study** here, or a walk of **${"%,d".format(steps)} steps**.",
         "→ Put your phone down. Gogo will study here.",
     )
 
     /** The big walking lesson (Raphael, 2026-12-15), over Gogo and Pouic walking on a Trail. The objective names the
      *  control that is lit (the step counter); it opens the walk window, where step counting is switched on. */
     fun walkLines(hasPouic: Boolean, studyEqual: Boolean) = listOfNotNull(
-        "Gogo loves to **walk** with you! Your **steps** count, even with the game closed.",
+        "I love to **walk** with you! Your **steps** count, even with the game closed.",
         // Not true with "Study pays the same as walking" on.
-        if (!studyEqual) "Walking gives **twice** the **Ley energy** of Study." else null,
-        "Back home, she shows you her **walk** and her **finds**.",
-        if (!hasPouic) "Your first walk brings **Pouic** the otter home!" else null,
+        if (!studyEqual) "Walking gives me **twice** the **Ley energy** of Study." else null,
+        "Back home, I'll show you my **walk** and my **finds**.",
+        if (!hasPouic) "Our first walk brings **Pouic** the otter home!" else null,
         "→ Tap your step counter.",
     )
 }

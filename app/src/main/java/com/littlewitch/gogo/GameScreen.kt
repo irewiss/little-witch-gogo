@@ -604,6 +604,17 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
         }
     }
 
+    /** The first level-up after the tutorial: what a Witchcraft level is, once (Raphael, 2026-12-16). */
+    fun levelHelp(lv: Int) {
+        if (save.p.getBoolean("lvHelp", false)) return
+        save.p.edit().putBoolean("lvHelp", true).apply()
+        notice = listOf(
+            "**Witchcraft level $lv**! I'm getting better at magic!",
+            "Everything we do together gives me **XP**: walks, **Study**, goals, making things.",
+            "Each new level brings a reward!",
+        )
+    }
+
     /** Decorate: the spots are in the Atelier for now, so from anywhere else Gogo goes home first (review 2026-12-16:
      *  Decorate away from home showed nothing at all, and the reward screen says "Place it from Menu → Decorate"). */
     fun startDecorate() {
@@ -1060,7 +1071,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                 GL("scene", Tutorial.sceneLines(place, needMin, needSteps), if (showScene) circleHole else null, Alignment.TopStart, oval = true, handsOff = true),
                 // Three lines (review 2026-12-16). The objective names the lit sign; the Map then opens on that town's
                 // card with the place's Teleport button glowing (PR 72).
-                GL("stay", listOf("The **${stayTo?.name?.removePrefix("The ")}** is waiting for you!", "On the **Map**, tap its glowing **Teleport** button.",
+                GL("stay", listOf("The **${stayTo?.name?.removePrefix("The ")}** is waiting for us!", "On the **Map**, tap its glowing **Teleport** button and I'll go.",
                     "→ Tap the **${place.name.removePrefix("The ")}** sign to open the Map."),
                     if (stayTo != null && stayTo.id != place.id && !gSeen("stay") && !decorate && !menuOpen) pad(guideSpots["plaque"]) else null, Alignment.TopStart),
                 GL("walk", Tutorial.walkLines(save.pouic, save.studyEqual), if (walkLesson) pad(guideSpots["steps"]) else null, Alignment.TopCenter,
@@ -1088,23 +1099,23 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                             }
                         }
                     }),
-                GL("deskgo", listOf("Gogo made the **study desk**!", "→ Open the menu to place it."),
+                GL("deskgo", listOf("I made my **study desk**!", "→ Open the menu to place it."),
                     if (deskReady && !gSeen("deskplace") && !menuOpen && !decorate) pad(guideSpots["menutab"]) else null, Alignment.CenterStart),
                 GL("deskgo2", listOf("→ Tap Decorate."),
                     if (deskReady && !gSeen("deskplace") && menuOpen && !decorate) pad(guideSpots["decorate"]) else null, Alignment.CenterStart),
-                GL("deskplace", listOf("Put the **study desk** on its spot.", "→ Tap the glowing spot."),
+                GL("deskplace", listOf("Let's put my **study desk** on its spot.", "→ Tap the glowing spot."),
                     if (deskReady && !gSeen("deskplace") && decorate) deskSlotHole else null, Alignment.TopStart, oval = true),
                 // The list always holds three goals (a new one replaces each one collected); the 3rd collected in a day
                 // gives the gift box (Goals.collect).
-                GL("list", listOf("**Gogo's To-Go List** always has three goals.", "Finish three in one day for a **gift box**!", "→ Open the list."),
+                GL("list", listOf("My **To-Go List** always has three goals.", "Finish three in one day and I'll give you a **gift box**!", "→ Open the list."),
                     if (!decorate && !gSeen("list")) pad(guideSpots["list"]) else null, Alignment.CenterStart),
-                GL("menu", listOf("The **menu** is rolled up in here.", "→ Tap the roll to open it."),
+                GL("menu", listOf("My **menu** is rolled up in here.", "→ Tap the roll to open it."),
                     if (!decorate && gSeen("list") && !gSeen("menu") && !menuOpen) pad(guideSpots["menutab"]) else null, Alignment.CenterStart),
-                GL("map", listOf("The **Map** shows your **ley lines** and lets Gogo **teleport**.", "→ Tap the Map."),
+                GL("map", listOf("The **Map** shows our **ley lines**. I can **teleport** from it!", "→ Tap the Map."),
                     if (!decorate && menuOpen && gSeen("menu") && !gSeen("map")) pad(guideSpots["map"]) else null, Alignment.CenterStart),
-                GL("decorate", listOf("**Decorate** places furniture in Gogo's **Atelier**.", "→ Tap Decorate."),
+                GL("decorate", listOf("**Decorate** places furniture in my **Atelier**.", "→ Tap Decorate."),
                     if (!decorate && menuOpen && gSeen("map") && !gSeen("decorate")) pad(guideSpots["decorate"]) else null, Alignment.CenterStart),
-                GL("desk", listOf("Her **study desk** starts a **Study** of 5 to 60 minutes.", "→ Tap the desk."),
+                GL("desk", listOf("My **study desk** starts a **Study** of 5 to 60 minutes.", "→ Tap the desk."),
                     if (!decorate && !gSeen("desk") && !menuOpen) deskHole else null, Alignment.TopStart, oval = true),
             )
             // A NEW lesson waits for: no Study, the end of the quiet beat, no snack bubble. The one already on screen stays.
@@ -1160,7 +1171,8 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                         // to Mouhtsue instead (Raphael ended up in the Lantern Grove, 2026-12-16). It comes the next time.
                         save.p.edit().putBoolean("locHelp", true).apply()
                         notice = listOf(
-                            "Gogo can **teleport** to every open place, for free!",
+                            "Each **town** has several **places** to restore.",
+                            "I can **teleport** to every open place, for free!",
                             "→ Tap a town to see its places.",
                         )
                     }
@@ -1283,6 +1295,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                     if (r.isWalk && save.notify == 0) notifyAsk = true
                     // Study comes first; once one real Study is done, walking gets its own big lesson.
                     if (!r.isWalk) save.p.edit().putBoolean("walkReady", true).apply()
+                    if (r.levelAfter > r.levelBefore) levelHelp(r.levelAfter)
                 }
             }
         }
@@ -1308,6 +1321,7 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
                 shownLevel = lv
                 play(Anim.CELEBRATE); Sfx.play(R.raw.sfx_spell, 0.6f)
                 toast = "**Witchcraft level $lv!** " + (listOf(Levels.text(lv)).filter { it.isNotEmpty() } + gifts).joinToString(" · ")
+                levelHelp(lv)
             }
         }
 
