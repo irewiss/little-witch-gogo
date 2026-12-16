@@ -14,7 +14,8 @@ object Sfx {
         val p = SoundPool.Builder().setMaxStreams(4).setAudioAttributes(
             AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
         ).build()
-        listOf(R.raw.sfx_tap, R.raw.sfx_click, R.raw.sfx_found, R.raw.sfx_spell, R.raw.sfx_page1, R.raw.sfx_page2, R.raw.sfx_whoosh)
+        listOf(R.raw.sfx_tap, R.raw.sfx_click, R.raw.sfx_found, R.raw.sfx_spell, R.raw.sfx_page1, R.raw.sfx_page2, R.raw.sfx_whoosh,
+            R.raw.sfx_wake, R.raw.sfx_make)  // wake: circle awake (also fits a level-up); make: item crafted (Raphael, 2026-12-16)
             .forEach { ids[it] = p.load(ctx.applicationContext, it, 1) }
         pool = p
     }

@@ -104,7 +104,7 @@ fun CircleChip(
     LaunchedEffect(full) {
         if (full && !fired) {
             fired = true
-            Sfx.play(R.raw.sfx_found, 0.9f); Haptic.success(view)
+            Sfx.play(R.raw.sfx_wake, 0.9f); Haptic.success(view)
             launch { pop.snapTo(1.22f); pop.animateTo(1f, spring(dampingRatio = 0.35f, stiffness = 220f)) }
             burst.snapTo(0f); burst.animateTo(1f, tween(1300, easing = LinearEasing))
         }
