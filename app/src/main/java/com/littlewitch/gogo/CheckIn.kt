@@ -18,6 +18,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.layout.layout
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -272,26 +273,27 @@ fun RewardScreen(recap: Recap, save: Save, onDone: () -> Unit) {
         finds = true
         delay(120); Sfx.play(R.raw.sfx_found, 0.6f); Haptic.success(view)
     }
-    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.6f * appear.value.coerceIn(0f, 1f)))
-        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}, contentAlignment = Alignment.Center) {
-        ScrollWindow(Modifier.safe().padding(12.dp).widthIn(max = 600.dp).fillMaxWidth().heightIn(max = 340.dp).fillMaxHeight().graphicsLayer {
-            val k = 0.86f + 0.14f * appear.value; scaleX = k; scaleY = k; alpha = appear.value.coerceIn(0f, 1f) }) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.6f * appear.value.coerceIn(0f, 1f)))
+        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}.safe(), contentAlignment = Alignment.Center) {
+        // As tall as its content, never taller than the screen. Only the body scrolls; Continue sits on the frame
+        // (WINDOW RULE, Raphael 2026-12-16: he thought he was stuck on a Continue hidden at the bottom of a scroll).
+        ScrollWindow(Modifier.padding(12.dp).widthIn(max = 600.dp).fillMaxWidth().heightIn(max = maxHeight - 24.dp).graphicsLayer {
+            val k = 0.86f + 0.14f * appear.value; scaleX = k; scaleY = k; alpha = appear.value.coerceIn(0f, 1f) }, padV = 18.dp, wrap = true) {
             // The tutorial's Studies (Raphael, 2026-12-16: "We barely know what studying is"): only what she studied
             // and what she found. Ley energy, the ley line and XP are each taught in their own lesson, later.
             if (tutorial) {
-                Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                ScrollBody(horizontalAlignment = Alignment.CenterHorizontally) {
                     val time = if (recap.studyMin > 0) "${recap.studyMin} minute" + (if (recap.studyMin > 1) "s" else "") else "${recap.studySec} seconds"
                     Body("Gogo has studied for $time and found:", center = true, size = 18)
                     Spacer(Modifier.height(10.dp))
-                    Box(Modifier.height(66.dp)) { if (finds) FindsRow(recap) }
-                    Spacer(Modifier.height(16.dp))
+                    FindsRow(recap, finds)
+                    Spacer(Modifier.height(12.dp))
                     Title("Study complete!")
-                    Spacer(Modifier.height(4.dp))
-                    ScrollButton("Continue", main = true, onClick = onDone)
                 }
+                WindowButtons { ScrollButton("Continue", main = true, onClick = onDone) }
                 return@ScrollWindow
             }
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
+            ScrollBody(horizontalAlignment = Alignment.CenterHorizontally) {
                 Title(when {
                     recap.isWalk && recap.studyMin > 0 -> "Back from her Walk and her studies!"
                     recap.isWalk -> "Back from her Walk!"
@@ -304,8 +306,11 @@ fun RewardScreen(recap: Recap, save: Save, onDone: () -> Unit) {
                     else if (recap.studySec > 0) add("${recap.studySec} s of Study")
                 }.joinToString(" · ")
                 val shownPts = (recap.points * ley.value).roundToLong()
-                Body("$how → **+${"%,d".format(shownPts)} Ley energy**" +
-                    (if (recap.dayOne) " (×3 on your first day!)" else "") + (if (recap.boosted) " (+20% snack)" else ""), center = true)
+                // One fact per line: what she did and what it gave, then the bonuses on a small line of their own.
+                Body("$how → **+${"%,d".format(shownPts)} Ley energy**", center = true, size = 17)
+                val bonuses = listOfNotNull(if (recap.dayOne) "×3 on your first day!" else null, if (recap.boosted) "+20% from a snack" else null)
+                if (bonuses.isNotEmpty()) Text(bonuses.joinToString(" · "), color = Parch.Ink.copy(alpha = 0.7f), fontSize = tsp(14),
+                    lineHeight = tsp(17), textAlign = TextAlign.Center)
                 Spacer(Modifier.height(6.dp))
                 // A town reached by this very check-in is the news (the tutorial's second Study reaches Mouhtsue):
                 // the bar must not jump to the next town as if nothing happened (review 2026-12-16).
@@ -316,18 +321,19 @@ fun RewardScreen(recap: Recap, save: Save, onDone: () -> Unit) {
                     Body("The ley line reached **${reachedNow.last().name}**!", center = true, size = 15)
                     Box(contentAlignment = Alignment.Center) {
                         GoldBar(fromFrac + (1f - fromFrac) * ley.value, BarColor.TEAL, Modifier.width(300.dp), height = 12.dp)
-                        if (ley.value >= 1f) SparkBurst(Modifier.width(300.dp).height(80.dp), count = 12)
+                        // Drawn over the bar without taking room (a sized burst left a big empty gap, Raphael 2026-12-16).
+                        if (ley.value >= 1f) SparkBurst(Modifier.overlay(300.dp, 80.dp), count = 12)
                     }
                 } else if (next != null) {
                     Body("Ley energy grows the ley line to **${next.name}**", center = true, size = 15)
                     val to = World.leyFrac(save.points)
                     GoldBar(fromFrac + (to - fromFrac).coerceAtLeast(0f) * ley.value, BarColor.TEAL, Modifier.width(300.dp), height = 12.dp)
                 } else Body("The ley lines reached the wall of red crystal. More soon!", center = true, size = 15)
-                Spacer(Modifier.height(6.dp))
                 val lv = save.level
                 // XP and Witchcraft levels are taught at the first level-up (lvHelp): not shown before that lesson.
                 val xpTaught = save.p.getBoolean("lvHelp", false)
                 if (xpTaught) {
+                    Spacer(Modifier.height(8.dp))
                     fun frac(xp: Long, l: Int) = ((xp - World.xpFor(l)).toFloat() / (World.xpFor(l + 1) - World.xpFor(l))).coerceIn(0f, 1f)
                     val xpFrom = frac(save.xp - recap.xp, recap.levelBefore)
                     val xpTo = frac(save.xp, lv)
@@ -340,36 +346,52 @@ fun RewardScreen(recap: Recap, save: Save, onDone: () -> Unit) {
                         Body(if (levelBurst) "**Witchcraft level ${recap.levelAfter}!** " + Levels.text(recap.levelAfter)
                             else "Witchcraft level ${recap.levelBefore} · **+${(recap.xp * v.coerceAtMost(1f)).roundToLong()} XP**", center = true, size = 15,
                             modifier = Modifier.graphicsLayer { val k = 1f + 0.15f * lvPop * (1f - lvPop).coerceAtLeast(0f) * 4f; scaleX = k; scaleY = k })
-                        if (levelBurst) SparkBurst(Modifier.width(320.dp).height(90.dp), count = 16)
+                        if (levelBurst) SparkBurst(Modifier.overlay(320.dp, 90.dp), count = 16)
                     }
                     GoldBar(barFrac, BarColor.LILAC, Modifier.width(300.dp), height = 10.dp)
                 }
-                Spacer(Modifier.height(8.dp))
-                if (finds) {
-                    // A step goal is a real-life achievement: it gets its own line with a mark, not a footnote.
-                    if (recap.milestones.isNotEmpty()) PopIn(0) { Body("✦ Step goal reached: **" + recap.milestones.joinToString(", ") { "%,d".format(it) } + "**" +
-                        (if (7_000L in recap.milestones) " · a healthy day!" else "") + " ✦", center = true, size = 16) }
-                    FindsRow(recap)
-                    recap.gifts.forEachIndexed { i, g -> PopIn(i + 3) { Body("✦ $g", center = true, size = 15) } }
-                    recap.critter?.let { c -> PopIn(5) { ItemRow(R.drawable.item_snail_shell, "${c.name} joined the Critter Pen!", "Visit it from **Menu → Pen**.") } }
-                    recap.made?.let { r -> PopIn(6) { ItemRow(r.icon, "Gogo made a ${r.name}!", "Place it from **Menu → Decorate**.") } }
-                    recap.sticker?.let { s -> PopIn(7) { ItemRow(s.icon, "New sticker: ${s.name}", if (recap.unbroken) "For a Study session with no pause!" else "For a healthy day!") } }
-                }
-                Spacer(Modifier.height(8.dp))
-                ScrollButton("Continue", main = true, onClick = onDone)
+                // The finds take their place from the start and only appear later: the window never grows or jumps.
+                val hasFinds = recap.milestones.isNotEmpty() || recap.finds.isNotEmpty() || recap.gifts.isNotEmpty() ||
+                    recap.critter != null || recap.made != null || recap.sticker != null
+                if (hasFinds) Spacer(Modifier.height(8.dp))
+                // A step goal is a real-life achievement: it gets its own line with a mark, not a footnote.
+                if (recap.milestones.isNotEmpty()) Beat(finds, 0) { Body("✦ Step goal reached: **" + recap.milestones.joinToString(", ") { "%,d".format(it) } + "**" +
+                    (if (7_000L in recap.milestones) " · a healthy day!" else "") + " ✦", center = true, size = 16) }
+                FindsRow(recap, finds)
+                recap.gifts.forEachIndexed { i, g -> Beat(finds, i + 3) { Body("✦ $g", center = true, size = 15) } }
+                recap.critter?.let { c -> Beat(finds, 5) { ItemRow(R.drawable.item_snail_shell, "${c.name} joined the Critter Pen!", "Visit it from **Menu → Pen**.") } }
+                recap.made?.let { r -> Beat(finds, 6) { ItemRow(r.icon, "Gogo made a ${r.name}!", "Place it from **Menu → Decorate**.") } }
+                recap.sticker?.let { s -> Beat(finds, 7) { ItemRow(s.icon, "New sticker: ${s.name}", if (recap.unbroken) "For a Study session with no pause!" else "For a healthy day!") } }
             }
+            WindowButtons { ScrollButton("Continue", main = true, onClick = onDone) }
         }
     }
 }
 
+/** A [width] x [height] layer centred on its parent that takes no room in the layout (for sparkle bursts). */
+private fun Modifier.overlay(width: androidx.compose.ui.unit.Dp, height: androidx.compose.ui.unit.Dp) =
+    layout { m, _ ->
+        val p = m.measure(androidx.compose.ui.unit.Constraints.fixed(width.roundToPx(), height.roundToPx()))
+        layout(0, 0) { p.place(-p.width / 2, -p.height / 2) }
+    }
+
+/** Laid out from the start, shown with a pop once [show] turns true (staggered by [index]): a beat that appears
+ *  later must not make the window grow or jump. */
+@Composable
+private fun Beat(show: Boolean, index: Int, content: @Composable () -> Unit) {
+    val a = remember { Animatable(0f) }
+    LaunchedEffect(show) { if (show) { delay(60L + index * 45L); a.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = 520f)) } }
+    Box(Modifier.graphicsLayer { val v = a.value; scaleX = 0.55f + 0.45f * v; scaleY = scaleX; alpha = v.coerceIn(0f, 1f) }) { content() }
+}
+
 /** What she found, as icons with their names. */
 @Composable
-private fun FindsRow(recap: Recap) {
+private fun FindsRow(recap: Recap, show: Boolean) {
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
         // Each find pops in a beat after the one before (a staggered reveal reads as "one, and another, and another!").
         recap.finds.entries.forEachIndexed { i, (id, n) ->
             val m = Materials.byId(id) ?: return@forEachIndexed
-            PopIn(i) {
+            Beat(show, i) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Image(painterResource(m.icon), null, Modifier.size(46.dp))
                     Text("${m.name} ×$n", color = Parch.Ink, fontSize = tsp(14), textAlign = TextAlign.Center)

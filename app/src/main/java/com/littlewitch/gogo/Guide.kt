@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -169,6 +170,12 @@ fun GuideLesson(
             // Taps on the window itself count as "next" too (the click above is on the parent).
             .then(if (!tapNext) Modifier else Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { next() }),
             roller = 22.dp, padH = 16.dp, padV = 18.dp, wrap = true) {
+            // WINDOW RULE (Raphael, 2026-12-16): with big text on a small phone the lines scroll (and follow the
+            // newest line); the objective button and the footer stay on the frame, always visible.
+            val body = rememberScrollState()
+            LaunchedEffect(shown, typed) { body.scrollTo(body.maxValue) }
+            val objectiveButton = last && lineDone && !handsOff && autoMs == null && lines.last().startsWith("→")
+            ScrollBody(state = body) {
             Row(verticalAlignment = Alignment.Top) {
                 face?.let { f ->
                     // Waist-up crop of Gogo, in a small round frame: she is the one speaking.
@@ -187,9 +194,8 @@ fun GuideLesson(
                         val text = lines[i]
                         val isObjective = text.startsWith("→") && i == lines.lastIndex
                         val n = if (i < shown - 1) Int.MAX_VALUE else typed
-                        if (isObjective && !handsOff && autoMs == null) {
-                            if (lineDone) ObjectiveButton(text) { isClosed = true; onClosed() }
-                            else Text(richUpTo(text, n), fontSize = tsp(15), lineHeight = tsp(19))
+                        if (isObjective && objectiveButton) {
+                            // Drawn below, on the frame.
                         } else {
                             Text(richUpTo(text, n), fontSize = tsp(15), lineHeight = tsp(19))
                         }
@@ -201,11 +207,13 @@ fun GuideLesson(
                         val pulse by rememberInfiniteTransition(label = "next").animateFloat(0.3f, 1f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "next")
                         Text("tap ▾", color = HudBrown.copy(alpha = pulse), fontSize = tsp(14), modifier = Modifier.align(Alignment.End))
                     }
-                    // A lesson whose last line is not an objective still needs a way to close.
-                    if (last && lineDone && tapNext && !handsOff && !lines.last().startsWith("→")) {
-                        ObjectiveButton("→ Got it!") { isClosed = true; onClosed() }
-                    }
                 }
+            }
+            }
+            if (objectiveButton) ObjectiveButton(lines.last()) { isClosed = true; onClosed() }
+            // A lesson whose last line is not an objective still needs a way to close.
+            if (last && lineDone && tapNext && !handsOff && !lines.last().startsWith("→")) {
+                ObjectiveButton("→ Got it!") { isClosed = true; onClosed() }
             }
             footer?.let { Spacer(Modifier.height(8.dp)); it(last && lineDone) }
         }

@@ -39,6 +39,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -94,7 +95,7 @@ fun Body(text: String, modifier: Modifier = Modifier, center: Boolean = false, s
  *  sound (juice: a window that pops in reads as a thing you opened, not a screen that changed). */
 @Composable
 fun Modal(onClose: () -> Unit, width: Dp = 520.dp, height: Dp? = 330.dp, align: Alignment = Alignment.Center,
-    content: @Composable ColumnScope.() -> Unit) {
+    buttons: (@Composable RowScope.() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
     val appear = remember { Animatable(0f) }
     LaunchedEffect(Unit) { Sfx.play(R.raw.sfx_page1, 0.35f); appear.animateTo(1f, spring(dampingRatio = 0.68f, stiffness = 620f)) }
     BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f * appear.value.coerceIn(0f, 1f)))
@@ -112,10 +113,13 @@ fun Modal(onClose: () -> Unit, width: Dp = 520.dp, height: Dp? = 330.dp, align: 
         }) {
             if (height == null) ScrollWindow(Modifier.width(width).heightIn(max = maxH)
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}, wrap = true) {
-                Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), content = content)
+                ScrollBody(content = content)
+                buttons?.let { WindowButtons(content = it) }
             } else ScrollWindow(Modifier.width(width).height(height)
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}) {
-                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), content = content)
+                // Only the text scrolls; the buttons belong to the frame (WINDOW RULE, Scroll.kt).
+                ScrollBody(fill = true, content = content)
+                buttons?.let { WindowButtons(content = it) }
             }
             CloseSeal(Modifier.align(Alignment.TopEnd).offset(x = (-14).dp, y = (-6).dp), onClose)
         }
@@ -358,7 +362,7 @@ fun ListPanel(goals: List<Goals.Goal>, done: List<Boolean>, progress: List<Long>
         // Under the big button; never taller than the screen, whatever the text size (scrolls inside).
         ScrollWindow(Modifier.padding(start = 8.dp, top = 64.dp, bottom = 8.dp).widthIn(max = 760.dp).fillMaxWidth(0.8f).fillMaxHeight()
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}, padV = 14.dp) {
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+            ScrollBody(fill = true) {
                 Text("Gogo's To-Go List!", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(28))
                 // The list refills as goals are collected, so "4/3" could show: after the 3rd, the box is simply earned.
                 Body(if (doneToday >= 3) "**Gift box** earned today! More goals still give **XP** and materials."
@@ -386,16 +390,14 @@ fun ListPanel(goals: List<Goals.Goal>, done: List<Boolean>, progress: List<Long>
 
 @Composable
 fun StudyPick(tutorialSeconds: Int?, onPick: (Int) -> Unit, onClose: () -> Unit) {
-    Modal(onClose, width = 520.dp, height = 250.dp) {
+    Modal(onClose, width = 520.dp, height = null, buttons = {
+        if (tutorialSeconds != null) ScrollButton(if (tutorialSeconds < 60) "$tutorialSeconds sec" else "${tutorialSeconds / 60} min", main = true, glow = true) { onPick(tutorialSeconds) }
+        else Study.CHOICES.forEach { m -> ScrollButton("$m min", main = true) { onPick(m * 60) } }
+    }) {
         Title("Study with Gogo")
         // What happens, then what to do if it stops (review 2026-12-16: there was no Resume button to "resume any time").
         Body("Gogo studies until the time is up. Keep the game open: touching it is fine.", center = true, modifier = Modifier.fillMaxWidth())
         Body("Leaving the game pauses it. Come back and tap **Resume**.", center = true, modifier = Modifier.fillMaxWidth())
-        Spacer(Modifier.height(12.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
-            if (tutorialSeconds != null) ScrollButton(if (tutorialSeconds < 60) "$tutorialSeconds sec" else "${tutorialSeconds / 60} min", main = true, glow = true) { onPick(tutorialSeconds) }
-            else Study.CHOICES.forEach { m -> ScrollButton("$m min", main = true) { onPick(m * 60) } }
-        }
     }
 }
 
@@ -404,10 +406,15 @@ fun StudyPick(tutorialSeconds: Int?, onPick: (Int) -> Unit, onClose: () -> Unit)
 @Composable
 fun WalkPanel(save: Save, stepsToday: Long, pending: Long, stepSource: String, onSeeWalk: (() -> Unit)?,
               onConnectHealth: (() -> Unit)?, onAllowSensor: (() -> Unit)?, onMap: () -> Unit, onClose: () -> Unit) {
-    Modal(onClose, width = 560.dp, height = 330.dp) {
+    val noSource = stepSource.startsWith("nothing")
+    Modal(onClose, width = 560.dp, height = null, buttons = {
+        if (onSeeWalk != null) ScrollButton("See her walk", main = true, onClick = onSeeWalk)
+        ScrollButton("Choose where", main = false, onClick = onMap)
+        if (onConnectHealth != null) ScrollButton("Connect Health Connect", main = noSource && onAllowSensor == null, glow = noSource && onAllowSensor == null, onClick = onConnectHealth)
+        if (onAllowSensor != null) ScrollButton("Allow step counter", main = noSource, glow = noSource, onClick = onAllowSensor)
+    }) {
         Title("Walk")
         // Without a step source nothing counts: say so first, and make the button to fix it the main one (review 2026-12-16).
-        val noSource = stepSource.startsWith("nothing")
         val canAsk = onConnectHealth != null || onAllowSensor != null
         Body(when {
             noSource && canAsk -> "First, let the game count your **steps**: tap the glowing button below."
@@ -431,13 +438,6 @@ fun WalkPanel(save: Save, stepsToday: Long, pending: Long, stepSource: String, o
         Body("Step goals of the day. **7,000** is the healthy day!", center = true, size = 13, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(8.dp))
         Body("Steps from: $stepSource", center = true, size = 13, modifier = Modifier.fillMaxWidth())
-        Spacer(Modifier.height(6.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
-            if (onSeeWalk != null) ScrollButton("See her walk", main = true, onClick = onSeeWalk)
-            ScrollButton("Choose where", main = false, onClick = onMap)
-            if (onConnectHealth != null) ScrollButton("Connect Health Connect", main = noSource && onAllowSensor == null, glow = noSource && onAllowSensor == null, onClick = onConnectHealth)
-            if (onAllowSensor != null) ScrollButton("Allow step counter", main = noSource, glow = noSource, onClick = onAllowSensor)
-        }
     }
 }
 
