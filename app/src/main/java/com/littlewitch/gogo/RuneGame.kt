@@ -266,8 +266,9 @@ fun RuneGame(place: Place, onClose: () -> Unit, onComplete: () -> Unit) {
 
         // Prompt, fading once the player starts.
         val promptA = if (progress == 0 && doneAt < 0) 1f else 0f
-        Text("Draw a line between the glowing runes and connect them!", color = HudCream.copy(alpha = promptA * (0.6f + 0.2f * sin(now / 400f))), fontFamily = Cormorant,
-            fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.align(Alignment.TopCenter).padding(top = 18.dp))
+        Text("Draw a line between the glowing runes and connect them!\nStart at the rune that pulses.", color = HudCream.copy(alpha = promptA * (0.6f + 0.2f * sin(now / 400f))), fontFamily = Cormorant,
+            fontWeight = FontWeight.Bold, fontSize = 20.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            modifier = Modifier.align(Alignment.TopCenter).padding(top = 18.dp))
         // Close button.
         if (doneAt < 0) Box(Modifier.align(Alignment.TopStart).padding(12.dp).size(48.dp).clip(CircleShape)
             .background(Color.Black.copy(alpha = 0.45f)).clickable { onClose() }, contentAlignment = Alignment.Center) {

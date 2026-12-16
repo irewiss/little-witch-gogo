@@ -297,7 +297,7 @@ object Critters {
         Critter("foam_pup", "Foam pup", 0xFFDDEEF0, "Follows Gogo home from **Walks** to **Fukuyamouh**.", loc = 11),
         Critter("kite_ray", "Kite ray", 0xFF6FA9D8, "Follows Gogo home from **Walks** to **Fukuyamouh**.", loc = 11),
         Critter("cloud_lamb", "Cloud lamb", 0xFFF2F2F7, "Follows Gogo home from **Walks** to **Himouhji**.", loc = 14),
-        Critter("bell_beetle", "Bell beetle", 0xFFC9A13A, "Follows Gogo home from **Walks** to **Himouhji**.", loc = 14),
+        Critter("bell_beetle", "Bell crab", 0xFFC9A13A, "Follows Gogo home from **Walks** to **Himouhji**.", loc = 14),
         // Lured with a snack left in the pen.
         Critter("mint_hopper", "Mint hopper", 0xFFA6E3C8, "Leave **Moonmint tea** in the pen.", lure = "moonmint_tea"),
         Critter("cookie_hog", "Cookie hog", 0xFFD9A066, "Leave an **Acorn cookie** in the pen.", lure = "acorn_cookie"),

@@ -56,6 +56,13 @@ object Study {
         if (s.elapsedMs < 60_000L) clear(ctx) else put(ctx, s.copy(state = State.DONE))
     }
 
+    /** Gogo's own Study has filled the magic circle of the place she studies in: it ends there, even under a minute,
+     *  so the circle the bar showed as full really wakes (review 2026-12-16: a touch at 40 s used to lose it all). */
+    fun finishAuto(ctx: Context) {
+        val s = get(ctx)
+        if (s.auto && s.state == State.RUNNING) put(ctx, s.copy(state = State.DONE))
+    }
+
     /** Adds time while the game is on screen. Returns the session (DONE when the time is up). */
     fun tick(ctx: Context, ms: Long): Session {
         val s = get(ctx)

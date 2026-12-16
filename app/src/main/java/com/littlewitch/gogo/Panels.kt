@@ -225,7 +225,7 @@ fun CraftPanel(save: Save, ver: Int, onCraft: (Recipe) -> Boolean, onMade: (Reci
                 extra = if (known) ({ CostChips(save, r.cost) }) else null)
         }
     }
-    made?.let { r -> MakeReveal(r) { made = null; onMade(r) } }
+    made?.let { r -> MakeReveal(r, pouic = save.pouic) { made = null; onMade(r) } }
 }
 
 // ---------------------------------------------------------------- Album (collection with empty slots)
@@ -253,7 +253,7 @@ fun AlbumPanel(save: Save, onClose: () -> Unit) {
             "furniture" to Recipes.all.filter { it.kind == RecipeKind.FURNITURE }.map {
                 Cell(it.icon, it.name, save.made(it.id), "Learned at **Witchcraft level ${it.level}**. Then Gogo makes it in **Make**.") },
             "stickers" to Stickers.all.map {
-                Cell(it.icon, it.name, save.hasSticker(it.id), "Stickers come from a **Study** with no pause, a **7,000-step** day, or all 3 goals of **Gogo's To-Go List**.") },
+                Cell(it.icon, it.name, save.hasSticker(it.id), "Stickers come from a **Study** with no pause, a **7,000-step** day, three To-Go goals in a day, some **Witchcraft levels**, and **Pouic** when she loves you.") },
             "materials" to Materials.all.map { Cell(it.icon, "${it.name} ×${save.count(it.id)}", save.seen(it.id), materialHow(it.id)) },
             // Placeholder icon until the critter art: the Pen shows them moving.
             "critters" to Critters.all.map { Cell(R.drawable.item_snail_shell, it.name, save.hasCritter(it.id), it.where) },
@@ -319,35 +319,41 @@ fun JournalPanel(save: Save, onClose: () -> Unit) {
 
 // ---------------------------------------------------------------- Gogo's To-Go List
 
-/** How to do a goal: the quest-step format (a goal line, then "↳" instructions). */
-private fun howTo(k: Goals.Kind) = when (k) {
+/** How to do a goal: the quest-step format (a goal line, then "↳" instructions). Each line says what really happens
+ *  (review 2026-12-16): Gogo studies once the phone lies still a moment, the desk only where it stands, and the
+ *  desk goal is done when she has built it. */
+private fun howTo(k: Goals.Kind, deskPlaced: Boolean, deskBuilding: Boolean) = when (k) {
     Goals.Kind.STEPS -> "↳ Walk with your phone. The game can stay closed."
-    Goals.Kind.STUDY -> "↳ Put your phone down: Gogo studies after 15 seconds.\n↳ Or tap her **study desk** and pick a time."
-    Goals.Kind.DESK -> "↳ Open **Make** and pick the **Study desk**.\n↳ Then place it with **Decorate**."
+    Goals.Kind.STUDY -> "↳ Put your phone down: Gogo starts studying by herself." +
+        (if (deskPlaced) "\n↳ Or tap her **study desk** in the **Atelier** and pick a time." else "")
+    Goals.Kind.DESK -> if (deskBuilding) "↳ Gogo is building it.\n↳ Walk or **Study**: it is ready when she is back."
+        else "↳ Open **Make** and tap **Make** on the **Study desk**.\n↳ Gogo builds it during your next **Walk** or **Study**."
     Goals.Kind.CRAFT -> "↳ Open **Make** and pick a recipe."
     Goals.Kind.PLACE -> "↳ Open **Decorate** and tap a glowing **+**."
-    Goals.Kind.TELEPORT -> "↳ Open the **Map** and tap **Teleport**."
+    Goals.Kind.TELEPORT -> "↳ Open the **Map**, tap another town, then **Teleport**."
     Goals.Kind.SEARCH -> "↳ Go there and tap its glowing **magic circle**."
 }
 
 /** Gogo's list: a parchment that drops down under its button (Raphael, 2026-12-14). Tap outside to close. */
 @Composable
 fun ListPanel(goals: List<Goals.Goal>, done: List<Boolean>, progress: List<Long>, doneToday: Int,
-              onCollect: (Int) -> Unit, onGo: (Goals.Go) -> Unit, onClose: () -> Unit) {
+              onCollect: (Int) -> Unit, onGo: (Goals.Go) -> Unit, deskPlaced: Boolean = false, deskBuilding: Boolean = false, onClose: () -> Unit) {
     Box(Modifier.fillMaxSize().clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClose)) {
         // Under the big button; never taller than the screen, whatever the text size (scrolls inside).
         ScrollWindow(Modifier.padding(start = 8.dp, top = 64.dp, bottom = 8.dp).widthIn(max = 760.dp).fillMaxWidth(0.8f).fillMaxHeight()
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}, padV = 14.dp) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                 Text("Gogo's To-Go List!", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(28))
-                Body("Done today: **$doneToday/3**. All 3 give a **gift box**!", size = 18)
+                // The list refills as goals are collected, so "4/3" could show: after the 3rd, the box is simply earned.
+                Body(if (doneToday >= 3) "**Gift box** earned today! More goals still give **XP** and materials."
+                    else "Done today: **$doneToday/3**. Three in one day give a **gift box**!", size = 18)
                 Spacer(Modifier.height(4.dp))
                 goals.forEachIndexed { i, g ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text((if (done[i]) "✓ " else "") + g.text, color = if (done[i]) CallInk else Parch.Ink, fontFamily = Cormorant,
                                 fontWeight = FontWeight.Bold, fontSize = tsp(23), lineHeight = tsp(27))
-                            if (!done[i]) Body(howTo(g.kind), size = 18)
+                            if (!done[i]) Body(howTo(g.kind, deskPlaced, deskBuilding), size = 18)
                             if (g.target > 1 && !done[i]) Text("   ${"%,d".format(progress[i].coerceIn(0, g.target))} / ${"%,d".format(g.target)}",
                                 color = Parch.Ink.copy(alpha = 0.75f), fontSize = tsp(17))
                         }
@@ -366,8 +372,9 @@ fun ListPanel(goals: List<Goals.Goal>, done: List<Boolean>, progress: List<Long>
 fun StudyPick(tutorialSeconds: Int?, onPick: (Int) -> Unit, onClose: () -> Unit) {
     Modal(onClose, width = 520.dp, height = 250.dp) {
         Title("Study with Gogo")
-        Body("Put your phone down and keep the game open.", center = true, modifier = Modifier.fillMaxWidth())
-        Body("Leaving the game pauses the session. Resume any time!", center = true, modifier = Modifier.fillMaxWidth())
+        // What happens, then what to do if it stops (review 2026-12-16: there was no Resume button to "resume any time").
+        Body("Gogo studies until the time is up. Keep the game open: touching it is fine.", center = true, modifier = Modifier.fillMaxWidth())
+        Body("Leaving the game pauses it. Come back and tap **Resume**.", center = true, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
             if (tutorialSeconds != null) ScrollButton(if (tutorialSeconds < 60) "$tutorialSeconds sec" else "${tutorialSeconds / 60} min", main = true, glow = true) { onPick(tutorialSeconds) }
@@ -383,9 +390,16 @@ fun WalkPanel(save: Save, stepsToday: Long, pending: Long, stepSource: String, o
               onConnectHealth: (() -> Unit)?, onAllowSensor: (() -> Unit)?, onMap: () -> Unit, onClose: () -> Unit) {
     Modal(onClose, width = 560.dp, height = 330.dp) {
         Title("Walk")
-        Body("Walk with your phone, the game can stay closed. Gogo explores on her own!", center = true, modifier = Modifier.fillMaxWidth())
+        // Without a step source nothing counts: say so first, and make the button to fix it the main one (review 2026-12-16).
+        val noSource = stepSource.startsWith("nothing")
+        val canAsk = onConnectHealth != null || onAllowSensor != null
+        Body(when {
+            noSource && canAsk -> "First, let the game count your **steps**: tap the glowing button below."
+            noSource -> "This phone can't count steps. **Study** with Gogo instead: it gives the same kinds of rewards!"
+            else -> "Walk with your phone, the game can stay closed. Gogo explores on her own!"
+        }, center = true, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(6.dp))
-        Body("Today: **${"%,d".format(stepsToday)} steps**. Since her last story: **${"%,d".format(pending)}**.", center = true,
+        Body("Today: **${"%,d".format(stepsToday)} steps**. New since her last walk: **${"%,d".format(pending)}**.", center = true,
             modifier = Modifier.fillMaxWidth())
         Body("Heading to **${Game.walkTarget(save).name}**.", center = true, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(6.dp))
@@ -405,8 +419,8 @@ fun WalkPanel(save: Save, stepsToday: Long, pending: Long, stepSource: String, o
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
             if (onSeeWalk != null) ScrollButton("See her walk", main = true, onClick = onSeeWalk)
             ScrollButton("Choose where", main = false, onClick = onMap)
-            if (onConnectHealth != null) ScrollButton("Connect Health Connect", main = false, onClick = onConnectHealth)
-            if (onAllowSensor != null) ScrollButton("Allow step counter", main = false, onClick = onAllowSensor)
+            if (onConnectHealth != null) ScrollButton("Connect Health Connect", main = noSource && onAllowSensor == null, glow = noSource && onAllowSensor == null, onClick = onConnectHealth)
+            if (onAllowSensor != null) ScrollButton("Allow step counter", main = noSource, glow = noSource, onClick = onAllowSensor)
         }
     }
 }
