@@ -140,7 +140,12 @@ fun PenScreen(save: Save, ver: Int, onLure: (String) -> Unit, onClose: () -> Uni
                 val art = frames[r.c.id]
                 if (art != null) {
                     val list = if (silly) art.second else art.first
-                    val f = list[((t * 8f).toInt()) % list.size]
+                    // Idle: hold the first pose 1.5-2.5 s (differs per critter), then flick through the others at 200 ms each.
+                    val f = if (silly || list.size < 2) list[((t * 8f).toInt()) % list.size] else {
+                        val hold = 1.5f + (r.hopEvery - 1.2f) / 2.2f
+                        val ph = (t + r.hopT) % (hold + (list.size - 1) * 0.2f)
+                        if (ph < hold) list[0] else list[1 + ((ph - hold) / 0.2f).toInt().coerceAtMost(list.size - 2)]
+                    }
                     val hh = unit * 1.3f; val ww = hh * f.width / f.height
                     translate(cx, gy - hop) {
                         scale(if (r.dir < 0) -1f else 1f, 1f, Offset.Zero) {
