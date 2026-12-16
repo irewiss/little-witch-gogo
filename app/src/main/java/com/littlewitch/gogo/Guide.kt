@@ -1,6 +1,10 @@
 package com.littlewitch.gogo
 
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -147,8 +151,21 @@ fun GuideLesson(
         .then(if (!tapNext || (hole != null && holeTaps)) Modifier else Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { next() })) {
         // No target: no dim either (a dark screen looked broken, Raphael 2026-12-15).
         if (hole != null) Veil(hole, blockOutside = tapNext, oval = oval, onOutside = next)
-        ScrollWindow(Modifier.align(align).padding(horizontal = 8.dp, vertical = 6.dp)
+        // Placement (review 2026-12-16): the asked corner first; if the window would cover its lit target, the next free
+        // corner. Never under a camera cutout, never over the right-hand menu column (UX rule: a hint must never hide
+        // the thing it points at). The window pops in softly: it reads as Gogo speaking up, not as a screen change.
+        val appear = remember(lines) { Animatable(0f) }
+        LaunchedEffect(lines) { appear.animateTo(1f, spring(dampingRatio = 0.7f, stiffness = 600f)) }
+        val dens = LocalDensity.current
+        val dir = androidx.compose.ui.platform.LocalLayoutDirection.current
+        val cut = WindowInsets.displayCutout
+        val insL = cut.getLeft(dens, dir); val insR = cut.getRight(dens, dir); val insT = cut.getTop(dens); val insB = cut.getBottom(dens)
+        val menuCol = with(dens) { 84.dp.toPx() }
+        val avoid = hole?.let { with(dens) { val m = 10.dp.toPx(); Rect(it.left - m, it.top - m, it.right + m, it.bottom + m) } }
+        androidx.compose.ui.layout.Layout(content = {
+        ScrollWindow(Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
             .width(width ?: (screenW * 0.38f).dp.coerceAtMost(330.dp)).animateContentSize()
+            .graphicsLayer { val v = appear.value; scaleX = 0.92f + 0.08f * v; scaleY = scaleX; alpha = v.coerceIn(0f, 1f) }
             // Taps on the window itself count as "next" too (the click above is on the parent).
             .then(if (!tapNext) Modifier else Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { next() }),
             roller = 22.dp, padH = 16.dp, padV = 18.dp, wrap = true) {
@@ -172,17 +189,17 @@ fun GuideLesson(
                         val n = if (i < shown - 1) Int.MAX_VALUE else typed
                         if (isObjective && !handsOff && autoMs == null) {
                             if (lineDone) ObjectiveButton(text) { isClosed = true; onClosed() }
-                            else Text(richUpTo(text, n), fontSize = 15.sp, lineHeight = 19.sp)
+                            else Text(richUpTo(text, n), fontSize = tsp(15), lineHeight = tsp(19))
                         } else {
-                            Text(richUpTo(text, n), fontSize = 15.sp, lineHeight = 19.sp)
+                            Text(richUpTo(text, n), fontSize = tsp(15), lineHeight = tsp(19))
                         }
                         Spacer(Modifier.height(3.dp))
                     }
-                    warning?.let { Text(it, fontSize = 15.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold, color = Color(0xFFB3261E)) }
+                    warning?.let { Text(it, fontSize = tsp(15), lineHeight = tsp(19), fontWeight = FontWeight.Bold, color = Color(0xFFB3261E)) }
                     // A small pulsing arrow says "tap to go on" once the line is read.
                     if (lineDone && !last && tapNext) {
                         val pulse by rememberInfiniteTransition(label = "next").animateFloat(0.3f, 1f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "next")
-                        Text("tap ▾", color = HudBrown.copy(alpha = pulse), fontSize = 13.sp, modifier = Modifier.align(Alignment.End))
+                        Text("tap ▾", color = HudBrown.copy(alpha = pulse), fontSize = tsp(14), modifier = Modifier.align(Alignment.End))
                     }
                     // A lesson whose last line is not an objective still needs a way to close.
                     if (last && lineDone && tapNext && !handsOff && !lines.last().startsWith("→")) {
@@ -192,6 +209,22 @@ fun GuideLesson(
             }
             footer?.let { Spacer(Modifier.height(8.dp)); it(last && lineDone) }
         }
+        }, modifier = Modifier.fillMaxSize()) { ms, c ->
+            val areaW = (c.maxWidth - insL - insR).coerceAtLeast(1); val areaH = (c.maxHeight - insT - insB).coerceAtLeast(1)
+            val pl = ms.first().measure(c.copy(minWidth = 0, minHeight = 0, maxWidth = areaW, maxHeight = areaH))
+            val size = androidx.compose.ui.unit.IntSize(pl.width, pl.height)
+            fun spot(a: Alignment): androidx.compose.ui.unit.IntOffset {
+                val o = a.align(size, androidx.compose.ui.unit.IntSize(areaW, areaH), layoutDirection)
+                // Keep the right-hand menu column clear (an End corner stops left of it).
+                val maxX = (areaW - pl.width - (if (o.x + pl.width > areaW - menuCol) menuCol.toInt() else 0)).coerceAtLeast(0)
+                return androidx.compose.ui.unit.IntOffset(insL + o.x.coerceAtMost(maxX), insT + o.y)
+            }
+            fun covers(o: androidx.compose.ui.unit.IntOffset) = avoid != null &&
+                avoid.overlaps(Rect(o.x.toFloat(), o.y.toFloat(), (o.x + pl.width).toFloat(), (o.y + pl.height).toFloat()))
+            val chosen = listOf(align, Alignment.TopStart, Alignment.TopEnd, Alignment.BottomStart, Alignment.CenterStart, Alignment.BottomEnd)
+                .map { spot(it) }.firstOrNull { !covers(it) } ?: spot(align)
+            layout(c.maxWidth, c.maxHeight) { pl.place(chosen) }
+        }
     }
 }
 
@@ -199,7 +232,7 @@ fun GuideLesson(
 @Composable
 private fun ObjectiveButton(text: String, onClick: () -> Unit) {
     Box(Modifier.fillMaxWidth().padding(top = 2.dp)) {
-        Text(rich(text), fontFamily = Cormorant, fontSize = 16.sp, lineHeight = 20.sp,
+        Text(rich(text), fontFamily = Cormorant, fontSize = tsp(16), lineHeight = tsp(20),
             modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(CallInk.copy(alpha = 0.12f))
                 .border(1.5.dp, CallInk, RoundedCornerShape(14.dp))
                 .clickable(onClick = debounced(onClick)).padding(horizontal = 10.dp, vertical = 6.dp))
@@ -277,7 +310,7 @@ fun StudyBubble(line: String, anchor: Offset) {
         Column(Modifier.widthIn(max = 230.dp).graphicsLayer { alpha = pop.value; scaleX = 0.9f + 0.1f * pop.value; scaleY = scaleX
                 transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f) },
             horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(rich(line, HudBrown), fontSize = 15.sp, lineHeight = 19.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            Text(rich(line, HudBrown), fontSize = tsp(15), lineHeight = tsp(19), textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 modifier = Modifier.clip(RoundedCornerShape(16.dp)).background(HudParch.copy(alpha = 0.97f))
                     .border(2.dp, HudGoldLine, RoundedCornerShape(16.dp)).padding(horizontal = 12.dp, vertical = 6.dp))
             // The little tail pointing at her.

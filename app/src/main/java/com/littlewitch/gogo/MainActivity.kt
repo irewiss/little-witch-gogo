@@ -39,6 +39,12 @@ class MainActivity : ComponentActivity() {
         // The screen stays awake while the game is open (Raphael, 2026-12-14: it went to sleep far too quickly).
         window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         setContent {
+            // The phone's own text size is followed up to 1.15x. Above that the HUD buttons, plaque and chips (laid out
+            // for a 360 dp tall landscape screen) cover each other; Settings → Large text enlarges every window's text
+            // instead (common game practice: the game offers its own text size, review 2026-12-16).
+            val dens = androidx.compose.ui.platform.LocalDensity.current
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides
+                androidx.compose.ui.unit.Density(dens.density, dens.fontScale.coerceAtMost(1.15f))) {
             Box(Modifier.fillMaxSize().pointerInput(Unit) {
                 awaitPointerEventScope {
                     while (true) { awaitPointerEvent(PointerEventPass.Initial); Touch.last = SystemClock.uptimeMillis() }
@@ -48,6 +54,7 @@ class MainActivity : ComponentActivity() {
                 // Study or tutorial start hidden behind it).
                 GameScreen(resumes.intValue, resumed.value && !title.value, titleUp = title.value)
                 if (title.value) TitleScreen { TitleGate.shown = true; title.value = false }
+            }
             }
         }
     }
