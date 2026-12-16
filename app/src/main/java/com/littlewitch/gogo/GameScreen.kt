@@ -310,6 +310,13 @@ fun GameScreen(resumes: Int, resumed: Boolean) {
     val studying = study.state == Study.State.RUNNING
     // She sits down at her desk the moment a Study starts.
     LaunchedEffect(studying) { if (studying && deskStand() != null) play(Anim.STUDY_WRITE) }
+    // The tutorial's Studies never wait for a Resume button (there is none in the tutorial): coming back after more than
+    // 10 s away used to leave the session paused, with no window and no auto-start, so the game looked frozen.
+    LaunchedEffect(study.state, resumed, save.tutorial) {
+        if (resumed && study.state == Study.State.PAUSED && (save.tutorial == Tutorial.STUDY || save.tutorial == Tutorial.STUDY2)) {
+            Study.resume(ctx); study = Study.get(ctx)
+        }
+    }
     LaunchedEffect(resumed, studying) {
         if (!resumed || !studying) return@LaunchedEffect
         var last = SystemClock.elapsedRealtime()

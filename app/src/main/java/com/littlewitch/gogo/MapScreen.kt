@@ -69,6 +69,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.hypot
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
@@ -221,8 +222,17 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
             fun clampOff(o: Offset, s: Float) = Offset(o.x.coerceIn(screen.width * (1 - s), 0f), o.y.coerceIn(screen.height * (1 - s), 0f))
             LaunchedEffect(screen) {
                 // Open zoomed on home and the ley line, like the end of the tutorial.
-                val z = 2f
-                val mid = (ml.o(World.HOME.pos) + ml.o((next ?: hereLoc).pos)) / 2f
+                var z = 2f
+                var mid = (ml.o(World.HOME.pos) + ml.o((next ?: hereLoc).pos)) / 2f
+                if (live != null && next != null) {
+                    // The small live view frames only the whole route, with a margin (Raphael, 2026-12-16).
+                    val full = route(ml, leyOrigin(next, reached).id, next.id, 1f)
+                    val minX = full.minOf { it.x }; val maxX = full.maxOf { it.x }
+                    val minY = full.minOf { it.y }; val maxY = full.maxOf { it.y }
+                    mid = Offset((minX + maxX) / 2f, (minY + maxY) / 2f)
+                    z = min(screen.width / (maxX - minX).coerceAtLeast(40f * k), screen.height / (maxY - minY).coerceAtLeast(40f * k)) * 0.6f
+                    z = z.coerceIn(1.5f, 8f)
+                }
                 pan = clampOff(Offset(screen.width / 2, screen.height / 2) - mid * z, z)
                 zoom = z
             }
@@ -282,13 +292,17 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
                     }
                     Canvas(Modifier.fillMaxSize()) {
                         val pulse = 0.5f + 0.5f * sin(t * 2.2f)
+                        // In the small live view the line is drawn bolder so it reads at that size.
+                        val lw = if (live != null) 1.7f else 1f
+                        val routeDown = live != null && next != null &&
+                            route(ml, leyOrigin(next, reached).id, next.id, 1f).let { it.size > 1 && it[minOf(it.size - 1, 6)].y > it[0].y }
                         reached.filter { it.id != World.HOME.id }.forEach { l ->
                             val pts = route(ml, leyOrigin(l, reached).id, l.id, 1f)
                             leyLine(pts, k, pulse, zoom); fireflies(pts, t, l.id, k, zoom)
                         }
                         next?.let { nx ->
                             val pts = route(ml, leyOrigin(nx, reached).id, nx.id, World.leyFrac(points).coerceAtLeast(0.03f))
-                            leyLine(pts, k, pulse, zoom); fireflies(pts, t, nx.id + 50, k, zoom)
+                            leyLine(pts, k * lw, pulse, zoom); fireflies(pts, t, nx.id + 50, k, zoom)
                             val tip = pts.last()
                             val tr = (9f + 4f * pulse) * k / zoom
                             drawCircle(Color.Black.copy(alpha = 0.85f), tr * 0.62f, tip)
@@ -308,7 +322,7 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
                                 if (save.destination == l.id) drawCircle(RingGold.copy(alpha = 0.4f + 0.6f * pulse), 38f * k, c, style = Stroke(3f * k))
                                 val label = measurer.measure(l.name, TextStyle(color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp))
                                 val lx = c.x - label.size.width / 2f
-                                val ly = if (l.id == World.HOME.id) c.y + 32f * k else c.y - 32f * k - label.size.height - 4f
+                                val ly = if (l.id == World.HOME.id && !routeDown) c.y + 32f * k else c.y - 32f * k - label.size.height - 4f
                                 drawRoundRect(HudBrown.copy(alpha = 0.8f), Offset(lx - 8f, ly - 2f), Size(label.size.width + 16f, label.size.height + 4f),
                                     androidx.compose.ui.geometry.CornerRadius(10f, 10f))
                                 drawText(label, topLeft = Offset(lx, ly))
