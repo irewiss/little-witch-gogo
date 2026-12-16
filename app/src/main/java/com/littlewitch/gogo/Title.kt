@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.withTransform
@@ -48,39 +49,37 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.PI
 import kotlin.math.roundToInt
+import kotlin.math.cos
+import kotlin.math.max
 import kotlin.math.sin
 
 /**
  * The title screen (Raphael's float and circle sheets, 2026-12-16): Gogo floats in the middle of the starry sky of the
- * ley line view, a spell circle turns at each side of her and a ground circle pulses under her feet.
- * Shown on a cold start only (not when the game comes back from the background). One tap anywhere starts the game,
+ * magic-circle mini-game, a still spell circle glows at each side of her and another under her feet.
+ * Shown once per process start (not when the game comes back from the background). One tap anywhere starts the game,
  * at any moment; the game loads underneath meanwhile, and its first-launch tutorial waits until the title is gone.
  */
-private class TitleArt(val gogo: List<ImageBitmap>, val flip: List<ImageBitmap>, val ground: List<ImageBitmap>,
-                       val flipGlow: List<ImageBitmap>, val groundGlow: List<ImageBitmap>)
+private class TitleArt(val sky: ImageBitmap, val gogo: List<ImageBitmap>, val side: ImageBitmap, val sideGlow: ImageBitmap,
+                       val ground: ImageBitmap, val groundGlow: ImageBitmap)
 
 private fun loadTitleArt(ctx: Context): TitleArt {
-    fun folder(name: String) = (1..8).map { loadAssetBitmap(ctx, "title/$name/%02d.webp".format(it)) }
-    return TitleArt(folder("gogo"), folder("flip"), folder("ground"), folder("flip_glow"), folder("ground_glow"))
+    fun img(name: String) = loadAssetBitmap(ctx, "title/$name.webp")
+    val sky = ctx.resources.openRawResource(R.drawable.rune_sky).use { android.graphics.BitmapFactory.decodeStream(it).asImageBitmap() }
+    return TitleArt(sky, (1..8).map { img("gogo/%02d".format(it)) }, img("side"), img("side_glow"), img("ground"), img("ground_glow"))
 }
 
 /** Gogo's float: long hold on the first pose, a quick blink (frames 4-5), and a rest on the last pose. */
 private const val FLOAT_MS = 180L
 private val FLOAT_HOLDS = doubleArrayOf(8.0, 1.5, 1.5, 0.7, 0.7, 1.5, 1.5, 6.0)
-/** The side circles rest face-on, then turn edge-on and back in quick frames. */
-private const val FLIP_MS = 110L
-private val FLIP_HOLDS = doubleArrayOf(12.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0)
 /** Layout, as fractions of the screen height (the screen is landscape, so the width always has room). */
-private const val GOGO_H = 0.60f
-private const val GOGO_Y = 0.46f
-private const val GROUND_H = 0.16f
-private const val GROUND_Y = 0.83f
-private const val SIDE_H = 0.30f
-private const val SIDE_X = 0.44f
+private const val GOGO_H = 0.51f
+private const val GOGO_Y = 0.47f
+private const val GROUND_H = 0.15f
+private const val GROUND_Y = 0.78f
+private const val SIDE_H = 0.28f
+private const val SIDE_X = 0.40f
 private const val SIDE_Y = 0.47f
 
-/** The ground circle pulses evenly, like a heartbeat of light. */
-private const val PULSE_MS = 170L
 
 private fun frameAt(t: Long, base: Long, holds: DoubleArray?, n: Int): Int {
     val ms = LongArray(n) { if (holds == null) base else (base * holds[it]).toLong() }
@@ -129,47 +128,33 @@ fun TitleScreen(onStart: () -> Unit) {
         .pointerInput(Unit) { detectTapGestures { start() } }) {
         val a = art
         Canvas(Modifier.fillMaxSize()) {
-            // The starry sky of the ley line view (MapScreen), with a soft violet glow behind Gogo.
-            drawRect(Brush.verticalGradient(listOf(Color(0xFF0B1030), Color(0xFF1E1846))))
-            for (i in 0 until 160) {
-                val sx = ((i * 211.7f + 37f) % 1000f) / 1000f * size.width
-                val sy = ((i * 97.3f + 11f) % 1000f) / 1000f * size.height
-                drawCircle(Color.White.copy(alpha = 0.25f + 0.5f * (0.5f + 0.5f * sin(t * (1f + i % 5 * 0.3f) + i))), 1f + (i % 3), Offset(sx, sy))
-            }
+            // Raphael's starry sky, the one under the magic-circle mini-game, drifting very slowly as it does there.
+            val sky = a?.sky
+            if (sky != null) {
+                val sk = max(size.width / sky.width, size.height / sky.height) * 1.05f
+                val sw = sky.width * sk; val sh = sky.height * sk
+                drawImage(sky, IntOffset.Zero, IntSize(sky.width, sky.height),
+                    IntOffset(((size.width - sw) / 2f + 14f * sin(t * 0.17f)).toInt(), ((size.height - sh) / 2f + 6f * cos(t * 0.13f)).toInt()),
+                    IntSize(sw.toInt(), sh.toInt()), filterQuality = FilterQuality.Medium)
+            } else drawRect(Color(0xFF0B1030))
+            if (a == null) return@Canvas
             val H = size.height
             val cx = size.width / 2
-            drawCircle(Brush.radialGradient(listOf(Color(0x557A5CFF), Color(0x00000000)), Offset(cx, H * 0.55f), H * 0.55f),
-                H * 0.55f, Offset(cx, H * 0.55f))
-            if (a == null) return@Canvas
             val ap = appear.value
             val ms = (t * 1000).toLong()
-            // Motes of light rising slowly from the ground circle.
-            for (i in 0 until 18) {
-                val life = ((t * 0.12f + i * 0.137f) % 1f)
-                val x = cx + (((i * 0.618f) % 1f) - 0.5f) * H * 0.7f + sin(t * 0.8f + i) * H * 0.02f
-                val y = H * GROUND_Y - life * H * 0.7f
-                drawCircle(Color(0xFFBFF6EE).copy(alpha = ap * 0.7f * sin(life * PI.toFloat())), 1.5f + (i % 3), Offset(x, y))
-            }
-            // Gogo bobs gently (a 3.2 s breath); the ground circle stays put and brightens as she comes down.
-            val bob = sin(t * 2f * PI.toFloat() / 3.2f)
-            val gogoH = H * GOGO_H
-            val gogoC = Offset(cx, H * GOGO_Y + bob * H * 0.018f + (1f - ap) * H * 0.04f - leave.value * H * 0.06f)
-            // Ground circle under her feet, a flat ellipse already drawn in perspective.
-            val gi = frameAt(ms, PULSE_MS, null, 8)
+            // The circles stay still with a steady glow (Raphael, 2026-12-16: no turning, no pulsing).
             val gc = Offset(cx, H * GROUND_Y)
-            drawCentered(a.ground[gi], gc, H * GROUND_H, alpha = ap * (0.85f - bob * 0.1f))
-            drawCentered(a.groundGlow[gi], gc, H * GROUND_H * GLOW_SCALE, alpha = ap * (0.55f - bob * 0.15f), blend = BlendMode.Plus)
-            // Side circles: turned on their side so they spin like doors facing her, half a cycle apart.
-            val sideH = H * SIDE_H
-            val flipCycle = FLIP_MS * FLIP_HOLDS.sum().toLong()
-            for ((k, side) in listOf(-1f, 1f).withIndex()) {
-                val fi = frameAt(ms + k * flipCycle / 2, FLIP_MS, FLIP_HOLDS, 8)
-                val c = Offset(cx + side * H * SIDE_X, H * SIDE_Y + sin(t * 1.3f + k * 1.7f) * H * 0.012f)
-                val glowA = 0.45f + 0.2f * sin(t * 2.1f + k * 2f)
-                drawCentered(a.flip[fi], c, sideH, alpha = ap * 0.95f, rotDeg = 90f)
-                drawCentered(a.flipGlow[fi], c, sideH * GLOW_SCALE, alpha = ap * glowA, rotDeg = 90f, blend = BlendMode.Plus)
+            drawCentered(a.ground, gc, H * GROUND_H, alpha = ap * 0.9f)
+            drawCentered(a.groundGlow, gc, H * GROUND_H * GLOW_SCALE, alpha = ap * 0.5f, blend = BlendMode.Plus)
+            for (side in listOf(-1f, 1f)) {
+                val c = Offset(cx + side * H * SIDE_X, H * SIDE_Y)
+                drawCentered(a.side, c, H * SIDE_H, alpha = ap * 0.95f)
+                drawCentered(a.sideGlow, c, H * SIDE_H * GLOW_SCALE, alpha = ap * 0.5f, blend = BlendMode.Plus)
             }
-            drawCentered(a.gogo[frameAt(ms, FLOAT_MS, FLOAT_HOLDS, 8)], gogoC, gogoH, alpha = ap)
+            // Gogo floats with a gentle bob (a 3.2 s breath).
+            val bob = sin(t * 2f * PI.toFloat() / 3.2f)
+            val gogoC = Offset(cx, H * GOGO_Y + bob * H * 0.018f + (1f - ap) * H * 0.04f - leave.value * H * 0.06f)
+            drawCentered(a.gogo[frameAt(ms, FLOAT_MS, FLOAT_HOLDS, 8)], gogoC, H * GOGO_H, alpha = ap)
         }
         if (a != null) {
             val ap = appear.value
