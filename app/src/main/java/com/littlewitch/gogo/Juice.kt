@@ -75,7 +75,7 @@ fun MakeReveal(r: Recipe, pouic: Boolean = true, onDone: () -> Unit) {
     LaunchedEffect(r.id) {
         Sfx.play(R.raw.sfx_whoosh, 0.5f)
         gather.animateTo(1f, tween(550, easing = FastOutSlowInEasing))
-        Sfx.play(R.raw.sfx_found, 0.8f)
+        Sfx.play(R.raw.sfx_make, 0.8f)
         Haptic.success(view)
         launch { burst.animateTo(1f, tween(900, easing = LinearEasing)) }
         pop.animateTo(1f, spring(dampingRatio = 0.42f, stiffness = 380f))

@@ -104,6 +104,7 @@ private const val STUDY_DIM_MS = 60_000L
 private const val STUDY_SLEEP_MS = 5 * 60_000L
 /** After a Study ends the full Ley bar stays on screen this long before the check-in opens (it needs to read). */
 private const val STUDY_END_HOLD_MS = 800L
+private const val STUDY_WAKE_HOLD_MS = 2_400L
 /** A crystal that isn't found after this long starts to glow (concept v3: ~10 s). */
 private const val GLOW_AFTER_S = 10f
 /** The quiet beat after Gogo lands somewhere (nothing pops up, no Study yet); longer when a place's name card shows. */
@@ -389,9 +390,14 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             if (study.state == Study.State.DONE) {
                 // Short hold so the Ley bar's last fill reads, then the check-in. A separate coroutine: this one is
                 // cancelled the moment the state turns DONE (studying becomes false).
-                // A soft chime and the lightest tick: the phone may be on the table, so calm, but it should be heard.
-                play(Anim.CHEER); Sfx.play(R.raw.sfx_found, 0.35f); Haptic.tick(hv)
-                scope.launch { delay(STUDY_END_HOLD_MS); tryCheckIn() }; break
+                // A Study that woke this place's circle holds longer: the chip's ring closes, then its awake burst plays
+                // (with its own sound and haptic, so no chime here). Otherwise a soft chime and the lightest tick: the
+                // phone may be on the table, so calm, but it should be heard.
+                val woke = save.tutorial >= Tutorial.DONE && save.needsCharge(place.id) &&
+                    save.charge(place.id) + studyEnergy(study.elapsedMs) >= World.charge(place.id)
+                play(Anim.CHEER)
+                if (!woke) { Sfx.play(R.raw.sfx_found, 0.35f); Haptic.tick(hv) }
+                scope.launch { delay(if (woke) STUDY_WAKE_HOLD_MS else STUDY_END_HOLD_MS); tryCheckIn() }; break
             }
         }
     }
@@ -919,25 +925,26 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         if (free && !searching && !runeGame && !decorate && tut >= Tutorial.DONE && !cardOn && !casting && !revealing && (circleWaits || placing)) {
             val mult = if (save.isDayOne()) World.DAY_ONE_MULT else 1L
             val rate = if (save.studyEqual) World.POINTS_PER_STUDY_MIN_EQUAL else World.POINTS_PER_STUDY_MIN
-            Column(Modifier.align(Alignment.TopCenter).padding(start = 250.dp, end = 50.dp, top = 62.dp).clip(RoundedCornerShape(10.dp))
-                .background(HudParch.copy(alpha = 0.94f)).border(if (placing) 2.5.dp else 1.5.dp, if (placing) Turquoise else HudGoldLine, RoundedCornerShape(10.dp))
-                .then(if (placing) Modifier.clickable(onClick = debounced({ Sfx.play(R.raw.sfx_spell, 0.5f); runeGame = true })) else Modifier)
-                .padding(horizontal = 10.dp, vertical = 3.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                if (placing) {
-                    // Awake: the next action, pointing at the glowing circle (the chip itself works too).
-                    Text(rich("The **magic circle** is awake!", HudBrown), fontSize = 15.sp)
-                    Text(rich("→ Tap it to draw its runes.", HudBrown), fontSize = 14.sp)
-                } else {
-                    val left = (circleNeed - save.charge(place.id) - circleLive).coerceAtLeast(0L)
-                    val min = ((left + rate * mult - 1) / (rate * mult)).coerceAtLeast(if (left > 0) 1 else 0)
-                    // A walk under 100 steps does not count yet (it waits for more), so never ask for less.
-                    val stepsLeft = ((left + mult - 1) / mult).coerceAtLeast(Game.WALK_MIN)
-                    Text(rich("**Magic circle** ${(circleFrac * 100).toInt()}%", HudBrown), fontSize = 15.sp)
-                    if (study.state == Study.State.NONE) Text(rich("Study **$min min** or walk **${"%,d".format(stepsLeft)} steps**", HudBrown), fontSize = 14.sp)
-                    else if (studying) {
-                        val secs = (left * 60L + rate * mult - 1) / (rate * mult)
-                        // Only when it fills within this session (a timed Study may end first).
-                        if (secs * 1_000L <= study.leftMs) Text(rich("Wakes in **" + (if (secs >= 60) "${(secs + 59) / 60} min" else "$secs s") + "**", HudBrown), fontSize = 14.sp)
+            val left = (circleNeed - save.charge(place.id) - circleLive).coerceAtLeast(0L)
+            val secs = (left * 60L + rate * mult - 1) / (rate * mult)
+            // Only when it fills within this session (a timed Study may end first).
+            val countdown = if (!placing && studying && left > 0 && secs * 1_000L <= study.leftMs) secs.toInt() else null
+            androidx.compose.runtime.key(place.id) {
+                CircleChip(circleFrac, placing, countdown,
+                    Modifier.align(Alignment.TopCenter).padding(start = 250.dp, end = 50.dp, top = 58.dp),
+                    onTap = if (placing) debounced({ Sfx.play(R.raw.sfx_spell, 0.5f); runeGame = true }) else null) { pct ->
+                    if (placing) {
+                        // Awake: the next action, pointing at the glowing circle (the chip itself works too).
+                        Text(rich("The **magic circle** is awake!", HudBrown), fontSize = 15.sp)
+                        Text(rich("→ Tap it to draw its runes.", HudBrown), fontSize = 14.sp)
+                    } else {
+                        val min = ((left + rate * mult - 1) / (rate * mult)).coerceAtLeast(if (left > 0) 1 else 0)
+                        // A walk under 100 steps does not count yet (it waits for more), so never ask for less.
+                        val stepsLeft = ((left + mult - 1) / mult).coerceAtLeast(Game.WALK_MIN)
+                        Text(rich("**Magic circle** $pct%", HudBrown), fontSize = 15.sp)
+                        if (left == 0L) Text(rich("It **wakes**!", HudBrown), fontSize = 14.sp)
+                        else if (study.state == Study.State.NONE) Text(rich("Study **$min min** or walk **${"%,d".format(stepsLeft)} steps**", HudBrown), fontSize = 14.sp)
+                        else if (countdown != null) Text(rich("Wakes in **" + (if (countdown >= 60) "${(countdown + 59) / 60} min" else "$countdown s") + "**", HudBrown), fontSize = 14.sp)
                     }
                 }
             }
