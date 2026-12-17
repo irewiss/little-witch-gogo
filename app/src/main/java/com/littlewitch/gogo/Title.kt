@@ -197,22 +197,23 @@ fun TitleScreen(onStart: () -> Unit) {
         if (a != null) {
             val ap = appear.value
             val gold = Color(0xFFFBE3A0)
+            val mw = maxWidth; val mh = maxHeight  // the Column and Box scopes below can't reach BoxWithConstraints' own
             val titleShadow = Shadow(Color(0xF0200A35), Offset(0f, 4f), 14f)
             // Title block on the right, centred on RIGHT_X.
-            Column(Modifier.align(Alignment.TopStart).offset(x = maxWidth * RIGHT_X - maxWidth * 0.25f, y = maxHeight * 0.12f)
-                .width(maxWidth * 0.5f).graphicsLayer { alpha = ap; translationY = (1f - ap) * -24f },
+            Column(Modifier.align(Alignment.TopStart).offset(x = mw * RIGHT_X - mw * 0.25f, y = mh * 0.12f)
+                .width(mw * 0.5f).graphicsLayer { alpha = ap; translationY = (1f - ap) * -24f },
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("Little Witch", style = TextStyle(color = gold, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
-                    fontSize = (maxHeight.value * 0.095f).sp, textAlign = TextAlign.Center, shadow = titleShadow))
-                Text("Gogo", Modifier.offset(y = -maxHeight * 0.04f), style = TextStyle(color = gold, fontFamily = Cormorant,
-                    fontWeight = FontWeight.Bold, fontSize = (maxHeight.value * 0.2f).sp, textAlign = TextAlign.Center, shadow = titleShadow))
-                Image(painterResource(R.drawable.kit_divider_long), null, Modifier.width(maxWidth * 0.36f).offset(y = -maxHeight * 0.05f),
+                    fontSize = (mh.value * 0.095f).sp, textAlign = TextAlign.Center, shadow = titleShadow))
+                Text("Gogo", Modifier.offset(y = -mh * 0.04f), style = TextStyle(color = gold, fontFamily = Cormorant,
+                    fontWeight = FontWeight.Bold, fontSize = (mh.value * 0.2f).sp, textAlign = TextAlign.Center, shadow = titleShadow))
+                Image(painterResource(R.drawable.kit_divider_long), null, Modifier.width(mw * 0.36f).offset(y = -mh * 0.05f),
                     contentScale = ContentScale.FillWidth)
             }
             // Start appears once she has floated in (1.4 s), rising and fading in, then glows to be pressed.
             val btnA = ((t - 1.4f) / 0.5f).coerceIn(0f, 1f)
-            Box(Modifier.align(Alignment.TopStart).offset(x = maxWidth * RIGHT_X - maxWidth * 0.2f, y = maxHeight * 0.66f)
-                .width(maxWidth * 0.4f).graphicsLayer { alpha = btnA; translationY = (1f - btnA) * 18.dp.toPx() },
+            Box(Modifier.align(Alignment.TopStart).offset(x = mw * RIGHT_X - mw * 0.2f, y = mh * 0.66f)
+                .width(mw * 0.4f).graphicsLayer { alpha = btnA; translationY = (1f - btnA) * 18.dp.toPx() },
                 contentAlignment = Alignment.Center) {
                 KitButton("Start", height = 58.dp, fontSize = 26, glow = !leaving) { start() }
                 if (burst) SparkBurst(Modifier.size(260.dp, 140.dp), count = 18)
