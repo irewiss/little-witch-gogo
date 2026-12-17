@@ -41,6 +41,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
@@ -174,8 +176,10 @@ private fun DrawScope.drawMenuRoll(open: Boolean) {
 @Composable
 fun MenuSheet(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Box(modifier.height(MENU_SHEET_H).padding(top = 9.dp, bottom = 9.dp)) {
-        Image(painterResource(R.drawable.ui_scroll_sheet), null, Modifier.matchParentSize(),
-            contentScale = androidx.compose.ui.layout.ContentScale.FillBounds)
+        val panel = androidx.compose.ui.graphics.ImageBitmap.imageResource(R.drawable.kit_panel)
+        Box(Modifier.matchParentSize().drawBehind {
+            drawSliced(panel, intArrayOf(44, 528), 1, intArrayOf(44, 209), 1, (40.dp.toPx() / 44f).coerceAtMost(1f))
+        })
         Box(Modifier.padding(start = 16.dp, end = 6.dp, top = 8.dp, bottom = 8.dp)) { content() }
     }
 }
@@ -292,9 +296,9 @@ fun PlacePlaque(title: String, level: Int, levelFrac: Float, modifier: Modifier 
 /** One index tab: [key] identifies it. */
 data class FileTab(val key: String, val label: String, val dot: Boolean = false)
 
-private val TabFront = Color(0xFFF6EBD0)
-private val TabBack = Color(0xFFD8BE8A)
-private val TabEdge = Color(0xFF8E6B3C)
+private val TabFront = Color(0xFF4A2D63)
+private val TabBack = Color(0xFF26162F)
+private val TabEdge = Color(0xFFC9A257)
 
 /**
  * Index tabs like the ones on an old case file (the earlier version's windows, 2026-12-09): card tabs with sloped
@@ -347,32 +351,22 @@ private class CaseTabShape(private val slant: Dp) : Shape {
 /** The close button of a window: a small gold-framed medallion with a cross, on the window's top-right corner. */
 @Composable
 fun CloseSeal(modifier: Modifier = Modifier, onClose: () -> Unit) {
+    // The kit's close button (purple-and-gold windows, 2026-12-17), with a 44 dp touch area.
     val src = remember { MutableInteractionSource() }
     val pressed by src.collectIsPressedAsState()
     val press by animateFloatAsState(if (pressed) 0.88f else 1f, label = "closePress")
     Box(modifier.size(44.dp).scale(press).clickable(interactionSource = src, indication = null, onClick = debounced(onClose)),
         contentAlignment = Alignment.Center) {
-        Image(painterResource(R.drawable.ui_medallion), "Close", Modifier.fillMaxSize())
-        Canvas(Modifier.size(13.dp)) {
-            val s = 2.4f * density
-            drawLine(HudBrown, Offset(0f, 0f), Offset(size.width, size.height), s, StrokeCap.Round)
-            drawLine(HudBrown, Offset(size.width, 0f), Offset(0f, size.height), s, StrokeCap.Round)
-        }
+        Image(painterResource(R.drawable.kit_btn_close), "Close", Modifier.size(38.dp))
     }
 }
 
 /** A thin gold line with a small diamond in its middle, under window titles. */
 @Composable
 fun Flourish(modifier: Modifier = Modifier) {
-    Canvas(modifier.width(200.dp).height(10.dp)) {
-        val cy = size.height / 2f; val cx = size.width / 2f
-        val gold = Color(0xFFB07A22)
-        drawLine(Brush.horizontalGradient(listOf(Color.Transparent, gold), 0f, cx - 8f * density), Offset(0f, cy), Offset(cx - 8f * density, cy), 1.4f * density)
-        drawLine(Brush.horizontalGradient(listOf(gold, Color.Transparent), cx + 8f * density, size.width), Offset(cx + 8f * density, cy), Offset(size.width, cy), 1.4f * density)
-        val r = 4.5f * density
-        drawPath(Path().apply { moveTo(cx, cy - r); lineTo(cx + r, cy); lineTo(cx, cy + r); lineTo(cx - r, cy); close() }, gold)
-        drawCircle(gold, 1.6f * density, Offset(cx - 14f * density, cy)); drawCircle(gold, 1.6f * density, Offset(cx + 14f * density, cy))
-    }
+    // The kit's small divider (star between two gold lines), under window titles.
+    Image(painterResource(R.drawable.kit_divider_small), null, modifier.width(180.dp).height(22.dp),
+        contentScale = androidx.compose.ui.layout.ContentScale.Fit)
 }
 
 /** An on/off switch in the parchment colours. */
@@ -393,11 +387,11 @@ fun CostChips(save: Save, cost: Map<String, Int>) {
             val m = Materials.byId(k) ?: return@forEach
             val have = save.count(k)
             val ok = have >= need
-            Row(Modifier.clip(RoundedCornerShape(10.dp)).background(if (ok) CallInk.copy(alpha = 0.1f) else Color(0x1AA0442C))
+            Row(Modifier.clip(RoundedCornerShape(10.dp)).background(if (ok) CallInk.copy(alpha = 0.1f) else Color(0x26FF8A7A))
                 .padding(start = 3.dp, end = 8.dp, top = 1.dp, bottom = 1.dp), verticalAlignment = Alignment.CenterVertically) {
                 Image(painterResource(m.icon), m.name, Modifier.size(22.dp))
                 Spacer(Modifier.width(3.dp))
-                Text("$have/$need", color = if (ok) CallInk else Color(0xFFA0442C), fontWeight = FontWeight.Bold, fontSize = tsp(14),
+                Text("$have/$need", color = if (ok) CallInk else Color(0xFFFF9A8A), fontWeight = FontWeight.Bold, fontSize = tsp(14),
                     style = TextStyle(fontFeatureSettings = "lnum"))
             }
         }

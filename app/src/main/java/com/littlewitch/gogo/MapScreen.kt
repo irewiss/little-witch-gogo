@@ -469,9 +469,9 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
         if (live != null) return@BoxWithConstraints
         if (intro != null) {
             Column(Modifier.align(Alignment.BottomCenter).safe().padding(bottom = 14.dp).width(460.dp.coerceAtMost(maxWidth - 24.dp)).clip(RoundedCornerShape(14.dp))
-                .background(HudParch).border(2.dp, HudGoldLine, RoundedCornerShape(14.dp)).padding(12.dp),
+                .background(Color(0xF52A1638)).border(2.dp, HudGoldLine, RoundedCornerShape(14.dp)).padding(12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
-                intro.split('\n').forEach { Text(rich(it, HudBrown), fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp) }
+                intro.split('\n').forEach { Text(rich(it, Kit.Cream), fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp) }
                 Spacer(Modifier.height(6.dp))
                 if (growT >= 1f) ScrollButton("Continue", main = true, onClick = onClose)
             }
@@ -530,7 +530,7 @@ private fun viewImage(ctx: android.content.Context, name: String): ImageBitmap? 
 private fun LocationCard(save: Save, l: Loc, open: Boolean, here: Place, onTeleport: (Place) -> Unit, onDestination: (Int) -> Unit, glowScene: String?, modifier: Modifier) {
     val ctx = LocalContext.current
     // The card's text scrolls; its button stays on the frame (WINDOW RULE, Scroll.kt).
-    Column(modifier.clip(RoundedCornerShape(14.dp)).background(Color(0xFFF3E2C0))
+    Column(modifier.clip(RoundedCornerShape(14.dp)).background(Color(0xF52A1638))
         .border(2.dp, HudGoldLine, RoundedCornerShape(14.dp)).padding(12.dp)) {
     ScrollBody {
         Text(l.name, color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp)

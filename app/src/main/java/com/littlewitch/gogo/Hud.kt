@@ -31,9 +31,9 @@ val HudBrown = Color(0xFF4A3024)
 val HudCream = Color(0xFFFFEBD3)
 val HudGoldLine = Color(0xFFC9973F)
 /** Key words in explanation windows: bold amber (Raphael, 2026-12-11). */
-val KeyAmber = Color(0xFF9A5B12)
+val KeyAmber = Color(0xFFFFC46B)
 /** The call-to-action line: turquoise with a leading arrow (Raphael's pick, 2026-12-11). */
-val CallInk = Color(0xFF0A6E5F)
+val CallInk = Color(0xFF5EE6CF)
 val Turquoise = Color(0xFF39D6C0)
 val CrystalRed = Color(0xFFE0304A)
 /** The beige parchment of HUD buttons and cards (Raphael prefers it, 2026-12-14). */

@@ -54,6 +54,8 @@ object Kit {
     val Cream = Color(0xFFF6EAD0)
     val Gold = Color(0xFFF3D48A)
     val Plum = Color(0xFF2A1638)
+    /** Background of small kit boxes drawn in code (hints, bubbles, toasts): the panel's deep purple. */
+    val Ink = Color(0xF52A1638)
     val Shade = Shadow(Color(0xE0180A22), Offset(0f, 2f), 5f)
 }
 
@@ -160,3 +162,6 @@ fun KitNextArrow(modifier: Modifier = Modifier) {
     val bob by rememberInfiniteTransition(label = "next").animateFloat(0f, 1f, infiniteRepeatable(tween(520), RepeatMode.Reverse), label = "next")
     Image(painterResource(R.drawable.kit_arrow_down), null, modifier.size(18.dp, 15.dp).graphicsLayer { translationY = bob * 5.dp.toPx() })
 }
+
+/** The deep purple of the kit's panels, for small boxes drawn in code (hints, speech bubbles, toasts, chips). */
+val KitInk = Color(0xF52A1638)

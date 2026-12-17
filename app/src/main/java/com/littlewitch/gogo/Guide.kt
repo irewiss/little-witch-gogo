@@ -201,11 +201,11 @@ fun GuideLesson(
                         }
                         Spacer(Modifier.height(3.dp))
                     }
-                    warning?.let { Text(it, fontSize = tsp(15), lineHeight = tsp(19), fontWeight = FontWeight.Bold, color = Color(0xFFB3261E)) }
+                    warning?.let { Text(it, fontSize = tsp(15), lineHeight = tsp(19), fontWeight = FontWeight.Bold, color = Color(0xFFFF8A7A)) }
                     // A small pulsing arrow says "tap to go on" once the line is read.
                     if (lineDone && !last && tapNext) {
                         val pulse by rememberInfiniteTransition(label = "next").animateFloat(0.3f, 1f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "next")
-                        Text("tap ▾", color = HudBrown.copy(alpha = pulse), fontSize = tsp(14), modifier = Modifier.align(Alignment.End))
+                        Text("tap ▾", color = Kit.Gold.copy(alpha = pulse), fontSize = tsp(14), modifier = Modifier.align(Alignment.End))
                     }
                 }
             }
@@ -318,8 +318,8 @@ fun StudyBubble(line: String, anchor: Offset) {
         Column(Modifier.widthIn(max = 230.dp).graphicsLayer { alpha = pop.value; scaleX = 0.9f + 0.1f * pop.value; scaleY = scaleX
                 transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f) },
             horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(rich(line, HudBrown), fontSize = tsp(15), lineHeight = tsp(19), textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                modifier = Modifier.clip(RoundedCornerShape(16.dp)).background(HudParch.copy(alpha = 0.97f))
+            Text(rich(line, Kit.Cream), fontSize = tsp(15), lineHeight = tsp(19), textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                modifier = Modifier.clip(RoundedCornerShape(16.dp)).background(Color(0xF52A1638))
                     .border(2.dp, HudGoldLine, RoundedCornerShape(16.dp)).padding(horizontal = 12.dp, vertical = 6.dp))
             // The little tail pointing at her.
             Canvas(Modifier.size(16.dp, 9.dp)) {

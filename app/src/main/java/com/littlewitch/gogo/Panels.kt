@@ -290,7 +290,7 @@ fun AlbumPanel(save: Save, onClose: () -> Unit) {
                     Column(Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).clickable { hint = if (c.has) "**${c.name}**" else c.how },
                         horizontalAlignment = Alignment.CenterHorizontally) {
                         Box(Modifier.size(54.dp).clip(RoundedCornerShape(12.dp))
-                            .background(if (c.has) Color(0xFFFFF6E0) else Parch.Ink.copy(alpha = 0.07f))
+                            .background(if (c.has) Color(0x33F3D48A) else Parch.Ink.copy(alpha = 0.07f))
                             .border(if (c.has) 1.5.dp else 1.dp, if (c.has) HudGoldLine else Parch.Ink.copy(alpha = 0.18f), RoundedCornerShape(12.dp)),
                             contentAlignment = Alignment.Center) {
                             if (c.has) Image(painterResource(c.icon), null, Modifier.size(46.dp))
