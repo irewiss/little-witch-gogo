@@ -46,6 +46,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
@@ -58,6 +60,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.imageResource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -170,16 +173,43 @@ fun DialogueScreen(beats: List<Dialogue.Beat>, bg: List<ImageBitmap>?, onDone: (
     var i by remember { mutableIntStateOf(0) }
     /** The reaction line after an answer, shown before moving on. */
     var reaction by remember { mutableStateOf<String?>(null) }
+    /** VN controls (Raphael's UI kit, 2026-12-17): Auto reads on by itself, Skip jumps to the next question, Log lists the lines. */
+    var auto by remember { mutableStateOf(false) }
+    var showLog by remember { mutableStateOf(false) }
+    val log = remember { androidx.compose.runtime.mutableStateListOf<Pair<Boolean, String>>() }  // (player?, text)
     if (beats.isEmpty()) { LaunchedEffect(Unit) { onDone() }; return }
     val beat = beats[i.coerceAtMost(beats.lastIndex)]
     val expr = when (beat) { is Dialogue.Beat.Line -> beat.expr; is Dialogue.Beat.Choice -> beat.expr }
     var face by remember { mutableStateOf<ImageBitmap?>(null) }
     LaunchedEffect(expr) { face = withContext(Dispatchers.IO) { portrait(ctx, expr) } }
-    fun next() { Sfx.play(if (i % 2 == 0) R.raw.sfx_page1 else R.raw.sfx_page2, 0.5f); reaction = null; if (i >= beats.lastIndex) onDone() else i++ }
-    Box(Modifier.fillMaxSize().background(Color(0xFF1B1410))
-        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
-            if (beat is Dialogue.Beat.Line || reaction != null) next()
-        }) {
+    val text = reaction ?: when (beat) { is Dialogue.Beat.Line -> beat.text; is Dialogue.Beat.Choice -> null }
+    // Typewriter: the line writes itself (about 35 letters a second); a tap shows it all, the next tap moves on.
+    var shown by remember(i, reaction) { mutableIntStateOf(0) }
+    val full = text == null || shown >= text.length
+    LaunchedEffect(i, reaction) {
+        if (text == null) return@LaunchedEffect
+        while (shown < text.length) { delay(28); shown++ }
+    }
+    fun next() {
+        if (text != null) log.add(false to text)
+        Sfx.play(if (i % 2 == 0) R.raw.sfx_page1 else R.raw.sfx_page2, 0.5f); reaction = null
+        if (i >= beats.lastIndex) onDone() else i++
+    }
+    fun tap() { if (text == null) return; if (!full) shown = text.length else next() }
+    fun skip() {
+        // Up to the next question (the player must still answer it), or to the end.
+        if (text == null) return  // a question waits for its answer
+        log.add(false to text)
+        reaction = null
+        val q = (i + 1..beats.lastIndex).firstOrNull { beats[it] is Dialogue.Beat.Choice }
+        if (q == null) onDone() else i = q
+    }
+    // Auto: once a line is fully written, wait long enough to read it (1.2 s + 45 ms a letter), then go on. Stops at questions.
+    LaunchedEffect(auto, full, i, reaction) {
+        if (auto && full && text != null && !showLog) { delay(1200L + 45L * text.length); next() }
+    }
+    Box(Modifier.fillMaxSize().background(Color(0xFF140C1C))
+        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { tap() }) {
         // The Scene behind, blurred and dimmed.
         if (bg != null) BlurredScene(bg, Modifier.fillMaxSize().blur(14.dp))
         Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f)))
@@ -195,27 +225,85 @@ fun DialogueScreen(beats: List<Dialogue.Beat>, bg: List<ImageBitmap>?, onDone: (
                     IntSize(w.roundToInt(), (srcH * k).roundToInt()), filterQuality = FilterQuality.High)
             }
         }
-        // The text box.
-        // At most 560 dp, never wider than the screen; as tall as its text (a fixed 170 dp cut the third answer with Large text).
-        Column(Modifier.align(Alignment.BottomEnd).safe().padding(start = 18.dp, end = 18.dp, bottom = 14.dp).widthIn(max = 560.dp).fillMaxWidth()) {
-            Text("Gogo", color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 20.sp,
-                modifier = Modifier.padding(start = 34.dp).clip(RoundedCornerShape(topStart = 10.dp, topEnd = 10.dp))
-                    .background(Color(0xFFF6D98A)).padding(horizontal = 14.dp, vertical = 2.dp))
-            ScrollWindow(Modifier.fillMaxWidth().heightIn(min = 170.dp), wrap = true) {
-                val text = reaction ?: when (beat) { is Dialogue.Beat.Line -> beat.text; is Dialogue.Beat.Choice -> null }
+        // The text box: the kit's VN box, its name plate on the top edge and Auto / Skip / Log on the frame above it
+        // (buttons belong to the frame, never to the text). At most 640 dp wide, as tall as its text.
+        Column(Modifier.align(Alignment.BottomEnd).safe().padding(start = 18.dp, end = 14.dp, bottom = 10.dp).widthIn(max = 640.dp).fillMaxWidth()) {
+            Row(Modifier.fillMaxWidth().padding(bottom = 2.dp), verticalAlignment = Alignment.Bottom) {
+                KitNamePlate("Gogo", Modifier.padding(start = 6.dp).offset(y = 10.dp))
+                Spacer(Modifier.weight(1f))
+                KitImageButton(R.drawable.kit_btn_auto, "Auto", 84.dp, on = auto, lit = auto) { auto = !auto }
+                Spacer(Modifier.width(4.dp))
+                KitImageButton(R.drawable.kit_btn_skip, "Skip", 92.dp) { skip() }
+                Spacer(Modifier.width(4.dp))
+                KitImageButton(R.drawable.kit_btn_log, "Log", 88.dp) { showLog = true }
+            }
+            Column(Modifier.fillMaxWidth().heightIn(min = 132.dp).kitDialogBox().padding(start = 40.dp, end = 40.dp, top = 24.dp, bottom = 18.dp)) {
                 if (text != null) {
-                    Text(text, color = Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = tsp(21), lineHeight = tsp(25))
-                    Spacer(Modifier.height(8.dp))
-                    Text("Tap to continue ›", color = Parch.Ink.copy(alpha = 0.7f), fontSize = tsp(15), modifier = Modifier.align(Alignment.End))
+                    Box(Modifier.fillMaxWidth()) {
+                        // The whole line is laid out from the start (invisible rest), so words never jump to the next line mid-write.
+                        Text(androidx.compose.ui.text.buildAnnotatedString {
+                            append(text.take(shown))
+                            pushStyle(androidx.compose.ui.text.SpanStyle(color = Color.Transparent)); append(text.drop(shown)); pop()
+                        }, color = Kit.Cream, fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = tsp(22), lineHeight = tsp(27),
+                            modifier = Modifier.padding(end = 22.dp))
+                        if (full) KitNextArrow(Modifier.align(Alignment.BottomEnd).offset(y = 2.dp))
+                    }
                 } else if (beat is Dialogue.Beat.Choice) {
                     beat.answers.forEach { (answer, react) ->
-                        Text("› $answer", color = CallInk, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(20),
-                            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Parch.Ink.copy(alpha = 0.06f))
-                                .clickable(onClick = debounced({ if (react.isBlank()) next() else reaction = react })).padding(horizontal = 10.dp, vertical = 6.dp))
+                        KitAnswer(answer) {
+                            log.add(true to answer)
+                            if (react.isBlank()) next() else reaction = react
+                        }
                         Spacer(Modifier.height(6.dp))
                     }
                 }
             }
+        }
+        if (showLog) DialogueLog(log) { showLog = false }
+    }
+}
+
+/** One answer of a question: a kit bar the width of the box, gold text, lights up under the finger. */
+@Composable
+private fun KitAnswer(text: String, onClick: () -> Unit) {
+    val dark = ImageBitmap.imageResource(R.drawable.kit_bar_dark2)
+    val lit = ImageBitmap.imageResource(R.drawable.kit_bar_lit)
+    val src = remember { MutableInteractionSource() }
+    val pressed by src.collectIsPressedAsState()
+    Box(Modifier.fillMaxWidth().heightIn(min = 42.dp).drawBehind { drawBar(if (pressed) lit else dark) }
+        .clickable(interactionSource = src, indication = null, onClick = debounced(onClick))
+        .padding(start = 40.dp, end = 30.dp, top = 6.dp, bottom = 6.dp), contentAlignment = Alignment.CenterStart) {
+        Text(text, color = if (pressed) Kit.Plum else Kit.Gold, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(20), lineHeight = tsp(23))
+    }
+}
+
+/** Log: every line read so far in this talk, the player's answers in gold. The close button sits on the frame. */
+@Composable
+private fun DialogueLog(log: List<Pair<Boolean, String>>, onClose: () -> Unit) {
+    val panel = ImageBitmap.imageResource(R.drawable.kit_panel)
+    BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f))
+        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClose).safe(),
+        contentAlignment = Alignment.Center) {
+        Box(Modifier.width(560.dp.coerceAtMost(maxWidth - 24.dp)).height(maxHeight * 0.82f)
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}) {
+            Column(Modifier.fillMaxSize().drawBehind {
+                drawSliced(panel, intArrayOf(40, 532), 1, intArrayOf(40, 213), 1, (size.height / panel.height).coerceIn(0.4f, 0.8f))
+            }.padding(start = 30.dp, end = 22.dp, top = 22.dp, bottom = 22.dp)) {
+                Text("Log", color = Kit.Gold, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(24),
+                    modifier = Modifier.align(Alignment.CenterHorizontally))
+                Spacer(Modifier.height(6.dp))
+                val st = rememberScrollState()
+                LaunchedEffect(Unit) { st.scrollTo(st.maxValue) }  // open on the latest line
+                Column(Modifier.weight(1f).fillMaxWidth().scrollbar(st).verticalScroll(st).padding(end = 12.dp)) {
+                    if (log.isEmpty()) Text("Nothing yet.", color = Kit.Cream.copy(alpha = 0.7f), fontSize = tsp(16))
+                    log.forEach { (player, line) ->
+                        Text(if (player) "› $line" else line, color = if (player) Kit.Gold else Kit.Cream, fontFamily = Cormorant,
+                            fontWeight = if (player) FontWeight.Bold else FontWeight.SemiBold, fontSize = tsp(18), lineHeight = tsp(22))
+                        Spacer(Modifier.height(8.dp))
+                    }
+                }
+            }
+            KitImageButton(R.drawable.kit_btn_close, "Close", 42.dp, Modifier.align(Alignment.TopEnd).offset(x = 8.dp, y = (-8).dp)) { onClose() }
         }
     }
 }
