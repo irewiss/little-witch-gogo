@@ -397,6 +397,7 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
         val g1 = withContext(Dispatchers.IO) { runCatching { loadAssetBitmap(ctx, "prologue/glass_1.webp") }.getOrNull() }
         val g2 = withContext(Dispatchers.IO) { runCatching { loadAssetBitmap(ctx, "prologue/glass_2.webp") }.getOrNull() }
         val erupt = loadBg(ctx, "cg_eruption")
+        loadFace("gogo_08")  // ready for the hard cut onto her first line
         speaker = null
         audio.set("music", null, fadeMs = 500)
         listOf("fire", "oven", "wind", "birds").forEach { audio.set(it, null, fadeMs = 500) }
@@ -414,26 +415,29 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
         bg = erupt; bgName = "cg_eruption"; bgStyle = PStep.Bg("cg_eruption"); prevBg = emptyList(); bgIn.snapTo(1f)
         dim.snapTo(0f); drain.snapTo(0f)
         pan.snapTo(0f); panning = true
-        audio.once(R.raw.pro_sfx_eruption, 0.9f)
+        // Raphael (build 405): eruption sound -30 %, screen shake -70 %, haptics -25 %, a slow 4 s fade in.
+        audio.once(R.raw.pro_sfx_eruption, 0.9f * 0.7f)
         audio.set("rumble", R.raw.pro_amb_rumble, 0.7f, 2500)
         scope.launch { pan.animateTo(1f, tween(9000, easing = FastOutSlowInEasing)) }
+        scope.launch { val steps = 100; for (i in 1..steps) { delay(40); black = 1f - i / steps.toFloat() }; black = 0f }
         val t0 = System.currentTimeMillis()
-        for (i in 1..20) { delay(40); black = 1f - i / 20f }
-        black = 0f
         var nextBuzz = 0L
         while (true) {
             val t = System.currentTimeMillis() - t0
             if (t > 9000) break
             val grow = (t / 9000f).coerceIn(0f, 1f)
-            shake.snapTo(with(density) { (1f + 8f * grow).dp.toPx() })
-            if (t >= nextBuzz) { buzz(ctx, 60 + (grow * 140).toLong(), (40 + grow * 215).roundToInt()); nextBuzz = t + (900 - grow * 500).toLong() }
+            shake.snapTo(with(density) { ((1f + 8f * grow) * 0.3f).dp.toPx() })
+            if (t >= nextBuzz) { buzz(ctx, 60 + (grow * 140).toLong(), ((40 + grow * 215) * 0.75f).roundToInt()); nextBuzz = t + (900 - grow * 500).toLong() }
             delay(70)
         }
+        // A brutal cut, straight onto Gogo's first line in the real Atelier. The cut sound is Raphael's to pick: it plays
+        // here as soon as a file named res/raw/pro_sfx_cut.ogg exists (nothing plays until then).
         shake.snapTo(0f)
-        black = 1f
         audio.silence()
+        val cut = ctx.resources.getIdentifier("pro_sfx_cut", "raw", ctx.packageName)
+        if (cut != 0) audio.once(cut, 0.9f)
         panning = false
-        delay(2000)
+        black = 0f
     }
 
     /** Gogo runs off, the shutters slide open and the morning light comes in. */

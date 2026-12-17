@@ -218,12 +218,11 @@ object PrologueScript {
         PStep.Breakdown,
 
         // ---------------- Wake-up in the real, dusty Atelier (Raphael's lines).
-        PStep.Bg("atelier", fadeMs = 1800, dim = 0.35f, ash = true),
+        // Hard cut from the eruption straight onto her first line (Raphael, build 405).
+        PStep.Bg("atelier", fadeMs = 0, dim = 0.35f, ash = true),
+        PStep.Stage("gogo_08", null),
         PStep.Music(R.raw.pro_music_cold, 0.3f, 4000),
         PStep.Loop("wind", R.raw.pro_amb_wind, WIND * 0.4f, 3000),
-        PStep.Stage("gogo_09", null),
-        PStep.Sfx(R.raw.pro_sfx_breath, 0.7f),
-        PStep.Wait(1800),
         g("I'm sorry you had to see all this. It's the after effects of the Red Crystal.", "gogo_08"),
         g("My name is Kokone, but everyone calls me Gogo.", "gogo_11"),
         g("What's your name?", "gogo_11"),
