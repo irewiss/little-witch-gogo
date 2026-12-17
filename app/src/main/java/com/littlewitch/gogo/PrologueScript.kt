@@ -159,7 +159,7 @@ object PrologueScript {
         PStep.Loop("fire", R.raw.pro_amb_fire, 0.45f, 2000),
         PStep.Loop("oven", R.raw.pro_amb_oven, 0.3f, 2000),
         PStep.Drain(0f, 2000),
-        amasu("Why so serious? Eat something, you look pale.", "amasu_02"),
+        amasu("You look pale. Eat something before we go.", "amasu_02"),
 
         // ---------------- The dream breaks: the grey bakery, only the player sees it.
         PStep.Wait(500),
