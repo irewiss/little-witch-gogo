@@ -46,6 +46,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.Modifier
@@ -167,6 +169,9 @@ fun portrait(ctx: Context, expr: String): ImageBitmap? {
     return SpriteBank.frames(ctx, anim).getOrNull(i)
 }
 
+/** Opacity of the dialogue box's purple fill (Raphael 2026-12-17, "just for a try"); text and gold frame stay opaque. */
+private const val DIALOG_BOX_FILL = 0.75f
+
 @Composable
 fun DialogueScreen(beats: List<Dialogue.Beat>, bg: List<ImageBitmap>?, onDone: () -> Unit) {
     val ctx = LocalContext.current
@@ -196,6 +201,7 @@ fun DialogueScreen(beats: List<Dialogue.Beat>, bg: List<ImageBitmap>?, onDone: (
         if (i >= beats.lastIndex) onDone() else i++
     }
     fun tap() { if (text == null) return; if (!full) shown = text.length else next() }
+    val tapNow = androidx.compose.runtime.rememberUpdatedState({ tap() })
     fun skip() {
         // Up to the next question (the player must still answer it), or to the end.
         if (text == null) return  // a question waits for its answer
@@ -208,8 +214,10 @@ fun DialogueScreen(beats: List<Dialogue.Beat>, bg: List<ImageBitmap>?, onDone: (
     LaunchedEffect(auto, full, i, reaction) {
         if (auto && full && text != null && !showLog) { delay(1200L + 45L * text.length); next() }
     }
+    // Long press hides the box and buttons to look at the picture (a visual-novel standard); any tap brings them back.
+    var hidden by remember { mutableStateOf(false) }
     Box(Modifier.fillMaxSize().background(Color(0xFF140C1C))
-        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { tap() }) {
+        .pointerInput(Unit) { detectTapGestures(onLongPress = { hidden = true }, onTap = { if (hidden) hidden = false else tapNow.value() }) }) {
         // The Scene behind, blurred and dimmed.
         if (bg != null) BlurredScene(bg, Modifier.fillMaxSize().blur(14.dp))
         Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f)))
@@ -227,7 +235,7 @@ fun DialogueScreen(beats: List<Dialogue.Beat>, bg: List<ImageBitmap>?, onDone: (
         }
         // The text box: the kit's VN box, its name plate on the top edge and Auto / Skip / Log on the frame above it
         // (buttons belong to the frame, never to the text). At most 640 dp wide, as tall as its text.
-        Column(Modifier.align(Alignment.BottomEnd).safe().padding(start = 18.dp, end = 14.dp, bottom = 10.dp).widthIn(max = 640.dp).fillMaxWidth()) {
+        if (!hidden) Column(Modifier.align(Alignment.BottomEnd).safe().padding(start = 18.dp, end = 14.dp, bottom = 10.dp).widthIn(max = 640.dp).fillMaxWidth()) {
             Row(Modifier.fillMaxWidth().padding(bottom = 2.dp), verticalAlignment = Alignment.Bottom) {
                 KitNamePlate("Gogo", Modifier.padding(start = 6.dp).offset(y = 10.dp))
                 Spacer(Modifier.weight(1f))
@@ -237,7 +245,7 @@ fun DialogueScreen(beats: List<Dialogue.Beat>, bg: List<ImageBitmap>?, onDone: (
                 Spacer(Modifier.width(4.dp))
                 KitImageButton(R.drawable.kit_btn_log, "Log", 88.dp) { showLog = true }
             }
-            Column(Modifier.fillMaxWidth().heightIn(min = 132.dp).kitDialogBox().padding(start = 40.dp, end = 40.dp, top = 24.dp, bottom = 18.dp)) {
+            Column(Modifier.fillMaxWidth().heightIn(min = 132.dp).kitDialogBox(fill = DIALOG_BOX_FILL).padding(start = 40.dp, end = 40.dp, top = 24.dp, bottom = 18.dp)) {
                 if (text != null) {
                     Box(Modifier.fillMaxWidth()) {
                         // The whole line is laid out from the start (invisible rest), so words never jump to the next line mid-write.
