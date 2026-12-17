@@ -84,10 +84,11 @@ private const val FACE_SLEEP = 1
 private const val FACE_SMILE = 2
 
 /** Layout, as fractions of the screen height (landscape: the width always has room). */
-private const val GOGO_H = 0.9f
+private const val GOGO_H = 0.82f
+private const val GOGO_Y = 0.42f
 private const val GOGO_X = 0.33f   // of the width
 private const val GROUND_H = 0.2f
-private const val GROUND_Y = 0.87f
+private const val GROUND_Y = 0.9f
 private const val RIGHT_X = 0.71f  // of the width: centre of the title and the Start button
 
 /**
@@ -177,13 +178,16 @@ fun TitleScreen(onStart: () -> Unit) {
             // Gogo floats: a slow breath (3.6 s), a slight sway, rising a little as she wakes.
             val bob = sin(t * 2f * PI.toFloat() / 3.6f)
             val sway = 1.6f * sin(t * 2f * PI.toFloat() / 7.2f)
-            val c = Offset(gx, H * 0.47f + bob * H * 0.016f + (1f - ap) * H * 0.05f - wake.value * H * 0.03f)
+            val c = Offset(gx, H * GOGO_Y + bob * H * 0.016f + (1f - ap) * H * 0.05f - wake.value * H * 0.03f)
             // Asleep most of the time, a soft smile now and then (a dream); the big smile only when Start is pressed.
             val dream = ((sin(t * 2f * PI.toFloat() / 11f - 1.2f) - 0.55f) / 0.3f).coerceIn(0f, 1f)
             val h = H * GOGO_H
             drawCentered(a.gogo[FACE_SLEEP], c, h, ap, sway)
             drawCentered(a.gogo[FACE_SMILE], c, h, ap * dream * (1f - wake.value), sway)
             drawCentered(a.gogo[FACE_WAKE], c, h, ap * wake.value, sway)
+            // A soft dark pool behind the title and Start: gold letters stay readable over the bright galaxy core.
+            val tc = Offset(size.width * RIGHT_X, H * 0.42f)
+            drawCircle(Brush.radialGradient(listOf(Color(0x8C0A0618), Color(0x000A0618)), tc, H * 0.62f), H * 0.62f, tc, alpha = ap)
             // The nebula border, over everything: three frames crossfaded faster, drifting a little.
             val (n0, n1, nm) = crossfade(t, 3, 1.4f, 1.6f)
             val nz = 1.03f + 0.015f * sin(t * 0.5f)
