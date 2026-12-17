@@ -134,7 +134,7 @@ object Prologue {
 /** Baku's handwriting for the letter (Kalam, SIL Open Font License). */
 private val Hand = FontFamily(Font(R.font.kalam_regular, FontWeight.Normal), Font(R.font.kalam_bold, FontWeight.Bold))
 
-private val Turquoise = Color(0xFF7FF5E0)
+private val ProTurquoise = Color(0xFF7FF5E0)
 
 // ------------------------------------------------------------------------------------------------ Audio
 
@@ -700,7 +700,7 @@ private fun Prompt(text: String, modifier: Modifier = Modifier) {
     val pulse by rememberInfiniteTransition(label = "prompt").animateFloat(0.85f, 1f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "p")
     Box(modifier.safe().padding(top = 14.dp).clip(RoundedCornerShape(16.dp)).background(KitInk)
         .padding(horizontal = 18.dp, vertical = 9.dp).graphicsLayer { alpha = pulse }) {
-        Text("→ $text", color = Turquoise, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(21), textAlign = TextAlign.Center)
+        Text("→ $text", color = ProTurquoise, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(21), textAlign = TextAlign.Center)
     }
 }
 
