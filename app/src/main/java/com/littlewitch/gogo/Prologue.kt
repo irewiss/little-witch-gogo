@@ -445,6 +445,10 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
         delay(600)
     }
 
+    /** A tap or an Auto step that landed on the previous line (or during a pause) must never skip the next one
+     *  (Raphael, build 405: a line went by too fast in Auto). */
+    fun drainTaps() { while (go.tryReceive().isSuccess) { } }
+
     // ---- The runner.
     LaunchedEffect(Unit) {
         val start = Prologue.at(ctx).coerceIn(0, script.lastIndex)
@@ -493,6 +497,7 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
                     if (skipping) log.add(false to parseItalics(s.text).first)
                     else {
                         Prologue.saveAt(ctx, i)
+                        drainTaps()
                         stop = s
                         if (s.loud) {
                             shakeNow(with(density) { 9.dp.toPx() }, 450); buzz(ctx, 90, 220)
@@ -505,11 +510,11 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
                 is PStep.Letter -> {
                     speaker = null
                     if (skipping) log.add(false to s.text)
-                    else { Prologue.saveAt(ctx, i); stop = s; audio.sfx(R.raw.pro_sfx_page, 0.6f); go.receive(); stop = null }
+                    else { Prologue.saveAt(ctx, i); drainTaps(); stop = s; audio.sfx(R.raw.pro_sfx_page, 0.6f); go.receive(); stop = null }
                 }
                 is PStep.Runes, is PStep.Search, is PStep.Give, is PStep.Name -> {
                     skipping = false; speaker = null
-                    Prologue.saveAt(ctx, i); stop = s; go.receive(); stop = null
+                    Prologue.saveAt(ctx, i); drainTaps(); stop = s; go.receive(); stop = null
                 }
             }
             i++
@@ -546,7 +551,8 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
     fun tapLetter() { curLetter?.let { log.add(false to it.text) }; advance() }
     LaunchedEffect(auto, full, curSay, curLetter, showLog) {
         if (!auto || showLog) return@LaunchedEffect
-        curSay?.let { if (full) { delay(1200L + 45L * it.text.length); tapLine() } }
+        // Long enough to read: 1.6 s + 50 ms a letter; a shout stays at least 3.5 s.
+        curSay?.let { if (full) { delay(max(1600L + 50L * it.text.length, if (it.loud) 3500L else 0L)); tapLine() } }
         curLetter?.let { delay(1800L + 50L * it.text.length); tapLetter() }
     }
     val tapNow = rememberUpdatedState<() -> Unit>({
