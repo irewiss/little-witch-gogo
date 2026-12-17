@@ -54,6 +54,8 @@ object Kit {
     val Cream = Color(0xFFF6EAD0)
     val Gold = Color(0xFFF3D48A)
     val Plum = Color(0xFF2A1638)
+    /** Background of small kit boxes drawn in code (hints, bubbles, toasts): the panel's deep purple. */
+    val Ink = Color(0xF52A1638)
     val Shade = Shadow(Color(0xE0180A22), Offset(0f, 2f), 5f)
 }
 
@@ -83,14 +85,20 @@ fun DrawScope.drawSliced(img: ImageBitmap, cols: IntArray, stretchCol: Int, rows
     }
 }
 
-/** The VN text box (dialog_box): fixed notched corners, the leaves and the compass keep their shape. */
+/**
+ * The VN text box (dialog_box): fixed notched corners, the leaves and the compass keep their shape.
+ * [fill] is the opacity of the purple inside (Raphael 2026-12-17: try 75 % so the illustration shows through); the gold
+ * frame (kit_dialog_frame, the box's outer band cut out) is always drawn fully opaque on top.
+ */
 @Composable
-fun Modifier.kitDialogBox(): Modifier {
+fun Modifier.kitDialogBox(fill: Float = 1f): Modifier {
     val img = ImageBitmap.imageResource(R.drawable.kit_dialog_box)
+    val frame = ImageBitmap.imageResource(R.drawable.kit_dialog_frame)
     return drawBehind {
         // Corner art drawn at about 60 % of its painted size (the sheet is drawn for a 1500 px wide box).
         val k = (size.height / img.height).coerceIn(0.32f, 0.62f)
-        drawSliced(img, intArrayOf(80, 420, 1050, 1421), 2, intArrayOf(80, 234), 1, k)
+        drawSliced(img, intArrayOf(80, 420, 1050, 1421), 2, intArrayOf(80, 234), 1, k, fill)
+        if (fill < 1f) drawSliced(frame, intArrayOf(80, 420, 1050, 1421), 2, intArrayOf(80, 234), 1, k)
     }
 }
 
@@ -160,3 +168,6 @@ fun KitNextArrow(modifier: Modifier = Modifier) {
     val bob by rememberInfiniteTransition(label = "next").animateFloat(0f, 1f, infiniteRepeatable(tween(520), RepeatMode.Reverse), label = "next")
     Image(painterResource(R.drawable.kit_arrow_down), null, modifier.size(18.dp, 15.dp).graphicsLayer { translationY = bob * 5.dp.toPx() })
 }
+
+/** The deep purple of the kit's panels, for small boxes drawn in code (hints, speech bubbles, toasts, chips). */
+val KitInk = Color(0xF52A1638)

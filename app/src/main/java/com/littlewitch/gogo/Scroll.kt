@@ -41,6 +41,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -48,12 +51,15 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/** Ink colours for text on the parchment windows (2026-12-07: windows look like old scrolls, text areas stay clean). */
+/**
+ * Text colours inside windows. Since 2026-12-17 (Raphael: "convert every window") the windows are his purple-and-gold
+ * kit panel, so the old parchment names now hold light colours: Ink = cream body text, Title = gold.
+ */
 object Parch {
-    val Ink = Color(0xFF3B2418)
-    val Title = Color(0xFF7A3E12)
-    val Accent = Color(0xFF2B7A68)
-    val Gold = Color(0xFFB07A22)
+    val Ink = Color(0xFFF6EAD0)
+    val Title = Color(0xFFF3D48A)
+    val Accent = Color(0xFF5EE6CF)
+    val Gold = Color(0xFFF3D48A)
 }
 
 /**
@@ -69,17 +75,13 @@ fun ScrollWindow(
     wrap: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    // [wrap]: the height follows the text (no fixed height, no empty paper, nothing can overflow).
-    Box(modifier) {
-        Image(painterResource(R.drawable.ui_scroll_sheet), null,
-            Modifier.matchParentSize().padding(horizontal = roller * 0.5f, vertical = 8.dp), contentScale = ContentScale.FillBounds)
-        Box(Modifier.matchParentSize()) {
-            Image(painterResource(R.drawable.ui_scroll_roller), null,
-                Modifier.align(Alignment.CenterStart).width(roller).fillMaxHeight(), contentScale = ContentScale.FillBounds)
-            Image(painterResource(R.drawable.ui_scroll_roller), null,
-                Modifier.align(Alignment.CenterEnd).width(roller).fillMaxHeight(), contentScale = ContentScale.FillBounds)
-        }
-        Column(Modifier.then(if (wrap) Modifier else Modifier.fillMaxSize()).padding(horizontal = roller + padH, vertical = padV), content = content)
+    // [wrap]: the height follows the text (no fixed height, no empty panel, nothing can overflow).
+    // The kit panel, sliced so its gold corners keep their shape at any size ([roller] is kept for old call sites).
+    val panel = androidx.compose.ui.graphics.ImageBitmap.imageResource(R.drawable.kit_panel)
+    Box(modifier.drawBehind {
+        drawSliced(panel, intArrayOf(44, 528), 1, intArrayOf(44, 209), 1, (52.dp.toPx() / 44f).coerceAtMost(1f))
+    }) {
+        Column(Modifier.then(if (wrap) Modifier else Modifier.fillMaxSize()).padding(horizontal = padH + 8.dp, vertical = padV), content = content)
     }
 }
 
@@ -113,7 +115,7 @@ fun Modifier.scrollbar(state: ScrollState): Modifier = drawWithContent {
     val thumb = (view * view / (view + max)).coerceAtLeast(24.dp.toPx())
     val y = (view - thumb) * state.value / max
     drawRoundRect(Parch.Ink.copy(alpha = 0.12f), Offset(x, 0f), Size(w, view), CornerRadius(w / 2, w / 2))
-    drawRoundRect(HudBrown.copy(alpha = 0.8f), Offset(x, y), Size(w, thumb), CornerRadius(w / 2, w / 2))
+    drawRoundRect(Kit.Gold.copy(alpha = 0.85f), Offset(x, y), Size(w, thumb), CornerRadius(w / 2, w / 2))
 }
 
 /** The button row of a window, under its [ScrollBody]: always visible, centred. */
@@ -171,13 +173,16 @@ fun ScrollButton(text: String, main: Boolean, glow: Boolean = false, onClick: ()
     // Squash while held, springy release: a button that moves under the finger feels pressed.
     val pressed by src.collectIsPressedAsState()
     val press by animateFloatAsState(if (pressed) 0.9f else 1f, spring(dampingRatio = 0.4f, stiffness = 700f), label = "btnPress")
+    // The kit's long bar: the main answer is the gold-edged dark bar and lights up under the finger; the other is dimmer.
+    val dark = androidx.compose.ui.graphics.ImageBitmap.imageResource(if (main) R.drawable.kit_bar_dark else R.drawable.kit_bar_dark2)
+    val lit = androidx.compose.ui.graphics.ImageBitmap.imageResource(R.drawable.kit_bar_lit)
     Box(Modifier.scale(press)) {
     if (glow) Glow()
-    Text(text, color = if (main) HudCream else Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp,
-        modifier = Modifier.clip(RoundedCornerShape(18.dp))
-            .background(if (main) HudBrown else Parch.Ink.copy(alpha = 0.1f))
+    Text(text, color = if (pressed) Kit.Plum else if (main) Kit.Gold else Parch.Ink.copy(alpha = 0.85f), fontFamily = Cormorant,
+        fontWeight = FontWeight.Bold, fontSize = 17.sp, maxLines = 1, softWrap = false,
+        modifier = Modifier.height(42.dp).drawBehind { drawBar(if (pressed) lit else dark, if (main || pressed) 1f else 0.85f) }
             .clickable(interactionSource = src, indication = null, onClick = debounced(onClick))
-            .padding(horizontal = 18.dp, vertical = 10.dp))
+            .padding(horizontal = 30.dp).wrapContentHeight(Alignment.CenterVertically))
     }
 }
 

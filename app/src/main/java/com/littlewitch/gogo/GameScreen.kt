@@ -936,8 +936,8 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             if (studying && !study.auto && tut >= Tutorial.DONE && hudAlpha > 0.9f) Row(Modifier.align(Alignment.BottomEnd).padding(12.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 HudButton("Stop") { Study.stop(ctx); study = Study.get(ctx); tryCheckIn() }
-                Text("Studying · ${(study.leftMs + 59_999L) / 60_000L} min left", color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
-                    fontSize = 17.sp, modifier = Modifier.clip(RoundedCornerShape(22.dp)).background(HudParch.copy(alpha = 0.94f))
+                Text("Studying · ${(study.leftMs + 59_999L) / 60_000L} min left", color = Kit.Cream, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
+                    fontSize = 17.sp, modifier = Modifier.clip(RoundedCornerShape(22.dp)).background(KitInk)
                         .border(2.dp, HudGoldLine, RoundedCornerShape(22.dp)).padding(horizontal = 14.dp, vertical = 5.dp))
             }
             // Crystals Gogo senses: here (search), or elsewhere (go there).
@@ -948,8 +948,8 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             }
             if (decorate && tut >= Tutorial.DONE) Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 // What to do in this mode, in one line (review 2026-12-16: it showed only the way out).
-                Text(rich("Tap a glowing **+** to place furniture.", HudBrown), fontSize = 15.sp,
-                    modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(HudParch.copy(alpha = 0.94f)).padding(horizontal = 10.dp, vertical = 3.dp))
+                Text(rich("Tap a glowing **+** to place furniture.", Kit.Cream), fontSize = 15.sp,
+                    modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(KitInk).padding(horizontal = 10.dp, vertical = 3.dp))
                 Spacer(Modifier.height(6.dp))
                 HudButton("Done decorating") { decorate = false }
             }
@@ -975,16 +975,16 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                     onTap = if (placing) debounced({ Sfx.play(R.raw.sfx_spell, 0.5f); runeGame = true }) else null) { pct ->
                     if (placing) {
                         // Awake: the next action, pointing at the glowing circle (the chip itself works too).
-                        Text(rich("The **magic circle** is awake!", HudBrown), fontSize = 15.sp)
-                        Text(rich("→ Tap it to draw its runes.", HudBrown), fontSize = 15.sp)
+                        Text(rich("The **magic circle** is awake!", Kit.Cream), fontSize = 15.sp)
+                        Text(rich("→ Tap it to draw its runes.", Kit.Cream), fontSize = 15.sp)
                     } else {
                         val min = ((left + rate * mult - 1) / (rate * mult)).coerceAtLeast(if (left > 0) 1 else 0)
                         // A walk under 100 steps does not count yet (it waits for more), so never ask for less.
                         val stepsLeft = ((left + mult - 1) / mult).coerceAtLeast(Game.WALK_MIN)
-                        Text(rich("**Magic circle** $pct%", HudBrown), fontSize = 15.sp)
-                        if (left == 0L) Text(rich("It **wakes**!", HudBrown), fontSize = 15.sp)
-                        else if (study.state == Study.State.NONE) Text(rich("Study **$min min** or walk **${"%,d".format(stepsLeft)} steps**", HudBrown), fontSize = 15.sp)
-                        else if (countdown != null) Text(rich("Wakes in **" + (if (countdown >= 60) "${(countdown + 59) / 60} min" else "$countdown s") + "**", HudBrown), fontSize = 15.sp)
+                        Text(rich("**Magic circle** $pct%", Kit.Cream), fontSize = 15.sp)
+                        if (left == 0L) Text(rich("It **wakes**!", Kit.Cream), fontSize = 15.sp)
+                        else if (study.state == Study.State.NONE) Text(rich("Study **$min min** or walk **${"%,d".format(stepsLeft)} steps**", Kit.Cream), fontSize = 15.sp)
+                        else if (countdown != null) Text(rich("Wakes in **" + (if (countdown >= 60) "${(countdown + 59) / 60} min" else "$countdown s") + "**", Kit.Cream), fontSize = 15.sp)
                     }
                 }
             }
@@ -1026,12 +1026,12 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             Column(Modifier.align(Alignment.BottomStart).safe().padding(start = 12.dp, bottom = 8.dp)
                 .graphicsLayer { scaleX = zoom; scaleY = zoom; transformOrigin = TransformOrigin(0f, 1f) }.spot("ley")
                 .width(190.dp).clip(RoundedCornerShape(10.dp))
-                .background(HudParch.copy(alpha = 0.96f)).border(1.5.dp, HudGoldLine, RoundedCornerShape(10.dp))
+                .background(KitInk).border(1.5.dp, HudGoldLine, RoundedCornerShape(10.dp))
                 // Not during the tutorial: it opened the Map, and its notice about walking, in the middle of the first
                 // Study lesson (review 2026-12-16).
                 .clickable(enabled = tut >= Tutorial.DONE, onClick = debounced({ panel = "map" }))
                 .padding(horizontal = 8.dp, vertical = 4.dp)) {
-                Text(if (charging) "Ley energy → Magic circle" else if (nx != null) "Ley energy → ${nx.name}" else "Ley lines complete", color = HudBrown, maxLines = 1,
+                Text(if (charging) "Ley energy → Magic circle" else if (nx != null) "Ley energy → ${nx.name}" else "Ley lines complete", color = Kit.Cream, maxLines = 1,
                     fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                 GoldBar(chipAnim.value, BarColor.TEAL, height = 6.dp)
             }
@@ -1066,11 +1066,11 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         // bar; a gentle reminder top left (its own corner, never over the map); Gogo's bubble over her head.
         if (tut == Tutorial.STUDY2 && study.state != Study.State.NONE && free) {
             Column(Modifier.align(Alignment.TopEnd).padding(10.dp).width(250.dp).clip(RoundedCornerShape(14.dp))
-                .background(HudParch).border(2.dp, HudGoldLine, RoundedCornerShape(14.dp))) {
+                .background(KitInk).border(2.dp, HudGoldLine, RoundedCornerShape(14.dp))) {
                 Box(Modifier.fillMaxWidth().height(140.dp).clip(RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp))) {
                     MapScreen(save, place, onTeleport = {}, onDestination = {}, live = tutLeyPts) {}
                 }
-                Text("Ley line → ${Tutorial.ARRIVAL.name}", color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp,
+                Text("Ley line → ${Tutorial.ARRIVAL.name}", color = Kit.Cream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp,
                     modifier = Modifier.align(Alignment.CenterHorizontally).padding(vertical = 2.dp))
             }
             if (studying) {
@@ -1150,7 +1150,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                                     studyAt == null -> "Can't go for a walk right now? **Study** with Gogo instead!"
                                     studyHere -> "Can't go for a walk right now? **Study** here to wake the **magic circle**."
                                     else -> "Can't go for a walk right now? **Study** in the **${studyAt.name.removePrefix("The ")}** to wake its **magic circle**."
-                                }, HudBrown), fontSize = tsp(15), lineHeight = tsp(19), modifier = Modifier.weight(1f))
+                                }, Kit.Cream), fontSize = tsp(15), lineHeight = tsp(19), modifier = Modifier.weight(1f))
                                 Spacer(Modifier.width(8.dp))
                                 ScrollButton(if (studyHere) "Study here" else "Go there", main = false) {
                                     gMark("steps")
@@ -1412,12 +1412,12 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 // Kept on screen and left of the menu column (it ran off the right edge when Gogo stood there).
                 val maxX = with(d) { (maxWidth - 260.dp - 84.dp).toPx() }.toInt().coerceAtLeast(8)
                 Column(Modifier.offset { IntOffset((at.x - with(d) { 130.dp.toPx() }).toInt().coerceIn(8, maxX), (at.y - with(d) { (if (snacks.isEmpty()) 64.dp else 110.dp).toPx() }).toInt().coerceAtLeast(8)) }
-                    .widthIn(max = 260.dp).clip(RoundedCornerShape(16.dp)).background(HudParch.copy(alpha = 0.97f))
+                    .widthIn(max = 260.dp).clip(RoundedCornerShape(16.dp)).background(KitInk)
                     .border(2.dp, HudGoldLine, RoundedCornerShape(16.dp)).padding(horizontal = 12.dp, vertical = 6.dp),
                     horizontalAlignment = Alignment.CenterHorizontally) {
-                    line?.let { Text(rich(it, HudBrown), fontSize = tsp(15), lineHeight = tsp(19), textAlign = TextAlign.Center) }
+                    line?.let { Text(rich(it, Kit.Cream), fontSize = tsp(15), lineHeight = tsp(19), textAlign = TextAlign.Center) }
                     if (snacks.isNotEmpty()) {
-                        Text(if (who == "gogo") "Give Gogo a snack:" else "Give Pouic a snack:", color = HudBrown.copy(alpha = 0.85f), fontSize = 15.sp)
+                        Text(if (who == "gogo") "Give Gogo a snack:" else "Give Pouic a snack:", color = Kit.Cream.copy(alpha = 0.85f), fontSize = 15.sp)
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             snacks.forEach { r ->
                                 HudButton("×${save.snacks(r.id)}", icon = { Image(painterResource(r.icon), r.name, it) }) {
@@ -1460,11 +1460,11 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             quickRecap?.let { q ->
                 LaunchedEffect(q) { Haptic.tick(hv) }
                 Row(Modifier.slideIn(q).clip(RoundedCornerShape(14.dp))
-                    .background(HudParch.copy(alpha = 0.97f)).border(2.dp, HudGoldLine, RoundedCornerShape(14.dp))
+                    .background(KitInk).border(2.dp, HudGoldLine, RoundedCornerShape(14.dp))
                     .padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column {
-                        Text("A little walk: ${"%,d".format(q.walkSteps)} steps", color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp)
-                        Text(rich("**+${"%,d".format(q.points)} Ley energy** · +${q.xp} XP", HudBrown), fontSize = 15.sp)
+                        Text("A little walk: ${"%,d".format(q.walkSteps)} steps", color = Kit.Cream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                        Text(rich("**+${"%,d".format(q.points)} Ley energy** · +${q.xp} XP", Kit.Cream), fontSize = 15.sp)
                     }
                     Spacer(Modifier.width(8.dp))
                     q.finds.entries.take(5).forEachIndexed { i, (id, n) ->
@@ -1472,7 +1472,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                             PopIn(i) {
                                 Box(contentAlignment = Alignment.BottomEnd) {
                                     Image(painterResource(m.icon), m.name, Modifier.size(36.dp))
-                                    if (n > 1) Text("×$n", color = HudBrown, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                    if (n > 1) Text("×$n", color = Kit.Cream, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                                 }
                             }
                         }
@@ -1481,10 +1481,10 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             }
 
                 toast?.let {
-                    Text(rich(it, HudBrown), fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(18), lineHeight = tsp(22),
+                    Text(rich(it, Kit.Cream), fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(18), lineHeight = tsp(22),
                         modifier = Modifier.slideIn(it).clip(RoundedCornerShape(14.dp))
                             .clickable { toast = null }
-                            .background(HudParch.copy(alpha = 0.97f)).border(2.dp, HudGoldLine, RoundedCornerShape(14.dp)).padding(horizontal = 16.dp, vertical = 6.dp))
+                            .background(KitInk).border(2.dp, HudGoldLine, RoundedCornerShape(14.dp)).padding(horizontal = 16.dp, vertical = 6.dp))
                 }
             }
         }

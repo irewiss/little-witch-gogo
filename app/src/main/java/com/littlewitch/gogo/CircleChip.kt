@@ -125,7 +125,7 @@ fun CircleChip(
                 drawCircle(Brush.radialGradient(listOf(Turquoise.copy(alpha = glowA.coerceAtMost(0.9f)), Color.Transparent),
                     center = Offset(size.height / 2f, size.height / 2f), radius = r), radius = r, center = Offset(size.height / 2f, size.height / 2f))
             }
-            .clip(shape).background(HudParch.copy(alpha = 0.95f))
+            .clip(shape).background(KitInk)
             .border(if (awake) 2.5.dp else 1.5.dp, if (awake || flash > 0f) Turquoise else HudGoldLine, shape)
             .then(if (onTap != null) Modifier.clickable(onClick = onTap) else Modifier)
             .padding(start = 4.dp, end = 14.dp, top = 4.dp, bottom = 4.dp),
