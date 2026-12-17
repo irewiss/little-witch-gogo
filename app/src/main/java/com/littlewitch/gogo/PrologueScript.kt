@@ -1,0 +1,253 @@
+package com.littlewitch.gogo
+
+/**
+ * The visual-novel prologue (storyboard Doc "Gogo storyboard: day 1 to 3", sections 2b, 10 and 11, 2026-12-17).
+ * Every line is Raphael's text with the light grammar fixes recorded in the Doc; the Amasu scene is the Doc's draft
+ * that he edited (box 9 fixed by him). No line here was invented by the build.
+ *
+ * The script is a flat list of steps. State steps (background, music, loops, who stands on stage) are replayed when
+ * the prologue resumes from its save point; stops (a line, a letter page, a player action) are where it saves.
+ */
+sealed class PStep {
+    // ---- State: replayed on resume.
+    /** Background: an image in assets/prologue, or "observatory" / "atelier" (the game's paintings), "black", "white".
+     *  [dim]: darkened (shutters closed); [smoke]: the dream circle puffs; [sparks]: fire sparks; [ash]: grey motes. */
+    data class Bg(val name: String, val fadeMs: Int = 700, val dim: Float = 0f, val smoke: Boolean = false,
+                  val sparks: Boolean = false, val ash: Boolean = false) : PStep()
+    data class Music(val res: Int?, val vol: Float = 0.6f, val fadeMs: Int = 1500) : PStep()
+    /** A looping ambience under its own key (null res stops it). */
+    data class Loop(val key: String, val res: Int?, val vol: Float = 0.5f, val fadeMs: Int = 1200) : PStep()
+    /** Who stands on stage: Gogo on the left, the other speaker on the right (portrait names in assets/prologue). */
+    data class Stage(val left: String?, val right: String?) : PStep()
+    /** Colour drains out of the picture (0 = full colour, 1 = grey). */
+    data class Drain(val to: Float, val ms: Int) : PStep()
+
+    // ---- Live only.
+    data class Sfx(val res: Int, val vol: Float = 0.8f) : PStep()
+    /** A long one-shot sound (MediaPlayer). */
+    data class Sound(val res: Int, val vol: Float = 0.8f) : PStep()
+    data class Wait(val ms: Long) : PStep()
+
+    // ---- Stops: the prologue saves here.
+    /** A VN box. [who] null = narration. [face] changes that speaker's portrait. [loud]: a shout (big text, shake,
+     *  haptic). [flash]: the one-off grey-bakery flash plays under this line. */
+    data class Say(val who: String?, val text: String, val face: String? = null, val loud: Boolean = false,
+                   val flash: Boolean = false) : PStep()
+    /** One paragraph of Baku's letter on the letter page. */
+    data class Letter(val text: String, val signature: Boolean = false) : PStep()
+    /** The dream circle: the rune mini-game. */
+    data object Runes : PStep()
+    /** The grey bakery: the player looks for the letter on the counter. */
+    data object Search : PStep()
+    /** The player gives the letter to Gogo. */
+    data object Give : PStep()
+    /** The player types their name. */
+    data object Name : PStep()
+    /** Gogo runs off and the shutters open. */
+    data object Exit : PStep()
+    /** The dream comes apart: glass, the eruption, black, silence. */
+    data object Breakdown : PStep()
+}
+
+object PrologueScript {
+    private fun g(text: String, face: String? = null) = PStep.Say("Gogo", text, face)
+    private fun baku(text: String, face: String? = null) = PStep.Say("Baku", text, face)
+    private fun amasu(text: String, face: String? = null) = PStep.Say("Amasu", text, face)
+    private fun n(text: String) = PStep.Say(null, text)
+
+    /** Volumes from Raphael's notes: robe flapping -25 %, winter wind -15 %. */
+    private const val FLAP = 0.75f * 0.8f
+    private const val WIND = 0.85f * 0.6f
+
+    val steps: List<PStep> = listOf(
+        // ---------------- P0 Cold open (Raphael's 4 lines). Music: Intro First Encounter.
+        PStep.Bg("black", fadeMs = 0),
+        PStep.Music(R.raw.pro_music_cold, 0.6f, 2500),
+        PStep.Wait(900),
+        PStep.Bg("close_19", fadeMs = 1600),
+        PStep.Wait(900),
+        g("He-hello? Is someone there?... I think... I can see you."),
+        PStep.Bg("close_20", fadeMs = 500),
+        g("I've been seeing things for a while now. Are you real?"),
+        PStep.Bg("close_22", fadeMs = 500),
+        g("Please, if you're real, don't go. I'm so alone."),
+        PStep.Bg("close_21", fadeMs = 500),
+        g("Wait... I'll show you around. You'll see! I'm sure you'll want to stick around!"),
+
+        // ---------------- P1 The dream day: Gogo runs down to the village (Raphael's narration).
+        PStep.Music(null, fadeMs = 1200),
+        PStep.Bg("white", fadeMs = 900),
+        PStep.Music(R.raw.pro_music_kamon, 0.55f, 2000),
+        PStep.Loop("birds", R.raw.pro_amb_birds, 0.4f, 1500),
+        PStep.Bg("cg_running", fadeMs = 1400),
+        PStep.Sfx(R.raw.pro_sfx_stairs, 0.9f),
+        n("It's just another day in Kamon. Gogo is running down the stairs far too fast, as usual."),
+        PStep.Sound(R.raw.pro_sfx_flap, FLAP),
+        n("Her footsteps awaken the creatures hiding in the tall grass beside the observatory's stone pathway, while her robe flaps wildly behind her in the cold air."),
+        n("Her father keeps reminding her that *\"Being late is not a career choice and you cannot do good if you do late!\"*"),
+        n("But sometimes you don't get to choose anything."),
+        PStep.Bg("observatory", fadeMs = 900, smoke = true),
+        PStep.Loop("hiss", R.raw.pro_sfx_hiss, 0.45f, 800),
+        n("For example, this morning was all good and smooth sailing, until the magic circle at the observatory started sputtering,"),
+        n("and white clouds of dusty smoke were coming out from the cracks along its runes."),
+        n("It was as if it had been eating a whole bag of flour and was trying to spit it out."),
+        n("And it sounds fun until it happens to you. It happened to Gogo just the one time and she never forgot."),
+        PStep.Runes,
+        PStep.Loop("hiss", null, fadeMs = 600),
+        PStep.Bg("observatory", fadeMs = 0, smoke = false),
+        PStep.Wait(500),
+
+        // ---------------- The bakery, shutters still closed.
+        PStep.Loop("birds", null, fadeMs = 1500),
+        PStep.Bg("bg_bakery", fadeMs = 1000, dim = 0.62f),
+        PStep.Loop("fire", R.raw.pro_amb_fire, 0.45f, 1500),
+        PStep.Loop("oven", R.raw.pro_amb_oven, 0.3f, 1500),
+        n("Gogo's father is the baker of the village."),
+        n("Every single day he puts the bread out on the shelves before the sun has even managed to reach the top of the highest trees in Kamon."),
+        // Name reveal (Raphael).
+        g("My father hates it when I'm late for the opening. I help him every morning and...", "gogo_11"),
+        PStep.Say("Baku", "MOJIWARA KOKONE! YOU ARE LATE AGAIN!", loud = true),
+        g("Ah, here we go... Oh, by the way, my name is Kokone, but everyone calls me Gogo! Nice to meet you!", "gogo_23"),
+        // Bakery dialogue (Raphael).
+        baku("Why are you late again?", "baku_04"),
+        g("I'm sorry, Dad!", "gogo_23"),
+        baku("You know that...", "baku_04"),
+        g("Yes, yes! YES! You can't do good if you do late!", "gogo_23"),
+        baku("That's not what I was going to say.", "baku_01"),
+        g("Isn't it though?", "gogo_13"),
+        baku("No. I was going to say that I've always been okay with you becoming an apprentice,", "baku_02"),
+        baku("but until you become a real apprentice, we still need you at the bakery!", "baku_02"),
+        baku("Now, please go and open the shop before I change my mind!", "baku_03"),
+        PStep.Sfx(R.raw.pro_sfx_stairs, 0.8f),
+        PStep.Say("Gogo", "I'm going, I'm going, I'm goooone!...", face = "gogo_24", flash = true),
+        PStep.Exit,
+        PStep.Stage(null, null),
+
+        // ---------------- Amasu's visit (Doc section 11 + "Amasu scene end", box 9 fixed by Raphael).
+        PStep.Wait(400),
+        PStep.Stage("gogo_12", null),
+        n("By mid-morning the shop smells of warm bread. Gogo sweeps the front step while Baku puts a second batch in the oven."),
+        PStep.Sfx(R.raw.pro_sfx_door, 0.7f),
+        PStep.Stage("gogo_12", "amasu_04"),
+        n("Professor Amasu comes in, brushing blossom petals off his coat."),
+        amasu("Good morning, Gogo. You look tired. Did you sleep?", "amasu_03"),
+        g("I was at the Observatory before sunrise. The Magic Circle has been acting up, so I tried to fix it.", "gogo_12"),
+        amasu("You tried to fix the Magic Circle. Alone.", "amasu_01"),
+        amasu("You are not an apprentice yet, and I am not your teacher yet. You are the dean's assistant, and that is a good place to start.", "amasu_03"),
+        amasu("The university has no student place for you until the next All-leaves Season. That is how it works.", "amasu_03"),
+        g("I know. I just did not want it to break while I was not there to help.", "gogo_13"),
+        amasu("I know you have a gift for potions. Next year you must choose your speciality, and choose it carefully.", "amasu_03"),
+        amasu("A good witch has a mind that is sharp like a wand, and clear like tea after the leaves have sunk to the bottom.", "amasu_04"),
+        g("So I should drink more tea?", "gogo_04"),
+        amasu("You already do. That is a good start.", "amasu_02"),
+        amasu("The circle is malfunctioning? How, exactly?", "amasu_03"),
+        g("It sputters. Smoke comes out. Then nothing happens.", "gogo_01"),
+        // The crack: Gogo's own mind fighting back through Amasu's voice. Kamon theme out, eerie music in, colour drains.
+        PStep.Stage("gogo_01", "amasu_04"),
+        PStep.Music(R.raw.pro_music_cold, 0.55f, 2500),
+        PStep.Loop("fire", null, fadeMs = 1800),
+        PStep.Loop("oven", null, fadeMs = 1800),
+        PStep.Drain(0.8f, 3000),
+        PStep.Wait(2600),
+        amasu("The magic circle has never been like this before.", "amasu_01"),
+        amasu("This is not normal. None of this, none of it is normal.", "amasu_01"),
+        g("Professor? You're frightening me.", "gogo_01"),
+        amasu("You have to do something, Gogo.", "amasu_01"),
+        amasu("Even if the solution isn't always obvious.", "amasu_01"),
+        g("Amasu would never say something like this.", "gogo_01"),
+        PStep.Music(R.raw.pro_music_kamon, 0.55f, 2500),
+        PStep.Loop("fire", R.raw.pro_amb_fire, 0.45f, 2000),
+        PStep.Loop("oven", R.raw.pro_amb_oven, 0.3f, 2000),
+        PStep.Drain(0f, 2000),
+        amasu("Why so serious? Eat something, you look pale.", "amasu_02"),
+
+        // ---------------- The dream breaks: the grey bakery, only the player sees it.
+        PStep.Wait(500),
+        PStep.Music(null, fadeMs = 300),
+        PStep.Loop("fire", null, fadeMs = 200),
+        PStep.Loop("oven", null, fadeMs = 200),
+        PStep.Stage(null, null),
+        PStep.Bg("bg_bakery_grey", fadeMs = 350, ash = true),
+        PStep.Loop("wind", R.raw.pro_amb_wind, WIND, 600),
+        PStep.Search,
+        // Back in the dream: the player hands the letter over.
+        PStep.Loop("wind", null, fadeMs = 800),
+        PStep.Bg("bg_bakery", fadeMs = 700),
+        PStep.Music(R.raw.pro_music_kamon, 0.5f, 1500),
+        PStep.Loop("fire", R.raw.pro_amb_fire, 0.45f, 1500),
+        PStep.Loop("oven", R.raw.pro_amb_oven, 0.3f, 1500),
+        PStep.Stage("gogo_11", null),
+        PStep.Give,
+        g("Where did you find this? It's Dad's handwriting.", "gogo_25"),
+
+        // ---------------- Baku's letter (Raphael's text, with the fixes recorded in the Doc). Piano "Childhood" loop.
+        PStep.Music(R.raw.pro_music_letter, 0.55f, 1800),
+        PStep.Loop("fire", R.raw.pro_amb_fire, 0.2f, 1500),
+        PStep.Loop("oven", null, fadeMs = 1500),
+        PStep.Stage(null, null),
+        PStep.Letter("My little ladybug,\nI know I don't say it nearly enough, but I'm so proud of you, of what you've become."),
+        PStep.Letter("You will make the greatest Apprentice in the world. You'll show them all! Just like you showed me."),
+        PStep.Letter("I had my doubts, you know, I still remember when you burned half your bed trying to make a spell to change the colour of our dog."),
+        PStep.Letter("Poor thing, his fur never truly recovered. ...but by the emperor's beard did you show me what you were capable of!"),
+        PStep.Letter("Fathers are strange, you see ... We're always scared for our babies when we realise they're suddenly leaving the nest and ..."),
+        PStep.Letter("It's always too soon for us. But I'm ready to watch you fly away and become what you were always meant to be."),
+        PStep.Letter("Look over your shoulder and you'll see me there, I have your back!"),
+        PStep.Letter("I'll see you at the ceremony."),
+        PStep.Letter("Love, Dad.", signature = true),
+
+        // ---------------- She chooses (Raphael's narration and lines).
+        PStep.Stage("gogo_27", null),
+        PStep.Sfx(R.raw.pro_sfx_breath, 0.8f),
+        n("She looks at the oven and breathes in deep."),
+        PStep.Stage(null, null),
+        PStep.Bg("close_20", fadeMs = 600, sparks = true),
+        n("The flames throw sparks onto the crystal shards lodged in her green eye, and it shifts colour."),
+        PStep.Bg("bg_bakery", fadeMs = 600),
+        PStep.Stage("gogo_27", null),
+        n("She looks as if she has landed somewhere the ground is stable under her feet. She has made a decision."),
+        g("A part of me wants to stay here forever. The fire, and the smell of fresh bread.", "gogo_27"),
+        g("And Dad... Dad is right there. I can just walk over and give him a hug.", "gogo_27"),
+        g("But... I have to go. I have to save them all. Or this will have been for nothing.", "gogo_26"),
+        g("Dad said he had my back. So I'm going to the ceremony.", "gogo_26"),
+        g("I'll see you there, Dad. And... I'll see you too.", "gogo_27"),
+
+        // ---------------- The dream comes apart.
+        PStep.Breakdown,
+
+        // ---------------- Wake-up in the real, dusty Atelier (Raphael's lines).
+        PStep.Bg("atelier", fadeMs = 1800, dim = 0.35f, ash = true),
+        PStep.Music(R.raw.pro_music_cold, 0.3f, 4000),
+        PStep.Loop("wind", R.raw.pro_amb_wind, WIND * 0.4f, 3000),
+        PStep.Stage("gogo_09", null),
+        PStep.Sfx(R.raw.pro_sfx_breath, 0.7f),
+        PStep.Wait(1800),
+        g("I'm sorry you had to see all this. It's the after effects of the Red Crystal.", "gogo_08"),
+        g("My name is Kokone, but everyone calls me Gogo.", "gogo_11"),
+        g("What's your name?", "gogo_11"),
+        PStep.Name,
+        g("Welcome to Nohan.", "gogo_11"),
+        PStep.Stage(null, null),
+        PStep.Bg("close_22", fadeMs = 600),
+        g("You have picked a strange time to show up... But I'm so happy you're here."),
+        g("I've been alone for so long."),
+        PStep.Bg("close_28", fadeMs = 400),
+        g("I'm so sorry! This must all be very confusing. Don't worry, I'll explain in time."),
+        PStep.Bg("atelier", fadeMs = 600, dim = 0.35f, ash = true),
+        PStep.Stage("gogo_08", null),
+        g("I made a spell a few months ago, after the curse took everyone...", "gogo_08"),
+        g("I was trying to call for help. But nobody was answering,", "gogo_08"),
+        g("it was as if... As if the entire world had gone silent.", "gogo_08"),
+        g("Wait, before I tell you more, we have to try and fix this place and put it back together.", "gogo_11"),
+        g("I can barely see my own feet in this place! Can you help me?", "gogo_11"),
+    )
+
+    /** Every image the script names (for a missing-asset check). */
+    fun images(): Set<String> = steps.flatMap {
+        when (it) {
+            is PStep.Bg -> listOf(it.name)
+            is PStep.Stage -> listOfNotNull(it.left, it.right)
+            is PStep.Say -> listOfNotNull(it.face)
+            else -> emptyList()
+        }
+    }.toSet()
+}

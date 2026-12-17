@@ -199,6 +199,11 @@ class Save(ctx: Context) {
         e.apply()
     }
 
+    /** The name the player typed in the prologue ("What's your name?"), for later lines. */
+    var playerName: String
+        get() = p.getString("playerName", "") ?: ""
+        set(v) = p.edit().putString("playerName", v).apply()
+
     /** Start over: this save only. */
     fun wipe() = p.edit().clear().apply()
 }

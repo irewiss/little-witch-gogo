@@ -287,7 +287,7 @@ private fun KitAnswer(text: String, onClick: () -> Unit) {
 
 /** Log: every line read so far in this talk, the player's answers in gold. The close button sits on the frame. */
 @Composable
-private fun DialogueLog(log: List<Pair<Boolean, String>>, onClose: () -> Unit) {
+internal fun DialogueLog(log: List<Pair<Boolean, String>>, onClose: () -> Unit) {
     val panel = ImageBitmap.imageResource(R.drawable.kit_panel)
     BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f))
         .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClose).safe(),
