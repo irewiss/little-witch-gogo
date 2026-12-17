@@ -141,8 +141,8 @@ object PrologueScript {
         amasu("A good witch has a mind that is sharp like a wand, and clear like tea after the leaves have sunk to the bottom.", "amasu_04"),
         g("So I should drink more tea?", "gogo_04"),
         amasu("You already do. That is a good start.", "amasu_02"),
-        amasu("The circle is malfunctioning? How, exactly?", "amasu_03"),
-        g("It sputters. Smoke comes out. Then nothing happens.", "gogo_01"),
+        amasu("Now, can you tell me what's wrong with the magic circle?", "amasu_03"),
+        g("It sputters, and white smoke comes out of the cracks along its runes. Then nothing happens at all.", "gogo_01"),
         // The crack: Gogo's own mind fighting back through Amasu's voice. Kamon theme out, eerie music in, colour drains.
         PStep.Stage("gogo_01", "amasu_04"),
         PStep.Music(R.raw.pro_music_cold, 0.55f, 2500),
