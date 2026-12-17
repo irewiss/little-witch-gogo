@@ -12,6 +12,8 @@
 
     <!-- Gogo's daily note: one notification a day at most, only if the player says yes. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- A stronger buzz under the prologue eruption (normal permission, no prompt). -->
+    <uses-permission android:name="android.permission.VIBRATE" />
 
     <uses-feature android:name="android.hardware.sensor.stepcounter" android:required="false" />
 

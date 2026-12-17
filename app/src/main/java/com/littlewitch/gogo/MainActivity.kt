@@ -29,6 +29,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         title.value = !TitleGate.shown
+        // The visual-novel prologue plays after the title on a fresh save, before the first-gameplay tutorial.
+        Prologue.up.value = Prologue.needed(this)
         Crash.install(this)
         GameClock.init(this)
         WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -52,7 +54,9 @@ class MainActivity : ComponentActivity() {
             }) {
                 // The game loads under the title but counts as not resumed until it is gone (no check-in,
                 // Study or tutorial start hidden behind it).
-                GameScreen(resumes.intValue, resumed.value && !title.value, titleUp = title.value)
+                val prologue = Prologue.up.value
+                GameScreen(resumes.intValue, resumed.value && !title.value && !prologue, titleUp = title.value || prologue)
+                if (prologue && !title.value) PrologueScreen(foreground = resumed.value) { Prologue.up.value = false }
                 if (title.value) TitleScreen(foreground = resumed.value) { TitleGate.shown = true; title.value = false }
             }
             }

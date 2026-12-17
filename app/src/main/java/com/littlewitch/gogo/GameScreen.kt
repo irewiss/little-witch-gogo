@@ -1273,7 +1273,8 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 onTestSteps = { Steps.addTest(ctx, save, 1_000); changed(); toast = "+1,000 test steps"; panel = ""; tryCheckIn() },
                 onFinishStudy = { Study.finishNow(ctx); study = Study.get(ctx); panel = ""; tryCheckIn() },
                 onNewGame = { save.wipe(); Steps.reset(ctx); Study.clear(ctx); study = Study.get(ctx); panel = ""; decorate = false; searching = false
-                    changed(); play(Anim.WAVE); say("intro") { save.tutorial = Tutorial.STUDY; changed() } }) { panel = "" }
+                    // Start over plays the prologue again; the tutorial picks up after it (its first Study).
+                    changed(); Prologue.reset(ctx); Prologue.up.value = true }) { panel = "" }
             panel == "list" -> {
                 val goals = Goals.list(ctx, save)
                 val sig = save.listSig(goals)

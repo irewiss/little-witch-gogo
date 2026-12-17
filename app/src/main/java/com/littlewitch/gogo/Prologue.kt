@@ -1,0 +1,906 @@
+package com.littlewitch.gogo
+
+import android.content.Context
+import android.media.AudioAttributes
+import android.media.MediaPlayer
+import android.media.SoundPool
+import android.os.Build
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
+import android.view.HapticFeedbackConstants
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameMillis
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlin.math.PI
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.roundToInt
+import kotlin.math.sin
+import kotlin.random.Random
+
+/** Where the prologue stands between launches: its save point, and whether it is over. */
+object Prologue {
+    private fun prefs(ctx: Context) = ctx.applicationContext.getSharedPreferences("gogo_prologue", Context.MODE_PRIVATE)
+
+    /** It plays once, on a fresh save (first launch or Start over), before the first-gameplay tutorial. */
+    fun needed(ctx: Context): Boolean = !prefs(ctx).getBoolean("done", false) && Save(ctx).tutorial == Tutorial.INTRO
+
+    fun at(ctx: Context): Int = prefs(ctx).getInt("at", 0)
+    fun saveAt(ctx: Context, i: Int) = prefs(ctx).edit().putInt("at", i).apply()
+
+    /** The grey-bakery flash plays once only, even if the prologue resumes before it. */
+    fun flashed(ctx: Context) = prefs(ctx).getBoolean("flashed", false)
+    fun markFlashed(ctx: Context) = prefs(ctx).edit().putBoolean("flashed", true).apply()
+
+    fun finish(ctx: Context) {
+        prefs(ctx).edit().putBoolean("done", true).putInt("at", 0).apply()
+        // The old "intro" talk is replaced by the prologue: the tutorial goes straight to its first Study.
+        val s = Save(ctx)
+        if (s.tutorial == Tutorial.INTRO) s.tutorial = Tutorial.STUDY
+    }
+
+    /** On screen now (MainActivity shows it after the title; Start over raises it again). */
+    val up = androidx.compose.runtime.mutableStateOf(false)
+
+    /** Start over (Settings): the prologue plays again. */
+    fun reset(ctx: Context) = prefs(ctx).edit().clear().apply()
+}
+
+/** Baku's handwriting for the letter (Kalam, SIL Open Font License). */
+private val Hand = FontFamily(Font(R.font.kalam_regular, FontWeight.Normal), Font(R.font.kalam_bold, FontWeight.Bold))
+
+private val ProTurquoise = Color(0xFF7FF5E0)
+
+// ------------------------------------------------------------------------------------------------ Audio
+
+/**
+ * Music and ambience for the prologue: one MediaPlayer per key, faded in and out; a new sound on a key crossfades.
+ * Short effects go through a SoundPool.
+ */
+private class ProAudio(private val ctx: Context, private val scope: CoroutineScope) {
+    private class Track(val res: Int, val mp: MediaPlayer) { var vol = 0f; var job: Job? = null }
+    private val tracks = HashMap<String, Track>()
+    private val all = ArrayList<MediaPlayer>()
+    private var paused = false
+    private var n = 0
+    private val pool = SoundPool.Builder().setMaxStreams(6).setAudioAttributes(AudioAttributes.Builder()
+        .setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()).build()
+    private val ids = HashMap<Int, Int>()
+
+    init {
+        listOf(R.raw.pro_sfx_stairs, R.raw.pro_sfx_door, R.raw.pro_sfx_shutter, R.raw.pro_sfx_paper_grab,
+            R.raw.pro_sfx_page, R.raw.pro_sfx_glass, R.raw.pro_sfx_breath)
+            .forEach { ids[it] = pool.load(ctx.applicationContext, it, 1) }
+    }
+
+    fun sfx(res: Int, vol: Float = 0.8f) {
+        val id = ids[res]
+        if (id == null) { Sfx.play(res, vol); return }
+        pool.play(id, vol, vol, 1, 0, 1f)
+    }
+
+    /** Sets [key] to [res] at [vol] over [fadeMs]; null fades it out. */
+    fun set(key: String, res: Int?, vol: Float = 0.6f, fadeMs: Int = 1200, loop: Boolean = true) {
+        val t = tracks[key]
+        if (res == null) { if (t != null) { tracks.remove(key); ramp(t, 0f, fadeMs, release = true) }; return }
+        if (t != null && t.res == res) { ramp(t, vol, fadeMs); return }
+        if (t != null) ramp(t, 0f, fadeMs, release = true)
+        val mp = runCatching { MediaPlayer.create(ctx, res) }.getOrNull() ?: return
+        all += mp
+        mp.isLooping = loop
+        mp.setVolume(0f, 0f)
+        if (!paused) mp.start()
+        val nt = Track(res, mp)
+        tracks[key] = nt
+        if (!loop) mp.setOnCompletionListener { if (tracks[key] === nt) tracks.remove(key); release(mp) }
+        ramp(nt, vol, fadeMs)
+    }
+
+    /** A long one-shot sound on its own key. */
+    fun once(res: Int, vol: Float) = set("once${n++}", res, vol, 60, loop = false)
+
+    /** Turns a key down or back up for a moment, without restarting it (the grey flash). */
+    fun level(key: String, vol: Float, ms: Int) { tracks[key]?.let { ramp(it, vol, ms) } }
+
+    private fun ramp(t: Track, to: Float, ms: Int, release: Boolean = false) {
+        t.job?.cancel()
+        t.job = scope.launch {
+            val from = t.vol
+            val steps = max(1, ms / 30)
+            for (i in 1..steps) {
+                delay(30)
+                t.vol = from + (to - from) * i / steps
+                runCatching { t.mp.setVolume(t.vol, t.vol) }
+            }
+            if (release) release(t.mp)
+        }
+    }
+
+    private fun release(mp: MediaPlayer) { runCatching { mp.stop() }; runCatching { mp.release() }; all.remove(mp) }
+
+    /** Everything stops at once (the cut to black). */
+    fun silence() {
+        tracks.values.forEach { it.job?.cancel() }
+        tracks.clear()
+        all.toList().forEach { release(it) }
+        pool.autoPause()
+    }
+
+    fun pause() { paused = true; all.forEach { runCatching { if (it.isPlaying) it.pause() } }; pool.autoPause() }
+    fun resume() { paused = false; tracks.values.forEach { runCatching { it.mp.start() } }; pool.autoResume() }
+
+    fun release() { silence(); pool.release() }
+}
+
+/** A stronger buzz than a UI haptic, for the eruption ([amp] 1..255). Needs the VIBRATE permission (no prompt). */
+private fun buzz(ctx: Context, ms: Long, amp: Int) {
+    runCatching {
+        val v: Vibrator = if (Build.VERSION.SDK_INT >= 31) ctx.getSystemService(VibratorManager::class.java).defaultVibrator
+        else ctx.getSystemService(Vibrator::class.java)
+        v.vibrate(VibrationEffect.createOneShot(ms, if (v.hasAmplitudeControl()) amp.coerceIn(1, 255) else VibrationEffect.DEFAULT_AMPLITUDE))
+    }
+}
+
+// ------------------------------------------------------------------------------------------------ Images
+
+private suspend fun loadBg(ctx: Context, name: String): List<ImageBitmap> = withContext(Dispatchers.IO) {
+    runCatching {
+        when (name) {
+            "black", "white" -> emptyList()
+            "observatory" -> Places.byId("observatory")!!.tiles.map { loadAssetBitmap(ctx, it) }
+            "atelier" -> Places.ATELIER.dustyTiles.map { loadAssetBitmap(ctx, it) }
+            else -> listOf(loadAssetBitmap(ctx, "prologue/$name.webp"))
+        }
+    }.getOrDefault(emptyList())
+}
+
+/** The strips side by side, covering the screen; [zoom] and [panY] (0 top, 1 bottom) for the eruption's slow pan. */
+private fun DrawScope.drawCover(imgs: List<ImageBitmap>, alpha: Float = 1f, filter: ColorFilter? = null, zoom: Float = 1f, panY: Float = 0.5f) {
+    if (imgs.isEmpty() || alpha <= 0f) return
+    val h = imgs.first().height.toFloat()
+    val totalW = imgs.sumOf { it.width }.toFloat()
+    val k = max(size.height / h, size.width / totalW) * zoom
+    var x = (size.width - totalW * k) / 2f
+    val y = (size.height - h * k) * panY
+    imgs.forEach { img ->
+        drawImage(img, IntOffset.Zero, IntSize(img.width, img.height), IntOffset(x.roundToInt(), y.roundToInt()),
+            IntSize((img.width * k).roundToInt() + 1, (h * k).roundToInt()), alpha = alpha, colorFilter = filter,
+            filterQuality = FilterQuality.Medium)
+        x += img.width * k
+    }
+}
+
+/** Where an image point lands under [drawCover] (centre pan, no zoom). */
+private fun coverPoint(imgW: Float, imgH: Float, sw: Float, sh: Float, px: Float, py: Float): Pair<Offset, Float> {
+    val k = max(sh / imgH, sw / imgW)
+    return Offset((sw - imgW * k) / 2f + px * k, (sh - imgH * k) / 2f + py * k) to k
+}
+
+private fun filterFor(drain: Float, darken: Float): ColorFilter? {
+    if (drain <= 0.001f && darken <= 0.001f) return null
+    val m = ColorMatrix().apply { setToSaturation(1f - drain) }
+    if (darken > 0.001f) { val s = 1f - darken; m.timesAssign(ColorMatrix().apply { setToScale(s, s, s, 1f) }) }
+    return ColorFilter.colorMatrix(m)
+}
+
+/** "Text *in italics*": the plain text and its italic ranges. */
+private fun parseItalics(s: String): Pair<String, List<IntRange>> {
+    val sb = StringBuilder(); val ranges = ArrayList<IntRange>(); var start = -1
+    for (c in s) {
+        if (c == '*') { if (start < 0) start = sb.length else { ranges += start until sb.length; start = -1 } } else sb.append(c)
+    }
+    return sb.toString() to ranges
+}
+
+private fun typed(plain: String, italics: List<IntRange>, shown: Int): AnnotatedString = buildAnnotatedString {
+    append(plain)
+    italics.forEach { addStyle(SpanStyle(fontStyle = FontStyle.Italic), it.first, it.last + 1) }
+    if (shown < plain.length) addStyle(SpanStyle(color = Color.Transparent), shown, plain.length)
+}
+
+// ------------------------------------------------------------------------------------------------ Screen
+
+/**
+ * The prologue, over the game, after the title screen. It walks [PrologueScript.steps]; the player taps through the
+ * lines (Auto / Skip / Log on the box frame, long press hides the box) and acts at the rune circle, the grey-bakery
+ * search, the letter hand-over and the name. [onDone] runs once the real Atelier fades into the game.
+ */
+@Composable
+fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
+    val ctx = LocalContext.current
+    val view = LocalView.current
+    val density = LocalDensity.current
+    val scope = rememberCoroutineScope()
+    val script = PrologueScript.steps
+    val audio = remember { ProAudio(ctx, scope) }
+    DisposableEffect(Unit) { onDispose { audio.release() } }
+    LaunchedEffect(foreground) { if (foreground) audio.resume() else audio.pause() }
+
+    // ---- Picture state.
+    var bg by remember { mutableStateOf<List<ImageBitmap>>(emptyList()) }
+    var bgName by remember { mutableStateOf("black") }
+    var prevBg by remember { mutableStateOf<List<ImageBitmap>>(emptyList()) }
+    var prevName by remember { mutableStateOf("black") }
+    val bgIn = remember { Animatable(1f) }
+    var bgStyle by remember { mutableStateOf(PStep.Bg("black")) }
+    val dim = remember { Animatable(0f) }
+    val drain = remember { Animatable(0f) }
+    val faces = remember { mutableStateMapOf<String, ImageBitmap>() }
+    var left by remember { mutableStateOf<String?>(null) }
+    var right by remember { mutableStateOf<String?>(null) }
+    val leftIn = remember { Animatable(0f) }
+    val rightIn = remember { Animatable(0f) }
+    val leftX = remember { Animatable(0f) }  // Gogo running off (screen widths)
+    var speaker by remember { mutableStateOf<String?>(null) }
+    val shake = remember { Animatable(0f) }
+    var flashA by remember { mutableFloatStateOf(0f) }
+    var grey by remember { mutableStateOf<List<ImageBitmap>>(emptyList()) }
+    var glass by remember { mutableStateOf<ImageBitmap?>(null) }
+    var black by remember { mutableFloatStateOf(0f) }
+    val pan = remember { Animatable(0f) }
+    var panning by remember { mutableStateOf(false) }
+    var fadeOut by remember { mutableFloatStateOf(0f) }
+    var now by remember { mutableLongStateOf(0L) }
+    LaunchedEffect(Unit) { val t0 = withFrameMillis { it }; while (true) withFrameMillis { now = it - t0 } }
+
+    // ---- Script state.
+    var stop by remember { mutableStateOf<PStep?>(null) }
+    val go = remember { Channel<Unit>(Channel.CONFLATED) }
+    var skipping by remember { mutableStateOf(false) }
+    var auto by remember { mutableStateOf(false) }
+    var showLog by remember { mutableStateOf(false) }
+    var hidden by remember { mutableStateOf(false) }
+    val log = remember { mutableStateListOf<Pair<Boolean, String>>() }
+    var runeGame by remember { mutableStateOf(false) }
+    var stepAt by remember { mutableIntStateOf(0) }
+
+    fun loadFace(name: String?) {
+        if (name == null || faces.containsKey(name)) return
+        scope.launch { withContext(Dispatchers.IO) { runCatching { loadAssetBitmap(ctx, "prologue/$name.webp") }.getOrNull() }?.let { faces[name] = it } }
+    }
+    suspend fun setBg(s: PStep.Bg, instant: Boolean) {
+        val imgs = loadBg(ctx, s.name)
+        if (instant || s.fadeMs == 0) {
+            prevBg = emptyList(); bg = imgs; bgName = s.name; bgStyle = s; bgIn.snapTo(1f); dim.snapTo(s.dim)
+        } else {
+            prevBg = bg; prevName = bgName; bg = imgs; bgName = s.name; bgStyle = s
+            bgIn.snapTo(0f)
+            scope.launch { dim.animateTo(s.dim, tween(s.fadeMs)) }
+            scope.launch { bgIn.animateTo(1f, tween(s.fadeMs, easing = LinearEasing)); prevBg = emptyList() }
+        }
+    }
+    fun setSlot(isLeft: Boolean, name: String?, instant: Boolean) {
+        loadFace(name)
+        val anim = if (isLeft) leftIn else rightIn
+        val old = if (isLeft) left else right
+        if (isLeft) left = name else right = name
+        if (isLeft) scope.launch { leftX.snapTo(0f) }
+        scope.launch {
+            when {
+                instant -> anim.snapTo(if (name != null) 1f else 0f)
+                old == null && name != null -> { anim.snapTo(0f); anim.animateTo(1f, tween(320, easing = FastOutSlowInEasing)) }
+                name == null -> anim.snapTo(0f)
+                old != name -> { anim.snapTo(0.92f); anim.animateTo(1f, tween(160)) }  // a small bob on a new expression
+            }
+        }
+    }
+    fun shakeNow(px: Float, ms: Int) = scope.launch { shake.snapTo(px); shake.animateTo(0f, tween(ms)) }
+
+    /** The one-off grey-bakery flash under "I'm going, I'm gooone!" (0.3 s full, 0.5 s fade, wind, fire and oven cut). */
+    suspend fun flash() {
+        if (Prologue.flashed(ctx)) return
+        Prologue.markFlashed(ctx)
+        grey = loadBg(ctx, "bg_bakery_grey")
+        delay(650)
+        audio.level("fire", 0f, 60); audio.level("oven", 0f, 60); audio.level("music", 0.15f, 80)
+        audio.set("flashwind", R.raw.pro_amb_wind, 0.85f * 0.7f, 60)
+        flashA = 1f
+        shakeNow(with(density) { 3.dp.toPx() }, 300)
+        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        delay(300)
+        val steps = 17
+        for (i in 1..steps) { delay(30); flashA = 1f - i / steps.toFloat() }
+        flashA = 0f
+        audio.set("flashwind", null, fadeMs = 500)
+        audio.level("fire", 0.45f, 500); audio.level("oven", 0.3f, 500); audio.level("music", 0.55f, 700)
+    }
+
+    /** The dream comes apart: silence, the glass breaks twice, black, the eruption pans down, black, 2 s of silence. */
+    suspend fun breakdown() {
+        val g1 = withContext(Dispatchers.IO) { runCatching { loadAssetBitmap(ctx, "prologue/glass_1.webp") }.getOrNull() }
+        val g2 = withContext(Dispatchers.IO) { runCatching { loadAssetBitmap(ctx, "prologue/glass_2.webp") }.getOrNull() }
+        val erupt = loadBg(ctx, "cg_eruption")
+        speaker = null
+        audio.set("music", null, fadeMs = 500)
+        listOf("fire", "oven", "wind", "birds").forEach { audio.set(it, null, fadeMs = 500) }
+        delay(900)
+        // The glass sound breaks at about 0.0 s and 1.5 s (loudness analysis): one overlay on each break.
+        audio.sfx(R.raw.pro_sfx_glass, 0.95f)
+        glass = g1; shakeNow(with(density) { 6.dp.toPx() }, 280); view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+        delay(1500)
+        glass = g2; shakeNow(with(density) { 10.dp.toPx() }, 380); buzz(ctx, 120, 200)
+        delay(500)
+        black = 1f; glass = null
+        setSlot(true, null, true); setSlot(false, null, true)
+        delay(500)
+        // The eruption: a slow pan from the sky down to the town, the rumble under it, the shake and the haptics grow.
+        bg = erupt; bgName = "cg_eruption"; bgStyle = PStep.Bg("cg_eruption"); prevBg = emptyList(); bgIn.snapTo(1f)
+        dim.snapTo(0f); drain.snapTo(0f)
+        pan.snapTo(0f); panning = true
+        audio.once(R.raw.pro_sfx_eruption, 0.9f)
+        audio.set("rumble", R.raw.pro_amb_rumble, 0.7f, 2500)
+        scope.launch { pan.animateTo(1f, tween(9000, easing = FastOutSlowInEasing)) }
+        val t0 = System.currentTimeMillis()
+        for (i in 1..20) { delay(40); black = 1f - i / 20f }
+        black = 0f
+        var nextBuzz = 0L
+        while (true) {
+            val t = System.currentTimeMillis() - t0
+            if (t > 9000) break
+            val grow = (t / 9000f).coerceIn(0f, 1f)
+            shake.snapTo(with(density) { (1f + 8f * grow).dp.toPx() })
+            if (t >= nextBuzz) { buzz(ctx, 60 + (grow * 140).toLong(), (40 + grow * 215).roundToInt()); nextBuzz = t + (900 - grow * 500).toLong() }
+            delay(70)
+        }
+        shake.snapTo(0f)
+        black = 1f
+        audio.silence()
+        panning = false
+        delay(2000)
+    }
+
+    /** Gogo runs off, the shutters slide open and the morning light comes in. */
+    suspend fun exitAndShutters() {
+        leftX.animateTo(1.2f, tween(650, easing = FastOutSlowInEasing))
+        setSlot(true, null, true)
+        delay(250)
+        audio.sfx(R.raw.pro_sfx_shutter, 0.8f)
+        dim.animateTo(0f, tween(3200, easing = LinearEasing))
+        audio.sfx(R.raw.pro_sfx_door, 0.6f)
+        delay(600)
+    }
+
+    // ---- The runner.
+    LaunchedEffect(Unit) {
+        val start = Prologue.at(ctx).coerceIn(0, script.lastIndex)
+        // Resume: rebuild the picture and the sound from every state step before the save point.
+        var music: PStep.Music? = null
+        val loops = LinkedHashMap<String, PStep.Loop>()
+        var lastBg: PStep.Bg? = null
+        for (j in 0 until start) {
+            when (val s = script[j]) {
+                is PStep.Bg -> lastBg = s
+                is PStep.Music -> music = s
+                is PStep.Loop -> loops[s.key] = s
+                is PStep.Stage -> { left = s.left; right = s.right }
+                is PStep.Drain -> drain.snapTo(s.to)
+                is PStep.Say -> if (s.face != null) { if (s.who == "Gogo") left = s.face else right = s.face }
+                is PStep.Exit -> left = null
+                is PStep.Breakdown -> { left = null; right = null; drain.snapTo(0f) }
+                else -> {}
+            }
+        }
+        if (start > 0) {
+            val lb = lastBg
+            if (lb != null) { setBg(lb, true); if (script.subList(0, start).any { st -> st is PStep.Exit } && lb.name == "bg_bakery") dim.snapTo(0f) }
+            setSlot(true, left, true); setSlot(false, right, true)
+            val m = music
+            if (m?.res != null) audio.set("music", m.res, m.vol, 1500)
+            loops.values.forEach { l -> l.res?.let { audio.set(l.key, it, l.vol, 1500) } }
+        }
+        var i = start
+        while (i < script.size) {
+            stepAt = i
+            when (val s = script[i]) {
+                is PStep.Bg -> setBg(s, skipping)
+                is PStep.Music -> audio.set("music", s.res, s.vol, if (skipping) 300 else s.fadeMs)
+                is PStep.Loop -> audio.set(s.key, s.res, s.vol, if (skipping) 300 else s.fadeMs)
+                is PStep.Stage -> { setSlot(true, s.left, skipping); setSlot(false, s.right, skipping) }
+                is PStep.Drain -> if (skipping) drain.snapTo(s.to) else scope.launch { drain.animateTo(s.to, tween(s.ms)) }
+                is PStep.Sfx -> if (!skipping) audio.sfx(s.res, s.vol)
+                is PStep.Sound -> if (!skipping) audio.once(s.res, s.vol)
+                is PStep.Wait -> if (!skipping) delay(s.ms)
+                is PStep.Exit -> if (skipping) { setSlot(true, null, true); dim.snapTo(0f) } else exitAndShutters()
+                is PStep.Breakdown -> { skipping = false; Prologue.saveAt(ctx, i); breakdown() }
+                is PStep.Say -> {
+                    if (s.face != null) setSlot(s.who == "Gogo", s.face, skipping)
+                    speaker = s.who
+                    if (skipping) log.add(false to parseItalics(s.text).first)
+                    else {
+                        Prologue.saveAt(ctx, i)
+                        stop = s
+                        if (s.loud) {
+                            shakeNow(with(density) { 9.dp.toPx() }, 450); buzz(ctx, 90, 220)
+                        }
+                        if (s.flash) scope.launch { flash() }
+                        go.receive()
+                        stop = null
+                    }
+                }
+                is PStep.Letter -> {
+                    speaker = null
+                    if (skipping) log.add(false to s.text)
+                    else { Prologue.saveAt(ctx, i); stop = s; audio.sfx(R.raw.pro_sfx_page, 0.6f); go.receive(); stop = null }
+                }
+                is PStep.Runes, is PStep.Search, is PStep.Give, is PStep.Name -> {
+                    skipping = false; speaker = null
+                    Prologue.saveAt(ctx, i); stop = s; go.receive(); stop = null
+                }
+            }
+            i++
+        }
+        // Into the game: the real Atelier fades into the game's own dusty Atelier.
+        stop = null; speaker = null
+        audio.set("music", null, fadeMs = 1400); audio.set("wind", null, fadeMs = 1400)
+        for (k in 1..30) { delay(40); fadeOut = k / 30f }
+        Prologue.finish(ctx)
+        onDone()
+    }
+    fun advance() { go.trySend(Unit) }
+    fun skip() { skipping = true; auto = false; advance() }
+
+    // ---- Drawing.
+    val textBox = stop is PStep.Say
+    val curSay = stop as? PStep.Say
+    val sayParsed = remember(curSay) { curSay?.let { parseItalics(it.text) } }
+    var shown by remember(curSay) { mutableIntStateOf(0) }
+    val full = sayParsed == null || shown >= sayParsed.first.length
+    LaunchedEffect(curSay) {
+        val p = sayParsed ?: return@LaunchedEffect
+        if (curSay?.loud == true) { shown = p.first.length; return@LaunchedEffect }
+        while (shown < p.first.length) { delay(28); shown++ }
+    }
+    fun tapLine() {
+        val p = sayParsed ?: return
+        if (!full) { shown = p.first.length; return }
+        log.add(false to p.first)
+        Sfx.play(if (stepAt % 2 == 0) R.raw.sfx_page1 else R.raw.sfx_page2, 0.4f)
+        advance()
+    }
+    val curLetter = stop as? PStep.Letter
+    fun tapLetter() { curLetter?.let { log.add(false to it.text) }; advance() }
+    LaunchedEffect(auto, full, curSay, curLetter, showLog) {
+        if (!auto || showLog) return@LaunchedEffect
+        curSay?.let { if (full) { delay(1200L + 45L * it.text.length); tapLine() } }
+        curLetter?.let { delay(1800L + 50L * it.text.length); tapLetter() }
+    }
+    val tapNow = rememberUpdatedState<() -> Unit>({
+        if (hidden) { hidden = false } else if (curSay != null) { tapLine() } else if (curLetter != null) { tapLetter() }
+        Unit
+    })
+
+    val rnd = remember { Random(7) }
+    val shakeOff = if (shake.value > 0.5f) Offset((rnd.nextFloat() - 0.5f) * 2f * shake.value, (rnd.nextFloat() - 0.5f) * 2f * shake.value) else Offset.Zero
+
+    Box(Modifier.fillMaxSize().graphicsLayer { alpha = 1f - fadeOut }.background(Color.Black)
+        .pointerInput(Unit) { detectTapGestures(onLongPress = { if (stop is PStep.Say || stop is PStep.Letter) hidden = true }, onTap = { tapNow.value() }) }) {
+        // Background, stage and effects.
+        Canvas(Modifier.fillMaxSize().graphicsLayer { translationX = shakeOff.x; translationY = shakeOff.y; scaleX = 1.02f; scaleY = 1.02f }) {
+            @Suppress("UNUSED_VARIABLE") val tick = now
+            val filter = filterFor(drain.value, dim.value)
+            fun solid(name: String, a: Float) { if (name == "white") drawRect(Color.White, alpha = a) }
+            if (prevBg.isNotEmpty()) drawCover(prevBg, 1f, filterFor(drain.value, if (prevName == "bg_bakery") dim.value else 0f)) else solid(prevName, 1f)
+            if (bg.isNotEmpty()) drawCover(bg, bgIn.value, filter, zoom = if (panning) 1.06f + 0.04f * pan.value else 1f, panY = if (panning) pan.value else 0.5f)
+            else solid(bgName, bgIn.value)
+            if (flashA > 0f && grey.isNotEmpty()) drawCover(grey, flashA)
+            if (bgStyle.smoke) drawSmoke(now, bg)
+            if (bgStyle.ash) drawAsh(now)
+            if (bgStyle.sparks) drawSparks(now)
+            // The stage: Gogo on the left, the other speaker on the right; whoever is not speaking is a little darker.
+            fun slot(name: String?, inA: Float, cx: Float, dimmed: Boolean, dx: Float) {
+                val f = name?.let { faces[it] } ?: return
+                if (inA <= 0f) return
+                val whole = name == "gogo_24" || name == "gogo_08" || name == "gogo_09" || name == "gogo_26" || name == "gogo_27"
+                val hFrac = when (name) { "gogo_24" -> 0.98f; "gogo_08", "gogo_09" -> 1.08f; else -> 1.55f }
+                val h = size.height * hFrac
+                val w = f.width * h / f.height
+                val x = cx * size.width - w / 2f + dx * size.width + (1f - inA) * 30.dp.toPx() * (if (cx < 0.5f) -1f else 1f)
+                val y = if (whole && name != "gogo_26" && name != "gogo_27") size.height - h * (if (name == "gogo_24") 0.98f else 0.92f) else size.height * 0.04f
+                drawImage(f, IntOffset.Zero, IntSize(f.width, f.height), IntOffset(x.roundToInt(), y.roundToInt()), IntSize(w.roundToInt(), h.roundToInt()),
+                    alpha = inA.coerceIn(0f, 1f), colorFilter = filterFor(drain.value, if (dimmed) 0.4f else 0f), filterQuality = FilterQuality.Medium)
+            }
+            val gogoTalks = speaker == "Gogo"
+            val otherTalks = speaker != null && speaker != "Gogo"
+            slot(right, rightIn.value, 0.76f, gogoTalks, 0f)
+            slot(left, leftIn.value, 0.25f, otherTalks, leftX.value)
+            glass?.let { drawCover(listOf(it)) }
+            if (black > 0f) drawRect(Color.Black, alpha = black)
+        }
+
+        // The player's actions.
+        when (stop) {
+            is PStep.Runes -> RunePrompt(bg) { runeGame = true }
+            is PStep.Search -> SearchLetter(now) {
+                audio.sfx(R.raw.pro_sfx_paper_grab, 0.9f); view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS); advance()
+            }
+            is PStep.Give -> GiveLetter(now) {
+                audio.sfx(R.raw.pro_sfx_paper_grab, 0.8f); view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS); advance()
+            }
+            is PStep.Name -> NameEntry { name ->
+                Save(ctx).playerName = name
+                Sfx.play(R.raw.sfx_wake, 0.6f); view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                log.add(true to name)
+                advance()
+            }
+            else -> {}
+        }
+        if (curLetter != null && !hidden) LetterPage(curLetter)
+
+        // The VN box: name plate on the top edge, Auto / Skip / Log on the frame.
+        if ((textBox || curLetter != null) && !hidden) {
+            Column(Modifier.align(Alignment.BottomEnd).safe().padding(start = 18.dp, end = 14.dp, bottom = 10.dp).widthIn(max = 640.dp).fillMaxWidth()) {
+                Row(Modifier.fillMaxWidth().padding(bottom = 2.dp), verticalAlignment = Alignment.Bottom) {
+                    if (curSay?.who != null) KitNamePlate(curSay.who, Modifier.padding(start = 6.dp).offset(y = 10.dp))
+                    Spacer(Modifier.weight(1f))
+                    KitImageButton(R.drawable.kit_btn_auto, "Auto", 84.dp, on = auto, lit = auto) { auto = !auto }
+                    Spacer(Modifier.width(4.dp))
+                    KitImageButton(R.drawable.kit_btn_skip, "Skip", 92.dp) { skip() }
+                    Spacer(Modifier.width(4.dp))
+                    KitImageButton(R.drawable.kit_btn_log, "Log", 88.dp) { showLog = true }
+                }
+                if (curSay != null && sayParsed != null) {
+                    Column(Modifier.fillMaxWidth().heightIn(min = 132.dp).kitDialogBox(fill = 0.75f).padding(start = 40.dp, end = 40.dp, top = 24.dp, bottom = 18.dp)) {
+                        Box(Modifier.fillMaxWidth()) {
+                            Text(typed(sayParsed.first, sayParsed.second, shown), color = Kit.Cream, fontFamily = Cormorant,
+                                fontWeight = if (curSay.loud) FontWeight.Bold else FontWeight.SemiBold,
+                                fontSize = tsp(if (curSay.loud) 30 else 22), lineHeight = tsp(if (curSay.loud) 34 else 27),
+                                fontStyle = if (curSay.who == null) FontStyle.Italic else FontStyle.Normal,
+                                modifier = Modifier.padding(end = 22.dp))
+                            if (full) KitNextArrow(Modifier.align(Alignment.BottomEnd).offset(y = 2.dp))
+                        }
+                    }
+                }
+            }
+        }
+        if (showLog) DialogueLog(log) { showLog = false }
+        if (runeGame) RuneGame(Places.byId("observatory")!!, onClose = { runeGame = false }) {
+            runeGame = false
+            Sfx.play(R.raw.sfx_wake, 0.7f)
+            advance()
+        }
+    }
+}
+
+// ------------------------------------------------------------------------------------------------ Effects
+
+/** The dream circle puffs white, flour-like smoke from its cracks. */
+private fun DrawScope.drawSmoke(now: Long, bg: List<ImageBitmap>) {
+    if (bg.isEmpty()) return
+    val (c, k) = coverPoint(4344f, 1448f, size.width, size.height, 2038f, 1168f)
+    val rx = 700f * k
+    for (i in 0 until 16) {
+        val seed = (i * 7919 % 1000) / 1000f
+        val period = 2600f + seed * 1800f
+        val ph = ((now + seed * 5000f) % period) / period
+        val x = c.x + (seed - 0.5f) * rx * 1.6f + sin((now / 700f) + i) * 12f * k * 4f
+        val y = c.y - ph * size.height * 0.45f
+        val r = (20f + ph * 90f) * (size.height / 400f)
+        val a = (1f - ph) * 0.32f * (if (ph < 0.1f) ph * 10f else 1f)
+        drawCircle(Brush.radialGradient(listOf(Color(0xFFF4F0EA).copy(alpha = a), Color.Transparent), Offset(x, y), r), r, Offset(x, y))
+    }
+}
+
+/** Grey ash motes drifting down (the real world). */
+private fun DrawScope.drawAsh(now: Long) {
+    for (i in 0 until 40) {
+        val s = (i * 4271 % 1000) / 1000f
+        val period = 9000f + s * 7000f
+        val ph = ((now + s * 20000f) % period) / period
+        val x = (s * size.width + sin(now / 1600f + i) * 18f + ph * 60f) % size.width
+        val y = ph * size.height
+        drawCircle(Color(0xFFCFCAC4).copy(alpha = 0.35f * sin(ph * PI.toFloat())), 1.2f + s * 2.2f, Offset(x, y))
+    }
+}
+
+/** Fire sparks rising past her eye. */
+private fun DrawScope.drawSparks(now: Long) {
+    for (i in 0 until 26) {
+        val s = (i * 6151 % 1000) / 1000f
+        val period = 1800f + s * 1600f
+        val ph = ((now + s * 6000f) % period) / period
+        val x = s * size.width + sin(now / 400f + i * 1.7f) * 20f
+        val y = size.height * (1.05f - ph * 0.9f)
+        val r = 2f + s * 3.5f
+        val a = (1f - ph) * (0.6f + 0.4f * sin(now / 60f + i))
+        drawCircle(Brush.radialGradient(listOf(Color(0xFFFFC46B).copy(alpha = a.coerceIn(0f, 1f)), Color.Transparent), Offset(x, y), r * 3f), r * 3f, Offset(x, y))
+        drawCircle(Color(0xFFFFF1C9).copy(alpha = (a * 0.9f).coerceIn(0f, 1f)), r * 0.6f, Offset(x, y))
+    }
+}
+
+// ------------------------------------------------------------------------------------------------ Player actions
+
+/** A short prompt at the top centre: a call to action, turquoise with an arrow (the game's guide style). */
+@Composable
+private fun Prompt(text: String, modifier: Modifier = Modifier) {
+    val pulse by rememberInfiniteTransition(label = "prompt").animateFloat(0.85f, 1f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "p")
+    Box(modifier.safe().padding(top = 14.dp).clip(RoundedCornerShape(16.dp)).background(KitInk)
+        .padding(horizontal = 18.dp, vertical = 9.dp).graphicsLayer { alpha = pulse }) {
+        Text("→ $text", color = ProTurquoise, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(21), textAlign = TextAlign.Center)
+    }
+}
+
+/** A pulsing ring and hand on a target, so the player never has to guess where to tap. */
+private fun DrawScope.drawPointer(c: Offset, r: Float, now: Long) {
+    val p = (now % 1100L) / 1100f
+    drawCircle(Color(0xFFFFE08A).copy(alpha = 0.55f * (1f - p)), r * (0.7f + 0.5f * p), c, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 4f + 4f * (1f - p)))
+    drawCircle(Brush.radialGradient(listOf(Color(0xFFFFE08A).copy(alpha = 0.28f), Color.Transparent), c, r), r, c)
+}
+
+@Composable
+private fun PointingHand(modifier: Modifier) {
+    val bob by rememberInfiniteTransition(label = "hand").animateFloat(0f, 1f, infiniteRepeatable(tween(520), RepeatMode.Reverse), label = "h")
+    Text("👇", fontSize = 40.sp, modifier = modifier.graphicsLayer { translationY = bob * 12.dp.toPx() })
+}
+
+/** The dream circle: the prompt, a pulse on the circle; tapping the circle opens the rune mini-game. */
+@Composable
+private fun RunePrompt(bg: List<ImageBitmap>, onTap: () -> Unit) {
+    var now by remember { mutableLongStateOf(0L) }
+    LaunchedEffect(Unit) { val t0 = withFrameMillis { it }; while (true) withFrameMillis { now = it - t0 } }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val sw = constraints.maxWidth.toFloat(); val sh = constraints.maxHeight.toFloat()
+        val (c, k) = coverPoint(4344f, 1448f, sw, sh, 2038f, 1168f)
+        val rx = 778f * k; val ry = 168f * k
+        Canvas(Modifier.fillMaxSize().pointerInput(Unit) {
+            detectTapGestures { p ->
+                // The circle and a generous margin around it.
+                val dx = (p.x - c.x) / (rx * 1.15f); val dy = (p.y - c.y) / (ry * 2.2f)
+                if (dx * dx + dy * dy <= 1f) onTap()
+            }
+        }) {
+            @Suppress("UNUSED_VARIABLE") val t = now
+            val pp = (now % 1300L) / 1300f
+            withTransform({ scale(1f, ry / rx, c) }) {
+                drawCircle(Color(0xFFFFE08A).copy(alpha = 0.6f * (1f - pp)), rx * (0.85f + 0.2f * pp), c,
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 6f + 6f * (1f - pp)))
+            }
+        }
+        Prompt("Connect the runes in the right order! Draw a line between the Runes and see if it works!",
+            Modifier.align(Alignment.TopCenter).padding(horizontal = 40.dp))
+        val handX = with(LocalDensity.current) { (c.x).toDp() - 20.dp }
+        val handY = with(LocalDensity.current) { (c.y - ry * 1.4f).toDp() - 46.dp }
+        PointingHand(Modifier.offset(handX, handY))
+    }
+}
+
+/** Where the letter lies on the grey bakery's counter (painting pixels, 1672 x 941). */
+private val LETTER_AT = Offset(1128f, 536f)
+
+/**
+ * The grey bakery: a blurry floating hint and the folded letter on the counter. A soft glow on the letter after 8 s,
+ * and a pointing hand after 16 s, so nobody stays stuck. Tapping the letter picks it up (close-up), then [onFound].
+ */
+@Composable
+private fun SearchLetter(now: Long, onFound: () -> Unit) {
+    val ctx = LocalContext.current
+    var prop by remember { mutableStateOf<ImageBitmap?>(null) }
+    var warm by remember { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(Unit) {
+        withContext(Dispatchers.IO) {
+            prop = runCatching { loadAssetBitmap(ctx, "prologue/letter_prop_grey.webp") }.getOrNull()
+            warm = runCatching { loadAssetBitmap(ctx, "prologue/letter_prop.webp") }.getOrNull()
+        }
+    }
+    val t0 = remember { now }
+    val waited = now - t0
+    var found by remember { mutableStateOf(false) }
+    val zoom = remember { Animatable(0f) }
+    LaunchedEffect(found) { if (found) { zoom.animateTo(1f, tween(700, easing = FastOutSlowInEasing)); delay(1100); onFound() } }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val sw = constraints.maxWidth.toFloat(); val sh = constraints.maxHeight.toFloat()
+        val (c, k) = coverPoint(1672f, 941f, sw, sh, LETTER_AT.x, LETTER_AT.y)
+        val reach = with(LocalDensity.current) { 64.dp.toPx() }
+        Canvas(Modifier.fillMaxSize().pointerInput(Unit) {
+            detectTapGestures { p -> if (!found && (p - c).getDistance() < reach) found = true }
+        }) {
+            val p = prop ?: return@Canvas
+            if (waited > 8000 && !found) drawPointer(c, 70f * k * 2.2f, now)
+            // Drawn small and flattened: the prop is painted top-down, the counter is seen from the side.
+            val w = 120f * k; val h = w * p.height / p.width * 0.5f
+            if (zoom.value < 1f) drawImage(p, IntOffset.Zero, IntSize(p.width, p.height), IntOffset((c.x - w / 2).roundToInt(), (c.y - h / 2).roundToInt()),
+                IntSize(w.roundToInt(), h.roundToInt()), alpha = 1f - zoom.value, filterQuality = FilterQuality.Medium)
+            // Picked up: the letter comes close, in its own warm colours.
+            val wp = warm
+            if (found && wp != null) {
+                val z = zoom.value
+                val tw = size.height * 0.8f * wp.width / wp.height
+                val cw = w + (tw - w) * z; val ch = cw * wp.height / wp.width * (0.5f + 0.5f * z)
+                val cx = c.x + (size.width / 2f - c.x) * z; val cy = c.y + (size.height / 2f - c.y) * z
+                drawRect(Color.Black, alpha = 0.45f * z)
+                drawImage(wp, IntOffset.Zero, IntSize(wp.width, wp.height), IntOffset((cx - cw / 2).roundToInt(), (cy - ch / 2).roundToInt()),
+                    IntSize(cw.roundToInt(), ch.roundToInt()), alpha = z.coerceIn(0.3f, 1f), filterQuality = FilterQuality.Medium)
+            }
+        }
+        if (waited > 16000 && !found) {
+            val d = LocalDensity.current
+            PointingHand(Modifier.offset(with(d) { c.x.toDp() - 20.dp }, with(d) { c.y.toDp() - 96.dp }))
+        }
+        if (!found) DreamHint("There is something on the counter, is that... A letter?", now, Modifier.align(Alignment.TopCenter))
+    }
+}
+
+/** Floating text that feels wrong but stays readable: a soft blur, two faint ghost copies drifting a few pixels, a slow shimmer. */
+@Composable
+private fun DreamHint(text: String, now: Long, modifier: Modifier) {
+    val style = TextStyle(color = Kit.Cream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontStyle = FontStyle.Italic,
+        fontSize = tsp(26), textAlign = TextAlign.Center, shadow = androidx.compose.ui.graphics.Shadow(Color.Black, Offset(0f, 2f), 8f))
+    val t = now / 1000f
+    Box(modifier.safe().padding(top = 26.dp, start = 60.dp, end = 60.dp)) {
+        Text(text, style = style, modifier = Modifier.graphicsLayer { translationX = sin(t * 1.3f) * 4.dp.toPx(); translationY = sin(t * 0.9f) * 2.dp.toPx(); alpha = 0.22f })
+        Text(text, style = style, modifier = Modifier.graphicsLayer { translationX = -sin(t * 1.1f) * 4.dp.toPx(); translationY = sin(t * 1.4f + 1f) * 2.dp.toPx(); alpha = 0.22f })
+        Text(text, style = style, modifier = Modifier.blur(0.8.dp).graphicsLayer { alpha = 0.86f + 0.14f * sin(t * 2f); translationY = sin(t * 0.7f) * 3.dp.toPx() })
+    }
+}
+
+/** Back in the dream: "Give her the letter." The letter pulses at the bottom, a hand points at Gogo; tapping either gives it. */
+@Composable
+private fun GiveLetter(now: Long, onGive: () -> Unit) {
+    val ctx = LocalContext.current
+    var prop by remember { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(Unit) { prop = withContext(Dispatchers.IO) { runCatching { loadAssetBitmap(ctx, "prologue/letter_prop.webp") }.getOrNull() } }
+    var given by remember { mutableStateOf(false) }
+    val fly = remember { Animatable(0f) }
+    LaunchedEffect(given) { if (given) { fly.animateTo(1f, tween(550, easing = FastOutSlowInEasing)); onGive() } }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val sw = constraints.maxWidth.toFloat(); val sh = constraints.maxHeight.toFloat()
+        val gogo = Offset(sw * 0.25f, sh * 0.45f)
+        val letter = Offset(sw * 0.5f, sh * 0.8f)
+        val d = LocalDensity.current
+        val reach = with(d) { 70.dp.toPx() }
+        Canvas(Modifier.fillMaxSize().pointerInput(Unit) {
+            detectTapGestures { p ->
+                // Gogo (her whole figure) or the letter: both give it.
+                val onGogo = p.x in (sw * 0.1f)..(sw * 0.4f)
+                if (!given && (onGogo || (p - letter).getDistance() < reach)) given = true
+            }
+        }) {
+            val p = prop ?: return@Canvas
+            val pulse = 1f + 0.08f * sin(now / 160f)
+            val pos = letter + (gogo - letter) * fly.value
+            val w = 130.dp.toPx() * (if (given) 1f - 0.5f * fly.value else pulse)
+            val h = w * p.height / p.width
+            if (!given) drawPointer(letter, 90.dp.toPx(), now)
+            drawImage(p, IntOffset.Zero, IntSize(p.width, p.height), IntOffset((pos.x - w / 2).roundToInt(), (pos.y - h / 2).roundToInt()),
+                IntSize(w.roundToInt(), h.roundToInt()), alpha = 1f - 0.6f * fly.value, filterQuality = FilterQuality.Medium)
+        }
+        if (!given) {
+            Prompt("Give her the letter.", Modifier.align(Alignment.TopCenter))
+            PointingHand(Modifier.offset(with(d) { gogo.x.toDp() - 20.dp }, with(d) { (gogo.y).toDp() - 70.dp }))
+        }
+    }
+}
+
+/** One paragraph of Baku's letter, in his handwriting on the letter page. */
+@Composable
+private fun LetterPage(step: PStep.Letter) {
+    val ctx = LocalContext.current
+    var page by remember { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(Unit) { page = withContext(Dispatchers.IO) { runCatching { loadAssetBitmap(ctx, "prologue/letter_page.webp") }.getOrNull() } }
+    val appear = remember(step) { Animatable(0f) }
+    LaunchedEffect(step) { appear.animateTo(1f, tween(700)) }
+    val p = page ?: return
+    BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)), contentAlignment = Alignment.Center) {
+        val h = maxHeight * 0.96f
+        val w = h * (p.width.toFloat() / p.height)
+        Box(Modifier.width(w).height(h)) {
+            Canvas(Modifier.fillMaxSize()) { drawImage(p, IntOffset.Zero, IntSize(p.width, p.height), IntOffset.Zero, IntSize(size.width.roundToInt(), size.height.roundToInt()), filterQuality = FilterQuality.Medium) }
+            // Clear of the wheat emblem at the top; the signature sits by the flour smudge at the bottom right.
+            Box(Modifier.fillMaxSize().padding(start = w * 0.13f, end = w * 0.11f, top = h * 0.17f, bottom = h * 0.1f),
+                contentAlignment = if (step.signature) Alignment.BottomEnd else Alignment.CenterStart) {
+                Text(step.text, color = Color(0xFF3B2412), fontFamily = Hand, fontSize = if (step.signature) 26.sp else 17.sp,
+                    lineHeight = 23.sp, fontWeight = if (step.signature) FontWeight.Bold else FontWeight.Normal,
+                    modifier = Modifier.graphicsLayer { alpha = appear.value })
+            }
+        }
+    }
+}
+
+/** "What's your name?": the player types a name. The OK button sits on the frame, under the field. */
+@Composable
+private fun NameEntry(onName: (String) -> Unit) {
+    var name by remember { mutableStateOf("") }
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { delay(300); runCatching { focus.requestFocus() } }
+    fun ok() { val n = name.trim(); if (n.isNotEmpty()) onName(n.take(16)) }
+    Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { } }, contentAlignment = Alignment.TopCenter) {
+        Column(Modifier.safe().padding(top = 18.dp).width(440.dp).kitDialogBox(fill = 0.9f).padding(horizontal = 40.dp, vertical = 22.dp),
+            horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("Your name", color = Kit.Gold, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(22))
+            Spacer(Modifier.height(8.dp))
+            BasicTextField(name, { name = it.replace("\n", "").take(16) }, singleLine = true,
+                textStyle = TextStyle(color = Kit.Cream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 26.sp, textAlign = TextAlign.Center),
+                cursorBrush = SolidColor(Kit.Gold),
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { ok() }),
+                modifier = Modifier.fillMaxWidth().focusRequester(focus).clip(RoundedCornerShape(10.dp))
+                    .background(Color.Black.copy(alpha = 0.35f)).padding(vertical = 8.dp))
+            Spacer(Modifier.height(12.dp))
+            KitButton("OK", glow = name.isNotBlank()) { ok() }
+        }
+    }
+}
