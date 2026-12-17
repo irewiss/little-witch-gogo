@@ -19,6 +19,8 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -718,11 +720,6 @@ private fun DrawScope.drawPointer(c: Offset, r: Float, now: Long) {
     drawCircle(Brush.radialGradient(listOf(Color(0xFFFFE08A).copy(alpha = 0.28f), Color.Transparent), c, r), r, c)
 }
 
-@Composable
-private fun PointingHand(modifier: Modifier) {
-    val bob by rememberInfiniteTransition(label = "hand").animateFloat(0f, 1f, infiniteRepeatable(tween(520), RepeatMode.Reverse), label = "h")
-    Text("👇", fontSize = 40.sp, modifier = modifier.graphicsLayer { translationY = bob * 12.dp.toPx() })
-}
 
 /** The dream circle: the prompt, a pulse on the circle; tapping the circle opens the rune mini-game. */
 @Composable
@@ -749,9 +746,6 @@ private fun RunePrompt(bg: List<ImageBitmap>, onTap: () -> Unit) {
         }
         Prompt("Connect the runes in the right order! Draw a line between the Runes and see if it works!",
             Modifier.align(Alignment.TopCenter).padding(horizontal = 40.dp))
-        val handX = with(LocalDensity.current) { (c.x).toDp() - 20.dp }
-        val handY = with(LocalDensity.current) { (c.y - ry * 1.4f).toDp() - 46.dp }
-        PointingHand(Modifier.offset(handX, handY))
     }
 }
 
@@ -760,7 +754,7 @@ private val LETTER_AT = Offset(1128f, 536f)
 
 /**
  * The grey bakery: a blurry floating hint and the folded letter on the counter. A soft glow on the letter after 8 s,
- * and a pointing hand after 16 s, so nobody stays stuck. Tapping the letter picks it up (close-up), then [onFound].
+ * so nobody stays stuck. Tapping the letter picks it up (close-up), then [onFound].
  */
 @Composable
 private fun SearchLetter(now: Long, onFound: () -> Unit) {
@@ -803,10 +797,6 @@ private fun SearchLetter(now: Long, onFound: () -> Unit) {
                     IntSize(cw.roundToInt(), ch.roundToInt()), alpha = z.coerceIn(0.3f, 1f), filterQuality = FilterQuality.Medium)
             }
         }
-        if (waited > 16000 && !found) {
-            val d = LocalDensity.current
-            PointingHand(Modifier.offset(with(d) { c.x.toDp() - 20.dp }, with(d) { c.y.toDp() - 96.dp }))
-        }
         if (!found) DreamHint("There is something on the counter, is that... A letter?", now, Modifier.align(Alignment.TopCenter))
     }
 }
@@ -824,41 +814,96 @@ private fun DreamHint(text: String, now: Long, modifier: Modifier) {
     }
 }
 
-/** Back in the dream: "Give her the letter." The letter pulses at the bottom, a hand points at Gogo; tapping either gives it. */
+/**
+ * Back in the dream: "Give her the letter." The letter glows at the bottom and a soft glow pulses around Gogo. The player
+ * can drag the letter onto her or tap her (or the letter): both give it. A drag that ends anywhere else glides back.
+ * After 4 s with nothing done, a faint copy of the letter slides toward her to show the gesture (Raphael, build 405:
+ * no finger pointer, he dragged the letter by instinct).
+ */
 @Composable
 private fun GiveLetter(now: Long, onGive: () -> Unit) {
     val ctx = LocalContext.current
     var prop by remember { mutableStateOf<ImageBitmap?>(null) }
     LaunchedEffect(Unit) { prop = withContext(Dispatchers.IO) { runCatching { loadAssetBitmap(ctx, "prologue/letter_prop.webp") }.getOrNull() } }
     var given by remember { mutableStateOf(false) }
+    var drag by remember { mutableStateOf(Offset.Zero) }
+    var dragging by remember { mutableStateOf(false) }
+    val back = remember { Animatable(1f) }      // 1 = at rest; a released drag eases back
+    var dropFrom by remember { mutableStateOf(Offset.Zero) }
     val fly = remember { Animatable(0f) }
-    LaunchedEffect(given) { if (given) { fly.animateTo(1f, tween(550, easing = FastOutSlowInEasing)); onGive() } }
+    var flyFrom by remember { mutableStateOf<Offset?>(null) }
+    var lastTouch by remember { mutableLongStateOf(now) }
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(given) { if (given) { fly.animateTo(1f, tween(520, easing = FastOutSlowInEasing)); onGive() } }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val sw = constraints.maxWidth.toFloat(); val sh = constraints.maxHeight.toFloat()
-        val gogo = Offset(sw * 0.25f, sh * 0.45f)
-        val letter = Offset(sw * 0.5f, sh * 0.8f)
+        val gogo = Offset(sw * 0.25f, sh * 0.5f)
+        val home = Offset(sw * 0.5f, sh * 0.78f)
         val d = LocalDensity.current
         val reach = with(d) { 70.dp.toPx() }
+        fun onGogo(p: Offset) = p.x in (sw * 0.08f)..(sw * 0.42f)
+        fun give(from: Offset) { if (!given) { flyFrom = from; given = true } }
         Canvas(Modifier.fillMaxSize().pointerInput(Unit) {
-            detectTapGestures { p ->
-                // Gogo (her whole figure) or the letter: both give it.
-                val onGogo = p.x in (sw * 0.1f)..(sw * 0.4f)
-                if (!given && (onGogo || (p - letter).getDistance() < reach)) given = true
+            awaitEachGesture {
+                val down = awaitFirstDown()
+                lastTouch = now
+                val onLetter = (down.position - home).getDistance() < reach
+                var moved = false
+                var pos = down.position
+                while (true) {
+                    val ev = awaitPointerEvent()
+                    val ch = ev.changes.firstOrNull { it.id == down.id } ?: break
+                    if (!ch.pressed) break
+                    if (onLetter && !given) {
+                        if ((ch.position - down.position).getDistance() > viewConfiguration.touchSlop) moved = true
+                        if (moved) { dragging = true; drag = ch.position - home; ch.consume() }
+                    }
+                    pos = ch.position
+                }
+                if (given) return@awaitEachGesture
+                if (moved) {
+                    dragging = false
+                    // Dropped on Gogo: she takes it. Anywhere else: it glides back to its place.
+                    if (onGogo(pos)) give(home + drag)
+                    else { dropFrom = drag; scope.launch { back.snapTo(0f); back.animateTo(1f, tween(380, easing = FastOutSlowInEasing)); drag = Offset.Zero } }
+                } else if (onLetter || onGogo(pos)) give(home)
             }
         }) {
             val p = prop ?: return@Canvas
-            val pulse = 1f + 0.08f * sin(now / 160f)
-            val pos = letter + (gogo - letter) * fly.value
-            val w = 130.dp.toPx() * (if (given) 1f - 0.5f * fly.value else pulse)
-            val h = w * p.height / p.width
-            if (!given) drawPointer(letter, 90.dp.toPx(), now)
-            drawImage(p, IntOffset.Zero, IntSize(p.width, p.height), IntOffset((pos.x - w / 2).roundToInt(), (pos.y - h / 2).roundToInt()),
-                IntSize(w.roundToInt(), h.roundToInt()), alpha = 1f - 0.6f * fly.value, filterQuality = FilterQuality.Medium)
+            // A soft glow pulsing around Gogo: she is where the letter goes.
+            if (!given) {
+                val g = 0.5f + 0.5f * sin(now / 380f)
+                drawOval(Brush.radialGradient(listOf(Color(0xFFFFE6A8).copy(alpha = 0.10f + 0.12f * g), Color.Transparent),
+                    gogo, sh * 0.62f), topLeft = Offset(gogo.x - sw * 0.17f, gogo.y - sh * 0.62f), size = androidx.compose.ui.geometry.Size(sw * 0.34f, sh * 1.24f))
+            }
+            val baseW = 96.dp.toPx()
+            val h0 = baseW * p.height / p.width
+            fun letterAt(c: Offset, w: Float, a: Float) {
+                val h = w * p.height / p.width
+                drawImage(p, IntOffset.Zero, IntSize(p.width, p.height), IntOffset((c.x - w / 2).roundToInt(), (c.y - h / 2).roundToInt()),
+                    IntSize(w.roundToInt(), h.roundToInt()), alpha = a, filterQuality = FilterQuality.Medium)
+            }
+            val pos = when {
+                given -> { val f = flyFrom ?: home; f + (gogo - f) * fly.value }
+                dragging -> home + drag
+                back.value < 1f -> home + dropFrom * (1f - back.value)
+                else -> home
+            }
+            if (!given) {
+                // Its own soft glow, a slow breath.
+                val g = 0.5f + 0.5f * sin(now / 300f)
+                drawCircle(Brush.radialGradient(listOf(Color(0xFFFFE08A).copy(alpha = 0.22f + 0.25f * g), Color.Transparent), pos, baseW * 1.1f), baseW * 1.1f, pos)
+                // Waiting: a faint copy slides toward Gogo to show the gesture.
+                if (!dragging && now - lastTouch > 4000) {
+                    val t = ((now - lastTouch - 4000) % 2400L) / 2400f
+                    if (t < 0.75f) { val k = FastOutSlowInEasing.transform(t / 0.75f); letterAt(home + (gogo - home) * k, baseW * (1f - 0.25f * k), 0.35f * (1f - k)) }
+                }
+            }
+            letterAt(pos, if (given) baseW * (1f - 0.5f * fly.value) else baseW * (if (dragging) 1.08f else 1f + 0.03f * sin(now / 300f)),
+                if (given) 1f - 0.7f * fly.value else 1f)
+            @Suppress("UNUSED_VARIABLE") val unused = h0
         }
-        if (!given) {
-            Prompt("Give her the letter.", Modifier.align(Alignment.TopCenter))
-            PointingHand(Modifier.offset(with(d) { gogo.x.toDp() - 20.dp }, with(d) { (gogo.y).toDp() - 70.dp }))
-        }
+        if (!given) Prompt("Give her the letter.", Modifier.align(Alignment.TopCenter))
     }
 }
 
