@@ -79,6 +79,8 @@ private fun loadTitleArt(ctx: Context): TitleArt {
 }
 
 /** Gogo's faces in vn/vn_gogo_N: 0 = big open smile (she wakes when you press Start), 1 = asleep, 2 = soft smile. */
+/** Title music volume (0..1 of the media volume): under the sound effects. */
+private const val MUSIC_VOL = 0.75f
 private const val FACE_WAKE = 0
 private const val FACE_SLEEP = 1
 private const val FACE_SMILE = 2
@@ -124,7 +126,7 @@ private fun DrawScope.drawCover(img: ImageBitmap, zoom: Float, alpha: Float = 1f
 }
 
 @Composable
-fun TitleScreen(onStart: () -> Unit) {
+fun TitleScreen(foreground: Boolean = true, onStart: () -> Unit) {
     val ctx = LocalContext.current
     val view = LocalView.current
     val scope = rememberCoroutineScope()
@@ -138,6 +140,18 @@ fun TitleScreen(onStart: () -> Unit) {
     val wake = remember { Animatable(0f) }
     var leaving by remember { mutableStateOf(false) }
     var burst by remember { mutableStateOf(false) }
+    // Raphael's title music (2026-12-17): fades in over 2.5 s, loops, fades out when Start is pressed (1.2 s, the
+    // length of the wake + fade). Follows the media volume like the other sounds; pauses while the app is in the background.
+    val music = remember { runCatching { android.media.MediaPlayer.create(ctx, R.raw.music_title)?.apply { isLooping = true; setVolume(0f, 0f) } }.getOrNull() }
+    val vol = remember { Animatable(0f) }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { runCatching { music?.stop(); music?.release() } } }
+    LaunchedEffect(foreground) {
+        val m = music ?: return@LaunchedEffect
+        if (foreground && !leaving) { runCatching { m.start() }; vol.animateTo(MUSIC_VOL, tween(2500, easing = LinearEasing)) }
+        else if (!foreground) runCatching { if (m.isPlaying) m.pause() }
+    }
+    LaunchedEffect(Unit) { androidx.compose.runtime.snapshotFlow { vol.value }.collect { v -> runCatching { music?.setVolume(v, v) } } }
+    LaunchedEffect(leaving) { if (leaving) vol.animateTo(0f, tween(1200, easing = LinearEasing)) }
     if (art == null) LaunchedEffect(Unit) { delay(6000); if (art == null) onStart() }  // art failed to load: never trap the player
     LaunchedEffect(art) { if (art != null) appear.animateTo(1f, tween(1100, easing = FastOutSlowInEasing)) }
     fun start() {
