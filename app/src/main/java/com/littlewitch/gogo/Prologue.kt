@@ -341,6 +341,12 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
     var runeGame by remember { mutableStateOf(false) }
     var stepAt by remember { mutableIntStateOf(0) }
 
+    /** {name} = the name the player typed; with no name, ", {name}" simply drops out ("Welcome to Nohan!"). */
+    fun withName(text: String): String {
+        if (!text.contains("{name}")) return text
+        val n = Save(ctx).playerName.trim()
+        return if (n.isEmpty()) text.replace(", {name}", "").replace("{name}", "") else text.replace("{name}", n)
+    }
     fun loadFace(name: String?) {
         if (name == null || faces.containsKey(name)) return
         scope.launch { withContext(Dispatchers.IO) { runCatching { loadAssetBitmap(ctx, "prologue/$name.webp") }.getOrNull() }?.let { faces[name] = it } }
@@ -422,20 +428,20 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
         scope.launch { val steps = 100; for (i in 1..steps) { delay(40); black = 1f - i / steps.toFloat() }; black = 0f }
         val t0 = System.currentTimeMillis()
         var nextBuzz = 0L
+        var cymbal = false
         while (true) {
             val t = System.currentTimeMillis() - t0
             if (t > 9000) break
+            // Raphael's reverse cymbal (trimmed to start at its first sound): its swell peaks 3.75 s in, on the cut.
+            if (!cymbal && t >= 9000 - 3750) { cymbal = true; audio.once(R.raw.pro_sfx_cut, 0.9f) }
             val grow = (t / 9000f).coerceIn(0f, 1f)
             shake.snapTo(with(density) { ((1f + 8f * grow) * 0.3f).dp.toPx() })
             if (t >= nextBuzz) { buzz(ctx, 60 + (grow * 140).toLong(), ((40 + grow * 215) * 0.75f).roundToInt()); nextBuzz = t + (900 - grow * 500).toLong() }
             delay(70)
         }
-        // A brutal cut, straight onto Gogo's first line in the real Atelier. The cut sound is Raphael's to pick: it plays
-        // here as soon as a file named res/raw/pro_sfx_cut.ogg exists (nothing plays until then).
+        // A brutal cut, straight onto Gogo's first line in the real Atelier, on the cymbal's peak.
         shake.snapTo(0f)
         audio.silence()
-        val cut = ctx.resources.getIdentifier("pro_sfx_cut", "raw", ctx.packageName)
-        if (cut != 0) audio.once(cut, 0.9f)
         panning = false
         black = 0f
     }
@@ -500,7 +506,7 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
                 is PStep.Say -> {
                     if (s.face != null) setSlot(s.who == "Gogo", s.face, skipping)
                     speaker = s.who
-                    if (skipping) log.add(false to parseItalics(s.text).first)
+                    if (skipping) log.add(false to parseItalics(withName(s.text)).first)
                     else {
                         Prologue.saveAt(ctx, i)
                         drainTaps()
@@ -538,7 +544,7 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
     // ---- Drawing.
     val textBox = stop is PStep.Say
     val curSay = stop as? PStep.Say
-    val sayParsed = remember(curSay) { curSay?.let { parseItalics(it.text) } }
+    val sayParsed = remember(curSay) { curSay?.let { parseItalics(withName(it.text)) } }
     var shown by remember(curSay) { mutableIntStateOf(0) }
     val full = sayParsed == null || shown >= sayParsed.first.length
     LaunchedEffect(curSay) {

@@ -227,7 +227,8 @@ object PrologueScript {
         g("My name is Kokone, but everyone calls me Gogo.", "gogo_11"),
         g("What's your name?", "gogo_11"),
         PStep.Name,
-        g("Welcome to Nohan.", "gogo_11"),
+        // The name the player typed (Raphael); "Welcome to Nohan!" if there is none.
+        g("Welcome to Nohan, {name}!", "gogo_11"),
         PStep.Stage(null, null),
         PStep.Bg("close_22", fadeMs = 600),
         g("You have picked a strange time to show up... But I'm so happy you're here."),
