@@ -632,10 +632,11 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
                 if (curSay != null && sayParsed != null) {
                     Column(Modifier.fillMaxWidth().heightIn(min = 132.dp).kitDialogBox(fill = 0.75f).padding(start = 40.dp, end = 40.dp, top = 24.dp, bottom = 18.dp)) {
                         Box(Modifier.fillMaxWidth()) {
-                            Text(typed(sayParsed.first, sayParsed.second, shown), color = Kit.Cream, fontFamily = Cormorant,
+                            Text(typed(sayParsed.first, sayParsed.second, shown), color = if (curSay.thought) Color(0xFFD9C8F2) else Kit.Cream, fontFamily = Cormorant,
                                 fontWeight = if (curSay.loud) FontWeight.Bold else FontWeight.SemiBold,
                                 fontSize = tsp(if (curSay.loud) 30 else 22), lineHeight = tsp(if (curSay.loud) 34 else 27),
-                                fontStyle = if (curSay.who == null) FontStyle.Italic else FontStyle.Normal,
+                                // Narration and Gogo's thoughts are in italics; spoken lines are upright.
+                                fontStyle = if (curSay.who == null || curSay.thought) FontStyle.Italic else FontStyle.Normal,
                                 modifier = Modifier.padding(end = 22.dp))
                             if (full) KitNextArrow(Modifier.align(Alignment.BottomEnd).offset(y = 2.dp))
                         }

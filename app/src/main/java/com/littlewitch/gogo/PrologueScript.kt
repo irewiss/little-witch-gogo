@@ -30,9 +30,10 @@ sealed class PStep {
 
     // ---- Stops: the prologue saves here.
     /** A VN box. [who] null = narration. [face] changes that speaker's portrait. [loud]: a shout (big text, shake,
-     *  haptic). [flash]: the one-off grey-bakery flash plays under this line. */
+     *  haptic). [flash]: the one-off grey-bakery flash plays under this line. [thought]: Gogo thinks it, she doesn't say it
+     *  (italics in a softer lavender, the VN convention; the name plate stays hers). */
     data class Say(val who: String?, val text: String, val face: String? = null, val loud: Boolean = false,
-                   val flash: Boolean = false) : PStep()
+                   val flash: Boolean = false, val thought: Boolean = false) : PStep()
     /** One paragraph of Baku's letter on the letter page. */
     data class Letter(val text: String, val signature: Boolean = false) : PStep()
     /** The dream circle: the rune mini-game. */
@@ -155,7 +156,8 @@ object PrologueScript {
         g("Professor? You're frightening me.", "gogo_01"),
         amasu("You have to do something, Gogo.", "amasu_01"),
         amasu("Even if the solution isn't always obvious.", "amasu_01"),
-        g("Amasu would never say something like this.", "gogo_01"),
+        // A thought, not said aloud (Raphael, 2026-12-17: thoughts in italics).
+        PStep.Say("Gogo", "Amasu would never say something like this.", face = "gogo_01", thought = true),
         PStep.Music(R.raw.pro_music_kamon, 0.55f, 2500),
         PStep.Loop("fire", R.raw.pro_amb_fire, 0.45f, 2000),
         PStep.Loop("oven", R.raw.pro_amb_oven, 0.3f, 2000),
