@@ -53,7 +53,7 @@ class MainActivity : ComponentActivity() {
                 // The game loads under the title but counts as not resumed until it is gone (no check-in,
                 // Study or tutorial start hidden behind it).
                 GameScreen(resumes.intValue, resumed.value && !title.value, titleUp = title.value)
-                if (title.value) TitleScreen { TitleGate.shown = true; title.value = false }
+                if (title.value) TitleScreen(foreground = resumed.value) { TitleGate.shown = true; title.value = false }
             }
             }
         }
