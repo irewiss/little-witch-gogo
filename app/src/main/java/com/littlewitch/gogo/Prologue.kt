@@ -872,7 +872,7 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
         if (showLog) DialogueLog(log) { showLog = false }
         if (showSettings) VnSettings(speed, audio.musicK, audio.soundK,
             onSpeed = { speed = it; Prologue.setSpeed(ctx, it) },
-            onMusic = { audio.musicK = it; audio.refresh(); Prologue.setMusic(ctx, it) },
+            onMusic = { audio.musicK = it; audio.refresh(); Music.setMaster(ctx, it) },
             onSound = { audio.soundK = it; audio.refresh(); Prologue.setSound(ctx, it) }) { showSettings = false }
         if (runeGame) RuneGame(Places.byId("observatory")!!, onClose = { runeGame = false }) {
             runeGame = false
