@@ -1166,17 +1166,20 @@ private fun ChoiceBars(options: List<String>, onPick: (Int) -> Unit) {
     LaunchedEffect(Unit) { inA.animateTo(1f, tween(450, easing = FastOutSlowInEasing)) }
     var picked by remember { mutableIntStateOf(-1) }
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f * inA.value)), contentAlignment = Alignment.Center) {
-        Column(Modifier.widthIn(max = 520.dp).fillMaxWidth(0.7f).graphicsLayer { alpha = inA.value; translationY = (1f - inA.value) * 24.dp.toPx() },
+        // The bars keep the art's own height (one line): a taller bar breaks its slices. Long answers shrink their text instead.
+        Column(Modifier.widthIn(max = 820.dp).fillMaxWidth(0.86f).graphicsLayer { alpha = inA.value; translationY = (1f - inA.value) * 24.dp.toPx() },
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
             options.forEachIndexed { k, text ->
                 val src = remember { MutableInteractionSource() }
                 val pressed by src.collectIsPressedAsState()
                 val on = pressed || picked == k
-                Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).drawBehind { drawBar(if (on) lit else dark) }
+                var size by remember(text) { mutableIntStateOf(20) }
+                Box(Modifier.fillMaxWidth().height(56.dp).drawBehind { drawBar(if (on) lit else dark) }
                     .clickable(interactionSource = src, indication = null) { if (picked < 0) { picked = k; onPick(k) } }
-                    .padding(start = 40.dp, end = 30.dp, top = 8.dp, bottom = 8.dp), contentAlignment = Alignment.Center) {
+                    .padding(start = 60.dp, end = 54.dp), contentAlignment = Alignment.Center) {
                     Text(text, color = if (on) Kit.Plum else Kit.Gold, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
-                        fontSize = tsp(20), lineHeight = tsp(23), textAlign = TextAlign.Center)
+                        fontSize = tsp(size), maxLines = 1, softWrap = false, textAlign = TextAlign.Center,
+                        onTextLayout = { if (it.hasVisualOverflow && size > 14) size-- })
                 }
             }
         }
