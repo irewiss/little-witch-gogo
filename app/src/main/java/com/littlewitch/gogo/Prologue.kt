@@ -452,6 +452,7 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
         Prologue.markFlashed(ctx)
         flashing = true
         grey = loadBg(ctx, "bg_bakery_grey")
+        loadFace("gogo_31")
         delay(650)
         // Raphael (2026-12-18): about 2.4 s and clearly on purpose, built from his three sounds. The day's sound drops
         // out at once under the Red Crystal Influence; short CRT buzz bursts go with screen tears and a haptic tick, as if
@@ -477,7 +478,13 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
         flashA = 0f; glitch = 0
         audio.set("influence", null, fadeMs = 120)
         audio.level("fire", 0.45f, 250); audio.level("oven", 0.3f, 250); audio.level("music", 0.55f, 400)
-        delay(700)  // let the sound settle back before the line can move on
+        // Canon (Raphael 2026-12-18): her body feels these moments. Back in the bright bakery she holds her head for
+        // a second, says nothing, then the scene goes on.
+        val face = left
+        setSlot(true, "gogo_31", true)
+        delay(1000)
+        setSlot(true, face, false)
+        delay(400)  // let the sound settle back before the line can move on
         flashing = false
     }
 
