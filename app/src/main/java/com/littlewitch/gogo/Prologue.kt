@@ -448,7 +448,7 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
         flashing = true
         grey = loadBg(ctx, "bg_bakery_grey")
         delay(650)
-        // Raphael (2026-12-18): longer and clearly on purpose, about 1.5 s. The bright day's sound drops out at once,
+        // Raphael (2026-12-18): longer and clearly on purpose, about 2.4 s. The bright day's sound drops out at once,
         // cold wind and a low, slowed cymbal ring under the grey bakery, a small judder, then a snap back.
         audio.level("fire", 0f, 40); audio.level("oven", 0f, 40); audio.level("music", 0f, 40)
         audio.set("flashwind", R.raw.pro_amb_wind, 0.85f * 0.7f, 40)
@@ -456,8 +456,8 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
         flashA = 1f
         shakeNow(with(density) { 4.dp.toPx() }, 260)
         view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-        delay(1100)
-        val steps = 13
+        delay(1900)
+        val steps = 17
         for (i in 1..steps) { delay(30); flashA = 1f - i / steps.toFloat() }
         flashA = 0f
         audio.set("flashwind", null, fadeMs = 250)
