@@ -36,6 +36,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -240,3 +242,38 @@ fun BuildingIcon(icon: Int, frac: Float, modifier: Modifier) {
         })
     }
 }
+
+
+/**
+ * Small sparks that fly in an arc from [from] to [to] (both in window coordinates) each time [tick] grows, then
+ * [onArrive] runs once (the chip pops). It shows that a walk or a Study is what builds the furniture.
+ */
+@Composable
+fun FlyingSparks(tick: Int, from: Offset?, to: Offset, onArrive: suspend () -> Unit) {
+    val p = remember { Animatable(1f) }
+    var origin by remember { mutableStateOf(Offset.Zero) }
+    var src by remember { mutableStateOf(Offset.Zero) }
+    val arrive by rememberUpdatedState(onArrive)
+    LaunchedEffect(tick) {
+        if (tick == 0 || from == null) return@LaunchedEffect
+        src = from
+        p.snapTo(0f); p.animateTo(1f, tween(900, easing = LinearEasing)); arrive()
+    }
+    Canvas(Modifier.fillMaxSize().androidx_onPos { origin = it }) {
+        val v = p.value
+        if (v <= 0f || v >= 1f) return@Canvas
+        val a = src - origin; val b = to - origin
+        val mid = Offset((a.x + b.x) / 2, minOf(a.y, b.y) - 90f)
+        for (i in 0 until 6) {
+            val t = ((v - i * 0.07f) / 0.58f).coerceIn(0f, 1f)
+            if (t <= 0f || t >= 1f) continue
+            val x = (1 - t) * (1 - t) * a.x + 2 * (1 - t) * t * mid.x + t * t * b.x
+            val y = (1 - t) * (1 - t) * a.y + 2 * (1 - t) * t * mid.y + t * t * b.y
+            val col = if (i % 2 == 0) Color(0xFFFFE08A) else Color(0xFF7FE8D6)
+            drawCircle(col.copy(alpha = 0.35f), radius = 14f * (1f - t * 0.5f), center = Offset(x, y))
+            drawCircle(col, radius = 6f * (1f - t * 0.4f), center = Offset(x, y))
+        }
+    }
+}
+
+private fun Modifier.androidx_onPos(f: (Offset) -> Unit) = this.onGloballyPositioned { f(it.positionInRoot()) }

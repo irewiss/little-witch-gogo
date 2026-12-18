@@ -205,7 +205,7 @@ fun MenuPanel(onPick: (String) -> Unit, onClose: () -> Unit) {
     Modal(onClose, width = 360.dp, height = 340.dp) {
         Title("Menu")
         Spacer(Modifier.height(8.dp))
-        listOf("map" to "World map", "craft" to "Make something", "decorate" to "Decorate", "album" to "Album",
+        listOf("map" to "World map", "craft" to "Crafting", "decorate" to "Decorate", "album" to "Album",
             "journal" to "Journal", "settings" to "Settings").forEach { (id, label) ->
             Text(label, color = Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(20),
                 modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable(onClick = debounced({ onPick(id) })).padding(vertical = 6.dp),
@@ -222,11 +222,13 @@ fun CraftPanel(save: Save, ver: Int, onCraft: (Recipe) -> Boolean, onMade: (Reci
     var tab by remember { mutableStateOf("furniture") }
     // The recipe just made: its reveal plays over the window (ingredients swirl in, burst, result pops).
     var made by remember { mutableStateOf<Recipe?>(null) }
-    Modal(onClose, width = 580.dp, height = 340.dp) {
-        Title("Make something")
+    Modal(onClose, width = 600.dp, height = 340.dp) {
+        Title("Crafting")
         val busy = Recipes.byId(save.crafting)
-        Body(if (busy != null) "Gogo is building the **${busy.name}**: walk **${Game.WALK_MIN} steps** or **Study 1 min**."
-            else if (tab == "furniture") "Furniture is made during your next **Walk** or **Study**." else "Snacks are made now.", center = true, size = 15,
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        // The status line (Raphael, 2026-12-18): after tapping Craft the player must see that it is queued.
+        if (busy != null) QueueBanner(busy, Steps.pending(ctx).coerceAtLeast(0))
+        else Body(if (tab == "furniture") "Furniture is built during your next **Walk** or **Study**." else "Snacks are ready at once.", center = true, size = 15,
             modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(4.dp))
         val kinds = listOf("furniture" to RecipeKind.FURNITURE, "snacks" to RecipeKind.SNACK)
@@ -234,15 +236,20 @@ fun CraftPanel(save: Save, ver: Int, onCraft: (Recipe) -> Boolean, onMade: (Reci
             val known = Recipes.all.filter { it.kind == kind && it.level <= save.level }
             FileTab(k, if (kind == RecipeKind.FURNITURE) "Furniture" else "Snacks", dot = known.any { save.canPay(it.cost) && !(kind == RecipeKind.FURNITURE && busy != null) })
         }, tab, { tab = it })
-        Spacer(Modifier.height(4.dp))
-        Recipes.all.filter { it.kind == (if (tab == "furniture") RecipeKind.FURNITURE else RecipeKind.SNACK) }.forEach { r ->
-            val known = r.level <= save.level
-            val can = known && save.canPay(r.cost) && !(r.kind == RecipeKind.FURNITURE && busy != null)
-            ItemRow(r.icon, if (known) r.name else "???",
-                if (known) (if (r.kind == RecipeKind.FURNITURE) "" else r.effect + (if (save.snacks(r.id) > 0) " You have **${save.snacks(r.id)}**." else ""))
-                else "Learned at **Witchcraft level ${r.level}**",
-                dim = !known, action = if (can) "Make" else null, onAction = { if (made == null && onCraft(r)) made = r }, actionModifier = spot(r.id),
-                extra = if (known) ({ CostChips(save, r.cost) }) else null)
+        Spacer(Modifier.height(6.dp))
+        // Neat boxes: three cards to a row, icon on top, cost chips, one button at the bottom.
+        Recipes.all.filter { it.kind == (if (tab == "furniture") RecipeKind.FURNITURE else RecipeKind.SNACK) }.chunked(3).forEach { row ->
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max).padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { r ->
+                    val known = r.level <= save.level
+                    val isBusy = busy?.id == r.id
+                    val blocked = r.kind == RecipeKind.FURNITURE && busy != null
+                    val can = known && save.canPay(r.cost) && !blocked
+                    RecipeCard(Modifier.weight(1f).fillMaxHeight(), r, save, known, isBusy, blocked, can,
+                        spot(r.id)) { if (made == null && onCraft(r)) made = r }
+                }
+                repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+            }
         }
     }
     made?.let { r -> MakeReveal(r, pouic = save.pouic) { made = null; onMade(r) } }
@@ -271,7 +278,7 @@ fun AlbumPanel(save: Save, onClose: () -> Unit) {
         class Cell(val icon: Int, val name: String, val has: Boolean, val how: String)
         val cells = mapOf(
             "furniture" to Recipes.all.filter { it.kind == RecipeKind.FURNITURE }.map {
-                Cell(it.icon, it.name, save.made(it.id), "Learned at **Witchcraft level ${it.level}**. Then Gogo makes it in **Make**.") },
+                Cell(it.icon, it.name, save.made(it.id), "Learned at **Witchcraft level ${it.level}**. Then Gogo builds it in **Crafting**.") },
             "stickers" to Stickers.all.map {
                 Cell(it.icon, it.name, save.hasSticker(it.id), "Stickers come from a **Study** with no pause, a **7,000-step** day, three To-Go goals in a day, some **Witchcraft levels**, and **Pouic** when she loves you.") },
             "materials" to Materials.all.map { Cell(it.icon, "${it.name} ×${save.count(it.id)}", save.seen(it.id), materialHow(it.id)) },
@@ -347,8 +354,8 @@ private fun howTo(k: Goals.Kind, deskPlaced: Boolean, deskBuilding: Boolean) = w
     Goals.Kind.STUDY -> "↳ Put your phone down: Gogo starts studying by herself." +
         (if (deskPlaced) "\n↳ Or tap her **study desk** in the **Atelier** and pick a time." else "")
     Goals.Kind.DESK -> if (deskBuilding) "↳ Gogo is building it.\n↳ Walk or **Study**: it is ready when she is back."
-        else "↳ Open **Make** and tap **Make** on the **Study desk**.\n↳ Gogo builds it during your next **Walk** or **Study**."
-    Goals.Kind.CRAFT -> "↳ Open **Make** and pick a recipe."
+        else "↳ Open **Crafting** and tap **Craft** on the **Study desk**.\n↳ Gogo builds it during your next **Walk** or **Study**."
+    Goals.Kind.CRAFT -> "↳ Open **Crafting** and pick a recipe."
     Goals.Kind.PLACE -> "↳ Open **Decorate** and tap a glowing **+**."
     Goals.Kind.TELEPORT -> "↳ Open the **Map**, tap another town, then **Teleport**."
     Goals.Kind.SEARCH -> "↳ Go there and tap its glowing **magic circle**."
@@ -481,7 +488,56 @@ fun FurniturePick(save: Save, slot: Slot, onPick: (Recipe) -> Unit, onClose: () 
         Title(slot.name)
         // The study desk only fits its own spot, and nothing else goes there.
         val owned = Recipes.all.filter { it.kind == RecipeKind.FURNITURE && save.furniture(it.id) > 0 && ((it.id == "study_desk") == (slot.id == "desk")) && (slot.id == "desk" || Furn.fits(it.id, slot.kind)) }
-        if (owned.isEmpty()) Body(if (slot.kind == SlotKind.WALL) "Nothing to hang yet. Make a hanging piece with Gogo!" else "Nothing to place yet. Make furniture with Gogo!", center = true, modifier = Modifier.fillMaxWidth())
+        if (owned.isEmpty()) Body(if (slot.kind == SlotKind.WALL) "Nothing to hang yet. Craft a hanging piece with Gogo!" else "Nothing to place yet. Craft furniture with Gogo!", center = true, modifier = Modifier.fillMaxWidth())
         owned.forEach { r -> ItemRow(r.icon, r.name, "×${save.furniture(r.id)}", action = "Place", onAction = { onPick(r) }) }
+    }
+}
+
+/** The line that says what Gogo is building and how far the walk has got. It pops in when something is queued and breathes while it waits. */
+@Composable
+private fun QueueBanner(r: Recipe, pending: Long) {
+    val pop = remember(r.id) { Animatable(0.85f) }
+    LaunchedEffect(r.id) { pop.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 500f)) }
+    val breathe by rememberInfiniteTransition(label = "queue").animateFloat(0.55f, 1f, infiniteRepeatable(tween(1100), RepeatMode.Reverse), label = "queue")
+    val frac = (pending.toFloat() / Game.WALK_MIN).coerceIn(0f, 1f)
+    Row(Modifier.fillMaxWidth().scale(pop.value).clip(RoundedCornerShape(12.dp)).background(Color(0x22F3D48A))
+        .border(1.5.dp, HudGoldLine.copy(alpha = breathe), RoundedCornerShape(12.dp)).padding(horizontal = 10.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Image(painterResource(r.icon), null, Modifier.size(36.dp).alpha(breathe))
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            Text("Next to be built: ${r.name}", color = Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(18))
+            Body("Waiting for a **Walk** (**${Game.WALK_MIN} steps**) or a **Study** of 1 minute. Steps so far: **${pending.coerceAtMost(Game.WALK_MIN)}/${Game.WALK_MIN}**.", size = 14)
+            Box(Modifier.fillMaxWidth().padding(top = 3.dp).height(6.dp).clip(RoundedCornerShape(3.dp)).background(Parch.Ink.copy(alpha = 0.15f))) {
+                Box(Modifier.fillMaxHeight().fillMaxWidth(frac).background(CallInk))
+            }
+        }
+    }
+}
+
+/** One recipe in its own box. */
+@Composable
+private fun RecipeCard(modifier: Modifier, r: Recipe, save: Save, known: Boolean, isBusy: Boolean, blocked: Boolean, can: Boolean,
+                       actionModifier: Modifier, onCraft: () -> Unit) {
+    val shape = RoundedCornerShape(12.dp)
+    Column(modifier.clip(shape).background(if (isBusy) Color(0x2AF3D48A) else Parch.Ink.copy(alpha = 0.07f))
+        .border(if (isBusy) 2.dp else 1.dp, if (isBusy) HudGoldLine else Parch.Ink.copy(alpha = 0.2f), shape).padding(8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally) {
+        Image(painterResource(r.icon), null, Modifier.size(46.dp).alpha(if (known) 1f else 0.35f))
+        Text(if (known) r.name else "???", color = Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(18),
+            textAlign = TextAlign.Center, maxLines = 1)
+        val detail = if (!known) "Learned at **Witchcraft level ${r.level}**"
+            else if (r.kind == RecipeKind.SNACK) r.effect + (if (save.snacks(r.id) > 0) " You have **${save.snacks(r.id)}**." else "") else ""
+        if (detail.isNotEmpty()) Text(rich(detail), fontSize = tsp(13), lineHeight = tsp(16), textAlign = TextAlign.Center)
+        if (known) CostChips(save, r.cost)
+        Spacer(Modifier.weight(1f))
+        Spacer(Modifier.height(4.dp))
+        when {
+            isBusy -> Text("Queued ✓", color = CallInk, fontWeight = FontWeight.Bold, fontSize = tsp(15))
+            !known -> {}
+            can -> Box(actionModifier) { ScrollButton("Craft", main = true, onClick = onCraft) }
+            blocked -> Text("Waiting for the one in progress", color = Parch.Ink.copy(alpha = 0.6f), fontSize = tsp(12), textAlign = TextAlign.Center)
+            else -> Text("Missing materials", color = Parch.Ink.copy(alpha = 0.6f), fontSize = tsp(13))
+        }
     }
 }

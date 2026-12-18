@@ -16,12 +16,12 @@ object Goals {
         val text: String get() = when (kind) {
             Kind.STEPS -> "Walk ${"%,d".format(target)} steps today"
             Kind.STUDY -> "Study for $target minutes"
-            Kind.CRAFT -> "Make something with Gogo"
+            Kind.CRAFT -> "Craft something with Gogo"
             Kind.PLACE -> "Place a decoration at home"
             // Counts a move to another town (Mouhtsue...), not another place in the same one (review 2026-12-16).
             Kind.TELEPORT -> "Teleport to another town"
             Kind.SEARCH -> "Wake a magic circle"
-            Kind.DESK -> "Make Gogo a study desk"
+            Kind.DESK -> "Craft Gogo a study desk"
         }
         fun progress(ctx: Context, save: Save): Long = when (kind) {
             Kind.STEPS -> Steps.today(ctx)
