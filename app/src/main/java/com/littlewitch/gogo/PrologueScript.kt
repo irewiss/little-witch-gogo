@@ -127,7 +127,7 @@ object PrologueScript {
         baku("That's not what I was going to say.", "baku_01"),
         g("Isn't it though?", "gogo_13"),
         baku("No. I was going to say that I've always been okay with you becoming an apprentice,", "baku_02"),
-        baku("but until you become a real apprentice, we still need you at the bakery!", "baku_02"),
+        baku("but until you become a real apprentice, we still need you at the bakery!", "baku_05"),  // Raphael: falsely stern
         baku("Now, please go and open the shop before I change my mind!", "baku_03"),
         PStep.Choice("bun", listOf("Grab a bun on the way out.", "Run straight out.")),
         PStep.If("bun", 0, g("Just one! I'll eat it on the way!", "gogo_13")),
