@@ -38,6 +38,8 @@ sealed class PStep {
                    val flash: Boolean = false, val thought: Boolean = false) : PStep()
     /** The player picks one answer (saved under [id]); the answer is the player's own words, shown in the log. */
     data class Choice(val id: String, val options: List<String>) : PStep()
+    /** A locked cinematic: the close-up glitches, softly at first, as the Red Crystal's rumble takes over the music. */
+    data object Cinematic : PStep()
     /** From full black, the picture fades in over [ms] (after the eruption's cut). */
     data class FadeIn(val ms: Int) : PStep()
     /** [step] plays only if the player picked [option] at the choice [id]. */
@@ -83,12 +85,14 @@ object PrologueScript {
         PStep.Bg("close_21", fadeMs = 500),
         g("Wait... I'll show you around. You'll see! I'm sure you'll want to stick around!"),
 
+        // Raphael (2026-12-18): a locked glitch build-up, then a hard cut to her running down the hill.
+        PStep.Cinematic,
+
         // ---------------- P1 The dream day: Gogo runs down to the village (Raphael's narration).
-        PStep.Music(null, fadeMs = 1200),
-        PStep.Bg("white", fadeMs = 900),
-        PStep.Music(R.raw.pro_music_kamon, 0.55f, 2000),
-        PStep.Loop("birds", R.raw.pro_amb_birds, 0.4f, 1500),
-        PStep.Bg("cg_running", fadeMs = 1400),
+        PStep.Music(null, fadeMs = 60),
+        PStep.Bg("cg_running", fadeMs = 0),
+        PStep.Music(R.raw.pro_music_kamon, 0.55f, 1200),
+        PStep.Loop("birds", R.raw.pro_amb_birds, 0.4f, 800),
         PStep.Card("Kamon, morning"),
         PStep.Sfx(R.raw.pro_sfx_stairs, 0.9f),
         n("It's just another day in Kamon. Gogo is running down the stairs far too fast, as usual."),
