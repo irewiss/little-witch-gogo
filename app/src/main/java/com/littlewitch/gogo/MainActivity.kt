@@ -56,6 +56,19 @@ class MainActivity : ComponentActivity() {
                 // The game loads under the title but counts as not resumed until it is gone (no check-in,
                 // Study or tutorial start hidden behind it).
                 val prologue = Prologue.up.value
+                // Background music (Music.kt): the title track, louder on the title, softer in the game, silent under the
+                // prologue, while Gogo studies and in the background. After a Study it waits 2 s so its end chime plays alone.
+                val ctx = androidx.compose.ui.platform.LocalContext.current
+                val quiet = Music.quiet.value
+                androidx.compose.runtime.LaunchedEffect(title.value, prologue, resumed.value, quiet) {
+                    when {
+                        !resumed.value -> Music.to(ctx, 0f, 0)
+                        title.value -> Music.to(ctx, Music.TITLE, 2500)
+                        prologue -> Music.to(ctx, 0f, 1200)
+                        quiet -> Music.to(ctx, 0f, 2000)
+                        else -> Music.to(ctx, Music.GAME, 3000, delayMs = 2000)
+                    }
+                }
                 GameScreen(resumes.intValue, resumed.value && !title.value && !prologue, titleUp = title.value || prologue)
                 // Under the title's fade-out the prologue starts from black: the game screen never shows first (Raphael).
                 if (prologue && title.value) androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black))

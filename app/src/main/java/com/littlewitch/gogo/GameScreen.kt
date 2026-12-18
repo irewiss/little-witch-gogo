@@ -380,6 +380,8 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         (if (save.isDayOne()) World.DAY_ONE_MULT else 1L) / 60_000L
     // She sits down at her desk the moment a Study starts.
     LaunchedEffect(studying) { if (studying && deskStand() != null) play(Anim.STUDY_WRITE) }
+    // Study is a moment of stillness: the background music fades out while she studies (Music.kt).
+    LaunchedEffect(studying) { Music.quiet.value = studying }
     // The tutorial's Studies never wait for a Resume button (there is none in the tutorial): coming back after more than
     // 10 s away used to leave the session paused, with no window and no auto-start, so the game looked frozen.
     LaunchedEffect(study.state, resumed, save.tutorial) {

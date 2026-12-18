@@ -8,6 +8,7 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.graphicsLayer
@@ -467,6 +468,15 @@ fun SettingsPanel(save: Save, onChanged: () -> Unit, onNotify: () -> Unit, onTes
         }
         toggle("Study pays the same as walking", "For players who can't walk much: a Study minute gives 100 Ley energy.", save.studyEqual) { save.studyEqual = !save.studyEqual }
         toggle("Large text", "Bigger text in windows.", save.largeText) { save.largeText = !save.largeText }
+        // The same Music slider as the story scenes' settings gear (one saved value).
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        var music by remember { mutableFloatStateOf(Prologue.music(ctx)) }
+        Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Music", color = Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(18), modifier = Modifier.width(90.dp))
+            androidx.compose.material3.Slider(music, { music = it; Music.setMaster(ctx, it) }, Modifier.weight(1f),
+                colors = androidx.compose.material3.SliderDefaults.colors(thumbColor = Kit.Gold, activeTrackColor = Kit.Gold,
+                    inactiveTrackColor = Parch.Ink.copy(alpha = 0.25f)))
+        }
         toggle("Gogo's daily note", "One short note a day at most, when she is back from a walk.", save.notify == 1) { onNotify() }
         Spacer(Modifier.height(10.dp))
         Text("Test tools", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(18))
