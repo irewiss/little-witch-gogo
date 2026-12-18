@@ -40,6 +40,8 @@ sealed class PStep {
     data class Choice(val id: String, val options: List<String>) : PStep()
     /** A locked cinematic: the close-up glitches, softly at first, as the Red Crystal's rumble takes over the music. */
     data object Cinematic : PStep()
+    /** The Atelier's magic circle puzzle (rotating rings) that ends the prologue. */
+    data object Circle : PStep()
     /** From full black, the picture fades in over [ms] (after the eruption's cut). */
     data class FadeIn(val ms: Int) : PStep()
     /** [step] plays only if the player picked [option] at the choice [id]. */
@@ -250,9 +252,6 @@ object PrologueScript {
         PStep.Wait(1200),
         PStep.FadeIn(4500),
         g("I'm sorry you had to see all this. It's the after effects of the Red Crystal.", "gogo_08"),
-        PStep.Choice("okay", listOf("It's okay. Are you all right?", "What happened to this place?")),
-        PStep.If("okay", 0, g("I think so. Thank you for asking.", "gogo_08")),
-        PStep.If("okay", 1, g("I'll tell you everything, I promise. Let me start with something easier.", "gogo_08")),
         g("My name is Kokone, but everyone calls me Gogo.", "gogo_11"),
         g("What's your name?", "gogo_11"),
         PStep.Name,
@@ -266,15 +265,36 @@ object PrologueScript {
         g("I'm so sorry! This must all be very confusing. Don't worry, I'll explain in time."),
         PStep.Bg("atelier", fadeMs = 600, dim = 0.35f, ash = true),
         // Continuity (Raphael 2026-12-18): once she has stood up, she never sits on the floor again.
-        PStep.Stage("gogo_30", null),
-        g("I made a spell a few months ago, after the curse took everyone...", "gogo_30"),
-        g("I was trying to call for help. But nobody was answering,", "gogo_30"),
-        g("it was as if... As if the entire world had gone silent.", "gogo_30"),
-        g("Wait, before I tell you more, we have to try and fix this place and put it back together.", "gogo_27"),
-        g("I can barely see my own feet in this place! Can you help me?", "gogo_11"),
-        // Raphael's choice 5 (2026-12-18): only B gets a reply from Gogo.
-        PStep.Choice("help", listOf("Of course. Where do we start?", "I don't feel like I have a choice. Do I?")),
-        PStep.If("help", 1, g("Not really, no. But thank you.", "gogo_13")),
+        // ---------------- The memorillusion (Raphael's scene, 2026-12-18), then the magic circle puzzle.
+        PStep.Stage("gogo_12", null),
+        PStep.Choice("what", listOf("What just happened? There was a bakery, and a city in flames...",
+            "How did we get here? We were somewhere else a minute ago.")),
+        g("Don't worry, it won't happen again. It's what we call a memorillusion. To put it simply, you were looking at my memories.", "gogo_12"),
+        g("And as I said, it's a side effect of the Red Crystal.", "gogo_30"),
+        PStep.Choice("danger", listOf("Are we in danger?", "\"Red Crystal\" does sound like a bad thing. Should we run?")),
+        g("It can't hurt me, but we have to make sure you never come into contact with it!", "gogo_27"),
+        g("These illusions aren't deadly... up to a certain point. People...", "gogo_30"),
+        g("They got lost in them. They never came back.", "gogo_30"),
+        PStep.Choice("back", listOf("You came back.")),
+        g("I'm immune. I was saved by my mentor, Amasu. Tall guy, grey beard? You saw him.", "gogo_12"),
+        g("You know... I never thought it would work, that spell I used to bring you here. I can't believe you actually found me!", "gogo_11"),
+        g("It had never worked before, but you see, I used a little trick this time!", "gogo_13"),
+        g("I tapped directly into the Ley Line! Crazy, right? It's fine... You can say I'm crazy.", "gogo_23"),
+        PStep.Choice("ley", listOf("What's a... Lee Line?", "Ley what? The only crazy thing here is me talking to a witch...")),
+        PStep.If("ley", 0, g("I'm glad you asked! Ley (like \"lay\"!) Lines are the single most important thing in this world.", "gogo_11")),
+        PStep.If("ley", 1, g("That's not crazy. I once saw a guy talk to a squirrel. Now _that_ is crazy! Ley (like \"lay\"!) Lines are the single most important thing in the world.", "gogo_13")),
+        g("You see... the Ley Lines are like a tapestry.", "gogo_04"),
+        g("Actually... my mentor used to say it was the other way around.", "gogo_04"),
+        g("He said the world, the entire planet, is woven into their structure.", "gogo_12"),
+        g("Ley Lines never move. But sometimes the world on top of them loses contact with the Ether, where they exist.", "gogo_12"),
+        g("It's like a branch that's almost torn off...", "gogo_30"),
+        g("...but I _know_ how to heal the connection!", "gogo_27"),
+        g("Well, at least in theory. In practice, I've always really sucked in teleportation classes...", "gogo_23"),
+        g("Do you want to help me?", "gogo_11"),
+        PStep.Choice("help", listOf("Do I have a choice?", "Of course! We'll fix it in no time, together!")),
+        PStep.If("help", 0, g("Not really, no. But thank you.", "gogo_13")),
+        // The Atelier's circle: turn the rings until the Ley Line runs straight to the centre.
+        PStep.Circle,
     )
 
     /** Every image the script names (for a missing-asset check). */

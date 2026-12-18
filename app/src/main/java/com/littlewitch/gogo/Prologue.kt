@@ -689,7 +689,7 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
                     if (skipping) log.add(false to s.text)
                     else { Prologue.markRead(ctx, i); if (i > readMax) readMax = i; Prologue.saveAt(ctx, i); drainTaps(); stop = s; audio.sfx(R.raw.pro_sfx_page, 0.6f); go.receive(); stop = null }
                 }
-                is PStep.Runes, is PStep.Search, is PStep.Give, is PStep.Name, is PStep.Choice -> {
+                is PStep.Runes, is PStep.Search, is PStep.Give, is PStep.Name, is PStep.Choice, is PStep.Circle -> {
                     skipping = false; speaker = null
                     Prologue.saveAt(ctx, i); drainTaps(); stop = s; go.receive(); stop = null
                 }
@@ -711,7 +711,7 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
         while (j >= 0) {
             when (Prologue.resolve(ctx, script[j])) {
                 is PStep.Say, is PStep.Letter -> return j
-                is PStep.Runes, is PStep.Search, is PStep.Give, is PStep.Name, is PStep.Choice, is PStep.Exit, is PStep.Breakdown, is PStep.Cinematic -> return -1
+                is PStep.Runes, is PStep.Search, is PStep.Give, is PStep.Name, is PStep.Choice, is PStep.Exit, is PStep.Breakdown, is PStep.Cinematic, is PStep.Circle -> return -1
                 else -> j--
             }
         }
@@ -856,6 +856,7 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
                 log.add(true to name)
                 advance()
             }
+            is PStep.Circle -> CirclePuzzle { advance() }
             is PStep.Choice -> {
                 val c = stop as PStep.Choice
                 ChoiceBars(c.options) { k ->
