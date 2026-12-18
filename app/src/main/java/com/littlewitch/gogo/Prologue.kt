@@ -765,16 +765,18 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
                 Row(Modifier.fillMaxWidth().padding(bottom = 2.dp), verticalAlignment = Alignment.Bottom) {
                     if (curSay?.who != null) KitNamePlate(curSay.who, Modifier.padding(start = 6.dp).offset(y = 10.dp))
                     Spacer(Modifier.weight(1f))
-                    KitImageButton(R.drawable.kit_btn_auto, "Auto", 84.dp, on = auto, lit = auto) { auto = !auto }
+                    // Raphael (2026-12-18): one size, grouped. History (Back, Log), then playback (Auto, Skip), then the gear.
+                    val bw = 84.dp
+                    KitImageButton(R.drawable.kit_btn_back, "Back", bw, on = backTarget() >= 0) { back() }
+                    Spacer(Modifier.width(4.dp))
+                    KitImageButton(R.drawable.kit_btn_log, "Log", bw) { showLog = true }
+                    Spacer(Modifier.width(12.dp))
+                    KitImageButton(R.drawable.kit_btn_auto, "Auto", bw, on = auto, lit = auto) { auto = !auto }
                     Spacer(Modifier.width(4.dp))
                     // Skip only works on lines already read (first play: greyed out, Raphael 2026-12-17).
                     val canSkip = stepAt < readMax
-                    KitImageButton(R.drawable.kit_btn_skip, "Skip", 92.dp, on = canSkip) { if (canSkip) skip() }
-                    Spacer(Modifier.width(4.dp))
-                    KitImageButton(R.drawable.kit_btn_log, "Log", 88.dp) { showLog = true }
-                    Spacer(Modifier.width(4.dp))
-                    KitImageButton(R.drawable.kit_btn_up, "Back", 34.dp, Modifier.graphicsLayer { rotationZ = -90f }, on = backTarget() >= 0) { back() }
-                    Spacer(Modifier.width(6.dp))
+                    KitImageButton(R.drawable.kit_btn_skip, "Skip", bw, on = canSkip) { if (canSkip) skip() }
+                    Spacer(Modifier.width(12.dp))
                     KitImageButton(R.drawable.kit_btn_settings, "Settings", 40.dp) { auto = false; showSettings = true }
                 }
                 if (curSay != null && sayParsed != null) {

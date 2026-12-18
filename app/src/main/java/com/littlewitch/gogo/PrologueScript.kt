@@ -76,7 +76,7 @@ object PrologueScript {
         g("He-hello? Is someone there?... I think... I can see you."),
         PStep.Bg("close_20", fadeMs = 500),
         g("I've been seeing things for a while now. Are you real?"),
-        PStep.Bg("close_22", fadeMs = 500),
+        PStep.Bg("close_29", fadeMs = 500),  // Raphael: worried and sad here, not smiling
         g("Please, if you're real, don't go. I'm so alone."),
         PStep.Bg("close_21", fadeMs = 500),
         g("Wait... I'll show you around. You'll see! I'm sure you'll want to stick around!"),
