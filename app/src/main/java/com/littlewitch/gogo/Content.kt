@@ -350,12 +350,12 @@ data class PenToy(val id: String, val name: String, val x: Float, val y: Float, 
 
 object PenToys {
     val all = listOf(
-        PenToy("hay_bed", "Hay bed", 0.82f, 0.60f, 0.30f),
-        PenToy("water_bowl", "Water bowl", 0.22f, 0.66f, 0.20f),
-        PenToy("ball", "Ball", 0.50f, 0.74f, 0.11f),
-        PenToy("log_tunnel", "Log tunnel", 0.64f, 0.58f, 0.32f),
-        PenToy("flower_patch", "Flower patch", 0.36f, 0.58f, 0.28f),
-        PenToy("mushroom_stool", "Mushroom stool", 0.08f, 0.76f, 0.16f),
+        PenToy("hay_bed", "Hay bed", 0.86f, 0.70f, 0.30f),
+        PenToy("water_bowl", "Water bowl", 0.25f, 0.66f, 0.24f),
+        PenToy("ball", "Ball", 0.50f, 0.82f, 0.12f),
+        PenToy("log_tunnel", "Log tunnel", 0.68f, 0.62f, 0.30f),
+        PenToy("flower_patch", "Flower patch", 0.40f, 0.60f, 0.26f),
+        PenToy("mushroom_stool", "Mushroom stool", 0.13f, 0.86f, 0.22f),
     )
     fun byId(id: String?) = all.firstOrNull { it.id == id }
     /** The starter pack's toys. */

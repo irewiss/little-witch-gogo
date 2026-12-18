@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,6 +21,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -87,8 +90,8 @@ private class Roamer(val c: Critter, var x: Float, var y: Float, var dir: Float,
 }
 
 /** The trough's spot (feet), as fractions of the screen. */
-private const val TROUGH_X = 0.12f
-private const val TROUGH_Y = 0.60f
+private const val TROUGH_X = 0.095f
+private const val TROUGH_Y = 0.535f
 private const val ENTER_S = 1.6f
 private val CallTeal = Color(0xFF0A6E5F)
 
@@ -102,6 +105,7 @@ fun PenScreen(save: Save, ver: Int, onChanged: () -> Unit, onClose: () -> Unit) 
     var frames by remember { mutableStateOf<Map<String, Pair<List<ImageBitmap>, List<ImageBitmap>>>>(emptyMap()) }
     var toyArt by remember { mutableStateOf<Map<String, ImageBitmap>>(emptyMap()) }
     var t by remember { mutableFloatStateOf(0f) }
+    var pan by remember { mutableFloatStateOf(0.5f) }
     val roamers = remember { mutableStateListOf<Roamer>() }
     fun newRoamer(c: Critter, i: Int) = Roamer(c, 0.15f + Random.nextFloat() * 0.7f, 0.62f + (i % 5) * 0.05f + Random.nextFloat() * 0.02f,
         if (Random.nextBoolean()) 1f else -1f, 0.018f + Random.nextFloat() * 0.025f, 1.2f + Random.nextFloat() * 2.2f)
@@ -225,18 +229,27 @@ fun PenScreen(save: Save, ver: Int, onChanged: () -> Unit, onClose: () -> Unit) 
             val W = maxWidth; val H = maxHeight
             val d = LocalDensity.current
             val wPx = with(d) { W.toPx() }; val hPx = with(d) { H.toPx() }
+            // Everything stands in painting coordinates (0..1 across the painting). The painting fills the height and is
+            // wider than the screen: a sideways drag pans it. Without the painting, the screen is the pen.
+            val pw = bg?.let { b -> hPx * b.sumOf { it.width } / b[0].height } ?: wPx
+            fun sx(x: Float) = (wPx - pw) * pan + x * pw
+            fun sxDp(x: Float) = with(d) { sx(x).toDp() }
             val unit = hPx * 0.11f
             val lesson = save.penLesson.also { pv }
             var lastPage by remember { mutableStateOf(false) }
+            // The trough lesson slides the painting to its left edge, where the trough stands.
+            LaunchedEffect(lesson == 4) { if (lesson == 4) { val a = Animatable(pan); a.animateTo(0f, tween(700)) { pan = value } } }
             val first = roamers.firstOrNull { it.enterT < 0f }
-            Canvas(Modifier.fillMaxSize().pointerInput(Unit) {
+            Canvas(Modifier.fillMaxSize().pointerInput(pw) {
+                if (pw > wPx) detectHorizontalDragGestures { _, dx -> pan = (pan - dx / (pw - wPx)).coerceIn(0f, 1f) }
+            }.pointerInput(pw) {
                 detectTapGestures { o ->
                     // The trough first, then the critters; a tap on nothing closes an open bubble.
-                    if (abs(TROUGH_X * wPx - o.x) < unit * 0.9f && abs(TROUGH_Y * hPx - unit * 0.25f - o.y) < unit * 0.7f) {
+                    if (abs(sx(TROUGH_X) - o.x) < unit * 1.6f && abs(TROUGH_Y * hPx - unit * 0.6f - o.y) < unit * 0.8f) {
                         sel = null; troughOpen = !troughOpen; Sfx.play(R.raw.sfx_click, 0.6f); return@detectTapGestures
                     }
-                    val hit = roamers.filter { it.enterT < 0f }.minByOrNull { r -> abs(r.x * wPx - o.x) + abs(r.y * hPx - unit * 0.5f - o.y) }
-                        ?.takeIf { r -> abs(r.x * wPx - o.x) < unit && abs(r.y * hPx - unit * 0.5f - o.y) < unit }
+                    val hit = roamers.filter { it.enterT < 0f }.minByOrNull { r -> abs(sx(r.x) - o.x) + abs(r.y * hPx - unit * 0.5f - o.y) }
+                        ?.takeIf { r -> abs(sx(r.x) - o.x) < unit && abs(r.y * hPx - unit * 0.5f - o.y) < unit }
                     if (hit != null) {
                         hit.sillyT = t; hit.nameT = t; Sfx.play(R.raw.sfx_tap, 0.6f); Haptic.tap(view)
                         troughOpen = false; sel = if (sel === hit) null else hit
@@ -244,18 +257,18 @@ fun PenScreen(save: Save, ver: Int, onChanged: () -> Unit, onClose: () -> Unit) 
                 }
             }) {
                 val b = bg
-                if (b != null) drawPenPainting(b) else drawPenPlaceholder()
+                if (b != null) drawPenPainting(b, sx(0f)) else drawPenPlaceholder()
                 // Toys behind the critters that stand lower on screen: everything is drawn by its feet's height.
                 val tt = t
                 data class D(val y: Float, val draw: DrawScope.() -> Unit)
                 val list = mutableListOf<D>()
-                list += D(TROUGH_Y) { drawTrough(TROUGH_X * size.width, TROUGH_Y * size.height, unit, lureSnack != null, tt) }
+                list += D(TROUGH_Y) { drawTrough(sx(TROUGH_X), TROUGH_Y * size.height, unit, lureSnack != null, tt, box = b == null) }
                 toys.forEach { toy ->
                     val pop = toyPop[toy.id]?.let { ((tt - it) / 0.5f).coerceIn(0f, 1f) } ?: 1f
                     val s = if (pop < 1f) 1f + 0.25f * sin(pop * PI.toFloat()) else 1f
                     val x = if (toy.id == "ball") ballX else toy.x
                     list += D(toy.y) {
-                        translate(x * size.width, toy.y * size.height) { scale(s * if (pop < 1f) pop.coerceAtLeast(0.2f) else 1f, Offset.Zero) {
+                        translate(sx(x), toy.y * size.height) { scale(s * if (pop < 1f) pop.coerceAtLeast(0.2f) else 1f, Offset.Zero) {
                             val art = toyArt[toy.id]
                             val tw = toy.w * size.height
                             if (art != null) { val th = tw * art.height / art.width
@@ -279,7 +292,7 @@ fun PenScreen(save: Save, ver: Int, onChanged: () -> Unit, onClose: () -> Unit) 
                             using == null && hopPhase > 0.8f -> sin((hopPhase - 0.8f) / 0.2f * PI.toFloat()) * unit * 0.25f
                             else -> 0f
                         }
-                        val cx = r.x * size.width; val gy = r.y * size.height
+                        val cx = sx(r.x); val gy = r.y * size.height
                         drawOval(Color.Black.copy(alpha = 0.18f), Offset(cx - unit * 0.42f, gy - unit * 0.08f), Size(unit * 0.84f, unit * 0.18f))
                         val asleep = using?.id == "hay_bed"
                         val art = frames[r.c.id]
@@ -306,13 +319,13 @@ fun PenScreen(save: Save, ver: Int, onChanged: () -> Unit, onClose: () -> Unit) 
                 // Hearts rising from a fed critter.
                 hearts.forEach { (hx, hy, h0) ->
                     val k = ((tt - h0) / 1.4f).coerceIn(0f, 1f)
-                    drawHeart(Offset(hx * size.width + sin(k * 9f) * unit * 0.15f, hy * size.height - unit * (1.2f + 1.4f * k)), unit * (0.16f + 0.1f * k), Color(0xFFFF6F91).copy(alpha = 1f - k))
+                    drawHeart(Offset(sx(hx) + sin(k * 9f) * unit * 0.15f, hy * size.height - unit * (1.2f + 1.4f * k)), unit * (0.16f + 0.1f * k), Color(0xFFFF6F91).copy(alpha = 1f - k))
                 }
                 // GUIDE RULE: the target of the current Pen lesson pulses.
                 val target: Offset? = when {
                     cards.isNotEmpty() -> null
-                    lastPage && (lesson == 1 || lesson == 2) && sel == null -> first?.let { Offset(it.x * size.width, it.y * size.height - unit * 0.6f) }
-                    lastPage && lesson == 4 && !troughOpen && lureSnack == null -> Offset(TROUGH_X * size.width, TROUGH_Y * size.height - unit * 0.25f)
+                    lastPage && (lesson == 1 || lesson == 2) && sel == null -> first?.let { Offset(sx(it.x), it.y * size.height - unit * 0.6f) }
+                    lastPage && lesson == 4 && !troughOpen && lureSnack == null -> Offset(sx(TROUGH_X), TROUGH_Y * size.height - unit * 0.6f)
                     else -> null
                 }
                 if (target != null) {
@@ -325,7 +338,7 @@ fun PenScreen(save: Save, ver: Int, onChanged: () -> Unit, onClose: () -> Unit) 
             // Names of the critters just tapped, over their heads.
             roamers.filter { t - it.nameT < 2.2f && sel !== it }.forEach { r ->
                 Text(r.c.name, color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1,
-                    modifier = Modifier.offset(x = W * r.x - 45.dp, y = H * r.y - H * 0.11f * 2.1f)
+                    modifier = Modifier.offset(x = sxDp(r.x) - 45.dp, y = H * r.y - H * 0.11f * 2.1f)
                         .clip(RoundedCornerShape(10.dp)).background(HudParch.copy(alpha = 0.95f))
                         .border(1.5.dp, HudGoldLine, RoundedCornerShape(10.dp)).padding(horizontal = 8.dp, vertical = 2.dp))
             }
@@ -334,7 +347,7 @@ fun PenScreen(save: Save, ver: Int, onChanged: () -> Unit, onClose: () -> Unit) 
             sel?.let { r ->
                 val need = Rush.heartsFor(save.critterGifts(r.c.id))
                 val have = save.critterHearts(r.c.id).also { pv }
-                PenBubble(Modifier.offset(x = (W * r.x - 120.dp).coerceIn(8.dp, W - 248.dp), y = (H * r.y - H * 0.11f * 1.6f - 110.dp).coerceAtLeast(8.dp))) {
+                PenBubble(Modifier.offset(x = (sxDp(r.x) - 120.dp).coerceIn(8.dp, W - 248.dp), y = (H * r.y - H * 0.11f * 1.6f - 110.dp).coerceAtLeast(8.dp))) {
                     Text(r.c.name, color = Kit.Cream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp)
                     Text((1..need).joinToString(" ") { if (it <= have) "♥" else "♡" } + "  → a gift!", color = Color(0xFFFFB3C6), fontSize = 16.sp)
                     if (snacks.isEmpty()) Text("No snacks left. Make more in **Crafting**!".replace("**", ""), color = Kit.Cream.copy(alpha = 0.85f), fontSize = 14.sp)
@@ -360,7 +373,7 @@ fun PenScreen(save: Save, ver: Int, onChanged: () -> Unit, onClose: () -> Unit) 
             // ---- The trough: leave a snack to call a new critter.
             if (troughOpen) {
                 val full = roamers.size >= Critters.all.size
-                PenBubble(Modifier.offset(x = (W * TROUGH_X - 30.dp).coerceAtLeast(8.dp), y = (H * TROUGH_Y - 190.dp).coerceAtLeast(8.dp))) {
+                PenBubble(Modifier.offset(x = (sxDp(TROUGH_X) - 30.dp).coerceIn(8.dp, W - 248.dp), y = (H * TROUGH_Y - 190.dp).coerceAtLeast(8.dp))) {
                     Text(rich(when { full -> "Every critter lives here already!"; snacks.isEmpty() -> "No snacks left. Make more in **Crafting**!"
                         else -> "Leave a snack to call a **new critter**:" }, Kit.Cream, Color(0xFFFFD27A)), fontSize = 16.sp)
                     if (!full && snacks.isNotEmpty() && lureSnack == null) Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
@@ -444,9 +457,9 @@ fun PenScreen(save: Save, ver: Int, onChanged: () -> Unit, onClose: () -> Unit) 
                 horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("Toys:", color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                 unplaced.forEach { toy ->
-                    HudButton(toy.name, glow = lesson == 3 && lastPage && toy == unplaced.first(), icon = { m -> ToyIcon(toy.id, m) }) {
+                    HudButton(toy.name, glow = lesson == 3 && lastPage && toy == unplaced.first(), icon = { m -> toyArt[toy.id]?.let { Image(it, toy.name, m) } ?: ToyIcon(toy.id, m) }) {
                         save.placeToy(toy.id); toyPop[toy.id] = t
-                        burstAt = Offset(toy.x * wPx, toy.y * hPx - toy.w * hPx * 0.3f); burstKey++
+                        burstAt = Offset(sx(toy.x), toy.y * hPx - toy.w * hPx * 0.3f); burstKey++
                         Sfx.play(R.raw.sfx_make, 0.7f); Haptic.success(view)
                         if (lesson == 3) save.penLesson = 4
                         changed()
@@ -488,18 +501,24 @@ private fun ToyIcon(id: String, m: Modifier) = Canvas(m) {
 }
 
 /** The trough by the fence; a snack in it bobs, and the grass beside it rustles. */
-private fun DrawScope.drawTrough(cx: Float, footY: Float, unit: Float, full: Boolean, t: Float) {
+private fun DrawScope.drawTrough(cx: Float, footY: Float, unit: Float, full: Boolean, t: Float, box: Boolean) {
     val w = unit * 1.3f; val h = unit * 0.45f
-    drawRect(Color(0xFF8A5A30), Offset(cx - w / 2, footY - h), Size(w, h))
-    drawRect(Color(0xFF5A3A1E), Offset(cx - w / 2, footY - h), Size(w, h), style = Stroke(unit * 0.04f))
-    drawRect(Color(0xFF6E4524), Offset(cx - w * 0.42f, footY - h * 0.95f), Size(w * 0.84f, h * 0.3f))
+    // The painting has its own trough; the box is drawn only on the placeholder pen.
+    if (box) {
+        drawRect(Color(0xFF8A5A30), Offset(cx - w / 2, footY - h), Size(w, h))
+        drawRect(Color(0xFF5A3A1E), Offset(cx - w / 2, footY - h), Size(w, h), style = Stroke(unit * 0.04f))
+        drawRect(Color(0xFF6E4524), Offset(cx - w * 0.42f, footY - h * 0.95f), Size(w * 0.84f, h * 0.3f))
+    }
     if (full) {
+        // In the painted trough the snacks sit on its rim, and the grass rustles past its right end.
+        val h = if (box) h else unit * 1.1f
+        val gap = if (box) 1.0f else 2.0f
         val b = abs(sin(t * 6f)) * unit * 0.06f
         drawCircle(Color(0xFFD9A066), unit * 0.14f, Offset(cx - unit * 0.12f, footY - h - b))
         drawCircle(Color(0xFFA6E3C8), unit * 0.12f, Offset(cx + unit * 0.14f, footY - h - b * 0.6f))
         // Rustling grass by the fence: something is on its way.
         for (i in 0..4) {
-            val gx = cx + unit * (1.0f + i * 0.18f); val sway = sin(t * 14f + i) * unit * 0.08f
+            val gx = cx + unit * (gap + i * 0.18f); val sway = sin(t * 14f + i) * unit * 0.08f
             drawLine(Color(0xFF5E9A48), Offset(gx, footY - unit * 0.05f), Offset(gx + sway, footY - unit * 0.45f), strokeWidth = unit * 0.05f)
         }
     }
@@ -576,11 +595,11 @@ private fun DrawScope.drawZ(c: Offset, s: Float, a: Float) {
 }
 
 /** The pen painting: two strips side by side, scaled to the screen's height and centred. */
-private fun DrawScope.drawPenPainting(b: List<ImageBitmap>) {
+private fun DrawScope.drawPenPainting(b: List<ImageBitmap>, left: Float) {
     val h = size.height
     val s = h / b[0].height
     val total = b.sumOf { it.width } * s
-    var x = (size.width - total) / 2f
+    var x = left
     b.forEach { img ->
         val w = img.width * s
         drawImage(img, IntOffset.Zero, IntSize(img.width, img.height), IntOffset(x.toInt(), 0), IntSize(w.toInt() + 1, h.toInt()))
