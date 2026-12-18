@@ -229,7 +229,7 @@ object PrologueScript {
         g("And Dad... Dad is right there. I can just walk over and give him a hug.", "gogo_27"),
         g("But... I have to go. I have to save them all. Or this will have been for nothing.", "gogo_26"),
         g("Dad said he had my back. So I'm going to the ceremony.", "gogo_26"),
-        g("I'll see you there, Dad. And... I'll see you too.", "gogo_27"),
+        g("I'll see you there, Dad. And... I'll see _you_ too.", "gogo_27"),
 
         // ---------------- The dream comes apart.
         PStep.Breakdown,
