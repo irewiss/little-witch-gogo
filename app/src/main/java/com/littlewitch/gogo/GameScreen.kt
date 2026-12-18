@@ -1243,7 +1243,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             while (studying) { sparkFrom = androidx.compose.ui.geometry.Offset(with(dens) { maxWidth.toPx() } * 0.5f, with(dens) { maxHeight.toPx() } * 0.62f); sparkTick++; delay(2600) }
         }
         guideSpots["building"]?.takeIf { save.crafting != null }?.let { chip ->
-            FlyingSparks(sparkTick, sparkFrom, chip.center) { chipPop.snapTo(1.18f); chipPop.animateTo(1f, spring(dampingRatio = 0.4f, stiffness = 600f)) }
+            FlyingSparks(sparkTick, sparkFrom, chip.center) { chipPop.snapTo(1.18f); chipPop.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.4f, stiffness = 600f)) }
         }
 
         // ---- Panels.
