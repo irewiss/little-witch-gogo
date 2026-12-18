@@ -1240,10 +1240,10 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         val dens = LocalDensity.current
         val studying = study.state == Study.State.RUNNING && save.crafting != null && tut >= Tutorial.DONE
         LaunchedEffect(studying) {
-            while (studying) { // From her desk when it stands here (she studies at it), else from the middle of the screen.
+            while (studying) { // From her desk when it stands here (she studies at it), else from where she stands.
                 val desk = place.slots.firstOrNull { it.id == "desk" && save.placed(it.id) == "study_desk" }
                 sparkFrom = desk?.let { layout.pt(Pt(it.at.x, it.at.y - it.h / 2)) }
-                    ?: androidx.compose.ui.geometry.Offset(with(dens) { maxWidth.toPx() } * 0.5f, with(dens) { maxHeight.toPx() } * 0.62f); sparkTick++; delay(2600) }
+                    ?: layout.pt(place.gogoFeet).let { androidx.compose.ui.geometry.Offset(it.x, it.y - with(dens) { maxHeight.toPx() } * 0.14f) }; sparkTick++; delay(2600) }
         }
         guideSpots["building"]?.takeIf { save.crafting != null }?.let { chip ->
             FlyingSparks(sparkTick, sparkFrom, chip.center) { chipPop.snapTo(1.18f); chipPop.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.4f, stiffness = 600f)) }
