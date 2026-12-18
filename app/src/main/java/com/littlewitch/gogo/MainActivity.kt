@@ -34,6 +34,7 @@ class MainActivity : ComponentActivity() {
         Prologue.up.value = Prologue.needed(this)
         Crash.install(this)
         GameClock.init(this)
+        Music.init(this)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         WindowInsetsControllerCompat(window, window.decorView).apply {
             hide(WindowInsetsCompat.Type.systemBars())
