@@ -41,6 +41,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.draw.drawBehind
@@ -81,7 +82,11 @@ fun ScrollWindow(
     Box(modifier.drawBehind {
         drawSliced(panel, intArrayOf(44, 528), 1, intArrayOf(44, 209), 1, (52.dp.toPx() / 44f).coerceAtMost(1f))
     }) {
-        Column(Modifier.then(if (wrap) Modifier else Modifier.fillMaxSize()).padding(horizontal = padH + 8.dp, vertical = padV), content = content)
+        // Every text in a window uses the kit's serif (Cormorant), like its titles and buttons (Raphael 2026-12-18:
+        // the plain sans next to "Study complete!" looked off). SemiBold keeps small lines readable.
+        androidx.compose.material3.ProvideTextStyle(androidx.compose.material3.LocalTextStyle.current.copy(fontFamily = Cormorant, fontWeight = FontWeight.SemiBold)) {
+            Column(Modifier.then(if (wrap) Modifier else Modifier.fillMaxSize()).padding(horizontal = padH + 8.dp, vertical = padV), content = content)
+        }
     }
 }
 
@@ -182,7 +187,9 @@ fun ScrollButton(text: String, main: Boolean, glow: Boolean = false, onClick: ()
         fontWeight = FontWeight.Bold, fontSize = 17.sp, maxLines = 1, softWrap = false,
         modifier = Modifier.height(42.dp).drawBehind { drawBar(if (pressed) lit else dark, if (main || pressed) 1f else 0.85f) }
             .clickable(interactionSource = src, indication = null, onClick = debounced(onClick))
-            .padding(horizontal = 30.dp).wrapContentHeight(Alignment.CenterVertically))
+            // The bar's pointed ends (with the star on the left) are 70 of its 67 px height wide: keep the label clear of them.
+            .widthIn(min = 150.dp).padding(start = 48.dp, end = 44.dp).wrapContentHeight(Alignment.CenterVertically),
+        textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 

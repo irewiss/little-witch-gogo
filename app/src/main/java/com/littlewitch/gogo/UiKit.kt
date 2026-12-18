@@ -138,7 +138,8 @@ fun KitButton(text: String, modifier: Modifier = Modifier, height: Dp = 48.dp, f
         Box(Modifier.height(height).widthIn(min = 180.dp)
             .drawBehind { drawBar(dark); if (light > 0f) drawBar(lit, light) }
             .clickable(interactionSource = src, indication = null, onClick = debounced(onClick))
-            .padding(horizontal = 44.dp), contentAlignment = Alignment.Center) {
+            // Keep the label clear of the bar's pointed ends and the star on the left (each end is ~1.05 x the bar's height).
+            .padding(start = height * 1.1f, end = height * 1.0f), contentAlignment = Alignment.Center) {
             Text(text, maxLines = 1, softWrap = false, style = TextStyle(
                 color = if (light > 0.5f) Kit.Plum else Kit.Gold, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
                 fontSize = fontSize.sp, shadow = if (light > 0.5f) null else Kit.Shade))

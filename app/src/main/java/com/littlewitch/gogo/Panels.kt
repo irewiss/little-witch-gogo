@@ -88,7 +88,7 @@ fun Title(text: String) = Column(Modifier.fillMaxWidth(), horizontalAlignment = 
 
 @Composable
 fun Body(text: String, modifier: Modifier = Modifier, center: Boolean = false, size: Int = 16) =
-    Text(rich(text), fontSize = tsp(size), lineHeight = tsp(size + 4), modifier = modifier,
+    Text(rich(text), fontSize = tsp(size), lineHeight = tsp(size + 4), modifier = modifier, fontFamily = Cormorant, fontWeight = FontWeight.SemiBold,
         textAlign = if (center) TextAlign.Center else TextAlign.Start)
 
 /** A parchment window over a dimmed screen. Tapping outside closes it. It opens with a small spring and a page
