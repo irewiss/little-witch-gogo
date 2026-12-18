@@ -311,4 +311,53 @@ object Critters {
     val study get() = all.take(4)
     val levelGifts get() = all.filter { it.where.contains("Witchcraft") }
     val healthy get() = all.last()
+    /** Critters with painted sprites (PR 70): the starter rush hands these out first, so the first five look finished. */
+    val painted = listOf("foam_pup", "kite_ray", "cloud_lamb", "bell_beetle", "mint_hopper", "cookie_hog", "star_mouse", "button_owl", "puddle_frog", "sun_chick")
+    /** The next critter to arrive: the snack's own critter if still missing, else a painted one, else any missing one. */
+    fun next(save: Save, snack: String? = null): Critter? {
+        val missing = all.filter { !save.hasCritter(it.id) }
+        return missing.firstOrNull { snack != null && it.lure == snack }
+            ?: missing.filter { it.id in painted }.randomOrNull() ?: missing.randomOrNull()
+    }
+}
+
+/**
+ * The starter rush (Raphael, 2026-12-18): in the first ~15 minutes a player collects about 5 critters, gets snacks
+ * and Pen toys, feeds critters and decorates the Pen. Front-loaded on purpose so they want to come back; after
+ * [RUSH] critters the slower rules (chances on long Walks and Studies, level gifts, snack lures) take over.
+ */
+object Rush {
+    /** Critters guaranteed by check-ins until the Pen holds this many. */
+    const val RUSH = 5
+    /** A Study this long (or a walk of [STEPS]) brings a critter during the rush. */
+    const val STUDY_MS = 60_000L
+    const val STEPS = 300L
+    /** Snacks a rush check-in brings. */
+    const val SNACKS = 2
+    /** Seconds between leaving a snack in the trough and the critter hopping in (anticipation, short). */
+    const val LURE_WAIT_MS = 3_500L
+    /** Hearts that make a critter bring a gift: the first gift comes fast, then a little slower. */
+    fun heartsFor(gifts: Int) = if (gifts == 0) 2 else 3
+}
+
+/**
+ * Pen toys (Raphael, 2026-12-18): things for the critters, each with its own spot in the Pen. Critters use them
+ * (nap on the hay bed, drink at the bowl, push the ball, hide in the log, hop on the stool, sniff the flowers).
+ * Art hook: assets/pen/<id>.webp, bottom-centred on its spot; drawn in code until then. [x],[y] = spot (feet) as
+ * fractions of the screen; [w] = width as a fraction of the screen's height.
+ */
+data class PenToy(val id: String, val name: String, val x: Float, val y: Float, val w: Float)
+
+object PenToys {
+    val all = listOf(
+        PenToy("hay_bed", "Hay bed", 0.82f, 0.60f, 0.30f),
+        PenToy("water_bowl", "Water bowl", 0.22f, 0.66f, 0.20f),
+        PenToy("ball", "Ball", 0.50f, 0.74f, 0.11f),
+        PenToy("log_tunnel", "Log tunnel", 0.64f, 0.58f, 0.32f),
+        PenToy("flower_patch", "Flower patch", 0.36f, 0.58f, 0.28f),
+        PenToy("mushroom_stool", "Mushroom stool", 0.08f, 0.76f, 0.16f),
+    )
+    fun byId(id: String?) = all.firstOrNull { it.id == id }
+    /** The starter pack's toys. */
+    val starter = listOf("hay_bed", "water_bowl")
 }

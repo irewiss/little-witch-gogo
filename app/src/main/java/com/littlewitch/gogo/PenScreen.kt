@@ -7,7 +7,9 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,17 +26,21 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
@@ -42,6 +48,8 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
@@ -49,6 +57,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlin.math.PI
 import kotlin.math.abs
@@ -57,146 +66,513 @@ import kotlin.random.Random
 
 /**
  * The Critter Pen (Raphael, 2026-12-15): a big low fence with no roof where the small critters Gogo collects hop
- * around and look silly. Tap one: it does its trick and says its name. Snacks left here lure a new critter.
+ * around and look silly. Starter rush (2026-12-18): the first visit hands out a critter, snacks and Pen toys; a snack
+ * left in the trough calls a new critter who hops in a few seconds later, while you watch; tapping a critter feeds
+ * it, and every few hearts it brings a gift (a Pen toy, else materials). Toys stand on their own spots and the
+ * critters use them.
  *
  * Art hooks: the painting goes in assets/places/critter_pen_0.webp and _1.webp (two 2172-wide strips, like the
- * Scenes); each critter's frames in assets/critters/<id>/ as idle_01.webp... and silly_01.webp..., facing right.
- * Until then the pen is drawn in code and the critters are round placeholder blobs in their colours.
+ * Scenes); each critter's frames in assets/critters/<id>/ as idle_01.webp... and silly_01.webp..., facing right;
+ * each toy in assets/pen/<toy id>.webp. Until then the pen, the toys and unpainted critters are drawn in code.
  */
-private class Roamer(val c: Critter, var x: Float, val y: Float, var dir: Float, val speed: Float, val hopEvery: Float) {
+private class Roamer(val c: Critter, var x: Float, var y: Float, var dir: Float, val speed: Float, val hopEvery: Float) {
     var hopT = Random.nextFloat() * 2f
     var sillyT = -10f
     var nameT = -10f
     var turnAt = 2f + Random.nextFloat() * 5f
+    /** Hopping in over the fence: start time (or -1), from where, to where. */
+    var enterT = -1f; var fromX = 0f; var toX = 0f; var toY = 0f
+    /** Going to use a toy: which, and until when it stays there. */
+    var toy: PenToy? = null; var useUntil = -1f; var nextToyAt = 4f + Random.nextFloat() * 8f
 }
 
+/** The trough's spot (feet), as fractions of the screen. */
+private const val TROUGH_X = 0.12f
+private const val TROUGH_Y = 0.60f
+private const val ENTER_S = 1.6f
+private val CallTeal = Color(0xFF0A6E5F)
+
 @Composable
-fun PenScreen(save: Save, ver: Int, onLure: (String) -> Unit, onClose: () -> Unit) {
+fun PenScreen(save: Save, ver: Int, onChanged: () -> Unit, onClose: () -> Unit) {
     val ctx = LocalContext.current
+    val view = LocalView.current
+    var pv by remember { mutableIntStateOf(0) }
+    fun changed() { pv++; onChanged() }
     var bg by remember { mutableStateOf<List<ImageBitmap>?>(null) }
     var frames by remember { mutableStateOf<Map<String, Pair<List<ImageBitmap>, List<ImageBitmap>>>>(emptyMap()) }
+    var toyArt by remember { mutableStateOf<Map<String, ImageBitmap>>(emptyMap()) }
+    var t by remember { mutableFloatStateOf(0f) }
+    val roamers = remember { mutableStateListOf<Roamer>() }
+    fun newRoamer(c: Critter, i: Int) = Roamer(c, 0.15f + Random.nextFloat() * 0.7f, 0.62f + (i % 5) * 0.05f + Random.nextFloat() * 0.02f,
+        if (Random.nextBoolean()) 1f else -1f, 0.018f + Random.nextFloat() * 0.025f, 1.2f + Random.nextFloat() * 2.2f)
+    if (roamers.isEmpty()) Critters.all.filter { save.hasCritter(it.id) }.forEachIndexed { i, c -> roamers += newRoamer(c, i) }
+
+    // ---- Moments: a critter hopping in, the big cards, hearts, toys popping onto their spots.
+    var lureSnack by remember { mutableStateOf<String?>(null) }   // in the trough, waiting
+    var lureAt by remember { mutableFloatStateOf(-10f) }
+    val cards = remember { mutableStateListOf<Triple<String, List<String>, Int>>() }  // title, lines, sound
+    var sel by remember { mutableStateOf<Roamer?>(null) }   // the critter whose feeding bubble is open
+    var troughOpen by remember { mutableStateOf(false) }
+    val hearts = remember { mutableStateListOf<Triple<Float, Float, Float>>() }  // x, y, start
+    val toyPop = remember { mutableStateMapOf<String, Float>() }  // toy id -> placed at
+    var burstAt by remember { mutableStateOf<Offset?>(null) }; var burstKey by remember { mutableIntStateOf(0) }
+
+    fun arrive(c: Critter) {
+        val fromLeft = Random.nextBoolean()
+        val r = newRoamer(c, roamers.size).apply {
+            enterT = t; fromX = if (fromLeft) -0.06f else 1.06f; x = fromX; toX = if (fromLeft) 0.25f + Random.nextFloat() * 0.2f else 0.55f + Random.nextFloat() * 0.2f
+            toY = y; dir = if (fromLeft) 1f else -1f
+        }
+        roamers += r
+        Sfx.play(R.raw.sfx_whoosh, 0.5f)
+    }
+
     LaunchedEffect(Unit) {
         bg = withContext(Dispatchers.IO) {
             runCatching { listOf("places/critter_pen_0.webp", "places/critter_pen_1.webp").map { loadAssetBitmap(ctx, it) } }.getOrNull()
         }
-        frames = withContext(Dispatchers.IO) {
-            Critters.all.filter { save.hasCritter(it.id) }.mapNotNull { c ->
-                val files = runCatching { ctx.assets.list("critters/${c.id}")?.sorted() }.getOrNull() ?: return@mapNotNull null
-                val idle = files.filter { it.startsWith("idle") }.map { loadAssetBitmap(ctx, "critters/${c.id}/$it") }
-                val silly = files.filter { it.startsWith("silly") }.map { loadAssetBitmap(ctx, "critters/${c.id}/$it") }
-                if (idle.isEmpty()) null else c.id to (idle to silly.ifEmpty { idle })
+        toyArt = withContext(Dispatchers.IO) {
+            PenToys.all.mapNotNull { toy -> runCatching { toy.id to loadAssetBitmap(ctx, "pen/${toy.id}.webp") }.getOrNull() }.toMap()
+        }
+        // An old save's snack left in the pen: its critter comes now.
+        save.penLure?.let { snack -> save.penLure = null; save.addSnack(snack); lureSnack = snack; lureAt = t }
+        // First visit: the starter pack. A critter is already waiting by the fence; it hops in, then the cards.
+        if (!save.penStarter) {
+            delay(900)
+            Game.penStarter(save)?.let { c ->
+                arrive(c); changed()
+                delay((ENTER_S * 1000).toLong())
+                cards += Triple("New critter!", listOf("**${c.name}** moved into the Pen!"), R.raw.sfx_wake)
+                cards += Triple("A starter pack!", listOf("**5 snacks** for your critters", "**Hay bed** and **Water bowl** for the Pen",
+                    "**Pouic's basket** for home: place it with **Decorate**"), R.raw.sfx_make)
+            }
+        }
+    }
+    // Frames for every critter on screen (new arrivals included).
+    val ids = roamers.map { it.c.id }
+    LaunchedEffect(ids.size) {
+        val need = ids.filter { it !in frames }
+        if (need.isEmpty()) return@LaunchedEffect
+        val add = withContext(Dispatchers.IO) {
+            need.mapNotNull { id ->
+                val files = runCatching { ctx.assets.list("critters/$id")?.sorted() }.getOrNull() ?: return@mapNotNull null
+                val idle = files.filter { it.startsWith("idle") }.map { loadAssetBitmap(ctx, "critters/$id/$it") }
+                val silly = files.filter { it.startsWith("silly") }.map { loadAssetBitmap(ctx, "critters/$id/$it") }
+                if (idle.isEmpty()) null else id to (idle to silly.ifEmpty { idle })
             }.toMap()
         }
+        frames = frames + add
     }
-    val owned = remember(ver) { Critters.all.filter { save.hasCritter(it.id) } }
-    val roamers = remember(owned.size) {
-        owned.mapIndexed { i, c ->
-            Roamer(c, 0.12f + Random.nextFloat() * 0.76f, 0.66f + (i % 5) * 0.055f + Random.nextFloat() * 0.02f,
-                if (Random.nextBoolean()) 1f else -1f, 0.018f + Random.nextFloat() * 0.025f, 1.2f + Random.nextFloat() * 2.2f)
+    // A snack in the trough: the grass rustles (anticipation), then the critter hops in and its card lands.
+    LaunchedEffect(lureSnack) {
+        val snack = lureSnack ?: return@LaunchedEffect
+        repeat(3) { delay(Rush.LURE_WAIT_MS / 4); Sfx.play(R.raw.sfx_tap, 0.35f); Haptic.tick(view) }
+        delay(Rush.LURE_WAIT_MS / 4)
+        val c = Game.lure(save, snack)
+        lureSnack = null
+        if (c != null) {
+            arrive(c); changed()
+            delay((ENTER_S * 1000).toLong())
+            cards += Triple("New critter!", listOf("**${c.name}** came for the ${Recipes.byId(snack)?.name ?: "snack"}!"), R.raw.sfx_wake)
+            if (save.penLesson == 4) save.penLesson = 5
         }
     }
-    var t by remember { mutableFloatStateOf(0f) }
+
+    val toys = PenToys.all.filter { save.toyPlaced(it.id) }.also { pv }
+    var ballX by remember { mutableFloatStateOf(PenToys.byId("ball")!!.x) }
+    var ballV by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) {
         val s0 = System.nanoTime(); var last = 0f
         while (true) withFrameNanos { now ->
             t = (now - s0) / 1e9f
             val dt = (t - last).coerceIn(0f, 0.05f); last = t
+            val placed = PenToys.all.filter { save.toyPlaced(it.id) }
+            val ballOn = placed.any { it.id == "ball" }
             roamers.forEach { r ->
-                if (t - r.sillyT < 1.1f) return@forEach
+                if (r.enterT >= 0f) {
+                    val k = (t - r.enterT) / ENTER_S
+                    if (k >= 1f) { r.enterT = -1f; r.x = r.toX; r.y = r.toY } else { r.x = r.fromX + (r.toX - r.fromX) * k; r.y = r.toY }
+                    return@forEach
+                }
+                if (t - r.sillyT < 1.1f || (sel === r)) return@forEach
+                if (t < r.useUntil) return@forEach
+                // Now and then a critter goes to play with a toy.
+                if (r.toy == null && t > r.nextToyAt && placed.isNotEmpty()) { r.toy = placed.filter { it.id != "ball" }.randomOrNull(); r.nextToyAt = t + 8f + Random.nextFloat() * 10f }
+                val toy = r.toy
+                if (toy != null) {
+                    val dx = toy.x - r.x; val dy = (toy.y + 0.01f) - r.y
+                    r.dir = if (dx >= 0f) 1f else -1f
+                    val sp = r.speed * 1.6f * dt
+                    if (abs(dx) < 0.01f && abs(dy) < 0.01f) { r.useUntil = t + 3f + Random.nextFloat() * 2f; r.toy = null; r.turnAt = r.useUntil + 1f; useToy[r] = toy }
+                    else { r.x += dx.coerceIn(-sp, sp); r.y += dy.coerceIn(-sp * 0.6f, sp * 0.6f) }
+                    return@forEach
+                }
+                useToy.remove(r)
                 r.x += r.dir * r.speed * dt
                 if (r.x < 0.08f) r.dir = 1f
                 if (r.x > 0.92f) r.dir = -1f
                 if (t > r.turnAt) { r.turnAt = t + 2f + Random.nextFloat() * 5f; if (Random.nextInt(3) == 0) r.dir = -r.dir }
+                // A critter that walks into the ball kicks it.
+                if (ballOn && abs(r.x - ballX) < 0.025f && abs(r.y - PenToys.byId("ball")!!.y) < 0.06f && abs(ballV) < 0.05f) ballV = r.dir * 0.22f
             }
+            if (ballOn) { ballX = (ballX + ballV * dt).coerceIn(0.1f, 0.9f); ballV *= (1f - 1.6f * dt); if (ballX <= 0.1f || ballX >= 0.9f) ballV = -ballV }
+            hearts.removeAll { t - it.third > 1.4f }
         }
     }
-    var tick by remember { mutableIntStateOf(0) }
 
     Box(Modifier.fillMaxSize().background(Color(0xFF8FC7E8))) {
-        Canvas(Modifier.fillMaxSize().pointerInput(roamers) {
-            detectTapGestures { o ->
-                val w = size.width.toFloat(); val h = size.height.toFloat()
-                val unit = h * 0.11f
-                roamers.minByOrNull { r -> abs(r.x * w - o.x) + abs(r.y * h - unit * 0.5f - o.y) }?.let { r ->
-                    if (abs(r.x * w - o.x) < unit && abs(r.y * h - unit * 0.5f - o.y) < unit) {
-                        r.sillyT = t; r.nameT = t; Sfx.play(R.raw.sfx_tap, 0.6f); tick++
-                    }
-                }
-            }
-        }) {
-            @Suppress("UNUSED_VARIABLE") val k = tick
-            val b = bg
-            if (b != null) drawPenPainting(b) else drawPenPlaceholder()
-            val unit = size.height * 0.11f
-            roamers.sortedBy { it.y }.forEach { r ->
-                val since = t - r.sillyT
-                val silly = since in 0f..1.1f
-                val hopPhase = ((t + r.hopT) % r.hopEvery) / r.hopEvery
-                val hop = if (silly) abs(sin(since / 1.1f * PI.toFloat() * 2f)) * unit * 0.9f
-                    else if (hopPhase > 0.8f) sin((hopPhase - 0.8f) / 0.2f * PI.toFloat()) * unit * 0.25f else 0f
-                val cx = r.x * size.width; val gy = r.y * size.height
-                // Contact shadow.
-                drawOval(Color.Black.copy(alpha = 0.18f), Offset(cx - unit * 0.42f, gy - unit * 0.08f), Size(unit * 0.84f, unit * 0.18f))
-                val art = frames[r.c.id]
-                if (art != null) {
-                    val list = if (silly) art.second else art.first
-                    // Idle: hold the first pose 1.5-2.5 s (differs per critter), then flick through the others at 200 ms each.
-                    val f = if (silly || list.size < 2) list[((t * 8f).toInt()) % list.size] else {
-                        val hold = 1.5f + (r.hopEvery - 1.2f) / 2.2f
-                        val ph = (t + r.hopT) % (hold + (list.size - 1) * 0.2f)
-                        if (ph < hold) list[0] else list[1 + ((ph - hold) / 0.2f).toInt().coerceAtMost(list.size - 2)]
-                    }
-                    val hh = unit * 1.3f; val ww = hh * f.width / f.height
-                    translate(cx, gy - hop) {
-                        scale(if (r.dir < 0) -1f else 1f, 1f, Offset.Zero) {
-                            drawImage(f, IntOffset.Zero, IntSize(f.width, f.height), IntOffset((-ww / 2).toInt(), (-hh).toInt()), IntSize(ww.toInt(), hh.toInt()))
-                        }
-                    }
-                } else drawBlob(r.c, cx, gy - hop, unit, r.dir, t, if (silly) since / 1.1f * 360f else 0f)
-                if (t - r.nameT < 2.2f) {
-                    // The name, drawn by the overlay below (Compose text); here only a small sparkle.
-                    drawCircle(Color(0xFFFFF3B0), unit * 0.06f, Offset(cx + unit * 0.4f, gy - unit * 1.2f - hop))
-                }
-            }
-        }
-        // Names of the critters just tapped, over their heads.
-        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+        BoxWithConstraints(Modifier.fillMaxSize()) {
             val W = maxWidth; val H = maxHeight
-            roamers.filter { t - it.nameT < 2.2f }.forEach { r ->
+            val d = LocalDensity.current
+            val wPx = with(d) { W.toPx() }; val hPx = with(d) { H.toPx() }
+            val unit = hPx * 0.11f
+            val lesson = save.penLesson.also { pv }
+            var lastPage by remember { mutableStateOf(false) }
+            val first = roamers.firstOrNull { it.enterT < 0f }
+            Canvas(Modifier.fillMaxSize().pointerInput(Unit) {
+                detectTapGestures { o ->
+                    // The trough first, then the critters; a tap on nothing closes an open bubble.
+                    if (abs(TROUGH_X * wPx - o.x) < unit * 0.9f && abs(TROUGH_Y * hPx - unit * 0.25f - o.y) < unit * 0.7f) {
+                        sel = null; troughOpen = !troughOpen; Sfx.play(R.raw.sfx_click, 0.6f); return@detectTapGestures
+                    }
+                    val hit = roamers.filter { it.enterT < 0f }.minByOrNull { r -> abs(r.x * wPx - o.x) + abs(r.y * hPx - unit * 0.5f - o.y) }
+                        ?.takeIf { r -> abs(r.x * wPx - o.x) < unit && abs(r.y * hPx - unit * 0.5f - o.y) < unit }
+                    if (hit != null) {
+                        hit.sillyT = t; hit.nameT = t; Sfx.play(R.raw.sfx_tap, 0.6f); Haptic.tap(view)
+                        troughOpen = false; sel = if (sel === hit) null else hit
+                    } else { sel = null; troughOpen = false }
+                }
+            }) {
+                val b = bg
+                if (b != null) drawPenPainting(b) else drawPenPlaceholder()
+                // Toys behind the critters that stand lower on screen: everything is drawn by its feet's height.
+                val tt = t
+                data class D(val y: Float, val draw: DrawScope.() -> Unit)
+                val list = mutableListOf<D>()
+                list += D(TROUGH_Y) { drawTrough(TROUGH_X * size.width, TROUGH_Y * size.height, unit, lureSnack != null, tt) }
+                toys.forEach { toy ->
+                    val pop = toyPop[toy.id]?.let { ((tt - it) / 0.5f).coerceIn(0f, 1f) } ?: 1f
+                    val s = if (pop < 1f) 1f + 0.25f * sin(pop * PI.toFloat()) else 1f
+                    val x = if (toy.id == "ball") ballX else toy.x
+                    list += D(toy.y) {
+                        translate(x * size.width, toy.y * size.height) { scale(s * if (pop < 1f) pop.coerceAtLeast(0.2f) else 1f, Offset.Zero) {
+                            val art = toyArt[toy.id]
+                            val tw = toy.w * size.height
+                            if (art != null) { val th = tw * art.height / art.width
+                                drawImage(art, IntOffset.Zero, IntSize(art.width, art.height), IntOffset((-tw / 2).toInt(), (-th).toInt()), IntSize(tw.toInt(), th.toInt())) }
+                            else drawToy(toy.id, tw, tt + if (toy.id == "ball") ballX * 40f else 0f)
+                        } }
+                    }
+                }
+                roamers.forEach { r ->
+                    list += D(r.y) {
+                        val using = useToy[r]
+                        if (using?.id == "log_tunnel") return@D  // hiding inside
+                        val since = tt - r.sillyT
+                        val silly = since in 0f..1.1f
+                        val hopPhase = ((tt + r.hopT) % r.hopEvery) / r.hopEvery
+                        val hop = when {
+                            r.enterT >= 0f -> { val k = (tt - r.enterT) / ENTER_S; abs(sin(k * PI.toFloat() * 3f)) * unit * (0.9f - 0.4f * k) }
+                            silly -> abs(sin(since / 1.1f * PI.toFloat() * 2f)) * unit * 0.9f
+                            using?.id == "mushroom_stool" -> unit * 0.75f
+                            using?.id == "water_bowl" -> -abs(sin(tt * 5f)) * unit * 0.05f
+                            using == null && hopPhase > 0.8f -> sin((hopPhase - 0.8f) / 0.2f * PI.toFloat()) * unit * 0.25f
+                            else -> 0f
+                        }
+                        val cx = r.x * size.width; val gy = r.y * size.height
+                        drawOval(Color.Black.copy(alpha = 0.18f), Offset(cx - unit * 0.42f, gy - unit * 0.08f), Size(unit * 0.84f, unit * 0.18f))
+                        val asleep = using?.id == "hay_bed"
+                        val art = frames[r.c.id]
+                        if (art != null) {
+                            val fl = if (silly) art.second else art.first
+                            val f = if (asleep || fl.size < 2) fl[0] else if (silly) fl[((tt * 8f).toInt()) % fl.size] else {
+                                val hold = 1.5f + (r.hopEvery - 1.2f) / 2.2f
+                                val ph = (tt + r.hopT) % (hold + (fl.size - 1) * 0.2f)
+                                if (ph < hold) fl[0] else fl[1 + ((ph - hold) / 0.2f).toInt().coerceAtMost(fl.size - 2)]
+                            }
+                            val hh = unit * 1.3f * (if (asleep) 0.85f else 1f); val ww = hh * f.width / f.height
+                            translate(cx, gy - hop) { scale(if (r.dir < 0) -1f else 1f, 1f, Offset.Zero) {
+                                drawImage(f, IntOffset.Zero, IntSize(f.width, f.height), IntOffset((-ww / 2).toInt(), (-hh).toInt()), IntSize(ww.toInt(), hh.toInt()))
+                            } }
+                        } else drawBlob(r.c, cx, gy - hop, unit, r.dir, tt, if (silly) since / 1.1f * 360f else 0f)
+                        if (asleep) for (i in 0..1) {   // little z's floating up
+                            val k = ((tt * 0.6f + i * 0.5f) % 1f)
+                            drawZ(Offset(cx + unit * (0.3f + 0.3f * k), gy - unit * (1.1f + 0.6f * k)), unit * (0.12f + 0.06f * i), 1f - k)
+                        }
+                        if (using?.id == "flower_patch" && ((tt * 2f).toInt() % 3 == 0)) drawHeart(Offset(cx + unit * 0.3f, gy - unit * 1.4f), unit * 0.12f, Color(0xFFFF8FB0))
+                    }
+                }
+                list.sortedBy { it.y }.forEach { it.draw(this) }
+                // Hearts rising from a fed critter.
+                hearts.forEach { (hx, hy, h0) ->
+                    val k = ((tt - h0) / 1.4f).coerceIn(0f, 1f)
+                    drawHeart(Offset(hx * size.width + sin(k * 9f) * unit * 0.15f, hy * size.height - unit * (1.2f + 1.4f * k)), unit * (0.16f + 0.1f * k), Color(0xFFFF6F91).copy(alpha = 1f - k))
+                }
+                // GUIDE RULE: the target of the current Pen lesson pulses.
+                val target: Offset? = when {
+                    cards.isNotEmpty() -> null
+                    lastPage && (lesson == 1 || lesson == 2) && sel == null -> first?.let { Offset(it.x * size.width, it.y * size.height - unit * 0.6f) }
+                    lastPage && lesson == 4 && !troughOpen && lureSnack == null -> Offset(TROUGH_X * size.width, TROUGH_Y * size.height - unit * 0.25f)
+                    else -> null
+                }
+                if (target != null) {
+                    val p = (sin(tt * 4f) + 1f) / 2f
+                    drawCircle(Brush.radialGradient(listOf(Color(0xFFFFE08A).copy(alpha = 0.35f + 0.3f * p), Color.Transparent), target, unit * (1.1f + 0.2f * p)), unit * (1.1f + 0.2f * p), target)
+                    drawCircle(Color(0xFFFFD27A).copy(alpha = 0.6f + 0.4f * p), unit * (0.85f + 0.15f * p), target, style = Stroke(unit * 0.06f))
+                }
+            }
+
+            // Names of the critters just tapped, over their heads.
+            roamers.filter { t - it.nameT < 2.2f && sel !== it }.forEach { r ->
                 Text(r.c.name, color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1,
                     modifier = Modifier.offset(x = W * r.x - 45.dp, y = H * r.y - H * 0.11f * 2.1f)
                         .clip(RoundedCornerShape(10.dp)).background(HudParch.copy(alpha = 0.95f))
                         .border(1.5.dp, HudGoldLine, RoundedCornerShape(10.dp)).padding(horizontal = 8.dp, vertical = 2.dp))
             }
-        }
-
-        // Title plaque, top left.
-        PlacePlaque("Critter Pen", save.level, (save.xp - World.xpFor(save.level)).toFloat() / (World.xpFor(save.level + 1) - World.xpFor(save.level)),
-            Modifier.align(Alignment.TopStart).safe().padding(start = 10.dp, top = 6.dp))
-        Text("Critters: ${owned.size}/${Critters.all.size}", color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp,
-            modifier = Modifier.align(Alignment.TopStart).safe().padding(start = 262.dp, top = 18.dp).clip(RoundedCornerShape(12.dp))
-                .background(HudParch.copy(alpha = 0.95f)).border(1.5.dp, HudGoldLine, RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 3.dp))
-        CloseSeal(Modifier.align(Alignment.TopEnd).safe().padding(10.dp), onClose)
-
-        // Bottom: what to do here. An empty pen says plainly how critters come.
-        Column(Modifier.align(Alignment.BottomCenter).safe().padding(start = 12.dp, end = 12.dp, bottom = 10.dp).widthIn(max = 560.dp).clip(RoundedCornerShape(14.dp))
-            .background(HudParch.copy(alpha = 0.95f)).border(1.5.dp, HudGoldLine, RoundedCornerShape(14.dp)).padding(horizontal = 14.dp, vertical = 6.dp),
-            horizontalAlignment = Alignment.CenterHorizontally) {
-            val lure = Recipes.byId(save.penLure)
-            val snacks = Recipes.all.filter { it.kind == RecipeKind.SNACK && save.snacks(it.id) > 0 }
-            when {
-                lure != null -> Body("The **${lure.name}** waits in the trough. A critter will come for it by your next Walk or Study!", center = true, size = 15)
-                owned.isEmpty() -> Body("No critters yet. They come home with long **Walks**, a long **Study** with no pause, and **snacks** left here.", center = true, size = 15)
-                snacks.isEmpty() -> Body("Tap a critter to see its trick. Make a **snack** and leave it here to lure a new one!", center = true, size = 15)
-                else -> Body("Leave a snack in the trough to lure a new critter:", center = true, size = 15)
+            val snacks = Recipes.all.filter { it.kind == RecipeKind.SNACK && save.snacks(it.id) > 0 }.also { pv }
+            // ---- Feeding bubble over the tapped critter: its hearts, and the snacks to give.
+            sel?.let { r ->
+                val need = Rush.heartsFor(save.critterGifts(r.c.id))
+                val have = save.critterHearts(r.c.id).also { pv }
+                PenBubble(Modifier.offset(x = (W * r.x - 120.dp).coerceIn(8.dp, W - 248.dp), y = (H * r.y - H * 0.11f * 1.6f - 110.dp).coerceAtLeast(8.dp))) {
+                    Text(r.c.name, color = Kit.Cream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                    Text((1..need).joinToString(" ") { if (it <= have) "♥" else "♡" } + "  → a gift!", color = Color(0xFFFFB3C6), fontSize = 16.sp)
+                    if (snacks.isEmpty()) Text("No snacks left. Make more in **Crafting**!".replace("**", ""), color = Kit.Cream.copy(alpha = 0.85f), fontSize = 14.sp)
+                    else Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
+                        snacks.forEach { sn ->
+                            HudButton("×${save.snacks(sn.id)}", glow = lesson == 1 || lesson == 2, icon = { Image(painterResource(sn.icon), sn.name, it) }) {
+                                val fed = Game.feed(save, r.c.id, sn.id) ?: return@HudButton
+                                r.sillyT = t
+                                repeat(if (fed.gift != null) 4 else 2) { i -> hearts += Triple(r.x + (i - 1) * 0.015f, r.y, t + i * 0.12f) }
+                                Sfx.play(R.raw.sfx_found, 0.6f); Haptic.tick(view)
+                                if (lesson == 1) save.penLesson = 2
+                                else if (lesson == 2 && fed.gift != null) save.penLesson = 3
+                                fed.gift?.let { g ->
+                                    sel = null
+                                    cards += Triple("A gift!", listOf(g) + (if (fed.toy != null) listOf("Place it from the **toy tray** below.") else emptyList()), R.raw.sfx_make)
+                                }
+                                changed()
+                            }
+                        }
+                    }
+                }
             }
-            if (lure == null && snacks.isNotEmpty() && owned.size < Critters.all.size) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
-                snacks.forEach { r ->
-                    HudButton("${r.name} ×${save.snacks(r.id)}", icon = { Image(painterResource(r.icon), null, it) }) { onLure(r.id) }
+            // ---- The trough: leave a snack to call a new critter.
+            if (troughOpen) {
+                val full = roamers.size >= Critters.all.size
+                PenBubble(Modifier.offset(x = (W * TROUGH_X - 30.dp).coerceAtLeast(8.dp), y = (H * TROUGH_Y - 190.dp).coerceAtLeast(8.dp))) {
+                    Text(rich(when { full -> "Every critter lives here already!"; snacks.isEmpty() -> "No snacks left. Make more in **Crafting**!"
+                        else -> "Leave a snack to call a **new critter**:" }, Kit.Cream, Color(0xFFFFD27A)), fontSize = 16.sp)
+                    if (!full && snacks.isNotEmpty() && lureSnack == null) Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
+                        snacks.forEach { sn ->
+                            HudButton("×${save.snacks(sn.id)}", glow = lesson == 4, icon = { Image(painterResource(sn.icon), sn.name, it) }) {
+                                troughOpen = false; lureSnack = sn.id; lureAt = t
+                                Sfx.play(R.raw.sfx_click, 0.7f); Haptic.tap(view)
+                            }
+                        }
+                    }
+                }
+            }
+            burstAt?.let { at ->
+                androidx.compose.runtime.key(burstKey) {
+                    SparkBurst(Modifier.offset { IntOffset((at.x - 90.dp.toPx()).toInt(), (at.y - 90.dp.toPx()).toInt()) }.size(180.dp), count = 16) { burstAt = null }
+                }
+            }
+
+            // ---- Top: title, count, close; Gogo's prompt for the current Pen lesson.
+            PlacePlaque("Critter Pen", save.level, (save.xp - World.xpFor(save.level)).toFloat() / (World.xpFor(save.level + 1) - World.xpFor(save.level)),
+                Modifier.align(Alignment.TopStart).safe().padding(start = 10.dp, top = 6.dp))
+            val owned = roamers.count { it.enterT < 0f }
+            Text("Critters: $owned/${Critters.all.size}", color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp,
+                modifier = Modifier.align(Alignment.TopStart).safe().padding(start = 262.dp, top = 18.dp).clip(RoundedCornerShape(12.dp))
+                    .background(HudParch.copy(alpha = 0.95f)).border(1.5.dp, HudGoldLine, RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 3.dp))
+            CloseSeal(Modifier.align(Alignment.TopEnd).safe().padding(10.dp), onClose)
+            val unplaced = PenToys.all.filter { save.hasToy(it.id) && !save.toyPlaced(it.id) }.also { pv }
+            // Lesson 2 waits until there is a toy to place (a gift brings one if the starter ones are gone).
+            if (lesson == 3 && unplaced.isEmpty() && cards.isEmpty()) { save.penLesson = 4 }
+            // Gogo's lessons (Raphael, 2026-12-18): assume the player knows nothing. One fact per line, full plain
+            // sentences, taught when it happens. Pages end with Next; the last page ends with the action to take.
+            val name = first?.c?.name ?: "your critter"
+            val toyName = unplaced.firstOrNull()?.name ?: "toy"
+            val pages: List<List<String>>? = when {
+                cards.isNotEmpty() || roamers.any { it.enterT >= 0f } -> null
+                lureSnack != null -> listOf(listOf("The snack is in the trough.", "Listen! Something is coming for it…"))
+                lesson == 1 -> listOf(
+                    listOf("This is my **Critter Pen**!", "Little creatures called **critters** live here.", "**$name** is the first one."),
+                    listOf("Critters love **snacks**.", "When you feed a critter a snack, it gets one **heart**.", "When its hearts are full, it brings you a **gift**!"),
+                    listOf("→ Tap **$name**, then tap a snack to feed it."))
+                lesson == 2 -> listOf(
+                    listOf("**$name** got one **heart**!", "You can see its hearts above it.", "One more snack will fill its hearts."),
+                    listOf("→ Feed **$name** one more snack."))
+                lesson == 3 -> listOf(
+                    listOf("**Toys** are things for the critters to play with.", "Each toy has its own spot in the Pen.", "The critters use them: they nap on the **Hay bed** and drink from the **Water bowl**."),
+                    listOf("Your toys wait in the **toy tray** at the bottom of the screen.", "→ Tap the **$toyName** in the toy tray to place it."))
+                lesson == 4 -> listOf(
+                    listOf("Do you see the wooden box by the fence?", "It is the **trough**."),
+                    listOf("If you leave a snack in the trough, a **new critter** smells it.", "It comes to live in the Pen!", "Each snack you leave brings one new critter."),
+                    listOf("→ Tap the trough, then tap a snack."))
+                lesson == 5 -> listOf(
+                    listOf("A new friend! Welcome to the Pen!", "Here is how you get more critters."),
+                    listOf("Leave a snack in the **trough**: one snack brings one critter.",
+                        "For your first **${Rush.RUSH} critters**, each **Study** of 1 minute or more also brings one.",
+                        "So does each **walk** of ${Rush.STEPS} steps or more.", "Each of those also gives you **${Rush.SNACKS} snacks**."),
+                    listOf("After that, critters come more rarely, so each one is a nice surprise.", "When you run out of snacks, I can make more in **Crafting**."))
+                else -> null
+            }
+            var page by remember(lesson) { mutableIntStateOf(0) }
+            lastPage = pages == null || page >= pages.size - 1
+            if (pages != null) Column(Modifier.align(Alignment.TopStart).safe().padding(start = 10.dp, top = 64.dp).widthIn(max = 380.dp)
+                .clip(RoundedCornerShape(14.dp)).background(HudParch.copy(alpha = 0.96f)).border(1.5.dp, HudGoldLine, RoundedCornerShape(14.dp))
+                .padding(horizontal = 12.dp, vertical = 8.dp)) {
+                pages[page.coerceAtMost(pages.size - 1)].forEach { line ->
+                    val call = line.startsWith("→")
+                    Text(rich(line, if (call) CallTeal else HudBrown, if (call) CallTeal else KeyAmber), fontSize = 16.sp,
+                        fontWeight = if (call) FontWeight.Bold else FontWeight.Normal, modifier = Modifier.padding(vertical = 1.dp))
+                }
+                val more = page < pages.size - 1
+                if (more || lesson == 5) Box(Modifier.align(Alignment.End).padding(top = 6.dp)) {
+                    HudButton(if (more) "Next" else "OK", glow = true) {
+                        Sfx.play(R.raw.sfx_page1, 0.6f)
+                        if (more) page++ else { save.penLesson = 6; changed() }
+                    }
+                }
+            }
+
+            // ---- Bottom: the toy tray (toys not placed yet). Buttons sit in the frame, never in a scroll.
+            if (unplaced.isNotEmpty()) Row(Modifier.align(Alignment.BottomCenter).safe().padding(bottom = 10.dp).clip(RoundedCornerShape(14.dp))
+                .background(HudParch.copy(alpha = 0.95f)).border(1.5.dp, HudGoldLine, RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("Toys:", color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                unplaced.forEach { toy ->
+                    HudButton(toy.name, glow = lesson == 3 && lastPage && toy == unplaced.first(), icon = { m -> ToyIcon(toy.id, m) }) {
+                        save.placeToy(toy.id); toyPop[toy.id] = t
+                        burstAt = Offset(toy.x * wPx, toy.y * hPx - toy.w * hPx * 0.3f); burstKey++
+                        Sfx.play(R.raw.sfx_make, 0.7f); Haptic.success(view)
+                        if (lesson == 3) save.penLesson = 4
+                        changed()
+                    }
+                }
+            } else if (pages == null && cards.isEmpty()) Text(
+                rich(if (snacks.isEmpty()) "Make **snacks** in **Crafting** to feed critters and call new ones!" else "Tap a critter to feed it. Tap the **trough** to call a new one!", HudBrown),
+                fontSize = 15.sp, modifier = Modifier.align(Alignment.BottomCenter).safe().padding(bottom = 10.dp).clip(RoundedCornerShape(14.dp))
+                    .background(HudParch.copy(alpha = 0.95f)).border(1.5.dp, HudGoldLine, RoundedCornerShape(14.dp)).padding(horizontal = 14.dp, vertical = 6.dp))
+        }
+        // ---- The big cards, one at a time (feel rule: dim, swell, bounce, burst, sound, buzz).
+        cards.firstOrNull()?.let { (title, lines, sound) ->
+            androidx.compose.runtime.key(cards.size, title, lines) {
+                CelebrateOverlay(title, lines, sound = sound) {
+                    cards.removeAt(0)
+                    if (cards.isEmpty() && save.penLesson == 0) save.penLesson = 1
+                    changed()
                 }
             }
         }
     }
+}
+
+/** Which toy each critter is using right now (kept outside the class so the draw pass can read it). */
+private val useToy = HashMap<Any, PenToy>()
+
+@Composable
+private fun PenBubble(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) =
+    Column(modifier.widthIn(max = 240.dp).shadow(4.dp, RoundedCornerShape(14.dp)).clip(RoundedCornerShape(14.dp))
+        .background(Color(0xF0352448)).border(1.5.dp, Color(0xFFD9B45A), RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 8.dp),
+        content = content)
+
+/** A small drawn icon of a toy for the tray (until toy art exists). */
+@Composable
+private fun ToyIcon(id: String, m: Modifier) = Canvas(m) {
+    val toy = PenToys.byId(id) ?: return@Canvas
+    // Drawn at its real width, then scaled so it fills about 90% of the icon's width.
+    translate(size.width / 2, size.height * 0.95f) { scale(size.width * 0.9f / (toy.w * 300f), Offset.Zero) { drawToy(id, toy.w * 300f, 0f) } }
+}
+
+/** The trough by the fence; a snack in it bobs, and the grass beside it rustles. */
+private fun DrawScope.drawTrough(cx: Float, footY: Float, unit: Float, full: Boolean, t: Float) {
+    val w = unit * 1.3f; val h = unit * 0.45f
+    drawRect(Color(0xFF8A5A30), Offset(cx - w / 2, footY - h), Size(w, h))
+    drawRect(Color(0xFF5A3A1E), Offset(cx - w / 2, footY - h), Size(w, h), style = Stroke(unit * 0.04f))
+    drawRect(Color(0xFF6E4524), Offset(cx - w * 0.42f, footY - h * 0.95f), Size(w * 0.84f, h * 0.3f))
+    if (full) {
+        val b = abs(sin(t * 6f)) * unit * 0.06f
+        drawCircle(Color(0xFFD9A066), unit * 0.14f, Offset(cx - unit * 0.12f, footY - h - b))
+        drawCircle(Color(0xFFA6E3C8), unit * 0.12f, Offset(cx + unit * 0.14f, footY - h - b * 0.6f))
+        // Rustling grass by the fence: something is on its way.
+        for (i in 0..4) {
+            val gx = cx + unit * (1.0f + i * 0.18f); val sway = sin(t * 14f + i) * unit * 0.08f
+            drawLine(Color(0xFF5E9A48), Offset(gx, footY - unit * 0.05f), Offset(gx + sway, footY - unit * 0.45f), strokeWidth = unit * 0.05f)
+        }
+    }
+}
+
+/** A Pen toy drawn in code, bottom-centred at (0,0), [w] pixels wide. Placeholder until assets/pen/<id>.webp. */
+private fun DrawScope.drawToy(id: String, w: Float, t: Float) {
+    val ink = Color(0xFF4A3024); val st = Stroke(w * 0.02f + 1f)
+    when (id) {
+        "hay_bed" -> {
+            drawOval(Color(0xFFE2C25E), Offset(-w / 2, -w * 0.28f), Size(w, w * 0.3f))
+            drawOval(Color(0xFFC9A13A), Offset(-w * 0.36f, -w * 0.24f), Size(w * 0.72f, w * 0.16f))
+            for (i in 0..8) { val x = -w * 0.4f + i * w * 0.1f; drawLine(Color(0xFFF2DA8A), Offset(x, -w * 0.05f), Offset(x + w * 0.05f, -w * 0.3f), strokeWidth = w * 0.012f) }
+            drawOval(ink, Offset(-w / 2, -w * 0.28f), Size(w, w * 0.3f), style = st)
+        }
+        "water_bowl" -> {
+            drawOval(Color(0xFF9AA3AD), Offset(-w / 2, -w * 0.34f), Size(w, w * 0.34f))
+            drawOval(Color(0xFF6FC3E8), Offset(-w * 0.4f, -w * 0.32f), Size(w * 0.8f, w * 0.16f))
+            drawOval(Color.White.copy(alpha = 0.5f), Offset(-w * 0.2f + sin(t * 2f) * w * 0.05f, -w * 0.29f), Size(w * 0.18f, w * 0.05f))
+            drawOval(ink, Offset(-w / 2, -w * 0.34f), Size(w, w * 0.34f), style = st)
+        }
+        "ball" -> {
+            val r = w / 2
+            rotate(t * 57f, Offset(0f, -r)) {
+                drawCircle(Color(0xFFE85A5A), r, Offset(0f, -r))
+                drawArc(Color.White, 0f, 180f, true, Offset(-r, -2 * r), Size(2 * r, 2 * r))
+                drawCircle(Color(0xFF5AA0E8), r * 0.25f, Offset(0f, -r))
+            }
+            drawCircle(ink, r, Offset(0f, -r), style = st)
+        }
+        "log_tunnel" -> {
+            val h = w * 0.36f
+            drawRect(Color(0xFF8C6A42), Offset(-w / 2 + h / 2, -h), Size(w - h, h))
+            drawOval(Color(0xFF8C6A42), Offset(-w / 2, -h), Size(h, h))
+            drawOval(Color(0xFFC9A877), Offset(w / 2 - h, -h), Size(h, h))
+            drawOval(Color(0xFF2A1A12), Offset(w / 2 - h * 0.82f, -h * 0.82f), Size(h * 0.64f, h * 0.64f))
+            drawLine(Color(0xFF6E4A2A), Offset(-w * 0.2f, -h * 0.7f), Offset(w * 0.1f, -h * 0.7f), strokeWidth = w * 0.015f)
+            drawRect(ink, Offset(-w / 2 + h / 2, -h), Size(w - h, h), style = st)
+        }
+        "flower_patch" -> {
+            drawOval(Color(0xFF6FAE52), Offset(-w / 2, -w * 0.14f), Size(w, w * 0.16f))
+            val cols = listOf(Color(0xFFFF8FB0), Color(0xFFFFE07A), Color(0xFFB9A6E8), Color.White, Color(0xFFFF8F6A))
+            for (i in 0..6) {
+                val x = -w * 0.4f + i * w * 0.13f; val y = -w * (0.14f + (i % 3) * 0.05f) + sin(t * 2f + i) * w * 0.01f
+                drawLine(Color(0xFF4E8A3A), Offset(x, -w * 0.04f), Offset(x, y), strokeWidth = w * 0.012f)
+                drawCircle(cols[i % cols.size], w * 0.035f, Offset(x, y))
+                drawCircle(Color(0xFFFFD45C), w * 0.012f, Offset(x, y))
+            }
+        }
+        "mushroom_stool" -> {
+            drawRect(Color(0xFFF2E6D0), Offset(-w * 0.18f, -w * 0.45f), Size(w * 0.36f, w * 0.45f))
+            drawArc(Color(0xFFD9483B), 180f, 180f, true, Offset(-w / 2, -w * 0.75f), Size(w, w * 0.6f))
+            for ((dx, dy) in listOf(-0.25f to -0.55f, 0.05f to -0.65f, 0.28f to -0.52f)) drawCircle(Color.White, w * 0.06f, Offset(w * dx, w * dy))
+            drawArc(ink, 180f, 180f, true, Offset(-w / 2, -w * 0.75f), Size(w, w * 0.6f), style = st)
+        }
+    }
+}
+
+private fun DrawScope.drawHeart(c: Offset, r: Float, col: Color) {
+    val p = Path().apply {
+        moveTo(c.x, c.y + r * 0.9f)
+        cubicTo(c.x - r * 1.6f, c.y - r * 0.2f, c.x - r * 0.7f, c.y - r * 1.3f, c.x, c.y - r * 0.4f)
+        cubicTo(c.x + r * 0.7f, c.y - r * 1.3f, c.x + r * 1.6f, c.y - r * 0.2f, c.x, c.y + r * 0.9f)
+        close()
+    }
+    drawPath(p, col)
+}
+
+private fun DrawScope.drawZ(c: Offset, s: Float, a: Float) {
+    val col = Color(0xFF4A3024).copy(alpha = a.coerceIn(0f, 1f) * 0.8f); val w = s * 0.25f
+    drawLine(col, Offset(c.x - s / 2, c.y - s / 2), Offset(c.x + s / 2, c.y - s / 2), strokeWidth = w)
+    drawLine(col, Offset(c.x + s / 2, c.y - s / 2), Offset(c.x - s / 2, c.y + s / 2), strokeWidth = w)
+    drawLine(col, Offset(c.x - s / 2, c.y + s / 2), Offset(c.x + s / 2, c.y + s / 2), strokeWidth = w)
 }
 
 /** The pen painting: two strips side by side, scaled to the screen's height and centred. */

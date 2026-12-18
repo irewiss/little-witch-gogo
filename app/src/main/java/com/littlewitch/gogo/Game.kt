@@ -196,17 +196,23 @@ object Game {
         // A critter for the Critter Pen: one at most per check-in, so each stays a small event.
         // A snack left in the pen always brings its critter; then the healthy day, a long walk, a long unbroken Study.
         var critter: Critter? = null
+        var rushSnacks = false
         if (!tutorial) {
             fun missing(list: List<Critter>) = list.filter { !save.hasCritter(it.id) }
             critter = save.penLure?.let { lure -> missing(Critters.all.filter { it.lure == lure }).firstOrNull() ?: missing(Critters.all).randomOrNull() }
                 ?: (if (7_000L in ms || 7_000L in missed) missing(listOf(Critters.healthy)).firstOrNull() else null)
                 ?: (if (steps >= QUICK_MAX && !pouicNew && Random.nextInt(100) < CRITTER_WALK_PCT) missing(Critters.all.filter { it.loc == target.id }).randomOrNull() else null)
                 ?: (if (studyDone && study.unbroken && studyMin >= 15 && Random.nextInt(100) < CRITTER_STUDY_PCT) missing(Critters.study).randomOrNull() else null)
+            // The starter rush: until the Pen holds Rush.RUSH critters, every real Study or short walk brings one.
+            val rush = save.critterCount() < Rush.RUSH && ((studyDone && studyMs >= Rush.STUDY_MS) || steps >= Rush.STEPS)
+            if (critter == null && rush) critter = Critters.next(save)
+            if (rush) { save.addSnack("moonmint_tea", 1); save.addSnack("acorn_cookie", Rush.SNACKS - 1); rushSnacks = true }
             if (save.penLure != null) save.penLure = null
             critter?.let { save.addCritter(it.id); xp += Xp.NEW_CRITTER }
         }
+        if (!tutorial) Away.addActive(save, studyMin, steps)
         save.xp = save.xp + xp
-        val gifts = payLevels(save)
+        val gifts = (if (rushSnacks) listOf("**${Rush.SNACKS} snacks** for your critters") else emptyList()) + payLevels(save)
         val levelAfter = save.level
         // The dialogue: the walk or study block, then news.
         val tokens = mapOf("steps" to "%,d".format(steps), "minutes" to studyMin.toString(), "place" to target.name,
@@ -289,6 +295,49 @@ object Game {
             }
             else -> { save.penLure = snack; "The ${r.name} is in the pen. A critter will come for it by your next Walk or Study!" }
         }
+    }
+
+    // ---- The Critter Pen (starter rush, 2026-12-18).
+    /** A snack left in the trough: the critter is decided and added now; the Pen shows it hopping in a moment later. */
+    fun lure(save: Save, snack: String): Critter? {
+        if (save.snacks(snack) <= 0) return null
+        val c = Critters.next(save, snack) ?: return null
+        save.addSnack(snack, -1)
+        save.addCritter(c.id)
+        save.xp = save.xp + Xp.NEW_CRITTER
+        save.addLog("A new critter", "${c.name} came for the ${Recipes.byId(snack)?.name ?: "snack"}")
+        return c
+    }
+
+    /** What feeding a critter did: hearts now, hearts needed, and a gift line (with the toy, if it was one). */
+    class Fed(val hearts: Int, val need: Int, val gift: String?, val toy: PenToy?)
+
+    fun feed(save: Save, critter: String, snack: String): Fed? {
+        if (save.snacks(snack) <= 0) return null
+        save.addSnack(snack, -1)
+        if (save.giftsToday() < Xp.GIFTS_A_DAY) save.xp = save.xp + Xp.GIFT
+        save.bumpGifts()
+        val gifts = save.critterGifts(critter)
+        val need = Rush.heartsFor(gifts)
+        val h = save.critterHearts(critter) + 1
+        if (h < need) { save.setCritterHearts(critter, h, gifts); return Fed(h, need, null, null) }
+        save.setCritterHearts(critter, 0, gifts + 1)
+        val name = Critters.byId(critter)?.name ?: "Your critter"
+        val toy = PenToys.all.filter { !save.hasToy(it.id) }.randomOrNull()
+        if (toy != null) { save.addToy(toy.id); return Fed(need, need, "$name brought you a **${toy.name}** for the Pen!", toy) }
+        val b = LinkedHashMap<String, Int>(); roll(walkTarget(save).materials, 3, b)
+        b.forEach { (k, v) -> save.add(k, v) }
+        return Fed(need, need, "$name brought you ${findsText(b)}!", null)
+    }
+
+    /** The Pen's first visit: one critter waiting, snacks and toys to start with, and Pouic's basket for home. */
+    fun penStarter(save: Save): Critter? {
+        if (save.penStarter) return null
+        save.penStarter = true
+        save.addSnack("moonmint_tea", 3); save.addSnack("acorn_cookie", 2)
+        PenToys.starter.forEach { save.addToy(it) }
+        if (!save.made("pouic_basket")) save.addFurniture("pouic_basket")
+        return Critters.next(save)?.also { save.addCritter(it.id); save.xp = save.xp + Xp.NEW_CRITTER }
     }
 
     // ---- Crafting.
