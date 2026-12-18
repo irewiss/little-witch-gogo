@@ -11,7 +11,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
- * The game's background music (Raphael, 2026-12-18): his title track loops from the title screen through the whole
+ * The game's background music (Raphael, 2026-12-18): his title track "The Witch Lullaby" loops from the title screen through the whole
  * game until there are more songs. One player for the whole app, so the song runs on from the title into the game
  * without restarting. MainActivity says how loud it should be ([to]); it fades there, and it pauses (keeping its
  * place in the song) whenever it reaches silence: in the background, under the prologue (which has its own music),
@@ -49,7 +49,7 @@ object Music {
         job?.cancel()
         if (master < 0f) master = Prologue.music(ctx)
         if (level > 0f && mp == null) mp = runCatching {
-            MediaPlayer.create(ctx.applicationContext, R.raw.music_title)?.apply { isLooping = true; setVolume(0f, 0f) }
+            MediaPlayer.create(ctx.applicationContext, R.raw.music_witch_lullaby)?.apply { isLooping = true; setVolume(0f, 0f) }
         }.getOrNull()
         val m = mp ?: return
         job = scope.launch {
