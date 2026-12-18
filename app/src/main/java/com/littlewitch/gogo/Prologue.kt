@@ -486,6 +486,8 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
         // Raphael (build 405+): a crescendo, near-silent at first, reaching that -30 % ceiling just before the cut.
         audio.set("erupt", R.raw.pro_sfx_eruption, 0.02f, 60, loop = false)
         audio.set("rumble", R.raw.pro_amb_rumble, 0.02f, 60)
+        // Raphael's crowd panic, under everything at about 38 %, rising with the rest.
+        audio.set("panic", R.raw.pro_sfx_panic, 0.01f, 60, loop = false)
         scope.launch { pan.animateTo(1f, tween(9000, easing = FastOutSlowInEasing)) }
         scope.launch { val steps = 100; for (i in 1..steps) { delay(40); black = 1f - i / steps.toFloat() }; black = 0f }
         val t0 = System.currentTimeMillis()
@@ -501,6 +503,7 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
             val grow = 0.03f + 0.97f * lin * lin
             audio.now("erupt", 0.9f * 0.7f * grow)
             audio.now("rumble", 0.7f * grow)
+            audio.now("panic", 0.38f * grow)
             shake.snapTo(with(density) { (9f * grow * 0.3f).dp.toPx() })
             if (t >= nextBuzz) { buzz(ctx, 60 + (grow * 140).toLong(), ((40 + grow * 215) * 0.75f).roundToInt()); nextBuzz = t + (900 - grow * 500).toLong() }
             delay(70)
