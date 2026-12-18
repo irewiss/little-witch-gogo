@@ -888,7 +888,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                                 Triple("Album", R.drawable.ui_ic_grimoire) { menuOpen = false; panel = "album" },
                                 Triple("Journal", R.drawable.ui_ic_quill) { menuOpen = false; panel = "journal" },
                                 Triple("Settings", R.drawable.ui_ic_settings) { menuOpen = false; panel = "settings" },
-                                Triple("Pen", R.drawable.item_snail_shell) { menuOpen = false; gMark("pen"); panel = "pen" },
+                                Triple("Pen", R.drawable.ui_ic_pen) { menuOpen = false; gMark("pen"); panel = "pen" },
                             )
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 items.chunked(3).forEachIndexed { r, row ->
@@ -1051,6 +1051,12 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 else if (quarter == 4) { Sfx.play(R.raw.sfx_wake, 0.5f); leyBurst = true; leyPulse.snapTo(1.6f); leyPulse.animateTo(0f, tween(900)) }
             }
             val sparkT by rememberInfiniteTransition(label = "leySpark").animateFloat(0f, 1f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "leySpark")
+            // The Critter Pen, always one tap away (Raphael, 2026-12-18): above the Ley chip, bottom left. It glows with a
+            // red dot while something waits there (its first visit, a toy to place).
+            if (tut >= Tutorial.DONE && !decorate) Box(Modifier.align(Alignment.BottomStart).safe().padding(start = 14.dp, bottom = 56.dp).spot("penbtn")) {
+                if (penNews()) Glow()
+                Medallion(R.drawable.ui_ic_pen, "Pen", size = 66.dp, dot = penNews()) { menuOpen = false; gMark("pen"); panel = "pen" }
+            }
             // Slim corner chip: it must never cover the magic circle's runes (Raphael, 2026-12-15).
             Column(Modifier.align(Alignment.BottomStart).safe().padding(start = 12.dp, bottom = 8.dp)
                 .graphicsLayer { val p = 1f + 0.06f * leyPulse.value; scaleX = zoom * p; scaleY = zoom * p; transformOrigin = TransformOrigin(0f, 1f) }.spot("ley")
@@ -1224,10 +1230,9 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 GL("desk", listOf("My **study desk** starts a **Study** of 5 to 60 minutes.", "→ Tap the desk."),
                     if (!decorate && !gSeen("desk") && !menuOpen) deskHole else null, Alignment.TopStart, oval = true),
                 // The Critter Pen (starter rush, 2026-12-18): taught once the tour is done, or as soon as a critter waits there.
-                GL("pen0", listOf("I have a surprise for you!", "Little creatures came to live near my Atelier.", "→ Open the menu."),
-                    if (!decorate && !menuOpen && !gSeen("pen") && (gSeen("decorate") || save.critterCount() > 0)) pad(guideSpots["menutab"]) else null, Alignment.CenterStart),
-                GL("pen", listOf("They live in my **Critter Pen**.", "→ Tap the Pen."),
-                    if (!decorate && menuOpen && !gSeen("pen") && (gSeen("decorate") || save.critterCount() > 0)) pad(guideSpots["pen"]) else null, Alignment.CenterStart),
+                GL("pen0", listOf("I have a surprise for you!", "Little creatures called **critters** came to live near my Atelier.",
+                    "They live in my **Critter Pen**. This button opens it, any time.", "→ Tap the Pen."),
+                    if (!decorate && !menuOpen && !gSeen("pen") && (gSeen("decorate") || save.critterCount() > 0)) pad(guideSpots["penbtn"]) else null, Alignment.TopStart),
             )
             // A NEW lesson waits for: no Study, the end of the quiet beat, no snack bubble. The one already on screen stays.
             lessons.firstOrNull { it.hole != null && ((study.state == Study.State.NONE && !quiet && gift == null) || (it.id == lessonOn && !it.handsOff)) }?.let { l ->
