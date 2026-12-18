@@ -388,7 +388,8 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
     val shake = remember { Animatable(0f) }
     var flashA by remember { mutableFloatStateOf(0f) }
     var flashing by remember { mutableStateOf(false) }
-    var glitch by remember { mutableIntStateOf(0) }  // > 0: the screen "goes wrong" this frame (the number seeds the tears)  // the grey flash is playing: no tap or Auto moves on until it ends
+    var glitch by remember { mutableIntStateOf(0) }
+    var glitchSoft by remember { mutableStateOf(false) }  // the opening cinematic: tears in the close-up itself, gentler  // > 0: the screen "goes wrong" this frame (the number seeds the tears)  // the grey flash is playing: no tap or Auto moves on until it ends
     var grey by remember { mutableStateOf<List<ImageBitmap>>(emptyList()) }
     var glass by remember { mutableStateOf<ImageBitmap?>(null) }
     var black by remember { mutableFloatStateOf(0f) }
@@ -496,6 +497,39 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
         setSlot(true, face, false)
         delay(400)  // let the sound settle back before the line can move on
         flashing = false
+    }
+
+    /** After the cold open (Raphael 2026-12-18): a locked cinematic, about 6 s. First Encounter fades out as the Red
+     *  Crystal's rumble rises; short, soft glitches in the close-up, closer together and longer each time, each with a
+     *  quiet CRT buzz and a tick; then everything stops dead for the hard cut to the running CG. */
+    suspend fun cinematic() {
+        speaker = null
+        val total = 6000L
+        audio.level("music", 0f, 5600)
+        audio.set("influence", R.raw.pro_sfx_influence_long, 0.01f, 60, loop = false)
+        val bursts = listOf(1800L to 60L, 3100L to 80L, 4100L to 110L, 4800L to 150L, 5400L to 230L)
+        var next = 0
+        glitchSoft = true
+        val t0 = System.currentTimeMillis()
+        try {
+            while (true) {
+                val t = System.currentTimeMillis() - t0
+                if (t > total) break
+                val lin = (t / total.toFloat()).coerceIn(0f, 1f)
+                audio.now("influence", 0.75f * (0.02f + 0.98f * lin * lin))
+                if (next < bursts.size && t >= bursts[next].first) {
+                    val (_, len) = bursts[next]; next++
+                    audio.sfx(if (len > 100) R.raw.pro_sfx_buzz_b else R.raw.pro_sfx_buzz_a, 0.2f + 0.3f * lin)
+                    view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                    val end = t + len
+                    while (System.currentTimeMillis() - t0 < end) { glitch = 1 + (Math.random() * 9999).toInt(); delay(40) }
+                    glitch = 0
+                } else delay(40)
+            }
+        } finally {
+            glitch = 0; glitchSoft = false
+            audio.set("influence", null, fadeMs = 60)
+        }
     }
 
     /** The dream comes apart: silence, the glass breaks twice, black, the eruption pans down, black, 2 s of silence. */
@@ -618,6 +652,7 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
                 is PStep.Sfx -> if (!skipping) audio.sfx(s.res, s.vol)
                 is PStep.Sound -> if (!skipping) audio.once(s.res, s.vol)
                 is PStep.Wait -> if (!skipping) delay(s.ms)
+                is PStep.Cinematic -> if (skipping) audio.set("music", null, fadeMs = 300) else cinematic()
                 is PStep.FadeIn -> if (skipping) black = 0f else {
                     val steps = max(1, s.ms / 30)
                     for (k in 1..steps) { delay(30); black = 1f - k / steps.toFloat() }
@@ -676,7 +711,7 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
         while (j >= 0) {
             when (Prologue.resolve(ctx, script[j])) {
                 is PStep.Say, is PStep.Letter -> return j
-                is PStep.Runes, is PStep.Search, is PStep.Give, is PStep.Name, is PStep.Choice, is PStep.Exit, is PStep.Breakdown -> return -1
+                is PStep.Runes, is PStep.Search, is PStep.Give, is PStep.Name, is PStep.Choice, is PStep.Exit, is PStep.Breakdown, is PStep.Cinematic -> return -1
                 else -> j--
             }
         }
@@ -757,18 +792,20 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
             else solid(bgName, bgIn.value)
             if (flashA > 0f && grey.isNotEmpty()) drawCover(grey, flashA)
             // The screen "goes wrong" with each buzz: torn bands slide sideways, the colours split, scanlines.
-            if (glitch > 0 && flashA > 0f && grey.isNotEmpty()) {
+            val gImg = if (glitchSoft) bg else grey
+            if (glitch > 0 && (glitchSoft || flashA > 0f) && gImg.isNotEmpty()) {
                 val rng = java.util.Random(glitch.toLong())
-                drawCover(grey, 0.35f, ColorFilter.tint(Color(0xFFFF3030), BlendMode.Modulate), zoom = 1.01f)
-                repeat(5) {
+                val k = if (glitchSoft) 0.55f else 1f
+                drawCover(gImg, 0.35f * k, ColorFilter.tint(Color(0xFFFF3030), BlendMode.Modulate), zoom = 1.01f)
+                repeat(if (glitchSoft) 3 else 5) {
                     val y0 = rng.nextFloat() * size.height
                     val bh = (8 + rng.nextInt(50)).dp.toPx()
-                    val dx = ((if (rng.nextBoolean()) 1 else -1) * (10 + rng.nextInt(34))).dp.toPx()
-                    clipRect(0f, y0, size.width, y0 + bh) { translate(left = dx) { drawCover(grey) } }
+                    val dx = ((if (rng.nextBoolean()) 1 else -1) * (10 + rng.nextInt(34)) * k).dp.toPx()
+                    clipRect(0f, y0, size.width, y0 + bh) { translate(left = dx) { drawCover(gImg) } }
                 }
-                translate(left = 5.dp.toPx()) { drawCover(grey, 0.3f, ColorFilter.tint(Color(0xFF30FFFF), BlendMode.Modulate)) }
+                translate(left = 5.dp.toPx() * k) { drawCover(gImg, 0.3f * k, ColorFilter.tint(Color(0xFF30FFFF), BlendMode.Modulate)) }
                 val step = 4.dp.toPx(); var y = 0f
-                while (y < size.height) { drawRect(Color.Black.copy(alpha = 0.22f), Offset(0f, y), Size(size.width, 1.dp.toPx())); y += step }
+                while (y < size.height) { drawRect(Color.Black.copy(alpha = 0.22f * k), Offset(0f, y), Size(size.width, 1.dp.toPx())); y += step }
             }
             // A dark vignette closes in with the grey flash.
             if (flashA > 0f) drawRect(androidx.compose.ui.graphics.Brush.radialGradient(
