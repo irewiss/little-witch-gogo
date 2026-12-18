@@ -24,6 +24,10 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.res.imageResource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -147,6 +151,13 @@ object Prologue {
 
     /** Start over (Settings): the prologue plays again. */
     fun reset(ctx: Context) = prefs(ctx).edit().clear().apply()
+
+    /** The player's answer at a choice (-1 = not picked yet). Cleared with the rest on Start over. */
+    fun choice(ctx: Context, id: String) = prefs(ctx).getInt("choice_$id", -1)
+    fun setChoice(ctx: Context, id: String, v: Int) = prefs(ctx).edit().putInt("choice_$id", v).apply()
+
+    /** A step as it plays: an [PStep.If] becomes its line or nothing. */
+    fun resolve(ctx: Context, s: PStep): PStep = if (s is PStep.If) { if (choice(ctx, s.id) == s.option) s.step else PStep.Wait(0) } else s
 }
 
 /** Baku's handwriting for the letter (Kalam, SIL Open Font License). */
@@ -528,7 +539,7 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
         var lastBg: PStep.Bg? = null
         var l: String? = null; var r: String? = null; var dr = 0f; var exited = false
         for (j in 0 until start) {
-            when (val s = script[j]) {
+            when (val s = Prologue.resolve(ctx, script[j])) {
                 is PStep.Bg -> { lastBg = s; exited = false }
                 is PStep.Music -> music = s
                 is PStep.Loop -> loops[s.key] = s
@@ -554,7 +565,7 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
         var i = start
         while (i < script.size) {
             stepAt = i
-            when (val s = script[i]) {
+            when (val s = Prologue.resolve(ctx, script[i])) {
                 is PStep.Bg -> setBg(s, skipping)
                 is PStep.Music -> audio.set("music", s.res, s.vol, if (skipping) 300 else s.fadeMs)
                 is PStep.Loop -> audio.set(s.key, s.res, s.vol, if (skipping) 300 else s.fadeMs)
@@ -594,7 +605,7 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
                     if (skipping) log.add(false to s.text)
                     else { Prologue.markRead(ctx, i); if (i > readMax) readMax = i; Prologue.saveAt(ctx, i); drainTaps(); stop = s; audio.sfx(R.raw.pro_sfx_page, 0.6f); go.receive(); stop = null }
                 }
-                is PStep.Runes, is PStep.Search, is PStep.Give, is PStep.Name -> {
+                is PStep.Runes, is PStep.Search, is PStep.Give, is PStep.Name, is PStep.Choice -> {
                     skipping = false; speaker = null
                     Prologue.saveAt(ctx, i); drainTaps(); stop = s; go.receive(); stop = null
                 }
@@ -613,9 +624,9 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
     fun backTarget(): Int {
         var j = stepAt - 1
         while (j >= 0) {
-            when (script[j]) {
+            when (Prologue.resolve(ctx, script[j])) {
                 is PStep.Say, is PStep.Letter -> return j
-                is PStep.Runes, is PStep.Search, is PStep.Give, is PStep.Name, is PStep.Exit, is PStep.Breakdown -> return -1
+                is PStep.Runes, is PStep.Search, is PStep.Give, is PStep.Name, is PStep.Choice, is PStep.Exit, is PStep.Breakdown -> return -1
                 else -> j--
             }
         }
@@ -733,6 +744,15 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
                 Sfx.play(R.raw.sfx_wake, 0.6f); view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
                 log.add(true to name)
                 advance()
+            }
+            is PStep.Choice -> {
+                val c = stop as PStep.Choice
+                ChoiceBars(c.options) { k ->
+                    Prologue.setChoice(ctx, c.id, k)
+                    log.add(true to c.options[k])
+                    Sfx.play(R.raw.sfx_page1, 0.5f * audio.soundK); view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
+                    advance()
+                }
             }
             else -> {}
         }
@@ -1129,6 +1149,33 @@ private fun VnSettings(speed: Int, music: Float, sound: Float, onSpeed: (Int) ->
                     thumbColor = Kit.Gold, activeTrackColor = Kit.Gold, inactiveTrackColor = Kit.Cream.copy(alpha = 0.25f)))
             }
             KitImageButton(R.drawable.kit_btn_close, "Close", 42.dp, Modifier.align(Alignment.TopEnd).offset(x = 8.dp, y = (-8).dp)) { onClose() }
+        }
+    }
+}
+
+
+/** The player's answers, stacked in the middle of the screen (the VN standard), each a kit bar that lights under the finger. */
+@Composable
+private fun ChoiceBars(options: List<String>, onPick: (Int) -> Unit) {
+    val dark = ImageBitmap.imageResource(R.drawable.kit_bar_dark2)
+    val lit = ImageBitmap.imageResource(R.drawable.kit_bar_lit)
+    val inA = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { inA.animateTo(1f, tween(450, easing = FastOutSlowInEasing)) }
+    var picked by remember { mutableIntStateOf(-1) }
+    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f * inA.value)), contentAlignment = Alignment.Center) {
+        Column(Modifier.widthIn(max = 520.dp).fillMaxWidth(0.7f).graphicsLayer { alpha = inA.value; translationY = (1f - inA.value) * 24.dp.toPx() },
+            verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            options.forEachIndexed { k, text ->
+                val src = remember { MutableInteractionSource() }
+                val pressed by src.collectIsPressedAsState()
+                val on = pressed || picked == k
+                Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).drawBehind { drawBar(if (on) lit else dark) }
+                    .clickable(interactionSource = src, indication = null) { if (picked < 0) { picked = k; onPick(k) } }
+                    .padding(start = 40.dp, end = 30.dp, top = 8.dp, bottom = 8.dp), contentAlignment = Alignment.Center) {
+                    Text(text, color = if (on) Kit.Plum else Kit.Gold, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
+                        fontSize = tsp(20), lineHeight = tsp(23), textAlign = TextAlign.Center)
+                }
+            }
         }
     }
 }

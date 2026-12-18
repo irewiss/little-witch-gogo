@@ -36,6 +36,10 @@ sealed class PStep {
      *  (italics in a softer lavender, the VN convention; the name plate stays hers). */
     data class Say(val who: String?, val text: String, val face: String? = null, val loud: Boolean = false,
                    val flash: Boolean = false, val thought: Boolean = false) : PStep()
+    /** The player picks one answer (saved under [id]); the answer is the player's own words, shown in the log. */
+    data class Choice(val id: String, val options: List<String>) : PStep()
+    /** [step] plays only if the player picked [option] at the choice [id]. */
+    data class If(val id: String, val option: Int, val step: Say) : PStep()
     /** One paragraph of Baku's letter on the letter page. */
     data class Letter(val text: String, val signature: Boolean = false) : PStep()
     /** The dream circle: the rune mini-game. */
@@ -114,7 +118,10 @@ object PrologueScript {
         g("Ah, here we go... Oh, by the way, my name is Kokone, but everyone calls me Gogo! Nice to meet you!", "gogo_23"),
         // Bakery dialogue (Raphael).
         baku("Why are you late again?", "baku_04"),
-        g("I'm sorry, Dad!", "gogo_23"),
+        // Choices 1-5 (Raphael approved 2026-12-18). In 1-3 the player picks what Gogo says; in 4-5 the player answers her.
+        PStep.Choice("late", listOf("I'm sorry, Dad!", "I'm not late, the sun came up early!")),
+        PStep.If("late", 0, g("I'm sorry, Dad!", "gogo_23")),
+        PStep.If("late", 1, g("I'm not late, the sun came up early!", "gogo_13")),
         baku("You know that...", "baku_04"),
         g("Yes, yes! YES! You can't do good if you do late!", "gogo_23"),
         baku("That's not what I was going to say.", "baku_01"),
@@ -122,6 +129,8 @@ object PrologueScript {
         baku("No. I was going to say that I've always been okay with you becoming an apprentice,", "baku_02"),
         baku("but until you become a real apprentice, we still need you at the bakery!", "baku_02"),
         baku("Now, please go and open the shop before I change my mind!", "baku_03"),
+        PStep.Choice("bun", listOf("Grab a bun on the way out.", "Run straight out.")),
+        PStep.If("bun", 0, g("Just one! I'll eat it on the way!", "gogo_13")),
         PStep.Sfx(R.raw.pro_sfx_stairs, 0.8f),
         PStep.Say("Gogo", "I'm going, I'm going, I'm goooone!...", face = "gogo_24", flash = true),
         PStep.Exit,
@@ -142,6 +151,10 @@ object PrologueScript {
         g("I know. I just did not want it to break while I was not there to help.", "gogo_13"),
         amasu("I know you have a gift for potions, but fixing a circle's runes is a totally different thing!", "amasu_01"),
         amasu("Next year you must choose your speciality, and choose it carefully.", "amasu_03"),
+        PStep.Choice("speciality", listOf("Potions, then. At least I already know where every jar is.",
+            "Magic circles. If I can repair this broken one, I can repair any of them.")),
+        PStep.If("speciality", 0, g("Potions, then. At least I already know where every jar is.", "gogo_13")),
+        PStep.If("speciality", 1, g("Magic circles. If I can repair this broken one, I can repair any of them.", "gogo_01")),
         amasu("A good witch has a mind that is sharp like a wand, and clear like tea after the leaves have sunk to the bottom.", "amasu_04"),
         g("So I should drink more tea?", "gogo_04"),
         amasu("You already do. That is a good start.", "amasu_02"),
@@ -227,6 +240,9 @@ object PrologueScript {
         PStep.Music(R.raw.pro_music_cold, 0.3f, 4000),
         PStep.Loop("wind", R.raw.pro_amb_wind, WIND * 0.4f, 3000),
         g("I'm sorry you had to see all this. It's the after effects of the Red Crystal.", "gogo_08"),
+        PStep.Choice("okay", listOf("It's okay. Are you all right?", "What happened to this place?")),
+        PStep.If("okay", 0, g("I think so. Thank you for asking.", "gogo_08")),
+        PStep.If("okay", 1, g("I'll tell you everything, I promise. Let me start with something easier.", "gogo_08")),
         g("My name is Kokone, but everyone calls me Gogo.", "gogo_11"),
         g("What's your name?", "gogo_11"),
         PStep.Name,
@@ -245,6 +261,9 @@ object PrologueScript {
         g("it was as if... As if the entire world had gone silent.", "gogo_08"),
         g("Wait, before I tell you more, we have to try and fix this place and put it back together.", "gogo_11"),
         g("I can barely see my own feet in this place! Can you help me?", "gogo_11"),
+        // Raphael's choice 5 (2026-12-18): only B gets a reply from Gogo.
+        PStep.Choice("help", listOf("Of course. Where do we start?", "I don't feel like I have a choice. Do I?")),
+        PStep.If("help", 1, g("Not really, no. But thank you.", "gogo_11")),
     )
 
     /** Every image the script names (for a missing-asset check). */
