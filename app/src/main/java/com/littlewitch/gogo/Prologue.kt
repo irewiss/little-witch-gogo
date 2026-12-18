@@ -194,7 +194,7 @@ private class ProAudio(private val ctx: Context, private val scope: CoroutineSco
     }
 
     /** Sets [key] to [res] at [vol] over [fadeMs]; null fades it out. */
-    fun set(key: String, res: Int?, vol: Float = 0.6f, fadeMs: Int = 1200, loop: Boolean = true) {
+    fun set(key: String, res: Int?, vol: Float = 0.6f, fadeMs: Int = 1200, loop: Boolean = true, anyStart: Boolean = false) {
         val t = tracks[key]
         if (res == null) { if (t != null) { tracks.remove(key); ramp(t, 0f, fadeMs, release = true) }; return }
         if (t != null && t.res == res) { ramp(t, vol, fadeMs); return }
@@ -203,6 +203,7 @@ private class ProAudio(private val ctx: Context, private val scope: CoroutineSco
         all += mp
         mp.isLooping = loop
         mp.setVolume(0f, 0f)
+        if (anyStart) runCatching { mp.seekTo((Math.random() * mp.duration).toInt()) }
         if (!paused) mp.start()
         val nt = Track(res, mp)
         tracks[key] = nt
@@ -640,7 +641,11 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
         val p = sayParsed ?: return@LaunchedEffect
         if (curSay?.loud == true) { shown = p.first.length; return@LaunchedEffect }
         val ms = when (speed) { 0 -> 48L; 2 -> 12L; else -> 28L }
-        while (shown < p.first.length) { delay(ms); shown++ }
+        // Raphael's pencil scratch while the text writes itself: higher and quicker for Gogo, lower for the others.
+        val blip = when (curSay?.who) { null -> R.raw.pro_blip_narr; "Gogo" -> R.raw.pro_blip_gogo; else -> R.raw.pro_blip_other }
+        if (!skipping) audio.set("blip", blip, 0.28f, 60, anyStart = true)
+        try { while (shown < p.first.length) { delay(ms); shown++ } }
+        finally { audio.set("blip", null, 0f, 90) }
     }
     fun tapLine() {
         val p = sayParsed ?: return
