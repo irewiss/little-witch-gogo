@@ -104,7 +104,7 @@ private val LeyCore = Color(0xFFE2FFEE)
 private val FireflyGlow = Color(0xFFD8FF6A)
 private val FireflyCore = Color(0xFFFFFFE0)
 private val RingGold = Color(0xFFFFD45A)
-private const val MAX_ZOOM = 3f
+private const val MAX_ZOOM = 4f  // was 3 (Raphael 2026-12-18: zoom in more)
 
 private class MapLayout(screen: Size) {
     val scale = max(screen.width / Atlas.MAP_W, screen.height / Atlas.MAP_H)
@@ -189,7 +189,8 @@ private fun DrawScope.leyLine(pts: List<Offset>, k: Float, pulse: Float, zoom: F
  * Ley lines end at the town's centre and are drawn first, so the medallion always covers the line's end: the line
  * looks plugged into its gold ring at any zoom.
  */
-private fun DrawScope.townR(k: Float, zoom: Float) = min(max(38f * k, 17f * k * zoom), 0.22f * size.minDimension)
+// Town medallions +20 % (Raphael 2026-12-18); Mouhtsue and Kamouhnarimon, the closest pair (103 map px), still clear each other.
+private fun DrawScope.townR(k: Float, zoom: Float) = min(max(46f * k, 20.5f * k * zoom), 0.26f * size.minDimension)
 
 private val GreyTown = androidx.compose.ui.graphics.ColorFilter.colorMatrix(androidx.compose.ui.graphics.ColorMatrix().apply { setToSaturation(0.15f) })
 
@@ -361,7 +362,7 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
                     Canvas(Modifier.fillMaxSize()) {
                         val pulse = 0.5f + 0.5f * sin(t * 2.2f)
                         // In the small live view the line is drawn bolder so it reads at that size.
-                        val lw = if (live != null) 1.7f else 1f
+                        val lw = if (live != null) 2.6f else 1f  // 1.7 read too thin (Raphael 2026-12-18)
                         val routeDown = live != null && next != null &&
                             route(ml, leyOrigin(next, reached).id, next.id, 1f).let { it.size > 1 && it[minOf(it.size - 1, 6)].y > it[0].y }
                         reached.filter { it.id != World.HOME.id }.forEach { l ->

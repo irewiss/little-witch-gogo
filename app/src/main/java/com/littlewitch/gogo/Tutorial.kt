@@ -21,8 +21,8 @@ object Tutorial {
     /** Mouhtsue is reached at the end of the tutorial. */
     val ARRIVAL: Loc get() = World.MOUHTSUE
 
-    /** The second tutorial Study: one minute. */
-    const val STUDY2_S = 60
+    /** The second tutorial Study: 30 s (Raphael 2026-12-18: a minute was boring). */
+    const val STUDY2_S = 30
 
     fun text(step: Int): List<String>? = when (step) {
         STUDY -> listOf(
@@ -40,9 +40,10 @@ object Tutorial {
             "The **Glowing Cave** is open!",
             // The ley line is taught here, the first time it matters: this Study grows it, and the small map top right
             // shows it growing (Raphael, 2026-12-16: not in the first Study's result). One fact per line.
-            "A **ley line** is a magic path to another town.",
-            "When Gogo studies, the **ley line** to **Mouhtsue** grows.",
-            "→ Put your phone down for 1 minute.",
+            // Raphael's wording (2026-12-18); "towns" is the game's word for his "cities".
+            "A **ley line** is a magic path.",
+            "By **studying** (leaving your phone untouched), you will help Gogo find a path to nearby towns!",
+            "→ Put your phone down for 30 seconds.",
         )
         else -> null
     }

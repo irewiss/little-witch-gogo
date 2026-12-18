@@ -280,7 +280,7 @@ private fun KitAnswer(text: String, onClick: () -> Unit) {
     val pressed by src.collectIsPressedAsState()
     Box(Modifier.fillMaxWidth().heightIn(min = 42.dp).drawBehind { drawBar(if (pressed) lit else dark) }
         .clickable(interactionSource = src, indication = null, onClick = debounced(onClick))
-        .padding(start = 40.dp, end = 30.dp, top = 6.dp, bottom = 6.dp), contentAlignment = Alignment.CenterStart) {
+        .padding(start = 50.dp, end = 44.dp, top = 6.dp, bottom = 6.dp), contentAlignment = Alignment.CenterStart) {
         Text(text, color = if (pressed) Kit.Plum else Kit.Gold, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(20), lineHeight = tsp(23))
     }
 }

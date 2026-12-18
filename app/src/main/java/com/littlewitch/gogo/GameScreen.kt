@@ -1,5 +1,10 @@
 package com.littlewitch.gogo
 
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.ui.draw.scale
 import android.Manifest
 import android.os.Build
 import android.app.Activity
@@ -1022,9 +1027,20 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             val chipAnim = remember(chipId, charging) { Animatable(if (chipFresh || charging) 0f else rawFrac) }
             LaunchedEffect(chipId, rawFrac) { if (growing) chipAnim.snapTo(rawFrac) else chipAnim.animateTo(rawFrac, tween(if (charging) 1_000 else 700, easing = LinearEasing)); chipFresh = false }
             val zoom by animateFloatAsState(if (chargeDemo) 1.6f else 1f, tween(700), label = "leyZoom")
+            // Feel pass while the tutorial Study grows the ley line (Raphael 2026-12-18: the wait felt dead): a soft
+            // chime and a pop at each quarter, a glowing spark riding the fill, a chime and sparkles when it is full.
+            // No haptics here: the player was just told to leave the phone alone, and a buzz could read as a jolt.
+            val leyPulse = remember { Animatable(0f) }
+            var leyBurst by remember { mutableStateOf(false) }
+            val quarter = if (growing) (rawFrac * 4f).toInt().coerceIn(0, 4) else -1
+            LaunchedEffect(quarter) {
+                if (quarter in 1..3) { Sfx.play(R.raw.sfx_tap, 0.35f); leyPulse.snapTo(1f); leyPulse.animateTo(0f, tween(500)) }
+                else if (quarter == 4) { Sfx.play(R.raw.sfx_wake, 0.5f); leyBurst = true; leyPulse.snapTo(1.6f); leyPulse.animateTo(0f, tween(900)) }
+            }
+            val sparkT by rememberInfiniteTransition(label = "leySpark").animateFloat(0f, 1f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "leySpark")
             // Slim corner chip: it must never cover the magic circle's runes (Raphael, 2026-12-15).
             Column(Modifier.align(Alignment.BottomStart).safe().padding(start = 12.dp, bottom = 8.dp)
-                .graphicsLayer { scaleX = zoom; scaleY = zoom; transformOrigin = TransformOrigin(0f, 1f) }.spot("ley")
+                .graphicsLayer { val p = 1f + 0.06f * leyPulse.value; scaleX = zoom * p; scaleY = zoom * p; transformOrigin = TransformOrigin(0f, 1f) }.spot("ley")
                 .width(190.dp).clip(RoundedCornerShape(10.dp))
                 .background(KitInk).border(1.5.dp, HudGoldLine, RoundedCornerShape(10.dp))
                 // Not during the tutorial: it opened the Map, and its notice about walking, in the middle of the first
@@ -1033,7 +1049,16 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 .padding(horizontal = 8.dp, vertical = 4.dp)) {
                 Text(if (charging) "Ley energy → Magic circle" else if (nx != null) "Ley energy → ${nx.name}" else "Ley lines complete", color = Kit.Cream, maxLines = 1,
                     fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                GoldBar(chipAnim.value, BarColor.TEAL, height = 6.dp)
+                Box {
+                    GoldBar(chipAnim.value, BarColor.TEAL, height = 6.dp)
+                    if (growing && chipAnim.value in 0.01f..0.995f) Canvas(Modifier.matchParentSize()) {
+                        // The spark at the tip of the fill.
+                        val x = size.width * chipAnim.value; val c = Offset(x, size.height / 2f)
+                        val r = size.height * (1.3f + 0.5f * sparkT)
+                        drawCircle(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.95f), Turquoise.copy(alpha = 0.6f), Color.Transparent), c, r * 2f), r * 2f, c)
+                    }
+                    if (leyBurst) SparkBurst(Modifier.matchParentSize().scale(1f, 8f), count = 16) { leyBurst = false }
+                }
             }
         }
 
