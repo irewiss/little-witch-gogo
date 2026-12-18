@@ -527,18 +527,20 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
         audio.set("rumble", R.raw.pro_amb_rumble, 0.02f, 60)
         // Raphael's crowd panic, under everything at about 38 %, rising with the rest.
         audio.set("panic", R.raw.pro_sfx_panic, 0.01f, 60, loop = false)
-        scope.launch { pan.animateTo(1f, tween(9000, easing = FastOutSlowInEasing)) }
-        scope.launch { val steps = 100; for (i in 1..steps) { delay(40); black = 1f - i / steps.toFloat() }; black = 0f }
+        // Raphael (2026-12-18): much slower, an 8 s fade in from black, 12 s in all before the cut.
+        val total = 12000L
+        scope.launch { pan.animateTo(1f, tween(total.toInt(), easing = FastOutSlowInEasing)) }
+        scope.launch { val steps = 200; for (i in 1..steps) { delay(40); black = 1f - i / steps.toFloat() }; black = 0f }
         val t0 = System.currentTimeMillis()
         var nextBuzz = 0L
         var cymbal = false
         while (true) {
             val t = System.currentTimeMillis() - t0
-            if (t > 9000) break
+            if (t > total) break
             // Raphael's reverse cymbal (trimmed to start at its first sound): its swell peaks 3.75 s in, on the cut.
-            if (!cymbal && t >= 9000 - 3750) { cymbal = true; audio.once(R.raw.pro_sfx_cut, 0.9f) }
+            if (!cymbal && t >= total - 3750) { cymbal = true; audio.once(R.raw.pro_sfx_cut, 0.9f) }
             // Ease-in curve: the ear hears volume on a log scale, so a squared ramp feels like a steady swell.
-            val lin = (t / 8700f).coerceIn(0f, 1f)
+            val lin = (t / (total - 300f)).coerceIn(0f, 1f)
             val grow = 0.03f + 0.97f * lin * lin
             audio.now("erupt", 0.9f * 0.7f * grow)
             audio.now("rumble", 0.7f * grow)
