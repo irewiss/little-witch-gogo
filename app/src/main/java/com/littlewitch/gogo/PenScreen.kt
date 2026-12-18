@@ -278,7 +278,9 @@ fun PenScreen(save: Save, ver: Int, onChanged: () -> Unit, onClose: () -> Unit) 
                     }
                 }
                 roamers.forEach { r ->
-                    list += D(r.y) {
+                    // A sleeping critter lies in the middle of the hay bed (Raphael, 2026-12-18): drawn just after the bed.
+                    val bed = useToy[r]?.takeIf { it.id == "hay_bed" }
+                    list += D(if (bed != null) bed.y + 0.001f else r.y) {
                         val using = useToy[r]
                         if (using?.id == "log_tunnel") return@D  // hiding inside
                         val since = tt - r.sillyT
@@ -292,9 +294,10 @@ fun PenScreen(save: Save, ver: Int, onChanged: () -> Unit, onClose: () -> Unit) 
                             using == null && hopPhase > 0.8f -> sin((hopPhase - 0.8f) / 0.2f * PI.toFloat()) * unit * 0.25f
                             else -> 0f
                         }
-                        val cx = sx(r.x); val gy = r.y * size.height
-                        drawOval(Color.Black.copy(alpha = 0.18f), Offset(cx - unit * 0.42f, gy - unit * 0.08f), Size(unit * 0.84f, unit * 0.18f))
-                        val asleep = using?.id == "hay_bed"
+                        val asleep = bed != null
+                        // In the bed: feet in the straw hollow, about a third of the bed's height above its bottom edge.
+                        val cx = sx(bed?.x ?: r.x); val gy = if (bed != null) (bed.y - bed.w * 0.22f) * size.height else r.y * size.height
+                        if (!asleep) drawOval(Color.Black.copy(alpha = 0.18f), Offset(cx - unit * 0.42f, gy - unit * 0.08f), Size(unit * 0.84f, unit * 0.18f))
                         val art = frames[r.c.id]
                         if (art != null) {
                             val fl = if (silly) art.second else art.first
