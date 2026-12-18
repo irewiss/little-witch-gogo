@@ -549,11 +549,11 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
             if (t >= nextBuzz) { buzz(ctx, 60 + (grow * 140).toLong(), ((40 + grow * 215) * 0.75f).roundToInt()); nextBuzz = t + (900 - grow * 500).toLong() }
             delay(70)
         }
-        // A brutal cut, straight onto Gogo's first line in the real Atelier, on the cymbal's peak.
+        // A brutal cut to black on the cymbal's peak; the script then fades the real Atelier in (PStep.FadeIn).
         shake.snapTo(0f)
         audio.silence()
         panning = false
-        black = 0f
+        black = 1f
     }
 
     /** Gogo runs off, the shutters slide open and the morning light comes in. */
@@ -618,6 +618,11 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
                 is PStep.Sfx -> if (!skipping) audio.sfx(s.res, s.vol)
                 is PStep.Sound -> if (!skipping) audio.once(s.res, s.vol)
                 is PStep.Wait -> if (!skipping) delay(s.ms)
+                is PStep.FadeIn -> if (skipping) black = 0f else {
+                    val steps = max(1, s.ms / 30)
+                    for (k in 1..steps) { delay(30); black = 1f - k / steps.toFloat() }
+                    black = 0f
+                }
                 is PStep.Card -> if (!skipping) {
                     card = s.text
                     Sfx.play(R.raw.sfx_whoosh, 0.35f * audio.soundK)

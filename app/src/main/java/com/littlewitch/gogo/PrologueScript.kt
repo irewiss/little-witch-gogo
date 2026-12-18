@@ -38,6 +38,8 @@ sealed class PStep {
                    val flash: Boolean = false, val thought: Boolean = false) : PStep()
     /** The player picks one answer (saved under [id]); the answer is the player's own words, shown in the log. */
     data class Choice(val id: String, val options: List<String>) : PStep()
+    /** From full black, the picture fades in over [ms] (after the eruption's cut). */
+    data class FadeIn(val ms: Int) : PStep()
     /** [step] plays only if the player picked [option] at the choice [id]. */
     data class If(val id: String, val option: Int, val step: Say) : PStep()
     /** One paragraph of Baku's letter on the letter page. */
@@ -235,11 +237,14 @@ object PrologueScript {
         PStep.Breakdown,
 
         // ---------------- Wake-up in the real, dusty Atelier (Raphael's lines).
-        // Hard cut from the eruption straight onto her first line (Raphael, build 405).
+        // Hard cut from the eruption to black on the cymbal peak, then the Atelier fades in (Raphael, 2026-12-18).
         PStep.Bg("atelier", fadeMs = 0, dim = 0.35f, ash = true),
         PStep.Stage("gogo_08", null),
         PStep.Music(R.raw.pro_music_cold, 0.3f, 4000),
         PStep.Loop("wind", R.raw.pro_amb_wind, WIND * 0.4f, 3000),
+        // Raphael (2026-12-18): a full blackout after the cut, then a slow fade in onto her on the floor.
+        PStep.Wait(1200),
+        PStep.FadeIn(4500),
         g("I'm sorry you had to see all this. It's the after effects of the Red Crystal.", "gogo_08"),
         PStep.Choice("okay", listOf("It's okay. Are you all right?", "What happened to this place?")),
         PStep.If("okay", 0, g("I think so. Thank you for asking.", "gogo_08")),
