@@ -477,6 +477,8 @@ fun SettingsPanel(save: Save, onChanged: () -> Unit, onNotify: () -> Unit, onTes
                 colors = androidx.compose.material3.SliderDefaults.colors(thumbColor = Kit.Gold, activeTrackColor = Kit.Gold,
                     inactiveTrackColor = Parch.Ink.copy(alpha = 0.25f)))
         }
+        toggle("Music while studying", "Off: the music fades out while Gogo studies, so the quiet stays quiet.",
+            Music.whileStudying.value) { Music.setStudyMusic(ctx, !Music.whileStudying.value) }
         toggle("Gogo's daily note", "One short note a day at most, when she is back from a walk.", save.notify == 1) { onNotify() }
         Spacer(Modifier.height(10.dp))
         Text("Test tools", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(18))

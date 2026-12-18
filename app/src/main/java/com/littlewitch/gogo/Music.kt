@@ -27,6 +27,13 @@ object Music {
     /** Gogo is studying: the music fades out and waits (GameScreen sets it). */
     val quiet = mutableStateOf(false)
 
+    /** Settings → "Music while studying" (off by default, Raphael 2026-12-18): the music keeps playing through a Study. */
+    val whileStudying = mutableStateOf(false)
+    private fun prefs(ctx: Context) = ctx.applicationContext.getSharedPreferences("gogo_music", Context.MODE_PRIVATE)
+    /** Reads the saved choice (MainActivity.onCreate). */
+    fun init(ctx: Context) { whileStudying.value = prefs(ctx).getBoolean("study", false) }
+    fun setStudyMusic(ctx: Context, on: Boolean) { prefs(ctx).edit().putBoolean("study", on).apply(); whileStudying.value = on }
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var mp: MediaPlayer? = null
     private var job: Job? = null
