@@ -609,6 +609,7 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
                     skipping = false; speaker = null
                     Prologue.saveAt(ctx, i); drainTaps(); stop = s; go.receive(); stop = null
                 }
+                is PStep.If -> {}  // already resolved above
             }
             i++
         }
