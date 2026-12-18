@@ -22,6 +22,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.res.imageResource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -669,8 +671,8 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
         .pointerInput(Unit) {
             // Swipe right: back one line (the VN rollback gesture).
             var dx = 0f
-            androidx.compose.foundation.gestures.detectHorizontalDragGestures(onDragStart = { dx = 0f },
-                onDragEnd = { if (dx > 90.dp.toPx()) backNow.value() }) { _, d -> dx += d }
+            detectHorizontalDragGestures(onDragStart = { dx = 0f },
+                onDragEnd = { if (dx > 90.dp.toPx()) backNow.value() }) { _, d: Float -> dx += d }
         }) {
         // Background, stage and effects.
         Canvas(Modifier.fillMaxSize().graphicsLayer { translationX = shakeOff.x; translationY = shakeOff.y; scaleX = 1.02f; scaleY = 1.02f }) {
@@ -1090,7 +1092,7 @@ private fun NameEntry(onName: (String) -> Unit) {
 @Composable
 private fun VnSettings(speed: Int, music: Float, sound: Float, onSpeed: (Int) -> Unit, onMusic: (Float) -> Unit, onSound: (Float) -> Unit,
                        onClose: () -> Unit) {
-    val panel = androidx.compose.ui.res.imageResource(R.drawable.kit_panel)
+    val panel = ImageBitmap.imageResource(R.drawable.kit_panel)
     var m by remember { mutableFloatStateOf(music) }
     var so by remember { mutableFloatStateOf(sound) }
     BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)).pointerInput(Unit) { detectTapGestures { onClose() } }.safe(),
