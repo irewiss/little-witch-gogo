@@ -373,6 +373,7 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
     var speaker by remember { mutableStateOf<String?>(null) }
     val shake = remember { Animatable(0f) }
     var flashA by remember { mutableFloatStateOf(0f) }
+    var flashing by remember { mutableStateOf(false) }  // the grey flash is playing: no tap or Auto moves on until it ends
     var grey by remember { mutableStateOf<List<ImageBitmap>>(emptyList()) }
     var glass by remember { mutableStateOf<ImageBitmap?>(null) }
     var black by remember { mutableFloatStateOf(0f) }
@@ -444,6 +445,7 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
     suspend fun flash() {
         if (Prologue.flashed(ctx)) return
         Prologue.markFlashed(ctx)
+        flashing = true
         grey = loadBg(ctx, "bg_bakery_grey")
         delay(650)
         audio.level("fire", 0f, 60); audio.level("oven", 0f, 60); audio.level("music", 0.15f, 80)
@@ -457,6 +459,8 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
         flashA = 0f
         audio.set("flashwind", null, fadeMs = 500)
         audio.level("fire", 0.45f, 500); audio.level("oven", 0.3f, 500); audio.level("music", 0.55f, 700)
+        delay(700)  // let the sound settle back before the line can move on
+        flashing = false
     }
 
     /** The dream comes apart: silence, the glass breaks twice, black, the eruption pans down, black, 2 s of silence. */
@@ -664,6 +668,7 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
     }
     fun tapLine() {
         val p = sayParsed ?: return
+        if (flashing) return
         if (!full) { shown = p.first.length; return }
         log.add(false to p.first)
         Sfx.play(if (stepAt % 2 == 0) R.raw.sfx_page1 else R.raw.sfx_page2, 0.4f)
@@ -671,8 +676,8 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
     }
     val curLetter = stop as? PStep.Letter
     fun tapLetter() { curLetter?.let { log.add(false to it.text) }; advance() }
-    LaunchedEffect(auto, full, curSay, curLetter, showLog) {
-        if (!auto || showLog) return@LaunchedEffect
+    LaunchedEffect(auto, full, curSay, curLetter, showLog, flashing) {
+        if (!auto || showLog || flashing) return@LaunchedEffect
         // Long enough to read: 1.6 s + 50 ms a letter; a shout stays at least 3.5 s.
         curSay?.let { if (full) { delay(max(1600L + 50L * it.text.length, if (it.loud) 3500L else 0L)); tapLine() } }
         curLetter?.let { delay(1800L + 50L * it.text.length); tapLetter() }
