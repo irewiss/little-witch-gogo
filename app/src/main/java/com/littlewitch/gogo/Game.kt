@@ -210,6 +210,7 @@ object Game {
             if (save.penLure != null) save.penLure = null
             critter?.let { save.addCritter(it.id); xp += Xp.NEW_CRITTER }
         }
+        if (!tutorial) Away.addActive(save, studyMin, steps)
         save.xp = save.xp + xp
         val gifts = (if (rushSnacks) listOf("**${Rush.SNACKS} snacks** for your critters") else emptyList()) + payLevels(save)
         val levelAfter = save.level

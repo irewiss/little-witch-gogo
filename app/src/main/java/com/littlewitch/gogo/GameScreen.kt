@@ -357,12 +357,16 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 if (days >= 2) welcomePending = true
             }
             save.lastOpenDay = today
+            Away.accrue(save)
             tryCheckIn()
             if (welcomePending && recap == null && quickRecap == null && vn == null && save.tutorial >= Tutorial.DONE) {
                 welcomePending = false; play(Anim.WAVE); say("welcome_back")
             }
         }
     }
+    // The Away pot counts from the moment the game leaves the screen.
+    LaunchedEffect(resumed) { if (!resumed && save.tutorial >= Tutorial.DONE) Away.leave(save) }
+    var potOpen by remember { mutableStateOf(false) }
     LaunchedEffect(resumes, resumed, refreshTick) {
         if (!resumed) return@LaunchedEffect
         refresh(checkIn = true)
@@ -1546,6 +1550,11 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 }
             }
         }
+
+        // ---- The Away pot: after the check-in and anything else on screen, one card to open it.
+        if (!potOpen && resumed && save.tutorial >= Tutorial.DONE && Away.pot(save) >= Away.MIN && recap == null && quickRecap == null &&
+            vn == null && panel.isEmpty() && !restoring && !decorate && lessonOn == null) potOpen = true
+        if (potOpen) AwayPotCard(save) { potOpen = false; changed() }
 
         // ---- Sparkles (furniture placed, a snack given), then the big moment of a rare reward, over everything but the runes.
         fx?.let { (at, n, k) ->
