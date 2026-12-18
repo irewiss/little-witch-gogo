@@ -19,7 +19,15 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.res.imageResource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -56,6 +64,7 @@ import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -124,17 +133,40 @@ object Prologue {
         if (s.tutorial == Tutorial.INTRO) s.tutorial = Tutorial.STUDY
     }
 
+    /** The furthest line ever read, kept through Start over: Skip only skips lines already read (VN standard). */
+    private fun readPrefs(ctx: Context) = ctx.applicationContext.getSharedPreferences("gogo_prologue_read", Context.MODE_PRIVATE)
+    fun maxRead(ctx: Context) = readPrefs(ctx).getInt("max", -1)
+    fun markRead(ctx: Context, i: Int) { if (i > maxRead(ctx)) readPrefs(ctx).edit().putInt("max", i).apply() }
+
+    /** The VN settings: text speed (0 slow, 1 normal, 2 fast), music and sound volume (0..1). */
+    fun speed(ctx: Context) = readPrefs(ctx).getInt("speed", 1)
+    fun music(ctx: Context) = readPrefs(ctx).getFloat("music", 1f)
+    fun sound(ctx: Context) = readPrefs(ctx).getFloat("sound", 1f)
+    fun setSpeed(ctx: Context, v: Int) = readPrefs(ctx).edit().putInt("speed", v).apply()
+    fun setMusic(ctx: Context, v: Float) = readPrefs(ctx).edit().putFloat("music", v).apply()
+    fun setSound(ctx: Context, v: Float) = readPrefs(ctx).edit().putFloat("sound", v).apply()
+
     /** On screen now (MainActivity shows it after the title; Start over raises it again). */
     val up = androidx.compose.runtime.mutableStateOf(false)
 
     /** Start over (Settings): the prologue plays again. */
     fun reset(ctx: Context) = prefs(ctx).edit().clear().apply()
+
+    /** The player's answer at a choice (-1 = not picked yet). Cleared with the rest on Start over. */
+    fun choice(ctx: Context, id: String) = prefs(ctx).getInt("choice_$id", -1)
+    fun setChoice(ctx: Context, id: String, v: Int) = prefs(ctx).edit().putInt("choice_$id", v).apply()
+
+    /** A step as it plays: an [PStep.If] becomes its line or nothing. */
+    fun resolve(ctx: Context, s: PStep): PStep = if (s is PStep.If) { if (choice(ctx, s.id) == s.option) s.step else PStep.Wait(0) } else s
 }
 
 /** Baku's handwriting for the letter (Kalam, SIL Open Font License). */
 private val Hand = FontFamily(Font(R.font.kalam_regular, FontWeight.Normal), Font(R.font.kalam_bold, FontWeight.Bold))
 
 private val ProTurquoise = Color(0xFF7FF5E0)
+
+/** The portraits that breathe (Raphael: "don't do it on all portraits"). */
+private val LIVING = setOf("gogo_11", "gogo_12", "gogo_13", "gogo_27", "gogo_25", "gogo_01")
 
 // ------------------------------------------------------------------------------------------------ Audio
 
@@ -151,6 +183,14 @@ private class ProAudio(private val ctx: Context, private val scope: CoroutineSco
     private val pool = SoundPool.Builder().setMaxStreams(6).setAudioAttributes(AudioAttributes.Builder()
         .setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()).build()
     private val ids = HashMap<Int, Int>()
+    /** Master volumes from the VN settings: the "music" key follows [musicK], everything else [soundK]. */
+    var musicK = 1f
+    var soundK = 1f
+    private fun k(key: String) = if (key == "music") musicK else soundK
+    private val keyOf = HashMap<Track, String>()
+
+    /** Re-applies the master volumes to everything playing (a settings slider moved). */
+    fun refresh() { tracks.forEach { (key, t) -> runCatching { t.mp.setVolume(t.vol * k(key), t.vol * k(key)) } } }
 
     init {
         listOf(R.raw.pro_sfx_stairs, R.raw.pro_sfx_door, R.raw.pro_sfx_shutter, R.raw.pro_sfx_paper_grab,
@@ -161,11 +201,11 @@ private class ProAudio(private val ctx: Context, private val scope: CoroutineSco
     fun sfx(res: Int, vol: Float = 0.8f) {
         val id = ids[res]
         if (id == null) { Sfx.play(res, vol); return }
-        pool.play(id, vol, vol, 1, 0, 1f)
+        pool.play(id, vol * soundK, vol * soundK, 1, 0, 1f)
     }
 
     /** Sets [key] to [res] at [vol] over [fadeMs]; null fades it out. */
-    fun set(key: String, res: Int?, vol: Float = 0.6f, fadeMs: Int = 1200, loop: Boolean = true) {
+    fun set(key: String, res: Int?, vol: Float = 0.6f, fadeMs: Int = 1200, loop: Boolean = true, anyStart: Boolean = false) {
         val t = tracks[key]
         if (res == null) { if (t != null) { tracks.remove(key); ramp(t, 0f, fadeMs, release = true) }; return }
         if (t != null && t.res == res) { ramp(t, vol, fadeMs); return }
@@ -174,15 +214,28 @@ private class ProAudio(private val ctx: Context, private val scope: CoroutineSco
         all += mp
         mp.isLooping = loop
         mp.setVolume(0f, 0f)
+        if (anyStart) runCatching { mp.seekTo((Math.random() * mp.duration).toInt()) }
         if (!paused) mp.start()
         val nt = Track(res, mp)
         tracks[key] = nt
+        keyOf[nt] = key
         if (!loop) mp.setOnCompletionListener { if (tracks[key] === nt) tracks.remove(key); release(mp) }
         ramp(nt, vol, fadeMs)
     }
 
     /** A long one-shot sound on its own key. */
     fun once(res: Int, vol: Float) = set("once${n++}", res, vol, 60, loop = false)
+
+    /** Every key that is playing now (rollback stops the loops the earlier line didn't have). */
+    fun keys(): Set<String> = tracks.keys.toSet()
+
+    /** Sets a key's volume at once, with no ramp (the eruption's crescendo drives it every frame). */
+    fun now(key: String, vol: Float) {
+        val t = tracks[key] ?: return
+        t.job?.cancel(); t.vol = vol
+        val kk = k(key)
+        runCatching { t.mp.setVolume(vol * kk, vol * kk) }
+    }
 
     /** Turns a key down or back up for a moment, without restarting it (the grey flash). */
     fun level(key: String, vol: Float, ms: Int) { tracks[key]?.let { ramp(it, vol, ms) } }
@@ -195,9 +248,10 @@ private class ProAudio(private val ctx: Context, private val scope: CoroutineSco
             for (i in 1..steps) {
                 delay(30)
                 t.vol = from + (to - from) * i / steps
-                runCatching { t.mp.setVolume(t.vol, t.vol) }
+                val kk = k(keyOf[t] ?: "")
+                runCatching { t.mp.setVolume(t.vol * kk, t.vol * kk) }
             }
-            if (release) release(t.mp)
+            if (release) { release(t.mp); keyOf.remove(t) }
         }
     }
 
@@ -338,7 +392,22 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
     val log = remember { mutableStateListOf<Pair<Boolean, String>>() }
     var runeGame by remember { mutableStateOf(false) }
     var stepAt by remember { mutableIntStateOf(0) }
+    var readMax by remember { mutableIntStateOf(Prologue.maxRead(ctx)) }
+    /** Rollback: the runner restarts at [jumpTo] when [runKey] changes. */
+    var runKey by remember { mutableIntStateOf(0) }
+    var jumpTo by remember { mutableIntStateOf(-1) }
+    var showSettings by remember { mutableStateOf(false) }
+    var speed by remember { mutableIntStateOf(Prologue.speed(ctx)) }
+    LaunchedEffect(Unit) { audio.musicK = Prologue.music(ctx); audio.soundK = Prologue.sound(ctx) }
+    var card by remember { mutableStateOf<String?>(null) }
+    val cardA = remember { Animatable(0f) }
 
+    /** {name} = the name the player typed; with no name, ", {name}" simply drops out ("Welcome to Nohan!"). */
+    fun withName(text: String): String {
+        if (!text.contains("{name}")) return text
+        val n = Save(ctx).playerName.trim()
+        return if (n.isEmpty()) text.replace(", {name}", "").replace("{name}", "") else text.replace("{name}", n)
+    }
     fun loadFace(name: String?) {
         if (name == null || faces.containsKey(name)) return
         scope.launch { withContext(Dispatchers.IO) { runCatching { loadAssetBitmap(ctx, "prologue/$name.webp") }.getOrNull() }?.let { faces[name] = it } }
@@ -395,6 +464,7 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
         val g1 = withContext(Dispatchers.IO) { runCatching { loadAssetBitmap(ctx, "prologue/glass_1.webp") }.getOrNull() }
         val g2 = withContext(Dispatchers.IO) { runCatching { loadAssetBitmap(ctx, "prologue/glass_2.webp") }.getOrNull() }
         val erupt = loadBg(ctx, "cg_eruption")
+        loadFace("gogo_08")  // ready for the hard cut onto her first line
         speaker = null
         audio.set("music", null, fadeMs = 500)
         listOf("fire", "oven", "wind", "birds").forEach { audio.set(it, null, fadeMs = 500) }
@@ -412,26 +482,34 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
         bg = erupt; bgName = "cg_eruption"; bgStyle = PStep.Bg("cg_eruption"); prevBg = emptyList(); bgIn.snapTo(1f)
         dim.snapTo(0f); drain.snapTo(0f)
         pan.snapTo(0f); panning = true
-        audio.once(R.raw.pro_sfx_eruption, 0.9f)
-        audio.set("rumble", R.raw.pro_amb_rumble, 0.7f, 2500)
+        // Raphael (build 405): eruption sound -30 %, screen shake -70 %, haptics -25 %, a slow 4 s fade in.
+        // Raphael (build 405+): a crescendo, near-silent at first, reaching that -30 % ceiling just before the cut.
+        audio.set("erupt", R.raw.pro_sfx_eruption, 0.02f, 60, loop = false)
+        audio.set("rumble", R.raw.pro_amb_rumble, 0.02f, 60)
         scope.launch { pan.animateTo(1f, tween(9000, easing = FastOutSlowInEasing)) }
+        scope.launch { val steps = 100; for (i in 1..steps) { delay(40); black = 1f - i / steps.toFloat() }; black = 0f }
         val t0 = System.currentTimeMillis()
-        for (i in 1..20) { delay(40); black = 1f - i / 20f }
-        black = 0f
         var nextBuzz = 0L
+        var cymbal = false
         while (true) {
             val t = System.currentTimeMillis() - t0
             if (t > 9000) break
-            val grow = (t / 9000f).coerceIn(0f, 1f)
-            shake.snapTo(with(density) { (1f + 8f * grow).dp.toPx() })
-            if (t >= nextBuzz) { buzz(ctx, 60 + (grow * 140).toLong(), (40 + grow * 215).roundToInt()); nextBuzz = t + (900 - grow * 500).toLong() }
+            // Raphael's reverse cymbal (trimmed to start at its first sound): its swell peaks 3.75 s in, on the cut.
+            if (!cymbal && t >= 9000 - 3750) { cymbal = true; audio.once(R.raw.pro_sfx_cut, 0.9f) }
+            // Ease-in curve: the ear hears volume on a log scale, so a squared ramp feels like a steady swell.
+            val lin = (t / 8700f).coerceIn(0f, 1f)
+            val grow = 0.03f + 0.97f * lin * lin
+            audio.now("erupt", 0.9f * 0.7f * grow)
+            audio.now("rumble", 0.7f * grow)
+            shake.snapTo(with(density) { (9f * grow * 0.3f).dp.toPx() })
+            if (t >= nextBuzz) { buzz(ctx, 60 + (grow * 140).toLong(), ((40 + grow * 215) * 0.75f).roundToInt()); nextBuzz = t + (900 - grow * 500).toLong() }
             delay(70)
         }
+        // A brutal cut, straight onto Gogo's first line in the real Atelier, on the cymbal's peak.
         shake.snapTo(0f)
-        black = 1f
         audio.silence()
         panning = false
-        delay(2000)
+        black = 0f
     }
 
     /** Gogo runs off, the shutters slide open and the morning light comes in. */
@@ -445,38 +523,49 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
         delay(600)
     }
 
-    // ---- The runner.
-    LaunchedEffect(Unit) {
-        val start = Prologue.at(ctx).coerceIn(0, script.lastIndex)
-        // Resume: rebuild the picture and the sound from every state step before the save point.
+    /** A tap or an Auto step that landed on the previous line (or during a pause) must never skip the next one
+     *  (Raphael, build 405: a line went by too fast in Auto). */
+    fun drainTaps() { while (go.tryReceive().isSuccess) { } }
+
+    // ---- The runner. It restarts (runKey) when the player goes back a line.
+    LaunchedEffect(runKey) {
+        val start = (if (jumpTo >= 0) jumpTo else Prologue.at(ctx)).coerceIn(0, script.lastIndex)
+        val rollback = jumpTo >= 0
+        jumpTo = -1
+        stop = null; skipping = false; glass = null; flashA = 0f; panning = false; black = 0f
+        // Rebuild the picture and the sound from every state step before [start] (resume, or a rollback).
         var music: PStep.Music? = null
         val loops = LinkedHashMap<String, PStep.Loop>()
         var lastBg: PStep.Bg? = null
+        var l: String? = null; var r: String? = null; var dr = 0f; var exited = false
         for (j in 0 until start) {
-            when (val s = script[j]) {
-                is PStep.Bg -> lastBg = s
+            when (val s = Prologue.resolve(ctx, script[j])) {
+                is PStep.Bg -> { lastBg = s; exited = false }
                 is PStep.Music -> music = s
                 is PStep.Loop -> loops[s.key] = s
-                is PStep.Stage -> { left = s.left; right = s.right }
-                is PStep.Drain -> drain.snapTo(s.to)
-                is PStep.Say -> if (s.face != null) { if (s.who == "Gogo") left = s.face else right = s.face }
-                is PStep.Exit -> left = null
-                is PStep.Breakdown -> { left = null; right = null; drain.snapTo(0f) }
+                is PStep.Stage -> { l = s.left; r = s.right }
+                is PStep.Drain -> dr = s.to
+                is PStep.Say -> if (s.face != null) { if (s.who == "Gogo") l = s.face else r = s.face }
+                is PStep.Exit -> { l = null; exited = true }
+                is PStep.Breakdown -> { l = null; r = null; dr = 0f }
                 else -> {}
             }
         }
         if (start > 0) {
+            drain.snapTo(dr)
             val lb = lastBg
-            if (lb != null) { setBg(lb, true); if (script.subList(0, start).any { st -> st is PStep.Exit } && lb.name == "bg_bakery") dim.snapTo(0f) }
-            setSlot(true, left, true); setSlot(false, right, true)
+            if (lb != null) { setBg(lb, true); if (exited) dim.snapTo(0f) }
+            setSlot(true, l, true); setSlot(false, r, true)
             val m = music
-            if (m?.res != null) audio.set("music", m.res, m.vol, 1500)
-            loops.values.forEach { l -> l.res?.let { audio.set(l.key, it, l.vol, 1500) } }
+            if (m?.res != null) audio.set("music", m.res, m.vol, if (rollback) 400 else 1500) else audio.set("music", null, fadeMs = 400)
+            val want = loops.values.filter { it.res != null }.associateBy { it.key }
+            audio.keys().filter { it != "music" && !it.startsWith("once") && it !in want }.forEach { audio.set(it, null, fadeMs = 400) }
+            want.values.forEach { lp -> audio.set(lp.key, lp.res, lp.vol, if (rollback) 400 else 1500) }
         }
         var i = start
         while (i < script.size) {
             stepAt = i
-            when (val s = script[i]) {
+            when (val s = Prologue.resolve(ctx, script[i])) {
                 is PStep.Bg -> setBg(s, skipping)
                 is PStep.Music -> audio.set("music", s.res, s.vol, if (skipping) 300 else s.fadeMs)
                 is PStep.Loop -> audio.set(s.key, s.res, s.vol, if (skipping) 300 else s.fadeMs)
@@ -485,14 +574,22 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
                 is PStep.Sfx -> if (!skipping) audio.sfx(s.res, s.vol)
                 is PStep.Sound -> if (!skipping) audio.once(s.res, s.vol)
                 is PStep.Wait -> if (!skipping) delay(s.ms)
+                is PStep.Card -> if (!skipping) {
+                    card = s.text
+                    Sfx.play(R.raw.sfx_whoosh, 0.35f * audio.soundK)
+                    cardA.snapTo(0f); cardA.animateTo(1f, tween(700)); delay(1700); cardA.animateTo(0f, tween(700)); card = null
+                }
                 is PStep.Exit -> if (skipping) { setSlot(true, null, true); dim.snapTo(0f) } else exitAndShutters()
                 is PStep.Breakdown -> { skipping = false; Prologue.saveAt(ctx, i); breakdown() }
                 is PStep.Say -> {
                     if (s.face != null) setSlot(s.who == "Gogo", s.face, skipping)
                     speaker = s.who
-                    if (skipping) log.add(false to parseItalics(s.text).first)
+                    if (skipping && i > readMax) skipping = false  // Skip never passes a line not read yet
+                    if (skipping) log.add(false to parseItalics(withName(s.text)).first)
                     else {
+                        Prologue.markRead(ctx, i); if (i > readMax) readMax = i
                         Prologue.saveAt(ctx, i)
+                        drainTaps()
                         stop = s
                         if (s.loud) {
                             shakeNow(with(density) { 9.dp.toPx() }, 450); buzz(ctx, 90, 220)
@@ -504,13 +601,15 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
                 }
                 is PStep.Letter -> {
                     speaker = null
+                    if (skipping && i > readMax) skipping = false
                     if (skipping) log.add(false to s.text)
-                    else { Prologue.saveAt(ctx, i); stop = s; audio.sfx(R.raw.pro_sfx_page, 0.6f); go.receive(); stop = null }
+                    else { Prologue.markRead(ctx, i); if (i > readMax) readMax = i; Prologue.saveAt(ctx, i); drainTaps(); stop = s; audio.sfx(R.raw.pro_sfx_page, 0.6f); go.receive(); stop = null }
                 }
-                is PStep.Runes, is PStep.Search, is PStep.Give, is PStep.Name -> {
+                is PStep.Runes, is PStep.Search, is PStep.Give, is PStep.Name, is PStep.Choice -> {
                     skipping = false; speaker = null
-                    Prologue.saveAt(ctx, i); stop = s; go.receive(); stop = null
+                    Prologue.saveAt(ctx, i); drainTaps(); stop = s; go.receive(); stop = null
                 }
+                is PStep.If -> {}  // already resolved above
             }
             i++
         }
@@ -522,18 +621,43 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
         onDone()
     }
     fun advance() { go.trySend(Unit) }
+    /** The line to go back to: the read line before this one, never across a player action, the shutters or the eruption. */
+    fun backTarget(): Int {
+        var j = stepAt - 1
+        while (j >= 0) {
+            when (Prologue.resolve(ctx, script[j])) {
+                is PStep.Say, is PStep.Letter -> return j
+                is PStep.Runes, is PStep.Search, is PStep.Give, is PStep.Name, is PStep.Choice, is PStep.Exit, is PStep.Breakdown -> return -1
+                else -> j--
+            }
+        }
+        return -1
+    }
+    fun back() {
+        val j = backTarget()
+        if (j < 0 || !(stop is PStep.Say || stop is PStep.Letter)) return
+        auto = false
+        if (log.isNotEmpty()) log.removeAt(log.lastIndex)
+        Sfx.play(R.raw.sfx_page2, 0.4f * audio.soundK)
+        jumpTo = j; runKey++
+    }
     fun skip() { skipping = true; auto = false; advance() }
 
     // ---- Drawing.
     val textBox = stop is PStep.Say
     val curSay = stop as? PStep.Say
-    val sayParsed = remember(curSay) { curSay?.let { parseItalics(it.text) } }
+    val sayParsed = remember(curSay) { curSay?.let { parseItalics(withName(it.text)) } }
     var shown by remember(curSay) { mutableIntStateOf(0) }
     val full = sayParsed == null || shown >= sayParsed.first.length
     LaunchedEffect(curSay) {
         val p = sayParsed ?: return@LaunchedEffect
         if (curSay?.loud == true) { shown = p.first.length; return@LaunchedEffect }
-        while (shown < p.first.length) { delay(28); shown++ }
+        val ms = when (speed) { 0 -> 48L; 2 -> 12L; else -> 28L }
+        // Raphael's pencil scratch while the text writes itself: higher and quicker for Gogo, lower for the others.
+        val blip = when (curSay?.who) { null -> R.raw.pro_blip_narr; "Gogo" -> R.raw.pro_blip_gogo; else -> R.raw.pro_blip_other }
+        if (!skipping) audio.set("blip", blip, 0.28f, 60, anyStart = true)
+        try { while (shown < p.first.length) { delay(ms); shown++ } }
+        finally { audio.set("blip", null, 0f, 90) }
     }
     fun tapLine() {
         val p = sayParsed ?: return
@@ -546,7 +670,8 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
     fun tapLetter() { curLetter?.let { log.add(false to it.text) }; advance() }
     LaunchedEffect(auto, full, curSay, curLetter, showLog) {
         if (!auto || showLog) return@LaunchedEffect
-        curSay?.let { if (full) { delay(1200L + 45L * it.text.length); tapLine() } }
+        // Long enough to read: 1.6 s + 50 ms a letter; a shout stays at least 3.5 s.
+        curSay?.let { if (full) { delay(max(1600L + 50L * it.text.length, if (it.loud) 3500L else 0L)); tapLine() } }
         curLetter?.let { delay(1800L + 50L * it.text.length); tapLetter() }
     }
     val tapNow = rememberUpdatedState<() -> Unit>({
@@ -554,11 +679,18 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
         Unit
     })
 
+    val backNow = rememberUpdatedState<() -> Unit>({ back(); Unit })
     val rnd = remember { Random(7) }
     val shakeOff = if (shake.value > 0.5f) Offset((rnd.nextFloat() - 0.5f) * 2f * shake.value, (rnd.nextFloat() - 0.5f) * 2f * shake.value) else Offset.Zero
 
     Box(Modifier.fillMaxSize().graphicsLayer { alpha = 1f - fadeOut }.background(Color.Black)
-        .pointerInput(Unit) { detectTapGestures(onLongPress = { if (stop is PStep.Say || stop is PStep.Letter) hidden = true }, onTap = { tapNow.value() }) }) {
+        .pointerInput(Unit) { detectTapGestures(onLongPress = { if (stop is PStep.Say || stop is PStep.Letter) hidden = true }, onTap = { tapNow.value() }) }
+        .pointerInput(Unit) {
+            // Swipe right: back one line (the VN rollback gesture).
+            var dx = 0f
+            detectHorizontalDragGestures(onDragStart = { dx = 0f },
+                onDragEnd = { if (dx > 90.dp.toPx()) backNow.value() }) { _, d: Float -> dx += d }
+        }) {
         // Background, stage and effects.
         Canvas(Modifier.fillMaxSize().graphicsLayer { translationX = shakeOff.x; translationY = shakeOff.y; scaleX = 1.02f; scaleY = 1.02f }) {
             @Suppress("UNUSED_VARIABLE") val tick = now
@@ -581,8 +713,15 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
                 val w = f.width * h / f.height
                 val x = cx * size.width - w / 2f + dx * size.width + (1f - inA) * 30.dp.toPx() * (if (cx < 0.5f) -1f else 1f)
                 val y = if (whole && name != "gogo_26" && name != "gogo_27") size.height - h * (if (name == "gogo_24") 0.98f else 0.92f) else size.height * 0.04f
-                drawImage(f, IntOffset.Zero, IntSize(f.width, f.height), IntOffset(x.roundToInt(), y.roundToInt()), IntSize(w.roundToInt(), h.roundToInt()),
-                    alpha = inA.coerceIn(0f, 1f), colorFilter = filterFor(drain.value, if (dimmed) 0.4f else 0f), filterQuality = FilterQuality.Medium)
+                // Living portraits on a few standing Gogo poses only: a slow breath and a faint sway (no blink: that needs
+                // closed-eye art).
+                val alive = name in LIVING
+                val breath = if (alive) 1f + 0.006f * sin(now / 700f) else 1f
+                val sway = if (alive) sin(now / 1900f) * 1.5.dp.toPx() else 0f
+                withTransform({ scale(1f, breath, Offset(x + w / 2f, y + h)); translate(sway, 0f) }) {
+                    drawImage(f, IntOffset.Zero, IntSize(f.width, f.height), IntOffset(x.roundToInt(), y.roundToInt()), IntSize(w.roundToInt(), h.roundToInt()),
+                        alpha = inA.coerceIn(0f, 1f), colorFilter = filterFor(drain.value, if (dimmed) 0.4f else 0f), filterQuality = FilterQuality.Medium)
+                }
             }
             val gogoTalks = speaker == "Gogo"
             val otherTalks = speaker != null && speaker != "Gogo"
@@ -607,6 +746,15 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
                 log.add(true to name)
                 advance()
             }
+            is PStep.Choice -> {
+                val c = stop as PStep.Choice
+                ChoiceBars(c.options) { k ->
+                    Prologue.setChoice(ctx, c.id, k)
+                    log.add(true to c.options[k])
+                    Sfx.play(R.raw.sfx_page1, 0.5f * audio.soundK); view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
+                    advance()
+                }
+            }
             else -> {}
         }
         if (curLetter != null && !hidden) LetterPage(curLetter)
@@ -619,17 +767,24 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
                     Spacer(Modifier.weight(1f))
                     KitImageButton(R.drawable.kit_btn_auto, "Auto", 84.dp, on = auto, lit = auto) { auto = !auto }
                     Spacer(Modifier.width(4.dp))
-                    KitImageButton(R.drawable.kit_btn_skip, "Skip", 92.dp) { skip() }
+                    // Skip only works on lines already read (first play: greyed out, Raphael 2026-12-17).
+                    val canSkip = stepAt < readMax
+                    KitImageButton(R.drawable.kit_btn_skip, "Skip", 92.dp, on = canSkip) { if (canSkip) skip() }
                     Spacer(Modifier.width(4.dp))
                     KitImageButton(R.drawable.kit_btn_log, "Log", 88.dp) { showLog = true }
+                    Spacer(Modifier.width(4.dp))
+                    KitImageButton(R.drawable.kit_btn_up, "Back", 34.dp, Modifier.graphicsLayer { rotationZ = -90f }, on = backTarget() >= 0) { back() }
+                    Spacer(Modifier.width(6.dp))
+                    KitImageButton(R.drawable.kit_btn_settings, "Settings", 40.dp) { auto = false; showSettings = true }
                 }
                 if (curSay != null && sayParsed != null) {
                     Column(Modifier.fillMaxWidth().heightIn(min = 132.dp).kitDialogBox(fill = 0.75f).padding(start = 40.dp, end = 40.dp, top = 24.dp, bottom = 18.dp)) {
                         Box(Modifier.fillMaxWidth()) {
-                            Text(typed(sayParsed.first, sayParsed.second, shown), color = Kit.Cream, fontFamily = Cormorant,
+                            Text(typed(sayParsed.first, sayParsed.second, shown), color = if (curSay.thought) Color(0xFFD9C8F2) else Kit.Cream, fontFamily = Cormorant,
                                 fontWeight = if (curSay.loud) FontWeight.Bold else FontWeight.SemiBold,
                                 fontSize = tsp(if (curSay.loud) 30 else 22), lineHeight = tsp(if (curSay.loud) 34 else 27),
-                                fontStyle = if (curSay.who == null) FontStyle.Italic else FontStyle.Normal,
+                                // Narration and Gogo's thoughts are in italics; spoken lines are upright.
+                                fontStyle = if (curSay.who == null || curSay.thought) FontStyle.Italic else FontStyle.Normal,
                                 modifier = Modifier.padding(end = 22.dp))
                             if (full) KitNextArrow(Modifier.align(Alignment.BottomEnd).offset(y = 2.dp))
                         }
@@ -637,7 +792,18 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
                 }
             }
         }
+        card?.let { c ->
+            Box(Modifier.fillMaxSize().graphicsLayer { alpha = cardA.value }, contentAlignment = Alignment.Center) {
+                Box(Modifier.fillMaxWidth().height(110.dp).background(Brush.horizontalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.62f), Color.Black.copy(alpha = 0.62f), Color.Transparent))))
+                Text(c, style = TextStyle(color = Kit.Gold, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 40.sp, shadow = Kit.Shade),
+                    modifier = Modifier.graphicsLayer { translationY = (1f - cardA.value) * 10.dp.toPx() })
+            }
+        }
         if (showLog) DialogueLog(log) { showLog = false }
+        if (showSettings) VnSettings(speed, audio.musicK, audio.soundK,
+            onSpeed = { speed = it; Prologue.setSpeed(ctx, it) },
+            onMusic = { audio.musicK = it; audio.refresh(); Prologue.setMusic(ctx, it) },
+            onSound = { audio.soundK = it; audio.refresh(); Prologue.setSound(ctx, it) }) { showSettings = false }
         if (runeGame) RuneGame(Places.byId("observatory")!!, onClose = { runeGame = false }) {
             runeGame = false
             Sfx.play(R.raw.sfx_wake, 0.7f)
@@ -711,11 +877,6 @@ private fun DrawScope.drawPointer(c: Offset, r: Float, now: Long) {
     drawCircle(Brush.radialGradient(listOf(Color(0xFFFFE08A).copy(alpha = 0.28f), Color.Transparent), c, r), r, c)
 }
 
-@Composable
-private fun PointingHand(modifier: Modifier) {
-    val bob by rememberInfiniteTransition(label = "hand").animateFloat(0f, 1f, infiniteRepeatable(tween(520), RepeatMode.Reverse), label = "h")
-    Text("👇", fontSize = 40.sp, modifier = modifier.graphicsLayer { translationY = bob * 12.dp.toPx() })
-}
 
 /** The dream circle: the prompt, a pulse on the circle; tapping the circle opens the rune mini-game. */
 @Composable
@@ -742,9 +903,6 @@ private fun RunePrompt(bg: List<ImageBitmap>, onTap: () -> Unit) {
         }
         Prompt("Connect the runes in the right order! Draw a line between the Runes and see if it works!",
             Modifier.align(Alignment.TopCenter).padding(horizontal = 40.dp))
-        val handX = with(LocalDensity.current) { (c.x).toDp() - 20.dp }
-        val handY = with(LocalDensity.current) { (c.y - ry * 1.4f).toDp() - 46.dp }
-        PointingHand(Modifier.offset(handX, handY))
     }
 }
 
@@ -753,7 +911,7 @@ private val LETTER_AT = Offset(1128f, 536f)
 
 /**
  * The grey bakery: a blurry floating hint and the folded letter on the counter. A soft glow on the letter after 8 s,
- * and a pointing hand after 16 s, so nobody stays stuck. Tapping the letter picks it up (close-up), then [onFound].
+ * so nobody stays stuck. Tapping the letter picks it up (close-up), then [onFound].
  */
 @Composable
 private fun SearchLetter(now: Long, onFound: () -> Unit) {
@@ -796,10 +954,6 @@ private fun SearchLetter(now: Long, onFound: () -> Unit) {
                     IntSize(cw.roundToInt(), ch.roundToInt()), alpha = z.coerceIn(0.3f, 1f), filterQuality = FilterQuality.Medium)
             }
         }
-        if (waited > 16000 && !found) {
-            val d = LocalDensity.current
-            PointingHand(Modifier.offset(with(d) { c.x.toDp() - 20.dp }, with(d) { c.y.toDp() - 96.dp }))
-        }
         if (!found) DreamHint("There is something on the counter, is that... A letter?", now, Modifier.align(Alignment.TopCenter))
     }
 }
@@ -817,41 +971,96 @@ private fun DreamHint(text: String, now: Long, modifier: Modifier) {
     }
 }
 
-/** Back in the dream: "Give her the letter." The letter pulses at the bottom, a hand points at Gogo; tapping either gives it. */
+/**
+ * Back in the dream: "Give her the letter." The letter glows at the bottom and a soft glow pulses around Gogo. The player
+ * can drag the letter onto her or tap her (or the letter): both give it. A drag that ends anywhere else glides back.
+ * After 4 s with nothing done, a faint copy of the letter slides toward her to show the gesture (Raphael, build 405:
+ * no finger pointer, he dragged the letter by instinct).
+ */
 @Composable
 private fun GiveLetter(now: Long, onGive: () -> Unit) {
     val ctx = LocalContext.current
     var prop by remember { mutableStateOf<ImageBitmap?>(null) }
     LaunchedEffect(Unit) { prop = withContext(Dispatchers.IO) { runCatching { loadAssetBitmap(ctx, "prologue/letter_prop.webp") }.getOrNull() } }
     var given by remember { mutableStateOf(false) }
+    var drag by remember { mutableStateOf(Offset.Zero) }
+    var dragging by remember { mutableStateOf(false) }
+    val back = remember { Animatable(1f) }      // 1 = at rest; a released drag eases back
+    var dropFrom by remember { mutableStateOf(Offset.Zero) }
     val fly = remember { Animatable(0f) }
-    LaunchedEffect(given) { if (given) { fly.animateTo(1f, tween(550, easing = FastOutSlowInEasing)); onGive() } }
+    var flyFrom by remember { mutableStateOf<Offset?>(null) }
+    var lastTouch by remember { mutableLongStateOf(now) }
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(given) { if (given) { fly.animateTo(1f, tween(520, easing = FastOutSlowInEasing)); onGive() } }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val sw = constraints.maxWidth.toFloat(); val sh = constraints.maxHeight.toFloat()
-        val gogo = Offset(sw * 0.25f, sh * 0.45f)
-        val letter = Offset(sw * 0.5f, sh * 0.8f)
+        val gogo = Offset(sw * 0.25f, sh * 0.5f)
+        val home = Offset(sw * 0.5f, sh * 0.78f)
         val d = LocalDensity.current
         val reach = with(d) { 70.dp.toPx() }
+        fun onGogo(p: Offset) = p.x in (sw * 0.08f)..(sw * 0.42f)
+        fun give(from: Offset) { if (!given) { flyFrom = from; given = true } }
         Canvas(Modifier.fillMaxSize().pointerInput(Unit) {
-            detectTapGestures { p ->
-                // Gogo (her whole figure) or the letter: both give it.
-                val onGogo = p.x in (sw * 0.1f)..(sw * 0.4f)
-                if (!given && (onGogo || (p - letter).getDistance() < reach)) given = true
+            awaitEachGesture {
+                val down = awaitFirstDown()
+                lastTouch = now
+                val onLetter = (down.position - home).getDistance() < reach
+                var moved = false
+                var pos = down.position
+                while (true) {
+                    val ev = awaitPointerEvent()
+                    val ch = ev.changes.firstOrNull { it.id == down.id } ?: break
+                    if (!ch.pressed) break
+                    if (onLetter && !given) {
+                        if ((ch.position - down.position).getDistance() > viewConfiguration.touchSlop) moved = true
+                        if (moved) { dragging = true; drag = ch.position - home; ch.consume() }
+                    }
+                    pos = ch.position
+                }
+                if (given) return@awaitEachGesture
+                if (moved) {
+                    dragging = false
+                    // Dropped on Gogo: she takes it. Anywhere else: it glides back to its place.
+                    if (onGogo(pos)) give(home + drag)
+                    else { dropFrom = drag; scope.launch { back.snapTo(0f); back.animateTo(1f, tween(380, easing = FastOutSlowInEasing)); drag = Offset.Zero } }
+                } else if (onLetter || onGogo(pos)) give(home)
             }
         }) {
             val p = prop ?: return@Canvas
-            val pulse = 1f + 0.08f * sin(now / 160f)
-            val pos = letter + (gogo - letter) * fly.value
-            val w = 130.dp.toPx() * (if (given) 1f - 0.5f * fly.value else pulse)
-            val h = w * p.height / p.width
-            if (!given) drawPointer(letter, 90.dp.toPx(), now)
-            drawImage(p, IntOffset.Zero, IntSize(p.width, p.height), IntOffset((pos.x - w / 2).roundToInt(), (pos.y - h / 2).roundToInt()),
-                IntSize(w.roundToInt(), h.roundToInt()), alpha = 1f - 0.6f * fly.value, filterQuality = FilterQuality.Medium)
+            // A soft glow pulsing around Gogo: she is where the letter goes.
+            if (!given) {
+                val g = 0.5f + 0.5f * sin(now / 380f)
+                drawOval(Brush.radialGradient(listOf(Color(0xFFFFE6A8).copy(alpha = 0.10f + 0.12f * g), Color.Transparent),
+                    gogo, sh * 0.62f), topLeft = Offset(gogo.x - sw * 0.17f, gogo.y - sh * 0.62f), size = androidx.compose.ui.geometry.Size(sw * 0.34f, sh * 1.24f))
+            }
+            val baseW = 96.dp.toPx()
+            val h0 = baseW * p.height / p.width
+            fun letterAt(c: Offset, w: Float, a: Float) {
+                val h = w * p.height / p.width
+                drawImage(p, IntOffset.Zero, IntSize(p.width, p.height), IntOffset((c.x - w / 2).roundToInt(), (c.y - h / 2).roundToInt()),
+                    IntSize(w.roundToInt(), h.roundToInt()), alpha = a, filterQuality = FilterQuality.Medium)
+            }
+            val pos = when {
+                given -> { val f = flyFrom ?: home; f + (gogo - f) * fly.value }
+                dragging -> home + drag
+                back.value < 1f -> home + dropFrom * (1f - back.value)
+                else -> home
+            }
+            if (!given) {
+                // Its own soft glow, a slow breath.
+                val g = 0.5f + 0.5f * sin(now / 300f)
+                drawCircle(Brush.radialGradient(listOf(Color(0xFFFFE08A).copy(alpha = 0.22f + 0.25f * g), Color.Transparent), pos, baseW * 1.1f), baseW * 1.1f, pos)
+                // Waiting: a faint copy slides toward Gogo to show the gesture.
+                if (!dragging && now - lastTouch > 4000) {
+                    val t = ((now - lastTouch - 4000) % 2400L) / 2400f
+                    if (t < 0.75f) { val k = FastOutSlowInEasing.transform(t / 0.75f); letterAt(home + (gogo - home) * k, baseW * (1f - 0.25f * k), 0.35f * (1f - k)) }
+                }
+            }
+            letterAt(pos, if (given) baseW * (1f - 0.5f * fly.value) else baseW * (if (dragging) 1.08f else 1f + 0.03f * sin(now / 300f)),
+                if (given) 1f - 0.7f * fly.value else 1f)
+            @Suppress("UNUSED_VARIABLE") val unused = h0
         }
-        if (!given) {
-            Prompt("Give her the letter.", Modifier.align(Alignment.TopCenter))
-            PointingHand(Modifier.offset(with(d) { gogo.x.toDp() - 20.dp }, with(d) { (gogo.y).toDp() - 70.dp }))
-        }
+        if (!given) Prompt("Give her the letter.", Modifier.align(Alignment.TopCenter))
     }
 }
 
@@ -901,6 +1110,73 @@ private fun NameEntry(onName: (String) -> Unit) {
                     .background(Color.Black.copy(alpha = 0.35f)).padding(vertical = 8.dp))
             Spacer(Modifier.height(12.dp))
             KitButton("OK", glow = name.isNotBlank()) { ok() }
+        }
+    }
+}
+
+/** The VN settings (gear on the box frame): text speed, music and sound volume. Saved for every later visual-novel scene. */
+@Composable
+private fun VnSettings(speed: Int, music: Float, sound: Float, onSpeed: (Int) -> Unit, onMusic: (Float) -> Unit, onSound: (Float) -> Unit,
+                       onClose: () -> Unit) {
+    val panel = ImageBitmap.imageResource(R.drawable.kit_panel)
+    var m by remember { mutableFloatStateOf(music) }
+    var so by remember { mutableFloatStateOf(sound) }
+    BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)).pointerInput(Unit) { detectTapGestures { onClose() } }.safe(),
+        contentAlignment = Alignment.Center) {
+        Box(Modifier.width(460.dp.coerceAtMost(maxWidth - 24.dp)).pointerInput(Unit) { detectTapGestures { } }) {
+            Column(Modifier.fillMaxWidth().drawBehind {
+                drawSliced(panel, intArrayOf(40, 532), 1, intArrayOf(40, 213), 1, (size.height / panel.height).coerceIn(0.4f, 0.8f))
+            }.padding(start = 34.dp, end = 34.dp, top = 22.dp, bottom = 24.dp)) {
+                Text("Settings", color = Kit.Gold, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(24),
+                    modifier = Modifier.align(Alignment.CenterHorizontally))
+                Spacer(Modifier.height(10.dp))
+                Text("Text speed", color = Kit.Cream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(19))
+                Row(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp)) {
+                    listOf("Slow", "Normal", "Fast").forEachIndexed { i, label ->
+                        val on = i == speed
+                        Box(Modifier.weight(1f).padding(horizontal = 4.dp).clip(RoundedCornerShape(12.dp))
+                            .background(if (on) Kit.Gold else Color.Black.copy(alpha = 0.3f))
+                            .pointerInput(i) { detectTapGestures { onSpeed(i); Sfx.play(R.raw.sfx_click, 0.5f) } }.padding(vertical = 7.dp),
+                            contentAlignment = Alignment.Center) {
+                            Text(label, color = if (on) Kit.Plum else Kit.Cream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(18))
+                        }
+                    }
+                }
+                Text("Music", color = Kit.Cream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(19))
+                androidx.compose.material3.Slider(m, { m = it; onMusic(it) }, colors = androidx.compose.material3.SliderDefaults.colors(
+                    thumbColor = Kit.Gold, activeTrackColor = Kit.Gold, inactiveTrackColor = Kit.Cream.copy(alpha = 0.25f)))
+                Text("Sound", color = Kit.Cream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(19))
+                androidx.compose.material3.Slider(so, { so = it; onSound(it) }, colors = androidx.compose.material3.SliderDefaults.colors(
+                    thumbColor = Kit.Gold, activeTrackColor = Kit.Gold, inactiveTrackColor = Kit.Cream.copy(alpha = 0.25f)))
+            }
+            KitImageButton(R.drawable.kit_btn_close, "Close", 42.dp, Modifier.align(Alignment.TopEnd).offset(x = 8.dp, y = (-8).dp)) { onClose() }
+        }
+    }
+}
+
+
+/** The player's answers, stacked in the middle of the screen (the VN standard), each a kit bar that lights under the finger. */
+@Composable
+private fun ChoiceBars(options: List<String>, onPick: (Int) -> Unit) {
+    val dark = ImageBitmap.imageResource(R.drawable.kit_bar_dark2)
+    val lit = ImageBitmap.imageResource(R.drawable.kit_bar_lit)
+    val inA = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { inA.animateTo(1f, tween(450, easing = FastOutSlowInEasing)) }
+    var picked by remember { mutableIntStateOf(-1) }
+    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f * inA.value)), contentAlignment = Alignment.Center) {
+        Column(Modifier.widthIn(max = 520.dp).fillMaxWidth(0.7f).graphicsLayer { alpha = inA.value; translationY = (1f - inA.value) * 24.dp.toPx() },
+            verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            options.forEachIndexed { k, text ->
+                val src = remember { MutableInteractionSource() }
+                val pressed by src.collectIsPressedAsState()
+                val on = pressed || picked == k
+                Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).drawBehind { drawBar(if (on) lit else dark) }
+                    .clickable(interactionSource = src, indication = null) { if (picked < 0) { picked = k; onPick(k) } }
+                    .padding(start = 40.dp, end = 30.dp, top = 8.dp, bottom = 8.dp), contentAlignment = Alignment.Center) {
+                    Text(text, color = if (on) Kit.Plum else Kit.Gold, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
+                        fontSize = tsp(20), lineHeight = tsp(23), textAlign = TextAlign.Center)
+                }
+            }
         }
     }
 }
