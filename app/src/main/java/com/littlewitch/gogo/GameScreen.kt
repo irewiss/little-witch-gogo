@@ -178,6 +178,10 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
     val guideSpots = remember { androidx.compose.runtime.mutableStateMapOf<String, Rect>() }
     var guideVer by remember { mutableIntStateOf(0) }
     fun Modifier.spot(k: String): Modifier = this.onGloballyPositioned { guideSpots[k] = it.boundsInRoot() }
+    // Sparks that fly into the "Building" chip while a walk or a Study builds furniture (see FlyingSparks).
+    var sparkFrom by remember { mutableStateOf<androidx.compose.ui.geometry.Offset?>(null) }
+    var sparkTick by remember { mutableIntStateOf(0) }
+    val chipPop = remember { androidx.compose.animation.core.Animatable(1f) }
     fun gSeen(id: String) = save.p.getBoolean("g_$id", false)
     fun pad2(r: Rect?) = r?.let { Rect(it.left - 8f, it.top - 6f, it.right + 8f, it.bottom + 6f) }
     fun gMark(id: String) { if (!gSeen(id)) { save.p.edit().putBoolean("g_$id", true).apply(); guideVer++ } }
@@ -909,9 +913,12 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 if (tut >= Tutorial.DONE) Recipes.byId(save.crafting)?.let { b ->
                     val pend = Steps.pending(ctx)
                     val ready = pend >= Game.WALK_MIN
+                    // Walking: a few sparks fly from the step counter into this chip each time the count grows (Raphael, 2026-12-18).
+                    LaunchedEffect(pend / 15) { if (pend > 0 && !ready) { sparkFrom = guideSpots["steps"]?.center; sparkTick++ } }
                     HudButton(if (ready) "${b.name} ready! ›" else "Building · ${pend.coerceAtLeast(0)}/${Game.WALK_MIN} steps",
-                        Modifier.align(Alignment.CenterVertically), glow = ready,
+                        Modifier.align(Alignment.CenterVertically).spot("building").scale(chipPop.value), glow = ready,
                         icon = { BuildingIcon(b.icon, if (ready) 1f else pend.toFloat() / Game.WALK_MIN, it) }) {
+                        gMark("craftwhen")
                         if (ready) { decorate = false; searching = false; tryCheckIn() }
                         else toast = "Gogo is building the **${b.name}**. Walk **${Game.WALK_MIN} steps** or **Study 1 min** and it is ready!"
                     }
@@ -1188,6 +1195,10 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                             }
                         }
                     }),
+                // First time something is queued: spotlight on the Building chip (Raphael, 2026-12-18).
+                GL("craftwhen", listOf("**Walking** and **Studying** build your furniture!", "→ Put your phone down, or go for a walk."),
+                    if (save.crafting != null && tut >= Tutorial.DONE && !gSeen("craftwhen") && !decorate && !menuOpen && panel == "") pad(guideSpots["building"]) else null,
+                    Alignment.CenterStart),
                 GL("deskgo", listOf("I made my **study desk**!", "→ Open the menu to place it."),
                     if (deskReady && !gSeen("deskplace") && !menuOpen && !decorate) pad(guideSpots["menutab"]) else null, Alignment.CenterStart),
                 GL("deskgo2", listOf("→ Tap Decorate."),
@@ -1219,9 +1230,20 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                         holeTaps = !l.handsOff,
                         onLine = { n -> if (n >= l.lines.size && !l.handsOff) lessonReading = false }) {
                         if (l.handsOff) lessonReading = false
+                        if (l.id == "craftwhen") gMark("craftwhen")
                     }
                 }
             }
+        }
+
+        // ---- Study: sparks keep flowing from Gogo into the Building chip while the clock runs.
+        val dens = LocalDensity.current
+        val studying = study.state == Study.State.RUNNING && save.crafting != null && tut >= Tutorial.DONE
+        LaunchedEffect(studying) {
+            while (studying) { sparkFrom = androidx.compose.ui.geometry.Offset(with(dens) { maxWidth.toPx() } * 0.5f, with(dens) { maxHeight.toPx() } * 0.62f); sparkTick++; delay(2600) }
+        }
+        guideSpots["building"]?.takeIf { save.crafting != null }?.let { chip ->
+            FlyingSparks(sparkTick, sparkFrom, chip.center) { chipPop.snapTo(1.18f); chipPop.animateTo(1f, spring(dampingRatio = 0.4f, stiffness = 600f)) }
         }
 
         // ---- Panels.
