@@ -655,7 +655,7 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
         val ms = when (speed) { 0 -> 48L; 2 -> 12L; else -> 28L }
         // Raphael's pencil scratch while the text writes itself: higher and quicker for Gogo, lower for the others.
         val blip = when (curSay?.who) { null -> R.raw.pro_blip_narr; "Gogo" -> R.raw.pro_blip_gogo; else -> R.raw.pro_blip_other }
-        if (!skipping) audio.set("blip", blip, 0.28f, 60, anyStart = true)
+        if (!skipping) audio.set("blip", blip, 0.21f, 60, anyStart = true)
         try { while (shown < p.first.length) { delay(ms); shown++ } }
         finally { audio.set("blip", null, 0f, 90) }
     }
