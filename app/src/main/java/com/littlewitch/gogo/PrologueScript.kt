@@ -256,15 +256,16 @@ object PrologueScript {
         PStep.Bg("close_28", fadeMs = 400),
         g("I'm so sorry! This must all be very confusing. Don't worry, I'll explain in time."),
         PStep.Bg("atelier", fadeMs = 600, dim = 0.35f, ash = true),
-        PStep.Stage("gogo_08", null),
-        g("I made a spell a few months ago, after the curse took everyone...", "gogo_08"),
-        g("I was trying to call for help. But nobody was answering,", "gogo_08"),
-        g("it was as if... As if the entire world had gone silent.", "gogo_08"),
-        g("Wait, before I tell you more, we have to try and fix this place and put it back together.", "gogo_11"),
+        // Continuity (Raphael 2026-12-18): once she has stood up, she never sits on the floor again.
+        PStep.Stage("gogo_30", null),
+        g("I made a spell a few months ago, after the curse took everyone...", "gogo_30"),
+        g("I was trying to call for help. But nobody was answering,", "gogo_30"),
+        g("it was as if... As if the entire world had gone silent.", "gogo_30"),
+        g("Wait, before I tell you more, we have to try and fix this place and put it back together.", "gogo_27"),
         g("I can barely see my own feet in this place! Can you help me?", "gogo_11"),
         // Raphael's choice 5 (2026-12-18): only B gets a reply from Gogo.
         PStep.Choice("help", listOf("Of course. Where do we start?", "I don't feel like I have a choice. Do I?")),
-        PStep.If("help", 1, g("Not really, no. But thank you.", "gogo_11")),
+        PStep.If("help", 1, g("Not really, no. But thank you.", "gogo_13")),
     )
 
     /** Every image the script names (for a missing-asset check). */
