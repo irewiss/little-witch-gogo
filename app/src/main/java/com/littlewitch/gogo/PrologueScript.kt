@@ -226,7 +226,7 @@ object PrologueScript {
         PStep.Stage("gogo_27", null),
         n("She looks as if she has landed somewhere the ground is stable under her feet. She has made a decision."),
         g("A part of me wants to stay here forever. The fire, and the smell of fresh bread.", "gogo_29"),
-        g("And Dad... Dad is right there. I can just walk over and give him a hug.", "gogo_29"),
+        g("And Dad... Dad is right there. I can just walk over and give him a hug.", "gogo_27"),
         g("But... I have to go. I have to save them all. Or this will have been for nothing.", "gogo_26"),
         g("Dad said he had my back. So I'm going to the ceremony.", "gogo_26"),
         g("I'll see you there, Dad. And... I'll see you too.", "gogo_27"),
