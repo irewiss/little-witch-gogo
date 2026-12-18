@@ -278,7 +278,9 @@ fun PenScreen(save: Save, ver: Int, onChanged: () -> Unit, onClose: () -> Unit) 
                     }
                 }
                 roamers.forEach { r ->
-                    list += D(r.y) {
+                    // A sleeping critter lies in the middle of the hay bed (Raphael, 2026-12-18): drawn just after the bed.
+                    val bed = useToy[r]?.takeIf { it.id == "hay_bed" }
+                    list += D(if (bed != null) bed.y + 0.001f else r.y) {
                         val using = useToy[r]
                         if (using?.id == "log_tunnel") return@D  // hiding inside
                         val since = tt - r.sillyT
@@ -292,9 +294,10 @@ fun PenScreen(save: Save, ver: Int, onChanged: () -> Unit, onClose: () -> Unit) 
                             using == null && hopPhase > 0.8f -> sin((hopPhase - 0.8f) / 0.2f * PI.toFloat()) * unit * 0.25f
                             else -> 0f
                         }
-                        val cx = sx(r.x); val gy = r.y * size.height
-                        drawOval(Color.Black.copy(alpha = 0.18f), Offset(cx - unit * 0.42f, gy - unit * 0.08f), Size(unit * 0.84f, unit * 0.18f))
-                        val asleep = using?.id == "hay_bed"
+                        val asleep = bed != null
+                        // In the bed: feet in the straw hollow, about a third of the bed's height above its bottom edge.
+                        val cx = sx(bed?.x ?: r.x); val gy = if (bed != null) (bed.y - bed.w * 0.22f) * size.height else r.y * size.height
+                        if (!asleep) drawOval(Color.Black.copy(alpha = 0.18f), Offset(cx - unit * 0.42f, gy - unit * 0.08f), Size(unit * 0.84f, unit * 0.18f))
                         val art = frames[r.c.id]
                         if (art != null) {
                             val fl = if (silly) art.second else art.first
@@ -343,49 +346,6 @@ fun PenScreen(save: Save, ver: Int, onChanged: () -> Unit, onClose: () -> Unit) 
                         .border(1.5.dp, HudGoldLine, RoundedCornerShape(10.dp)).padding(horizontal = 8.dp, vertical = 2.dp))
             }
             val snacks = Recipes.all.filter { it.kind == RecipeKind.SNACK && save.snacks(it.id) > 0 }.also { pv }
-            // ---- Feeding bubble over the tapped critter: its hearts, and the snacks to give.
-            sel?.let { r ->
-                val need = Rush.heartsFor(save.critterGifts(r.c.id))
-                val have = save.critterHearts(r.c.id).also { pv }
-                PenBubble(Modifier.offset(x = (sxDp(r.x) - 120.dp).coerceIn(8.dp, W - 248.dp), y = (H * r.y - H * 0.11f * 1.6f - 110.dp).coerceAtLeast(8.dp))) {
-                    Text(r.c.name, color = Kit.Cream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                    Text((1..need).joinToString(" ") { if (it <= have) "♥" else "♡" } + "  → a gift!", color = Color(0xFFFFB3C6), fontSize = 16.sp)
-                    if (snacks.isEmpty()) Text("No snacks left. Make more in **Crafting**!".replace("**", ""), color = Kit.Cream.copy(alpha = 0.85f), fontSize = 14.sp)
-                    else Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
-                        snacks.forEach { sn ->
-                            HudButton("×${save.snacks(sn.id)}", glow = lesson == 1 || lesson == 2, icon = { Image(painterResource(sn.icon), sn.name, it) }) {
-                                val fed = Game.feed(save, r.c.id, sn.id) ?: return@HudButton
-                                r.sillyT = t
-                                repeat(if (fed.gift != null) 4 else 2) { i -> hearts += Triple(r.x + (i - 1) * 0.015f, r.y, t + i * 0.12f) }
-                                Sfx.play(R.raw.sfx_found, 0.6f); Haptic.tick(view)
-                                if (lesson == 1) save.penLesson = 2
-                                else if (lesson == 2 && fed.gift != null) save.penLesson = 3
-                                fed.gift?.let { g ->
-                                    sel = null
-                                    cards += Triple("A gift!", listOf(g) + (if (fed.toy != null) listOf("Place it from the **toy tray** below.") else emptyList()), R.raw.sfx_make)
-                                }
-                                changed()
-                            }
-                        }
-                    }
-                }
-            }
-            // ---- The trough: leave a snack to call a new critter.
-            if (troughOpen) {
-                val full = roamers.size >= Critters.all.size
-                PenBubble(Modifier.offset(x = (sxDp(TROUGH_X) - 30.dp).coerceIn(8.dp, W - 248.dp), y = (H * TROUGH_Y - 190.dp).coerceAtLeast(8.dp))) {
-                    Text(rich(when { full -> "Every critter lives here already!"; snacks.isEmpty() -> "No snacks left. Make more in **Crafting**!"
-                        else -> "Leave a snack to call a **new critter**:" }, Kit.Cream, Color(0xFFFFD27A)), fontSize = 16.sp)
-                    if (!full && snacks.isNotEmpty() && lureSnack == null) Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
-                        snacks.forEach { sn ->
-                            HudButton("×${save.snacks(sn.id)}", glow = lesson == 4, icon = { Image(painterResource(sn.icon), sn.name, it) }) {
-                                troughOpen = false; lureSnack = sn.id; lureAt = t
-                                Sfx.play(R.raw.sfx_click, 0.7f); Haptic.tap(view)
-                            }
-                        }
-                    }
-                }
-            }
             burstAt?.let { at ->
                 androidx.compose.runtime.key(burstKey) {
                     SparkBurst(Modifier.offset { IntOffset((at.x - 90.dp.toPx()).toInt(), (at.y - 90.dp.toPx()).toInt()) }.size(180.dp), count = 16) { burstAt = null }
@@ -434,7 +394,7 @@ fun PenScreen(save: Save, ver: Int, onChanged: () -> Unit, onClose: () -> Unit) 
             }
             var page by remember(lesson) { mutableIntStateOf(0) }
             lastPage = pages == null || page >= pages.size - 1
-            if (pages != null) Column(Modifier.align(Alignment.TopStart).safe().padding(start = 10.dp, top = 64.dp).widthIn(max = 380.dp)
+            if (pages != null && sel == null && !troughOpen) Column(Modifier.align(Alignment.TopStart).safe().padding(start = 10.dp, top = 64.dp).widthIn(max = 380.dp)
                 .clip(RoundedCornerShape(14.dp)).background(HudParch.copy(alpha = 0.96f)).border(1.5.dp, HudGoldLine, RoundedCornerShape(14.dp))
                 .padding(horizontal = 12.dp, vertical = 8.dp)) {
                 pages[page.coerceAtMost(pages.size - 1)].forEach { line ->
@@ -469,6 +429,51 @@ fun PenScreen(save: Save, ver: Int, onChanged: () -> Unit, onClose: () -> Unit) 
                 rich(if (snacks.isEmpty()) "Make **snacks** in **Crafting** to feed critters and call new ones!" else "Tap a critter to feed it. Tap the **trough** to call a new one!", HudBrown),
                 fontSize = 15.sp, modifier = Modifier.align(Alignment.BottomCenter).safe().padding(bottom = 10.dp).clip(RoundedCornerShape(14.dp))
                     .background(HudParch.copy(alpha = 0.95f)).border(1.5.dp, HudGoldLine, RoundedCornerShape(14.dp)).padding(horizontal = 14.dp, vertical = 6.dp))
+            // ---- The feeding and trough windows sit in the middle of the screen, over everything else, so they never
+            // hide under the plaque or Gogo's lesson box (Raphael, 2026-12-18). The lesson box hides while one is open.
+            // ---- Feeding bubble over the tapped critter: its hearts, and the snacks to give.
+            sel?.let { r ->
+                val need = Rush.heartsFor(save.critterGifts(r.c.id))
+                val have = save.critterHearts(r.c.id).also { pv }
+                PenBubble(Modifier.align(Alignment.Center)) {
+                    Text(r.c.name, color = Kit.Cream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                    Text((1..need).joinToString(" ") { if (it <= have) "♥" else "♡" } + "  → a gift!", color = Color(0xFFFFB3C6), fontSize = 16.sp)
+                    if (snacks.isEmpty()) Text("No snacks left. Make more in **Crafting**!".replace("**", ""), color = Kit.Cream.copy(alpha = 0.85f), fontSize = 14.sp)
+                    else Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
+                        snacks.forEach { sn ->
+                            HudButton("×${save.snacks(sn.id)}", glow = lesson == 1 || lesson == 2, icon = { Image(painterResource(sn.icon), sn.name, it) }) {
+                                val fed = Game.feed(save, r.c.id, sn.id) ?: return@HudButton
+                                r.sillyT = t
+                                repeat(if (fed.gift != null) 4 else 2) { i -> hearts += Triple(r.x + (i - 1) * 0.015f, r.y, t + i * 0.12f) }
+                                Sfx.play(R.raw.sfx_found, 0.6f); Haptic.tick(view)
+                                if (lesson == 1) save.penLesson = 2
+                                else if (lesson == 2 && fed.gift != null) save.penLesson = 3
+                                fed.gift?.let { g ->
+                                    sel = null
+                                    cards += Triple("A gift!", listOf(g) + (if (fed.toy != null) listOf("Place it from the **toy tray** below.") else emptyList()), R.raw.sfx_make)
+                                }
+                                changed()
+                            }
+                        }
+                    }
+                }
+            }
+            // ---- The trough: leave a snack to call a new critter.
+            if (troughOpen) {
+                val full = roamers.size >= Critters.all.size
+                PenBubble(Modifier.align(Alignment.Center)) {
+                    Text(rich(when { full -> "Every critter lives here already!"; snacks.isEmpty() -> "No snacks left. Make more in **Crafting**!"
+                        else -> "Leave a snack to call a **new critter**:" }, Kit.Cream, Color(0xFFFFD27A)), fontSize = 16.sp)
+                    if (!full && snacks.isNotEmpty() && lureSnack == null) Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
+                        snacks.forEach { sn ->
+                            HudButton("×${save.snacks(sn.id)}", glow = lesson == 4, icon = { Image(painterResource(sn.icon), sn.name, it) }) {
+                                troughOpen = false; lureSnack = sn.id; lureAt = t
+                                Sfx.play(R.raw.sfx_click, 0.7f); Haptic.tap(view)
+                            }
+                        }
+                    }
+                }
+            }
         }
         // ---- The big cards, one at a time (feel rule: dim, swell, bounce, burst, sound, buzz).
         cards.firstOrNull()?.let { (title, lines, sound) ->
