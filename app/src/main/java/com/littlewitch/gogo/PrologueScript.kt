@@ -27,6 +27,8 @@ sealed class PStep {
     /** A long one-shot sound (MediaPlayer). */
     data class Sound(val res: Int, val vol: Float = 0.8f) : PStep()
     data class Wait(val ms: Long) : PStep()
+    /** A title card ("Prologue", "Kamon, morning"): fades in over the picture, holds, fades out. */
+    data class Card(val text: String) : PStep()
 
     // ---- Stops: the prologue saves here.
     /** A VN box. [who] null = narration. [face] changes that speaker's portrait. [loud]: a shout (big text, shake,
@@ -64,7 +66,7 @@ object PrologueScript {
         // ---------------- P0 Cold open (Raphael's 4 lines). Music: Intro First Encounter.
         PStep.Bg("black", fadeMs = 0),
         PStep.Music(R.raw.pro_music_cold, 0.6f, 2500),
-        PStep.Wait(900),
+        PStep.Card("Prologue"),
         PStep.Bg("close_19", fadeMs = 1600),
         PStep.Wait(900),
         g("He-hello? Is someone there?... I think... I can see you."),
@@ -81,6 +83,7 @@ object PrologueScript {
         PStep.Music(R.raw.pro_music_kamon, 0.55f, 2000),
         PStep.Loop("birds", R.raw.pro_amb_birds, 0.4f, 1500),
         PStep.Bg("cg_running", fadeMs = 1400),
+        PStep.Card("Kamon, morning"),
         PStep.Sfx(R.raw.pro_sfx_stairs, 0.9f),
         n("It's just another day in Kamon. Gogo is running down the stairs far too fast, as usual."),
         PStep.Sound(R.raw.pro_sfx_flap, FLAP),
