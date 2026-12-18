@@ -327,17 +327,27 @@ private fun filterFor(drain: Float, darken: Float): ColorFilter? {
 }
 
 /** "Text *in italics*": the plain text and its italic ranges. */
-private fun parseItalics(s: String): Pair<String, List<IntRange>> {
-    val sb = StringBuilder(); val ranges = ArrayList<IntRange>(); var start = -1
+/** A styled run of a line: *italic*, or _emphasis_ (italic in turquoise, the word a line leans on, Raphael 2026-12-18). */
+private class Span(val range: IntRange, val emph: Boolean)
+
+private fun parseItalics(s: String): Pair<String, List<Span>> {
+    val sb = StringBuilder(); val spans = ArrayList<Span>(); var it = -1; var em = -1
     for (c in s) {
-        if (c == '*') { if (start < 0) start = sb.length else { ranges += start until sb.length; start = -1 } } else sb.append(c)
+        when (c) {
+            '*' -> if (it < 0) it = sb.length else { spans += Span(it until sb.length, false); it = -1 }
+            '_' -> if (em < 0) em = sb.length else { spans += Span(em until sb.length, true); em = -1 }
+            else -> sb.append(c)
+        }
     }
-    return sb.toString() to ranges
+    return sb.toString() to spans
 }
 
-private fun typed(plain: String, italics: List<IntRange>, shown: Int): AnnotatedString = buildAnnotatedString {
+private fun typed(plain: String, spans: List<Span>, shown: Int): AnnotatedString = buildAnnotatedString {
     append(plain)
-    italics.forEach { addStyle(SpanStyle(fontStyle = FontStyle.Italic), it.first, it.last + 1) }
+    spans.forEach {
+        addStyle(if (it.emph) SpanStyle(fontStyle = FontStyle.Italic, fontWeight = FontWeight.Bold, color = ProTurquoise)
+            else SpanStyle(fontStyle = FontStyle.Italic), it.range.first, it.range.last + 1)
+    }
     if (shown < plain.length) addStyle(SpanStyle(color = Color.Transparent), shown, plain.length)
 }
 
@@ -517,18 +527,20 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
         audio.set("rumble", R.raw.pro_amb_rumble, 0.02f, 60)
         // Raphael's crowd panic, under everything at about 38 %, rising with the rest.
         audio.set("panic", R.raw.pro_sfx_panic, 0.01f, 60, loop = false)
-        scope.launch { pan.animateTo(1f, tween(9000, easing = FastOutSlowInEasing)) }
-        scope.launch { val steps = 100; for (i in 1..steps) { delay(40); black = 1f - i / steps.toFloat() }; black = 0f }
+        // Raphael (2026-12-18): much slower, an 8 s fade in from black, 12 s in all before the cut.
+        val total = 12000L
+        scope.launch { pan.animateTo(1f, tween(total.toInt(), easing = FastOutSlowInEasing)) }
+        scope.launch { val steps = 200; for (i in 1..steps) { delay(40); black = 1f - i / steps.toFloat() }; black = 0f }
         val t0 = System.currentTimeMillis()
         var nextBuzz = 0L
         var cymbal = false
         while (true) {
             val t = System.currentTimeMillis() - t0
-            if (t > 9000) break
+            if (t > total) break
             // Raphael's reverse cymbal (trimmed to start at its first sound): its swell peaks 3.75 s in, on the cut.
-            if (!cymbal && t >= 9000 - 3750) { cymbal = true; audio.once(R.raw.pro_sfx_cut, 0.9f) }
+            if (!cymbal && t >= total - 3750) { cymbal = true; audio.once(R.raw.pro_sfx_cut, 0.9f) }
             // Ease-in curve: the ear hears volume on a log scale, so a squared ramp feels like a steady swell.
-            val lin = (t / 8700f).coerceIn(0f, 1f)
+            val lin = (t / (total - 300f)).coerceIn(0f, 1f)
             val grow = 0.03f + 0.97f * lin * lin
             audio.now("erupt", 0.9f * 0.7f * grow)
             audio.now("rumble", 0.7f * grow)
@@ -688,7 +700,13 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
         // Raphael's pencil scratch while the text writes itself: higher and quicker for Gogo, lower for the others.
         val blip = when (curSay?.who) { null -> R.raw.pro_blip_narr; "Gogo" -> R.raw.pro_blip_gogo; else -> R.raw.pro_blip_other }
         if (!skipping) audio.set("blip", blip, 0.21f, 60, anyStart = true)
-        try { while (shown < p.first.length) { delay(ms); shown++ } }
+        try {
+            while (shown < p.first.length) {
+                // A short breath before an emphasised word.
+                if (p.second.any { it.emph && it.range.first == shown }) delay(450)
+                delay(ms); shown++
+            }
+        }
         finally { audio.set("blip", null, 0f, 90) }
     }
     fun tapLine() {
