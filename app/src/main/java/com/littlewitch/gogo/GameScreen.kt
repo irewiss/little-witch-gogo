@@ -873,7 +873,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                         MenuSheet(Modifier.spot("menusheet")) {
                             val items = listOf<Triple<String, Int, () -> Unit>>(
                                 Triple("Map", 0) { menuOpen = false; gMark("map"); panel = "map" },
-                                Triple("Make", R.drawable.ui_ic_craft) { menuOpen = false; panel = "craft" },
+                                Triple("Crafting", R.drawable.ui_ic_craft) { menuOpen = false; panel = "craft" },
                                 Triple("Decorate", R.drawable.furn_study_desk) { menuOpen = false; gMark("decorate"); startDecorate() },
                                 Triple("Album", R.drawable.ui_ic_grimoire) { menuOpen = false; panel = "album" },
                                 Triple("Journal", R.drawable.ui_ic_quill) { menuOpen = false; panel = "journal" },
@@ -1342,10 +1342,10 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             }
         }
 
-        // ---- Desk lesson in the craft panel: the desk's Make button lit (first time, desk not built yet).
+        // ---- Desk lesson in the craft panel: the desk's Craft button lit (first time, desk not built yet).
         if (panel == "craft" && !gSeen("deskmake") && !save.made("study_desk") && save.crafting != "study_desk" && guideSpots["deskMake"] != null) {
             androidx.compose.runtime.key("deskmake") {
-                GuideLesson(listOf("Gogo needs a **study desk**.", "→ Tap Make."), pad2(guideSpots["deskMake"]), Alignment.TopStart, oval = false) {}
+                GuideLesson(listOf("Gogo needs a **study desk**.", "→ Tap Craft."), pad2(guideSpots["deskMake"]), Alignment.TopStart, oval = false) {}
             }
         }
 

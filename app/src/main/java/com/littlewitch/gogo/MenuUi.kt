@@ -379,7 +379,7 @@ fun ParchSwitch(on: Boolean) {
     }
 }
 
-/** What a recipe costs, as small chips: the material's icon and "have/need", turquoise when there is enough. */
+/** What a recipe costs, as small chips: the material's icon and "×need" when there is enough (turquoise), "have of need" when short (red). */
 @Composable
 fun CostChips(save: Save, cost: Map<String, Int>) {
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 2.dp)) {
@@ -391,7 +391,7 @@ fun CostChips(save: Save, cost: Map<String, Int>) {
                 .padding(start = 3.dp, end = 8.dp, top = 1.dp, bottom = 1.dp), verticalAlignment = Alignment.CenterVertically) {
                 Image(painterResource(m.icon), m.name, Modifier.size(22.dp))
                 Spacer(Modifier.width(3.dp))
-                Text("$have/$need", color = if (ok) CallInk else Color(0xFFFF9A8A), fontWeight = FontWeight.Bold, fontSize = tsp(14),
+                Text(if (ok) "×$need" else "$have of $need", color = if (ok) CallInk else Color(0xFFFF9A8A), fontWeight = FontWeight.Bold, fontSize = tsp(14),
                     style = TextStyle(fontFeatureSettings = "lnum"))
             }
         }
