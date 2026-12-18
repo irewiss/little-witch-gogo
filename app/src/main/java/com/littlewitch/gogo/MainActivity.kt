@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.background
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
@@ -56,6 +57,8 @@ class MainActivity : ComponentActivity() {
                 // Study or tutorial start hidden behind it).
                 val prologue = Prologue.up.value
                 GameScreen(resumes.intValue, resumed.value && !title.value && !prologue, titleUp = title.value || prologue)
+                // Under the title's fade-out the prologue starts from black: the game screen never shows first (Raphael).
+                if (prologue && title.value) androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black))
                 if (prologue && !title.value) PrologueScreen(foreground = resumed.value) { Prologue.up.value = false }
                 if (title.value) TitleScreen(foreground = resumed.value) { TitleGate.shown = true; title.value = false }
             }

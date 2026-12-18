@@ -194,7 +194,7 @@ private class ProAudio(private val ctx: Context, private val scope: CoroutineSco
 
     init {
         listOf(R.raw.pro_sfx_stairs, R.raw.pro_sfx_door, R.raw.pro_sfx_shutter, R.raw.pro_sfx_paper_grab,
-            R.raw.pro_sfx_page, R.raw.pro_sfx_glass, R.raw.pro_sfx_breath)
+            R.raw.pro_sfx_page, R.raw.pro_sfx_glass, R.raw.pro_sfx_breath, R.raw.pro_sfx_eerie)
             .forEach { ids[it] = pool.load(ctx.applicationContext, it, 1) }
     }
 
@@ -448,17 +448,20 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
         flashing = true
         grey = loadBg(ctx, "bg_bakery_grey")
         delay(650)
-        audio.level("fire", 0f, 60); audio.level("oven", 0f, 60); audio.level("music", 0.15f, 80)
-        audio.set("flashwind", R.raw.pro_amb_wind, 0.85f * 0.7f, 60)
+        // Raphael (2026-12-18): longer and clearly on purpose, about 1.5 s. The bright day's sound drops out at once,
+        // cold wind and a low, slowed cymbal ring under the grey bakery, a small judder, then a snap back.
+        audio.level("fire", 0f, 40); audio.level("oven", 0f, 40); audio.level("music", 0f, 40)
+        audio.set("flashwind", R.raw.pro_amb_wind, 0.85f * 0.7f, 40)
+        audio.sfx(R.raw.pro_sfx_eerie, 0.75f)
         flashA = 1f
-        shakeNow(with(density) { 3.dp.toPx() }, 300)
+        shakeNow(with(density) { 4.dp.toPx() }, 260)
         view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-        delay(300)
-        val steps = 17
+        delay(1100)
+        val steps = 13
         for (i in 1..steps) { delay(30); flashA = 1f - i / steps.toFloat() }
         flashA = 0f
-        audio.set("flashwind", null, fadeMs = 500)
-        audio.level("fire", 0.45f, 500); audio.level("oven", 0.3f, 500); audio.level("music", 0.55f, 700)
+        audio.set("flashwind", null, fadeMs = 250)
+        audio.level("fire", 0.45f, 250); audio.level("oven", 0.3f, 250); audio.level("music", 0.55f, 400)
         delay(700)  // let the sound settle back before the line can move on
         flashing = false
     }
@@ -708,6 +711,9 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
             if (bg.isNotEmpty()) drawCover(bg, bgIn.value, filter, zoom = if (panning) 1.06f + 0.04f * pan.value else 1f, panY = if (panning) pan.value else 0.5f)
             else solid(bgName, bgIn.value)
             if (flashA > 0f && grey.isNotEmpty()) drawCover(grey, flashA)
+            // A dark vignette closes in with the grey flash.
+            if (flashA > 0f) drawRect(androidx.compose.ui.graphics.Brush.radialGradient(
+                listOf(Color.Transparent, Color.Black.copy(alpha = 0.7f * flashA)), center = center, radius = size.maxDimension * 0.62f))
             if (bgStyle.smoke) drawSmoke(now, bg)
             if (bgStyle.ash) drawAsh(now)
             if (bgStyle.sparks) drawSparks(now)
