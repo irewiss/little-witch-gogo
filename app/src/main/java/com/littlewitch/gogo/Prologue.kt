@@ -69,6 +69,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
@@ -194,7 +198,7 @@ private class ProAudio(private val ctx: Context, private val scope: CoroutineSco
 
     init {
         listOf(R.raw.pro_sfx_stairs, R.raw.pro_sfx_door, R.raw.pro_sfx_shutter, R.raw.pro_sfx_paper_grab,
-            R.raw.pro_sfx_page, R.raw.pro_sfx_glass, R.raw.pro_sfx_breath)
+            R.raw.pro_sfx_page, R.raw.pro_sfx_glass, R.raw.pro_sfx_breath, R.raw.pro_sfx_buzz_a, R.raw.pro_sfx_buzz_b, R.raw.pro_sfx_whoosh)
             .forEach { ids[it] = pool.load(ctx.applicationContext, it, 1) }
     }
 
@@ -373,6 +377,8 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
     var speaker by remember { mutableStateOf<String?>(null) }
     val shake = remember { Animatable(0f) }
     var flashA by remember { mutableFloatStateOf(0f) }
+    var flashing by remember { mutableStateOf(false) }
+    var glitch by remember { mutableIntStateOf(0) }  // > 0: the screen "goes wrong" this frame (the number seeds the tears)  // the grey flash is playing: no tap or Auto moves on until it ends
     var grey by remember { mutableStateOf<List<ImageBitmap>>(emptyList()) }
     var glass by remember { mutableStateOf<ImageBitmap?>(null) }
     var black by remember { mutableFloatStateOf(0f) }
@@ -444,19 +450,42 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
     suspend fun flash() {
         if (Prologue.flashed(ctx)) return
         Prologue.markFlashed(ctx)
+        flashing = true
         grey = loadBg(ctx, "bg_bakery_grey")
+        loadFace("gogo_31")
         delay(650)
-        audio.level("fire", 0f, 60); audio.level("oven", 0f, 60); audio.level("music", 0.15f, 80)
-        audio.set("flashwind", R.raw.pro_amb_wind, 0.85f * 0.7f, 60)
+        // Raphael (2026-12-18): about 2.4 s and clearly on purpose, built from his three sounds. The day's sound drops
+        // out at once under the Red Crystal Influence; short CRT buzz bursts go with screen tears and a haptic tick, as if
+        // the phone itself were failing; his whoosh peaks on the snap back to the bright bakery.
+        suspend fun burst(res: Int, ms: Long) {
+            audio.sfx(res, 0.55f)
+            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+            val end = System.currentTimeMillis() + ms
+            while (System.currentTimeMillis() < end) { glitch = 1 + (Math.random() * 9999).toInt(); delay(45) }
+            glitch = 0
+        }
+        audio.level("fire", 0f, 40); audio.level("oven", 0f, 40); audio.level("music", 0f, 40)
+        audio.set("influence", R.raw.pro_sfx_influence, 0.8f, 40, loop = false)
         flashA = 1f
-        shakeNow(with(density) { 3.dp.toPx() }, 300)
-        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-        delay(300)
-        val steps = 17
-        for (i in 1..steps) { delay(30); flashA = 1f - i / steps.toFloat() }
-        flashA = 0f
-        audio.set("flashwind", null, fadeMs = 500)
-        audio.level("fire", 0.45f, 500); audio.level("oven", 0.3f, 500); audio.level("music", 0.55f, 700)
+        shakeNow(with(density) { 4.dp.toPx() }, 260)
+        burst(R.raw.pro_sfx_buzz_b, 200)        // t 0.2
+        delay(450); burst(R.raw.pro_sfx_buzz_a, 110)   // t 0.76
+        delay(330); burst(R.raw.pro_sfx_buzz_a, 90)    // t 1.18
+        delay(300); burst(R.raw.pro_sfx_buzz_b, 220)   // t 1.7
+        delay(60)
+        audio.sfx(R.raw.pro_sfx_whoosh, 0.8f)          // its peak is 0.65 s in: on the cut
+        delay(650)
+        flashA = 0f; glitch = 0
+        audio.set("influence", null, fadeMs = 120)
+        audio.level("fire", 0.45f, 250); audio.level("oven", 0.3f, 250); audio.level("music", 0.55f, 400)
+        // Canon (Raphael 2026-12-18): her body feels these moments. Back in the bright bakery she holds her head for
+        // a second, says nothing, then the scene goes on.
+        val face = left
+        setSlot(true, "gogo_31", true)
+        delay(1000)
+        setSlot(true, face, false)
+        delay(400)  // let the sound settle back before the line can move on
+        flashing = false
     }
 
     /** The dream comes apart: silence, the glass breaks twice, black, the eruption pans down, black, 2 s of silence. */
@@ -664,6 +693,7 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
     }
     fun tapLine() {
         val p = sayParsed ?: return
+        if (flashing) return
         if (!full) { shown = p.first.length; return }
         log.add(false to p.first)
         Sfx.play(if (stepAt % 2 == 0) R.raw.sfx_page1 else R.raw.sfx_page2, 0.4f)
@@ -671,8 +701,8 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
     }
     val curLetter = stop as? PStep.Letter
     fun tapLetter() { curLetter?.let { log.add(false to it.text) }; advance() }
-    LaunchedEffect(auto, full, curSay, curLetter, showLog) {
-        if (!auto || showLog) return@LaunchedEffect
+    LaunchedEffect(auto, full, curSay, curLetter, showLog, flashing) {
+        if (!auto || showLog || flashing) return@LaunchedEffect
         // Long enough to read: 1.6 s + 50 ms a letter; a shout stays at least 3.5 s.
         curSay?.let { if (full) { delay(max(1600L + 50L * it.text.length, if (it.loud) 3500L else 0L)); tapLine() } }
         curLetter?.let { delay(1800L + 50L * it.text.length); tapLetter() }
@@ -703,6 +733,23 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
             if (bg.isNotEmpty()) drawCover(bg, bgIn.value, filter, zoom = if (panning) 1.06f + 0.04f * pan.value else 1f, panY = if (panning) pan.value else 0.5f)
             else solid(bgName, bgIn.value)
             if (flashA > 0f && grey.isNotEmpty()) drawCover(grey, flashA)
+            // The screen "goes wrong" with each buzz: torn bands slide sideways, the colours split, scanlines.
+            if (glitch > 0 && flashA > 0f && grey.isNotEmpty()) {
+                val rng = java.util.Random(glitch.toLong())
+                drawCover(grey, 0.35f, ColorFilter.tint(Color(0xFFFF3030), BlendMode.Modulate), zoom = 1.01f)
+                repeat(5) {
+                    val y0 = rng.nextFloat() * size.height
+                    val bh = (8 + rng.nextInt(50)).dp.toPx()
+                    val dx = ((if (rng.nextBoolean()) 1 else -1) * (10 + rng.nextInt(34))).dp.toPx()
+                    clipRect(0f, y0, size.width, y0 + bh) { translate(left = dx) { drawCover(grey) } }
+                }
+                translate(left = 5.dp.toPx()) { drawCover(grey, 0.3f, ColorFilter.tint(Color(0xFF30FFFF), BlendMode.Modulate)) }
+                val step = 4.dp.toPx(); var y = 0f
+                while (y < size.height) { drawRect(Color.Black.copy(alpha = 0.22f), Offset(0f, y), Size(size.width, 1.dp.toPx())); y += step }
+            }
+            // A dark vignette closes in with the grey flash.
+            if (flashA > 0f) drawRect(androidx.compose.ui.graphics.Brush.radialGradient(
+                listOf(Color.Transparent, Color.Black.copy(alpha = 0.7f * flashA)), center = center, radius = size.maxDimension * 0.62f))
             if (bgStyle.smoke) drawSmoke(now, bg)
             if (bgStyle.ash) drawAsh(now)
             if (bgStyle.sparks) drawSparks(now)
