@@ -184,6 +184,8 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
     val chipPop = remember { androidx.compose.animation.core.Animatable(1f) }
     fun gSeen(id: String) = save.p.getBoolean("g_$id", false)
     fun pad2(r: Rect?) = r?.let { Rect(it.left - 8f, it.top - 6f, it.right + 8f, it.bottom + 6f) }
+    /** Something waits in the Critter Pen: its first visit, a toy to place, or a snack and a critter still to meet. */
+    fun penNews() = !save.penStarter || PenToys.all.any { save.hasToy(it.id) && !save.toyPlaced(it.id) }
     fun gMark(id: String) { if (!gSeen(id)) { save.p.edit().putBoolean("g_$id", true).apply(); guideVer++ } }
     var toast by remember { mutableStateOf<String?>(null) }
     /** A small walk with no news: a short card with the finds instead of the full check-in (loop fix 3). */
@@ -882,15 +884,15 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                                 Triple("Album", R.drawable.ui_ic_grimoire) { menuOpen = false; panel = "album" },
                                 Triple("Journal", R.drawable.ui_ic_quill) { menuOpen = false; panel = "journal" },
                                 Triple("Settings", R.drawable.ui_ic_settings) { menuOpen = false; panel = "settings" },
-                                Triple("Pen", R.drawable.item_snail_shell) { menuOpen = false; panel = "pen" },
+                                Triple("Pen", R.drawable.item_snail_shell) { menuOpen = false; gMark("pen"); panel = "pen" },
                             )
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 items.chunked(3).forEachIndexed { r, row ->
                                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                         row.forEachIndexed { c, (label, icon, go) ->
                                             // The lesson spotlight reads the medallion's place outside the pop-in scale.
-                                            PopIn(r * 3 + c, when (label) { "Map" -> Modifier.spot("map"); "Decorate" -> Modifier.spot("decorate"); else -> Modifier }) {
-                                                Medallion(icon, label, size = 68.dp, compass = label == "Map", onClick = go)
+                                            PopIn(r * 3 + c, when (label) { "Map" -> Modifier.spot("map"); "Decorate" -> Modifier.spot("decorate"); "Pen" -> Modifier.spot("pen"); else -> Modifier }) {
+                                                Medallion(icon, label, size = 68.dp, compass = label == "Map", dot = label == "Pen" && penNews(), onClick = go)
                                             }
                                         }
                                     }
@@ -1217,6 +1219,11 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                     if (!decorate && menuOpen && gSeen("map") && !gSeen("decorate")) pad(guideSpots["decorate"]) else null, Alignment.CenterStart),
                 GL("desk", listOf("My **study desk** starts a **Study** of 5 to 60 minutes.", "→ Tap the desk."),
                     if (!decorate && !gSeen("desk") && !menuOpen) deskHole else null, Alignment.TopStart, oval = true),
+                // The Critter Pen (starter rush, 2026-12-18): taught once the tour is done, or as soon as a critter waits there.
+                GL("pen0", listOf("I have a surprise for you!", "Little creatures came to live near my Atelier.", "→ Open the menu."),
+                    if (!decorate && !menuOpen && !gSeen("pen") && (gSeen("decorate") || save.critterCount() > 0)) pad(guideSpots["menutab"]) else null, Alignment.CenterStart),
+                GL("pen", listOf("They live in my **Critter Pen**.", "→ Tap the Pen."),
+                    if (!decorate && menuOpen && !gSeen("pen") && (gSeen("decorate") || save.critterCount() > 0)) pad(guideSpots["pen"]) else null, Alignment.CenterStart),
             )
             // A NEW lesson waits for: no Study, the end of the quiet beat, no snack bubble. The one already on screen stays.
             lessons.firstOrNull { it.hole != null && ((study.state == Study.State.NONE && !quiet && gift == null) || (it.id == lessonOn && !it.handsOff)) }?.let { l ->
@@ -1309,7 +1316,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 if (r.kind == RecipeKind.SNACK) { panel = ""; play(Anim.CRAFT) { play(Anim.CRAFT_OK) } }
             }) { panel = "" }
             panel == "album" -> AlbumPanel(save) { panel = "" }
-            panel == "pen" -> PenScreen(save, ver, onLure = { id -> Game.give(save, id, "pen")?.let { toast = it }; changed() }) { panel = "" }
+            panel == "pen" -> PenScreen(save, ver, onChanged = { changed() }) { panel = "" }
             panel == "journal" -> JournalPanel(save) { panel = "" }
             panel == "settings" -> SettingsPanel(save, onChanged = { changed() },
                 onNotify = {

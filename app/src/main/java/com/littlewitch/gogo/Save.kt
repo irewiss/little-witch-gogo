@@ -180,6 +180,23 @@ class Save(ctx: Context) {
     var penLure: String?
         get() = p.getString("penLure", null)
         set(v) = p.edit().putString("penLure", v).apply()
+    /** A critter's hearts (snacks it was fed) and how many gifts it brought. */
+    fun critterHearts(id: String) = p.getInt("chearts_$id", 0)
+    fun critterGifts(id: String) = p.getInt("cgifts_$id", 0)
+    fun setCritterHearts(id: String, h: Int, gifts: Int) = p.edit().putInt("chearts_$id", h).putInt("cgifts_$id", gifts).apply()
+    /** Pen toys: owned (in the bag) and placed on their spot in the Pen. */
+    fun hasToy(id: String) = p.getBoolean("toy_$id", false)
+    fun addToy(id: String) = p.edit().putBoolean("toy_$id", true).apply()
+    fun toyPlaced(id: String) = p.getBoolean("toyOn_$id", false)
+    fun placeToy(id: String) = p.edit().putBoolean("toyOn_$id", true).apply()
+    /** The Pen's starter pack was handed out (first visit). */
+    var penStarter: Boolean
+        get() = p.getBoolean("penStarter", false)
+        set(v) = p.edit().putBoolean("penStarter", v).apply()
+    /** The Pen's own lessons done so far (0 none, see PenScreen). */
+    var penLesson: Int
+        get() = p.getInt("penLesson", 0)
+        set(v) = p.edit().putInt("penLesson", v).apply()
     // ---- Coming back.
     /** The last day the game was opened, for the welcome-back line after 2 days or more away. */
     var lastOpenDay: String?
