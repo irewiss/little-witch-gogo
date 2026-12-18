@@ -60,7 +60,7 @@ private val SOCKETS = listOf(
     Offset(1061f, 59f), Offset(1508f, 116f), Offset(1786f, 270f), Offset(1589f, 451f),
     Offset(1059f, 584f), Offset(529f, 451f), Offset(332f, 270f), Offset(610f, 116f),
 )
-private const val TRAIL_MS = 550L
+private const val TRAIL_MS = 1100L  // Raphael 2026-12-18: linger twice as long
 private val GOLD = Color(0xFFFFC857)
 private val TRAIL = Color(0xFF7FF5E0)
 

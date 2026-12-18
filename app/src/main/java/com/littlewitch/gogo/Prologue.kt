@@ -486,6 +486,8 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
         // Raphael (build 405+): a crescendo, near-silent at first, reaching that -30 % ceiling just before the cut.
         audio.set("erupt", R.raw.pro_sfx_eruption, 0.02f, 60, loop = false)
         audio.set("rumble", R.raw.pro_amb_rumble, 0.02f, 60)
+        // Raphael's crowd panic, under everything at about 38 %, rising with the rest.
+        audio.set("panic", R.raw.pro_sfx_panic, 0.01f, 60, loop = false)
         scope.launch { pan.animateTo(1f, tween(9000, easing = FastOutSlowInEasing)) }
         scope.launch { val steps = 100; for (i in 1..steps) { delay(40); black = 1f - i / steps.toFloat() }; black = 0f }
         val t0 = System.currentTimeMillis()
@@ -501,6 +503,7 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
             val grow = 0.03f + 0.97f * lin * lin
             audio.now("erupt", 0.9f * 0.7f * grow)
             audio.now("rumble", 0.7f * grow)
+            audio.now("panic", 0.38f * grow)
             shake.snapTo(with(density) { (9f * grow * 0.3f).dp.toPx() })
             if (t >= nextBuzz) { buzz(ctx, 60 + (grow * 140).toLong(), ((40 + grow * 215) * 0.75f).roundToInt()); nextBuzz = t + (900 - grow * 500).toLong() }
             delay(70)
@@ -655,7 +658,7 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
         val ms = when (speed) { 0 -> 48L; 2 -> 12L; else -> 28L }
         // Raphael's pencil scratch while the text writes itself: higher and quicker for Gogo, lower for the others.
         val blip = when (curSay?.who) { null -> R.raw.pro_blip_narr; "Gogo" -> R.raw.pro_blip_gogo; else -> R.raw.pro_blip_other }
-        if (!skipping) audio.set("blip", blip, 0.28f, 60, anyStart = true)
+        if (!skipping) audio.set("blip", blip, 0.21f, 60, anyStart = true)
         try { while (shown < p.first.length) { delay(ms); shown++ } }
         finally { audio.set("blip", null, 0f, 90) }
     }
@@ -765,16 +768,18 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
                 Row(Modifier.fillMaxWidth().padding(bottom = 2.dp), verticalAlignment = Alignment.Bottom) {
                     if (curSay?.who != null) KitNamePlate(curSay.who, Modifier.padding(start = 6.dp).offset(y = 10.dp))
                     Spacer(Modifier.weight(1f))
-                    KitImageButton(R.drawable.kit_btn_auto, "Auto", 84.dp, on = auto, lit = auto) { auto = !auto }
+                    // Raphael (2026-12-18): one size, grouped. History (Back, Log), then playback (Auto, Skip), then the gear.
+                    val bw = 84.dp
+                    KitImageButton(R.drawable.kit_btn_back, "Back", bw, on = backTarget() >= 0) { back() }
+                    Spacer(Modifier.width(4.dp))
+                    KitImageButton(R.drawable.kit_btn_log, "Log", bw) { showLog = true }
+                    Spacer(Modifier.width(12.dp))
+                    KitImageButton(R.drawable.kit_btn_auto, "Auto", bw, on = auto, lit = auto) { auto = !auto }
                     Spacer(Modifier.width(4.dp))
                     // Skip only works on lines already read (first play: greyed out, Raphael 2026-12-17).
                     val canSkip = stepAt < readMax
-                    KitImageButton(R.drawable.kit_btn_skip, "Skip", 92.dp, on = canSkip) { if (canSkip) skip() }
-                    Spacer(Modifier.width(4.dp))
-                    KitImageButton(R.drawable.kit_btn_log, "Log", 88.dp) { showLog = true }
-                    Spacer(Modifier.width(4.dp))
-                    KitImageButton(R.drawable.kit_btn_up, "Back", 34.dp, Modifier.graphicsLayer { rotationZ = -90f }, on = backTarget() >= 0) { back() }
-                    Spacer(Modifier.width(6.dp))
+                    KitImageButton(R.drawable.kit_btn_skip, "Skip", bw, on = canSkip) { if (canSkip) skip() }
+                    Spacer(Modifier.width(12.dp))
                     KitImageButton(R.drawable.kit_btn_settings, "Settings", 40.dp) { auto = false; showSettings = true }
                 }
                 if (curSay != null && sayParsed != null) {
@@ -1164,17 +1169,20 @@ private fun ChoiceBars(options: List<String>, onPick: (Int) -> Unit) {
     LaunchedEffect(Unit) { inA.animateTo(1f, tween(450, easing = FastOutSlowInEasing)) }
     var picked by remember { mutableIntStateOf(-1) }
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f * inA.value)), contentAlignment = Alignment.Center) {
-        Column(Modifier.widthIn(max = 520.dp).fillMaxWidth(0.7f).graphicsLayer { alpha = inA.value; translationY = (1f - inA.value) * 24.dp.toPx() },
+        // The bars keep the art's own height (one line): a taller bar breaks its slices. Long answers shrink their text instead.
+        Column(Modifier.widthIn(max = 820.dp).fillMaxWidth(0.86f).graphicsLayer { alpha = inA.value; translationY = (1f - inA.value) * 24.dp.toPx() },
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
             options.forEachIndexed { k, text ->
                 val src = remember { MutableInteractionSource() }
                 val pressed by src.collectIsPressedAsState()
                 val on = pressed || picked == k
-                Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).drawBehind { drawBar(if (on) lit else dark) }
+                var size by remember(text) { mutableIntStateOf(20) }
+                Box(Modifier.fillMaxWidth().height(56.dp).drawBehind { drawBar(if (on) lit else dark) }
                     .clickable(interactionSource = src, indication = null) { if (picked < 0) { picked = k; onPick(k) } }
-                    .padding(start = 40.dp, end = 30.dp, top = 8.dp, bottom = 8.dp), contentAlignment = Alignment.Center) {
+                    .padding(start = 60.dp, end = 54.dp), contentAlignment = Alignment.Center) {
                     Text(text, color = if (on) Kit.Plum else Kit.Gold, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
-                        fontSize = tsp(20), lineHeight = tsp(23), textAlign = TextAlign.Center)
+                        fontSize = tsp(size), maxLines = 1, softWrap = false, textAlign = TextAlign.Center,
+                        onTextLayout = { if (it.hasVisualOverflow && size > 14) size-- })
                 }
             }
         }

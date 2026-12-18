@@ -76,7 +76,7 @@ object PrologueScript {
         g("He-hello? Is someone there?... I think... I can see you."),
         PStep.Bg("close_20", fadeMs = 500),
         g("I've been seeing things for a while now. Are you real?"),
-        PStep.Bg("close_22", fadeMs = 500),
+        PStep.Bg("close_29", fadeMs = 500),  // Raphael: worried and sad here, not smiling
         g("Please, if you're real, don't go. I'm so alone."),
         PStep.Bg("close_21", fadeMs = 500),
         g("Wait... I'll show you around. You'll see! I'm sure you'll want to stick around!"),
@@ -127,7 +127,7 @@ object PrologueScript {
         baku("That's not what I was going to say.", "baku_01"),
         g("Isn't it though?", "gogo_13"),
         baku("No. I was going to say that I've always been okay with you becoming an apprentice,", "baku_02"),
-        baku("but until you become a real apprentice, we still need you at the bakery!", "baku_02"),
+        baku("but until you become a real apprentice, we still need you at the bakery!", "baku_05"),  // Raphael: falsely stern
         baku("Now, please go and open the shop before I change my mind!", "baku_03"),
         PStep.Choice("bun", listOf("Grab a bun on the way out.", "Run straight out.")),
         PStep.If("bun", 0, g("Just one! I'll eat it on the way!", "gogo_13")),
@@ -144,8 +144,9 @@ object PrologueScript {
         PStep.Stage("gogo_12", "amasu_04"),
         n("Professor Amasu comes in, brushing blossom petals off his coat."),
         amasu("Good morning, Gogo. You look tired. Did you sleep?", "amasu_03"),
-        g("I was at the Observatory before sunrise. The Magic Circle has been acting up, so I tried to fix it.", "gogo_12"),
-        amasu("You tried to fix the Magic Circle. Alone.", "amasu_01"),
+        g("I was at the Observatory before sunrise, to practise my teleportation.", "gogo_12"),
+        g("But the Magic Circle has been acting up, so I tried to fix it.", "gogo_12"),
+        amasu("You tried to fix the Magic Circle? Alone?", "amasu_01"),
         amasu("You are not an apprentice yet, and I am not your teacher yet. You are the dean's assistant, and that is a good place to start.", "amasu_03"),
         amasu("The university has no student place for you until the next All-leaves Season. That is how it works.", "amasu_03"),
         g("I know. I just did not want it to break while I was not there to help.", "gogo_13"),
@@ -154,12 +155,12 @@ object PrologueScript {
         PStep.Choice("speciality", listOf("Potions, then. At least I already know where every jar is.",
             "Magic circles. If I can repair this broken one, I can repair any of them.")),
         PStep.If("speciality", 0, g("Potions, then. At least I already know where every jar is.", "gogo_13")),
-        PStep.If("speciality", 1, g("Magic circles. If I can repair this broken one, I can repair any of them.", "gogo_01")),
+        PStep.If("speciality", 1, g("Magic circles. If I can repair this broken one, I can repair any of them.", "gogo_27")),  // shocked face = trauma only (Raphael)
         amasu("A good witch has a mind that is sharp like a wand, and clear like tea after the leaves have sunk to the bottom.", "amasu_04"),
         g("So I should drink more tea?", "gogo_04"),
         amasu("You already do. That is a good start.", "amasu_02"),
         amasu("Now, can you tell me what's wrong with the magic circle?", "amasu_03"),
-        g("It sputters, and white smoke comes out of the cracks along its runes. Then nothing happens at all.", "gogo_01"),
+        g("It sputters, and white smoke comes out of the cracks along its runes. Then nothing happens at all.", "gogo_12"),
         // The crack: Gogo's own mind fighting back through Amasu's voice. Kamon theme out, eerie music in, colour drains.
         PStep.Stage("gogo_01", "amasu_04"),
         PStep.Music(R.raw.pro_music_cold, 0.55f, 2500),
@@ -224,7 +225,7 @@ object PrologueScript {
         PStep.Bg("bg_bakery", fadeMs = 600),
         PStep.Stage("gogo_27", null),
         n("She looks as if she has landed somewhere the ground is stable under her feet. She has made a decision."),
-        g("A part of me wants to stay here forever. The fire, and the smell of fresh bread.", "gogo_27"),
+        g("A part of me wants to stay here forever. The fire, and the smell of fresh bread.", "gogo_29"),
         g("And Dad... Dad is right there. I can just walk over and give him a hug.", "gogo_27"),
         g("But... I have to go. I have to save them all. Or this will have been for nothing.", "gogo_26"),
         g("Dad said he had my back. So I'm going to the ceremony.", "gogo_26"),
@@ -255,15 +256,16 @@ object PrologueScript {
         PStep.Bg("close_28", fadeMs = 400),
         g("I'm so sorry! This must all be very confusing. Don't worry, I'll explain in time."),
         PStep.Bg("atelier", fadeMs = 600, dim = 0.35f, ash = true),
-        PStep.Stage("gogo_08", null),
-        g("I made a spell a few months ago, after the curse took everyone...", "gogo_08"),
-        g("I was trying to call for help. But nobody was answering,", "gogo_08"),
-        g("it was as if... As if the entire world had gone silent.", "gogo_08"),
-        g("Wait, before I tell you more, we have to try and fix this place and put it back together.", "gogo_11"),
+        // Continuity (Raphael 2026-12-18): once she has stood up, she never sits on the floor again.
+        PStep.Stage("gogo_30", null),
+        g("I made a spell a few months ago, after the curse took everyone...", "gogo_30"),
+        g("I was trying to call for help. But nobody was answering,", "gogo_30"),
+        g("it was as if... As if the entire world had gone silent.", "gogo_30"),
+        g("Wait, before I tell you more, we have to try and fix this place and put it back together.", "gogo_27"),
         g("I can barely see my own feet in this place! Can you help me?", "gogo_11"),
         // Raphael's choice 5 (2026-12-18): only B gets a reply from Gogo.
         PStep.Choice("help", listOf("Of course. Where do we start?", "I don't feel like I have a choice. Do I?")),
-        PStep.If("help", 1, g("Not really, no. But thank you.", "gogo_11")),
+        PStep.If("help", 1, g("Not really, no. But thank you.", "gogo_13")),
     )
 
     /** Every image the script names (for a missing-asset check). */
