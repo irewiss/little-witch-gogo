@@ -131,10 +131,14 @@ fun PenScreen(save: Save, ver: Int, onChanged: () -> Unit, onClose: () -> Unit) 
         Sfx.play(R.raw.sfx_whoosh, 0.5f)
     }
 
+    // Until the painting has loaded (or failed to), nothing of the Pen is drawn: the drawn placeholder used to flash
+    // for a frame or two on every opening (Raphael, 2026-12-19).
+    var bgTried by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         bg = withContext(Dispatchers.IO) {
             runCatching { listOf("places/critter_pen_0.webp", "places/critter_pen_1.webp").map { loadAssetBitmap(ctx, it) } }.getOrNull()
         }
+        bgTried = true
         toyArt = withContext(Dispatchers.IO) {
             PenToys.all.mapNotNull { toy -> runCatching { toy.id to loadAssetBitmap(ctx, "pen/${toy.id}.webp") }.getOrNull() }.toMap()
         }
@@ -224,7 +228,8 @@ fun PenScreen(save: Save, ver: Int, onChanged: () -> Unit, onClose: () -> Unit) 
         }
     }
 
-    Box(Modifier.fillMaxSize().background(Color(0xFF8FC7E8))) {
+    Box(Modifier.fillMaxSize().background(if (bgTried) Color(0xFF8FC7E8) else Color(0xFF120A1E))) {
+        if (!bgTried) return@Box
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val W = maxWidth; val H = maxHeight
             val d = LocalDensity.current
