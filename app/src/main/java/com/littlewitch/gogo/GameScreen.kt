@@ -1329,7 +1329,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 if (r.kind == RecipeKind.SNACK) { panel = ""; play(Anim.CRAFT) { play(Anim.CRAFT_OK) } }
             }) { panel = "" }
             panel == "album" -> AlbumPanel(save) { panel = "" }
-            panel == "pen" -> PenScreen(save, ver, onChanged = { changed() }) { panel = "" }
+            panel == "pen" -> PenThroughChest(save, ver, onChanged = { changed() }) { panel = "" }
             panel == "journal" -> JournalPanel(save) { panel = "" }
             panel == "settings" -> SettingsPanel(save, onChanged = { changed() },
                 onNotify = {
