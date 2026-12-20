@@ -996,14 +996,6 @@ private fun DrawScope.drawEyeGlow(now: Long) {
         drawCircle(Brush.radialGradient(listOf(Color(0xFFD9FFF5).copy(alpha = 0.7f * a), Color.Transparent), Offset(x, y), m * 3.5f), m * 3.5f, Offset(x, y))
         drawCircle(Color.White.copy(alpha = 0.9f * a), m * 0.6f, Offset(x, y))
     }
-    // A glint that passes over the eye now and then.
-    val g = ((now % 3200L) / 3200f)
-    if (g < 0.35f) {
-        val ga = sin(g / 0.35f * PI.toFloat())
-        val gc = Offset(c.x + (g / 0.35f - 0.5f) * r * 1.2f, c.y - r * 0.35f); val gr = r * 0.28f
-        drawLine(Color.White.copy(alpha = ga), Offset(gc.x - gr, gc.y), Offset(gc.x + gr, gc.y), 2.5f)
-        drawLine(Color.White.copy(alpha = ga), Offset(gc.x, gc.y - gr), Offset(gc.x, gc.y + gr), 2.5f)
-    }
 }
 
 /** Fire sparks rising past her eye. */

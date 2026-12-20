@@ -153,8 +153,7 @@ fun CircleChip(
                     val col = if (i % 3 == 0) Color(0xFFFFE08A) else Turquoise
                     val s = 5f * (1f - b) + 1.2f
                     drawCircle(col.copy(alpha = 1f - b), radius = s, center = p)
-                    drawLine(col.copy(alpha = (1f - b) * 0.8f), Offset(p.x - s * 1.8f, p.y), Offset(p.x + s * 1.8f, p.y), strokeWidth = 1.6f)
-                    drawLine(col.copy(alpha = (1f - b) * 0.8f), Offset(p.x, p.y - s * 1.8f), Offset(p.x, p.y + s * 1.8f), strokeWidth = 1.6f)
+                    drawCircle(Brush.radialGradient(listOf(col.copy(alpha = (1f - b) * 0.5f), Color.Transparent), p, s * 2.6f), s * 2.6f, p)
                 }
             }
         }

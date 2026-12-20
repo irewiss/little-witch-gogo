@@ -117,8 +117,7 @@ fun MakeReveal(r: Recipe, pouic: Boolean = true, onDone: () -> Unit) {
                     val col = if (i % 3 == 0) Color(0xFF7FE8D6) else Color(0xFFFFE08A)
                     val rr = 7f * (1f - b) + 1.5f
                     drawCircle(col.copy(alpha = 1f - b), radius = rr, center = p)
-                    drawLine(col.copy(alpha = (1f - b) * 0.8f), Offset(p.x - rr * 1.8f, p.y), Offset(p.x + rr * 1.8f, p.y), strokeWidth = 2f)
-                    drawLine(col.copy(alpha = (1f - b) * 0.8f), Offset(p.x, p.y - rr * 1.8f), Offset(p.x, p.y + rr * 1.8f), strokeWidth = 2f)
+                    drawCircle(Brush.radialGradient(listOf(col.copy(alpha = (1f - b) * 0.5f), Color.Transparent), p, rr * 2.6f), rr * 2.6f, p)
                 }
             }
             // The ingredients: from a ring into the centre, shrinking and spinning, gone at the flash.
@@ -167,8 +166,7 @@ fun SparkBurst(modifier: Modifier, count: Int = 14, durationMs: Int = 900, onEnd
             val col = if (i % 3 == 0) Color(0xFF7FE8D6) else Color(0xFFFFE08A)
             val rr = 6f * (1f - v) + 1.5f
             drawCircle(col.copy(alpha = 1f - v), radius = rr, center = p)
-            drawLine(col.copy(alpha = (1f - v) * 0.8f), Offset(p.x - rr * 1.8f, p.y), Offset(p.x + rr * 1.8f, p.y), strokeWidth = 2f)
-            drawLine(col.copy(alpha = (1f - v) * 0.8f), Offset(p.x, p.y - rr * 1.8f), Offset(p.x, p.y + rr * 1.8f), strokeWidth = 2f)
+            drawCircle(Brush.radialGradient(listOf(col.copy(alpha = (1f - v) * 0.5f), Color.Transparent), p, rr * 2.6f), rr * 2.6f, p)
         }
     }
 }
