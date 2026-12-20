@@ -49,7 +49,7 @@ sealed class PStep {
     /** [step] plays only if the player picked [option] at the choice [id]. */
     data class If(val id: String, val option: Int, val step: Say) : PStep()
     /** One paragraph of Baku's letter on the letter page. */
-    data class Letter(val text: String, val signature: Boolean = false) : PStep()
+    data class Letter(val text: String, val sign: String? = null) : PStep()
     /** The dream circle: the rune mini-game. */
     data object Runes : PStep()
     /** The grey bakery: the player looks for the letter on the counter. */
@@ -215,15 +215,8 @@ object PrologueScript {
         PStep.Loop("fire", R.raw.pro_amb_fire, 0.2f, 1500),
         PStep.Loop("oven", null, fadeMs = 1500),
         PStep.Stage(null, null),
-        PStep.Letter("My little ladybug,\nI know I don't say it nearly enough, but I'm so proud of you, of what you've become."),
-        PStep.Letter("You will make the greatest Apprentice in the world. You'll show them all! Just like you showed me."),
-        PStep.Letter("I had my doubts, you know, I still remember when you burned half your bed trying to make a spell to change the colour of our dog."),
-        PStep.Letter("Poor thing, his fur never truly recovered. ...but by the emperor's beard did you show me what you were capable of!"),
-        PStep.Letter("Fathers are strange, you see ... We're always scared for our babies when we realise they're suddenly leaving the nest and ..."),
-        PStep.Letter("It's always too soon for us. But I'm ready to watch you fly away and become what you were always meant to be."),
-        PStep.Letter("Look over your shoulder and you'll see me there, I have your back!"),
-        PStep.Letter("I'll see you at the ceremony."),
-        PStep.Letter("Love, Dad.", signature = true),
+        // One page: the whole letter scrolls up once, credits style.
+        PStep.Letter("My little ladybug,\nI know I don't say it nearly enough, but I'm so proud of you, of what you've become.\n\nYou will make the greatest Apprentice in the world. You'll show them all! Just like you showed me.\n\nI had my doubts, you know, I still remember when you burned half your bed trying to make a spell to change the colour of our dog.\n\nPoor thing, his fur never truly recovered. ...but by the emperor's beard did you show me what you were capable of!\n\nFathers are strange, you see ... We're always scared for our babies when we realise they're suddenly leaving the nest and ...\n\nIt's always too soon for us. But I'm ready to watch you fly away and become what you were always meant to be.\n\nLook over your shoulder and you'll see me there, I have your back!\n\nI'll see you at the ceremony.", sign = "Love, Dad."),
 
         // ---------------- She chooses (Raphael's narration and lines).
         PStep.Stage("gogo_27", null),

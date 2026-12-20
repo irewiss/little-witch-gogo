@@ -62,6 +62,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.ui.layout.onSizeChanged
 import kotlinx.coroutines.flow.first
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.runtime.snapshotFlow
@@ -777,12 +779,12 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
     val dSay = curSay ?: (if (stop is PStep.Choice) lastSay else null)
     val dParsed = if (curSay != null) sayParsed else remember(dSay) { dSay?.let { parseItalics(withName(it.text)) } }
     var letterReady by remember(curLetter) { mutableStateOf(false) }
-    fun tapLetter() { if (!letterReady) return; curLetter?.let { log.add(false to it.text) }; advance() }
+    fun tapLetter() { if (!letterReady) return; curLetter?.let { log.add(false to (it.text + (it.sign?.let { sg -> "\n\n$sg" } ?: ""))) }; advance() }
     LaunchedEffect(auto, full, curSay, curLetter, showLog, flashing) {
         if (!auto || showLog || flashing) return@LaunchedEffect
         // Long enough to read: 1.6 s + 50 ms a letter; a shout stays at least 3.5 s.
         curSay?.let { if (full) { delay(max(1600L + 50L * it.text.length, if (it.loud) 3500L else 0L)); tapLine() } }
-        curLetter?.let { snapshotFlow { letterReady }.first { r -> r }; delay(1800L + 50L * it.text.length); tapLetter() }
+        curLetter?.let { snapshotFlow { letterReady }.first { r -> r }; delay(2500L); tapLetter() }
     }
     val tapNow = rememberUpdatedState<() -> Unit>({
         if (hidden) { hidden = false } else if (curSay != null) { tapLine() } else if (curLetter != null) { tapLetter() }
@@ -1219,28 +1221,34 @@ private fun GiveLetter(now: Long, onGive: () -> Unit) {
     }
 }
 
-/** One paragraph of Baku's letter, in his handwriting on the letter page. */
+/** Baku's whole letter on one page: the text scrolls up once, credits style, at a reading pace. Holding a finger pauses it. */
 @Composable
 private fun LetterPage(step: PStep.Letter, onEnd: () -> Unit) {
     val ctx = LocalContext.current
+    val density = LocalDensity.current
     var page by remember { mutableStateOf<ImageBitmap?>(null) }
     LaunchedEffect(Unit) { page = withContext(Dispatchers.IO) { runCatching { loadAssetBitmap(ctx, "prologue/letter_page.webp") }.getOrNull() } }
     val appear = remember(step) { Animatable(0f) }
     LaunchedEffect(step) { appear.animateTo(1f, tween(700)) }
-    // The text scrolls slowly up inside the paper (credits style) and rests in the middle. Holding a finger pauses it.
-    var prog by remember(step) { mutableFloatStateOf(0f) }
+    var viewH by remember(step) { mutableFloatStateOf(0f) }
+    var contentH by remember(step) { mutableFloatStateOf(0f) }
     var held by remember(step) { mutableStateOf(false) }
     var done by remember(step) { mutableStateOf(false) }
-    val total = 5000f + 70f * step.text.length
-    LaunchedEffect(step) {
+    // Start just below the window, end with the signature resting near the bottom (or centred if it all fits).
+    val startY = viewH
+    val endY = min(0f, viewH * 0.9f - contentH)
+    var pos by remember(step) { mutableFloatStateOf(Float.NaN) }
+    LaunchedEffect(step, viewH > 0f && contentH > 0f) {
+        if (viewH <= 0f || contentH <= 0f) return@LaunchedEffect
+        pos = startY
+        val speed = with(density) { 36.dp.toPx() } / 1000f   // px per ms: about 36 dp a second
         var last = withFrameMillis { it }
-        var ended = false
-        while (!ended) {
+        while (pos > endY) {
             val t = withFrameMillis { it }
-            if (!held) prog = (prog + (t - last) / total).coerceAtMost(1f)
+            if (!held) pos = (pos - (t - last) * speed).coerceAtLeast(endY)
             last = t
-            if (prog >= 1f) { ended = true; done = true; onEnd() }
         }
+        done = true; onEnd()
     }
     val p = page ?: return
     BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)), contentAlignment = Alignment.Center) {
@@ -1248,18 +1256,25 @@ private fun LetterPage(step: PStep.Letter, onEnd: () -> Unit) {
         val w = h * (p.width.toFloat() / p.height)
         Box(Modifier.width(w).height(h)) {
             Canvas(Modifier.fillMaxSize()) { drawImage(p, IntOffset.Zero, IntSize(p.width, p.height), IntOffset.Zero, IntSize(size.width.roundToInt(), size.height.roundToInt()), filterQuality = FilterQuality.Medium) }
-            // Clear of the wheat emblem at the top; the signature sits by the flour smudge at the bottom right.
+            // Clear of the wheat emblem at the top and the flour smudge at the bottom; soft fades on both edges.
             Box(Modifier.fillMaxSize().padding(start = w * 0.13f, end = w * 0.11f, top = h * 0.17f, bottom = h * 0.1f)
+                .onSizeChanged { viewH = it.height.toFloat() }
                 .pointerInput(step) { awaitPointerEventScope { while (true) { val e = awaitPointerEvent(); held = e.changes.any { it.pressed } } } }
                 .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
                 .drawWithContent {
                     drawContent()
-                    drawRect(Brush.verticalGradient(0f to Color.Transparent, 0.12f to Color.Black, 0.88f to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
-                },
-                contentAlignment = if (step.signature) Alignment.BottomEnd else Alignment.CenterStart) {
-                Text(step.text, color = Color(0xFF3B2412), fontFamily = Hand, fontSize = if (step.signature) 26.sp else 17.sp,
-                    lineHeight = 23.sp, fontWeight = if (step.signature) FontWeight.Bold else FontWeight.Normal,
-                    modifier = Modifier.graphicsLayer { alpha = appear.value; translationY = (1f - FastOutSlowInEasing.transform(prog)) * h.toPx() * 0.55f })
+                    drawRect(Brush.verticalGradient(0f to Color.Transparent, 0.1f to Color.Black, 0.9f to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
+                }) {
+                Column(Modifier.fillMaxWidth().wrapContentHeight(align = Alignment.Top, unbounded = true)
+                    .onSizeChanged { contentH = it.height.toFloat() }
+                    .graphicsLayer { alpha = if (pos.isNaN()) 0f else appear.value; translationY = if (pos.isNaN()) 0f else pos }) {
+                    Text(step.text, color = Color(0xFF3B2412), fontFamily = Hand, fontSize = 17.sp, lineHeight = 23.sp)
+                    step.sign?.let {
+                        Spacer(Modifier.height(14.dp))
+                        Text(it, color = Color(0xFF3B2412), fontFamily = Hand, fontSize = 26.sp, fontWeight = FontWeight.Bold,
+                            modifier = Modifier.align(Alignment.End))
+                    }
+                }
             }
         }
         if (done) Prompt("Tap to continue", Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp))
