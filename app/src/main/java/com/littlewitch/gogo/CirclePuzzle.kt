@@ -1,6 +1,12 @@
 package com.littlewitch.gogo
 
 import android.view.HapticFeedbackConstants
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.sp
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -60,8 +66,33 @@ private val RUNE = listOf(
 )
 private val EDGES = listOf(0 to 1, 1 to 2, 2 to 3, 3 to 4, 4 to 0, 0 to 5, 2 to 5, 3 to 5)
 
+/** A Scene's rune as a constellation: its socket pattern from [Runes.pattern] (8 spots on a ring, 0 = top, clockwise),
+ *  each used spot becomes a star with a depth seeded by the place id, so every place tilts differently. */
+private fun runeFor(placeId: String): Pair<List<V3>, List<Pair<Int, Int>>> {
+    val path = Runes.pattern(placeId)
+    val used = path.distinct()
+    val r = Random(placeId.hashCode())
+    val stars = used.map { k ->
+        val th = (k * 45f - 90f) * Math.PI.toFloat() / 180f
+        V3(cos(th) * 0.62f, sin(th) * 0.62f, (r.nextFloat() * 2 - 1) * 0.3f)
+    }
+    val edges = path.zipWithNext().map { (a, b) -> used.indexOf(a) to used.indexOf(b) }.distinct()
+    return stars to edges
+}
+
+/** The prologue's circle (fixed rune). */
 @Composable
-fun CirclePuzzle(onSolved: () -> Unit) {
+fun CirclePuzzle(onSolved: () -> Unit) = StarPuzzle(RUNE, EDGES, null, onSolved)
+
+/** A place's magic circle. [onClose] leaves without solving. */
+@Composable
+fun CirclePuzzle(placeId: String, onClose: () -> Unit, onSolved: () -> Unit) {
+    val (stars, edges) = remember(placeId) { runeFor(placeId) }
+    StarPuzzle(stars, edges, onClose, onSolved)
+}
+
+@Composable
+private fun StarPuzzle(RUNE: List<V3>, EDGES: List<Pair<Int, Int>>, onClose: (() -> Unit)?, onSolved: () -> Unit) {
     val view = LocalView.current
     val scope = rememberCoroutineScope()
     val done = remember { mutableStateOf(setOf<Int>()) }   // indexes into EDGES
@@ -89,6 +120,8 @@ fun CirclePuzzle(onSolved: () -> Unit) {
             camZ += dt * (0.35f - 9f * pullBack.value)   // slow dolly forward; fast pull back on the payoff
         }
     }
+
+    if (onClose != null) BackHandler { if (!solved) onClose() }
 
     fun edgeIndex(a: Int, b: Int) = EDGES.indexOfFirst { (p, q) -> (p == a && q == b) || (p == b && q == a) }
 
@@ -207,5 +240,9 @@ fun CirclePuzzle(onSolved: () -> Unit) {
             Modifier.align(Alignment.TopCenter).padding(top = 18.dp, start = 24.dp, end = 24.dp)
                 .background(Color(0xF52A1638), androidx.compose.foundation.shape.RoundedCornerShape(10.dp)).padding(horizontal = 14.dp, vertical = 8.dp),
             color = if (done.value.isEmpty()) Color(0xFF7FF5E0) else Color(0xFFF3E6C8), fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+        if (onClose != null && !solved) Box(Modifier.align(Alignment.TopStart).padding(12.dp).size(48.dp).clip(CircleShape)
+            .background(Color.Black.copy(alpha = 0.45f)).clickable { onClose() }, contentAlignment = Alignment.Center) {
+            Text("✕", color = Color(0xFFF3E6C8), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        }
     }
 }

@@ -958,9 +958,8 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
             onSpeed = { speed = it; Prologue.setSpeed(ctx, it) },
             onMusic = { audio.musicK = it; audio.refresh(); Music.setMaster(ctx, it) },
             onSound = { audio.soundK = it; audio.refresh(); Prologue.setSound(ctx, it) }) { showSettings = false }
-        if (runeGame) RuneGame(Places.byId("observatory")!!, onClose = { runeGame = false }) {
+        if (runeGame) CirclePuzzle("observatory", onClose = { runeGame = false }) {
             runeGame = false
-            Sfx.play(R.raw.sfx_wake, 0.7f)
             advance()
         }
     }
@@ -1055,7 +1054,7 @@ private fun RunePrompt(bg: List<ImageBitmap>, onTap: () -> Unit) {
                     style = androidx.compose.ui.graphics.drawscope.Stroke(width = 6f + 6f * (1f - pp)))
             }
         }
-        Prompt("Connect the runes in the right order! Draw a line between the Runes and see if it works!",
+        Prompt("Connect the stars to wake the circle! Drag from star to star along the faint lines!",
             Modifier.align(Alignment.TopCenter).padding(horizontal = 40.dp))
     }
 }
