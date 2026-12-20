@@ -265,7 +265,7 @@ object PrologueScript {
         // ---------------- The memorillusion (Raphael's scene, 2026-12-18), then the magic circle puzzle.
         PStep.Stage("gogo_12", null),
         PStep.Choice("what", listOf("What just happened? There was a bakery, and a city in flames...",
-            "How did we get here? We were somewhere else a minute ago.")),
+            "Where are we?")),
         g("Don't worry, you're safe. It's what we call a memorillusion. To put it simply, you were looking at my memories.", "gogo_12"),
         g("What you saw happened a long time ago... I don't remember exactly when. I've lost count of the days.", "gogo_30"),
         g("And as I said, it's a side effect of the Red Crystal.", "gogo_30"),
