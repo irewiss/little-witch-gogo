@@ -300,6 +300,7 @@ object PrologueScript {
         g("It's like a branch getting torn off...", "gogo_30"),
         g("...but I _know_ how to heal the connection!", "gogo_27"),
         g("Well, at least in theory. In practice, I've always really sucked in teleportation classes...", "gogo_23"),
+        g("And the theory of Ley Lines is sort of the same thing. And that's probably why... you ended up here in the first place!", "gogo_13"),
         g("Do you want to help me?", "gogo_11"),
         PStep.Choice("help", listOf("Do I have a choice?", "Of course! We'll fix it in no time, together!")),
         PStep.If("help", 0, g("Not really, no. But thank you.", "gogo_13")),
