@@ -274,9 +274,10 @@ fun DialogueScreen(beats: List<Dialogue.Beat>, bg: List<ImageBitmap>?, see: Bool
                 }
             }
         }
-        // The answers: always on top of the box, in the upper part of the screen so they clear it.
+        // HARD RULE (Raphael 2026-12-20): answers are drawn LAST, above every other layer, fully visible and tappable;
+        // the previous line stays in the box under them at 70% opacity. Applies to every choice screen in the game.
         if (!hidden && beat is Dialogue.Beat.Choice && text == null) {
-            Column(Modifier.align(Alignment.Center).padding(bottom = 150.dp).safe().widthIn(max = 640.dp).fillMaxWidth().padding(horizontal = 18.dp)) {
+            Column(Modifier.align(Alignment.Center).safe().widthIn(max = 640.dp).fillMaxWidth().padding(horizontal = 18.dp)) {
                 beat.answers.forEach { (answer, react) ->
                     KitAnswer(answer) {
                         log.add(true to answer)

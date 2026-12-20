@@ -919,7 +919,9 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
                 }
             }
         }
-        // The answers always sit on top of the dimmed dialogue box (Raphael 2026-12-20).
+        // HARD RULE (Raphael 2026-12-20): answer bars are drawn LAST, above every other layer (portraits, dialogue box, buttons),
+        // and must always be fully visible and tappable. The previous dialogue box stays under them at 70% opacity.
+        // Applies to every choice screen in the game, now and later.
         (stop as? PStep.Choice)?.let { c ->
             ChoiceBars(c.options) { k ->
                 Prologue.setChoice(ctx, c.id, k)
@@ -1360,7 +1362,7 @@ private fun ChoiceBars(options: List<String>, onPick: (Int) -> Unit) {
     val inA = remember { Animatable(0f) }
     LaunchedEffect(Unit) { inA.animateTo(1f, tween(450, easing = FastOutSlowInEasing)) }
     var picked by remember { mutableIntStateOf(-1) }
-    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.2f * inA.value)).padding(bottom = 150.dp), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f * inA.value)), contentAlignment = Alignment.Center) {
         // The bars keep the art's own height (one line): a taller bar breaks its slices. Long answers shrink their text instead.
         Column(Modifier.widthIn(max = 820.dp).fillMaxWidth(0.86f).graphicsLayer { alpha = inA.value; translationY = (1f - inA.value) * 24.dp.toPx() },
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
