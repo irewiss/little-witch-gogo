@@ -82,6 +82,7 @@ private class Roamer(val c: Critter, var x: Float, var y: Float, var dir: Float,
     var hopT = Random.nextFloat() * 2f
     var sillyT = -10f
     var nameT = -10f
+    var say: String? = null
     var turnAt = 2f + Random.nextFloat() * 5f
     /** Hopping in over the fence: start time (or -1), from where, to where. */
     var enterT = -1f; var fromX = 0f; var toX = 0f; var toY = 0f
@@ -256,7 +257,7 @@ fun PenScreen(save: Save, ver: Int, onChanged: () -> Unit, onClose: () -> Unit) 
                     val hit = roamers.filter { it.enterT < 0f }.minByOrNull { r -> abs(sx(r.x) - o.x) + abs(r.y * hPx - unit * 0.5f - o.y) }
                         ?.takeIf { r -> abs(sx(r.x) - o.x) < unit && abs(r.y * hPx - unit * 0.5f - o.y) < unit }
                     if (hit != null) {
-                        hit.sillyT = t; hit.nameT = t; Sfx.play(R.raw.sfx_tap, 0.6f); Haptic.tap(view)
+                        hit.sillyT = t; hit.nameT = t; hit.say = CritterVoice.say(hit.c.id); Sfx.play(R.raw.sfx_tap, 0.6f); Haptic.tap(view)
                         troughOpen = false; sel = if (sel === hit) null else hit
                     } else { sel = null; troughOpen = false }
                 }
@@ -345,7 +346,7 @@ fun PenScreen(save: Save, ver: Int, onChanged: () -> Unit, onClose: () -> Unit) 
 
             // Names of the critters just tapped, over their heads.
             roamers.filter { t - it.nameT < 2.2f && sel !== it }.forEach { r ->
-                Text(r.c.name, color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1,
+                Text(r.say ?: r.c.name, color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1,
                     modifier = Modifier.offset(x = sxDp(r.x) - 45.dp, y = H * r.y - H * 0.11f * 2.1f)
                         .clip(RoundedCornerShape(10.dp)).background(HudParch.copy(alpha = 0.95f))
                         .border(1.5.dp, HudGoldLine, RoundedCornerShape(10.dp)).padding(horizontal = 8.dp, vertical = 2.dp))
