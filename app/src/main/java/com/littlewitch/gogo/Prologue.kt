@@ -12,6 +12,7 @@ import android.view.HapticFeedbackConstants
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -49,6 +50,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -758,6 +760,11 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
         advance()
     }
     val curLetter = stop as? PStep.Letter
+    var lastSay by remember { mutableStateOf<PStep.Say?>(null) }
+    if (curSay != null) SideEffect { lastSay = curSay }
+    // Under the choice bars the last line stays visible, dimmed (Raphael 2026-12-18).
+    val dSay = curSay ?: (if (stop is PStep.Choice) lastSay else null)
+    val dParsed = if (curSay != null) sayParsed else remember(dSay) { dSay?.let { parseItalics(withName(it.text)) } }
     fun tapLetter() { curLetter?.let { log.add(false to it.text) }; advance() }
     LaunchedEffect(auto, full, curSay, curLetter, showLog, flashing) {
         if (!auto || showLog || flashing) return@LaunchedEffect
@@ -828,9 +835,16 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
                 val alive = name in LIVING
                 val breath = if (alive) 1f + 0.006f * sin(now / 700f) else 1f
                 val sway = if (alive) sin(now / 1900f) * 1.5.dp.toPx() else 0f
+                val softEdge = name == "gogo_08"
                 withTransform({ scale(1f, breath, Offset(x + w / 2f, y + h)); translate(sway, 0f) }) {
+                    if (softEdge) drawContext.canvas.saveLayer(androidx.compose.ui.geometry.Rect(x, y, x + w, y + h), androidx.compose.ui.graphics.Paint())
                     drawImage(f, IntOffset.Zero, IntSize(f.width, f.height), IntOffset(x.roundToInt(), y.roundToInt()), IntSize(w.roundToInt(), h.roundToInt()),
                         alpha = inA.coerceIn(0f, 1f), colorFilter = filterFor(drain.value, if (dimmed) 0.4f else 0f), filterQuality = FilterQuality.Medium)
+                    if (softEdge) {
+                        // The painting was cropped with a hard left edge on the cape: fade it out.
+                        drawRect(Brush.horizontalGradient(0f to Color.Transparent, 0.22f to Color.Black, startX = x, endX = x + w), Offset(x, y), Size(w, h), blendMode = BlendMode.DstIn)
+                        drawContext.canvas.restore()
+                    }
                 }
             }
             val gogoTalks = speaker == "Gogo"
@@ -871,10 +885,10 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
         if (curLetter != null && !hidden) LetterPage(curLetter)
 
         // The VN box: name plate on the top edge, Auto / Skip / Log on the frame.
-        if ((textBox || curLetter != null) && !hidden) {
-            Column(Modifier.align(Alignment.BottomEnd).safe().padding(start = 18.dp, end = 14.dp, bottom = 10.dp).widthIn(max = 640.dp).fillMaxWidth()) {
+        if ((textBox || curLetter != null || stop is PStep.Choice) && !hidden) {
+            Column(Modifier.align(Alignment.BottomEnd).graphicsLayer { alpha = if (stop is PStep.Choice) 0.7f else 1f }.safe().padding(start = 18.dp, end = 14.dp, bottom = 10.dp).widthIn(max = 640.dp).fillMaxWidth()) {
                 Row(Modifier.fillMaxWidth().padding(bottom = 2.dp), verticalAlignment = Alignment.Bottom) {
-                    if (curSay?.who != null) KitNamePlate(curSay.who, Modifier.padding(start = 6.dp).offset(y = 10.dp))
+                    if (dSay?.who != null) KitNamePlate(dSay.who, Modifier.padding(start = 6.dp).offset(y = 10.dp))
                     Spacer(Modifier.weight(1f))
                     // Raphael (2026-12-18): one size, grouped. History (Back, Log), then playback (Auto, Skip), then the gear.
                     val bw = 84.dp
@@ -890,16 +904,16 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
                     Spacer(Modifier.width(12.dp))
                     KitImageButton(R.drawable.kit_btn_settings, "Settings", 40.dp) { auto = false; showSettings = true }
                 }
-                if (curSay != null && sayParsed != null) {
+                if (dSay != null && dParsed != null) {
                     Column(Modifier.fillMaxWidth().heightIn(min = 132.dp).kitDialogBox(fill = 0.75f).padding(start = 40.dp, end = 40.dp, top = 24.dp, bottom = 18.dp)) {
                         Box(Modifier.fillMaxWidth()) {
-                            Text(typed(sayParsed.first, sayParsed.second, shown), color = if (curSay.thought) Color(0xFFD9C8F2) else Kit.Cream, fontFamily = Cormorant,
-                                fontWeight = if (curSay.loud) FontWeight.Bold else FontWeight.SemiBold,
-                                fontSize = tsp(if (curSay.loud) 30 else 22), lineHeight = tsp(if (curSay.loud) 34 else 27),
+                            Text(typed(dParsed.first, dParsed.second, if (curSay != null) shown else dParsed.first.length), color = if (dSay.thought) Color(0xFFD9C8F2) else Kit.Cream, fontFamily = Cormorant,
+                                fontWeight = if (dSay.loud) FontWeight.Bold else FontWeight.SemiBold,
+                                fontSize = tsp(if (dSay.loud) 30 else 22), lineHeight = tsp(if (dSay.loud) 34 else 27),
                                 // Narration and Gogo's thoughts are in italics; spoken lines are upright.
-                                fontStyle = if (curSay.who == null || curSay.thought) FontStyle.Italic else FontStyle.Normal,
+                                fontStyle = if (dSay.who == null || dSay.thought) FontStyle.Italic else FontStyle.Normal,
                                 modifier = Modifier.padding(end = 22.dp))
-                            if (full) KitNextArrow(Modifier.align(Alignment.BottomEnd).offset(y = 2.dp))
+                            if (full && curSay != null) KitNextArrow(Modifier.align(Alignment.BottomEnd).offset(y = 2.dp))
                         }
                     }
                 }
@@ -1053,8 +1067,9 @@ private fun SearchLetter(now: Long, onFound: () -> Unit) {
             if (waited > 8000 && !found) drawPointer(c, 70f * k * 2.2f, now)
             // Drawn small and flattened: the prop is painted top-down, the counter is seen from the side.
             val w = 120f * k; val h = w * p.height / p.width * 0.5f
-            if (zoom.value < 1f) drawImage(p, IntOffset.Zero, IntSize(p.width, p.height), IntOffset((c.x - w / 2).roundToInt(), (c.y - h / 2).roundToInt()),
-                IntSize(w.roundToInt(), h.roundToInt()), alpha = 1f - zoom.value, filterQuality = FilterQuality.Medium)
+            // Lies flat in the counter's perspective: a slight turn and shear (Raphael: "can we tilt?").
+            if (zoom.value < 1f) withTransform({ translate(c.x, c.y); rotate(-4f, Offset.Zero); skew(-20f, 0f); translate(-c.x, -c.y) }) { drawImage(p, IntOffset.Zero, IntSize(p.width, p.height), IntOffset((c.x - w / 2).roundToInt(), (c.y - h / 2).roundToInt()),
+                IntSize(w.roundToInt(), h.roundToInt()), alpha = 1f - zoom.value, filterQuality = FilterQuality.Medium) }
             // Picked up: the letter comes close, in its own warm colours.
             val wp = warm
             if (found && wp != null) {
@@ -1185,6 +1200,9 @@ private fun LetterPage(step: PStep.Letter) {
     LaunchedEffect(Unit) { page = withContext(Dispatchers.IO) { runCatching { loadAssetBitmap(ctx, "prologue/letter_page.webp") }.getOrNull() } }
     val appear = remember(step) { Animatable(0f) }
     LaunchedEffect(step) { appear.animateTo(1f, tween(700)) }
+    // TEST (Raphael 2026-12-18): the text rises slowly into place.
+    val drift = remember(step) { Animatable(0f) }
+    LaunchedEffect(step) { drift.animateTo(1f, tween(3200, easing = LinearOutSlowInEasing)) }
     val p = page ?: return
     BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)), contentAlignment = Alignment.Center) {
         val h = maxHeight * 0.96f
@@ -1196,7 +1214,7 @@ private fun LetterPage(step: PStep.Letter) {
                 contentAlignment = if (step.signature) Alignment.BottomEnd else Alignment.CenterStart) {
                 Text(step.text, color = Color(0xFF3B2412), fontFamily = Hand, fontSize = if (step.signature) 26.sp else 17.sp,
                     lineHeight = 23.sp, fontWeight = if (step.signature) FontWeight.Bold else FontWeight.Normal,
-                    modifier = Modifier.graphicsLayer { alpha = appear.value })
+                    modifier = Modifier.graphicsLayer { alpha = appear.value; translationY = (1f - drift.value) * 36.dp.toPx() })
             }
         }
     }

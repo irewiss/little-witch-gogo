@@ -147,7 +147,7 @@ object PrologueScript {
         // ---------------- Amasu's visit (Doc section 11 + "Amasu scene end", box 9 fixed by Raphael).
         PStep.Wait(400),
         PStep.Stage("gogo_12", null),
-        n("By mid-morning the shop smells of warm bread. Gogo sweeps the front step while Baku puts a second batch in the oven."),
+        n("The shop smells of warm bread. Gogo sweeps the front step while Baku puts a second batch in the oven."),
         PStep.Sfx(R.raw.pro_sfx_door, 0.7f),
         PStep.Stage("gogo_12", "amasu_04"),
         n("Professor Amasu comes in, brushing blossom petals off his coat."),
@@ -164,7 +164,7 @@ object PrologueScript {
             "Magic circles. If I can repair this broken one, I can repair any of them.")),
         PStep.If("speciality", 0, g("Potions, then. At least I already know where every jar is.", "gogo_13")),
         PStep.If("speciality", 1, g("Magic circles. If I can repair this broken one, I can repair any of them.", "gogo_27")),  // shocked face = trauma only (Raphael)
-        amasu("A good witch has a mind that is sharp like a wand, and clear like tea after the leaves have sunk to the bottom.", "amasu_04"),
+        amasu("Remember that... a good witch has a mind that is sharp like a wand, and clear like tea after the leaves have sunk to the bottom.", "amasu_04"),
         g("So I should drink more tea?", "gogo_04"),
         amasu("You already do. That is a good start.", "amasu_02"),
         amasu("Now, can you tell me what's wrong with the magic circle?", "amasu_03"),
@@ -232,7 +232,7 @@ object PrologueScript {
         n("The flames throw sparks onto the crystal shards lodged in her green eye, and it shifts colour."),
         PStep.Bg("bg_bakery", fadeMs = 600),
         PStep.Stage("gogo_27", null),
-        n("She looks as if she has landed somewhere the ground is stable under her feet. She has made a decision."),
+        n("She stands still, as if she had been free-falling only a moment ago, and has now, after a long struggle, finally come to her senses."),
         g("A part of me wants to stay here forever. The fire, and the smell of fresh bread.", "gogo_29"),
         g("And Dad... Dad is right there. I can just walk over and give him a hug.", "gogo_27"),
         g("But... I have to go. I have to save them all. Or this will have been for nothing.", "gogo_26"),
