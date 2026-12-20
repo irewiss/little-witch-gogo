@@ -13,7 +13,7 @@ sealed class PStep {
     /** Background: an image in assets/prologue, or "observatory" / "atelier" (the game's paintings), "black", "white".
      *  [dim]: darkened (shutters closed); [smoke]: the dream circle puffs; [sparks]: fire sparks; [ash]: grey motes. */
     data class Bg(val name: String, val fadeMs: Int = 700, val dim: Float = 0f, val smoke: Boolean = false,
-                  val sparks: Boolean = false, val ash: Boolean = false) : PStep()
+                  val sparks: Boolean = false, val ash: Boolean = false, val eyeGlow: Boolean = false) : PStep()
     data class Music(val res: Int?, val vol: Float = 0.6f, val fadeMs: Int = 1500) : PStep()
     /** A looping ambience under its own key (null res stops it). */
     data class Loop(val key: String, val res: Int?, val vol: Float = 0.5f, val fadeMs: Int = 1200) : PStep()
@@ -40,8 +40,6 @@ sealed class PStep {
     data class Choice(val id: String, val options: List<String>) : PStep()
     /** A locked cinematic: the close-up glitches, softly at first, as the Red Crystal's rumble takes over the music. */
     data object Cinematic : PStep()
-    /** Her portrait zooms in on the sea-green left eye, a glint and a chime, a short hold, then eases back. */
-    data object EyeZoom : PStep()
     /** The Atelier's magic circle puzzle (rotating rings) that ends the prologue. */
     data object Circle : PStep()
     /** From full black, the picture fades in over [ms] (after the eruption's cut). */
@@ -49,7 +47,7 @@ sealed class PStep {
     /** [step] plays only if the player picked [option] at the choice [id]. */
     data class If(val id: String, val option: Int, val step: Say) : PStep()
     /** One paragraph of Baku's letter on the letter page. */
-    data class Letter(val text: String, val signature: Boolean = false) : PStep()
+    data class Letter(val text: String, val sign: String? = null) : PStep()
     /** The dream circle: the rune mini-game. */
     data object Runes : PStep()
     /** The grey bakery: the player looks for the letter on the counter. */
@@ -167,8 +165,8 @@ object PrologueScript {
         PStep.If("speciality", 0, g("Potions, then. At least I already know where every jar is.", "gogo_13")),
         PStep.If("speciality", 1, g("Magic circles. If I can repair this broken one, I can repair any of them.", "gogo_27")),  // shocked face = trauma only (Raphael)
         amasu("Remember that... a good witch has a mind clear as water and sharp as a wand.", "amasu_04"),
-        g("I drink a lot of tea. Does that count?", "gogo_04"),
-        amasu("You already do. That is a good start.", "amasu_02"),
+        g("Does it have to be water? Can my mind be clear like tea instead? Hot tea?", "gogo_04"),
+        amasu("Tea is mostly water, Kokone.", "amasu_02"),
         amasu("Now, can you tell me what's wrong with the magic circle?", "amasu_03"),
         g("It sputters, and white smoke comes out of the cracks along its runes. Then nothing happens at all.", "gogo_12"),
         // The crack: Gogo's own mind fighting back through Amasu's voice. Kamon theme out, eerie music in, colour drains.
@@ -215,15 +213,8 @@ object PrologueScript {
         PStep.Loop("fire", R.raw.pro_amb_fire, 0.2f, 1500),
         PStep.Loop("oven", null, fadeMs = 1500),
         PStep.Stage(null, null),
-        PStep.Letter("My little ladybug,\nI know I don't say it nearly enough, but I'm so proud of you, of what you've become."),
-        PStep.Letter("You will make the greatest Apprentice in the world. You'll show them all! Just like you showed me."),
-        PStep.Letter("I had my doubts, you know, I still remember when you burned half your bed trying to make a spell to change the colour of our dog."),
-        PStep.Letter("Poor thing, his fur never truly recovered. ...but by the emperor's beard did you show me what you were capable of!"),
-        PStep.Letter("Fathers are strange, you see ... We're always scared for our babies when we realise they're suddenly leaving the nest and ..."),
-        PStep.Letter("It's always too soon for us. But I'm ready to watch you fly away and become what you were always meant to be."),
-        PStep.Letter("Look over your shoulder and you'll see me there, I have your back!"),
-        PStep.Letter("I'll see you at the ceremony."),
-        PStep.Letter("Love, Dad.", signature = true),
+        // One page: the whole letter scrolls up once, credits style.
+        PStep.Letter("My little ladybug,\nI know I don't say it nearly enough, but I'm so proud of you, of what you've become.\n\nYou will make the greatest Apprentice in the world. You'll show them all! Just like you showed me.\n\nI had my doubts, you know, I still remember when you burned half your bed trying to make a spell to change the colour of our dog.\n\nPoor thing, his fur never truly recovered. ...but by the emperor's beard did you show me what you were capable of!\n\nFathers are strange, you see ... We're always scared for our babies when we realise they're suddenly leaving the nest and ...\n\nIt's always too soon for us. But I'm ready to watch you fly away and become what you were always meant to be.\n\nLook over your shoulder and you'll see me there, I have your back!\n\nI'll see you at the ceremony.", sign = "Love, Dad."),
 
         // ---------------- She chooses (Raphael's narration and lines).
         PStep.Stage("gogo_27", null),
@@ -255,6 +246,9 @@ object PrologueScript {
         PStep.Wait(1200),
         PStep.FadeIn(4500),
         g("I'm sorry you had to see all this. It's the after effects of the Red Crystal.", "gogo_08"),
+        // Still dizzy from the dream (Raphael 2026-12-20): one beat before she gets up.
+        PStep.Stage("gogo_31", null),
+        n("She presses a hand to her forehead and waits for the room to stop spinning."),
         g("My name is Kokone, but everyone calls me Gogo.", "gogo_11"),
         g("What's your name?", "gogo_11"),
         PStep.Name,
@@ -271,7 +265,7 @@ object PrologueScript {
         // ---------------- The memorillusion (Raphael's scene, 2026-12-18), then the magic circle puzzle.
         PStep.Stage("gogo_12", null),
         PStep.Choice("what", listOf("What just happened? There was a bakery, and a city in flames...",
-            "How did we get here? We were somewhere else a minute ago.")),
+            "Where are we?")),
         g("Don't worry, you're safe. It's what we call a memorillusion. To put it simply, you were looking at my memories.", "gogo_12"),
         g("What you saw happened a long time ago... I don't remember exactly when. I've lost count of the days.", "gogo_30"),
         g("And as I said, it's a side effect of the Red Crystal.", "gogo_30"),
@@ -282,20 +276,28 @@ object PrologueScript {
         PStep.Choice("back", listOf("You came back.")),
         g("I'm immune... sort of. When I'm really tired, the curse of the Red Crystal still pulls me into these strange dreams.", "gogo_12"),
         g("I've been having these episodes more and more. But unlike the people of Kamon, I've always been able to come back.", "gogo_30"),
-        g("I think it's because of my eye...", "gogo_04"),
-        PStep.EyeZoom,
+        // Close-up of the sea-green crystal eye (Raphael 2026-12-20): soft crossfade in, glint, chime, tiny light motes, crossfade back.
+        PStep.Stage(null, null),
+        PStep.Bg("close_20", fadeMs = 900, eyeGlow = true),
+        PStep.Sfx(R.raw.sfx_found, 0.5f),
+        g("I think it's because of my eye..."),
+        PStep.Bg("atelier", fadeMs = 900, dim = 0.35f, ash = true),
         g("I'll tell you more about that later.", "gogo_11"),
-        g("You know... I never thought it would work, that spell I used to bring you here. I can't believe you actually found me!", "gogo_11"),
-        g("It had never worked before, but you see, I used a little trick this time!", "gogo_13"),
-        g("I tapped directly into the Ley Line! Crazy, right? It's fine... You can say I'm crazy.", "gogo_23"),
+        PStep.Choice("how", listOf("How did I end up here exactly?")),
+        g("Well, I kinda used a forbidden technique. I'm really sorry, I was trying to call for help and I...", "gogo_23"),
+        g("I guess you could say I accidentally summoned you?", "gogo_23"),
+        g("You know... I never thought it would actually bring someone here!", "gogo_11"),
+        g("That spell I used was only supposed to be a message, a signal going outwards.", "gogo_12"),
+        g("I tried it many times, and it always failed. So... I kinda did something you're not supposed to do...", "gogo_04"),
+        g("I tapped directly into the Ley Line. I know, it's crazy, right? Haha...", "gogo_23"),
         PStep.Choice("ley", listOf("What's a... Lee Line?", "Ley what? The only crazy thing here is me talking to a witch...")),
         PStep.If("ley", 0, g("I'm glad you asked! Ley (like \"lay\"!) Lines are the single most important thing in this world.", "gogo_11")),
         PStep.If("ley", 1, g("That's not crazy. I once saw a guy talk to a squirrel. Now _that_ is crazy! Ley (like \"lay\"!) Lines are the single most important thing in the world.", "gogo_13")),
         g("You see... the Ley Lines are like a tapestry.", "gogo_04"),
         g("Actually... my mentor used to say it was the other way around.", "gogo_04"),
         g("He said the world, the entire planet, is woven into their structure.", "gogo_12"),
-        g("Ley Lines never move. But sometimes the world on top of them loses contact with the Ether, where they exist.", "gogo_12"),
-        g("It's like a branch that's almost torn off...", "gogo_30"),
+        g("Ley Lines never move. But sometimes the world loses contact with them.", "gogo_12"),
+        g("It's like a branch getting torn off...", "gogo_30"),
         g("...but I _know_ how to heal the connection!", "gogo_27"),
         g("Well, at least in theory. In practice, I've always really sucked in teleportation classes...", "gogo_23"),
         g("Do you want to help me?", "gogo_11"),
