@@ -280,6 +280,18 @@ object Levels {
  */
 data class Critter(val id: String, val name: String, val color: Long, val where: String, val loc: Int? = null, val lure: String? = null)
 
+/** What a critter says when tapped (Raphael, 2026-12-20): its own word, sometimes stretched as if it were talking. */
+object CritterVoice {
+    private val lines = mapOf(
+        "shiba_pup" to listOf("Boop", "Boop!", "Boop boop?", "Booooop"),
+        "pink_bunny" to listOf("Stique", "Stique!", "Stiqu'stique stiiiique", "Stique stique?"),
+        "black_bunny" to listOf("Stache", "Stache!", "Stachestache staaache", "Stache?"),
+        "avocado" to listOf("Stitchy", "Stitchy!", "Stitchy stitchy", "Stiiitchy"),
+        "lime_blob" to listOf("flap flap", "flap flap... flap!", "flap flap flap", "flaaap"),
+    )
+    fun say(id: String): String? = lines[id]?.random()
+}
+
 object Critters {
     val all = listOf(
         // Found at home, during an unbroken Study (rewards the phone-less moments).
@@ -305,12 +317,12 @@ object Critters {
         Critter("star_mouse", "Star mouse", 0xFFB9A6E8, "A gift at a **Witchcraft level**."),
         Critter("button_owl", "Button owl", 0xFF8A7058, "A gift at a **Witchcraft level**."),
         Critter("puddle_frog", "Puddle frog", 0xFF5FB3A0, "A gift at a **Witchcraft level**."),
-        // Placeholder names and sources (2026-12-20): the five pets from Raphael's second critter sheet; each turns up on its own.
-        Critter("shiba_pup", "Shiba pup", 0xFFE8A33C, "Turns up on its own during a **Study** or a **Walk**."),
-        Critter("pink_bunny", "Rosy bunny", 0xFFF2B5B8, "Turns up on its own during a **Study** or a **Walk**."),
-        Critter("black_bunny", "Midnight bunny", 0xFF4A3A3A, "Turns up on its own during a **Study** or a **Walk**."),
-        Critter("avocado", "Avocado pal", 0xFF8DAA3C, "Turns up on its own during a **Study** or a **Walk**."),
-        Critter("lime_blob", "Lime floppy", 0xFFBFE04A, "Turns up on its own during a **Study** or a **Walk**."),
+        // Raphael's second critter sheet (names and sounds his, 2026-12-20); the source text is a placeholder: each turns up on its own.
+        Critter("shiba_pup", "Boop", 0xFFE8A33C, "Turns up on its own during a **Study** or a **Walk**."),
+        Critter("pink_bunny", "Mouhstique", 0xFFF2B5B8, "Turns up on its own during a **Study** or a **Walk**."),
+        Critter("black_bunny", "Mouhstache", 0xFF4A3A3A, "Turns up on its own during a **Study** or a **Walk**."),
+        Critter("avocado", "Stitchy", 0xFF8DAA3C, "Turns up on its own during a **Study** or a **Walk**."),
+        Critter("lime_blob", "Chien-vert", 0xFFBFE04A, "Turns up on its own during a **Study** or a **Walk**."),
         Critter("sun_chick", "Sun chick", 0xFFFFD45C, "Arrives on a **7,000-step** healthy day."),
     )
     fun byId(id: String?) = all.firstOrNull { it.id == id }
