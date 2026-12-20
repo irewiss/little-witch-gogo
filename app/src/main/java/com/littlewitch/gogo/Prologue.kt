@@ -848,7 +848,7 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
                 // closed-eye art).
                 val alive = name in LIVING
                 val breath = if (alive) 1f + 0.006f * sin(now / 700f) else 1f
-                val sway = if (alive) sin(now / 1900f) * 1.5.dp.toPx() else 0f
+                val sway = if (name == "gogo_31") sin(now / 1100f) * 5.dp.toPx() else if (alive) sin(now / 1900f) * 1.5.dp.toPx() else 0f
                 val softEdge = name == "gogo_08"
                 // The eye zoom (Raphael 2026-12-20): the left portrait grows about her sea-green eye and drifts to mid-screen.
                 val zk = if (cx < 0.5f && name.startsWith("gogo")) eyeZ.value else 0f

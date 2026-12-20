@@ -248,6 +248,9 @@ object PrologueScript {
         PStep.Wait(1200),
         PStep.FadeIn(4500),
         g("I'm sorry you had to see all this. It's the after effects of the Red Crystal.", "gogo_08"),
+        // Still dizzy from the dream (Raphael 2026-12-20): one beat before she gets up.
+        PStep.Stage("gogo_31", null),
+        n("She presses a hand to her forehead and waits for the room to stop spinning."),
         g("My name is Kokone, but everyone calls me Gogo.", "gogo_11"),
         g("What's your name?", "gogo_11"),
         PStep.Name,
