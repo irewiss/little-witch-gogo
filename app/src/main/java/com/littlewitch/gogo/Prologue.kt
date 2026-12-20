@@ -878,15 +878,6 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
                 advance()
             }
             is PStep.Circle -> CirclePuzzle { advance() }
-            is PStep.Choice -> {
-                val c = stop as PStep.Choice
-                ChoiceBars(c.options) { k ->
-                    Prologue.setChoice(ctx, c.id, k)
-                    log.add(true to c.options[k])
-                    Sfx.play(R.raw.sfx_page1, 0.5f * audio.soundK); view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
-                    advance()
-                }
-            }
             else -> {}
         }
         if (curLetter != null && !hidden) LetterPage(curLetter) { letterReady = true }
@@ -898,6 +889,7 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
                     if (dSay?.who != null) KitNamePlate(dSay.who, Modifier.padding(start = 6.dp).offset(y = 10.dp))
                     Spacer(Modifier.weight(1f))
                     // Raphael (2026-12-18): one size, grouped. History (Back, Log), then playback (Auto, Skip), then the gear.
+                    if (stop !is PStep.Choice) {
                     val bw = 84.dp
                     KitImageButton(R.drawable.kit_btn_back, "Back", bw, on = backTarget() >= 0) { back() }
                     Spacer(Modifier.width(4.dp))
@@ -910,6 +902,7 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
                     KitImageButton(R.drawable.kit_btn_skip, "Skip", bw, on = canSkip) { if (canSkip) skip() }
                     Spacer(Modifier.width(12.dp))
                     KitImageButton(R.drawable.kit_btn_settings, "Settings", 40.dp) { auto = false; showSettings = true }
+                    }
                 }
                 if (dSay != null && dParsed != null) {
                     Column(Modifier.fillMaxWidth().heightIn(min = 132.dp).kitDialogBox(fill = 0.75f).padding(start = 40.dp, end = 40.dp, top = 24.dp, bottom = 18.dp)) {
@@ -924,6 +917,15 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
                         }
                     }
                 }
+            }
+        }
+        // The answers always sit on top of the dimmed dialogue box (Raphael 2026-12-20).
+        (stop as? PStep.Choice)?.let { c ->
+            ChoiceBars(c.options) { k ->
+                Prologue.setChoice(ctx, c.id, k)
+                log.add(true to c.options[k])
+                Sfx.play(R.raw.sfx_page1, 0.5f * audio.soundK); view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
+                advance()
             }
         }
         card?.let { c ->
@@ -1358,7 +1360,7 @@ private fun ChoiceBars(options: List<String>, onPick: (Int) -> Unit) {
     val inA = remember { Animatable(0f) }
     LaunchedEffect(Unit) { inA.animateTo(1f, tween(450, easing = FastOutSlowInEasing)) }
     var picked by remember { mutableIntStateOf(-1) }
-    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f * inA.value)), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.2f * inA.value)).padding(bottom = 150.dp), contentAlignment = Alignment.Center) {
         // The bars keep the art's own height (one line): a taller bar breaks its slices. Long answers shrink their text instead.
         Column(Modifier.widthIn(max = 820.dp).fillMaxWidth(0.86f).graphicsLayer { alpha = inA.value; translationY = (1f - inA.value) * 24.dp.toPx() },
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
