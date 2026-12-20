@@ -878,15 +878,6 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
                 advance()
             }
             is PStep.Circle -> CirclePuzzle { advance() }
-            is PStep.Choice -> {
-                val c = stop as PStep.Choice
-                ChoiceBars(c.options) { k ->
-                    Prologue.setChoice(ctx, c.id, k)
-                    log.add(true to c.options[k])
-                    Sfx.play(R.raw.sfx_page1, 0.5f * audio.soundK); view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
-                    advance()
-                }
-            }
             else -> {}
         }
         if (curLetter != null && !hidden) LetterPage(curLetter) { letterReady = true }
@@ -898,6 +889,7 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
                     if (dSay?.who != null) KitNamePlate(dSay.who, Modifier.padding(start = 6.dp).offset(y = 10.dp))
                     Spacer(Modifier.weight(1f))
                     // Raphael (2026-12-18): one size, grouped. History (Back, Log), then playback (Auto, Skip), then the gear.
+                    if (stop !is PStep.Choice) {
                     val bw = 84.dp
                     KitImageButton(R.drawable.kit_btn_back, "Back", bw, on = backTarget() >= 0) { back() }
                     Spacer(Modifier.width(4.dp))
@@ -910,6 +902,7 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
                     KitImageButton(R.drawable.kit_btn_skip, "Skip", bw, on = canSkip) { if (canSkip) skip() }
                     Spacer(Modifier.width(12.dp))
                     KitImageButton(R.drawable.kit_btn_settings, "Settings", 40.dp) { auto = false; showSettings = true }
+                    }
                 }
                 if (dSay != null && dParsed != null) {
                     Column(Modifier.fillMaxWidth().heightIn(min = 132.dp).kitDialogBox(fill = 0.75f).padding(start = 40.dp, end = 40.dp, top = 24.dp, bottom = 18.dp)) {
@@ -924,6 +917,17 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
                         }
                     }
                 }
+            }
+        }
+        // HARD RULE (Raphael 2026-12-20): answer bars are drawn LAST, above every other layer (portraits, dialogue box, buttons),
+        // and must always be fully visible and tappable. The previous dialogue box stays under them at 70% opacity.
+        // Applies to every choice screen in the game, now and later.
+        (stop as? PStep.Choice)?.let { c ->
+            ChoiceBars(c.options) { k ->
+                Prologue.setChoice(ctx, c.id, k)
+                log.add(true to c.options[k])
+                Sfx.play(R.raw.sfx_page1, 0.5f * audio.soundK); view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
+                advance()
             }
         }
         card?.let { c ->
@@ -991,14 +995,6 @@ private fun DrawScope.drawEyeGlow(now: Long) {
         val m = (1.2f + 2.2f * s) * k.coerceAtLeast(0.6f)
         drawCircle(Brush.radialGradient(listOf(Color(0xFFD9FFF5).copy(alpha = 0.7f * a), Color.Transparent), Offset(x, y), m * 3.5f), m * 3.5f, Offset(x, y))
         drawCircle(Color.White.copy(alpha = 0.9f * a), m * 0.6f, Offset(x, y))
-    }
-    // A glint that passes over the eye now and then.
-    val g = ((now % 3200L) / 3200f)
-    if (g < 0.35f) {
-        val ga = sin(g / 0.35f * PI.toFloat())
-        val gc = Offset(c.x + (g / 0.35f - 0.5f) * r * 1.2f, c.y - r * 0.35f); val gr = r * 0.28f
-        drawLine(Color.White.copy(alpha = ga), Offset(gc.x - gr, gc.y), Offset(gc.x + gr, gc.y), 2.5f)
-        drawLine(Color.White.copy(alpha = ga), Offset(gc.x, gc.y - gr), Offset(gc.x, gc.y + gr), 2.5f)
     }
 }
 
@@ -1244,7 +1240,7 @@ private fun LetterPage(step: PStep.Letter, onEnd: () -> Unit) {
     LaunchedEffect(step, viewH > 0f && contentH > 0f) {
         if (viewH <= 0f || contentH <= 0f) return@LaunchedEffect
         pos = startY
-        val speed = with(density) { 36.dp.toPx() } / 1000f   // px per ms: about 36 dp a second
+        val speed = with(density) { 21.6.dp.toPx() } / 1000f   // px per ms: about 21.6 dp a second (40% slower than 36, Raphael 2026-12-20)
         var last = withFrameMillis { it }
         while (pos > endY) {
             val t = withFrameMillis { it }

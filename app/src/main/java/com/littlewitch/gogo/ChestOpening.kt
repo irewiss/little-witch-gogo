@@ -273,8 +273,8 @@ private fun DrawScope.drawChestScene(a: List<ImageBitmap>, t: Float, live: Float
                 val tw = 0.5f + 0.5f * sin(live / (70f + (i % 4) * 25f) + i * 2.3f)
                 val r = cw * (0.0012f + 0.0018f * tw)
                 val col = Color(0xFFF4F0FF).copy(alpha = (0.15f + 0.45f * tw) * wOpen * out)
-                drawLine(col, Offset(p.x - r * 2.2f, p.y), Offset(p.x + r * 2.2f, p.y), strokeWidth = r * 0.5f, blendMode = BlendMode.Plus)
-                drawLine(col, Offset(p.x, p.y - r * 2.2f), Offset(p.x, p.y + r * 2.2f), strokeWidth = r * 0.5f, blendMode = BlendMode.Plus)
+                // Soft round glow only: no drawn cross sparkles anywhere (Raphael 2026-12-20).
+                drawCircle(Brush.radialGradient(listOf(col, Color.Transparent), center = p, radius = r * 2.6f), radius = r * 2.6f, center = p, blendMode = BlendMode.Plus)
                 drawCircle(col, radius = r * 0.55f, center = p, blendMode = BlendMode.Plus)
             }
             // Golden motes drifting up out of the city.
@@ -305,8 +305,7 @@ private fun DrawScope.drawChestScene(a: List<ImageBitmap>, t: Float, live: Float
             val col = if (i % 3 == 0) Color(0xFF7FE8D6) else Color(0xFFFFE08A)
             val rr = cw * 0.006f * (1f - b) + 1.5f
             drawCircle(col.copy(alpha = (1f - b) * out), radius = rr, center = p)
-            drawLine(col.copy(alpha = (1f - b) * 0.8f * out), Offset(p.x - rr * 2f, p.y), Offset(p.x + rr * 2f, p.y), strokeWidth = 2f)
-            drawLine(col.copy(alpha = (1f - b) * 0.8f * out), Offset(p.x, p.y - rr * 2f), Offset(p.x, p.y + rr * 2f), strokeWidth = 2f)
+            drawCircle(Brush.radialGradient(listOf(col.copy(alpha = (1f - b) * 0.5f * out), Color.Transparent), p, rr * 2.6f), rr * 2.6f, p)
         }
     }
     // The dive: the screen floods with bright gold as it plunges in (Raphael, 2026-12-20), then the Pen fades in under it.

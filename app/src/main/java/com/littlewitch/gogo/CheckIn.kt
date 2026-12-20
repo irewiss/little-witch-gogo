@@ -203,6 +203,8 @@ fun DialogueScreen(beats: List<Dialogue.Beat>, bg: List<ImageBitmap>?, see: Bool
         if (text == null) return@LaunchedEffect
         while (shown < text.length) { delay(28); shown++ }
     }
+    // While answers show, the line that led to them stays visible under the answer layer at 70% (Raphael 2026-12-20).
+    val prevLine = if (text == null) (i - 1 downTo 0).firstNotNullOfOrNull { (beats[it] as? Dialogue.Beat.Line)?.text } else null
     fun next() {
         if (text != null) log.add(false to text)
         Sfx.play(if (i % 2 == 0) R.raw.sfx_page1 else R.raw.sfx_page2, 0.5f); reaction = null
@@ -243,15 +245,17 @@ fun DialogueScreen(beats: List<Dialogue.Beat>, bg: List<ImageBitmap>?, see: Bool
         }
         // The text box: the kit's VN box, its name plate on the top edge and Auto / Skip / Log on the frame above it
         // (buttons belong to the frame, never to the text). At most 640 dp wide, as tall as its text.
-        if (!hidden) Column(Modifier.align(Alignment.BottomEnd).safe().padding(start = 18.dp, end = 14.dp, bottom = 10.dp).widthIn(max = 640.dp).fillMaxWidth()) {
+        if (!hidden) Column(Modifier.align(Alignment.BottomEnd).graphicsLayer { alpha = if (text == null) 0.7f else 1f }.safe().padding(start = 18.dp, end = 14.dp, bottom = 10.dp).widthIn(max = 640.dp).fillMaxWidth()) {
             Row(Modifier.fillMaxWidth().padding(bottom = 2.dp), verticalAlignment = Alignment.Bottom) {
                 KitNamePlate("Gogo", Modifier.padding(start = 6.dp).offset(y = 10.dp))
                 Spacer(Modifier.weight(1f))
-                KitImageButton(R.drawable.kit_btn_auto, "Auto", 84.dp, on = auto, lit = auto) { auto = !auto }
-                Spacer(Modifier.width(4.dp))
-                KitImageButton(R.drawable.kit_btn_skip, "Skip", 92.dp) { skip() }
-                Spacer(Modifier.width(4.dp))
-                KitImageButton(R.drawable.kit_btn_log, "Log", 88.dp) { showLog = true }
+                if (text != null) {
+                    KitImageButton(R.drawable.kit_btn_auto, "Auto", 84.dp, on = auto, lit = auto) { auto = !auto }
+                    Spacer(Modifier.width(4.dp))
+                    KitImageButton(R.drawable.kit_btn_skip, "Skip", 92.dp) { skip() }
+                    Spacer(Modifier.width(4.dp))
+                    KitImageButton(R.drawable.kit_btn_log, "Log", 88.dp) { showLog = true }
+                }
             }
             Column(Modifier.fillMaxWidth().heightIn(min = 132.dp).kitDialogBox(fill = DIALOG_BOX_FILL).padding(start = 40.dp, end = 40.dp, top = 24.dp, bottom = 18.dp)) {
                 if (text != null) {
@@ -264,14 +268,22 @@ fun DialogueScreen(beats: List<Dialogue.Beat>, bg: List<ImageBitmap>?, see: Bool
                             modifier = Modifier.padding(end = 22.dp))
                         if (full) KitNextArrow(Modifier.align(Alignment.BottomEnd).offset(y = 2.dp))
                     }
-                } else if (beat is Dialogue.Beat.Choice) {
-                    beat.answers.forEach { (answer, react) ->
-                        KitAnswer(answer) {
-                            log.add(true to answer)
-                            if (react.isBlank()) next() else reaction = react
-                        }
-                        Spacer(Modifier.height(6.dp))
+                } else if (prevLine != null) {
+                    Text(prevLine, color = Kit.Cream, fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = tsp(22), lineHeight = tsp(27),
+                        modifier = Modifier.padding(end = 22.dp))
+                }
+            }
+        }
+        // HARD RULE (Raphael 2026-12-20): answers are drawn LAST, above every other layer, fully visible and tappable;
+        // the previous line stays in the box under them at 70% opacity. Applies to every choice screen in the game.
+        if (!hidden && beat is Dialogue.Beat.Choice && text == null) {
+            Column(Modifier.align(Alignment.Center).safe().widthIn(max = 640.dp).fillMaxWidth().padding(horizontal = 18.dp)) {
+                beat.answers.forEach { (answer, react) ->
+                    KitAnswer(answer) {
+                        log.add(true to answer)
+                        if (react.isBlank()) next() else reaction = react
                     }
+                    Spacer(Modifier.height(6.dp))
                 }
             }
         }
