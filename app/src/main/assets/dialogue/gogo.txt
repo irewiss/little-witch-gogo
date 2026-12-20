@@ -171,3 +171,14 @@ The ley line is growing. I can feel it in my fingertips!
 Don't move! My writing goes all shaky when you move while I study!
 Whoa! My ink spilled. Please put the phone down.
 Hey, the whole room is wobbling! Let me study in peace.
+
+# ---------- THE MAGIC CHEST (first visit to the Critter Pen; the chest stays open behind her) ----------
+=== chest_intro
+(happy)
+Look! This is my magic chest. There is a whole tiny city inside it.
+It belonged to my master, Amasu. Now I take care of it.
+(thinking)
+Kamon and all the places around it are covered in ash. Many creatures have nowhere safe to live.
+So I keep them here, in my Critter Pen, next to the castle. They have food and water, and the ash can't reach them.
+(happy)
+When the land outside heals, I will let them go free. Until then, they are safe with me.

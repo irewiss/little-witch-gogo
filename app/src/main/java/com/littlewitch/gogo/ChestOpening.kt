@@ -10,7 +10,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.withFrameMillis
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -33,6 +35,7 @@ import androidx.compose.ui.unit.IntSize
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlin.math.PI
 import kotlin.math.cos
@@ -68,8 +71,8 @@ private object ChestArt {
         0.608f, 0.218f, 0.364f, 0.179f, 0.573f, 0.333f, 0.109f, 0.115f, 0.678f, 0.292f, 0.139f, 0.130f, 0.644f, 0.362f,
         0.434f, 0.186f, 0.387f, 0.104f, 0.478f, 0.110f, 0.671f, 0.229f, 0.204f, 0.312f, 0.113f, 0.348f, 0.389f, 0.226f,
         0.370f, 0.287f, 0.339f, 0.353f)
-    /** Where the zoom dives: the red bridges in the middle of the city. Move it once the Pen has its own spot. */
-    val DIVE = Offset(0.45f, 0.52f)
+    /** Where the zoom dives: the foot of the castle, where the Pen sits (Raphael, 2026-12-20). */
+    val DIVE = Offset(0.68f, 0.37f)
     /** The seam between lid and box in the half-open painting (y), and its left/right ends (x). */
     const val SEAM_Y = 0.70f
     const val SEAM_L = 0.16f
@@ -105,13 +108,27 @@ fun ChestOpening(long: Boolean, onReveal: () -> Unit, onDone: () -> Unit) {
     var finished by remember { mutableStateOf(false) }
     fun finish() { if (!finished) { finished = true; onDone() } }
 
+    // First visit: the chest stays open while Gogo introduces it, then the dive goes on.
+    val talk = remember { if (long) Dialogue.block(ctx, "chest_intro") else emptyList() }
+    var talking by remember { mutableStateOf(false) }
+    var talked by remember { mutableStateOf(talk.isEmpty()) }
+    // While Gogo talks the clock stands still, but the lights keep flickering on this one.
+    var idle by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(talking) {
+        if (talking) { val t0 = withFrameMillis { it }; while (true) withFrameMillis { idle = (it - t0).toFloat() } }
+    }
     LaunchedEffect(Unit) {
         art = withContext(Dispatchers.IO) {
             runCatching { listOf("closed", "half", "open", "glow").map { loadAssetBitmap(ctx, "chest/chest_$it.webp") } }.getOrNull()
         }
         if (art == null) { onReveal(); finish(); return@LaunchedEffect }
         try {
-            clock.animateTo(total, tween((total * k).roundToInt(), easing = LinearEasing))
+            if (!talked) {
+                clock.animateTo(HOLD, tween((HOLD * k).roundToInt(), easing = LinearEasing))
+                talking = true
+                snapshotFlow { talked }.first { it }
+            }
+            clock.animateTo(total, tween(((total - clock.value) * k).roundToInt(), easing = LinearEasing))
             finish()
         } catch (_: CancellationException) { }  // a tap took over the clock (or the Pen closed)
     }
@@ -135,7 +152,7 @@ fun ChestOpening(long: Boolean, onReveal: () -> Unit, onDone: () -> Unit) {
 
     Canvas(Modifier.fillMaxSize().pointerInput(Unit) {
         detectTapGestures {
-            if (clock.value < reveal && art != null) scope.launch {
+            if (clock.value < reveal && art != null && talked) scope.launch {
                 clock.snapTo(reveal)
                 clock.animateTo(total, tween(((total - reveal) * k).roundToInt(), easing = LinearEasing))
                 finish()
@@ -143,14 +160,18 @@ fun ChestOpening(long: Boolean, onReveal: () -> Unit, onDone: () -> Unit) {
         }
     }) {
         val a = art ?: run { drawRect(Color(0xFF120A1E)); return@Canvas }
-        drawChestScene(a, clock.value, total, reveal)
+        drawChestScene(a, clock.value, clock.value + idle, total, reveal)
     }
+    if (talking && !talked) DialogueScreen(talk, null, see = true) { talking = false; talked = true }
 }
+
+/** The first visit holds here (chest open, lights settled) while Gogo talks. */
+private const val HOLD = 740f
 
 private fun smooth(x: Float): Float { val c = x.coerceIn(0f, 1f); return c * c * (3 - 2 * c) }
 private fun ramp(t: Float, from: Float, to: Float) = ((t - from) / (to - from)).coerceIn(0f, 1f)
 
-private fun DrawScope.drawChestScene(a: List<ImageBitmap>, t: Float, total: Float, reveal: Float) {
+private fun DrawScope.drawChestScene(a: List<ImageBitmap>, t: Float, live: Float, total: Float, reveal: Float) {
     val (closed, half, open, glow) = a
     val W = size.width; val H = size.height
     // Overlay fades out over the last 400 ms while the Pen shows underneath.
@@ -225,7 +246,7 @@ private fun DrawScope.drawChestScene(a: List<ImageBitmap>, t: Float, total: Floa
         if (wOpen > 0f) {
             val since = t - 560f
             val surge = 1f + 0.9f * (1f - smooth(ramp(since, 40f, 420f))) * smooth(ramp(since, 0f, 60f))
-            val breathe = 0.85f + 0.15f * sin(t / 140f)
+            val breathe = 0.85f + 0.15f * sin(live / 140f)
             drawImage(glow, IntOffset.Zero, IntSize(glow.width, glow.height), IntOffset(left.roundToInt(), top.roundToInt()),
                 IntSize(cw.roundToInt(), ch.roundToInt()), alpha = (0.75f * surge * breathe * wOpen * out).coerceAtMost(1f),
                 blendMode = BlendMode.Plus, filterQuality = FilterQuality.Low)
@@ -233,7 +254,7 @@ private fun DrawScope.drawChestScene(a: List<ImageBitmap>, t: Float, total: Floa
             for (i in 0 until L.size / 2) {
                 val p = at(L[2 * i], L[2 * i + 1])
                 val on = smooth(ramp(since, 20f + (i % 9) * 22f, 120f + (i % 9) * 22f))   // lights come on in a quick ripple
-                val fl = 0.7f + 0.3f * sin(t / (55f + (i % 5) * 13f) + i * 1.7f)
+                val fl = 0.7f + 0.3f * sin(live / (55f + (i % 5) * 13f) + i * 1.7f)
                 val r = cw * 0.014f
                 drawCircle(Brush.radialGradient(listOf(Color(0xFFFFD27A).copy(alpha = 0.7f * on * fl * wOpen * out), Color.Transparent),
                     center = p, radius = r), radius = r, center = p, blendMode = BlendMode.Plus)
@@ -241,7 +262,7 @@ private fun DrawScope.drawChestScene(a: List<ImageBitmap>, t: Float, total: Floa
             val S = ChestArt.STARS
             for (i in 0 until S.size / 2) {
                 val p = at(S[2 * i], S[2 * i + 1])
-                val tw = 0.5f + 0.5f * sin(t / (70f + (i % 4) * 25f) + i * 2.3f)
+                val tw = 0.5f + 0.5f * sin(live / (70f + (i % 4) * 25f) + i * 2.3f)
                 val r = cw * (0.004f + 0.006f * tw)
                 val col = Color(0xFFF4F0FF).copy(alpha = (0.35f + 0.65f * tw) * wOpen * out)
                 drawLine(col, Offset(p.x - r * 2.2f, p.y), Offset(p.x + r * 2.2f, p.y), strokeWidth = r * 0.5f, blendMode = BlendMode.Plus)
@@ -250,7 +271,7 @@ private fun DrawScope.drawChestScene(a: List<ImageBitmap>, t: Float, total: Floa
             }
             // Golden motes drifting up out of the city.
             for (i in 0 until 14) {
-                val life = ((since / 700f) + i * 0.137f) % 1f
+                val life = (((live - 560f) / 700f) + i * 0.137f) % 1f
                 val x0 = 0.2f + 0.6f * ((i * 0.618f) % 1f)
                 val p = at(x0 + 0.02f * sin(life * 6f + i), 0.66f - 0.42f * life)
                 val al = sin(life * PI.toFloat()) * wOpen * out
@@ -280,7 +301,11 @@ private fun DrawScope.drawChestScene(a: List<ImageBitmap>, t: Float, total: Floa
             drawLine(col.copy(alpha = (1f - b) * 0.8f * out), Offset(p.x, p.y - rr * 2f), Offset(p.x, p.y + rr * 2f), strokeWidth = 2f)
         }
     }
-    // The end of the dive: a warm wash that the Pen fades in under.
-    val wash = smooth(ramp(t, total - 520f, total - 300f)) * out
-    if (wash > 0f) drawRect(Color(0xFFFFE9B8).copy(alpha = 0.55f * wash))
+    // The dive: the screen floods with bright gold as it plunges in (Raphael, 2026-12-20), then the Pen fades in under it.
+    val dv = ramp(t, 760f, total - 300f)
+    val wash = dv * dv * out
+    if (wash > 0f) {
+        drawRect(Brush.radialGradient(listOf(Color(0xFFFFF2C4).copy(alpha = wash), Color(0xFFFFC94D).copy(alpha = 0.85f * wash)),
+            center = Offset(W / 2, H / 2), radius = maxOf(W, H) * 0.75f))
+    }
 }

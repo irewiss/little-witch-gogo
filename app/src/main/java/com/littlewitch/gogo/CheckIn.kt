@@ -173,7 +173,8 @@ fun portrait(ctx: Context, expr: String): ImageBitmap? {
 private const val DIALOG_BOX_FILL = 0.75f
 
 @Composable
-fun DialogueScreen(beats: List<Dialogue.Beat>, bg: List<ImageBitmap>?, onDone: () -> Unit) {
+fun DialogueScreen(beats: List<Dialogue.Beat>, bg: List<ImageBitmap>?, see: Boolean = false, onDone: () -> Unit) {
+    // see = true: no backdrop, what is behind stays visible (the open magic chest, 2026-12-20).
     val ctx = LocalContext.current
     var i by remember { mutableIntStateOf(0) }
     /** The reaction line after an answer, shown before moving on. */
@@ -216,11 +217,11 @@ fun DialogueScreen(beats: List<Dialogue.Beat>, bg: List<ImageBitmap>?, onDone: (
     }
     // Long press hides the box and buttons to look at the picture (a visual-novel standard); any tap brings them back.
     var hidden by remember { mutableStateOf(false) }
-    Box(Modifier.fillMaxSize().background(Color(0xFF140C1C))
+    Box(Modifier.fillMaxSize().background(if (see) Color.Transparent else Color(0xFF140C1C))
         .pointerInput(Unit) { detectTapGestures(onLongPress = { hidden = true }, onTap = { if (hidden) hidden = false else tapNow.value() }) }) {
         // The Scene behind, blurred and dimmed.
         if (bg != null) BlurredScene(bg, Modifier.fillMaxSize().blur(14.dp))
-        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f)))
+        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = if (see) 0.12f else 0.35f)))
         // Gogo, large, on the left.
         face?.let { f ->
             Canvas(Modifier.fillMaxHeight().width(420.dp).align(Alignment.BottomStart)) {
