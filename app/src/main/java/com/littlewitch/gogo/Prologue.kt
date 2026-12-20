@@ -1207,6 +1207,7 @@ private fun LetterPage(step: PStep.Letter, onEnd: () -> Unit) {
     // The text scrolls slowly up inside the paper (credits style) and rests in the middle. Holding a finger pauses it.
     var prog by remember(step) { mutableFloatStateOf(0f) }
     var held by remember(step) { mutableStateOf(false) }
+    var done by remember(step) { mutableStateOf(false) }
     val total = 5000f + 70f * step.text.length
     LaunchedEffect(step) {
         var last = withFrameMillis { it }
@@ -1215,7 +1216,7 @@ private fun LetterPage(step: PStep.Letter, onEnd: () -> Unit) {
             val t = withFrameMillis { it }
             if (!held) prog = (prog + (t - last) / total).coerceAtMost(1f)
             last = t
-            if (prog >= 1f) { ended = true; onEnd() }
+            if (prog >= 1f) { ended = true; done = true; onEnd() }
         }
     }
     val p = page ?: return
@@ -1233,12 +1234,12 @@ private fun LetterPage(step: PStep.Letter, onEnd: () -> Unit) {
                     drawRect(Brush.verticalGradient(0f to Color.Transparent, 0.12f to Color.Black, 0.88f to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
                 },
                 contentAlignment = if (step.signature) Alignment.BottomEnd else Alignment.CenterStart) {
-                val rise = (1f - FastOutSlowInEasing.transform(prog)) * h * 0.55f
                 Text(step.text, color = Color(0xFF3B2412), fontFamily = Hand, fontSize = if (step.signature) 26.sp else 17.sp,
                     lineHeight = 23.sp, fontWeight = if (step.signature) FontWeight.Bold else FontWeight.Normal,
-                    modifier = Modifier.graphicsLayer { alpha = appear.value; translationY = rise })
+                    modifier = Modifier.graphicsLayer { alpha = appear.value; translationY = (1f - FastOutSlowInEasing.transform(prog)) * h.toPx() * 0.55f })
             }
         }
+        if (done) Prompt("Tap to continue", Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp))
     }
 }
 
