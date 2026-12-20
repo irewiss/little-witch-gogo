@@ -1072,8 +1072,8 @@ private fun SearchLetter(now: Long, onFound: () -> Unit) {
             // Drawn small and flattened: the prop is painted top-down, the counter is seen from the side.
             val w = 120f * k; val h = w * p.height / p.width * 0.5f
             // Lies flat in the counter's perspective: a slight turn and shear (Raphael: "can we tilt?").
-            if (zoom.value < 1f) withTransform({ translate(c.x, c.y); rotate(-4f, Offset.Zero); skew(-20f, 0f); translate(-c.x, -c.y) }) { drawImage(p, IntOffset.Zero, IntSize(p.width, p.height), IntOffset((c.x - w / 2).roundToInt(), (c.y - h / 2).roundToInt()),
-                IntSize(w.roundToInt(), h.roundToInt()), alpha = 1f - zoom.value, filterQuality = FilterQuality.Medium) }
+            if (zoom.value < 1f) withTransform({ translate(c.x, c.y); rotate(-4f, Offset.Zero) }) { drawContext.canvas.skew(-0.36f, 0f); translate(-c.x, -c.y) { drawImage(p, IntOffset.Zero, IntSize(p.width, p.height), IntOffset((c.x - w / 2).roundToInt(), (c.y - h / 2).roundToInt()),
+                IntSize(w.roundToInt(), h.roundToInt()), alpha = 1f - zoom.value, filterQuality = FilterQuality.Medium) } }
             // Picked up: the letter comes close, in its own warm colours.
             val wp = warm
             if (found && wp != null) {
