@@ -301,9 +301,9 @@ object PrologueScript {
         g("...but I _know_ how to heal the connection!", "gogo_27"),
         g("Well, at least in theory. In practice, I've always really sucked in teleportation classes...", "gogo_23"),
         g("And the theory of Ley Lines is sort of the same thing. And that's probably why... you ended up here in the first place!", "gogo_13"),
-        g("Do you want to help me?", "gogo_11"),
+        g("Do you want to help me fix the Ley Lines?", "gogo_11"),
         PStep.Choice("help", listOf("Do I have a choice?", "Of course! We'll fix it in no time, together!")),
-        PStep.If("help", 0, g("Not really, no. But thank you.", "gogo_13")),
+        PStep.If("help", 0, g("Not really, no. But I don't think I can send you back to your world, so now that you're here... Please?", "gogo_13")),
         // The Atelier's circle: turn the rings until the Ley Line runs straight to the centre.
         PStep.Circle,
     )
