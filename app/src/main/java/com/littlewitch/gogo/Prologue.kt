@@ -1095,16 +1095,16 @@ private fun SearchLetter(now: Long, onFound: () -> Unit) {
             val p = prop ?: return@Canvas
             if (waited > 8000 && !found) drawPointer(c, 70f * k * 2.2f, now)
             // Drawn small and flattened: the prop is painted top-down, the counter is seen from the side.
-            val w = 120f * k; val h = w * p.height / p.width * 0.5f
+            val w = 120f * k; val h = w * p.height / p.width * 0.32f
             // Lies flat in the counter's perspective: a slight turn and shear (Raphael: "can we tilt?").
-            if (zoom.value < 1f) withTransform({ translate(c.x, c.y); rotate(-4f, Offset.Zero) }) { drawContext.canvas.skew(-0.36f, 0f); translate(-c.x, -c.y) { drawImage(p, IntOffset.Zero, IntSize(p.width, p.height), IntOffset((c.x - w / 2).roundToInt(), (c.y - h / 2).roundToInt()),
+            if (zoom.value < 1f) withTransform({ translate(c.x, c.y); rotate(-4f, Offset.Zero) }) { drawContext.canvas.skew(-0.5f, 0f); translate(-c.x, -c.y) { drawImage(p, IntOffset.Zero, IntSize(p.width, p.height), IntOffset((c.x - w / 2).roundToInt(), (c.y - h / 2).roundToInt()),
                 IntSize(w.roundToInt(), h.roundToInt()), alpha = 1f - zoom.value, filterQuality = FilterQuality.Medium) } }
             // Picked up: the letter comes close, in its own warm colours.
             val wp = warm
             if (found && wp != null) {
                 val z = zoom.value
                 val tw = size.height * 0.8f * wp.width / wp.height
-                val cw = w + (tw - w) * z; val ch = cw * wp.height / wp.width * (0.5f + 0.5f * z)
+                val cw = w + (tw - w) * z; val ch = cw * wp.height / wp.width * (0.32f + 0.68f * z)
                 val cx = c.x + (size.width / 2f - c.x) * z; val cy = c.y + (size.height / 2f - c.y) * z
                 drawRect(Color.Black, alpha = 0.45f * z)
                 drawImage(wp, IntOffset.Zero, IntSize(wp.width, wp.height), IntOffset((cx - cw / 2).roundToInt(), (cy - ch / 2).roundToInt()),
