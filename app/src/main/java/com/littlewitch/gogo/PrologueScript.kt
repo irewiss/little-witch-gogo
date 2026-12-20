@@ -167,8 +167,8 @@ object PrologueScript {
         PStep.If("speciality", 0, g("Potions, then. At least I already know where every jar is.", "gogo_13")),
         PStep.If("speciality", 1, g("Magic circles. If I can repair this broken one, I can repair any of them.", "gogo_27")),  // shocked face = trauma only (Raphael)
         amasu("Remember that... a good witch has a mind clear as water and sharp as a wand.", "amasu_04"),
-        g("I drink a lot of tea. Does that count?", "gogo_04"),
-        amasu("You already do. That is a good start.", "amasu_02"),
+        g("Does it have to be water? Can my mind be clear like tea instead? Hot tea?", "gogo_04"),
+        amasu("Tea is mostly water, Kokone.", "amasu_02"),
         amasu("Now, can you tell me what's wrong with the magic circle?", "amasu_03"),
         g("It sputters, and white smoke comes out of the cracks along its runes. Then nothing happens at all.", "gogo_12"),
         // The crack: Gogo's own mind fighting back through Amasu's voice. Kamon theme out, eerie music in, colour drains.
