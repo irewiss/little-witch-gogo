@@ -173,7 +173,8 @@ fun portrait(ctx: Context, expr: String): ImageBitmap? {
 private const val DIALOG_BOX_FILL = 0.75f
 
 @Composable
-fun DialogueScreen(beats: List<Dialogue.Beat>, bg: List<ImageBitmap>?, see: Boolean = false, onDone: () -> Unit) {
+fun DialogueScreen(beats: List<Dialogue.Beat>, bg: List<ImageBitmap>?, see: Boolean = false, vnFaces: Map<String, String>? = null, onDone: () -> Unit) {
+    // vnFaces: expression -> anime VN portrait (assets/prologue/<name>.webp) instead of the chibi fallback.
     // see = true: no backdrop, what is behind stays visible (the open magic chest, 2026-12-20).
     val ctx = LocalContext.current
     var i by remember { mutableIntStateOf(0) }
@@ -187,7 +188,13 @@ fun DialogueScreen(beats: List<Dialogue.Beat>, bg: List<ImageBitmap>?, see: Bool
     val beat = beats[i.coerceAtMost(beats.lastIndex)]
     val expr = when (beat) { is Dialogue.Beat.Line -> beat.expr; is Dialogue.Beat.Choice -> beat.expr }
     var face by remember { mutableStateOf<ImageBitmap?>(null) }
-    LaunchedEffect(expr) { face = withContext(Dispatchers.IO) { portrait(ctx, expr) } }
+    LaunchedEffect(expr) {
+        face = withContext(Dispatchers.IO) {
+            val vn = vnFaces?.let { it[expr] ?: it.values.firstOrNull() }
+            if (vn != null) runCatching { loadAssetBitmap(ctx, "prologue/$vn.webp") }.getOrNull()?.also { paintedPortraits.add(it) }
+            else portrait(ctx, expr)
+        }
+    }
     val text = reaction ?: when (beat) { is Dialogue.Beat.Line -> beat.text; is Dialogue.Beat.Choice -> null }
     // Typewriter: the line writes itself (about 35 letters a second); a tap shows it all, the next tap moves on.
     var shown by remember(i, reaction) { mutableIntStateOf(0) }

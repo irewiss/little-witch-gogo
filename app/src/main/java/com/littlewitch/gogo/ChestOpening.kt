@@ -169,7 +169,7 @@ fun ChestOpening(long: Boolean, onReveal: () -> Unit, onDone: () -> Unit) {
         val a = art ?: run { drawRect(Color(0xFF120A1E)); return@Canvas }
         drawChestScene(a, clock.value, clock.value + idle, total, reveal)
     }
-    if (talking && !talked) DialogueScreen(talk, null, see = true) { talking = false; talked = true }
+    if (talking && !talked) DialogueScreen(talk, null, see = true, vnFaces = mapOf("happy" to "gogo_12", "thinking" to "gogo_11")) { talking = false; talked = true }
 }
 
 /** The first visit holds here (chest open, lights settled) while Gogo talks. */
@@ -267,11 +267,12 @@ private fun DrawScope.drawChestScene(a: List<ImageBitmap>, t: Float, live: Float
                     center = p, radius = r), radius = r, center = p, blendMode = BlendMode.Plus)
             }
             val S = ChestArt.STARS
-            for (i in 0 until S.size / 2) {
+            // Small and soft: the painting already has its stars, this only makes a few of them twinkle (Raphael, 2026-12-20).
+            for (i in 0 until minOf(14, S.size / 2)) {
                 val p = at(S[2 * i], S[2 * i + 1])
                 val tw = 0.5f + 0.5f * sin(live / (70f + (i % 4) * 25f) + i * 2.3f)
-                val r = cw * (0.004f + 0.006f * tw)
-                val col = Color(0xFFF4F0FF).copy(alpha = (0.35f + 0.65f * tw) * wOpen * out)
+                val r = cw * (0.0012f + 0.0018f * tw)
+                val col = Color(0xFFF4F0FF).copy(alpha = (0.15f + 0.45f * tw) * wOpen * out)
                 drawLine(col, Offset(p.x - r * 2.2f, p.y), Offset(p.x + r * 2.2f, p.y), strokeWidth = r * 0.5f, blendMode = BlendMode.Plus)
                 drawLine(col, Offset(p.x, p.y - r * 2.2f), Offset(p.x, p.y + r * 2.2f), strokeWidth = r * 0.5f, blendMode = BlendMode.Plus)
                 drawCircle(col, radius = r * 0.55f, center = p, blendMode = BlendMode.Plus)
