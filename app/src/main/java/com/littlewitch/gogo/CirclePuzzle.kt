@@ -80,22 +80,46 @@ private fun runeFor(placeId: String): Pair<List<V3>, List<Pair<Int, Int>>> {
     return stars to edges
 }
 
-/** The prologue's circle (fixed rune). */
-@Composable
-fun CirclePuzzle(onSolved: () -> Unit) = StarPuzzle(RUNE, EDGES, null, onSolved)
+/**
+ * Signal puzzles (Raphael, 2026-12-20, cheap first pass; inspired by how Transmission plays): star 0 is the source.
+ * A lit star can send as many links as its pips (cap); a link lights the star it reaches. Light every star.
+ * The first four circles the player meets use these; later circles keep the trace-the-rune puzzle.
+ * Every level is solvable (solution in the comment).
+ */
+private class SignalLevel(val stars: List<V3>, val cap: IntArray)
+private val SIGNAL = listOf(
+    // 1 (prologue dream, Observatory): teaches linking. 0->1.
+    SignalLevel(listOf(V3(-0.45f, 0.05f, 0.6f), V3(0.45f, -0.05f, -0.6f)), intArrayOf(1, 0)),
+    // 2 (prologue end, Atelier circle): first branch. 0->1, 0->2.
+    SignalLevel(listOf(V3(-0.5f, 0f, 0.5f), V3(0.45f, -0.4f, -0.7f), V3(0.4f, 0.45f, 0.3f)), intArrayOf(2, 0, 0)),
+    // 3 (Atelier): the limit matters: the source has one link, only star 1 can branch. 0->1, 1->2, 1->3.
+    SignalLevel(listOf(V3(-0.6f, 0.1f, -0.4f), V3(0f, -0.35f, 0.7f), V3(0.55f, -0.45f, -0.6f), V3(0.5f, 0.45f, 0.5f)), intArrayOf(1, 2, 0, 0)),
+    // 4 (Glowing Cave): both. Caps 2,0,1,2,0,0 = exactly 5 links for 5 stars. 0->2, 0->3, 2->1, 3->4, 3->5.
+    SignalLevel(listOf(V3(0f, 0.05f, 0.4f), V3(-0.6f, -0.45f, -0.5f), V3(-0.55f, 0.35f, 0.7f),
+        V3(0.5f, -0.3f, -0.7f), V3(0.6f, 0.45f, 0.5f), V3(0.1f, -0.6f, 0.6f)), intArrayOf(2, 0, 1, 2, 0, 0)),
+)
 
-/** A place's magic circle. [onClose] leaves without solving. */
+/** The prologue's final circle. */
 @Composable
-fun CirclePuzzle(placeId: String, onClose: () -> Unit, onSolved: () -> Unit) {
+fun CirclePuzzle(onSolved: () -> Unit) = StarPuzzle(SIGNAL[1].stars, emptyList(), null, onSolved, SIGNAL[1].cap)
+
+/** A place's magic circle. [onClose] leaves without solving. [signal] picks a signal level (0-based), else by place. */
+@Composable
+fun CirclePuzzle(placeId: String, onClose: () -> Unit, signal: Int? = null, onSolved: () -> Unit) {
+    val lv = signal ?: when (placeId) { "atelier" -> 2; "cave" -> 3; else -> null }
+    if (lv != null) { StarPuzzle(SIGNAL[lv].stars, emptyList(), onClose, onSolved, SIGNAL[lv].cap); return }
     val (stars, edges) = remember(placeId) { runeFor(placeId) }
     StarPuzzle(stars, edges, onClose, onSolved)
 }
 
 @Composable
-private fun StarPuzzle(RUNE: List<V3>, EDGES: List<Pair<Int, Int>>, onClose: (() -> Unit)?, onSolved: () -> Unit) {
+private fun StarPuzzle(RUNE: List<V3>, EDGES: List<Pair<Int, Int>>, onClose: (() -> Unit)?, onSolved: () -> Unit, cap: IntArray? = null) {
     val view = LocalView.current
     val scope = rememberCoroutineScope()
     val done = remember { mutableStateOf(setOf<Int>()) }   // indexes into EDGES
+    val links = remember { mutableStateOf(listOf<Pair<Int, Int>>()) }   // signal mode: from -> to
+    fun lit(i: Int) = i == 0 || links.value.any { it.second == i }
+    fun used(i: Int) = links.value.count { it.first == i }
     var cur by remember { mutableIntStateOf(-1) }           // star the finger is drawing from
     var finger by remember { mutableStateOf<Offset?>(null) }
     var solved by remember { mutableStateOf(false) }
@@ -126,14 +150,7 @@ private fun StarPuzzle(RUNE: List<V3>, EDGES: List<Pair<Int, Int>>, onClose: (()
 
     fun edgeIndex(a: Int, b: Int) = EDGES.indexOfFirst { (p, q) -> (p == a && q == b) || (p == b && q == a) }
 
-    fun link(a: Int, b: Int) {
-        val e = edgeIndex(a, b)
-        if (e < 0 || e in done.value) return
-        done.value = done.value + e
-        sparks.value = sparks.value + (b to now)
-        Sfx.play(R.raw.sfx_make, 0.4f)
-        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-        if (done.value.size == EDGES.size && !solved) {
+    fun payoff() {
             solved = true; cur = -1; finger = null
             scope.launch {
                 delay(250)
@@ -144,6 +161,24 @@ private fun StarPuzzle(RUNE: List<V3>, EDGES: List<Pair<Int, Int>>, onClose: (()
                 delay(500)
                 onSolved()
             }
+    }
+
+    fun link(a: Int, b: Int) {
+        if (cap != null) {
+            if (!lit(a) || lit(b) || used(a) >= cap[a]) return
+            links.value = links.value + (a to b)
+        } else {
+            val e = edgeIndex(a, b)
+            if (e < 0 || e in done.value) return
+            done.value = done.value + e
+        }
+        sparks.value = sparks.value + (b to now)
+        Sfx.play(R.raw.sfx_make, 0.4f)
+        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        val complete = if (cap != null) RUNE.indices.all { lit(it) } else done.value.size == EDGES.size
+        if (complete && !solved) {
+            solved = true; cur = -1; finger = null
+            payoff()
         }
     }
 
@@ -165,8 +200,7 @@ private fun StarPuzzle(RUNE: List<V3>, EDGES: List<Pair<Int, Int>>, onClose: (()
             if (cur < 0) { cur = nearest(p, snap); return@detectDragGestures }
             val n = nearest(p, snap)
             if (n >= 0 && n != cur) {
-                val e = edgeIndex(cur, n)
-                if (e >= 0 && e !in done.value) link(cur, n)
+                link(cur, n)
                 cur = n   // any star the finger reaches becomes the new start, so a player can hop along freely
             }
         }
@@ -217,6 +251,16 @@ private fun StarPuzzle(RUNE: List<V3>, EDGES: List<Pair<Int, Int>>, onClose: (()
             }
             val idle = !solved && now - lastAct > 20_000
             val nextHint = EDGES.indices.firstOrNull { it !in done.value }
+            // Signal mode: links with the signal flowing along them, from source to the star it lit.
+            links.value.forEach { (p, q) ->
+                taper(proj[p], proj[q], depth[p], depth[q], 9.dp.toPx(), (if (flash.value > 0f) gold else turq).copy(alpha = 0.35f * a))
+                taper(proj[p], proj[q], depth[p], depth[q], 3.dp.toPx(), Color.White.copy(alpha = a))
+                for (j in 0 until 3) {
+                    val u = ((t * 0.7f + j / 3f) % 1f)
+                    val sc = depth[p] + (depth[q] - depth[p]) * u
+                    drawCircle(gold.copy(alpha = a), 3.dp.toPx() * sc, proj[p] + (proj[q] - proj[p]) * u)
+                }
+            }
             EDGES.forEachIndexed { k, (p, q) ->
                 val on = k in done.value
                 if (on) {
@@ -237,9 +281,19 @@ private fun StarPuzzle(RUNE: List<V3>, EDGES: List<Pair<Int, Int>>, onClose: (()
                 val pulse = 0.5f + 0.5f * sin(t * 2.2f + i)
                 // Near stars clearly bigger, far ones small: this is what sells the depth.
                 val r = 7.dp.toPx() * (1f + 0.08f * pulse) * Math.pow(depth[i].toDouble(), 1.6).toFloat()
-                drawCircle(Brush.radialGradient(listOf(gold.copy(alpha = 0.55f * a), Color.Transparent), p, r * 4f), r * 4f, p)
+                // Signal mode: the source is turquoise, unlit stars dim and cold until the signal reaches them.
+                val on = cap == null || lit(i)
+                val glowC = if (cap != null && i == 0) turq else if (on) gold else Color(0xFF6C7FA8)
+                val core = if (on) Color.White else Color(0xFF8FA0C0)
+                drawCircle(Brush.radialGradient(listOf(glowC.copy(alpha = (if (on) 0.55f else 0.25f) * a), Color.Transparent), p, r * 4f), r * 4f, p)
                 drawCircle(Color.White.copy(alpha = 0.35f * a), r * 2.4f, p, style = Stroke(1.dp.toPx()))
-                drawCircle(Color.White.copy(alpha = a), r, p)
+                drawCircle(core.copy(alpha = (if (on) 1f else 0.6f) * a), r, p)
+                // Pips under the star: links it can still send.
+                if (cap != null) {
+                    val left = cap[i] - used(i)
+                    for (k in 0 until left) drawCircle(turq.copy(alpha = a), 3.dp.toPx(),
+                        Offset(p.x + (k - (left - 1) / 2f) * 9.dp.toPx(), p.y + r * 2.4f + 8.dp.toPx()))
+                }
                 if (i == cur) drawCircle(turq.copy(alpha = 0.8f * a), r * 2.8f, p, style = Stroke(2.dp.toPx()))
             }
             // Link sparks: a ring that grows and fades on the star just reached.
@@ -249,10 +303,16 @@ private fun StarPuzzle(RUNE: List<V3>, EDGES: List<Pair<Int, Int>>, onClose: (()
             }
             if (flash.value > 0f) drawRect(gold.copy(alpha = 0.25f * flash.value))
         }
-        if (!solved) Text(if (done.value.isEmpty()) "→ Drag from star to star to trace the rune!" else "Follow the faint lines until the rune is whole.",
+        val fresh = if (cap != null) links.value.isEmpty() else done.value.isEmpty()
+        if (!solved) Text(if (cap != null) "Drag from a lit star to a dark star.\nEach dot = one link that star can send.\n→ Light every star!"
+            else if (fresh) "→ Drag from star to star to trace the rune!" else "Follow the faint lines until the rune is whole.",
             Modifier.align(Alignment.TopCenter).padding(top = 18.dp, start = 24.dp, end = 24.dp)
                 .background(Color(0xF52A1638), androidx.compose.foundation.shape.RoundedCornerShape(10.dp)).padding(horizontal = 14.dp, vertical = 8.dp),
-            color = if (done.value.isEmpty()) Color(0xFF7FF5E0) else Color(0xFFF3E6C8), fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+            color = if (fresh) Color(0xFF7FF5E0) else Color(0xFFF3E6C8), fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+        if (cap != null && !solved && links.value.isNotEmpty()) Box(Modifier.align(Alignment.BottomEnd).padding(16.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
+            .background(Color(0xF52A1638)).clickable { links.value = emptyList(); Sfx.play(R.raw.sfx_click, 0.5f) }.padding(horizontal = 16.dp, vertical = 10.dp)) {
+            Text("↺ Reset", color = Color(0xFFF3E6C8), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        }
         if (onClose != null && !solved) Box(Modifier.align(Alignment.TopStart).padding(12.dp).size(48.dp).clip(CircleShape)
             .background(Color.Black.copy(alpha = 0.45f)).clickable { onClose() }, contentAlignment = Alignment.Center) {
             Text("✕", color = Color(0xFFF3E6C8), fontSize = 20.sp, fontWeight = FontWeight.Bold)
