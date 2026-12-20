@@ -40,6 +40,8 @@ sealed class PStep {
     data class Choice(val id: String, val options: List<String>) : PStep()
     /** A locked cinematic: the close-up glitches, softly at first, as the Red Crystal's rumble takes over the music. */
     data object Cinematic : PStep()
+    /** Her portrait zooms in on the sea-green left eye, a glint and a chime, a short hold, then eases back. */
+    data object EyeZoom : PStep()
     /** The Atelier's magic circle puzzle (rotating rings) that ends the prologue. */
     data object Circle : PStep()
     /** From full black, the picture fades in over [ms] (after the eruption's cut). */
@@ -164,8 +166,8 @@ object PrologueScript {
             "Magic circles. If I can repair this broken one, I can repair any of them.")),
         PStep.If("speciality", 0, g("Potions, then. At least I already know where every jar is.", "gogo_13")),
         PStep.If("speciality", 1, g("Magic circles. If I can repair this broken one, I can repair any of them.", "gogo_27")),  // shocked face = trauma only (Raphael)
-        amasu("Remember that... a good witch has a mind that is sharp like a wand, and clear like tea after the leaves have sunk to the bottom.", "amasu_04"),
-        g("So I should drink more tea?", "gogo_04"),
+        amasu("Remember that... a good witch has a mind clear as water and sharp as a wand.", "amasu_04"),
+        g("I drink a lot of tea. Does that count?", "gogo_04"),
         amasu("You already do. That is a good start.", "amasu_02"),
         amasu("Now, can you tell me what's wrong with the magic circle?", "amasu_03"),
         g("It sputters, and white smoke comes out of the cracks along its runes. Then nothing happens at all.", "gogo_12"),
@@ -233,6 +235,7 @@ object PrologueScript {
         PStep.Bg("bg_bakery", fadeMs = 600),
         PStep.Stage("gogo_27", null),
         n("She stands still, as if she had been free-falling only a moment ago, and has now, after a long struggle, finally come to her senses."),
+        g("Clear as water... Sharp... As a wand...", "gogo_27"),
         g("A part of me wants to stay here forever. The fire, and the smell of fresh bread.", "gogo_29"),
         g("And Dad... Dad is right there. I can just walk over and give him a hug.", "gogo_27"),
         g("But... I have to go. I have to save them all. Or this will have been for nothing.", "gogo_26"),
@@ -269,14 +272,19 @@ object PrologueScript {
         PStep.Stage("gogo_12", null),
         PStep.Choice("what", listOf("What just happened? There was a bakery, and a city in flames...",
             "How did we get here? We were somewhere else a minute ago.")),
-        g("Don't worry, it won't happen again. It's what we call a memorillusion. To put it simply, you were looking at my memories.", "gogo_12"),
+        g("Don't worry, you're safe. It's what we call a memorillusion. To put it simply, you were looking at my memories.", "gogo_12"),
+        g("What you saw happened a long time ago... I don't remember exactly when. I've lost count of the days.", "gogo_30"),
         g("And as I said, it's a side effect of the Red Crystal.", "gogo_30"),
         PStep.Choice("danger", listOf("Are we in danger?", "\"Red Crystal\" does sound like a bad thing. Should we run?")),
-        g("It can't hurt me, but we have to make sure you never come into contact with it!", "gogo_27"),
+        g("It can't really hurt me, but we have to make sure you never come into contact with it!", "gogo_27"),
         g("These illusions aren't deadly... up to a certain point. People...", "gogo_30"),
         g("They got lost in them. They never came back.", "gogo_30"),
         PStep.Choice("back", listOf("You came back.")),
-        g("I'm immune. I was saved by my mentor, Amasu. Tall guy, grey beard? You saw him.", "gogo_12"),
+        g("I'm immune... sort of. When I'm really tired, the curse of the Red Crystal still pulls me into these strange dreams.", "gogo_12"),
+        g("I've been having these episodes more and more. But unlike the people of Kamon, I've always been able to come back.", "gogo_30"),
+        g("I think it's because of my eye...", "gogo_04"),
+        PStep.EyeZoom,
+        g("I'll tell you more about that later.", "gogo_11"),
         g("You know... I never thought it would work, that spell I used to bring you here. I can't believe you actually found me!", "gogo_11"),
         g("It had never worked before, but you see, I used a little trick this time!", "gogo_13"),
         g("I tapped directly into the Ley Line! Crazy, right? It's fine... You can say I'm crazy.", "gogo_23"),

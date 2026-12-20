@@ -398,6 +398,8 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
     var grey by remember { mutableStateOf<List<ImageBitmap>>(emptyList()) }
     var glass by remember { mutableStateOf<ImageBitmap?>(null) }
     var black by remember { mutableFloatStateOf(0f) }
+    val eyeZ = remember { Animatable(0f) }
+    val eyeGlint = remember { Animatable(0f) }
     val pan = remember { Animatable(0f) }
     var panning by remember { mutableStateOf(false) }
     var fadeOut by remember { mutableFloatStateOf(0f) }
@@ -657,6 +659,12 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
                 is PStep.Sfx -> if (!skipping) audio.sfx(s.res, s.vol)
                 is PStep.Sound -> if (!skipping) audio.once(s.res, s.vol)
                 is PStep.Wait -> if (!skipping) delay(s.ms)
+                is PStep.EyeZoom -> if (skipping) { eyeZ.snapTo(0f) } else {
+                    scope.launch { delay(850); audio.sfx(R.raw.sfx_found, 0.5f); eyeGlint.snapTo(0f); eyeGlint.animateTo(1f, tween(600)) }
+                    eyeZ.animateTo(1f, tween(1000, easing = FastOutSlowInEasing))
+                    delay(1100)
+                    eyeZ.animateTo(0f, tween(700, easing = FastOutSlowInEasing)); eyeGlint.snapTo(0f)
+                }
                 is PStep.Cinematic -> if (skipping) audio.set("music", null, fadeMs = 300) else cinematic()
                 is PStep.FadeIn -> if (skipping) black = 0f else {
                     val steps = max(1, s.ms / 30)
@@ -840,7 +848,13 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
                 val breath = if (alive) 1f + 0.006f * sin(now / 700f) else 1f
                 val sway = if (alive) sin(now / 1900f) * 1.5.dp.toPx() else 0f
                 val softEdge = name == "gogo_08"
-                withTransform({ scale(1f, breath, Offset(x + w / 2f, y + h)); translate(sway, 0f) }) {
+                // The eye zoom (Raphael 2026-12-20): the left portrait grows about her sea-green eye and drifts to mid-screen.
+                val zk = if (cx < 0.5f && name.startsWith("gogo")) eyeZ.value else 0f
+                val eye = Offset(x + 0.527f * w, y + 0.162f * h)
+                val eyeTo = Offset(size.width * 0.5f, size.height * 0.38f)
+                withTransform({
+                    if (zk > 0f) { translate((eyeTo.x - eye.x) * zk, (eyeTo.y - eye.y) * zk); scale(1f + 2.2f * zk, 1f + 2.2f * zk, eye) }
+                    scale(1f, breath, Offset(x + w / 2f, y + h)); translate(sway, 0f) }) {
                     if (softEdge) drawContext.canvas.saveLayer(androidx.compose.ui.geometry.Rect(x, y, x + w, y + h), androidx.compose.ui.graphics.Paint())
                     drawImage(f, IntOffset.Zero, IntSize(f.width, f.height), IntOffset(x.roundToInt(), y.roundToInt()), IntSize(w.roundToInt(), h.roundToInt()),
                         alpha = inA.coerceIn(0f, 1f), colorFilter = filterFor(drain.value, if (dimmed) 0.4f else 0f), filterQuality = FilterQuality.Medium)
@@ -848,6 +862,15 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
                         // The painting was cropped with a hard left edge on the cape: fade it out.
                         drawRect(Brush.horizontalGradient(0f to Color.Transparent, 0.22f to Color.Black, startX = x, endX = x + w), Offset(x, y), Size(w, h), blendMode = BlendMode.DstIn)
                         drawContext.canvas.restore()
+                    }
+                    val gl = eyeGlint.value
+                    if (zk > 0f && gl > 0f) {
+                        // A small glint passes over the eye.
+                        val ga = sin(gl * PI.toFloat()).coerceIn(0f, 1f); val gr = 7.dp.toPx()
+                        val gc = Offset(eye.x + (gl - 0.5f) * gr * 1.6f, eye.y - gr * 0.3f)
+                        drawCircle(Brush.radialGradient(listOf(Color.White.copy(alpha = ga), Color.Transparent), gc, gr), gr, gc)
+                        drawLine(Color.White.copy(alpha = ga), Offset(gc.x - gr, gc.y), Offset(gc.x + gr, gc.y), 1.5f.dp.toPx())
+                        drawLine(Color.White.copy(alpha = ga), Offset(gc.x, gc.y - gr), Offset(gc.x, gc.y + gr), 1.5f.dp.toPx())
                     }
                 }
             }
