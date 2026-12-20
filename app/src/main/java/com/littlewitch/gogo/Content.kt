@@ -305,6 +305,12 @@ object Critters {
         Critter("star_mouse", "Star mouse", 0xFFB9A6E8, "A gift at a **Witchcraft level**."),
         Critter("button_owl", "Button owl", 0xFF8A7058, "A gift at a **Witchcraft level**."),
         Critter("puddle_frog", "Puddle frog", 0xFF5FB3A0, "A gift at a **Witchcraft level**."),
+        // Placeholder names and sources (2026-12-20): the five pets from Raphael's second critter sheet; each turns up on its own.
+        Critter("shiba_pup", "Shiba pup", 0xFFE8A33C, "Turns up on its own during a **Study** or a **Walk**."),
+        Critter("pink_bunny", "Rosy bunny", 0xFFF2B5B8, "Turns up on its own during a **Study** or a **Walk**."),
+        Critter("black_bunny", "Midnight bunny", 0xFF4A3A3A, "Turns up on its own during a **Study** or a **Walk**."),
+        Critter("avocado", "Avocado pal", 0xFF8DAA3C, "Turns up on its own during a **Study** or a **Walk**."),
+        Critter("lime_blob", "Lime floppy", 0xFFBFE04A, "Turns up on its own during a **Study** or a **Walk**."),
         Critter("sun_chick", "Sun chick", 0xFFFFD45C, "Arrives on a **7,000-step** healthy day."),
     )
     fun byId(id: String?) = all.firstOrNull { it.id == id }
@@ -312,7 +318,7 @@ object Critters {
     val levelGifts get() = all.filter { it.where.contains("Witchcraft") }
     val healthy get() = all.last()
     /** Critters with painted sprites (PR 70): the starter rush hands these out first, so the first five look finished. */
-    val painted = listOf("foam_pup", "kite_ray", "cloud_lamb", "bell_beetle", "mint_hopper", "cookie_hog", "star_mouse", "button_owl", "puddle_frog", "sun_chick")
+    val painted = listOf("foam_pup", "kite_ray", "cloud_lamb", "bell_beetle", "mint_hopper", "cookie_hog", "star_mouse", "button_owl", "puddle_frog", "sun_chick", "shiba_pup", "pink_bunny", "black_bunny", "avocado", "lime_blob")
     /** The next critter to arrive: the snack's own critter if still missing, else a painted one, else any missing one. */
     fun next(save: Save, snack: String? = null): Critter? {
         val missing = all.filter { !save.hasCritter(it.id) }
