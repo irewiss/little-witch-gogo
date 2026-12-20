@@ -312,9 +312,15 @@ fun PenScreen(save: Save, ver: Int, onChanged: () -> Unit, onClose: () -> Unit) 
                                 val ph = (tt + r.hopT) % (hold + (fl.size - 1) * 0.2f)
                                 if (ph < hold) fl[0] else fl[1 + ((ph - hold) / 0.2f).toInt().coerceAtMost(fl.size - 2)]
                             }
-                            val hh = unit * 1.3f * (if (asleep) 0.85f else 1f); val ww = hh * f.width / f.height
-                            translate(cx, gy - hop) { scale(if (r.dir < 0) -1f else 1f, 1f, Offset.Zero) {
-                                drawImage(f, IntOffset.Zero, IntSize(f.width, f.height), IntOffset((-ww / 2).toInt(), (-hh).toInt()), IntSize(ww.toInt(), hh.toInt()))
+                            // Single-frame critters (the Boop sheet) flip to their happy face in mid-hop and now and then.
+                            val happyFlip = !asleep && !silly && using == null && art.first.size < 2 && art.second !== art.first && (hop > 0.01f || (tt + r.hopT * 3f) % 9f < 0.7f)
+                            val fr = if (happyFlip) art.second[0] else f
+                            // Slow breathing squash around the feet (every critter, Raphael 2026-12-20).
+                            val br = if (asleep) 0.035f else 0.022f
+                            val sq = sin(tt * (if (asleep) 1.1f else 1.9f) + r.hopT * 3f)
+                            val hh = unit * 1.3f * (if (asleep) 0.85f else 1f); val ww = hh * fr.width / fr.height
+                            translate(cx, gy - hop) { scale((if (r.dir < 0) -1f else 1f) * (1f - br * sq * 0.6f), 1f + br * sq, Offset.Zero) {
+                                drawImage(fr, IntOffset.Zero, IntSize(fr.width, fr.height), IntOffset((-ww / 2).toInt(), (-hh).toInt()), IntSize(ww.toInt(), hh.toInt()))
                             } }
                         } else drawBlob(r.c, cx, gy - hop, unit, r.dir, tt, if (silly) since / 1.1f * 360f else 0f)
                         if (asleep) for (i in 0..1) {   // little z's floating up
