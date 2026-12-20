@@ -1057,9 +1057,8 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             val sparkT by rememberInfiniteTransition(label = "leySpark").animateFloat(0f, 1f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "leySpark")
             // The Critter Pen, always one tap away (Raphael, 2026-12-18): above the Ley chip, bottom left. It glows with a
             // red dot while something waits there (its first visit, a toy to place).
-            if (tut >= Tutorial.DONE && !decorate) Box(Modifier.align(Alignment.BottomStart).safe().padding(start = 14.dp, bottom = 56.dp).spot("penbtn")) {
-                if (penNews()) Glow()
-                Medallion(R.drawable.ui_ic_pen, "Pen", size = 66.dp, dot = penNews()) { menuOpen = false; gMark("pen"); panel = "pen" }
+            if (tut >= Tutorial.DONE && !decorate) Box(Modifier.align(Alignment.BottomStart).safe().padding(start = 8.dp, bottom = 50.dp).spot("penbtn")) {
+                ChestButton(penNews()) { menuOpen = false; gMark("pen"); panel = "pen" }
             }
             // Slim corner chip: it must never cover the magic circle's runes (Raphael, 2026-12-15).
             Column(Modifier.align(Alignment.BottomStart).safe().padding(start = 12.dp, bottom = 8.dp)
