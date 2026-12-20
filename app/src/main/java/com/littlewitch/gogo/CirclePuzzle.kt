@@ -61,8 +61,8 @@ private class V3(val x: Float, val y: Float, val z: Float)
 
 // The rune: a six-point star around a centre star, with depth so it tilts with the camera. Units: world, ~1 = half screen.
 private val RUNE = listOf(
-    V3(0f, -0.62f, 0.10f), V3(0.56f, -0.26f, -0.20f), V3(0.42f, 0.50f, 0.15f),
-    V3(-0.42f, 0.50f, -0.12f), V3(-0.56f, -0.26f, 0.22f), V3(0f, 0.02f, 0f),
+    V3(0f, -0.62f, 0.55f), V3(0.56f, -0.26f, -0.75f), V3(0.42f, 0.50f, 0.85f),
+    V3(-0.42f, 0.50f, -0.60f), V3(-0.56f, -0.26f, -0.15f), V3(0f, 0.02f, 0.30f),
 )
 private val EDGES = listOf(0 to 1, 1 to 2, 2 to 3, 3 to 4, 4 to 0, 0 to 5, 2 to 5, 3 to 5)
 
@@ -72,9 +72,9 @@ private fun runeFor(placeId: String): Pair<List<V3>, List<Pair<Int, Int>>> {
     val path = Runes.pattern(placeId)
     val used = path.distinct()
     val r = Random(placeId.hashCode())
-    val stars = used.map { k ->
+    val stars = used.mapIndexed { j, k ->
         val th = (k * 45f - 90f) * Math.PI.toFloat() / 180f
-        V3(cos(th) * 0.62f, sin(th) * 0.62f, (r.nextFloat() * 2 - 1) * 0.3f)
+        V3(cos(th) * 0.62f, sin(th) * 0.62f, (if (j % 2 == 0) 1f else -1f) * (0.35f + 0.5f * r.nextFloat()))
     }
     val edges = path.zipWithNext().map { (a, b) -> used.indexOf(a) to used.indexOf(b) }.distinct()
     return stars to edges
@@ -106,6 +106,7 @@ private fun StarPuzzle(RUNE: List<V3>, EDGES: List<Pair<Int, Int>>, onClose: (()
     val flash = remember { Animatable(0f) }
     val sparks = remember { mutableStateOf(listOf<Pair<Int, Long>>()) } // star, time
     val proj = remember { Array(RUNE.size) { Offset.Zero } }
+    val depth = remember { FloatArray(RUNE.size) { 1f } }   // perspective scale per star: >1 near the camera, <1 far
     val bg = remember {
         val r = Random(7)
         List(320) { floatArrayOf((r.nextFloat() * 2 - 1) * 3f, (r.nextFloat() * 2 - 1) * 2f, 0.3f + r.nextFloat() * 6f, r.nextFloat()) }
@@ -200,21 +201,32 @@ private fun StarPuzzle(RUNE: List<V3>, EDGES: List<Pair<Int, Int>>, onClose: (()
                 val x1 = v.x * cos(yaw) + v.z * sin(yaw); val z1 = -v.x * sin(yaw) + v.z * cos(yaw)
                 val y2 = v.y * cos(pitch) - z1 * sin(pitch); val z2 = v.y * sin(pitch) + z1 * cos(pitch)
                 val d = z2 + dist
-                proj[i] = Offset(c.x + x1 / d * f * 2.2f, c.y + y2 / d * f * 2.2f)
+                depth[i] = 2.2f / d
+                // 1.55 (not 2.2) keeps near stars on screen now that depths are spread wide.
+                proj[i] = Offset(c.x + x1 / d * f * 1.55f, c.y + y2 / d * f * 1.55f)
             }
             val gold = Color(0xFFFFE3A0); val turq = Color(0xFF7FF5E0)
+            // A line whose width follows perspective: thick at its near end, thin at its far end.
+            fun taper(p0: Offset, p1: Offset, s0: Float, s1: Float, w: Float, col: Color) {
+                val n = 8
+                for (k in 0 until n) {
+                    val u0 = k / n.toFloat(); val u1 = (k + 1) / n.toFloat(); val um = (u0 + u1) / 2f
+                    val sc = s0 + (s1 - s0) * um
+                    drawLine(col, p0 + (p1 - p0) * u0, p0 + (p1 - p0) * u1, w * sc * sc, StrokeCap.Butt)
+                }
+            }
             val idle = !solved && now - lastAct > 20_000
             val nextHint = EDGES.indices.firstOrNull { it !in done.value }
             EDGES.forEachIndexed { k, (p, q) ->
                 val on = k in done.value
                 if (on) {
                     val col = if (flash.value > 0f) gold else turq
-                    drawLine(col.copy(alpha = 0.35f * a), proj[p], proj[q], 9.dp.toPx(), StrokeCap.Round)
-                    drawLine(Color.White.copy(alpha = a), proj[p], proj[q], 3.dp.toPx(), StrokeCap.Round)
+                    taper(proj[p], proj[q], depth[p], depth[q], 9.dp.toPx(), col.copy(alpha = 0.35f * a))
+                    taper(proj[p], proj[q], depth[p], depth[q], 3.dp.toPx(), Color.White.copy(alpha = a))
                 } else {
                     val hint = idle && k == nextHint
                     val al = if (hint) 0.25f + 0.45f * (0.5f + 0.5f * sin(t * 5f)) else 0.13f
-                    drawLine(turq.copy(alpha = al * a), proj[p], proj[q], (if (hint) 3f else 1.5f).dp.toPx(), StrokeCap.Round)
+                    taper(proj[p], proj[q], depth[p], depth[q], (if (hint) 3f else 1.5f).dp.toPx(), turq.copy(alpha = al * a))
                 }
             }
             // Rubber band from the active star to the finger.
@@ -223,7 +235,8 @@ private fun StarPuzzle(RUNE: List<V3>, EDGES: List<Pair<Int, Int>>, onClose: (()
 
             proj.forEachIndexed { i, p ->
                 val pulse = 0.5f + 0.5f * sin(t * 2.2f + i)
-                val r = 7.dp.toPx() * (1f + 0.08f * pulse)
+                // Near stars clearly bigger, far ones small: this is what sells the depth.
+                val r = 7.dp.toPx() * (1f + 0.08f * pulse) * Math.pow(depth[i].toDouble(), 1.6).toFloat()
                 drawCircle(Brush.radialGradient(listOf(gold.copy(alpha = 0.55f * a), Color.Transparent), p, r * 4f), r * 4f, p)
                 drawCircle(Color.White.copy(alpha = 0.35f * a), r * 2.4f, p, style = Stroke(1.dp.toPx()))
                 drawCircle(Color.White.copy(alpha = a), r, p)
