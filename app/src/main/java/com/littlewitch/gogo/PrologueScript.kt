@@ -13,7 +13,7 @@ sealed class PStep {
     /** Background: an image in assets/prologue, or "observatory" / "atelier" (the game's paintings), "black", "white".
      *  [dim]: darkened (shutters closed); [smoke]: the dream circle puffs; [sparks]: fire sparks; [ash]: grey motes. */
     data class Bg(val name: String, val fadeMs: Int = 700, val dim: Float = 0f, val smoke: Boolean = false,
-                  val sparks: Boolean = false, val ash: Boolean = false) : PStep()
+                  val sparks: Boolean = false, val ash: Boolean = false, val eyeGlow: Boolean = false) : PStep()
     data class Music(val res: Int?, val vol: Float = 0.6f, val fadeMs: Int = 1500) : PStep()
     /** A looping ambience under its own key (null res stops it). */
     data class Loop(val key: String, val res: Int?, val vol: Float = 0.5f, val fadeMs: Int = 1200) : PStep()
@@ -40,8 +40,6 @@ sealed class PStep {
     data class Choice(val id: String, val options: List<String>) : PStep()
     /** A locked cinematic: the close-up glitches, softly at first, as the Red Crystal's rumble takes over the music. */
     data object Cinematic : PStep()
-    /** Her portrait zooms in on the sea-green left eye, a glint and a chime, a short hold, then eases back. */
-    data object EyeZoom : PStep()
     /** The Atelier's magic circle puzzle (rotating rings) that ends the prologue. */
     data object Circle : PStep()
     /** From full black, the picture fades in over [ms] (after the eruption's cut). */
@@ -278,8 +276,12 @@ object PrologueScript {
         PStep.Choice("back", listOf("You came back.")),
         g("I'm immune... sort of. When I'm really tired, the curse of the Red Crystal still pulls me into these strange dreams.", "gogo_12"),
         g("I've been having these episodes more and more. But unlike the people of Kamon, I've always been able to come back.", "gogo_30"),
-        g("I think it's because of my eye...", "gogo_04"),
-        PStep.EyeZoom,
+        // Close-up of the sea-green crystal eye (Raphael 2026-12-20): soft crossfade in, glint, chime, tiny light motes, crossfade back.
+        PStep.Stage(null, null),
+        PStep.Bg("close_20", fadeMs = 900, eyeGlow = true),
+        PStep.Sfx(R.raw.sfx_found, 0.5f),
+        g("I think it's because of my eye..."),
+        PStep.Bg("atelier", fadeMs = 900, dim = 0.35f, ash = true),
         g("I'll tell you more about that later.", "gogo_11"),
         g("You know... I never thought it would work, that spell I used to bring you here. I can't believe you actually found me!", "gogo_11"),
         g("It had never worked before, but you see, I used a little trick this time!", "gogo_13"),
