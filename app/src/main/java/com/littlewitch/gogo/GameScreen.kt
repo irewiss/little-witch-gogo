@@ -794,6 +794,8 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             val otterX = (place.homeSpot?.x ?: (place.gogoFeet.x - 330f)) - place.gogoFeet.x
             // Big furniture (the study desk) is graded like the painting, with a soft contact shadow, and drawn over Gogo when her feet are above its base.
             val feetY = standAt?.y ?: place.gogoFeet.y
+            // Only empty spots that something in the bag can go into are marked, so the + shows exactly where a piece belongs.
+            fun slotFits(s: Slot) = Recipes.all.any { it.kind == RecipeKind.FURNITURE && save.furniture(it.id) > 0 && ((it.id == "study_desk") == (s.id == "desk")) && (s.id == "desk" || Furn.fits(it.id, s.kind)) }
             fun DrawScope.bigFurniture(s: Slot, shadow: Boolean, body: Boolean) {
                 val furn = save.placed(s.id)?.let { furnIcons[it] } ?: return
                 val h = (Furn.height(save.placed(s.id) ?: "") ?: s.h) * layout.scale; val w = h * furn.width / furn.height
@@ -814,7 +816,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 foreground = {
                     // Gogo and Pouic stand on the floor line: with their feet above the desk's base they are behind it.
                     if (deskSlot != null && feetY < deskSlot.at.y) bigFurniture(deskSlot, shadow = false, body = true)
-                    if (deskSlot != null && decorate && Game.slotOpen(save, deskSlot) && save.tutorial >= Tutorial.DONE) {
+                    if (deskSlot != null && decorate && Game.slotOpen(save, deskSlot) && save.tutorial >= Tutorial.DONE && save.placed("desk") == null && slotFits(deskSlot)) {
                         val c = layout.pt(Pt(deskSlot.at.x, deskSlot.at.y - deskSlot.h / 2))
                         val r = (28f + 4f * sin(t * 4f)) * layout.scale * place.height / 941f
                         drawCircle(Brush.radialGradient(listOf(Turquoise.copy(alpha = 0.7f), Color.Transparent), c, r * 2.2f), r * 2.2f, c, blendMode = BlendMode.Screen)
@@ -835,7 +837,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                         drawImage(furn, IntOffset.Zero, IntSize(furn.width, furn.height), IntOffset((c.x - w / 2).roundToInt(), (c.y - h).roundToInt()),
                             IntSize(w.roundToInt(), h.roundToInt()), filterQuality = FilterQuality.High)
                     }
-                    if (decorate && Game.slotOpen(save, s) && (save.tutorial >= Tutorial.DONE || s.id == "mantel")) {
+                    if (decorate && Game.slotOpen(save, s) && (save.tutorial >= Tutorial.DONE || s.id == "mantel") && placedId == null && slotFits(s)) {
                         val c = layout.pt(Pt(s.at.x, s.at.y - s.h / 2))
                         val r = (28f + 4f * sin(t * 4f)) * layout.scale * place.height / 941f
                         drawCircle(Brush.radialGradient(listOf(Turquoise.copy(alpha = 0.7f), Color.Transparent), c, r * 2.2f), r * 2.2f, c, blendMode = BlendMode.Screen)
@@ -970,7 +972,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             }
             if (decorate && tut >= Tutorial.DONE) Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 // What to do in this mode, in one line (review 2026-12-16: it showed only the way out).
-                Text(rich("Tap a glowing **+** to place furniture.", Kit.Cream), fontSize = 15.sp,
+                Text(rich("Tap a glowing **+** to place furniture. Only spots that fit what you own are shown.", Kit.Cream), fontSize = 15.sp,
                     modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(KitInk).padding(horizontal = 10.dp, vertical = 3.dp))
                 Spacer(Modifier.height(6.dp))
                 HudButton("Done decorating") { decorate = false }
