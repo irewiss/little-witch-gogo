@@ -839,7 +839,7 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
                 val f = name?.let { faces[it] } ?: return
                 if (inA <= 0f) return
                 val whole = name == "gogo_24" || name == "gogo_08" || name == "gogo_09" || name == "gogo_26" || name == "gogo_27"
-                val hFrac = when (name) { "gogo_24" -> 0.98f; "gogo_08", "gogo_09" -> 1.08f; else -> 1.55f }
+                val hFrac = when (name) { "gogo_24" -> 0.98f; "gogo_08" -> 0.76f; "gogo_09" -> 1.08f; else -> 1.55f }
                 val h = size.height * hFrac
                 val w = f.width * h / f.height
                 val x = cx * size.width - w / 2f + dx * size.width + (1f - inA) * 30.dp.toPx() * (if (cx < 0.5f) -1f else 1f)
@@ -861,8 +861,8 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
                     drawImage(f, IntOffset.Zero, IntSize(f.width, f.height), IntOffset(x.roundToInt(), y.roundToInt()), IntSize(w.roundToInt(), h.roundToInt()),
                         alpha = inA.coerceIn(0f, 1f), colorFilter = filterFor(drain.value, if (dimmed) 0.4f else 0f), filterQuality = FilterQuality.Medium)
                     if (softEdge) {
-                        // The painting was cropped with a hard left edge on the cape: fade it out.
-                        drawRect(Brush.horizontalGradient(0f to Color.Transparent, 0.22f to Color.Black, startX = x, endX = x + w), Offset(x, y), Size(w, h), blendMode = BlendMode.DstIn)
+                        // The painting was cropped with a hard left and right edges: fade both out.
+                        drawRect(Brush.horizontalGradient(0f to Color.Transparent, 0.2f to Color.Black, 0.8f to Color.Black, 1f to Color.Transparent, startX = x, endX = x + w), Offset(x, y), Size(w, h), blendMode = BlendMode.DstIn)
                         drawContext.canvas.restore()
                     }
                     val gl = eyeGlint.value
