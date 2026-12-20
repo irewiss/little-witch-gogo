@@ -5,6 +5,13 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -307,5 +314,50 @@ private fun DrawScope.drawChestScene(a: List<ImageBitmap>, t: Float, live: Float
     if (wash > 0f) {
         drawRect(Brush.radialGradient(listOf(Color(0xFFFFF2C4).copy(alpha = wash), Color(0xFFFFC94D).copy(alpha = 0.85f * wash)),
             center = Offset(W / 2, H / 2), radius = maxOf(W, H) * 0.75f))
+    }
+}
+
+/**
+ * The HUD button for the Pen (Raphael, 2026-12-20): the closed chest itself, free-standing, no medallion.
+ * Idle: a slow bob, a little lid jiggle every few seconds and a breathing gold seam (brighter while something waits).
+ * Pressed: it squashes down. A tap opens the chest (the full opening plays in the Pen panel).
+ */
+@Composable
+fun ChestButton(news: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val src = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val pressed by src.collectIsPressedAsState()
+    val press by androidx.compose.animation.core.animateFloatAsState(if (pressed) 0.86f else 1f, label = "chestPress")
+    var tm by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(Unit) { val t0 = withFrameMillis { it }; while (true) withFrameMillis { tm = (it - t0) / 1000f } }
+    val img = androidx.compose.ui.res.painterResource(R.drawable.hud_chest)
+    androidx.compose.foundation.layout.Column(modifier.clickable(interactionSource = src, indication = null, onClick = debounced(onClick)),
+        horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+        Box {
+            Canvas(Modifier.size(118.dp, 51.dp).graphicsLayer {
+                // Bob, and a jiggle every 4 s (two quick shakes) that says "something lives in here".
+                val cyc = tm % 4f
+                val jig = if (cyc > 3.4f) sin((cyc - 3.4f) / 0.6f * 4f * PI.toFloat()) * (1f - (cyc - 3.4f) / 0.6f) else 0f
+                translationY = sin(tm * 1.6f) * 2.dp.toPx()
+                rotationZ = jig * (if (news) 3f else 1.6f)
+                scaleX = press * (1f + 0.02f * jig); scaleY = press * (1f - 0.03f * jig)
+                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)
+            }) {
+                // Shadow on the ground, the chest, then the light leaking from the seam.
+                drawOval(Color.Black.copy(alpha = 0.35f), topLeft = Offset(size.width * 0.08f, size.height * 0.86f), size = Size(size.width * 0.84f, size.height * 0.16f))
+                with(img) { draw(size) }
+                val p = 0.5f + 0.5f * sin(tm * 2.4f)
+                val y = size.height * 0.43f
+                val a = (if (news) 0.45f + 0.45f * p else 0.2f + 0.25f * p)
+                drawLine(Brush.horizontalGradient(listOf(Color.Transparent, Color(0xFFFFE6A0).copy(alpha = a), Color(0xFFFFE6A0).copy(alpha = a), Color.Transparent),
+                    startX = size.width * 0.2f, endX = size.width * 0.9f), Offset(size.width * 0.2f, y), Offset(size.width * 0.9f, y),
+                    strokeWidth = 2.dp.toPx(), blendMode = BlendMode.Plus)
+                drawOval(Brush.radialGradient(listOf(Color(0xFFFFD98A).copy(alpha = a * 0.5f), Color.Transparent), center = Offset(size.width * 0.55f, y),
+                    radius = size.width * 0.4f), topLeft = Offset(size.width * 0.15f, y - size.height * 0.25f), size = Size(size.width * 0.8f, size.height * 0.5f),
+                    blendMode = BlendMode.Plus)
+            }
+            if (news) NewDot(Modifier.align(androidx.compose.ui.Alignment.TopEnd).offset(x = (-4).dp, y = (-2).dp))
+        }
+        androidx.compose.material3.Text("Pen", color = Kit.Cream, fontFamily = Cormorant, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+            fontSize = 14.sp, modifier = Modifier.offset(y = (-3).dp))
     }
 }
