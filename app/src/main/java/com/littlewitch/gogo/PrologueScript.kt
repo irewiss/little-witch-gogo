@@ -284,7 +284,7 @@ object PrologueScript {
         g("I've been having these episodes more and more. But unlike the people of Kamon, I've always been able to come back.", "gogo_30"),
         g("I think it's because of my eye...", "gogo_04"),
         PStep.EyeZoom,
-        g("Amasu did something to it. I'll tell you more about that later.", "gogo_11"),
+        g("I'll tell you more about that later.", "gogo_11"),
         g("You know... I never thought it would work, that spell I used to bring you here. I can't believe you actually found me!", "gogo_11"),
         g("It had never worked before, but you see, I used a little trick this time!", "gogo_13"),
         g("I tapped directly into the Ley Line! Crazy, right? It's fine... You can say I'm crazy.", "gogo_23"),
