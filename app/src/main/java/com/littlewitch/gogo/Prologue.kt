@@ -1248,7 +1248,7 @@ private fun LetterPage(step: PStep.Letter, onEnd: () -> Unit) {
     LaunchedEffect(step, viewH > 0f && contentH > 0f) {
         if (viewH <= 0f || contentH <= 0f) return@LaunchedEffect
         pos = startY
-        val speed = with(density) { 36.dp.toPx() } / 1000f   // px per ms: about 36 dp a second
+        val speed = with(density) { 21.6.dp.toPx() } / 1000f   // px per ms: about 21.6 dp a second (40% slower than 36, Raphael 2026-12-20)
         var last = withFrameMillis { it }
         while (pos > endY) {
             val t = withFrameMillis { it }
