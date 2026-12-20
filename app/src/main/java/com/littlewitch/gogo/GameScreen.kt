@@ -504,7 +504,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
     val placing = sensedHere
     var chipId by remember { mutableIntStateOf(World.next(save.points)?.id ?: -1) }  // Location the Ley chip shows
     var chipFresh by remember { mutableStateOf(false) }
-    var runeGame by remember { mutableStateOf(false) }  // the rune mini-game (RuneGame.kt) is open
+    var runeGame by remember { mutableStateOf(false) }  // the star circle puzzle (CirclePuzzle.kt) is open
     val view = LocalView.current
     val density = LocalDensity.current
     /** Scenes stay dusty until their circle wakes; then the dust blows away (placeholder until the dusty paintings). */
@@ -1580,7 +1580,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         }
 
         // ---- The rune mini-game covers everything (HUD included) while it is open; when the line closes, the circle wakes.
-        if (runeGame) RuneGame(place, onClose = { runeGame = false }, onComplete = { runeGame = false; placeCrystals() })
+        if (runeGame) CirclePuzzle(place.id, onClose = { runeGame = false }, onSolved = { runeGame = false; placeCrystals() })
     }
     }
 }

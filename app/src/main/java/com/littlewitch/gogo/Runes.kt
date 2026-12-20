@@ -12,8 +12,8 @@ import kotlin.random.Random
 
 /**
  * Waking a magic circle (Raphael, 2026-12-15): once Study has charged it, the player taps the circle and a full-screen
- * mini-game opens ([RuneGame]): one stone slab with 8 sockets, the same for every Scene. Each Scene lights only the sockets
- * of its own pattern, and the player draws one line through them in order.
+ * star puzzle opens ([CirclePuzzle]); each Scene's pattern below becomes its constellation (sockets = 8 spots on a ring)
+ * and the player links the stars along its faint lines.
  */
 object Runes {
     /** Sockets on the slab, clockwise from the top: 0 top, 1 upper right, 2 right, 3 lower right, 4 bottom, 5 lower left, 6 left, 7 upper left. */
