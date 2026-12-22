@@ -72,8 +72,9 @@ object Haptic {
  * then the result pops in with a bounce and one line says where it went. Tap (or wait) to go on.
  * Timing: 0.55 s gather, then the pop. Anything longer than ~2 s before the result shows starts to feel slow.
  */
+// [later]: furniture is built during the next Study or walk (false until those are unlocked: it is made at once).
 @Composable
-fun MakeReveal(r: Recipe, pouic: Boolean = true, onDone: () -> Unit) {
+fun MakeReveal(r: Recipe, pouic: Boolean = true, later: Boolean = true, onDone: () -> Unit) {
     val view = LocalView.current
     val done by rememberUpdatedState(onDone)
     val gather = remember { Animatable(0f) }   // 0 -> 1: ingredients fly in
@@ -136,10 +137,11 @@ fun MakeReveal(r: Recipe, pouic: Boolean = true, onDone: () -> Unit) {
         }
         Column(Modifier.offset(y = 110.dp).graphicsLayer { alpha = ((pop.value - 0.5f) * 2f).coerceIn(0f, 1f) },
             horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(rich(if (furniture) "I will make the **${r.name}**!" else "**${r.name}** made!", HudCream, Gold),
+            Text(rich(if (furniture && later) "I will make the **${r.name}**!" else "**${r.name}** made!", HudCream, Gold),
                 fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 24.sp, textAlign = TextAlign.Center)
             Spacer(Modifier.height(4.dp))
-            Text(rich(if (furniture) "I build it during your next **Walk** or **Study**.\n→ Walk **${Game.WALK_MIN} steps** or **Study 1 min**." else (if (pouic) "Tap me or Pouic to give it, or leave it in the **Pen**." else "Tap me to give it, or leave it in the **Pen**."), HudCream, Gold),
+            Text(rich(if (furniture && !later) "→ Place it: **Menu → Decorate**."
+                else if (furniture) "I build it during your next **Walk** or **Study**.\n→ **Study 1 min**, or wait for your steps to count." else (if (pouic) "Tap me or Pouic to give it, or leave it in the **Pen**." else "Tap me to give it, or leave it in the **Pen**."), HudCream, Gold),
                 fontSize = 16.sp, textAlign = TextAlign.Center, modifier = Modifier.width(420.dp))
         }
     }

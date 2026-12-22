@@ -69,12 +69,16 @@ object Game {
         return World.loc(save.destination)?.takeIf { it in reached } ?: World.next(save.points) ?: reached.last()
     }
 
-    fun dueCheckIn(ctx: Context): Boolean =
-        Study.get(ctx).state == Study.State.DONE || (Steps.pending(ctx) >= WALK_MIN && Study.get(ctx).state != Study.State.RUNNING)
+    /** Steps are counted once a day, at the player's hour (Steps.due). */
+    fun walkWaiting(ctx: Context, save: Save): Boolean = Steps.due(ctx, save) && Steps.pending(ctx) >= WALK_MIN
+
+    fun dueCheckIn(ctx: Context, save: Save): Boolean =
+        Study.get(ctx).state == Study.State.DONE || (walkWaiting(ctx, save) && Study.get(ctx).state != Study.State.RUNNING)
 
     /** Scenes whose crystals Gogo can sense now (open, circle not done, threshold reached). */
     fun sensable(save: Save): List<SceneDef> = World.locations.filter { it in World.reached(save.points) }.flatMap { it.scenes }
-        .filter { save.sceneOpen(it.place.id) && !save.circleDone(it.place.id) && (if (it.place.id == "atelier") save.tutorial >= Tutorial.RUNES else save.charge(it.place.id) >= World.charge(it.place.id)) }
+        // Every open circle is awake (Raphael, 2026-12-22: no Study minutes needed). The Atelier's waits for the tutorial.
+        .filter { save.sceneOpen(it.place.id) && !save.circleDone(it.place.id) && (it.place.id != "atelier" || save.tutorial >= Tutorial.RUNES) }
 
     /**
      * Where a session's Ley energy wakes a circle: Study charges the Scene Gogo studies in. A Walk charges the Scene she
@@ -98,7 +102,9 @@ object Game {
     fun checkIn(ctx: Context, save: Save, tutorial: Boolean = false, welcomeBack: Boolean = false): Recap? {
         val study = Study.get(ctx)
         val studyDone = study.state == Study.State.DONE
-        val steps = if (tutorial) 0L else Steps.pending(ctx).let { if (it >= WALK_MIN) it else 0L }
+        // Steps count once a day, at the player's hour: before it, a Study check-in leaves them waiting.
+        val walkNow = !tutorial && Steps.due(ctx, save)
+        val steps = if (!walkNow) 0L else Steps.pending(ctx).let { if (it >= WALK_MIN) it else 0L }
         if (!studyDone && steps == 0L) return null
         val stepsDayOne = if (steps > 0) Steps.pendingDayOne(ctx) else 0L
         val levelBefore = save.level
@@ -151,7 +157,7 @@ object Game {
         // Step milestones of the day.
         val day = dayKey()
         val given = save.milestonesGiven(day)
-        val ms = World.MILESTONES.filter { it <= Steps.today(ctx) && it !in given }
+        val ms = if (!walkNow) emptyList() else World.MILESTONES.filter { it <= Steps.today(ctx) && it !in given }
         ms.forEach { m ->
             save.giveMilestone(day, m)
             roll(target.materials, World.milestoneFinds(m), finds)
@@ -159,7 +165,7 @@ object Game {
         }
         // Step goals of days the game was not opened (or not checked in) are still paid (loop fix 4).
         val missed = mutableListOf<Long>()
-        if (!tutorial) {
+        if (walkNow) {
             Steps.pastDays(ctx).filterKeys { it != day }.forEach { (d, total) ->
                 val got = save.milestonesGiven(d)
                 World.MILESTONES.filter { it <= total && it !in got }.forEach { m ->
@@ -182,7 +188,7 @@ object Game {
         val made = Recipes.byId(save.crafting)?.also { save.addFurniture(it.id); save.crafting = null }
 
         if (studyMin > 0) save.bump("studyMin", studyMin.toLong())
-        if (steps > 0) Steps.take(ctx)
+        if (steps > 0) { Steps.take(ctx); Steps.markPaid(ctx) }
         if (studyDone) Study.clear(ctx)
 
         val newLocs = World.reached(save.points).filter { it !in reachedBefore }
@@ -348,9 +354,27 @@ object Game {
         if (!save.canPay(r.cost)) return false
         if (r.kind == RecipeKind.FURNITURE && save.crafting != null) return false
         save.pay(r.cost)
-        if (r.kind == RecipeKind.FURNITURE) save.crafting = r.id else save.addSnack(r.id)
+        // Furniture is built during the next Study or walk; until those are unlocked it is made at once, so it never waits.
+        if (r.kind == RecipeKind.FURNITURE) { if (buildsLater(save)) save.crafting = r.id else save.addFurniture(r.id) } else save.addSnack(r.id)
         save.bump("crafted")
         return true
+    }
+
+    /** Furniture waits for a Study or a walk only once one of them is unlocked. */
+    fun buildsLater(save: Save) = save.studyOpen || save.walkOpen
+
+    /**
+     * A place's circle is done: when it was the last place of its town, the ley line reaches the next town (Raphael,
+     * 2026-12-22: the story moves on by playing; Study and walks only make the line grow faster). Returns that town.
+     */
+    fun townRestored(save: Save, place: String): Loc? {
+        val loc = World.locations.firstOrNull { l -> l.scenes.any { it.place.id == place } } ?: return null
+        if (!loc.scenes.all { save.circleDone(it.place.id) }) return null
+        val next = World.locations.getOrNull(World.locations.indexOf(loc) + 1) ?: return null
+        if (save.points >= next.reachAt && save.sceneOpen(next.scenes.first().place.id)) return null
+        if (save.points < next.reachAt) save.points = next.reachAt
+        save.openScene(next.scenes.first().place.id)
+        return next
     }
 
     // ---- Decoration spots.

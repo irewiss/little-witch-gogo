@@ -229,7 +229,7 @@ fun CraftPanel(save: Save, ver: Int, onCraft: (Recipe) -> Boolean, onMade: (Reci
         val ctx = androidx.compose.ui.platform.LocalContext.current
         // The status line (Raphael, 2026-12-18): after tapping Craft the player must see that it is queued.
         if (busy != null) QueueBanner(busy, Steps.pending(ctx).coerceAtLeast(0))
-        else Body(if (tab == "furniture") "Furniture is built during your next **Walk** or **Study**." else "Snacks are ready at once.", center = true, size = 15,
+        else Body(if (tab == "furniture") (if (Game.buildsLater(save)) "Furniture is built during your next **Walk** or **Study**." else "Furniture is made at once.") else "Snacks are ready at once.", center = true, size = 15,
             modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(4.dp))
         val kinds = listOf("furniture" to RecipeKind.FURNITURE, "snacks" to RecipeKind.SNACK)
@@ -253,7 +253,7 @@ fun CraftPanel(save: Save, ver: Int, onCraft: (Recipe) -> Boolean, onMade: (Reci
             }
         }
     }
-    made?.let { r -> MakeReveal(r, pouic = save.pouic) { made = null; onMade(r) } }
+    made?.let { r -> MakeReveal(r, pouic = save.pouic, later = Game.buildsLater(save)) { made = null; onMade(r) } }
 }
 
 // ---------------------------------------------------------------- Album (collection with empty slots)
@@ -352,8 +352,8 @@ fun JournalPanel(save: Save, onClose: () -> Unit) {
  *  desk goal is done when she has built it. */
 private fun howTo(k: Goals.Kind, deskPlaced: Boolean, deskBuilding: Boolean) = when (k) {
     Goals.Kind.STEPS -> "↳ Walk with your phone. The game can stay closed."
-    Goals.Kind.STUDY -> "↳ Put your phone down: I start studying by myself." +
-        (if (deskPlaced) "\n↳ Or tap my **study desk** in the **Atelier** and pick a time." else "")
+    Goals.Kind.STUDY -> "↳ Tap **Study**, pick a time, and put your phone down." +
+        (if (deskPlaced) "\n↳ Or tap my **study desk** in the **Atelier**." else "")
     Goals.Kind.DESK -> if (deskBuilding) "↳ I'm building it.\n↳ Walk or **Study**: it is ready when I'm back."
         else "↳ Open **Crafting** and tap **Craft** on the **Study desk**.\n↳ I build it during your next **Walk** or **Study**."
     Goals.Kind.CRAFT -> "↳ Open **Crafting** and pick a recipe."
@@ -432,6 +432,9 @@ fun WalkPanel(save: Save, stepsToday: Long, pending: Long, stepSource: String, o
         Spacer(Modifier.height(6.dp))
         Body("Today: **${"%,d".format(stepsToday)} steps**. New since her last walk: **${"%,d".format(pending)}**.", center = true,
             modifier = Modifier.fillMaxWidth())
+        // Steps count once a day (Raphael, 2026-12-22). Missed days wait; nothing is lost.
+        Body("I come back from my walk every day at **${Steps.hourText(save)}**. Your steps wait for me until then.", center = true,
+            size = 14, modifier = Modifier.fillMaxWidth())
         Body("Heading to **${Game.walkTarget(save).name}**.", center = true, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(6.dp))
         val given = save.milestonesGiven(dayKey())
@@ -479,7 +482,19 @@ fun SettingsPanel(save: Save, onChanged: () -> Unit, onNotify: () -> Unit, onTes
         }
         toggle("Music while studying", "Off: the music fades out while I study, so the quiet stays quiet.",
             Music.whileStudying.value) { Music.setStudyMusic(ctx, !Music.whileStudying.value) }
-        toggle("My daily note", "One short note a day at most, when I'm back from a walk.", save.notify == 1) { onNotify() }
+        // The hour the day's steps count (Raphael, 2026-12-22). Shown once Walk is unlocked. Tapping moves it an hour,
+        // 17:00 to 23:00 and round again. Changing it can't count the same steps twice: counted steps leave the ledger.
+        if (save.walkOpen) Row(Modifier.fillMaxWidth().clickable(onClick = debounced({
+            save.stepHour = if (save.stepHour !in 17..22) 17 else save.stepHour + 1; onChanged()
+        }, 250L)).padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Steps count at", color = Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(18))
+                Text("Once a day, your steps count at this time. Tap to change it.", color = Parch.Ink.copy(alpha = 0.85f), fontSize = tsp(14), lineHeight = tsp(18))
+            }
+            Spacer(Modifier.width(10.dp))
+            Text(Steps.hourText(save), color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(20))
+        }
+        toggle("My daily note", "One short note a day at most, when your steps have counted.", save.notify == 1) { onNotify() }
         Spacer(Modifier.height(10.dp))
         Text("Test tools", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(18))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -519,7 +534,8 @@ private fun QueueBanner(r: Recipe, pending: Long) {
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             Text("Next to be built: ${r.name}", color = Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(18))
-            Body("Waiting for a **Walk** (**${Game.WALK_MIN} steps**) or a **Study** of 1 minute. Steps so far: **${pending.coerceAtMost(Game.WALK_MIN)}/${Game.WALK_MIN}**.", size = 14)
+            // Steps count once a day (2026-12-22): the hour is in Settings.
+            Body("Waiting for a **Study** of 1 minute, or for your steps to count (**${Game.WALK_MIN}+ steps**). Steps so far: **${pending.coerceAtMost(Game.WALK_MIN)}/${Game.WALK_MIN}**.", size = 14)
             Box(Modifier.fillMaxWidth().padding(top = 3.dp).height(6.dp).clip(RoundedCornerShape(3.dp)).background(Parch.Ink.copy(alpha = 0.15f))) {
                 Box(Modifier.fillMaxHeight().fillMaxWidth(frac).background(CallInk))
             }

@@ -110,6 +110,36 @@ object Steps {
             .putLong("lastCounter", lastCounter).apply()
     }
 
+    // ---- The daily count (Raphael, 2026-12-22): steps count toward the game once a day, at the hour the player picks
+    // (Save.stepHour). Until then they wait in [pending]. A day the game isn't opened loses nothing: they wait for the
+    // next count. The ledger is emptied when the steps are paid, so changing the hour can never pay the same steps twice.
+
+    /** Today's counting moment, in ms. */
+    fun countAt(save: Save, now: Long = GameClock.now()): Long = java.util.Calendar.getInstance().apply {
+        timeInMillis = now
+        set(java.util.Calendar.HOUR_OF_DAY, save.stepHour); set(java.util.Calendar.MINUTE, 0)
+        set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0)
+    }.timeInMillis
+
+    /** The day's steps can be counted now: Walk is unlocked, today's hour has passed, and they weren't counted since. */
+    fun due(ctx: Context, save: Save): Boolean {
+        if (!save.walkOpen) return false
+        val p = prefs(ctx)
+        if (p.getBoolean("forceDue", false)) return true
+        val now = GameClock.now()
+        val at = countAt(save, now)
+        return now >= at && p.getLong("paidAt", 0L) < at
+    }
+
+    /** The steps were counted (a check-in took them). */
+    fun markPaid(ctx: Context) = prefs(ctx).edit().putLong("paidAt", GameClock.now()).putBoolean("forceDue", false).apply()
+
+    /** Test tool: count the waiting steps now, whatever the hour. */
+    fun forceDue(ctx: Context) = prefs(ctx).edit().putBoolean("forceDue", true).apply()
+
+    /** "21:00" for the player. */
+    fun hourText(save: Save) = "%02d:00".format(save.stepHour)
+
     /** Past days (not today) seen since the last check-in, with their full step totals. Cleared by [takePast]. */
     fun pastDays(ctx: Context): Map<String, Long> = prefs(ctx).all.filterKeys { it.startsWith("past_") }
         .mapNotNull { (k, v) -> (v as? Long)?.let { k.removePrefix("past_") to it } }.toMap()

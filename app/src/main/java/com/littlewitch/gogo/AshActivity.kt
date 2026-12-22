@@ -59,8 +59,25 @@ class AshActivity : ComponentActivity() {
                 }
             }
         }
+        // In the story (opened by the game after the prologue), the scene's end window gets a Continue button that
+        // marks the scene as played and goes back to the game. Opened from its own icon, nothing is saved.
+        if (story) web.addJavascriptInterface(object {
+            @android.webkit.JavascriptInterface
+            fun done() = runOnUiThread { leaveStory() }
+        }, "GogoApp")
         setContentView(web, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         web.loadUrl("https://$HOST/index.html?app")
+        // Back in the story counts as done too (the scene can be replayed from the Gogo Ash icon), so nobody is stuck.
+        if (story) onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() = leaveStory()
+        })
+    }
+
+    private val story get() = intent.getBooleanExtra(EXTRA_STORY, false)
+
+    private fun leaveStory() {
+        Save(this).ashDone = true
+        finish()
     }
 
     /** Every request is answered from the APK; anything unknown gets an empty 404. */
@@ -87,9 +104,11 @@ class AshActivity : ComponentActivity() {
 
     override fun onDestroy() { web.destroy(); super.onDestroy() }
 
-    private companion object {
-        const val HOST = "ash.gogo.invalid"
-        val MIME = mapOf(
+    companion object {
+        /** Opened by the game as part of the story (Chapter 1), not from the Gogo Ash icon. */
+        const val EXTRA_STORY = "story"
+        private const val HOST = "ash.gogo.invalid"
+        private val MIME = mapOf(
             "html" to "text/html", "css" to "text/css", "js" to "text/javascript",
             "webp" to "image/webp", "mp3" to "audio/mpeg", "ttf" to "font/ttf",
         )
