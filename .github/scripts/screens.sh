@@ -149,6 +149,51 @@ sleep 20
 adb shell input swipe 860 330 860 330 1500
 sleep 2
 shot 34-item-held
+# "Kamon under the ash" (2026-12-22), played with real touches: wake up, clear the ash, find the first crystal, pull it.
+# The page logs every prompt ("ash: ..."), so each step waits for the scene however slow the emulator is.
+section ash
+if ! $SKIP; then
+  # Positions are in thousandths of the screen.
+  touch_at() { timeout 30 adb shell input motionevent "$1" $((W * $2 / 1000)) $((H * $3 / 1000)); }
+  tap_at() { timeout 30 adb shell input tap $((W * $1 / 1000)) $((H * $2 / 1000)); command sleep 2; }
+  # Rubs back and forth between two points, holding the finger down.
+  rub() { touch_at DOWN $1 $2; for i in 1 2 3 4; do touch_at MOVE $3 $4; command sleep 0.4; touch_at MOVE $1 $2; command sleep 0.4; done; touch_at UP $1 $2; command sleep 1; }
+  # Holds the crystal, slides up to the gold circle and stays there.
+  pull() { touch_at DOWN 632 885; command sleep 3; for i in 1 2 3 4 5 6; do touch_at MOVE $((632 - i * 4)) $((885 - i * 50)); command sleep 0.4; done; command sleep 3; shot 64-ash-pull; command sleep 6; touch_at UP 608 585; command sleep 3; }
+  # until_log "words" tries command...: repeats the command until the page has logged the words.
+  until_log() {
+    local words=$1 tries=$2; shift 2
+    for t in $(seq 1 $tries); do
+      if timeout 30 adb logcat -d | grep -q "ash: .*$words"; then echo "ASH reached: $words"; return 0; fi
+      "$@"
+    done
+    echo "ASH never reached: $words"
+  }
+  timeout 30 adb shell am force-stop $PKG
+  timeout 30 adb logcat -c || true
+  timeout 30 adb shell am start -n $PKG/.AshActivity
+  command sleep 15
+  # Measured once the scene has turned the screen sideways.
+  read -r W H < <(timeout 30 adb exec-out screencap -p | python3 -c "import struct,sys; d=sys.stdin.buffer.read(24); print(*struct.unpack('>II', d[16:24]))")
+  shot 60-ash-title
+  until_log "begin" 40 tap_at 140 670
+  shot 61-ash-opening
+  until_log "She points a finger" 20 tap_at 500 230
+  command sleep 1
+  shot 61-ash-beam
+  until_log "How to make Gogo stronger" 20 tap_at 500 230
+  command sleep 4
+  shot 62-ash-goal
+  until_log "The first connection point" 20 tap_at 500 815
+  until_log "blocks the" 30 rub 520 860 650 890
+  shot 63-ash-crystal
+  command sleep 3
+  until_log "light is bigger" 6 pull
+  command sleep 4
+  shot 65-ash-power
+  timeout 30 adb logcat -d | grep -iE "ash: |chromium|AndroidRuntime" | tail -80 > screens/ash-log.txt || true
+  timeout 30 adb shell am force-stop $PKG
+fi
 section map
 launch --ez skipWelcome true --es panel map
 sleep 18

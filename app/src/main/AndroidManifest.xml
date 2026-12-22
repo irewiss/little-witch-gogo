@@ -61,5 +61,20 @@
                 <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
             </intent-filter>
         </activity-alias>
+
+        <!-- PROTOTYPE (2026-12-22): "Kamon under the ash", with its own icon. It never touches the game's save. -->
+        <activity
+            android:name=".AshActivity"
+            android:exported="true"
+            android:label="Gogo Ash"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|navigation|uiMode|locale|layoutDirection|fontScale|density"
+            android:taskAffinity="com.littlewitch.gogo.ash"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
     </application>
 </manifest>

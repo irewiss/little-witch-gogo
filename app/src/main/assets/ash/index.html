@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Kamon under the ash</title>
+<meta name="claude:search" content="A playable touch sketch of a fantasy exploration game. The player holds a finger on a painted Japanese village covered in volcanic ash, and a small witch in purple clears it with a ray of green light, pulls red crystals out of a glowing line in the ground and brings the village back to life.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="style.css"></head><body>
+<canvas id="cv"></canvas>
+<div id="dings"></div>
+<div id="hud" hidden><div id="med"><i id="pct">0%</i>Kamon</div><div id="pts" hidden><i></i><i></i><i></i><i></i><span>Connection points</span><b id="ptn">0 / 4</b></div><s></s><div id="mint" hidden><img src="img/item_moonmint.webp" alt="Moonmint"><span id="mintn">0 / 3</span></div><button id="redo">Restart</button><button id="snd">Sound on</button></div>
+<div id="prompt" hidden></div><div id="bark" hidden></div>
+<button id="vn" hidden><span id="who">Gogo</span><img id="face" alt=""><span id="line"></span></button>
+<main id="title"><h1>Kamon under the ash</h1><p id="lead">Clean the village with Gogo’s light, pull out the red crystals that block the ley line, and get stronger each time. One scene, about five minutes, best with sound.</p><div id="load"></div><button id="go" hidden>Play</button></main>
+<section id="end" hidden><h2>Kamon is awake</h2><p>Kamon’s ley line gives Gogo this power. In a new place, she has to free a new ley line.</p><p id="stats"></p><button id="again">Play again</button><button id="stay">Look around</button></section>
+<div id="card" hidden><div id="box"><h2 id="ct"></h2><div id="pic"></div><div id="txt"></div><button id="ok">Continue</button></div></div>
+<div id="turn" hidden>Turn your tablet sideways for the full view.</div>
+<script src="js/engine.js"></script><script src="js/sound.js"></script><script src="js/village.js"></script><script src="js/game.js"></script>
+</body></html>

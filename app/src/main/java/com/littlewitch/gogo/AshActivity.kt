@@ -1,0 +1,97 @@
+package com.littlewitch.gogo
+
+import android.annotation.SuppressLint
+import android.graphics.Color
+import android.net.Uri
+import android.os.Bundle
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowManager
+import android.webkit.RenderProcessGoneDetail
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.activity.ComponentActivity
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import java.io.ByteArrayInputStream
+import java.io.IOException
+import java.io.InputStream
+
+/**
+ * PROTOTYPE (2026-12-22): "Kamon under the ash". Gogo clears the ash with a beam of ley energy from her hand and pulls the red
+ * crystals out of the ley line. It has its own icon, so it can be tested alone, and it never touches the game's save.
+ *
+ * The scene is the same WebGL page as the browser version Raphael approved: its files are in assets/ash. They are read
+ * from the APK (the app has no internet permission), under a made-up https address, because a page opened from a file://
+ * address may not load its own images and sounds with fetch().
+ */
+class AshActivity : ComponentActivity() {
+    private lateinit var web: WebView
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        Crash.install(this)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            hide(WindowInsetsCompat.Type.systemBars())
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        }
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        web = WebView(this).apply {
+            setBackgroundColor(Color.rgb(13, 7, 20))
+            overScrollMode = View.OVER_SCROLL_NEVER
+            settings.javaScriptEnabled = true
+            settings.mediaPlaybackRequiresUserGesture = false
+            settings.textZoom = 100 // the scene sizes its own text to the screen
+            webViewClient = object : WebViewClient() {
+                override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest) = serve(request.url)
+
+                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) = true
+
+                // Android can close the page's process when memory is short: leave the scene, keep the app alive.
+                override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+                    finish()
+                    return true
+                }
+            }
+        }
+        setContentView(web, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        web.loadUrl("https://$HOST/index.html?app")
+    }
+
+    /** Every request is answered from the APK; anything unknown gets an empty 404. */
+    private fun serve(url: Uri): WebResourceResponse {
+        val path = url.path.orEmpty().removePrefix("/")
+        val file = if (url.host == HOST) open(path) else null
+        return if (file == null) WebResourceResponse("text/plain", "utf-8", 404, "Not found", emptyMap(), ByteArrayInputStream(ByteArray(0)))
+        else WebResourceResponse(MIME[path.substringAfterLast('.')] ?: "application/octet-stream", null, file)
+    }
+
+    private fun open(path: String): InputStream? = try {
+        when (path) {
+            // The page uses the game's own font.
+            "font/cormorant_semibold.ttf" -> resources.openRawResource(R.font.cormorant_semibold)
+            "font/cormorant_bold.ttf" -> resources.openRawResource(R.font.cormorant_bold)
+            else -> assets.open("ash/$path")
+        }
+    } catch (_: IOException) { null }
+
+    // The page stops its music and its clock while it is hidden.
+    override fun onPause() { web.onPause(); super.onPause() }
+
+    override fun onResume() { super.onResume(); web.onResume() }
+
+    override fun onDestroy() { web.destroy(); super.onDestroy() }
+
+    private companion object {
+        const val HOST = "ash.gogo.invalid"
+        val MIME = mapOf(
+            "html" to "text/html", "css" to "text/css", "js" to "text/javascript",
+            "webp" to "image/webp", "mp3" to "audio/mpeg", "ttf" to "font/ttf",
+        )
+    }
+}
