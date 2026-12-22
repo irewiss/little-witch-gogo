@@ -153,7 +153,6 @@ shot 34-item-held
 # The page logs every prompt ("ash: ..."), so each step waits for the scene however slow the emulator is.
 section ash
 if ! $SKIP; then
-  read -r W H < <(command adb exec-out screencap -p | python3 -c "import struct,sys; d=sys.stdin.buffer.read(24); print(*struct.unpack('>II', d[16:24]))")
   # Positions are in thousandths of the screen.
   touch_at() { command adb shell input motionevent "$1" $((W * $2 / 1000)) $((H * $3 / 1000)); }
   tap_at() { command adb shell input tap $((W * $1 / 1000)) $((H * $2 / 1000)); command sleep 2; }
@@ -177,6 +176,8 @@ if ! $SKIP; then
   command adb logcat -c || true
   command adb shell am start -n $PKG/.AshActivity
   command sleep 15
+  # Measured once the scene has turned the screen sideways.
+  read -r W H < <(command adb exec-out screencap -p | python3 -c "import struct,sys; d=sys.stdin.buffer.read(24); print(*struct.unpack('>II', d[16:24]))")
   shot 60-ash-title
   until_log "begin" 40 tap_at 140 670
   until_log "covers the whole village" 40 tap_at 500 230
