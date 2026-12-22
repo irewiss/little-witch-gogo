@@ -1040,9 +1040,9 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
             is PStep.Circle -> CirclePuzzle { advance() }
             is PStep.Touch, is PStep.Stars -> if (!starsOpen) {
                 val t = stop as? PStep.Touch; val st = stop as? PStep.Stars
-                TouchPoint(t?.prompt ?: st!!.prompt, now, target = { w, h ->
+                TouchPoint(t?.prompt ?: st!!.prompt, now, wholeBody = t?.gogo == true, target = { w, h ->
                     val img = bg.firstOrNull(); val c = camera
-                    if (t?.gogo == true || img == null || c == null) Offset(w * 0.25f, h * 0.42f)
+                    if (t?.gogo == true || img == null || c == null) Offset(w * 0.25f + h * 0.195f, h * 0.83f)  // her hand
                     else camPoint(c.alive(now), img.width.toFloat(), img.height.toFloat(), w, h, t?.x ?: st!!.x, t?.y ?: st!!.y)
                 }) {
                     view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
@@ -1204,19 +1204,34 @@ private fun DrawScope.drawPointer(c: Offset, r: Float, now: Long) {
     drawCircle(Brush.radialGradient(listOf(Color(0xFFFFE08A).copy(alpha = 0.28f), Color.Transparent), c, r), r, c)
 }
 
+/** The same idea for a painting: a turquoise ring that never fades out, with a dark edge so it stays readable on skin and light. */
+private fun DrawScope.drawTouchRing(c: Offset, r: Float, now: Long) {
+    val p = (now % 1300L) / 1300f
+    val line = 3.dp.toPx()
+    val beat = r * (1f + 0.06f * kotlin.math.sin(p * 2f * Math.PI.toFloat()))
+    fun ring(color: Color, radius: Float, width: Float) =
+        drawCircle(color, radius, c, style = androidx.compose.ui.graphics.drawscope.Stroke(width))
+    drawCircle(Brush.radialGradient(0.5f to Color.Transparent, 0.67f to Color.Black.copy(alpha = 0.4f), 1f to Color.Transparent,
+        center = c, radius = r * 1.5f), r * 1.5f, c)
+    ring(ProTurquoise.copy(alpha = 0.7f * (1f - p)), r * (1f + 0.7f * p), line)
+    ring(Color.Black.copy(alpha = 0.55f), beat, line * 2f)
+    ring(ProTurquoise, beat, line)
+}
 
-/** One point of the picture to touch: the prompt, a pulsing pointer that follows the camera, and a generous target around it. */
+/** One point of the picture to touch: the prompt, a pulsing pointer that follows the camera, and a generous target around it ([wholeBody] = Gogo's whole side of the screen). */
 @Composable
-private fun TouchPoint(prompt: String, now: Long, target: (Float, Float) -> Offset, onTap: () -> Unit) {
+private fun TouchPoint(prompt: String, now: Long, wholeBody: Boolean, target: (Float, Float) -> Offset, onTap: () -> Unit) {
     val at = rememberUpdatedState(target)
     val tap = rememberUpdatedState(onTap)
     var done by remember { mutableStateOf(false) }
     Box(Modifier.fillMaxSize()) {
         Canvas(Modifier.fillMaxSize().pointerInput(Unit) {
             detectTapGestures { p ->
-                if (!done && (p - at.value(size.width.toFloat(), size.height.toFloat())).getDistance() < 78.dp.toPx()) { done = true; tap.value() }
+                val hit = if (wholeBody) p.x < size.width * 0.5f
+                    else (p - at.value(size.width.toFloat(), size.height.toFloat())).getDistance() < 78.dp.toPx()
+                if (!done && hit) { done = true; tap.value() }
             }
-        }) { drawPointer(target(size.width, size.height), 46.dp.toPx(), now) }
+        }) { drawTouchRing(target(size.width, size.height), 34.dp.toPx(), now) }
         Prompt(prompt, Modifier.align(Alignment.TopCenter))
     }
 }
