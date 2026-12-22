@@ -141,7 +141,8 @@ fun ChestOpening(long: Boolean, onReveal: () -> Unit, onDone: () -> Unit) {
     }
     // Sound, touch and the Pen's reveal, fired once each as the clock passes them (anticipation ticks, then the payoff).
     LaunchedEffect(Unit) {
-        val cues = listOf(170f to { Sfx.play(R.raw.sfx_click, 0.55f); Haptic.tick(view) },
+        val cues = listOf(60f to { Sfx.play(R.raw.sfx_creak, 0.6f) },  // lid creak, 6 dB under the Drive file and 0.6 gain (it was loud)
+            170f to { Sfx.play(R.raw.sfx_click, 0.55f); Haptic.tick(view) },
             300f to { Sfx.play(R.raw.sfx_click, 0.65f); Haptic.tick(view) },
             400f to { Sfx.play(R.raw.sfx_whoosh, 0.55f) },
             580f to { Sfx.play(R.raw.sfx_wake, 0.8f); Haptic.success(view) },
@@ -150,7 +151,7 @@ fun ChestOpening(long: Boolean, onReveal: () -> Unit, onDone: () -> Unit) {
         snapshotFlow { clock.value }.collect { now ->
             while (next < cues.size && now >= cues[next].first) {
                 // A skip jumps past the anticipation: only the payoff plays, not the whole queue at once.
-                if (now - cues[next].first < 160f || next == 3) cues[next].second()
+                if (now - cues[next].first < 160f || next == 4) cues[next].second()
                 next++
             }
             if (!revealed && now >= reveal) { revealed = true; onReveal() }

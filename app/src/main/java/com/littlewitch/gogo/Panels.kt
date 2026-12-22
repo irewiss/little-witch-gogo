@@ -279,7 +279,7 @@ fun AlbumPanel(save: Save, onClose: () -> Unit) {
         class Cell(val icon: Int, val name: String, val has: Boolean, val how: String)
         val cells = mapOf(
             "furniture" to Recipes.all.filter { it.kind == RecipeKind.FURNITURE }.map {
-                Cell(it.icon, it.name, save.made(it.id), "Learned at **Witchcraft level ${it.level}**. Then Gogo builds it in **Crafting**.") },
+                Cell(it.icon, it.name, save.made(it.id), "Learned at **Witchcraft level ${it.level}**. Then I build it in **Crafting**.") },
             "stickers" to Stickers.all.map {
                 Cell(it.icon, it.name, save.hasSticker(it.id), "Stickers come from a **Study** with no pause, a **7,000-step** day, three To-Go goals in a day, some **Witchcraft levels**, and **Pouic** when she loves you.") },
             "materials" to Materials.all.map { Cell(it.icon, "${it.name} ×${save.count(it.id)}", save.seen(it.id), materialHow(it.id)) },
@@ -290,7 +290,7 @@ fun AlbumPanel(save: Save, onClose: () -> Unit) {
         // Counts on the tabs: the completionist's first question is "how many are left?".
         FileTabs(cells.map { (k, list) -> FileTab(k, "${labels[k]} ${list.count { it.has }}/${list.size}") }, tab, { tab = it; hint = null })
         Spacer(Modifier.height(6.dp))
-        Body(hint ?: "Tap a **???** to see how to get it.", center = true, size = 14, modifier = Modifier.fillMaxWidth())
+        Body(hint ?: "Tap a **???** and I'll show you how to get it.", center = true, size = 14, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(6.dp))
         cells.getValue(tab).chunked(6).forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -352,10 +352,10 @@ fun JournalPanel(save: Save, onClose: () -> Unit) {
  *  desk goal is done when she has built it. */
 private fun howTo(k: Goals.Kind, deskPlaced: Boolean, deskBuilding: Boolean) = when (k) {
     Goals.Kind.STEPS -> "↳ Walk with your phone. The game can stay closed."
-    Goals.Kind.STUDY -> "↳ Put your phone down: Gogo starts studying by herself." +
-        (if (deskPlaced) "\n↳ Or tap her **study desk** in the **Atelier** and pick a time." else "")
-    Goals.Kind.DESK -> if (deskBuilding) "↳ Gogo is building it.\n↳ Walk or **Study**: it is ready when she is back."
-        else "↳ Open **Crafting** and tap **Craft** on the **Study desk**.\n↳ Gogo builds it during your next **Walk** or **Study**."
+    Goals.Kind.STUDY -> "↳ Put your phone down: I start studying by myself." +
+        (if (deskPlaced) "\n↳ Or tap my **study desk** in the **Atelier** and pick a time." else "")
+    Goals.Kind.DESK -> if (deskBuilding) "↳ I'm building it.\n↳ Walk or **Study**: it is ready when I'm back."
+        else "↳ Open **Crafting** and tap **Craft** on the **Study desk**.\n↳ I build it during your next **Walk** or **Study**."
     Goals.Kind.CRAFT -> "↳ Open **Crafting** and pick a recipe."
     Goals.Kind.PLACE -> "↳ Open **Decorate** and tap a glowing **+**."
     Goals.Kind.TELEPORT -> "↳ Open the **Map**, tap another town, then **Teleport**."
@@ -371,7 +371,7 @@ fun ListPanel(goals: List<Goals.Goal>, done: List<Boolean>, progress: List<Long>
         ScrollWindow(Modifier.padding(start = 8.dp, top = 64.dp, bottom = 8.dp).widthIn(max = 760.dp).fillMaxWidth(0.8f).fillMaxHeight()
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}, padV = 14.dp) {
             ScrollBody(fill = true) {
-                Text("Gogo's To-Go List!", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(28))
+                Text("My To-Go List!", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(28))
                 // The list refills as goals are collected, so "4/3" could show: after the 3rd, the box is simply earned.
                 Body(if (doneToday >= 3) "**Gift box** earned today! More goals still give **XP** and materials."
                     else "Done today: **$doneToday/3**. Three in one day give a **gift box**!", size = 18)
@@ -402,9 +402,9 @@ fun StudyPick(tutorialSeconds: Int?, onPick: (Int) -> Unit, onClose: () -> Unit)
         if (tutorialSeconds != null) ScrollButton(if (tutorialSeconds < 60) "$tutorialSeconds sec" else "${tutorialSeconds / 60} min", main = true, glow = true) { onPick(tutorialSeconds) }
         else Study.CHOICES.forEach { m -> ScrollButton("$m min", main = true) { onPick(m * 60) } }
     }) {
-        Title("Study with Gogo")
+        Title("Study with me")
         // What happens, then what to do if it stops (review 2026-12-16: there was no Resume button to "resume any time").
-        Body("Gogo studies until the time is up. Keep the game open: touching it is fine.", center = true, modifier = Modifier.fillMaxWidth())
+        Body("I study until the time is up. Keep the game open: touching it is fine.", center = true, modifier = Modifier.fillMaxWidth())
         Body("Leaving the game pauses it. Come back and tap **Resume**.", center = true, modifier = Modifier.fillMaxWidth())
     }
 }
@@ -426,8 +426,8 @@ fun WalkPanel(save: Save, stepsToday: Long, pending: Long, stepSource: String, o
         val canAsk = onConnectHealth != null || onAllowSensor != null
         Body(when {
             noSource && canAsk -> "First, let the game count your **steps**: tap the glowing button below."
-            noSource -> "This phone can't count steps. **Study** with Gogo instead: it gives the same kinds of rewards!"
-            else -> "Walk with your phone, the game can stay closed. Gogo explores on her own!"
+            noSource -> "This phone can't count steps. **Study** with me instead: it gives the same kinds of rewards!"
+            else -> "Walk with your phone, the game can stay closed. I explore on my own!"
         }, center = true, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(6.dp))
         Body("Today: **${"%,d".format(stepsToday)} steps**. New since her last walk: **${"%,d".format(pending)}**.", center = true,
@@ -477,9 +477,9 @@ fun SettingsPanel(save: Save, onChanged: () -> Unit, onNotify: () -> Unit, onTes
                 colors = androidx.compose.material3.SliderDefaults.colors(thumbColor = Kit.Gold, activeTrackColor = Kit.Gold,
                     inactiveTrackColor = Parch.Ink.copy(alpha = 0.25f)))
         }
-        toggle("Music while studying", "Off: the music fades out while Gogo studies, so the quiet stays quiet.",
+        toggle("Music while studying", "Off: the music fades out while I study, so the quiet stays quiet.",
             Music.whileStudying.value) { Music.setStudyMusic(ctx, !Music.whileStudying.value) }
-        toggle("Gogo's daily note", "One short note a day at most, when she is back from a walk.", save.notify == 1) { onNotify() }
+        toggle("My daily note", "One short note a day at most, when I'm back from a walk.", save.notify == 1) { onNotify() }
         Spacer(Modifier.height(10.dp))
         Text("Test tools", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(18))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -500,7 +500,7 @@ fun FurniturePick(save: Save, slot: Slot, onPick: (Recipe) -> Unit, onClose: () 
         Title(slot.name)
         // The study desk only fits its own spot, and nothing else goes there.
         val owned = Recipes.all.filter { it.kind == RecipeKind.FURNITURE && save.furniture(it.id) > 0 && ((it.id == "study_desk") == (slot.id == "desk")) && (slot.id == "desk" || Furn.fits(it.id, slot.kind)) }
-        if (owned.isEmpty()) Body(if (slot.kind == SlotKind.WALL) "Nothing to hang yet. Craft a hanging piece with Gogo!" else "Nothing to place yet. Craft furniture with Gogo!", center = true, modifier = Modifier.fillMaxWidth())
+        if (owned.isEmpty()) Body(if (slot.kind == SlotKind.WALL) "Nothing to hang yet. Craft a hanging piece with me!" else "Nothing to place yet. Craft furniture with me!", center = true, modifier = Modifier.fillMaxWidth())
         owned.forEach { r -> ItemRow(r.icon, r.name, "×${save.furniture(r.id)}", action = "Place", onAction = { onPick(r) }) }
     }
 }

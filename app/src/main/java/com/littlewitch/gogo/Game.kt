@@ -260,7 +260,7 @@ object Game {
             when (Levels.gifts[n]) {
                 Levels.Gift.STICKER -> save.nextSticker()?.let { save.addSticker(it.id); out += "Sticker: **${it.name}**" }
                 Levels.Gift.CRITTER -> (Critters.levelGifts.firstOrNull { !save.hasCritter(it.id) } ?: Critters.all.firstOrNull { !save.hasCritter(it.id) })
-                    ?.let { save.addCritter(it.id); out += "**${it.name}** joined the Critter Pen" }
+                    ?.let { save.addCritter(it.id); out += "**${it.name}** joined my Critter Pen!" }
                 Levels.Gift.BUNDLE -> {
                     val b = LinkedHashMap<String, Int>(); roll(walkTarget(save).materials, 5, b)
                     b.forEach { (k, v) -> save.add(k, v) }; out += "A bag of materials: ${findsText(b)}"
@@ -284,7 +284,7 @@ object Game {
         if (save.giftsToday() < Xp.GIFTS_A_DAY) save.xp = save.xp + Xp.GIFT
         save.bumpGifts()
         return when (to) {
-            "gogo" -> { save.boost = true; "Gogo loved the ${r.name}! Your next Walk or Study gives **20%** more **Ley energy**." }
+            "gogo" -> { save.boost = true; "I loved the ${r.name}! Your next Walk or Study gives you **20%** more **Ley energy**." }
             "pouic" -> {
                 save.pouicHearts = save.pouicHearts + 1
                 if (save.pouicHearts % 5 == 0) {

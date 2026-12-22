@@ -27,13 +27,13 @@ object Tutorial {
     fun text(step: Int): List<String>? = when (step) {
         STUDY -> listOf(
             // Raphael's lines (2026-12-15: guide every step). No taps: each next line comes once the phone lies still.
-            "→ Put your phone down and don't touch it.",
-            "Wait a second, you will see Gogo switch to **studying** by herself!",
-            "While she studies magic, her **Ley energy** goes up!",
+            "→ Please put your phone down and leave it alone.",
+            "Wait a moment! You'll see me start **studying** on my own!",
+            "While I study magic, my **Ley energy** goes up!",
         )
         RUNES -> listOf(
-            "The **magic circle** woke up!",
-            "Connect its **runes** to restore the **Atelier**.",
+            "My **magic circle** is awake!",
+            "Help me connect its **runes** so we can restore the **Atelier**.",
             "→ Tap the glowing circle.",
         )
         STUDY2 -> listOf(
@@ -41,8 +41,8 @@ object Tutorial {
             // The ley line is taught here, the first time it matters: this Study grows it, and the small map top right
             // shows it growing (Raphael, 2026-12-16: not in the first Study's result). One fact per line.
             // Raphael's wording (2026-12-18); "towns" is the game's word for his "cities".
-            "A **ley line** is a magic path.",
-            "By **studying** (leaving your phone untouched), you will help Gogo find a path to nearby towns!",
+            "A **ley line** is a path made of magic.",
+            "When you **Study** with your phone untouched, you help me find a path to nearby towns!",
             "→ Put your phone down for 30 seconds.",
         )
         else -> null
@@ -54,10 +54,10 @@ object Tutorial {
 
     /** Played by themselves during the first Study (no taps), over the magnified Ley bar. */
     val CHARGE_LINES = listOf(
-        "Look what happens when you put your phone down!",
+        "Look! When you put your phone down, I can study!",
         // Raphael's line, lightly fixed (review 2026-12-16): this Study fills the circle's bar, not the ley lines.
-        "Gogo is charging up **Ley energy** to wake the **magic circle**!",
-        "→ Wait until the **Ley bar** fills up.",
+        "I'm building **Ley energy** to wake the **magic circle**!",
+        "→ Wait for the **Ley bar** to fill up.",
     )
     /** The first Study's lesson plays its lines by themselves: the first one already says not to touch the phone. */
     fun autoMs(step: Int): Long? = if (step == STUDY) 1_200L else null
@@ -71,12 +71,12 @@ object Tutorial {
     const val STILL_LINE_MS = 800L
 
     /** Shown in the lesson while the phone is being moved (after line 1 asked to put it down). */
-    const val MOVED_WARNING = "Oops, your phone moved! Put it down again."
+    const val MOVED_WARNING = "Oops, my ink spilled! Your phone moved. Please put it down again."
 
     /** Gentle reminders during the second Study, top left, one at a time (each stays [REMINDER_MS]). */
     val REMINDERS = listOf(
-        "→ Keep your phone down. Gogo is studying!",
-        "→ Don't touch the screen. The **ley line** is growing!",
+        "→ Please leave your phone down. I'm studying!",
+        "→ Please don't touch the screen. The **ley line** is growing!",
         "→ Leave your phone alone until the **Ley bar** is full.",
     )
     const val REMINDER_MS = 12_000L
@@ -92,9 +92,9 @@ object Tutorial {
 
     /** Damage by kind of Scene (Raphael, 2026-12-09): indoor = dust and rubble, the Grove = wilted, outdoor = ash. */
     fun damage(p: Place): String = when (p.id) {
-        "cave", "observatory", "caravan", "grand_library", "galaxy" -> "${bold(p)} is full of **dust** and **rubble**."
-        "grove" -> "${bold(p)} has **wilted**."
-        else -> "${bold(p)} is covered in **ash**."
+        "cave", "observatory", "caravan", "grand_library", "galaxy" -> "Oh no, ${bold(p)} is full of **dust** and **rubble**."
+        "grove" -> "Oh no, ${bold(p)} has **wilted**."
+        else -> "Oh no, ${bold(p)} is covered in **ash**."
     }
 
     /**
@@ -104,20 +104,20 @@ object Tutorial {
      */
     fun sceneLines(p: Place, min: Long, steps: Long) = listOf(
         damage(p),
-        "Let's wake its **magic circle** to restore it!",
+        "Let's wake its **magic circle** and restore it!",
         // Walking is not named before its own lesson (the walk lesson comes after the first real Study).
-        "I need **$min min** of **Study** here.",
-        "→ Put your phone down. Gogo will study here.",
+        "I need **$min min** of **Study** here. Tea breaks don't count!",
+        "→ Put your phone down so I can study here.",
     )
 
     /** The big walking lesson (Raphael, 2026-12-15), over Gogo and Pouic walking on a Trail. The objective names the
      *  control that is lit (the step counter); it opens the walk window, where step counting is switched on. */
     fun walkLines(hasPouic: Boolean, studyEqual: Boolean) = listOfNotNull(
-        "I love to **walk** with you! Your **steps** count, even with the game closed.",
+        "I love going for a **walk** with you! Your **steps** still count when the game is closed.",
         // Not true with "Study pays the same as walking" on.
-        if (!studyEqual) "Walking gives me **twice** the **Ley energy** of Study." else null,
-        "Back home, I'll show you my **walk** and my **finds**.",
-        if (!hasPouic) "Our first walk brings **Pouic** the otter home!" else null,
+        if (!studyEqual) "A **walk** gives me **twice** as much **Ley energy** as Study." else null,
+        "When we're back home, I'll show you my **walk** and my **finds**.",
+        if (!hasPouic) "Our first walk will bring **Pouic** the otter home!" else null,
         "→ Tap your step counter.",
     )
 }

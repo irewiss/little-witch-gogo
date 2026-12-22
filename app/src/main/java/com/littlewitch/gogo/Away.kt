@@ -100,7 +100,7 @@ object Away {
             active * 2 >= u -> "You studied so well that the pot filled up fast!"
             else -> "I kept the pot simmering while you were away. Look what is inside!"
         }
-        save.addLog("The Away pot", "${nSnacks} snacks · ${Game.findsText(mats)}" + (made?.let { " · finished the ${it.name}" } ?: ""))
+        save.addLog("My Away pot", "${nSnacks} snacks · ${Game.findsText(mats)}" + (made?.let { " · finished the ${it.name}" } ?: ""))
         return Haul(snacks, mats, xp, made, line)
     }
 }
@@ -130,25 +130,25 @@ fun AwayPotCard(save: Save, onDone: () -> Unit) {
         Column(Modifier.width(440.dp).clip(RoundedCornerShape(18.dp)).background(Color(0xF0352448))
             .border(2.dp, Color(0xFFD9B45A), RoundedCornerShape(18.dp)).padding(horizontal = 18.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("The Away pot", color = Color(0xFFFFD27A), fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 26.sp)
+            Text("My Away pot", color = Color(0xFFFFD27A), fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 26.sp)
             Box(Modifier.size(110.dp), contentAlignment = Alignment.Center) {
                 Canvas(Modifier.size(100.dp).graphicsLayer { rotationZ = if (haul == null) sin(wob) * 4f else 0f }) { drawPot(wob, haul != null, pop.value) }
                 if (haul != null) SparkBurst(Modifier.size(200.dp), count = 18, durationMs = 1_000)
             }
             val h = haul
             if (h == null) {
-                Text(rich("Gogo kept a pot simmering while you were away.", Kit.Cream, Color(0xFFFFD27A)), fontSize = 16.sp, textAlign = TextAlign.Center)
+                Text(rich("I kept a pot simmering while you were away.", Kit.Cream, Color(0xFFFFD27A)), fontSize = 16.sp, textAlign = TextAlign.Center)
                 Text(rich("It fills **3 times faster** while you **Study**, and **5 times faster** while you **walk**.", Kit.Cream, Color(0xFFFFD27A)),
                     fontSize = 15.sp, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(10.dp))
-                Box { ScrollButton("Open the pot", main = true, glow = true) { haul = Away.open(save) } }
+                Box { ScrollButton("Open my pot", main = true, glow = true) { haul = Away.open(save) } }
             } else {
                 Text(rich("“${h.line}”", Kit.Cream, Color(0xFFFFD27A)), fontSize = 16.sp, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(6.dp))
                 var i = 0
                 h.snacks.forEach { (id, n) -> if (shown > i++) Text(rich("✦ **$n ${Recipes.byId(id)?.name ?: id}**", Kit.Cream, Color(0xFFFFD27A)), fontSize = 16.sp) }
                 if (shown > i++) Text(rich("✦ ${Game.findsText(h.mats).replaceFirstChar { it.uppercase() }}", Kit.Cream, Color(0xFFFFD27A)), fontSize = 16.sp, textAlign = TextAlign.Center)
-                h.made?.let { r -> if (shown > i++) Text(rich("✦ Gogo finished the **${r.name}**!", Kit.Cream, Color(0xFFFFD27A)), fontSize = 16.sp) }
+                h.made?.let { r -> if (shown > i++) Text(rich("✦ I finished the **${r.name}**!", Kit.Cream, Color(0xFFFFD27A)), fontSize = 16.sp) }
                 Text(rich("+**${xpCount.value.toLong()} XP**", Kit.Cream, Color(0xFFFFD27A)), fontSize = 17.sp, modifier = Modifier.padding(top = 4.dp))
                 Spacer(Modifier.height(10.dp))
                 ScrollButton("Collect", main = true, onClick = onDone)

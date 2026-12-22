@@ -94,9 +94,9 @@ object Recipes {
         // Snacks are kept, then given (loop fix 5): to Gogo for +20% on the next session, to Pouic for a heart,
         // or left in the Critter Pen to lure a new critter.
         Recipe("moonmint_tea", "Moonmint tea", RecipeKind.SNACK, R.drawable.item_moonmint, mapOf("moonmint" to 2), 1,
-            effect = "Give it to Gogo, Pouic, or the critters."),
+            effect = "Give it to me, Pouic, or the critters."),
         Recipe("acorn_cookie", "Acorn cookie", RecipeKind.SNACK, R.drawable.item_acorn, mapOf("acorn" to 2, "leaf" to 1), 2,
-            effect = "Give it to Gogo, Pouic, or the critters."),
+            effect = "Give it to me, Pouic, or the critters."),
     )
     fun byId(id: String?) = all.firstOrNull { it.id == id }
 }
@@ -300,16 +300,16 @@ object Critters {
         Critter("teacup_mole", "Teacup mole", 0xFF9C6B4E, "Comes out during a long **Study** with no pause."),
         Critter("candle_moth", "Candle moth", 0xFFF2D27A, "Comes out during a long **Study** with no pause."),
         // Follow Gogo home from Walks (one kind per Location).
-        Critter("moss_puff", "Moss puff", 0xFF7DB86A, "Follows Gogo home from **Walks** to **Mouhtsue**.", loc = 8),
-        Critter("acorn_imp", "Acorn imp", 0xFFB07A3A, "Follows Gogo home from **Walks** to **Mouhtsue**.", loc = 8),
-        Critter("lantern_newt", "Lantern newt", 0xFFE8A33C, "Follows Gogo home from **Walks** to **Mouhtsue**.", loc = 8),
-        Critter("pebble_crab", "Pebble crab", 0xFFB8B0A0, "Follows Gogo home from **Walks** to **Kamouhnarimon**.", loc = 9),
-        Critter("twig_sprite", "Twig sprite", 0xFF8C6A42, "Follows Gogo home from **Walks** to **Kamouhnarimon**.", loc = 9),
-        Critter("shell_snail", "Shell snail", 0xFFE6B8A8, "Follows Gogo home from **Walks** to **Fukuyamouh**.", loc = 11),
-        Critter("foam_pup", "Foam pup", 0xFFDDEEF0, "Follows Gogo home from **Walks** to **Fukuyamouh**.", loc = 11),
-        Critter("kite_ray", "Kite ray", 0xFF6FA9D8, "Follows Gogo home from **Walks** to **Fukuyamouh**.", loc = 11),
-        Critter("cloud_lamb", "Cloud lamb", 0xFFF2F2F7, "Follows Gogo home from **Walks** to **Himouhji**.", loc = 14),
-        Critter("bell_beetle", "Bell crab", 0xFFC9A13A, "Follows Gogo home from **Walks** to **Himouhji**.", loc = 14),
+        Critter("moss_puff", "Moss puff", 0xFF7DB86A, "Follows me home from **Walks** to **Mouhtsue**.", loc = 8),
+        Critter("acorn_imp", "Acorn imp", 0xFFB07A3A, "Follows me home from **Walks** to **Mouhtsue**.", loc = 8),
+        Critter("lantern_newt", "Lantern newt", 0xFFE8A33C, "Follows me home from **Walks** to **Mouhtsue**.", loc = 8),
+        Critter("pebble_crab", "Pebble crab", 0xFFB8B0A0, "Follows me home from **Walks** to **Kamouhnarimon**.", loc = 9),
+        Critter("twig_sprite", "Twig sprite", 0xFF8C6A42, "Follows me home from **Walks** to **Kamouhnarimon**.", loc = 9),
+        Critter("shell_snail", "Shell snail", 0xFFE6B8A8, "Follows me home from **Walks** to **Fukuyamouh**.", loc = 11),
+        Critter("foam_pup", "Foam pup", 0xFFDDEEF0, "Follows me home from **Walks** to **Fukuyamouh**.", loc = 11),
+        Critter("kite_ray", "Kite ray", 0xFF6FA9D8, "Follows me home from **Walks** to **Fukuyamouh**.", loc = 11),
+        Critter("cloud_lamb", "Cloud lamb", 0xFFF2F2F7, "Follows me home from **Walks** to **Himouhji**.", loc = 14),
+        Critter("bell_beetle", "Bell crab", 0xFFC9A13A, "Follows me home from **Walks** to **Himouhji**.", loc = 14),
         // Lured with a snack left in the pen.
         Critter("mint_hopper", "Mint hopper", 0xFFA6E3C8, "Leave **Moonmint tea** in the pen.", lure = "moonmint_tea"),
         Critter("cookie_hog", "Cookie hog", 0xFFD9A066, "Leave an **Acorn cookie** in the pen.", lure = "acorn_cookie"),
