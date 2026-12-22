@@ -489,6 +489,11 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         // The phone-down tutorial steps are gone (2026-12-22): an old save on the first one goes to the runes, one on the
         // second (its circle already done) finishes the tutorial.
         if (save.tutorial == Tutorial.STUDY) { Study.clear(ctx); study = Study.get(ctx); save.tutorial = Tutorial.RUNES; changed() }
+        // The game was closed (Android kills it in the background) after the Atelier's circle was restored but before
+        // its dialogue ended: the circle is done, so the runes lesson never shows again and nothing was left to do
+        // (Raphael, 2026-12-22: stuck with only the Ley bar and the plaque). RULE: every tutorial step whose lesson
+        // depends on remembered screen state must be recoverable from the save at launch. Here: finish the tutorial.
+        if (save.tutorial == Tutorial.RUNES && save.circleDone(Places.ATELIER.id)) save.tutorial = Tutorial.END
         if (save.tutorial == Tutorial.STUDY2) { Study.clear(ctx); study = Study.get(ctx); save.tutorial = Tutorial.END }
         if (save.tutorial == Tutorial.END) { delay(500); finishTutorial() }
         if (save.tutorial == Tutorial.INTRO) {
