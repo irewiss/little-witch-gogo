@@ -20,8 +20,9 @@ object Sfx {
         pool = p
     }
 
-    fun play(res: Int, volume: Float = 0.7f) {
+    /** [rate] changes the pitch too (0.5 to 2): used for rising chimes. */
+    fun play(res: Int, volume: Float = 0.7f, rate: Float = 1f) {
         val id = ids[res] ?: return
-        pool?.play(id, volume, volume, 1, 0, 1f)
+        pool?.play(id, volume, volume, 1, 0, rate.coerceIn(0.5f, 2f))
     }
 }
