@@ -149,6 +149,33 @@ sleep 20
 adb shell input swipe 860 330 860 330 1500
 sleep 2
 shot 34-item-held
+# "Kamon under the ash" (2026-12-22), played with real touches: wake up, clear the ash, find the first crystal, pull it.
+section ash
+if ! $SKIP; then
+  read -r W H < <(command adb exec-out screencap -p | python3 -c "import struct,sys; d=sys.stdin.buffer.read(24); print(*struct.unpack('>II', d[16:24]))")
+  # Positions are in thousandths of the screen.
+  touch_at() { command adb shell input motionevent "$1" $((W * $2 / 1000)) $((H * $3 / 1000)); }
+  # Rubs back and forth between two points, holding the finger down.
+  rub() { touch_at DOWN $1 $2; for i in $(seq 1 $5); do touch_at MOVE $3 $4; command sleep 0.4; touch_at MOVE $1 $2; command sleep 0.4; done; touch_at UP $1 $2; }
+  command adb shell am force-stop $PKG
+  command adb logcat -c || true
+  command adb shell am start -n $PKG/.AshActivity
+  command sleep 25
+  shot 60-ash-title
+  command adb shell input tap $((W * 110 / 1000)) $((H * 690 / 1000))
+  command sleep 8
+  shot 61-ash-wake
+  for i in 1 2 3 4 5 6 7 8; do command adb shell input tap $((W / 2)) $((H * 230 / 1000)); command sleep 1.5; done
+  shot 62-ash-first-step
+  rub 480 720 620 740 8
+  shot 63-ash-cleaned
+  rub 480 720 620 740 8
+  rub 560 880 660 900 10
+  command sleep 2
+  shot 64-ash-crystal
+  command adb shell am force-stop $PKG
+  command adb logcat -d | grep -iE "chromium|webview|AndroidRuntime" | tail -80 > screens/ash-log.txt || true
+fi
 section map
 launch --ez skipWelcome true --es panel map
 sleep 18
