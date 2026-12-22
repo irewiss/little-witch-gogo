@@ -1216,7 +1216,7 @@ private fun GiveLetter(now: Long, onGive: () -> Unit) {
                 if (given) 1f - 0.7f * fly.value else 1f)
             @Suppress("UNUSED_VARIABLE") val unused = h0
         }
-        if (!given) Prompt("Give her the letter.", Modifier.align(Alignment.TopCenter))
+        if (!given) Prompt("Please give her the letter.", Modifier.align(Alignment.TopCenter))
     }
 }
 

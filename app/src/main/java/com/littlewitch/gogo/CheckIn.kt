@@ -139,7 +139,7 @@ fun TrailRecap(recap: Recap, onDone: () -> Unit) {
                 }
             }
         }
-        Text("Gogo's walk toward ${World.loc(recap.trailLoc)?.name ?: "the Trail"}", color = HudCream, fontFamily = Cormorant,
+        Text("My walk toward ${World.loc(recap.trailLoc)?.name ?: "the Trail"}", color = HudCream, fontFamily = Cormorant,
             fontWeight = FontWeight.Bold, fontSize = 22.sp, modifier = Modifier.align(Alignment.TopCenter).safe().padding(top = 14.dp)
                 .clip(RoundedCornerShape(12.dp)).background(HudBrown.copy(alpha = 0.85f)).padding(horizontal = 16.dp, vertical = 4.dp))
         HudButton("Skip ›", Modifier.align(Alignment.BottomEnd).safe().padding(16.dp)) { onDone() }
@@ -400,7 +400,7 @@ fun RewardScreen(recap: Recap, save: Save, onDone: () -> Unit) {
             if (tutorial) {
                 ScrollBody(horizontalAlignment = Alignment.CenterHorizontally) {
                     val time = if (recap.studyMin > 0) "${recap.studyMin} minute" + (if (recap.studyMin > 1) "s" else "") else "${recap.studySec} seconds"
-                    Body("Gogo has studied for $time and found:", center = true, size = 18)
+                    Body("I studied for $time and found:", center = true, size = 18)
                     Spacer(Modifier.height(10.dp))
                     FindsRow(recap, finds)
                     Spacer(Modifier.height(12.dp))
@@ -434,14 +434,14 @@ fun RewardScreen(recap: Recap, save: Save, onDone: () -> Unit) {
                 val reachedNow = World.reached(save.points).filter { it !in World.reached(before) }
                 val fromFrac = World.leyFrac(before)
                 if (reachedNow.isNotEmpty()) {
-                    Body("The ley line reached **${reachedNow.last().name}**!", center = true, size = 15)
+                    Body("Our ley line reached **${reachedNow.last().name}**!", center = true, size = 15)
                     Box(contentAlignment = Alignment.Center) {
                         GoldBar(fromFrac + (1f - fromFrac) * ley.value, BarColor.TEAL, Modifier.width(300.dp), height = 12.dp)
                         // Drawn over the bar without taking room (a sized burst left a big empty gap, Raphael 2026-12-16).
                         if (ley.value >= 1f) SparkBurst(Modifier.overlay(300.dp, 80.dp), count = 12)
                     }
                 } else if (next != null) {
-                    Body("Ley energy grows the ley line to **${next.name}**", center = true, size = 15)
+                    Body("Your **Ley energy** grows our ley line toward **${next.name}**", center = true, size = 15)
                     val to = World.leyFrac(save.points)
                     GoldBar(fromFrac + (to - fromFrac).coerceAtLeast(0f) * ley.value, BarColor.TEAL, Modifier.width(300.dp), height = 12.dp)
                 } else Body("The ley lines reached the wall of red crystal. More soon!", center = true, size = 15)
@@ -459,8 +459,8 @@ fun RewardScreen(recap: Recap, save: Save, onDone: () -> Unit) {
                     // The level line changes at the moment the bar fills, with a pop: that is the payoff.
                     val lvPop by animateFloatAsState(if (levelBurst) 1f else 0f, spring(dampingRatio = 0.4f, stiffness = 400f), label = "lvPop")
                     Box(contentAlignment = Alignment.Center) {
-                        Body(if (levelBurst) "**Witchcraft level ${recap.levelAfter}!** " + Levels.text(recap.levelAfter)
-                            else "Witchcraft level ${recap.levelBefore} · **+${(recap.xp * v.coerceAtMost(1f)).roundToLong()} XP**", center = true, size = 15,
+                        Body(if (levelBurst) "My **Witchcraft level ${recap.levelAfter}!** " + Levels.text(recap.levelAfter)
+                            else "My Witchcraft level ${recap.levelBefore} · **+${(recap.xp * v.coerceAtMost(1f)).roundToLong()} XP**", center = true, size = 15,
                             modifier = Modifier.graphicsLayer { val k = 1f + 0.15f * lvPop * (1f - lvPop).coerceAtLeast(0f) * 4f; scaleX = k; scaleY = k })
                         if (levelBurst) SparkBurst(Modifier.overlay(320.dp, 90.dp), count = 16)
                     }
@@ -471,12 +471,12 @@ fun RewardScreen(recap: Recap, save: Save, onDone: () -> Unit) {
                     recap.critter != null || recap.made != null || recap.sticker != null
                 if (hasFinds) Spacer(Modifier.height(8.dp))
                 // A step goal is a real-life achievement: it gets its own line with a mark, not a footnote.
-                if (recap.milestones.isNotEmpty()) Beat(finds, 0) { Body("✦ Step goal reached: **" + recap.milestones.joinToString(", ") { "%,d".format(it) } + "**" +
+                if (recap.milestones.isNotEmpty()) Beat(finds, 0) { Body("✦ I reached my step goal: **" + recap.milestones.joinToString(", ") { "%,d".format(it) } + "**" +
                     (if (7_000L in recap.milestones) " · a healthy day!" else "") + " ✦", center = true, size = 16) }
                 FindsRow(recap, finds)
                 recap.gifts.forEachIndexed { i, g -> Beat(finds, i + 3) { Body("✦ $g", center = true, size = 15) } }
-                recap.critter?.let { c -> Beat(finds, 5) { ItemRow(R.drawable.item_snail_shell, "${c.name} joined the Critter Pen!", "Visit it from **Menu → Pen**.") } }
-                recap.made?.let { r -> Beat(finds, 6) { ItemRow(r.icon, "Gogo made a ${r.name}!", "Place it from **Menu → Decorate**.") } }
+                recap.critter?.let { c -> Beat(finds, 5) { ItemRow(R.drawable.item_snail_shell, "Yay! ${c.name} joined my Critter Pen!", "You can visit it from **Menu → Pen**.") } }
+                recap.made?.let { r -> Beat(finds, 6) { ItemRow(r.icon, "I made a ${r.name}!", "Place it from **Menu → Decorate**.") } }
                 recap.sticker?.let { s -> Beat(finds, 7) { ItemRow(s.icon, "New sticker: ${s.name}", if (recap.unbroken) "For a Study session with no pause!" else "For a healthy day!") } }
             }
             WindowButtons { ScrollButton("Continue", main = true, onClick = onDone) }

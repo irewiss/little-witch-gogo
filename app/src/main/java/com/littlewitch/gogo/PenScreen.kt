@@ -381,27 +381,27 @@ fun PenScreen(save: Save, ver: Int, onChanged: () -> Unit, onClose: () -> Unit) 
             val toyName = unplaced.firstOrNull()?.name ?: "toy"
             val pages: List<List<String>>? = when {
                 cards.isNotEmpty() || roamers.any { it.enterT >= 0f } -> null
-                lureSnack != null -> listOf(listOf("The snack is in the trough.", "Listen! Something is coming for it…"))
+                lureSnack != null -> listOf(listOf("There's a snack in the trough!", "Listen! I think something is coming to get it…"))
                 lesson == 1 -> listOf(
-                    listOf("This is my **Critter Pen**!", "Little creatures called **critters** live here.", "**$name** is the first one."),
-                    listOf("Critters love **snacks**.", "When you feed a critter a snack, it gets one **heart**.", "When its hearts are full, it brings you a **gift**!"),
+                    listOf("This is my **Critter Pen**!", "Little creatures called **critters** live here.", "**$name** is our first critter!"),
+                    listOf("Critters love **snacks**.", "When you give a critter a snack, it gets one **heart**.", "When all its hearts are full, it brings you a **gift**!"),
                     listOf("→ Tap **$name**, then tap a snack to feed it."))
                 lesson == 2 -> listOf(
-                    listOf("**$name** got one **heart**!", "You can see its hearts above it.", "One more snack will fill its hearts."),
+                    listOf("Yay! **$name** got one **heart**!", "You can see its hearts above it.", "It needs one more snack to fill its hearts."),
                     listOf("→ Feed **$name** one more snack."))
                 lesson == 3 -> listOf(
-                    listOf("**Toys** are things for the critters to play with.", "Each toy has its own spot in the Pen.", "The critters use them: they nap on the **Hay bed** and drink from the **Water bowl**."),
-                    listOf("Your toys wait in the **toy tray** at the bottom of the screen.", "→ Tap the **$toyName** in the toy tray to place it."))
+                    listOf("**Toys** are things my critters can play with.", "Each toy has its own place in the Pen.", "My critters use them. They nap on the **Hay bed** and drink from the **Water bowl**."),
+                    listOf("Your toys are in the **toy tray** at the bottom of the screen.", "→ Tap the **$toyName** in the toy tray to place it."))
                 lesson == 4 -> listOf(
-                    listOf("Do you see the wooden box by the fence?", "It is the **trough**."),
-                    listOf("If you leave a snack in the trough, a **new critter** smells it.", "It comes to live in the Pen!", "Each snack you leave brings one new critter."),
+                    listOf("Can you see the wooden box by the fence?", "That's the **trough**."),
+                    listOf("When you leave a snack in the trough, a **new critter** can smell it.", "Then it comes to live in the Pen!", "Each snack you leave brings one new critter."),
                     listOf("→ Tap the trough, then tap a snack."))
                 lesson == 5 -> listOf(
-                    listOf("A new friend! Welcome to the Pen!", "Here is how you get more critters."),
-                    listOf("Leave a snack in the **trough**: one snack brings one critter.",
+                    listOf("A new friend! Welcome to our Pen!", "Here's how we can welcome more critters."),
+                    listOf("Leave a snack in the **trough**. One snack brings one critter.",
                         "For your first **${Rush.RUSH} critters**, each **Study** of 1 minute or more also brings one.",
-                        "So does each **walk** of ${Rush.STEPS} steps or more.", "Each of those also gives you **${Rush.SNACKS} snacks**."),
-                    listOf("After that, critters come more rarely, so each one is a nice surprise.", "When you run out of snacks, I can make more in **Crafting**."))
+                        "Each **walk** of ${Rush.STEPS} steps or more brings one too.", "Each one also gives you **${Rush.SNACKS} snacks**."),
+                    listOf("After that, critters come less often, so each new one is a lovely surprise.", "When you run out of snacks, I can make more in **Crafting**."))
                 else -> null
             }
             var page by remember(lesson) { mutableIntStateOf(0) }
@@ -438,7 +438,7 @@ fun PenScreen(save: Save, ver: Int, onChanged: () -> Unit, onClose: () -> Unit) 
                     }
                 }
             } else if (pages == null && cards.isEmpty()) Text(
-                rich(if (snacks.isEmpty()) "Make **snacks** in **Crafting** to feed critters and call new ones!" else "Tap a critter to feed it. Tap the **trough** to call a new one!", HudBrown),
+                rich(if (snacks.isEmpty()) "Make **snacks** in **Crafting** so you can feed critters and welcome new ones!" else "Tap a critter to feed it. Tap the **trough** to invite a new one!", HudBrown),
                 fontSize = 15.sp, modifier = Modifier.align(Alignment.BottomCenter).safe().padding(bottom = 10.dp).clip(RoundedCornerShape(14.dp))
                     .background(HudParch.copy(alpha = 0.95f)).border(1.5.dp, HudGoldLine, RoundedCornerShape(14.dp)).padding(horizontal = 14.dp, vertical = 6.dp))
             // ---- The feeding and trough windows sit in the middle of the screen, over everything else, so they never
@@ -450,7 +450,7 @@ fun PenScreen(save: Save, ver: Int, onChanged: () -> Unit, onClose: () -> Unit) 
                 PenBubble(Modifier.align(Alignment.Center)) {
                     Text(r.c.name, color = Kit.Cream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp)
                     Text((1..need).joinToString(" ") { if (it <= have) "♥" else "♡" } + "  → a gift!", color = Color(0xFFFFB3C6), fontSize = 16.sp)
-                    if (snacks.isEmpty()) Text("No snacks left. Make more in **Crafting**!".replace("**", ""), color = Kit.Cream.copy(alpha = 0.85f), fontSize = 14.sp)
+                    if (snacks.isEmpty()) Text("No snacks left? I can make more in **Crafting**!".replace("**", ""), color = Kit.Cream.copy(alpha = 0.85f), fontSize = 14.sp)
                     else Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
                         snacks.forEach { sn ->
                             HudButton("×${save.snacks(sn.id)}", glow = lesson == 1 || lesson == 2, icon = { Image(painterResource(sn.icon), sn.name, it) }) {
@@ -474,8 +474,8 @@ fun PenScreen(save: Save, ver: Int, onChanged: () -> Unit, onClose: () -> Unit) 
             if (troughOpen) {
                 val full = roamers.size >= Critters.all.size
                 PenBubble(Modifier.align(Alignment.Center)) {
-                    Text(rich(when { full -> "Every critter lives here already!"; snacks.isEmpty() -> "No snacks left. Make more in **Crafting**!"
-                        else -> "Leave a snack to call a **new critter**:" }, Kit.Cream, Color(0xFFFFD27A)), fontSize = 16.sp)
+                    Text(rich(when { full -> "All the critters already live here!"; snacks.isEmpty() -> "No snacks left? I can make more in **Crafting**!"
+                        else -> "Leave a snack to invite a **new critter**:" }, Kit.Cream, Color(0xFFFFD27A)), fontSize = 16.sp)
                     if (!full && snacks.isNotEmpty() && lureSnack == null) Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
                         snacks.forEach { sn ->
                             HudButton("×${save.snacks(sn.id)}", glow = lesson == 4, icon = { Image(painterResource(sn.icon), sn.name, it) }) {
