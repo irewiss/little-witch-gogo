@@ -139,7 +139,7 @@ fun TrailRecap(recap: Recap, onDone: () -> Unit) {
                 }
             }
         }
-        Text("Gogo's walk toward ${World.loc(recap.trailLoc)?.name ?: "the Trail"}", color = HudCream, fontFamily = Cormorant,
+        Text("My walk toward ${World.loc(recap.trailLoc)?.name ?: "the Trail"}", color = HudCream, fontFamily = Cormorant,
             fontWeight = FontWeight.Bold, fontSize = 22.sp, modifier = Modifier.align(Alignment.TopCenter).safe().padding(top = 14.dp)
                 .clip(RoundedCornerShape(12.dp)).background(HudBrown.copy(alpha = 0.85f)).padding(horizontal = 16.dp, vertical = 4.dp))
         HudButton("Skip ›", Modifier.align(Alignment.BottomEnd).safe().padding(16.dp)) { onDone() }
@@ -400,7 +400,7 @@ fun RewardScreen(recap: Recap, save: Save, onDone: () -> Unit) {
             if (tutorial) {
                 ScrollBody(horizontalAlignment = Alignment.CenterHorizontally) {
                     val time = if (recap.studyMin > 0) "${recap.studyMin} minute" + (if (recap.studyMin > 1) "s" else "") else "${recap.studySec} seconds"
-                    Body("Gogo has studied for $time and found:", center = true, size = 18)
+                    Body("I studied for $time and found:", center = true, size = 18)
                     Spacer(Modifier.height(10.dp))
                     FindsRow(recap, finds)
                     Spacer(Modifier.height(12.dp))

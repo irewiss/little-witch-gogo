@@ -580,7 +580,7 @@ private fun LocationCard(save: Save, l: Loc, open: Boolean, here: Place, onTelep
                         sensed -> Text("Its magic circle is awake!", color = CrystalRed, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                         waits -> Text(rich("**Magic circle** ${100 * save.charge(sd.place.id) / World.charge(sd.place.id).coerceAtLeast(1)}%: " +
                             if (isHere) "**Study** or walk here to wake it." else "teleport there, then **Study** or walk."), fontSize = 15.sp, lineHeight = 18.sp)
-                        isHere -> Text("Gogo is here", color = CallInk, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                        isHere -> Text("I'm here", color = CallInk, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     }
                 }
                 if (isOpen && !isHere) ScrollButton("Teleport", main = true, glow = sd.place.id == glowScene) { onTeleport(sd.place) }

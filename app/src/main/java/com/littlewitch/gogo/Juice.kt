@@ -136,10 +136,10 @@ fun MakeReveal(r: Recipe, pouic: Boolean = true, onDone: () -> Unit) {
         }
         Column(Modifier.offset(y = 110.dp).graphicsLayer { alpha = ((pop.value - 0.5f) * 2f).coerceIn(0f, 1f) },
             horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(rich(if (furniture) "Gogo will make the **${r.name}**!" else "**${r.name}** made!", HudCream, Gold),
+            Text(rich(if (furniture) "I will make the **${r.name}**!" else "**${r.name}** made!", HudCream, Gold),
                 fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 24.sp, textAlign = TextAlign.Center)
             Spacer(Modifier.height(4.dp))
-            Text(rich(if (furniture) "She builds it during your next **Walk** or **Study**.\n→ Walk **${Game.WALK_MIN} steps** or **Study 1 min**." else (if (pouic) "Tap Gogo or Pouic to give it, or leave it in the **Pen**." else "Tap Gogo to give it, or leave it in the **Pen**."), HudCream, Gold),
+            Text(rich(if (furniture) "I build it during your next **Walk** or **Study**.\n→ Walk **${Game.WALK_MIN} steps** or **Study 1 min**." else (if (pouic) "Tap me or Pouic to give it, or leave it in the **Pen**." else "Tap me to give it, or leave it in the **Pen**."), HudCream, Gold),
                 fontSize = 16.sp, textAlign = TextAlign.Center, modifier = Modifier.width(420.dp))
         }
     }

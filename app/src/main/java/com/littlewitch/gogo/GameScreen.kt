@@ -877,7 +877,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             if (tut >= Tutorial.DONE) {
                 // Top left: Gogo's To-Go List. Right edge: the menu roll (the beige UI Raphael prefers).
                 val goals = Goals.list(ctx, save)
-                HudButton("Gogo's To-Go List!", Modifier.align(Alignment.TopStart).padding(10.dp).spot("list"), big = true, dot = goals.any { it.done(ctx, save) },
+                HudButton("My To-Go List!", Modifier.align(Alignment.TopStart).padding(10.dp).spot("list"), big = true, dot = goals.any { it.done(ctx, save) },
                     glow = goals.any { it.done(ctx, save) } || save.listSig(goals) != save.listSeen, icon = { ListScrollIcon(it) }) { gMark("list"); panel = "list" }
                 // The menu hides in a parchment roll at the right edge; a tap unrolls the sheet out of it, to the left
                 // (Raphael, 2026-12-15). The roll stays put and grows to the sheet's height; the medallions pop in one by one.
@@ -1422,7 +1422,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 // The furniture she built: its own big moment once the recap closes (a craft started earlier pays off now).
                 r.made?.let { m ->
                     celebrateSfx = R.raw.sfx_make
-                    celebrate = Triple("**${m.name}** is ready!", listOf(if (r.isWalk) "Gogo built it during your Walk!" else "Gogo built it while you studied!", "→ Place it: **Menu → Decorate**."), m.icon)
+                    celebrate = Triple("**${m.name}** is ready!", listOf(if (r.isWalk) "I built it during your Walk!" else "I built it while you studied!", "→ Place it: **Menu → Decorate**."), m.icon)
                 }
                 if (save.tutorial == Tutorial.STUDY) {
                     // The first Study woke the Atelier's circle.
@@ -1489,7 +1489,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                     horizontalAlignment = Alignment.CenterHorizontally) {
                     line?.let { Text(rich(it, Kit.Cream), fontSize = tsp(15), lineHeight = tsp(19), textAlign = TextAlign.Center) }
                     if (snacks.isNotEmpty()) {
-                        Text(if (who == "gogo") "Give Gogo a snack:" else "Give Pouic a snack:", color = Kit.Cream.copy(alpha = 0.85f), fontSize = 15.sp)
+                        Text(if (who == "gogo") "Give me a snack:" else "Give Pouic a snack:", color = Kit.Cream.copy(alpha = 0.85f), fontSize = 15.sp)
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             snacks.forEach { r ->
                                 HudButton("×${save.snacks(r.id)}", icon = { Image(painterResource(r.icon), r.name, it) }) {
@@ -1510,7 +1510,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         }
 
         // ---- After the first Walk, once: Gogo's daily note.
-        if (notifyAsk && recap == null && vn == null) ConfirmScroll("Can Gogo send you a note when she's back from a walk?",
+        if (notifyAsk && recap == null && vn == null) ConfirmScroll("Can I send you a note when I'm back from a walk?",
             "One short note a day at most. You can turn it off in Settings.", yes = "Yes please", no = "No thanks",
             onYes = {
                 notifyAsk = false
