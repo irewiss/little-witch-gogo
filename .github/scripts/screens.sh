@@ -195,6 +195,23 @@ if ! $SKIP; then
   command adb shell wm density reset
 fi
 
+# The 2.5D exploration prototype (2026-12-22): it plays itself ("demo") while the screen is filmed for a GIF.
+section explore
+if ! $SKIP; then
+  command adb shell am force-stop $PKG
+  command adb shell am start -n $PKG/.ExploreActivity --ez demo true
+  command sleep 12
+  command adb shell screenrecord --time-limit 60 --size 1280x576 --bit-rate 8000000 /sdcard/explore.mp4 || true
+  command adb pull /sdcard/explore.mp4 screens/explore.mp4 || true
+  # Fallback if the emulator cannot encode video: a still every few seconds.
+  if [ ! -s screens/explore.mp4 ]; then
+    command adb shell am force-stop $PKG
+    command adb shell am start -n $PKG/.ExploreActivity --ez demo true
+    command sleep 10
+    for i in $(seq -w 1 20); do command adb exec-out screencap -p > "screens/explore-$i.png"; command sleep 2; done
+  fi
+fi
+
 SKIP=false
 adb logcat -d -b crash > screens/crash.txt || true
 adb shell dumpsys meminfo $PKG > screens/meminfo.txt || true
