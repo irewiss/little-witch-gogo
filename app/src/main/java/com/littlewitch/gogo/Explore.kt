@@ -259,7 +259,9 @@ fun ExploreScreen(demo: Boolean) {
                 } else if (line == null) target?.let { t ->
                     val d = t - pos
                     val len = d.getDistance()
-                    if (len < 1.5f) {
+                    // Arrived once the next step would pass the point (steps are long in the filmed demo).
+                    if (len < max(1.5f, 62f * Kamon.height(pos.y) / 57f * dt * 1.2f)) {
+                        if (walkable(t)) pos = t
                         target = null
                         useOnArrival?.let { if (near(it)) use(it) }
                         useOnArrival = null
