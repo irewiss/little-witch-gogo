@@ -415,7 +415,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 else if (was >= 10_000L && save.tutorial >= Tutorial.DONE && save.p.getInt("shortTip", 0) < 3) {
                     // Under a minute it counts for nothing, which nobody could guess: say so the first times (review 2026-12-16).
                     save.p.edit().putInt("shortTip", save.p.getInt("shortTip", 0) + 1).apply()
-                    toast = "Gogo stopped studying. A **Study** counts after **1 minute**."
+                    toast = "I stopped studying. A **Study** counts after **1 minute**."
                 }
                 break
             }
@@ -479,7 +479,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
     LaunchedEffect(study.state, place.id) {
         if (study.state == Study.State.RUNNING && save.tutorial >= Tutorial.DONE && save.needsCharge(place.id) && !gSeen("scene")) {
             gMark("scene")
-            toast = "✓ Gogo is studying! The **magic circle** is filling up."
+            toast = "✓ I'm studying! The **magic circle** is filling up."
         }
     }
 
@@ -664,9 +664,9 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         if (save.p.getBoolean("lvHelp", false)) return
         save.p.edit().putBoolean("lvHelp", true).apply()
         notice = listOf(
-            "**Witchcraft level $lv**! I'm getting better at magic!",
-            "Everything we do together gives me **XP**: walks, **Study**, goals, making things.",
-            "Each new level brings a reward!",
+            "My **Witchcraft level $lv**! I'm getting better at magic!",
+            "Everything we do together gives me **XP**: walks, **Study**, goals and making things.",
+            "Every time I level up, I get a reward!",
         )
     }
 
@@ -932,7 +932,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                         icon = { BuildingIcon(b.icon, if (ready) 1f else pend.toFloat() / Game.WALK_MIN, it) }) {
                         gMark("craftwhen")
                         if (ready) { decorate = false; searching = false; tryCheckIn() }
-                        else toast = "Gogo is building the **${b.name}**. Walk **${Game.WALK_MIN} steps** or **Study 1 min** and it is ready!"
+                        else toast = "I'm building the **${b.name}**. Walk **${Game.WALK_MIN} steps** or **Study 1 min** to finish it!"
                     }
                 }
                 if (tut >= Tutorial.DONE) {
@@ -1184,7 +1184,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 GL("scene", Tutorial.sceneLines(place, needMin, needSteps), if (showScene) circleHole else null, Alignment.TopStart, oval = true, handsOff = true),
                 // Three lines (review 2026-12-16). The objective names the lit sign; the Map then opens on that town's
                 // card with the place's Teleport button glowing (PR 72).
-                GL("stay", listOf("The **${stayTo?.name?.removePrefix("The ")}** is waiting for us!", "On the **Map**, tap its glowing **Teleport** button and I'll go.",
+                GL("stay", listOf("The **${stayTo?.name?.removePrefix("The ")}** is waiting for us!", "Open the **Map**, tap its glowing **Teleport** button, and I'll go there.",
                     "→ Tap the **${place.name.removePrefix("The ")}** sign to open the Map."),
                     if (stayTo != null && stayTo.id != place.id && !gSeen("stay") && !decorate && !menuOpen) pad(guideSpots["plaque"]) else null, Alignment.TopStart),
                 GL("walk", Tutorial.walkLines(save.pouic, save.studyEqual), if (walkLesson) pad(guideSpots["steps"]) else null, Alignment.TopCenter,
@@ -1196,9 +1196,9 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                 // The way out for players who cannot walk now; it says only what is true here.
                                 Text(rich(when {
-                                    studyAt == null -> "Can't go for a walk right now? **Study** with Gogo instead!"
-                                    studyHere -> "Can't go for a walk right now? **Study** here to wake the **magic circle**."
-                                    else -> "Can't go for a walk right now? **Study** in the **${studyAt.name.removePrefix("The ")}** to wake its **magic circle**."
+                                    studyAt == null -> "Can't go for a walk now? You can **Study** with me instead!"
+                                    studyHere -> "Can't go for a walk now? **Study** here with me to wake the **magic circle**."
+                                    else -> "Can't go for a walk now? **Study** with me in the **${studyAt.name.removePrefix("The ")}** to wake its **magic circle**."
                                 }, Kit.Cream), fontSize = tsp(15), lineHeight = tsp(19), modifier = Modifier.weight(1f))
                                 Spacer(Modifier.width(8.dp))
                                 ScrollButton(if (studyHere) "Study here" else "Go there", main = false) {
@@ -1206,17 +1206,17 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                                     when {
                                         !studyHere && studyAt != null -> teleport(studyAt)
                                         deskHere -> panel = "study"
-                                        else -> toast = "Put your phone down: Gogo will start studying."
+                                        else -> toast = "Put your phone down and I'll start studying."
                                     }
                                 }
                             }
                         }
                     }),
                 // First time something is queued: spotlight on the Building chip (Raphael, 2026-12-18).
-                GL("craftwhen", listOf("**Walking** and **Studying** build your furniture!", "→ Put your phone down, or go for a walk."),
+                GL("craftwhen", listOf("Your **walks** and my **Study** build furniture!", "→ Put your phone down, or go for a walk."),
                     if (save.crafting != null && tut >= Tutorial.DONE && !gSeen("craftwhen") && !decorate && !menuOpen && panel == "") pad(guideSpots["building"]) else null,
                     Alignment.CenterStart),
-                GL("deskgo", listOf("I made my **study desk**!", "→ Open the menu to place it."),
+                GL("deskgo", listOf("I made my **study desk**! It only took three tries.", "→ Open the menu to place it."),
                     if (deskReady && !gSeen("deskplace") && !menuOpen && !decorate) pad(guideSpots["menutab"]) else null, Alignment.CenterStart),
                 GL("deskgo2", listOf("→ Tap Decorate."),
                     if (deskReady && !gSeen("deskplace") && menuOpen && !decorate) pad(guideSpots["decorate"]) else null, Alignment.CenterStart),
@@ -1224,19 +1224,19 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                     if (deskReady && !gSeen("deskplace") && decorate) deskSlotHole else null, Alignment.TopStart, oval = true),
                 // The list always holds three goals (a new one replaces each one collected); the 3rd collected in a day
                 // gives the gift box (Goals.collect).
-                GL("list", listOf("My **To-Go List** always has three goals.", "Finish three in one day and I'll give you a **gift box**!", "→ Open the list."),
+                GL("list", listOf("There are always three goals on my **To-Go List**.", "Finish all three in one day, and I'll give you a **gift box**!", "→ Open my list."),
                     if (!decorate && !gSeen("list")) pad(guideSpots["list"]) else null, Alignment.CenterStart),
-                GL("menu", listOf("My **menu** is rolled up in here.", "→ Tap the roll to open it."),
+                GL("menu", listOf("I've rolled up my **menu** in here.", "→ Tap the roll to open it."),
                     if (!decorate && gSeen("list") && !gSeen("menu") && !menuOpen) pad(guideSpots["menutab"]) else null, Alignment.CenterStart),
-                GL("map", listOf("The **Map** shows our **ley lines**. I can **teleport** from it!", "→ Tap the Map."),
+                GL("map", listOf("The **Map** shows our **ley lines**, and I can **teleport** from there!", "→ Tap the Map."),
                     if (!decorate && menuOpen && gSeen("menu") && !gSeen("map")) pad(guideSpots["map"]) else null, Alignment.CenterStart),
-                GL("decorate", listOf("**Decorate** places furniture in my **Atelier**.", "→ Tap Decorate."),
+                GL("decorate", listOf("I can place furniture in my **Atelier** with **Decorate**.", "→ Tap Decorate."),
                     if (!decorate && menuOpen && gSeen("map") && !gSeen("decorate")) pad(guideSpots["decorate"]) else null, Alignment.CenterStart),
-                GL("desk", listOf("My **study desk** starts a **Study** of 5 to 60 minutes.", "→ Tap the desk."),
+                GL("desk", listOf("My **study desk** lets me start a **Study** for 5 to 60 minutes.", "→ Tap the desk."),
                     if (!decorate && !gSeen("desk") && !menuOpen) deskHole else null, Alignment.TopStart, oval = true),
                 // The Critter Pen (starter rush, 2026-12-18): taught once the tour is done, or as soon as a critter waits there.
-                GL("pen0", listOf("I have a surprise for you!", "Little creatures called **critters** came to live near my Atelier.",
-                    "They live in my **Critter Pen**. This button opens it, any time.", "→ Tap the Pen."),
+                GL("pen0", listOf("I have a surprise for you!", "Little creatures called **critters** have come to live near my Atelier.",
+                    "They live in my **Critter Pen**. You can open it with this button any time.", "→ Tap the Pen."),
                     if (!decorate && !menuOpen && !gSeen("pen") && (gSeen("decorate") || save.critterCount() > 0)) pad(guideSpots["penbtn"]) else null, Alignment.TopStart),
             )
             // A NEW lesson waits for: no Study, the end of the quiet beat, no snack bubble. The one already on screen stays.
@@ -1296,9 +1296,9 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                     if (!save.p.getBoolean("mapHelp", false)) {
                         save.p.edit().putBoolean("mapHelp", true).apply()
                         notice = listOf(
-                            "The green **ley line** grows toward **${World.next(save.points)?.name ?: "new places"}**.",
-                            "**Walks** and **Study** give **Ley energy**: it makes the line grow!",
-                            "→ Walk or study to reach it.",
+                            "Our green **ley line** is growing toward **${World.next(save.points)?.name ?: "new places"}**.",
+                            "Your **walks** and my **Study** give me **Ley energy**, which makes the line grow!",
+                            "→ Walk or **Study** to help me reach it.",
                         )
                     } else if (save.tutorial >= Tutorial.DONE && stayId == null && !save.p.getBoolean("locHelp", false)) {
                         // Taught the first time the map opens after the tutorial: one window. Not on the Stay-here path:
@@ -1306,15 +1306,15 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                         // to Mouhtsue instead (Raphael ended up in the Lantern Grove, 2026-12-16). It comes the next time.
                         save.p.edit().putBoolean("locHelp", true).apply()
                         notice = listOf(
-                            "Each **town** has several **places** to restore.",
-                            "I can **teleport** to every open place, for free!",
+                            "Every **town** has several **places** for us to restore.",
+                            "I can **teleport** to any open place for free!",
                             "→ Tap a town to see its places.",
                         )
                     }
                 }
                 MapScreen(save, place, onTeleport = { teleport(it) }, focus = stayId?.let { Places.byId(it) }?.let { World.locOf(it) }, glowScene = stayId,
                 cinematic = cine, onCinematicDone = { cineDone = true },
-                onDestination = { id -> save.destination = id; changed(); toast = "Walks now go to ${World.loc(id)?.name}." }) { panel = "" }
+                onDestination = { id -> save.destination = id; changed(); toast = "Our walks now head to ${World.loc(id)?.name}." }) { panel = "" }
             }
             panel == "craft" -> CraftPanel(save, ver, spot = { id -> if (id == "study_desk") Modifier.spot("deskMake") else Modifier }, onCraft = { r ->
                 Game.craft(save, r).also { ok ->
@@ -1364,7 +1364,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                         }
                     },
                     onGo = { go -> panel = when (go) {
-                        Goals.Go.WALK -> "walk"; Goals.Go.STUDY -> if (place.slots.any { save.placed(it.id) == "study_desk" }) "study" else { toast = "Put your phone down: Gogo starts studying."; "" }; Goals.Go.CRAFT -> "craft"; Goals.Go.MAP -> "map"
+                        Goals.Go.WALK -> "walk"; Goals.Go.STUDY -> if (place.slots.any { save.placed(it.id) == "study_desk" }) "study" else { toast = "Put your phone down and I'll start studying."; "" }; Goals.Go.CRAFT -> "craft"; Goals.Go.MAP -> "map"
                         Goals.Go.DECORATE -> { startDecorate(); "" }
                         Goals.Go.SEARCH -> { Game.sensable(save).firstOrNull()?.let { if (it.place.id != place.id) teleport(it.place) }; "" }
                     } }, deskPlaced = Places.ATELIER.slots.any { save.placed(it.id) == "study_desk" }, deskBuilding = save.crafting == "study_desk") { panel = "" }
@@ -1391,7 +1391,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         // ---- Desk lesson in the craft panel: the desk's Craft button lit (first time, desk not built yet).
         if (panel == "craft" && !gSeen("deskmake") && !save.made("study_desk") && save.crafting != "study_desk" && guideSpots["deskMake"] != null) {
             androidx.compose.runtime.key("deskmake") {
-                GuideLesson(listOf("Gogo needs a **study desk**.", "→ Tap Craft."), pad2(guideSpots["deskMake"]), Alignment.TopStart, oval = false) {}
+                GuideLesson(listOf("I need a **study desk**. Writing on my knees hurts!", "→ Tap Craft."), pad2(guideSpots["deskMake"]), Alignment.TopStart, oval = false) {}
             }
         }
 

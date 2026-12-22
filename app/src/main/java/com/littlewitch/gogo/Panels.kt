@@ -290,7 +290,7 @@ fun AlbumPanel(save: Save, onClose: () -> Unit) {
         // Counts on the tabs: the completionist's first question is "how many are left?".
         FileTabs(cells.map { (k, list) -> FileTab(k, "${labels[k]} ${list.count { it.has }}/${list.size}") }, tab, { tab = it; hint = null })
         Spacer(Modifier.height(6.dp))
-        Body(hint ?: "Tap a **???** to see how to get it.", center = true, size = 14, modifier = Modifier.fillMaxWidth())
+        Body(hint ?: "Tap a **???** and I'll show you how to get it.", center = true, size = 14, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(6.dp))
         cells.getValue(tab).chunked(6).forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
