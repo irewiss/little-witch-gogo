@@ -278,7 +278,7 @@ object KamonScript {
         // ======================================================================== 7. The player runs out (the choice)
         PStep.Reel(2600, listOf(
             Cue.Loop(0, "shield", null, fadeMs = 500), Cue.Music(0, R.raw.kds_mus_fight, 0.3f, 900), Cue.Red(0, 0.8f),
-            Cue.Shot(0, "kamon_05", Cam(0.685f, 0.2f, 1.58f), Cam(0.685f, 0.42f, 1.58f), 5000, Move.SOFT, fadeMs = 500, fx = setOf(Fx.ROOF, Fx.EMBERS)),
+            Cue.Shot(0, "kamon_05", Cam(0.685f, 0.18f, 1.58f), Cam(0.685f, 0.3f, 1.58f), 5000, Move.SOFT, fadeMs = 500, fx = setOf(Fx.ROOF, Fx.EMBERS)),
             Cue.Loop(0, "wind", R.raw.pro_amb_wind, WIND, 600))),
         n("The roof is gone. Red light falls on the floor, on the files, and on Gogo's parents."),
         PStep.Choice("run", listOf("Stay inside, like she told you.", "Run to her.")),

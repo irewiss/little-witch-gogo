@@ -236,7 +236,7 @@ private fun DrawScope.drawTower(lit: ImageBitmap, dark: ImageBitmap?, cam: Cam, 
             val up = ((now - rings[n - 1]) / 350f).coerceIn(0f, 1f)
             val below = if (n > 1) RINGS[n - 2][1] else 625f
             val top = below + (RINGS[n - 1][1] - below) * up
-            clipRect(1031f - 13f, top, 1031f + 13f, 628f) { whole(lit, a) }
+            clipRect(1031f - 4f, top, 1031f + 4f, 628f) { whole(lit, a) }
             drawRect(Brush.horizontalGradient(0f to Color(0x00FF2030), 0.5f to Color(0xFFFF6058).copy(alpha = 0.5f * a), 1f to Color(0x00FF2030), startX = 1031f - 26f, endX = 1031f + 26f),
                 Offset(1031f - 26f, top), Size(52f, 628f - top), blendMode = BlendMode.Screen)
         }
