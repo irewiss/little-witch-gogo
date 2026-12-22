@@ -21,7 +21,7 @@ import java.io.IOException
 import java.io.InputStream
 
 /**
- * PROTOTYPE (2026-12-22): "Kamon under the ash". Gogo clears the ash with the light of her green eye and pulls the red
+ * PROTOTYPE (2026-12-22): "Kamon under the ash". Gogo clears the ash with a beam of ley energy from her hand and pulls the red
  * crystals out of the ley line. It has its own icon, so it can be tested alone, and it never touches the game's save.
  *
  * The scene is the same WebGL page as the browser version Raphael approved: its files are in assets/ash. They are read
