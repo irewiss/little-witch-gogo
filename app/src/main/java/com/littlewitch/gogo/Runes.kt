@@ -12,31 +12,9 @@ import kotlin.random.Random
 
 /**
  * Waking a magic circle (Raphael, 2026-12-15): once Study has charged it, the player taps the circle and a full-screen
- * star puzzle opens ([CirclePuzzle]); each Scene's pattern below becomes its constellation (sockets = 8 spots on a ring)
- * and the player links the stars along its faint lines.
+ * star puzzle opens ([CirclePuzzle]): each Scene's circle is a real constellation with its own signal puzzle.
  */
 object Runes {
-    /** Sockets on the slab, clockwise from the top: 0 top, 1 upper right, 2 right, 3 lower right, 4 bottom, 5 lower left, 6 left, 7 upper left. */
-    private val TRIANGLE = listOf(0, 3, 5, 0)
-    private val SQUARE = listOf(0, 2, 4, 6, 0)
-    private val STAR = listOf(0, 3, 6, 2, 5, 0)
-    private val HEXAGON = listOf(0, 1, 3, 4, 5, 7, 0)
-    private val WOVEN = listOf(0, 4, 1, 5, 3, 7, 0)
-    private val OCTAGRAM = listOf(0, 3, 6, 1, 4, 7, 2, 5, 0)
-    private val LIBRARY = listOf(0, 2, 4, 6, 1, 3, 5, 7, 0)
-
-    /** The order to join sockets in; it ends where it began. Easy to hard: triangle, square, star, hexagon, woven, {8/3}, the Library's own. */
-    fun pattern(placeId: String): List<Int> = when (placeId) {
-        "atelier" -> TRIANGLE
-        "cave" -> SQUARE
-        "observatory" -> STAR
-        "tea_garden" -> HEXAGON
-        "grove" -> WOVEN
-        "red_ruins" -> OCTAGRAM
-        "grand_library" -> LIBRARY
-        else -> SQUARE
-    }
-
     /** Placeholder dust over a Scene that has not been woken yet, until Raphael's dusty paintings arrive.
      *  [amount] 1 = dusty, 0 = clean; in between the motes fly away from the circle. */
     fun DrawScope.drawDust(layout: SceneLayout, place: Place, amount: Float, t: Float) {
