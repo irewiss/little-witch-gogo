@@ -133,8 +133,8 @@ private object Kamon {
         Spot("lanternC", Offset(838f, 437f), Offset(866f, 312f), "Light"),
         Spot("statue", Offset(282f, 432f), Offset(293f, 365f), "Look"),
     )
-    /** Gogo's height in map units where she stands: about 46 at the bottom edge, 24 at the gate. */
-    fun height(y: Float) = (24f + (y - 320f) * (22f / 130f)).coerceIn(17f, 50f)
+    /** Gogo's height in map units where she stands: about 57 at the bottom edge, 30 at the gate. */
+    fun height(y: Float) = (30f + (y - 320f) * (27f / 130f)).coerceIn(21f, 62f)
 }
 
 private fun inside(poly: List<Offset>, p: Offset): Boolean {
@@ -188,8 +188,8 @@ fun ExploreScreen(demo: Boolean) {
     var cam by remember { mutableStateOf(Offset(150f, 380f)) }
     val ash = remember { List(70) { floatArrayOf((it * 97 % 900).toFloat(), (it * 53 % 450).toFloat(), 0.4f + (it % 7) / 7f, (it % 5).toFloat()) } }
 
-    // Screen scale: the view shows 52 % of the painting's height (a closer camera than the map's full view).
-    fun scale() = screen.height / (450f * 0.52f)
+    // Screen scale: the view shows 48 % of the painting's height (a closer camera than the map's full view).
+    fun scale() = screen.height / (450f * 0.48f)
     fun toMap(s: Offset): Offset { val k = scale(); return Offset((s.x - screen.width / 2f) / k + cam.x, (s.y - screen.height / 2f) / k + cam.y) }
     fun near(s: Spot) = hypot(pos.x - s.stand.x, (pos.y - s.stand.y) * 2f) < 26f
     val allLit = { spots.filter { it.id.startsWith("lantern") }.all { it.lit } }
@@ -227,7 +227,8 @@ fun ExploreScreen(demo: Boolean) {
         var last = 0L
         while (true) {
             withFrameNanos { now ->
-                val dt = if (last == 0L) 0f else min(0.05f, (now - last) / 1e9f)
+                // The filmed demo steps a fixed 1/15 s per drawn frame, so a slow build machine still gives an even GIF.
+                val dt = if (demo) 1f / 15f else if (last == 0L) 0f else min(0.05f, (now - last) / 1e9f)
                 last = now
                 time += dt
                 if (solvedT >= 0f) solvedT += dt
@@ -265,7 +266,7 @@ fun ExploreScreen(demo: Boolean) {
                     } else dir = d / len
                 }
                 // Speed in map units per second, scaled with her size: further away, slower on screen.
-                val speed = 62f * Kamon.height(pos.y) / 46f
+                val speed = 62f * Kamon.height(pos.y) / 57f
                 moving = dir != Offset.Zero && cheerT < 0f
                 if (moving) {
                     // Depth moves look slower than side moves (the floor is foreshortened): vertical speed x 0.6.

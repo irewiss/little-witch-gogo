@@ -199,9 +199,13 @@ fi
 section explore
 if ! $SKIP; then
   command adb shell am force-stop $PKG
+  # Filming starts first; the demo steps 1/15 s per drawn frame, so every recorded frame is one GIF frame.
+  command adb shell screenrecord --time-limit 175 --size 1280x576 --bit-rate 8000000 /sdcard/explore.mp4 &
+  REC=$!
+  command sleep 2
   command adb shell am start -n $PKG/.ExploreActivity --ez demo true
-  command sleep 12
-  command adb shell screenrecord --time-limit 60 --size 1280x576 --bit-rate 8000000 /sdcard/explore.mp4 || true
+  wait $REC || true
+  command sleep 2
   command adb pull /sdcard/explore.mp4 screens/explore.mp4 || true
   # Fallback if the emulator cannot encode video: a still every few seconds.
   if [ ! -s screens/explore.mp4 ]; then
