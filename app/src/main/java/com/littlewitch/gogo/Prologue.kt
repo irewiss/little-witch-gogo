@@ -123,15 +123,26 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.random.Random
 
-/** Where the prologue stands between launches: its save point, and whether it is over. */
+/** A visual-novel story: its steps, and the name its save point goes by. */
+class Story(val key: String, val steps: List<PStep>) {
+    companion object {
+        /** The start of the game: the prologue, then Kamon up to the dragon's spell. */
+        val OPENING = Story("gogo_prologue", PrologueScript.steps + KamonScript.steps)
+        /** Kamon alone (the "Gogo Dragon" icon): its own save point, so the game's save is never touched. */
+        val KAMON = Story("gogo_kamon", KamonScript.steps)
+    }
+}
+
+/** Where a story stands between launches: its save point, and whether the opening is over. */
 object Prologue {
-    private fun prefs(ctx: Context) = ctx.applicationContext.getSharedPreferences("gogo_prologue", Context.MODE_PRIVATE)
+    private const val OPENING = "gogo_prologue"
+    private fun prefs(ctx: Context, key: String = OPENING) = ctx.applicationContext.getSharedPreferences(key, Context.MODE_PRIVATE)
 
     /** It plays once, on a fresh save (first launch or Start over), before the first-gameplay tutorial. */
     fun needed(ctx: Context): Boolean = !prefs(ctx).getBoolean("done", false) && Save(ctx).tutorial == Tutorial.INTRO
 
-    fun at(ctx: Context): Int = prefs(ctx).getInt("at", 0)
-    fun saveAt(ctx: Context, i: Int) = prefs(ctx).edit().putInt("at", i).apply()
+    fun at(ctx: Context, key: String): Int = prefs(ctx, key).getInt("at", 0)
+    fun saveAt(ctx: Context, key: String, i: Int) = prefs(ctx, key).edit().putInt("at", i).apply()
 
     /** The grey-bakery flash plays once only, even if the prologue resumes before it. */
     fun flashed(ctx: Context) = prefs(ctx).getBoolean("flashed", false)
@@ -145,9 +156,9 @@ object Prologue {
     }
 
     /** The furthest line ever read, kept through Start over: Skip only skips lines already read (VN standard). */
-    private fun readPrefs(ctx: Context) = ctx.applicationContext.getSharedPreferences("gogo_prologue_read", Context.MODE_PRIVATE)
-    fun maxRead(ctx: Context) = readPrefs(ctx).getInt("max", -1)
-    fun markRead(ctx: Context, i: Int) { if (i > maxRead(ctx)) readPrefs(ctx).edit().putInt("max", i).apply() }
+    private fun readPrefs(ctx: Context, key: String = OPENING) = ctx.applicationContext.getSharedPreferences("${key}_read", Context.MODE_PRIVATE)
+    fun maxRead(ctx: Context, key: String) = readPrefs(ctx, key).getInt("max", -1)
+    fun markRead(ctx: Context, key: String, i: Int) { if (i > maxRead(ctx, key)) readPrefs(ctx, key).edit().putInt("max", i).apply() }
 
     /** The VN settings: text speed (0 slow, 1 normal, 2 fast), music and sound volume (0..1). */
     fun speed(ctx: Context) = readPrefs(ctx).getInt("speed", 1)
@@ -164,11 +175,11 @@ object Prologue {
     fun reset(ctx: Context) = prefs(ctx).edit().clear().apply()
 
     /** The player's answer at a choice (-1 = not picked yet). Cleared with the rest on Start over. */
-    fun choice(ctx: Context, id: String) = prefs(ctx).getInt("choice_$id", -1)
-    fun setChoice(ctx: Context, id: String, v: Int) = prefs(ctx).edit().putInt("choice_$id", v).apply()
+    fun choice(ctx: Context, key: String, id: String) = prefs(ctx, key).getInt("choice_$id", -1)
+    fun setChoice(ctx: Context, key: String, id: String, v: Int) = prefs(ctx, key).edit().putInt("choice_$id", v).apply()
 
     /** A step as it plays: an [PStep.If] becomes its line or nothing. */
-    fun resolve(ctx: Context, s: PStep): PStep = if (s is PStep.If) { if (choice(ctx, s.id) == s.option) s.step else PStep.Wait(0) } else s
+    fun resolve(ctx: Context, key: String, s: PStep): PStep = if (s is PStep.If) { if (choice(ctx, key, s.id) == s.option) s.step else PStep.Wait(0) } else s
 }
 
 /** Baku's handwriting for the letter (Kalam, SIL Open Font License). */
@@ -191,7 +202,7 @@ private class ProAudio(private val ctx: Context, private val scope: CoroutineSco
     private val all = ArrayList<MediaPlayer>()
     private var paused = false
     private var n = 0
-    private val pool = SoundPool.Builder().setMaxStreams(6).setAudioAttributes(AudioAttributes.Builder()
+    private val pool = SoundPool.Builder().setMaxStreams(12).setAudioAttributes(AudioAttributes.Builder()
         .setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()).build()
     private val ids = HashMap<Int, Int>()
     /** Master volumes from the VN settings: the "music" key follows [musicK], everything else [soundK]. */
@@ -205,14 +216,17 @@ private class ProAudio(private val ctx: Context, private val scope: CoroutineSco
 
     init {
         listOf(R.raw.pro_sfx_stairs, R.raw.pro_sfx_door, R.raw.pro_sfx_shutter, R.raw.pro_sfx_paper_grab,
-            R.raw.pro_sfx_page, R.raw.pro_sfx_glass, R.raw.pro_sfx_breath, R.raw.pro_sfx_buzz_a, R.raw.pro_sfx_buzz_b, R.raw.pro_sfx_whoosh)
+            R.raw.pro_sfx_page, R.raw.pro_sfx_glass, R.raw.pro_sfx_breath, R.raw.pro_sfx_buzz_a, R.raw.pro_sfx_buzz_b, R.raw.pro_sfx_whoosh,
+            R.raw.kds_teleport, R.raw.kds_land, R.raw.kds_mat, R.raw.kds_wing, R.raw.kds_scrape, R.raw.kds_eye, R.raw.kds_roar, R.raw.kds_roof,
+            R.raw.kds_whip, R.raw.kds_impact, R.raw.kds_ring, R.raw.kds_beam)
             .forEach { ids[it] = pool.load(ctx.applicationContext, it, 1) }
     }
 
-    fun sfx(res: Int, vol: Float = 0.8f) {
+    /** [rate] changes the pitch too (0.5 to 2). */
+    fun sfx(res: Int, vol: Float = 0.8f, rate: Float = 1f) {
         val id = ids[res]
-        if (id == null) { Sfx.play(res, vol); return }
-        pool.play(id, vol * soundK, vol * soundK, 1, 0, 1f)
+        if (id == null) { Sfx.play(res, vol * soundK, rate); return }
+        pool.play(id, vol * soundK, vol * soundK, 1, 0, rate)
     }
 
     /** Sets [key] to [res] at [vol] over [fadeMs]; null fades it out. */
@@ -363,15 +377,16 @@ private fun typed(plain: String, spans: List<Span>, shown: Int): AnnotatedString
 /**
  * The prologue, over the game, after the title screen. It walks [PrologueScript.steps]; the player taps through the
  * lines (Auto / Skip / Log on the box frame, long press hides the box) and acts at the rune circle, the grey-bakery
- * search, the letter hand-over and the name. [onDone] runs once the real Atelier fades into the game.
+ * search, the letter hand-over and the name. [onDone] runs once the story has faded into the game.
+ * [story]: what to play (the opening, unless told otherwise); [from]: the step to start at (-1: the save point).
  */
 @Composable
-fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
+fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int = -1, onDone: () -> Unit) {
     val ctx = LocalContext.current
     val view = LocalView.current
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
-    val script = PrologueScript.steps
+    val script = story.steps
     val audio = remember { ProAudio(ctx, scope) }
     DisposableEffect(Unit) { onDispose { audio.release() } }
     LaunchedEffect(foreground) { if (foreground) audio.resume() else audio.pause() }
@@ -404,7 +419,26 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
     var panning by remember { mutableStateOf(false) }
     var fadeOut by remember { mutableFloatStateOf(0f) }
     var now by remember { mutableLongStateOf(0L) }
-    LaunchedEffect(Unit) { val t0 = withFrameMillis { it }; while (true) withFrameMillis { now = it - t0 } }
+    // The clock of every effect and camera move. It stands still while the game is in the background.
+    LaunchedEffect(Unit) { var last = withFrameMillis { it }; while (true) withFrameMillis { now += (it - last).coerceIn(0, 100); last = it } }
+
+    // ---- Kamon: camera, light, and the film clips ([PStep.Reel]). Everything is a function of [now], so nothing drifts.
+    var camera by remember { mutableStateOf<CamMove?>(null) }
+    var prevCamera by remember { mutableStateOf<CamMove?>(null) }
+    var quake by remember { mutableStateOf(Ramp.still(0f)) }
+    var red by remember { mutableStateOf(Ramp.still(0f)) }
+    var shine by remember { mutableStateOf(Ramp.still(0f)) }
+    var bars by remember { mutableStateOf(Ramp.still(0f)) }
+    var blaze by remember { mutableStateOf(Ramp.still(0f)) }
+    var flood by remember { mutableStateOf(Ramp.still(0f)) }
+    var light by remember { mutableStateOf<Light?>(null) }
+    val rings = remember { mutableStateListOf<Long>() }  // when each ring of the spell lit up
+    var towerDark by remember { mutableStateOf<ImageBitmap?>(null) }
+    var roofArt by remember { mutableStateOf<List<ImageBitmap>>(emptyList()) }
+    var bgSince by remember { mutableLongStateOf(0L) }  // when this picture came up
+    var blackJob by remember { mutableStateOf<Job?>(null) }
+    val pictures = remember { LinkedHashMap<String, List<ImageBitmap>>() }  // decoded ahead, so a cut never waits
+    var starsOpen by remember { mutableStateOf(false) }
 
     // ---- Script state.
     var stop by remember { mutableStateOf<PStep?>(null) }
@@ -416,7 +450,7 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
     val log = remember { mutableStateListOf<Pair<Boolean, String>>() }
     var runeGame by remember { mutableStateOf(false) }
     var stepAt by remember { mutableIntStateOf(0) }
-    var readMax by remember { mutableIntStateOf(Prologue.maxRead(ctx)) }
+    var readMax by remember { mutableIntStateOf(Prologue.maxRead(ctx, story.key)) }
     /** Rollback: the runner restarts at [jumpTo] when [runKey] changes. */
     var runKey by remember { mutableIntStateOf(0) }
     var jumpTo by remember { mutableIntStateOf(-1) }
@@ -436,13 +470,35 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
         if (name == null || faces.containsKey(name)) return
         scope.launch { withContext(Dispatchers.IO) { runCatching { loadAssetBitmap(ctx, "prologue/$name.webp") }.getOrNull() }?.let { faces[name] = it } }
     }
+    /** A painting, decoded once and kept for a while (Kamon's only: the game's own wide paintings are too big to keep). */
+    suspend fun picture(name: String): List<ImageBitmap> {
+        val imgs = pictures.remove(name) ?: loadBg(ctx, name)
+        if (imgs.isNotEmpty() && KAMON_ART.any { name.startsWith(it) }) {
+            pictures[name] = imgs  // the last one used goes last, the oldest leaves first
+            while (pictures.size > 8) pictures.remove(pictures.keys.first())
+        }
+        return imgs
+    }
+    /** Decodes the paintings of the next few steps in the background, each one once. */
+    val decoding = remember { HashSet<String>() }
+    fun prefetch(i: Int) {
+        val next = PrologueScript.images(script.subList((i + 1).coerceAtMost(script.size), (i + 9).coerceAtMost(script.size)))
+            .filter { n -> KAMON_ART.any { n.startsWith(it) } && n !in pictures }.take(4).filter { decoding.add(it) }
+        if (next.isNotEmpty()) scope.launch { next.forEach { picture(it); decoding.remove(it) } }
+    }
     suspend fun setBg(s: PStep.Bg, instant: Boolean) {
-        val imgs = loadBg(ctx, s.name)
+        val imgs = picture(s.name)
+        towerDark = if (Fx.TOWER in s.fx) picture("${s.name}_dark").firstOrNull() else null
+        if (Fx.ROOF in s.fx) roofArt = ROOF_ART.flatMap { picture(it) }
+        prevCamera = camera
+        bgSince = now
+        camera = s.cam?.let { CamMove(it, it, now, 0, Move.SOFT) }
         if (instant || s.fadeMs == 0) {
             prevBg = emptyList(); bg = imgs; bgName = s.name; bgStyle = s; bgIn.snapTo(1f); dim.snapTo(s.dim)
         } else {
-            prevBg = bg; prevName = bgName; bg = imgs; bgName = s.name; bgStyle = s
+            prevBg = bg; prevName = bgName
             bgIn.snapTo(0f)
+            bg = imgs; bgName = s.name; bgStyle = s
             scope.launch { dim.animateTo(s.dim, tween(s.fadeMs)) }
             scope.launch { bgIn.animateTo(1f, tween(s.fadeMs, easing = LinearEasing)); prevBg = emptyList() }
         }
@@ -463,6 +519,53 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
         }
     }
     fun shakeNow(px: Float, ms: Int) = scope.launch { shake.snapTo(px); shake.animateTo(0f, tween(ms)) }
+
+    /** The camera goes from where it is to [to]. */
+    fun look(to: Cam, ms: Int, move: Move) { camera = CamMove(camera?.at(now) ?: Cam(0.5f, 0.5f), to, now, ms, move) }
+    fun blackTo(to: Float, ms: Int) {
+        blackJob?.cancel()
+        if (ms <= 0) { black = to; return }
+        val from = black; val t0 = now
+        blackJob = scope.launch { while (now - t0 < ms) { black = from + (to - from) * (now - t0) / ms; withFrameMillis { } }; black = to }
+    }
+    /** One moment of a [PStep.Reel]. [instant]: only what stays after it (skipping, or coming back to a save point). */
+    suspend fun cue(c: Cue, instant: Boolean = false) {
+        fun ramp(r: Ramp, to: Float, ms: Int) = if (instant) Ramp.still(to) else r.to(to, now, ms)
+        when (c) {
+            is Cue.Shot -> { setBg(PStep.Bg(c.img, c.fadeMs, cam = c.from, fx = c.fx), instant); look(c.to, if (instant) 0 else c.ms, c.move) }
+            is Cue.Look -> look(c.to, if (instant) 0 else c.ms, c.move)
+            is Cue.Hit -> if (!instant) audio.sfx(c.res, c.vol, c.rate)
+            is Cue.Sound -> if (!instant) audio.once(c.res, c.vol)
+            is Cue.Music -> if (!instant || c.loop) audio.set("music", c.res, c.vol, if (instant) 300 else c.fadeMs, loop = c.loop)
+            is Cue.Loop -> audio.set(c.key, c.res, c.vol, if (instant) 300 else c.fadeMs)
+            is Cue.Jolt -> if (!instant) { if (c.dp > 0f) shakeNow(with(density) { c.dp.dp.toPx() }, c.ms); if (c.buzz > 0) buzz(ctx, c.buzz, c.amp) }
+            is Cue.Quake -> quake = ramp(quake, c.to, c.ms)
+            is Cue.Flash -> if (!instant) light = Light(Color(c.color), c.alpha, now, c.ms)
+            is Cue.Red -> red = ramp(red, c.to, c.ms)
+            is Cue.Black -> blackTo(c.to, if (instant) 0 else c.ms)
+            is Cue.Shine -> shine = ramp(shine, c.to, c.ms)
+            is Cue.Ring -> if (!instant) rings.add(now)
+            is Cue.Blaze -> blaze = ramp(blaze, 1f, c.ms)
+            is Cue.Flood -> flood = ramp(flood, 1f, c.ms)
+            is Cue.Silence -> { shake.snapTo(0f); audio.silence() }
+        }
+    }
+    /** Plays a film clip: its paintings are decoded first, then every cue falls on its own moment. */
+    suspend fun reel(r: PStep.Reel) {
+        speaker = null
+        val cues = r.cues.sortedBy { it.at }
+        rings.clear(); blaze = Ramp.still(0f); flood = Ramp.still(0f)
+        if (r.bars) bars = bars.to(1f, now, 450)
+        PrologueScript.images(listOf(r)).forEach { picture(it) }
+        val t0 = now
+        var i = 0
+        while (true) {
+            val t = now - t0
+            while (i < cues.size && cues[i].at <= t) cue(cues[i++])
+            if (t >= r.ms) break
+            withFrameMillis { }
+        }
+    }
 
     /** The one-off grey-bakery flash under "I'm going, I'm gooone!" (0.3 s full, 0.5 s fade, wind, fire and oven cut). */
     suspend fun flash() {
@@ -614,18 +717,38 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
 
     // ---- The runner. It restarts (runKey) when the player goes back a line.
     LaunchedEffect(runKey) {
-        val start = (if (jumpTo >= 0) jumpTo else Prologue.at(ctx)).coerceIn(0, script.lastIndex)
+        val start = (if (jumpTo >= 0) jumpTo else if (from >= 0 && runKey == 0) from else Prologue.at(ctx, story.key)).coerceIn(0, script.lastIndex)
         val rollback = jumpTo >= 0
         jumpTo = -1
-        stop = null; skipping = false; glass = null; flashA = 0f; panning = false; black = 0f
+        stop = null; skipping = false; glass = null; flashA = 0f; panning = false; blackTo(0f, 0)
+        quake = Ramp.still(0f); red = Ramp.still(0f); shine = Ramp.still(0f); bars = Ramp.still(0f); blaze = Ramp.still(0f); flood = Ramp.still(0f)
+        light = null; rings.clear(); starsOpen = false
         // Rebuild the picture and the sound from every state step before [start] (resume, or a rollback).
         var music: PStep.Music? = null
         val loops = LinkedHashMap<String, PStep.Loop>()
         var lastBg: PStep.Bg? = null
         var l: String? = null; var r: String? = null; var dr = 0f; var exited = false
+        var cam: Cam? = null; var blk = 0f
         for (j in 0 until start) {
-            when (val s = Prologue.resolve(ctx, script[j])) {
-                is PStep.Bg -> { lastBg = s; exited = false }
+            when (val s = Prologue.resolve(ctx, story.key, script[j])) {
+                is PStep.Bg -> { lastBg = s; exited = false; cam = s.cam }
+                is PStep.Look -> cam = s.to
+                is PStep.Red -> red = Ramp.still(s.to)
+                is PStep.Quake -> quake = Ramp.still(s.to)
+                is PStep.Shine -> shine = Ramp.still(s.to)
+                is PStep.FadeIn -> blk = 0f
+                is PStep.Reel -> for (c in s.cues.sortedBy { it.at }) when (c) {
+                    is Cue.Shot -> { lastBg = PStep.Bg(c.img, fx = c.fx, cam = c.to); exited = false; cam = c.to }
+                    is Cue.Look -> cam = c.to
+                    is Cue.Music -> music = PStep.Music(if (c.loop) c.res else null, c.vol)
+                    is Cue.Loop -> loops[c.key] = PStep.Loop(c.key, c.res, c.vol)
+                    is Cue.Silence -> { music = null; loops.clear() }
+                    is Cue.Red -> red = Ramp.still(c.to)
+                    is Cue.Quake -> quake = Ramp.still(c.to)
+                    is Cue.Shine -> shine = Ramp.still(c.to)
+                    is Cue.Black -> blk = c.to
+                    else -> {}
+                }
                 is PStep.Music -> music = s
                 is PStep.Loop -> loops[s.key] = s
                 is PStep.Stage -> { l = s.left; r = s.right }
@@ -640,6 +763,8 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
             drain.snapTo(dr)
             val lb = lastBg
             if (lb != null) { setBg(lb, true); if (exited) dim.snapTo(0f) }
+            cam?.let { look(it, 0, Move.SOFT) }
+            blackTo(blk, 0)
             setSlot(true, l, true); setSlot(false, r, true)
             val m = music
             if (m?.res != null) audio.set("music", m.res, m.vol, if (rollback) 400 else 1500) else audio.set("music", null, fadeMs = 400)
@@ -650,17 +775,29 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
         var i = start
         while (i < script.size) {
             stepAt = i
-            when (val s = Prologue.resolve(ctx, script[i])) {
+            prefetch(i)
+            when (val s = Prologue.resolve(ctx, story.key, script[i])) {
                 is PStep.Bg -> setBg(s, skipping)
                 is PStep.Music -> audio.set("music", s.res, s.vol, if (skipping) 300 else s.fadeMs)
                 is PStep.Loop -> audio.set(s.key, s.res, s.vol, if (skipping) 300 else s.fadeMs)
                 is PStep.Stage -> { setSlot(true, s.left, skipping); setSlot(false, s.right, skipping) }
                 is PStep.Drain -> if (skipping) drain.snapTo(s.to) else scope.launch { drain.animateTo(s.to, tween(s.ms)) }
+                is PStep.Look -> look(s.to, if (skipping) 0 else s.ms, s.move)
+                is PStep.Red -> red = red.to(s.to, now, if (skipping) 0 else s.ms)
+                is PStep.Quake -> quake = quake.to(s.to, now, if (skipping) 0 else s.ms)
+                is PStep.Shine -> shine = shine.to(s.to, now, if (skipping) 0 else s.ms)
+                is PStep.Mark -> {}
+                is PStep.Reel -> {
+                    if (skipping && i > readMax) skipping = false  // Skip never passes a clip not seen yet
+                    if (skipping) s.cues.sortedBy { it.at }.forEach { cue(it, true) }
+                    else { reel(s); Prologue.markRead(ctx, story.key, i); if (i > readMax) readMax = i }
+                }
                 is PStep.Sfx -> if (!skipping) audio.sfx(s.res, s.vol)
                 is PStep.Sound -> if (!skipping) audio.once(s.res, s.vol)
                 is PStep.Wait -> if (!skipping) delay(s.ms)
                 is PStep.Cinematic -> if (skipping) audio.set("music", null, fadeMs = 300) else cinematic()
-                is PStep.FadeIn -> if (skipping) black = 0f else {
+                is PStep.FadeIn -> if (skipping) blackTo(0f, 0) else {
+                    blackJob?.cancel()
                     val steps = max(1, s.ms / 30)
                     for (k in 1..steps) { delay(30); black = 1f - k / steps.toFloat() }
                     black = 0f
@@ -671,15 +808,16 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
                     cardA.snapTo(0f); cardA.animateTo(1f, tween(700)); delay(1700); cardA.animateTo(0f, tween(700)); card = null
                 }
                 is PStep.Exit -> if (skipping) { setSlot(true, null, true); dim.snapTo(0f) } else exitAndShutters()
-                is PStep.Breakdown -> { skipping = false; Prologue.saveAt(ctx, i); breakdown() }
+                is PStep.Breakdown -> { skipping = false; Prologue.saveAt(ctx, story.key, i); breakdown() }
                 is PStep.Say -> {
                     if (s.face != null) setSlot(s.who == "Gogo", s.face, skipping)
                     speaker = s.who
+                    bars = bars.to(0f, now, 350)
                     if (skipping && i > readMax) skipping = false  // Skip never passes a line not read yet
                     if (skipping) log.add(false to parseItalics(withName(s.text)).first)
                     else {
-                        Prologue.markRead(ctx, i); if (i > readMax) readMax = i
-                        Prologue.saveAt(ctx, i)
+                        Prologue.markRead(ctx, story.key, i); if (i > readMax) readMax = i
+                        Prologue.saveAt(ctx, story.key, i)
                         drainTaps()
                         stop = s
                         if (s.loud) {
@@ -694,21 +832,22 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
                     speaker = null
                     if (skipping && i > readMax) skipping = false
                     if (skipping) log.add(false to s.text)
-                    else { Prologue.markRead(ctx, i); if (i > readMax) readMax = i; Prologue.saveAt(ctx, i); drainTaps(); stop = s; audio.sfx(R.raw.pro_sfx_page, 0.6f); go.receive(); stop = null }
+                    else { Prologue.markRead(ctx, story.key, i); if (i > readMax) readMax = i; Prologue.saveAt(ctx, story.key, i); drainTaps(); stop = s; audio.sfx(R.raw.pro_sfx_page, 0.6f); go.receive(); stop = null }
                 }
-                is PStep.Runes, is PStep.Search, is PStep.Give, is PStep.Name, is PStep.Choice, is PStep.Circle -> {
+                is PStep.Runes, is PStep.Search, is PStep.Give, is PStep.Name, is PStep.Choice, is PStep.Circle, is PStep.Touch, is PStep.Stars -> {
                     skipping = false; speaker = null
-                    Prologue.saveAt(ctx, i); drainTaps(); stop = s; go.receive(); stop = null
+                    bars = bars.to(0f, now, 350)
+                    Prologue.saveAt(ctx, story.key, i); drainTaps(); stop = s; go.receive(); stop = null
                 }
                 is PStep.If -> {}  // already resolved above
             }
             i++
         }
-        // Into the game: the real Atelier fades into the game's own dusty Atelier.
+        // Into the game: the last picture fades into the game's own dusty Atelier.
         stop = null; speaker = null
         audio.set("music", null, fadeMs = 1400); audio.set("wind", null, fadeMs = 1400)
         for (k in 1..30) { delay(40); fadeOut = k / 30f }
-        Prologue.finish(ctx)
+        if (story === Story.OPENING) Prologue.finish(ctx) else Prologue.saveAt(ctx, story.key, 0)
         onDone()
     }
     fun advance() { go.trySend(Unit) }
@@ -716,9 +855,10 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
     fun backTarget(): Int {
         var j = stepAt - 1
         while (j >= 0) {
-            when (Prologue.resolve(ctx, script[j])) {
+            when (Prologue.resolve(ctx, story.key, script[j])) {
                 is PStep.Say, is PStep.Letter -> return j
-                is PStep.Runes, is PStep.Search, is PStep.Give, is PStep.Name, is PStep.Choice, is PStep.Exit, is PStep.Breakdown, is PStep.Cinematic, is PStep.Circle -> return -1
+                is PStep.Runes, is PStep.Search, is PStep.Give, is PStep.Name, is PStep.Choice, is PStep.Exit, is PStep.Breakdown, is PStep.Cinematic, is PStep.Circle,
+                is PStep.Touch, is PStep.Stars, is PStep.Reel -> return -1
                 else -> j--
             }
         }
@@ -785,7 +925,6 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
 
     val backNow = rememberUpdatedState<() -> Unit>({ back(); Unit })
     val rnd = remember { Random(7) }
-    val shakeOff = if (shake.value > 0.5f) Offset((rnd.nextFloat() - 0.5f) * 2f * shake.value, (rnd.nextFloat() - 0.5f) * 2f * shake.value) else Offset.Zero
 
     Box(Modifier.fillMaxSize().graphicsLayer { alpha = 1f - fadeOut }.background(Color.Black)
         .pointerInput(Unit) { detectTapGestures(onLongPress = { if (stop is PStep.Say || stop is PStep.Letter) hidden = true }, onTap = { tapNow.value() }) }
@@ -796,12 +935,24 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
                 onDragEnd = { if (dx > 90.dp.toPx()) backNow.value() }) { _, d: Float -> dx += d }
         }) {
         // Background, stage and effects.
-        Canvas(Modifier.fillMaxSize().graphicsLayer { translationX = shakeOff.x; translationY = shakeOff.y; scaleX = 1.02f; scaleY = 1.02f }) {
+        Canvas(Modifier.fillMaxSize().graphicsLayer {
+            // The picture jumps around its place. It grows a little with the shake, so its edges never show.
+            val amp = max(shake.value, quake.at(now).dp.toPx())
+            if (amp > 0.5f) { translationX = (rnd.nextFloat() - 0.5f) * 2f * amp; translationY = (rnd.nextFloat() - 0.5f) * 2f * amp }
+            val grow = max(1.02f, 1f + 2.2f * amp / size.height.coerceAtLeast(1f))
+            scaleX = grow; scaleY = grow
+        }) {
             @Suppress("UNUSED_VARIABLE") val tick = now
-            val filter = filterFor(drain.value, dim.value)
+            val filter = redden(filterFor(drain.value, dim.value), red.at(now))
             fun solid(name: String, a: Float) { if (name == "white") drawRect(Color.White, alpha = a) }
-            if (prevBg.isNotEmpty()) drawCover(prevBg, 1f, filterFor(drain.value, if (prevName == "bg_bakery") dim.value else 0f)) else solid(prevName, 1f)
-            if (bg.isNotEmpty()) drawCover(bg, bgIn.value, filter, zoom = if (panning) 1.06f + 0.04f * pan.value else 1f, panY = if (panning) pan.value else 0.5f)
+            val pc = prevCamera; val cc = camera
+            val prevFilter = filterFor(drain.value, if (prevName == "bg_bakery") dim.value else 0f)
+            if (prevBg.isNotEmpty()) { if (pc != null) drawCam(prevBg, pc.alive(now), 1f, prevFilter) else drawCover(prevBg, 1f, prevFilter) } else solid(prevName, 1f)
+            if (bg.isNotEmpty() && cc != null) {
+                drawCam(bg, cc.alive(now), bgIn.value, filter)
+                drawFx(bgStyle.fx, bg.first(), cc.alive(now), now, now - bgSince, bgIn.value, shine.at(now), towerDark, roofArt, rings, blaze.at(now))
+            }
+            else if (bg.isNotEmpty()) drawCover(bg, bgIn.value, filter, zoom = if (panning) 1.06f + 0.04f * pan.value else 1f, panY = if (panning) pan.value else 0.5f)
             else solid(bgName, bgIn.value)
             if (flashA > 0f && grey.isNotEmpty()) drawCover(grey, flashA)
             // The screen "goes wrong" with each buzz: torn bands slide sideways, the colours split, scanlines.
@@ -827,6 +978,10 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
             if (bgStyle.ash) drawAsh(now)
             if (bgStyle.sparks) drawSparks(now)
             if (bgStyle.eyeGlow) drawEyeGlow(now)
+            if (Fx.ATELIER_CIRCLE in bgStyle.fx) {
+                val (c, k) = coverPoint(4344f, 1448f, size.width, size.height, 2330f, 1185f)
+                drawAtelierCircle(c, 690f * k, 140f * k, now, bgIn.value)
+            }
             // The stage: Gogo on the left, the other speaker on the right; whoever is not speaking is a little darker.
             fun slot(name: String?, inA: Float, cx: Float, dimmed: Boolean, dx: Float) {
                 val f = name?.let { faces[it] } ?: return
@@ -859,7 +1014,12 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
             slot(right, rightIn.value, 0.76f, gogoTalks, 0f)
             slot(left, leftIn.value, 0.25f, otherTalks, leftX.value)
             glass?.let { drawCover(listOf(it)) }
+            light?.let { drawLight(it, now) }
+            drawFlood(flood.at(now))
             if (black > 0f) drawRect(Color.Black, alpha = black)
+            // The cinema bars: nothing to tap while they are there.
+            val b = bars.at(now)
+            if (b > 0f) { val h = size.height * 0.075f * b; drawRect(Color.Black, Offset.Zero, Size(size.width, h)); drawRect(Color.Black, Offset(0f, size.height - h), Size(size.width, h)) }
         }
 
         // The player's actions.
@@ -878,6 +1038,17 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
                 advance()
             }
             is PStep.Circle -> CirclePuzzle { advance() }
+            is PStep.Touch, is PStep.Stars -> if (!starsOpen) {
+                val t = stop as? PStep.Touch; val st = stop as? PStep.Stars
+                TouchPoint(t?.prompt ?: st!!.prompt, now, target = { w, h ->
+                    val img = bg.firstOrNull(); val c = camera
+                    if (t?.gogo == true || img == null || c == null) Offset(w * 0.25f, h * 0.42f)
+                    else camPoint(c.alive(now), img.width.toFloat(), img.height.toFloat(), w, h, t?.x ?: st!!.x, t?.y ?: st!!.y)
+                }) {
+                    view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                    if (st != null) { audio.sfx(R.raw.sfx_found, 0.5f); starsOpen = true } else advance()
+                }
+            }
             else -> {}
         }
         if (curLetter != null && !hidden) LetterPage(curLetter) { letterReady = true }
@@ -924,7 +1095,7 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
         // Applies to every choice screen in the game, now and later.
         (stop as? PStep.Choice)?.let { c ->
             ChoiceBars(c.options) { k ->
-                Prologue.setChoice(ctx, c.id, k)
+                Prologue.setChoice(ctx, story.key, c.id, k)
                 log.add(true to c.options[k])
                 Sfx.play(R.raw.sfx_page1, 0.5f * audio.soundK); view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
                 advance()
@@ -942,6 +1113,7 @@ fun PrologueScreen(foreground: Boolean, onDone: () -> Unit) {
             onSpeed = { speed = it; Prologue.setSpeed(ctx, it) },
             onMusic = { audio.musicK = it; audio.refresh(); Music.setMaster(ctx, it) },
             onSound = { audio.soundK = it; audio.refresh(); Prologue.setSound(ctx, it) }) { showSettings = false }
+        (stop as? PStep.Stars)?.let { st -> if (starsOpen) CirclePuzzle(st.place, onClose = { starsOpen = false }) { starsOpen = false; advance() } }
         if (runeGame) CirclePuzzle("observatory", onClose = { runeGame = false }, signal = 0) {
             runeGame = false
             advance()
@@ -1032,6 +1204,22 @@ private fun DrawScope.drawPointer(c: Offset, r: Float, now: Long) {
     drawCircle(Brush.radialGradient(listOf(Color(0xFFFFE08A).copy(alpha = 0.28f), Color.Transparent), c, r), r, c)
 }
 
+
+/** One point of the picture to touch: the prompt, a pulsing pointer that follows the camera, and a generous target around it. */
+@Composable
+private fun TouchPoint(prompt: String, now: Long, target: (Float, Float) -> Offset, onTap: () -> Unit) {
+    val at = rememberUpdatedState(target)
+    val tap = rememberUpdatedState(onTap)
+    var done by remember { mutableStateOf(false) }
+    Box(Modifier.fillMaxSize()) {
+        Canvas(Modifier.fillMaxSize().pointerInput(Unit) {
+            detectTapGestures { p ->
+                if (!done && (p - at.value(size.width.toFloat(), size.height.toFloat())).getDistance() < 78.dp.toPx()) { done = true; tap.value() }
+            }
+        }) { drawPointer(target(size.width, size.height), 46.dp.toPx(), now) }
+        Prompt(prompt, Modifier.align(Alignment.TopCenter))
+    }
+}
 
 /** The dream circle: the prompt, a pulse on the circle; tapping the circle opens the rune mini-game. */
 @Composable
