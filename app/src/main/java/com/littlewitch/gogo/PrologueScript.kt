@@ -149,7 +149,7 @@ object PrologueScript {
         PStep.Stage("gogo_12", null),
         n("The shop smells of warm bread. Gogo sweeps the front step while Baku puts a second batch in the oven."),
         PStep.Sfx(R.raw.pro_sfx_door, 0.7f),
-        PStep.Stage("gogo_12", "amasu_04"),
+        PStep.Stage("gogo_12", "amasu_05"),
         n("Professor Amasu comes in, brushing blossom petals off his coat."),
         amasu("Good morning, Gogo. You look tired. Did you sleep?", "amasu_03"),
         g("I was at the Observatory before sunrise, to practise my teleportation.", "gogo_12"),
@@ -170,7 +170,7 @@ object PrologueScript {
         amasu("Now, can you tell me what's wrong with the magic circle?", "amasu_03"),
         g("It sputters, and white smoke comes out of the cracks along its runes. Then nothing happens at all.", "gogo_12"),
         // The crack: Gogo's own mind fighting back through Amasu's voice. Kamon theme out, eerie music in, colour drains.
-        PStep.Stage("gogo_01", "amasu_04"),
+        PStep.Stage("gogo_01", "amasu_05"),
         PStep.Music(R.raw.pro_music_cold, 0.55f, 2500),
         PStep.Loop("fire", null, fadeMs = 1800),
         PStep.Loop("oven", null, fadeMs = 1800),
