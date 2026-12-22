@@ -139,9 +139,10 @@ object Prologue {
 
     fun finish(ctx: Context) {
         prefs(ctx).edit().putBoolean("done", true).putInt("at", 0).apply()
-        // The old "intro" talk is replaced by the prologue: the tutorial goes straight to its first Study.
+        // The old "intro" talk is replaced by the prologue: the tutorial goes straight to the Atelier's constellation
+        // (2026-12-22: no tutorial Study any more; the ash scene plays first, see MainActivity.startAshIfNeeded).
         val s = Save(ctx)
-        if (s.tutorial == Tutorial.INTRO) s.tutorial = Tutorial.STUDY
+        if (s.tutorial == Tutorial.INTRO) s.tutorial = Tutorial.RUNES
     }
 
     /** The furthest line ever read, kept through Start over: Skip only skips lines already read (VN standard). */

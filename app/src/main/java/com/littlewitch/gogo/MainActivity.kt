@@ -33,11 +33,12 @@ class MainActivity : ComponentActivity() {
 
     /**
      * Chapter 1 order (Raphael, 2026-12-22): prologue, then the ash scene, then the Atelier's constellation (Tutorial).
-     * PLACEHOLDER (Raphael writes them): the walk to Kamon and the dragon fight will play here, before the ash scene.
+     * The walk to Kamon and the dragon fight play inside the prologue screen, before this (thread "Kamon sequence").
+     * The prologue moves the tutorial on to RUNES, so the test is "Atelier circle not done yet", not "tutorial at INTRO".
      */
     private fun startAshIfNeeded() {
         val s = Save(this)
-        if (s.tutorial != Tutorial.INTRO || s.ashDone || Prologue.up.value) return
+        if (s.tutorial >= Tutorial.DONE || s.circleDone(Places.ATELIER.id) || s.ashDone || Prologue.up.value) return
         ashUp.value = true
         startActivity(android.content.Intent(this, AshActivity::class.java).putExtra(AshActivity.EXTRA_STORY, true))
     }
