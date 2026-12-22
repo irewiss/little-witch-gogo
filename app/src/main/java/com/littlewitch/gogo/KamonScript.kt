@@ -33,7 +33,7 @@ object KamonScript {
         PStep.Bg("atelier", fadeMs = 900, dim = 0.25f, ash = true, fx = setOf(Fx.ATELIER_CIRCLE)),
         PStep.Loop("wind", R.raw.pro_amb_wind, WIND * 0.5f, 1500),
         PStep.Loop("hum", R.raw.kds_hum, 0.4f, 300),
-        PStep.Wait(1200),
+        PStep.Wait(2800),  // time to see the circle on the floor before the box covers it
         PStep.Loop("hum", R.raw.kds_hum, 0.06f, 3500),
         n("The circle hums once, low and steady. Then it goes quiet. It is awake."),
         PStep.Stage("gogo_11", null),
