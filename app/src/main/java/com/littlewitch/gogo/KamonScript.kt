@@ -29,12 +29,14 @@ object KamonScript {
     /** Hizan's magic is gold, Gogo's is blue. */
     private const val GOLD = 0xFFFFC45A
 
-    /** When each ring of the spell lights up, in ms after the spell starts. They sit on the low hits of the battle song
-     *  kds_mus_battle (0.0 s, 3.3 s, 5.7 s, 6.5 s, 9.4 s, 12.3 s), which starts with the spell.
+    /** When each ring of the spell lights up, in ms after the spell starts. (The song kds_mus_battle no longer plays under
+     *  them: it enters at SONG_IN.)
      *  Never closer than 600 ms: the last ones come fast, but the screen must never strobe. */
     private val RINGS = listOf(0, 1800, 3300, 4600, 5700, 6500, 7300, 8100, 8800, 9400)
     private const val SPELL_AT = 1200
     private const val SPELL_END = SPELL_AT + 12800
+    /** The battle song enters after the tenth ring (9.4 s) and its sound (about 1 s). */
+    private const val SONG_IN = 10400
 
     val steps: List<PStep> = listOf(
         // ======================================================================== 1. The Atelier (quiet, 1 out of 10)
@@ -389,8 +391,9 @@ object KamonScript {
         g("He's leaving..."),
         PStep.Reel(SPELL_END + 1300, listOf<Cue>(
             Cue.Shot(0, "fight_09", Cam(0.617f, 0.62f, 2.1f), Cam(0.617f, 0.6f, 2.0f), 3000, Move.LINEAR, fx = setOf(Fx.TOWER, Fx.EMBERS)),
-            // The battle song starts with the spell and plays, with no cut, until the beam lands (see "The dome"). It loops.
-            Cue.Music(SPELL_AT - 40, R.raw.kds_mus_battle, 0.8f, 30),
+            // The ten rings play alone (Raphael: the song under them hides the ring sounds). The battle song enters, with its first hit, once
+            // the tenth ring sound has died away, and plays with no cut until the beam lands (see "The dome"). It loops.
+            Cue.Music(SPELL_AT + SONG_IN, R.raw.kds_mus_battle, 0.8f, 30),
             // The camera climbs with the rings.
             Cue.Look(SPELL_AT + 1800, Cam(0.617f, 0.53f, 1.7f), 1600, Move.OUT),
             Cue.Look(SPELL_AT + 3600, Cam(0.6f, 0.46f, 1.4f), 2200, Move.OUT),
