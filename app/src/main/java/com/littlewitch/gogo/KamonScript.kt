@@ -403,9 +403,9 @@ object KamonScript {
             Cue.Sound(SPELL_END - 3750, R.raw.pro_sfx_cut, 0.8f),
             Cue.Look(SPELL_END - 2300, Cam(0.617f, 0.62f, 1.9f), 2300, Move.IN),
             // ...and stops. No sound, no movement. The whole spell is lit (the painting as it is), waiting.
-            // The ambience stops and the song drops under the dialogue; it never stops.
+            // The ambience stops and the song dips slightly under the dialogue; it never stops.
             Cue.Loop(SPELL_END, "rumble", null, fadeMs = 60), Cue.Loop(SPELL_END, "wind", null, fadeMs = 60), Cue.Loop(SPELL_END, "shield", null, fadeMs = 60),
-            Cue.Loop(SPELL_END, "heart", null, fadeMs = 60), Cue.Music(SPELL_END, R.raw.kds_mus_battle, 0.38f, 900), Cue.Quake(SPELL_END, 0f, 0),
+            Cue.Loop(SPELL_END, "heart", null, fadeMs = 60), Cue.Music(SPELL_END, R.raw.kds_mus_battle, 0.72f, 900), Cue.Quake(SPELL_END, 0f, 0),
             Cue.Shot(SPELL_END + 40, "fight_09", Cam(0.617f, 0.62f, 1.9f), Cam(0.617f, 0.62f, 1.9f), 0, fx = setOf(Fx.EMBERS)),
             Cue.Loop(SPELL_END + 700, "heart", R.raw.kds_heart, 0.9f, 300))
             + RINGS.mapIndexed { i, t -> Cue.Ring(SPELL_AT + t, i + 1) }
@@ -432,13 +432,13 @@ object KamonScript {
             Cue.Shot(1500, "fight_11", Cam(0.45f, 0.15f, 2.5f), Cam(0.5f, 0.42f, 2.2f), 1900, Move.SOFT, fx = setOf(Fx.GOLD, Fx.HAND)),
             Cue.Shine(1500, 1f, 900), Cue.Quake(1500, 4f, 500), Cue.Flash(1500, GOLD, 0.4f, 700),
             Cue.Hit(1500, R.raw.sfx_spell, 0.7f, 0.8f), Cue.Loop(1500, "shield", R.raw.kds_shield, 0.35f, 600),
-            Cue.Music(2200, R.raw.kds_mus_battle, 0.4f, 1000))),
+            Cue.Music(2200, R.raw.kds_mus_battle, 0.72f, 1000))),
         g("His magic... His magic is still in the ground!"),
         PStep.Reel(2300, listOf(
             Cue.Look(0, Cam(0.46f, 0.16f, 2f), 480, Move.OUT),
             Cue.Shot(560, "fight_12", Cam(0.46f, 0.86f, 2.6f), Cam(0.46f, 0.84f, 2.3f), 700, Move.OUT, fx = setOf(Fx.GOLD, Fx.PALM)),
             Cue.Look(1150, Cam(0.53f, 0.58f, 1.06f), 1000, Move.SOFT),
-            Cue.Music(500, R.raw.kds_mus_battle, 0.75f, 400),
+            Cue.Music(500, R.raw.kds_mus_battle, 0.85f, 400),
             Cue.Hit(520, R.raw.kds_impact, 1f, 1.1f), Cue.Flash(560, GOLD, 0.8f, 700), Cue.Jolt(560, 22f, 900, 300, 255), Cue.Quake(560, 6f, 200))),
         shout("HIZAN! PLEASE! ONE MORE TIME!"),
         // The gold runs into the ground, and the beam arrives.
