@@ -380,6 +380,7 @@ object PrologueScript {
         g("Do you want to help me fix the Ley Lines?", "gogo_11"),
         PStep.Choice("help", listOf("Do I have a choice?", "Of course! We'll fix it in no time, together!")),
         PStep.If("help", 0, g("Not really, no. But I don't think I can send you back to your world, so now that you're here... Please?", "gogo_13")),
+        g("Thank you! Let's start with the magic circle on the floor. If we draw its constellation, it will wake up.", "gogo_11"),
         // The Atelier's circle: turn the rings until the Ley Line runs straight to the centre.
         PStep.Circle,
     )

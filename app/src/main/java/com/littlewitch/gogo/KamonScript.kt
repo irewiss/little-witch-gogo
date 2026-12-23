@@ -44,7 +44,7 @@ object KamonScript {
         PStep.Loop("hum", R.raw.kds_hum, 0.4f, 300),
         PStep.Wait(2800),  // time to see the circle on the floor before the box covers it
         PStep.Loop("hum", R.raw.kds_hum, 0.06f, 3500),
-        n("The circle hums, low and steady. It doesn't sputter, and no smoke comes out of it."),
+        n("The magic circle hums, low and steady."),
         PStep.Stage("gogo_11", null),
         g("It worked... It really worked! We did it, {name}!", "gogo_11"),
         // Three moods, for the later affinity counter: warm, wants to leave, annoyed.
