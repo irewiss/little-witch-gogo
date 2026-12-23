@@ -295,10 +295,10 @@ object KamonScript {
         PStep.Loop("heart", R.raw.kds_heart, 0.6f, 800),
         PStep.Reel(5000, listOf(
             Cue.Shot(0, "fight_03", Cam(0.4f, 0.5f, 1.55f), Cam(0.4f, 0.2f, 1.45f), 2600, Move.SOFT, fx = setOf(Fx.EMBERS)),
-            Cue.Hit(300, R.raw.kds_wing, 0.35f, 0.95f), Cue.Jolt(720, 3f, 400, 60, 60),
-            Cue.Hit(1600, R.raw.kds_wing, 0.55f, 0.9f), Cue.Jolt(2020, 5f, 450, 90, 110),
-            Cue.Hit(2800, R.raw.kds_wing, 0.8f, 0.85f), Cue.Jolt(3220, 8f, 500, 120, 170),
-            Cue.Hit(3850, R.raw.kds_wing, 1f, 0.8f), Cue.Jolt(4270, 12f, 600, 180, 230))),
+            Cue.Hit(300, R.raw.kds_wing, 0.35f), Cue.Jolt(720, 3f, 400, 60, 60),
+            Cue.Hit(1600, R.raw.kds_wing, 0.55f), Cue.Jolt(2020, 5f, 450, 90, 110),
+            Cue.Hit(2800, R.raw.kds_wing, 0.8f), Cue.Jolt(3220, 8f, 500, 120, 170),
+            Cue.Hit(3850, R.raw.kds_wing, 1f), Cue.Jolt(4270, 12f, 600, 180, 230))),
         g("{name}... don't move."),
         PStep.Reel(620, listOf(
             Cue.Shot(0, "fight_04", Cam(0.36f, 0.8f, 1.8f), Cam(0.52f, 0.42f, 1.08f), 520, fx = setOf(Fx.EMBERS)),
@@ -314,11 +314,12 @@ object KamonScript {
         PStep.Mark("The dragon"),
         // In pieces first (a wing, the tails, an eye), each between two blacks. Then silence. Then all of him.
         PStep.Reel(13200, listOf(
-            // Only Raphael's "red crystal influence" sound plays over these close-ups, in one crescendo (2026-12-23): no heartbeat,
-            // wing, scrape or eye hits. It ends with the last black, then comes silence, then all of him.
+            // Raphael's "red crystal influence" sound (about 50% lower) plays over these close-ups in one crescendo, with one wing beat per close-up
+            // under it (2026-12-23): no heartbeat, scrape or eye hits. It ends with the last black, then comes silence, then all of him.
             Cue.Black(0, 1f), Cue.Quake(0, 0f), Cue.Music(0, null, fadeMs = 500), Cue.Loop(0, "heart", null, fadeMs = 300),  // the walk's music and the wing-beat heartbeat stop
-            Cue.Loop(0, "influence", R.raw.pro_sfx_influence_long, 0.04f, 300),
-            Cue.Loop(300, "influence", R.raw.pro_sfx_influence_long, 0.95f, 6000),
+            Cue.Loop(0, "influence", R.raw.pro_sfx_influence_long, 0.0195f, 300),
+            Cue.Loop(300, "influence", R.raw.pro_sfx_influence_long, 0.465f, 6000),
+            Cue.Hit(1200, R.raw.kds_wing, 0.39f), Cue.Hit(3100, R.raw.kds_wing, 0.47f), Cue.Hit(5000, R.raw.kds_wing, 0.55f),
             Cue.Shot(1200, "fight_05", Cam(0.1f, 0.24f, 2.7f), Cam(0.17f, 0.28f, 2.5f), 1000, Move.LINEAR), Cue.Black(1200, 0f),
             Cue.Black(2050, 1f, 120),
             Cue.Shot(3100, "fight_05", Cam(0.5f, 0.84f, 2.4f), Cam(0.68f, 0.8f, 2.4f), 1000, Move.LINEAR), Cue.Black(3100, 0f),
@@ -369,8 +370,9 @@ object KamonScript {
         // this sound in a crescendo, in place of the eye hits).
         PStep.Reel(7600, listOf(
             Cue.Music(0, null, fadeMs = 700), Cue.Loop(0, "shield", null, fadeMs = 700), Cue.Loop(0, "heart", R.raw.kds_heart, 0.9f, 600),
-            Cue.Loop(0, "influence", R.raw.pro_sfx_influence_long, 0.04f, 300),
-            Cue.Loop(400, "influence", R.raw.pro_sfx_influence_long, 0.95f, 6300),
+            Cue.Loop(0, "influence", R.raw.pro_sfx_influence_long, 0.0195f, 300),
+            Cue.Loop(400, "influence", R.raw.pro_sfx_influence_long, 0.465f, 6300),
+            Cue.Hit(600, R.raw.kds_wing, 0.39f), Cue.Hit(3000, R.raw.kds_wing, 0.47f), Cue.Hit(5000, R.raw.kds_wing, 0.55f),
             Cue.Loop(6700, "influence", null, fadeMs = 300),  // the sound is 7 s long: it ends before it could loop
             Cue.Shot(0, "fight_05", Cam(0.5f, 0.42f, 1f), Cam(0.52f, 0.42f, 1.12f), 3600, Move.LINEAR, fadeMs = 700, fx = setOf(Fx.EMBERS)),
             // First the head without a face, then both hands and their eyes.
@@ -384,8 +386,8 @@ object KamonScript {
         PStep.Mark("The spell"),
         PStep.Reel(3600, listOf(
             Cue.Loop(0, "heart", null, fadeMs = 300), Cue.Loop(0, "wind", R.raw.pro_amb_wind, WIND * 0.8f, 600),
-            Cue.Hit(0, R.raw.kds_wing, 1f, 0.8f), Cue.Jolt(420, 9f, 600, 120, 170), Cue.Black(300, 1f, 350),
-            Cue.Hit(1050, R.raw.kds_wing, 0.55f, 0.85f), Cue.Hit(2000, R.raw.kds_wing, 0.3f, 0.9f),
+            Cue.Hit(0, R.raw.kds_wing, 1f), Cue.Jolt(420, 9f, 600, 120, 170), Cue.Black(300, 1f, 350),
+            Cue.Hit(1300, R.raw.kds_wing, 0.55f), Cue.Hit(2500, R.raw.kds_wing, 0.3f),
             Cue.Shot(1500, "fight_09", Cam(0.617f, 0.58f, 1.55f), Cam(0.617f, 0.62f, 2.1f), 3400, Move.SOFT, fx = setOf(Fx.TOWER, Fx.EMBERS)),
             Cue.Black(1500, 0f, 700))),
         g("He's leaving..."),
@@ -491,7 +493,7 @@ object KamonScript {
         // The camera leaves her smile and finds what she has just seen. Then her face changes.
         PStep.Reel(7600, listOf(
             Cue.Look(0, Cam(0.59f, 0.3f, 1.3f), 4200, Move.SOFT), Cue.Music(1900, null, fadeMs = 2200),
-            Cue.Hit(2700, R.raw.kds_wing, 0.5f, 0.7f), Cue.Loop(2700, "rumble", R.raw.pro_amb_rumble, 0.3f, 2500), Cue.Quake(2700, 1f, 2000),
+            Cue.Hit(2700, R.raw.kds_wing, 0.5f), Cue.Loop(2700, "rumble", R.raw.pro_amb_rumble, 0.3f, 2500), Cue.Quake(2700, 1f, 2000),
             Cue.Shot(4500, "fight_17", Cam(0.59f, 0.3f, 1.3f), Cam(0.58f, 0.3f, 1.36f), 8000, Move.LINEAR, fadeMs = 1500, fx = setOf(Fx.GOLD, Fx.ARM_BACK)),
             Cue.Shine(4500, 0.9f, 2500))),
         g("I'm sorry, {name}."),
