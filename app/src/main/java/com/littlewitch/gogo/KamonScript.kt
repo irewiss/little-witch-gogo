@@ -198,7 +198,7 @@ object KamonScript {
         PStep.Choice("hizan", listOf("Who's Hizan?", "Is that your brother?")),
         PStep.If("hizan", 0, g("He was a dragon.")),
         PStep.If("hizan", 1, g("My brother? No! He was a dragon.")),
-        g("His name means flying mountain. If you'd seen him, you'd know why."),
+        g("His name means \"flying mountain\". If you'd seen him, you'd know why."),
         // RAPHAEL (his wording): a protection spell, not a wall; stay vague.
         g("When the volcano erupted, his magic protected our house. He saved my family. He gave his life for us."),
         g("Look at the garden. After all this time, his magic is still in the ground."),
