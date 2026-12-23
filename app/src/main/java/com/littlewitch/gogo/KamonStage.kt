@@ -32,10 +32,6 @@ import kotlin.random.Random
 /** The paintings of this chapter (by the start of their names). They are small enough to keep a few decoded. */
 internal val KAMON_ART = listOf("cave_", "kamon_", "fight_", "fx_")
 
-/** The torn roof: a picture of the hole and one of the red light under it, both drawn over kamon_05 (which stays as it is).
- *  Made by the script fight/code-effects/roof.py in the project files; a stand-in until that room is painted without its roof. */
-internal val ROOF_ART = listOf("fx_roof", "fx_roof_light")
-
 private fun ease(f: Float, move: Move): Float = when (move) {
     Move.SOFT -> f * f * (3 - 2 * f)
     Move.OUT -> 1 - (1 - f).pow(3)
@@ -134,14 +130,14 @@ internal fun DrawScope.drawAtelierCircle(c: Offset, rx: Float, ry: Float, now: L
 
 /** Everything that moves or shines over a painting. [age]: ms since this picture came up. */
 internal fun DrawScope.drawFx(fx: Set<Fx>, img: ImageBitmap, cam: Cam, now: Long, age: Long, a: Float, shine: Float,
-                              towerDark: ImageBitmap?, roofArt: List<ImageBitmap>, rings: List<Long>, blaze: Float) {
+                              towerDark: ImageBitmap?, rings: List<Long>, blaze: Float) {
     if (a <= 0f) return
     val iw = img.width.toFloat(); val ih = img.height.toFloat()
     val (_, k) = place(cam, iw, ih, size.width, size.height)
     fun p(x: Float, y: Float) = camPoint(cam, iw, ih, size.width, size.height, x, y)
     val s = size.height / 1080f
     if (Fx.TOWER in fx) drawTower(img, towerDark, cam, now, rings, blaze, a)
-    if (Fx.ROOF in fx) drawRoof(img, roofArt, cam, now, if (Fx.DEBRIS in fx) age else 60_000L, a)
+    if (Fx.DEBRIS in fx) drawDebris(age, a)
     if (Fx.CAVE_CIRCLE in fx) {
         val c = p(0.683f, 0.6f); val breath = 0.5f + 0.5f * sin(now / 850f)
         val v = shine.coerceAtLeast(0.12f)
@@ -251,13 +247,8 @@ private val ROOF_GLINTS = listOf(0.06f to 0.42f, 0.14f to 0.5f, 0.21f to 0.55f, 
 
 /** Raphael's fight: "his tail whips the roof out and tears it to shreds": the hole, the red light falling in, and (while [age] is
  *  short) the roof coming down. */
-private fun DrawScope.drawRoof(room: ImageBitmap, art: List<ImageBitmap>, cam: Cam, now: Long, age: Long, a: Float) {
-    if (art.size == 2) inPainting(room, cam) {
-        drawImage(art[0], alpha = a)
-        val l = art[1]
-        drawImage(l, IntOffset.Zero, IntSize(l.width, l.height), IntOffset.Zero, IntSize(room.width, room.height),
-            alpha = a * (0.86f + 0.14f * sin(now / 1100f)), blendMode = BlendMode.Screen, filterQuality = FilterQuality.Medium)
-    }
+/** Beams, planks and tiles fly past for a couple of seconds. */
+private fun DrawScope.drawDebris(age: Long, a: Float) {
     // Beams, planks and tiles come down for a couple of seconds.
     if (age < 3600) for (i in 0 until 46) {
         val r = Random(i * 53 + 11)
