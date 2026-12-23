@@ -94,9 +94,12 @@ object KamonScript {
         PStep.Bg("cave_02", fadeMs = 1100, cam = Cam(0.42f, 0.4f, 1.35f), fx = setOf(Fx.CAVE_CIRCLE)),
         PStep.Look(Cam(0.52f, 0.6f, 1f), 6000),
         PStep.Wait(2600),
-        g("All right. I can do the magic, or I can do the drawing. If I try to do both today, I'll fall over."),
-        g("Every circle has its own constellation. This one is the Little Bear. He's my favourite."),
-        g("Can you draw him for me?"),
+        // One idea per box (Raphael, 2026-12-23): how a circle wakes, her usual job, her tiredness, the ask, the constellation.
+        g("All right. To wake this circle up, one of us has to draw, and one of us has to give it magic.", "gogo_12"),
+        g("I usually do both by myself.", "gogo_13"),
+        g("But I'm so tired today... I don't think I can.", "gogo_30"),
+        g("I'll take care of the magic. Could you do the drawing?", "gogo_11"),
+        g("Every circle has its own constellation. This one is the Little Bear. He's my favourite.", "gogo_11"),
         PStep.Stars("cave", "Tap the circle to draw the Little Bear", 0.683f, 0.63f),
         PStep.Loop("hum", R.raw.kds_hum, 0.5f, 900),
         PStep.Reel(2200, listOf(
