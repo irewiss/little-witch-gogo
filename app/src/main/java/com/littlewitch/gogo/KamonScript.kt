@@ -307,12 +307,12 @@ object KamonScript {
         PStep.Mark("The dragon"),
         // In pieces first (a wing, the tails, an eye), each between two blacks. Then silence. Then all of him.
         PStep.Reel(13200, listOf(
-            // Raphael's "red crystal influence" sound (35% lower) plays over these close-ups in one crescendo, with one wing beat per close-up
+            // Raphael's "red crystal influence" sound (about 50% lower) plays over these close-ups in one crescendo, with one wing beat per close-up
             // under it (2026-12-23): no heartbeat, scrape or eye hits. It ends with the last black, then comes silence, then all of him.
             Cue.Black(0, 1f), Cue.Quake(0, 0f), Cue.Music(0, null, fadeMs = 500), Cue.Loop(0, "heart", null, fadeMs = 300),  // the walk's music and the wing-beat heartbeat stop
-            Cue.Loop(0, "influence", R.raw.pro_sfx_influence_long, 0.026f, 300),
-            Cue.Loop(300, "influence", R.raw.pro_sfx_influence_long, 0.62f, 6000),
-            Cue.Hit(1200, R.raw.kds_wing, 0.31f), Cue.Hit(3100, R.raw.kds_wing, 0.375f), Cue.Hit(5000, R.raw.kds_wing, 0.44f),
+            Cue.Loop(0, "influence", R.raw.pro_sfx_influence_long, 0.0195f, 300),
+            Cue.Loop(300, "influence", R.raw.pro_sfx_influence_long, 0.465f, 6000),
+            Cue.Hit(1200, R.raw.kds_wing, 0.39f), Cue.Hit(3100, R.raw.kds_wing, 0.47f), Cue.Hit(5000, R.raw.kds_wing, 0.55f),
             Cue.Shot(1200, "fight_05", Cam(0.1f, 0.24f, 2.7f), Cam(0.17f, 0.28f, 2.5f), 1000, Move.LINEAR), Cue.Black(1200, 0f),
             Cue.Black(2050, 1f, 120),
             Cue.Shot(3100, "fight_05", Cam(0.5f, 0.84f, 2.4f), Cam(0.68f, 0.8f, 2.4f), 1000, Move.LINEAR), Cue.Black(3100, 0f),
@@ -363,9 +363,9 @@ object KamonScript {
         // this sound in a crescendo, in place of the eye hits).
         PStep.Reel(7600, listOf(
             Cue.Music(0, null, fadeMs = 700), Cue.Loop(0, "shield", null, fadeMs = 700), Cue.Loop(0, "heart", R.raw.kds_heart, 0.9f, 600),
-            Cue.Loop(0, "influence", R.raw.pro_sfx_influence_long, 0.026f, 300),
-            Cue.Loop(400, "influence", R.raw.pro_sfx_influence_long, 0.62f, 6300),
-            Cue.Hit(600, R.raw.kds_wing, 0.31f), Cue.Hit(3000, R.raw.kds_wing, 0.375f), Cue.Hit(5000, R.raw.kds_wing, 0.44f),
+            Cue.Loop(0, "influence", R.raw.pro_sfx_influence_long, 0.0195f, 300),
+            Cue.Loop(400, "influence", R.raw.pro_sfx_influence_long, 0.465f, 6300),
+            Cue.Hit(600, R.raw.kds_wing, 0.39f), Cue.Hit(3000, R.raw.kds_wing, 0.47f), Cue.Hit(5000, R.raw.kds_wing, 0.55f),
             Cue.Loop(6700, "influence", null, fadeMs = 300),  // the sound is 7 s long: it ends before it could loop
             Cue.Shot(0, "fight_05", Cam(0.5f, 0.42f, 1f), Cam(0.52f, 0.42f, 1.12f), 3600, Move.LINEAR, fadeMs = 700, fx = setOf(Fx.EMBERS)),
             // First the head without a face, then both hands and their eyes.
