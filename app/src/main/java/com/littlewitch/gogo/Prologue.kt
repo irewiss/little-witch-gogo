@@ -350,9 +350,9 @@ private fun filterFor(drain: Float, darken: Float): ColorFilter? {
 
 /** "Text *in italics*": the plain text and its italic ranges. */
 /** A styled run of a line: *italic*, or _emphasis_ (italic in turquoise, the word a line leans on, Raphael 2026-12-18). */
-private class Span(val range: IntRange, val emph: Boolean)
+internal class Span(val range: IntRange, val emph: Boolean)
 
-private fun parseItalics(s: String): Pair<String, List<Span>> {
+internal fun parseItalics(s: String): Pair<String, List<Span>> {
     val sb = StringBuilder(); val spans = ArrayList<Span>(); var it = -1; var em = -1
     for (c in s) {
         when (c) {
@@ -364,7 +364,12 @@ private fun parseItalics(s: String): Pair<String, List<Span>> {
     return sb.toString() to spans
 }
 
-private fun typed(plain: String, spans: List<Span>, shown: Int): AnnotatedString = buildAnnotatedString {
+/** A line for the Log with its styling kept: "\u0002" says it is marked up, "\u0001" italic all through (narration, thoughts),
+ *  "\u0003" a thought's lavender. [DialogueLog] draws it with the same [typed] the dialogue box uses, so the two always match. */
+internal fun logMarkup(s: PStep.Say, raw: String): String =
+    "\u0002" + (if (s.who == null || s.thought) "\u0001" else "") + (if (s.thought) "\u0003" else "") + raw
+
+internal fun typed(plain: String, spans: List<Span>, shown: Int): AnnotatedString = buildAnnotatedString {
     append(plain)
     spans.forEach {
         addStyle(if (it.emph) SpanStyle(fontStyle = FontStyle.Italic, fontWeight = FontWeight.Bold, color = ProTurquoise)
@@ -814,7 +819,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                     speaker = s.who
                     bars = bars.to(0f, now, 350)
                     if (skipping && i > readMax) skipping = false  // Skip never passes a line not read yet
-                    if (skipping) log.add(false to parseItalics(withName(s.text)).first)
+                    if (skipping) log.add(false to logMarkup(s, withName(s.text)))
                     else {
                         Prologue.markRead(ctx, story.key, i); if (i > readMax) readMax = i
                         Prologue.saveAt(ctx, story.key, i)
@@ -921,7 +926,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
         val p = sayParsed ?: return
         if (flashing) return
         if (!full) { shown = p.first.length; return }
-        log.add(false to p.first)
+        log.add(false to (curSay?.let { logMarkup(it, withName(it.text)) } ?: p.first))
         Sfx.play(if (stepAt % 2 == 0) R.raw.sfx_page1 else R.raw.sfx_page2, 0.4f)
         advance()
     }
