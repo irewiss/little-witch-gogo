@@ -307,16 +307,20 @@ object KamonScript {
         PStep.Mark("The dragon"),
         // In pieces first (a wing, the tails, an eye), each between two blacks. Then silence. Then all of him.
         PStep.Reel(13200, listOf(
-            Cue.Black(0, 1f), Cue.Quake(0, 0f), Cue.Loop(0, "heart", R.raw.kds_heart, 1f, 300),
+            // Only Raphael's "red crystal influence" sound plays over these close-ups, in one crescendo (2026-12-23): no heartbeat,
+            // wing, scrape or eye hits. It ends with the last black, then comes silence, then all of him.
+            Cue.Black(0, 1f), Cue.Quake(0, 0f), Cue.Music(0, null, fadeMs = 500), Cue.Loop(0, "heart", null, fadeMs = 300),  // the walk's music and the wing-beat heartbeat stop
+            Cue.Loop(0, "influence", R.raw.pro_sfx_influence_long, 0.04f, 300),
+            Cue.Loop(300, "influence", R.raw.pro_sfx_influence_long, 0.95f, 6000),
             Cue.Shot(1200, "fight_05", Cam(0.1f, 0.24f, 2.7f), Cam(0.17f, 0.28f, 2.5f), 1000, Move.LINEAR), Cue.Black(1200, 0f),
-            Cue.Hit(1000, R.raw.kds_wing, 1f, 0.75f), Cue.Black(2050, 1f, 120),
+            Cue.Black(2050, 1f, 120),
             Cue.Shot(3100, "fight_05", Cam(0.5f, 0.84f, 2.4f), Cam(0.68f, 0.8f, 2.4f), 1000, Move.LINEAR), Cue.Black(3100, 0f),
-            Cue.Hit(3050, R.raw.kds_scrape, 0.8f, 0.8f), Cue.Black(4000, 1f, 120),
+            Cue.Black(4000, 1f, 120),
             Cue.Shot(5000, "fight_08", Cam(0.225f, 0.645f, 3.2f), Cam(0.225f, 0.645f, 2.7f), 1400, Move.LINEAR), Cue.Black(5000, 0f),
-            Cue.Hit(5000, R.raw.kds_eye, 1f), Cue.Jolt(5000, 0f, 1, 250, 120), Cue.Black(6300, 1f, 120),
-            Cue.Loop(6300, "heart", null, fadeMs = 60),
+            Cue.Jolt(5000, 0f, 1, 250, 120), Cue.Black(6300, 1f, 120),
+            Cue.Loop(6300, "influence", null, fadeMs = 60),
             Cue.Shot(7500, "fight_05", Cam(0.585f, 0.27f, 2.3f), Cam(0.5f, 0.45f, 1f), 5200, Move.OUT, fx = setOf(Fx.EMBERS)),
-            Cue.Black(7500, 0f), Cue.Flash(7500, RED, 0.55f, 900), Cue.Hit(7500, R.raw.kds_roar, 1f),
+            Cue.Black(7500, 0f), Cue.Flash(7500, RED, 0.55f, 900),
             Cue.Jolt(7500, 20f, 2200, 900, 255), Cue.Quake(7500, 6f), Cue.Quake(9800, 2f, 2500),
             Cue.Music(8600, R.raw.kds_mus_fight, 0.5f, 900))),
         // Gogo from above: a slow climb from her hands to her face, without words. Then one.
