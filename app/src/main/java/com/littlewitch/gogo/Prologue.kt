@@ -1133,7 +1133,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
             onSpeed = { speed = it; Prologue.setSpeed(ctx, it) },
             onMusic = { audio.musicK = it; audio.refresh(); Music.setMaster(ctx, it) },
             onSound = { audio.soundK = it; audio.refresh(); Prologue.setSound(ctx, it) }) { showSettings = false }
-        (stop as? PStep.Stars)?.let { st -> if (starsOpen) CirclePuzzle(st.place, onClose = { starsOpen = false }, signal = st.signal) { starsOpen = false; advance() } }
+        (stop as? PStep.Stars)?.let { st -> if (starsOpen) CirclePuzzle(st.place, onClose = { starsOpen = false }, signal = st.signal, sinkTo = if (st.sink) ({ w, h -> val (c, k) = coverPoint(4344f, 1448f, w, h, 2330f, 1185f); c to 690f * k }) else null) { starsOpen = false; advance() } }
         if (runeGame) CirclePuzzle("observatory", onClose = { runeGame = false }, signal = 0) {
             runeGame = false
             advance()

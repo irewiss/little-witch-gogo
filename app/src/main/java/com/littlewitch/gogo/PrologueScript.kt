@@ -78,7 +78,8 @@ sealed class PStep {
     data class Touch(val prompt: String, val x: Float = 0.5f, val y: Float = 0.5f, val gogo: Boolean = false) : PStep()
     /** A magic circle in the painting: [Touch] it, then the constellation of [place] opens. */
     data class Stars(val place: String, val prompt: String, val x: Float, val y: Float,
-                     /** Forces a puzzle level (0-based) instead of the place's own; the prologue's circle is level 1. */ val signal: Int? = null) : PStep()
+                     /** Forces a puzzle level (0-based) instead of the place's own; the prologue's circle is level 1. */ val signal: Int? = null,
+                     /** The finished constellation sinks onto the Atelier's floor circle (the prologue's only). */ val sink: Boolean = false) : PStep()
     /** A locked piece of film, [ms] long: shots, sounds, shakes and light, each at its own moment (see [Cue]). */
     data class Reel(val ms: Int, val cues: List<Cue>, val bars: Boolean = true) : PStep()
     /** Gogo runs off and the shutters open. */
@@ -385,7 +386,7 @@ object PrologueScript {
         g("Thank you! Let's start with the magic circle on the floor. If we draw its constellation, it will wake up.", "gogo_11"),
         // The Atelier's circle: turn the rings until the Ley Line runs straight to the centre.
         PStep.Bg("atelier", fadeMs = 0, dim = 0.25f, ash = true, fx = setOf(Fx.ATELIER_CIRCLE_ASLEEP)),
-        PStep.Stars("atelier", "Tap the circle to draw its constellation", 0.536f, 0.818f, signal = 1),
+        PStep.Stars("atelier", "Tap the circle to draw its constellation", 0.536f, 0.818f, signal = 1, sink = true),
         // The circle wakes: the glow rises from nothing over 2 s, with the same hum and shimmer as the puzzle's payoff.
         PStep.Sfx(R.raw.sfx_spell, 0.5f),
         PStep.Bg("atelier", fadeMs = 2000, dim = 0.25f, ash = true, fx = setOf(Fx.ATELIER_CIRCLE)),
