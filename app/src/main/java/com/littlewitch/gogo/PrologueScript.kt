@@ -163,7 +163,9 @@ object PrologueScript {
     val steps: List<PStep> = listOf(
         // ---------------- P0 Cold open (Raphael's 4 lines). Music: Intro First Encounter.
         PStep.Bg("black", fadeMs = 0),
-        PStep.Music(R.raw.pro_music_cold, 0.6f, 2500),
+        // Raphael's remastered "First Encounter (Polished)", played once (49 s, silent ending). The four lines take about half of it;
+        // the glitch build-up after them cuts the music anyway. The old track pro_music_cold stays for the later scenes.
+        PStep.Music(R.raw.kds_mus_files, 0.6f, 2500, loop = false),
         PStep.Card("Prologue"),
         PStep.Bg("close_19", fadeMs = 1600),
         PStep.Wait(900),
