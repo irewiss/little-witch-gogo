@@ -435,7 +435,6 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
     var light by remember { mutableStateOf<Light?>(null) }
     val rings = remember { mutableStateListOf<Long>() }  // when each ring of the spell lit up
     var towerDark by remember { mutableStateOf<ImageBitmap?>(null) }
-    var roofArt by remember { mutableStateOf<List<ImageBitmap>>(emptyList()) }
     var bgSince by remember { mutableLongStateOf(0L) }  // when this picture came up
     var blackJob by remember { mutableStateOf<Job?>(null) }
     val pictures = remember { LinkedHashMap<String, List<ImageBitmap>>() }  // decoded ahead, so a cut never waits
@@ -490,7 +489,6 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
     suspend fun setBg(s: PStep.Bg, instant: Boolean) {
         val imgs = picture(s.name)
         towerDark = if (Fx.TOWER in s.fx) picture("${s.name}_dark").firstOrNull() else null
-        if (Fx.ROOF in s.fx) roofArt = ROOF_ART.flatMap { picture(it) }
         prevCamera = camera
         bgSince = now
         camera = s.cam?.let { CamMove(it, it, now, 0, Move.SOFT) }
@@ -841,6 +839,25 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                     bars = bars.to(0f, now, 350)
                     Prologue.saveAt(ctx, story.key, i); drainTaps(); stop = s; go.receive(); stop = null
                 }
+                is PStep.Ask -> {
+                    // The question menu: each answer plays like a line, then the menu comes back without that question.
+                    skipping = false
+                    var asked = max(0, Prologue.choice(ctx, story.key, "ask_${s.id}"))
+                    while (true) {
+                        val open = s.questions.indices.filter { q -> asked and (1 shl q) == 0 && (s.questions[q].after < 0 || asked and (1 shl s.questions[q].after) != 0) }
+                        if (open.isEmpty()) break
+                        val menu = PStep.Choice("ask_${s.id}_pick", open.map { s.questions[it].text } + s.leave)
+                        speaker = null; bars = bars.to(0f, now, 350)
+                        Prologue.saveAt(ctx, story.key, i); drainTaps(); stop = menu; go.receive(); stop = null
+                        val k = Prologue.choice(ctx, story.key, menu.id)
+                        if (k !in open.indices) break
+                        asked = asked or (1 shl open[k]); Prologue.setChoice(ctx, story.key, "ask_${s.id}", asked)
+                        val ans = s.questions[open[k]].answer
+                        if (ans.face != null) setSlot(ans.who == "Gogo", ans.face, false)
+                        speaker = ans.who
+                        drainTaps(); stop = ans; go.receive(); stop = null
+                    }
+                }
                 is PStep.If -> {}  // already resolved above
             }
             i++
@@ -859,7 +876,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
         while (j >= 0) {
             when (Prologue.resolve(ctx, story.key, script[j])) {
                 is PStep.Say, is PStep.Letter -> return j
-                is PStep.Runes, is PStep.Search, is PStep.Give, is PStep.Name, is PStep.Choice, is PStep.Exit, is PStep.Breakdown, is PStep.Cinematic, is PStep.Circle,
+                is PStep.Runes, is PStep.Search, is PStep.Give, is PStep.Name, is PStep.Choice, is PStep.Ask, is PStep.Exit, is PStep.Breakdown, is PStep.Cinematic, is PStep.Circle,
                 is PStep.Touch, is PStep.Stars, is PStep.Reel -> return -1
                 else -> j--
             }
@@ -885,7 +902,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
     LaunchedEffect(curSay) {
         val p = sayParsed ?: return@LaunchedEffect
         if (curSay?.loud == true) return@LaunchedEffect
-        val ms = when (speed) { 0 -> 48L; 2 -> 12L; else -> 28L }
+        val ms = when (speed) { 0 -> 48L; 2 -> 12L; else -> 28L } * (if (curSay?.quiet == true) 3 else 1)
         // Raphael's pencil scratch while the text writes itself: higher and quicker for Gogo, lower for the others.
         val blip = when (curSay?.who) { null -> R.raw.pro_blip_narr; "Gogo" -> R.raw.pro_blip_gogo; else -> R.raw.pro_blip_other }
         if (!skipping) audio.set("blip", blip, 0.21f, 60, anyStart = true)
@@ -951,7 +968,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
             if (prevBg.isNotEmpty()) { if (pc != null) drawCam(prevBg, pc.alive(now), 1f, prevFilter) else drawCover(prevBg, 1f, prevFilter) } else solid(prevName, 1f)
             if (bg.isNotEmpty() && cc != null) {
                 drawCam(bg, cc.alive(now), bgIn.value, filter)
-                drawFx(bgStyle.fx, bg.first(), cc.alive(now), now, now - bgSince, bgIn.value, shine.at(now), towerDark, roofArt, rings, blaze.at(now))
+                drawFx(bgStyle.fx, bg.first(), cc.alive(now), now, now - bgSince, bgIn.value, shine.at(now), towerDark, rings, blaze.at(now))
             }
             else if (bg.isNotEmpty()) drawCover(bg, bgIn.value, filter, zoom = if (panning) 1.06f + 0.04f * pan.value else 1f, panY = if (panning) pan.value else 0.5f)
             else solid(bgName, bgIn.value)
@@ -988,26 +1005,23 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                 val f = name?.let { faces[it] } ?: return
                 if (inA <= 0f) return
                 val whole = name == "gogo_24" || name == "gogo_08" || name == "gogo_09" || name == "gogo_26" || name == "gogo_27"
-                val hFrac = when (name) { "gogo_24" -> 0.98f; "gogo_08" -> 0.76f; "gogo_09" -> 1.08f; else -> 1.55f }
+                // Sitting on the floor (gogo_08, gogo_09): framed from the hat to the waist, the waist on the bottom edge of the screen,
+                // in the left corner (Raphael, build 554: no legs, no faded sides).
+                val sitting = name == "gogo_08" || name == "gogo_09"
+                val hFrac = when (name) { "gogo_24" -> 0.98f; "gogo_08", "gogo_09" -> 0.84f; else -> 1.55f }
                 val h = size.height * hFrac
                 val w = f.width * h / f.height
-                val x = cx * size.width - w / 2f + dx * size.width + (1f - inA) * 30.dp.toPx() * (if (cx < 0.5f) -1f else 1f)
-                val y = if (whole && name != "gogo_26" && name != "gogo_27") size.height - h * (if (name == "gogo_24") 0.98f else 0.92f) else size.height * 0.04f
+                val slide = (1f - inA) * 30.dp.toPx() * (if (cx < 0.5f) -1f else 1f)
+                val x = if (sitting) -0.02f * w + dx * size.width + slide else cx * size.width - w / 2f + dx * size.width + slide
+                val y = if (sitting) size.height - h else if (whole && name != "gogo_26" && name != "gogo_27") size.height - h * (if (name == "gogo_24") 0.98f else 0.92f) else size.height * 0.04f
                 // Living portraits on a few standing Gogo poses only: a slow breath and a faint sway (no blink: that needs
                 // closed-eye art).
                 val alive = name in LIVING
                 val breath = if (alive) 1f + 0.006f * sin(now / 700f) else 1f
                 val sway = if (name == "gogo_31") sin(now / 1100f) * 5.dp.toPx() else if (alive) sin(now / 1900f) * 1.5.dp.toPx() else 0f
-                val softEdge = name == "gogo_08"
                 withTransform({ scale(1f, breath, Offset(x + w / 2f, y + h)); translate(sway, 0f) }) {
-                    if (softEdge) drawContext.canvas.saveLayer(androidx.compose.ui.geometry.Rect(x, y, x + w, y + h), androidx.compose.ui.graphics.Paint())
                     drawImage(f, IntOffset.Zero, IntSize(f.width, f.height), IntOffset(x.roundToInt(), y.roundToInt()), IntSize(w.roundToInt(), h.roundToInt()),
                         alpha = inA.coerceIn(0f, 1f), colorFilter = filterFor(drain.value, if (dimmed) 0.4f else 0f), filterQuality = FilterQuality.Medium)
-                    if (softEdge) {
-                        // The painting was cropped with a hard left and right edges: fade both out.
-                        drawRect(Brush.horizontalGradient(0f to Color.Transparent, 0.2f to Color.Black, 0.8f to Color.Black, 1f to Color.Transparent, startX = x, endX = x + w), Offset(x, y), Size(w, h), blendMode = BlendMode.DstIn)
-                        drawContext.canvas.restore()
-                    }
                 }
             }
             val gogoTalks = speaker == "Gogo"
@@ -1081,7 +1095,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                         Box(Modifier.fillMaxWidth()) {
                             Text(typed(dParsed.first, dParsed.second, if (curSay != null) shown else dParsed.first.length), color = if (dSay.thought) Color(0xFFD9C8F2) else Kit.Cream, fontFamily = Cormorant,
                                 fontWeight = if (dSay.loud) FontWeight.Bold else FontWeight.SemiBold,
-                                fontSize = tsp(if (dSay.loud) 30 else 22), lineHeight = tsp(if (dSay.loud) 34 else 27),
+                                fontSize = tsp(if (dSay.loud) 30 else if (dSay.quiet) 18 else 22), lineHeight = tsp(if (dSay.loud) 34 else if (dSay.quiet) 23 else 27),
                                 // Narration and Gogo's thoughts are in italics; spoken lines are upright.
                                 fontStyle = if (dSay.who == null || dSay.thought) FontStyle.Italic else FontStyle.Normal,
                                 modifier = Modifier.padding(end = 22.dp))
@@ -1454,10 +1468,19 @@ private fun LetterPage(step: PStep.Letter, onEnd: () -> Unit) {
         done = true; onEnd()
     }
     val p = page ?: return
-    BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)), contentAlignment = Alignment.Center) {
-        val h = maxHeight * 0.96f
-        val w = h * (p.width.toFloat() / p.height)
-        Box(Modifier.width(w).height(h)) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f))) {
+        // The Back / Log / Auto / Skip row stays on screen (bottom right, about LETTER_CTRL_W wide and LETTER_CTRL_H tall).
+        // Wide phones: the page slides left until it is clear of that row. Narrower ones: the page gets a little shorter
+        // and ends above the row. The prompt sits right above the row, never on the page (Raphael, build 554).
+        val ratio = p.width.toFloat() / p.height
+        val room = maxWidth - LETTER_CTRL_W
+        val fullH = maxHeight * 0.96f
+        val beside = room >= fullH * ratio + 24.dp
+        val h = if (beside) fullH else minOf(fullH, maxHeight - LETTER_CTRL_H - 6.dp)
+        val w = h * ratio
+        val left = if (beside) (room - w) / 2 else (maxWidth - w) / 2
+        val top = if (beside) (maxHeight - h) / 2 else 4.dp
+        Box(Modifier.offset(x = left, y = top).width(w).height(h)) {
             Canvas(Modifier.fillMaxSize()) { drawImage(p, IntOffset.Zero, IntSize(p.width, p.height), IntOffset.Zero, IntSize(size.width.roundToInt(), size.height.roundToInt()), filterQuality = FilterQuality.Medium) }
             // Clear of the wheat emblem at the top and the flour smudge at the bottom; soft fades on both edges.
             Box(Modifier.fillMaxSize().padding(start = w * 0.13f, end = w * 0.11f, top = h * 0.17f, bottom = h * 0.1f)
@@ -1480,9 +1503,13 @@ private fun LetterPage(step: PStep.Letter, onEnd: () -> Unit) {
                 }
             }
         }
-        if (done) Prompt("Tap to continue", Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp))
+        if (done) Prompt("Tap to continue", Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = LETTER_CTRL_H))
     }
 }
+
+/** The VN control row (4 buttons of 84 dp, gaps, the 40 dp gear, the 14 dp margin) and its height with the bottom margin. */
+private val LETTER_CTRL_W = 440.dp
+private val LETTER_CTRL_H = 58.dp
 
 /** "What's your name?": the player types a name. The OK button sits on the frame, under the field. */
 @Composable

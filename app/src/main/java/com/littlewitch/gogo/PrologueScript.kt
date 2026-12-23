@@ -45,9 +45,10 @@ sealed class PStep {
     // ---- Stops: the prologue saves here.
     /** A VN box. [who] null = narration. [face] changes that speaker's portrait. [loud]: a shout (big text, shake,
      *  haptic). [flash]: the one-off grey-bakery flash plays under this line. [thought]: Gogo thinks it, she doesn't say it
-     *  (italics in a softer lavender, the VN convention; the name plate stays hers). */
+     *  (italics in a softer lavender, the VN convention; the name plate stays hers). [quiet]: almost a whisper (smaller
+     *  text that writes itself slowly). */
     data class Say(val who: String?, val text: String, val face: String? = null, val loud: Boolean = false,
-                   val flash: Boolean = false, val thought: Boolean = false) : PStep()
+                   val flash: Boolean = false, val thought: Boolean = false, val quiet: Boolean = false) : PStep()
     /** The player picks one answer (saved under [id]); the answer is the player's own words, shown in the log. */
     data class Choice(val id: String, val options: List<String>) : PStep()
     /** A locked cinematic: the close-up glitches, softly at first, as the Red Crystal's rumble takes over the music. */
@@ -56,6 +57,11 @@ sealed class PStep {
     data object Circle : PStep()
     /** From full black, the picture fades in over [ms] (after the eruption's cut). */
     data class FadeIn(val ms: Int) : PStep()
+    /** A question menu: the player asks any of [questions], in any order, and hears each answer; [leave] (always offered)
+     *  ends it, and so does running out of questions. A question with [Q.after] is offered only once that one was asked. */
+    data class Ask(val id: String, val questions: List<Q>, val leave: String) : PStep() {
+        data class Q(val text: String, val answer: Say, val after: Int = -1)
+    }
     /** [step] plays only if the player picked [option] at the choice [id]. */
     data class If(val id: String, val option: Int, val step: Say) : PStep()
     /** One paragraph of Baku's letter on the letter page. */
@@ -95,8 +101,7 @@ enum class Fx {
     /** The red light behind the hills breathes. */ HORIZON,
     /** Dust in the light of the window. */ DUST,
     /** Red motes in the air. */ EMBERS,
-    /** The room without its roof: red sky, red light. */ ROOF,
-    /** With [ROOF]: the roof comes down in pieces (the first seconds). */ DEBRIS,
+    /** Pieces of the roof fly past (the first seconds of the picture). */ DEBRIS,
     /** The spell over the valley: rings light up one by one ([Cue.Ring]). */ TOWER,
     // Hizan's magic, in gold. All of these but GOLD follow [PStep.Shine].
     /** Gold dust in the air. */ GOLD,
@@ -228,17 +233,19 @@ object PrologueScript {
         PStep.Stage("gogo_12", null),
         n("The shop smells of warm bread. Gogo sweeps the front step while Baku puts a second batch in the oven."),
         PStep.Sfx(R.raw.pro_sfx_door, 0.7f),
+        // Amasu's faces (Raphael, build 554): never amasu_03 (its beard barely shows at game size), never the same face for
+        // several lines in a row, and each face must fit its line. 04 = talking, 05 = closed mouth, 01 = stern, 02 = laughing.
         PStep.Stage("gogo_12", "amasu_05"),
         n("Professor Amasu comes in, brushing blossom petals off his coat."),
-        amasu("Good morning, Gogo. You look tired. Did you sleep?", "amasu_03"),
+        amasu("Good morning, Gogo. You look tired. Did you sleep?", "amasu_04"),
         g("I was at the Observatory before sunrise, to practise my teleportation.", "gogo_12"),
         g("But the Magic Circle has been acting up, so I tried to fix it.", "gogo_12"),
         amasu("You tried to fix the Magic Circle? Alone?", "amasu_01"),
-        amasu("You are not an apprentice yet, and I am not your teacher yet. You are the dean's assistant, and that is a good place to start.", "amasu_03"),
-        amasu("The university has no student place for you until the next All-leaves Season. That is how it works.", "amasu_03"),
-        g("I know. I just did not want it to break while I was not there to help.", "gogo_13"),
+        amasu("You are not an apprentice yet, and I am not your teacher yet. You are the dean's assistant, and that is a good place to start.", "amasu_04"),
+        amasu("The university has no student place for you until the next All-leaves Season. That is how it works.", "amasu_05"),
+        g("I know. I just wanted to help.", "gogo_13"),  // RAPHAEL
         amasu("I know you have a gift for potions, but fixing a circle's runes is a totally different thing!", "amasu_01"),
-        amasu("Next year you must choose your speciality, and choose it carefully.", "amasu_03"),
+        amasu("Next year you must choose your speciality, and choose it carefully.", "amasu_05"),
         PStep.Choice("speciality", listOf("Potions, then. At least I already know where every jar is.",
             "Magic circles. If I can repair this broken one, I can repair any of them.")),
         PStep.If("speciality", 0, g("Potions, then. At least I already know where every jar is.", "gogo_13")),
@@ -246,7 +253,7 @@ object PrologueScript {
         amasu("Remember that... a good witch has a mind clear as water and sharp as a wand.", "amasu_04"),
         g("Does it have to be water? Can my mind be clear like tea instead? Hot tea?", "gogo_04"),
         amasu("Tea is mostly water, Kokone.", "amasu_02"),
-        amasu("Now, can you tell me what's wrong with the magic circle?", "amasu_03"),
+        amasu("Now, can you tell me what's wrong with the magic circle?", "amasu_04"),
         g("It sputters, and white smoke comes out of the cracks along its runes. Then nothing happens at all.", "gogo_12"),
         // The crack: Gogo's own mind fighting back through Amasu's voice. Kamon theme out, eerie music in, colour drains.
         PStep.Stage("gogo_01", "amasu_05"),
@@ -256,10 +263,10 @@ object PrologueScript {
         PStep.Drain(0.8f, 3000),
         PStep.Wait(2600),
         amasu("The magic circle has never been like this before.", "amasu_01"),
-        amasu("This is not normal. None of this, none of it is normal.", "amasu_01"),
+        amasu("This is not normal. None of this, none of it is normal.", "amasu_05"),
         g("Professor? You're frightening me.", "gogo_01"),
         amasu("You have to do something, Gogo.", "amasu_01"),
-        amasu("Even if the solution isn't always obvious.", "amasu_01"),
+        amasu("Even if the solution isn't always obvious.", "amasu_05"),
         // A thought, not said aloud (Raphael, 2026-12-17: thoughts in italics).
         PStep.Say("Gogo", "Amasu would never say something like this.", face = "gogo_01", thought = true),
         PStep.Music(R.raw.pro_music_kamon, 0.55f, 2500),
@@ -383,7 +390,7 @@ object PrologueScript {
             is PStep.Bg -> listOf(it.name)
             is PStep.Stage -> listOfNotNull(it.left, it.right)
             is PStep.Say -> listOfNotNull(it.face)
-            is PStep.Reel -> it.cues.filterIsInstance<Cue.Shot>().flatMap { c -> listOf(c.img) + (if (Fx.TOWER in c.fx) listOf("${c.img}_dark") else emptyList()) + (if (Fx.ROOF in c.fx) ROOF_ART else emptyList()) }
+            is PStep.Reel -> it.cues.filterIsInstance<Cue.Shot>().flatMap { c -> listOf(c.img) + (if (Fx.TOWER in c.fx) listOf("${c.img}_dark") else emptyList()) }
             else -> emptyList()
         }
     }.toSet()
