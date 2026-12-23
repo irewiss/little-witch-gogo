@@ -35,8 +35,8 @@ object KamonScript {
     private val RINGS = listOf(0, 1800, 3300, 4600, 5700, 6500, 7300, 8100, 8800, 9400)
     private const val SPELL_AT = 1200
     private const val SPELL_END = SPELL_AT + 12800
-    /** The battle song enters after the tenth ring (9.4 s) and its sound (about 1 s). */
-    private const val SONG_IN = 10400
+    /** The battle song enters after the tenth ring (9.4 s), its sound (about 1 s) and half a second of silence. */
+    private const val SONG_IN = 10900
 
     val steps: List<PStep> = listOf(
         // ======================================================================== 1. The Atelier (quiet, 1 out of 10)
