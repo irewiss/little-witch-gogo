@@ -141,7 +141,7 @@ object KamonScript {
         PStep.Look(Cam(0.8f, 0.2f, 1.5f), 3500),
         PStep.Wait(1800),
         g("Well... I said I'd show you around. This is Kamon."),
-        PStep.Bg("kamon_view", fadeMs = 1400, ash = true, cam = Cam(0.2f, 0.5f, 1.3f), fx = setOf(Fx.GLINTS)),
+        PStep.Bg("kamon_view", fadeMs = 1400, ash = true, cam = Cam(0.2f, 0.5f, 1.3f)),
         PStep.Look(Cam(0.6f, 0.5f, 1.3f), 18000, Move.LINEAR),
         // The same card as "Kamon, morning" in her dream, and the dream's first line: "It's just another day in Kamon."
         PStep.Card("Kamon, today"),
@@ -157,11 +157,12 @@ object KamonScript {
         PStep.Stage(null, null),
         PStep.Music(R.raw.kds_mus_dread, 0.22f, 6000),
         PStep.Loop("tick", R.raw.kds_tick, 0.7f, 2500),
-        n("Something red is growing between the roof tiles. It makes a tiny ticking sound, like an oven cooling down."),
         // The crystal figure (Raphael's image). Nobody says what it is yet: that comes at her parents' house (Raphael, build 554).
+        // The line comes after the picture changes, so the doorway it names is on screen; "Look closer" then opens that figure.
         PStep.Bg("kamon_06", fadeMs = 1200, ash = true, cam = Cam(0.25f, 0.46f, 1.45f)),
         PStep.Look(Cam(0.8f, 0.45f, 1.45f), 6500),
-        PStep.Wait(5200),
+        n("There is something red in one of the doorways. It makes a tiny ticking sound, like an oven cooling down."),
+        PStep.Wait(2500),
         PStep.Touch("Look closer", 0.7f, 0.42f),
         PStep.Reel(1300, listOf(
             Cue.Look(0, Cam(0.74f, 0.4f, 1.95f), 1100, Move.OUT),
