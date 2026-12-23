@@ -77,7 +77,7 @@
             </intent-filter>
         </activity>
 
-        <!-- Kamon up to the dragon's spell (2026-12-23), with its own icon to review it alone. It never touches the game's save. -->
+        <!-- Kamon and the dragon (2026-12-23), with its own icon to review it alone. It never touches the game's save. -->
         <activity
             android:name=".KamonActivity"
             android:exported="true"

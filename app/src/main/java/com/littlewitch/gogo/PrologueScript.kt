@@ -22,7 +22,7 @@ sealed class PStep {
     data class Red(val to: Float, val ms: Int) : PStep()
     /** The ground trembles until told otherwise ([to] in dp, 0 = still). */
     data class Quake(val to: Float, val ms: Int) : PStep()
-    /** How strongly the painted magic circle shines ([Fx.CAVE_CIRCLE]): 0 barely, 1 full. */
+    /** How strongly the magic in the painting shines (the cave's circle, and Hizan's gold: see [Fx]): 0 barely, 1 full. */
     data class Shine(val to: Float, val ms: Int) : PStep()
     /** The name of a part of the story (the chapter list of the test icon). */
     data class Mark(val title: String) : PStep()
@@ -98,6 +98,13 @@ enum class Fx {
     /** The room without its roof: red sky, red light. */ ROOF,
     /** With [ROOF]: the roof comes down in pieces (the first seconds). */ DEBRIS,
     /** The spell over the valley: rings light up one by one ([Cue.Ring]). */ TOWER,
+    // Hizan's magic, in gold. All of these but GOLD follow [PStep.Shine].
+    /** Gold dust in the air. */ GOLD,
+    /** The two rings turn around her raised hand (fight_11). */ HAND,
+    /** Light bursts from under her palm (fight_12). */ PALM,
+    /** The dome over the house (fight_14); each [Cue.Ring] cracks it. */ DOME,
+    /** The pieces of the dome in her arm: seen from the front (fight_15). */ ARM_FRONT,
+    /** The same, seen from behind (fight_16 and fight_17). */ ARM_BACK,
 }
 
 /** One thing that happens in a [PStep.Reel], [at] ms after it starts. */
@@ -124,7 +131,7 @@ sealed class Cue {
     /** Fades to black (1) or back to the picture (0). */
     data class Black(override val at: Int, val to: Float, val ms: Int = 0) : Cue()
     data class Shine(override val at: Int, val to: Float, val ms: Int = 0) : Cue()
-    /** The [n]-th ring of the spell lights up (1 to 10). */
+    /** The [n]-th ring of the spell lights up (1 to 10); over [Fx.DOME], the dome cracks for the [n]-th time. */
     data class Ring(override val at: Int, val n: Int) : Cue()
     /** The whole spell burns (the painting as it is). */
     data class Blaze(override val at: Int, val ms: Int) : Cue()

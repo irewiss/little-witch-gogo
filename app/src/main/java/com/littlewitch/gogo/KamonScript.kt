@@ -1,23 +1,31 @@
 package com.littlewitch.gogo
 
 /**
- * Chapter 1, first part: from the Atelier's circle to the dragon casting his spell (Raphael's illustrations and order,
+ * Chapter 1, first part: from the Atelier's circle to the moment Gogo's arm bursts (Raphael's illustrations and order,
  * 2026-12-23). It plays right after [PrologueScript]; the "Gogo Dragon" icon plays it alone.
  *
- * WHOSE WORDS: a line marked RAPHAEL is his, word for word. Every other line is a DRAFT for him to rewrite.
- * It stops on the cast. What the beam hits comes with his next illustrations.
+ * THE WRITING (third version, 2026-12-23). Every line comes from what Gogo wants at that moment, never from something the
+ * player should learn. What she wants, all the way through: to be a good host. "Wait... I'll show you around!" is the first
+ * thing she promises in the game, she repeats it when they land in Kamon, and it is the last thing she says here.
+ * Lines marked RAPHAEL are his. Anything else is a draft he may change.
+ *
+ * PLAYER RULES (Raphael, 2026-12-23): the narration never says "you"; the player only touches, or picks what to say; what
+ * they did shows in Gogo's reaction ("I told you to stay inside!").
  *
  * Loudness: the kds_ sounds are stand-ins made by code (project files, gogo-demo/audio/kamon-dragon/synth.py). Swapping one for
  * a real recording means replacing its file in res/raw under the same name.
  */
 object KamonScript {
     private fun g(text: String, face: String? = null) = PStep.Say("Gogo", text, face)
+    private fun shout(text: String) = PStep.Say("Gogo", text, loud = true)
     private fun n(text: String) = PStep.Say(null, text)
 
     private const val WIND = 0.4f
     private const val RED = 0xFFFF2A3C
     private const val WHITE = 0xFFFFFFFF
     private const val BLUE = 0xFFA9D4FF
+    /** Hizan's magic is gold, Gogo's is blue. */
+    private const val GOLD = 0xFFFFC45A
 
     /** When each ring of the spell lights up, in ms after the spell starts. The music kds_mus_tower is cut to these times.
      *  Never closer than 600 ms: the last ones come fast, but the screen must never strobe. */
@@ -27,6 +35,7 @@ object KamonScript {
 
     val steps: List<PStep> = listOf(
         // ======================================================================== 1. The Atelier (quiet, 1 out of 10)
+        // She wants to celebrate, then to put right what she did to the player.
         PStep.Mark("The Atelier"),
         PStep.Music(null, fadeMs = 2500),
         PStep.Stage(null, null),
@@ -35,26 +44,31 @@ object KamonScript {
         PStep.Loop("hum", R.raw.kds_hum, 0.4f, 300),
         PStep.Wait(2800),  // time to see the circle on the floor before the box covers it
         PStep.Loop("hum", R.raw.kds_hum, 0.06f, 3500),
-        n("The circle hums once, low and steady. Then it goes quiet. It is awake."),
+        n("The circle hums, low and steady. It doesn't sputter, and no smoke comes out of it."),
         PStep.Stage("gogo_11", null),
-        g("It worked. It really worked! Thank you, {name}. I couldn't have done that alone.", "gogo_11"),
-        g("I'm sorry again. I didn't mean to pull anyone out of their own life.", "gogo_30"),
-        // The upset answer (Raphael 2026-12-22: more upset answers). Tagged for the later affinity counter: warm, upset, angry.
-        PStep.Choice("sorry", listOf("It's okay. I'll help you.", "You took me out of my life without asking. I'm upset.", "Then send me back. Now.")),
-        PStep.If("sorry", 0, g("Thank you. I really needed to hear that.", "gogo_11")),
-        PStep.If("sorry", 1, g("You're right. I did, and that is a serious thing to do to someone. I will fix it.", "gogo_30")),
-        PStep.If("sorry", 2, g("I would, if I could. That's exactly what we have to find out how to do.", "gogo_30")),
-        g("I want to send you home. But I have to be honest with you. With the power I have now, I can't.", "gogo_30"),
-        g("Undoing a spell takes even more energy than casting it. And the spell that brought you here is the biggest one I've ever cast.", "gogo_12"),
-        g("But knowledge is power. With the right knowledge, it might be possible.", "gogo_27"),
-        g("Amasu wrote down everything he knew about summoning. When part of the roof fell in here, I carried all his files to my parents' house.", "gogo_12"),
-        g("My parents' house is in Kamon. That's half a day on foot, and I'm too tired after that spell to walk so far.", "gogo_04"),
-        g("But magic circles were built in pairs. This one has a partner very close to here, in the Glowing Cave.", "gogo_12"),
-        g("Each circle lends its power to the other. Together, they are strong enough to carry us to Kamon.", "gogo_27"),
-        g("Will you come with me?", "gogo_11"),
+        g("It worked... It really worked! We did it, {name}!", "gogo_11"),
+        // Three moods, for the later affinity counter: warm, wants to leave, annoyed.
+        PStep.Choice("sorry", listOf("That was actually fun.", "Great. Can I go home now?", "Ten minutes ago I was playing a game on my phone.")),
+        PStep.If("sorry", 0, g("Right? And you're so good at it! That one took me a month to learn.", "gogo_11")),
+        PStep.If("sorry", 1, g("Home. Yes. Of course you want to go home.", "gogo_30")),
+        PStep.If("sorry", 2, g("I don't know what a phone is. But I'm really sorry I took you away from it.", "gogo_13")),
+        g("Listen... I'd send you home right now if I could. But I'm not even sure how I brought you here.", "gogo_30"),
+        PStep.Choice("stuck", listOf("It's okay. We'll figure it out.", "You're not SURE?!")),
+        PStep.If("stuck", 0, g("You're being really nice about this.", "gogo_13")),
+        PStep.If("stuck", 1, g("I was only trying to send a message! I didn't think a whole person would come back!", "gogo_23")),
+        g("Amasu would know what to do. And he wrote everything down. Everything! He has a whole notebook about soup.", "gogo_04"),
+        g("If anybody ever worked out how to send a person home, it's somewhere in his notes.", "gogo_27"),
+        g("And his notes are at my parents' house. In Kamon.", "gogo_30"),
+        g("That's half a day on foot, and my legs still feel like wet bread after that spell.", "gogo_23"),
+        g("But there's another circle, down in the cave. If we wake that one up too, we can just teleport there!", "gogo_11"),
+        PStep.Choice("worst", listOf("Didn't you say you were bad at teleportation?", "Is that safe?")),
+        PStep.If("worst", 0, g("I said I was bad at the classes.", "gogo_13")),
+        PStep.If("worst", 1, g("Yes! Nearly always. I've only landed in a pond once. Haha...", "gogo_23")),
+        g("So... are you coming?", "gogo_11"),
         PStep.Touch("Tap Gogo to go with her", gogo = true),
 
         // ======================================================================== 2. The Glowing Cave (wonder, 2)
+        // She wants to get across the water without looking frightened of it.
         PStep.Mark("The Glowing Cave"),
         PStep.Sfx(R.raw.pro_sfx_stairs, 0.5f),
         PStep.Stage(null, null),
@@ -68,20 +82,21 @@ object KamonScript {
         PStep.Look(Cam(0.5f, 0.52f, 1f), 10000),
         PStep.Card("The Glowing Cave"),
         PStep.Wait(1200),
-        n("The cave is blue and very quiet. Water drips somewhere far back in the dark."),
-        n("A long bridge with small lanterns crosses a black lake. The second circle lies on the stone in the middle of it."),
+        n("It smells of wet stone down here. Somewhere far back in the dark, water is dripping."),
         PStep.Look(Cam(0.27f, 0.46f, 1.5f), 3500),
-        // RAPHAEL (canon line).
+        // RAPHAEL.
         g("I like this place... If only it wasn't so... wet."),
-        n("She walks fast, in the middle of the bridge, as far from the water as she can."),
+        n("Gogo walks exactly in the middle of the bridge. She doesn't look left, and she doesn't look right."),
+        PStep.Choice("water", listOf("Are you afraid of the water?", "You can hold on to me, if you want.")),
+        PStep.If("water", 0, g("Afraid? No! I just like it better when it stays over there.")),
+        PStep.If("water", 1, g("...Just until we get to the other side. Thank you.")),
         PStep.Shine(0f, 0),
         PStep.Bg("cave_02", fadeMs = 1100, cam = Cam(0.42f, 0.4f, 1.35f), fx = setOf(Fx.CAVE_CIRCLE)),
         PStep.Look(Cam(0.52f, 0.6f, 1f), 6000),
         PStep.Wait(2600),
-        g("Waking a circle takes two people. Pressing the runes needs no magic, so that part is yours. Casting the spell is mine."),
-        // RAPHAEL approved this wording.
-        g("Each magic circle has its own constellation. To travel to a circle, you have to draw its constellation."),
-        g("This one is the Little Bear. Can you draw it for me?"),
+        g("All right. I can do the magic, or I can do the drawing. If I try to do both today, I'll fall over."),
+        g("Every circle has its own constellation. This one is the Little Bear. He's my favourite."),
+        g("Can you draw him for me?"),
         PStep.Stars("cave", "Tap the circle to draw the Little Bear", 0.683f, 0.63f),
         PStep.Loop("hum", R.raw.kds_hum, 0.5f, 900),
         PStep.Reel(2200, listOf(
@@ -90,8 +105,11 @@ object KamonScript {
             Cue.Shine(0, 1f, 900),
             Cue.Jolt(100, 3f, 700, 60, 90),
             Cue.Look(0, Cam(0.6f, 0.55f, 1.15f), 2200)), bars = false),
-        g("Both circles are awake! Now I'll draw Kamon's constellation. I've drawn that one hundreds of times."),
-        g("Hold on to me. Teleporting is the thing I'm worst at."),
+        g("Look at that! Both of them awake on the same day!"),
+        g("Now I draw the one for Kamon, and off we go. I've done this hundreds of times."),
+        PStep.Choice("times", listOf("And how many times did you land on your feet?", "I trust you.")),
+        PStep.If("times", 0, g("...Just give me your hand.")),
+        PStep.If("times", 1, g("You do? Nobody ever says that before I teleport them.")),
         PStep.Look(Cam(0.47f, 0.66f, 1.2f), 1500),
         PStep.Touch("Take her hand", 0.436f, 0.84f),
         // The teleport: the hum climbs, white, black, then the ground.
@@ -111,104 +129,138 @@ object KamonScript {
             Cue.Look(3900, Cam(0.5f, 0.52f, 1f), 5000))),
 
         // ======================================================================== 3. Kamon (uneasy, 3)
+        // She wants to show her village to a guest, and she wants to get through it quickly.
         PStep.Mark("Kamon"),
-        g("Ow. We made it, even if I landed badly."),
+        g("Ow... I'm fine! I'm fine. Are you all right?"),
+        PStep.Choice("land", listOf("That was horrible.", "Can we do that again?")),
+        PStep.If("land", 0, g("Really? That was one of my better ones.")),
+        PStep.If("land", 1, g("You're the first person who has ever asked me that!")),
         PStep.Look(Cam(0.8f, 0.2f, 1.5f), 3500),
-        g("This is Kamon's circle, on the terrace below the castle."),
+        PStep.Wait(1800),
+        g("Well... I said I'd show you around. This is Kamon."),
         PStep.Bg("kamon_view", fadeMs = 1400, ash = true, cam = Cam(0.2f, 0.5f, 1.3f), fx = setOf(Fx.GLINTS)),
-        PStep.Look(Cam(0.8f, 0.5f, 1.3f), 26000, Move.LINEAR),
-        // The same card as "Kamon, morning" in her dream.
+        PStep.Look(Cam(0.6f, 0.5f, 1.3f), 18000, Move.LINEAR),
+        // The same card as "Kamon, morning" in her dream, and the dream's first line: "It's just another day in Kamon."
         PStep.Card("Kamon, today"),
-        n("Below the terrace, the village is grey. The ash has gone hard, and weeds have grown through it."),
-        n("Nobody is outside. The paper windows are torn, and the air smells of cold stone."),
+        n("It's the middle of the day in Kamon, and there is nobody outside."),
+        PStep.Choice("village", listOf("I liked it better in your dream.", "Where is everybody?")),
+        PStep.If("village", 0, g("So did I.")),
+        PStep.If("village", 1, g("They're all still here.")),
+        PStep.Look(Cam(0.82f, 0.42f, 1.5f), 3500),
+        PStep.Wait(900),
+        g("Do you remember those stairs? Two hundred and twelve steps, and I was late every single morning."),
         PStep.Stage("gogo_12", null),
-        g("Stay close to me. My house is ten minutes from here.", "gogo_12"),
+        g("My house is ten minutes from here. Stay close to me, okay?", "gogo_12"),
         PStep.Stage(null, null),
         PStep.Music(R.raw.kds_mus_dread, 0.22f, 6000),
         PStep.Loop("tick", R.raw.kds_tick, 0.7f, 2500),
-        n("Small red glints shine between the roof tiles. They tick softly in the cold."),
-        // The crystal figure (Raphael's image): she doesn't explain it. The player understands inside her house.
+        n("Something red is growing between the roof tiles. It makes a tiny ticking sound, like an oven cooling down."),
+        // The crystal figure (Raphael's image). She introduces it the way she would introduce any neighbour.
         PStep.Bg("kamon_06", fadeMs = 1200, ash = true, cam = Cam(0.25f, 0.46f, 1.45f)),
         PStep.Look(Cam(0.8f, 0.45f, 1.45f), 6500),
-        PStep.Wait(4200),
-        n("A red shape stands in a broken doorway. It is as tall as a person, and it holds one arm out to the street."),
+        PStep.Wait(5200),
         PStep.Touch("Look closer", 0.7f, 0.42f),
         PStep.Reel(1300, listOf(
             Cue.Look(0, Cam(0.74f, 0.4f, 1.95f), 1100, Move.OUT),
             Cue.Hit(150, R.raw.kds_scrape, 0.25f, 1.6f)), bars = false),
-        PStep.Say("Gogo", "DON'T TOUCH IT!", loud = true),
+        shout("DON'T TOUCH IT!"),
         PStep.Look(Cam(0.55f, 0.46f, 1.1f), 2500),
-        PStep.Choice("figure", listOf("Is that a person?", "I wasn't going to touch it.")),
-        PStep.If("figure", 0, n("Gogo looks at the ground.")),
-        PStep.If("figure", 1, g("Good. Thank you.")),
-        g("Let's keep going. Please."),
+        g("Sorry! I'm sorry. I didn't mean to shout."),
+        g("That's Mrs Ume. She sells tofu. She waves at me every morning."),
+        PStep.Look(Cam(0.72f, 0.42f, 1.5f), 6000),
+        PStep.Wait(1800),
+        PStep.Choice("figure", listOf("What happened to her?", "That's... a person?")),
+        g("She got lost in a dream, like I did today. You came to get me out. Nobody came for her."),
+        PStep.Wait(1500),
+        g("See you soon, Mrs Ume."),
 
         // ======================================================================== 4. Her house (dread, 5)
+        // She doesn't want to be here, she doesn't want to say so, and she would much rather talk about Hizan.
         PStep.Mark("Gogo's house"),
         PStep.Bg("kamon_02", fadeMs = 1200, ash = true, cam = Cam(0.36f, 0.8f, 2.1f), fx = setOf(Fx.HORIZON)),
         PStep.Loop("tick", R.raw.kds_tick, 0.35f, 2500),
         // The camera follows the footprints, from her boots to the gate, then opens on the whole street.
         PStep.Look(Cam(0.55f, 0.76f, 1.9f), 4500),
-        PStep.Wait(3000),
-        n("There are footprints in the ash ahead of you. They are small, and they lead to a house behind a stone wall."),
-        PStep.Look(Cam(0.5f, 0.5f, 1f), 5000),
-        PStep.Choice("prints", listOf("Whose footprints are those?", "Someone else was here.")),
-        // RAPHAEL confirmed this one.
+        PStep.Wait(3800),
+        PStep.Choice("prints", listOf("Whose footprints are those?", "Somebody was here before us.")),
+        // RAPHAEL.
         g("They're mine. I was here a few days ago."),
-        // RAPHAEL, word for word (laconic).
+        PStep.Look(Cam(0.5f, 0.5f, 1f), 5000),
+        PStep.Wait(1200),
+        // RAPHAEL.
         g("I don't like it here. Not anymore."),
         PStep.Look(Cam(0.8f, 0.42f, 1.55f), 4000),
-        n("Inside the wall, the grass is green. No ash has fallen on it."),
+        PStep.Wait(2600),
+        PStep.Choice("green", listOf("How is the grass still green in there?", "There's no ash on your house.")),
+        g("Hizan did that."),
+        PStep.Choice("hizan", listOf("Who's Hizan?", "Is that your brother?")),
+        PStep.If("hizan", 0, g("He was a dragon.")),
+        PStep.If("hizan", 1, g("My brother? No! He was a dragon.")),
+        g("His name means flying mountain. If you'd seen him, you'd know why."),
+        g("When the volcano erupted, he put that wall around our house. He saved all three of us. And then he died."),
+        g("But look at the garden. It's been a year, and his magic is still in the ground."),
         PStep.Look(Cam(0.51f, 0.27f, 1.8f), 5000),
-        n("Far behind the hills, the sky is red. It is the middle of the day."),
+        PStep.Wait(2200),
+        g("That's strange... The sky wasn't red a few days ago."),
+        g("Let's get inside."),
 
         PStep.Bg("kamon_03", fadeMs = 1100, cam = Cam(0.5f, 0.4f, 1.12f)),
         PStep.Loop("wind", R.raw.pro_amb_wind, WIND * 0.4f, 1200),
         PStep.Loop("tick", null, fadeMs = 1200),
         PStep.Look(Cam(0.56f, 0.46f, 1.2f), 14000, Move.LINEAR),
-        n("Gogo puts her hand on the door. She doesn't open it."),
-        PStep.Choice("door", listOf("We don't have to go in.", "I'm here. Take your time.", "You said we need those files.")),
-        PStep.If("door", 0, g("We do. Everything Amasu knew is in there.")),
+        PStep.Wait(1800),
+        n("Gogo has her hand on the door. She doesn't open it."),
+        PStep.Choice("door", listOf("We don't have to go in.", "Take your time.", "Is somebody in there?")),
+        PStep.If("door", 0, g("We do. The notes are in there, and you have to get home.")),
         PStep.If("door", 1, g("Thank you. I've always come here alone.")),
-        PStep.If("door", 2, g("I know what I said.")),
+        PStep.If("door", 2, g("Mum and Dad.")),
         // Eyes closed, one breath, no words.
         PStep.Music(null, fadeMs = 1500),
         PStep.Bg("kamon_04", fadeMs = 450, cam = Cam(0.56f, 0.46f, 1.2f)),
         PStep.Sound(R.raw.pro_sfx_breath, 1f),
         PStep.Wait(3200),
         PStep.Touch("Open the door with her", 0.69f, 0.62f),
-        PStep.Reel(3400, listOf(
+        PStep.Reel(1700, listOf(
             Cue.Sound(0, R.raw.pro_sfx_shutter, 1f), Cue.Jolt(0, 2f, 500, 40, 90),
             Cue.Look(0, Cam(0.72f, 0.5f, 1.7f), 1500, Move.IN),
             Cue.Black(700, 1f, 700),
-            Cue.Loop(1300, "wind", R.raw.pro_amb_wind, WIND * 0.2f, 600),
-            Cue.Shot(1900, "kamon_05", Cam(0.63f, 0.46f, 1.5f), Cam(0.5f, 0.5f, 1f), 11000, Move.SOFT, fx = setOf(Fx.DUST)),
-            Cue.Black(1900, 0f, 1500)), bars = false),
-        PStep.Wait(1600),
-        n("The house is cold and quiet. Two red shapes stand in the middle of the room, side by side."),
-        PStep.Choice("parents", listOf("What are they?", "Gogo... Who are they?")),
-        // RAPHAEL, word for word.
-        g("These are my parents... This is what ultimately happens when the curse has progressed... The crystal takes everything."),
-        PStep.Wait(1200),
-        PStep.Look(Cam(0.62f, 0.48f, 1.35f), 9000),
+            Cue.Loop(1300, "wind", R.raw.pro_amb_wind, WIND * 0.2f, 600)), bars = false),
         // In her dream she left the bakery shouting "I'm going, I'm goooone!". Nothing points it out.
-        g("Mum, Dad... I'm home."),
-        PStep.Wait(1800),
-        n("She waits for a moment. The room stays quiet."),
-        g("They can still be saved. It would take more magic than I have ever seen. But they can."),
+        g("Mum! Dad! I'm hooome!"),
+        PStep.Reel(4600, listOf(
+            Cue.Shot(0, "kamon_05", Cam(0.63f, 0.46f, 1.5f), Cam(0.5f, 0.5f, 1f), 11000, Move.SOFT, fx = setOf(Fx.DUST)),
+            Cue.Black(0, 1f), Cue.Black(300, 0f, 1500)), bars = false),
+        g("I brought somebody with me today. Say hello, {name}."),
+        PStep.Choice("parents", listOf("Hello. It's nice to meet you both.", "Gogo... Are those your parents?", "...")),
+        PStep.If("parents", 0, g("Dad would have put a bun in your hand before you even sat down.")),
+        PStep.If("parents", 1, g("Yes. Dad's the big one.")),
+        PStep.If("parents", 2, g("It's all right. I never know what to say either.")),
+        PStep.Look(Cam(0.62f, 0.48f, 1.35f), 9000),
+        PStep.Wait(2400),
+        // RAPHAEL: the end of his longer line ("These are my parents... This is what ultimately happens when...").
+        g("The crystal takes everything."),
+        PStep.Wait(1500),
+        g("But they're still in there. I know they are. And I'm going to get them out."),
+        n("She wipes her eyes with her sleeve, very quickly."),
+        g("Right! The notes. They're under the floor. Dad doesn't know about the hole yet."),
 
         // ======================================================================== 5. The files (the light turns, 6)
+        // She wants to get to work. Working is how she holds herself together.
         PStep.Mark("The files"),
         PStep.Sfx(R.raw.kds_mat, 0.6f),
         PStep.Bg("fight_01", fadeMs = 1100, cam = Cam(0.45f, 0.32f, 1.35f), fx = setOf(Fx.DUST)),
         PStep.Loop("tick", R.raw.kds_tick, 0.5f, 2000),
         PStep.Look(Cam(0.52f, 0.52f, 1f), 7000),
-        g("I hid Amasu's files under the floor, after the eruption."),
-        n("The space under the mat is full of books, scrolls and loose papers."),
-        g("I've read all of it, looking for a way to break the curse. I never looked for a way to send someone home."),
-        g("There is only one copy. If we ever find a way to save my parents, or to send you home, it will be thanks to these."),
+        PStep.Wait(2200),
+        g("Here they are. All of Amasu's notes."),
+        PStep.Choice("files", listOf("You carried all of this here?", "Which one is about soup?")),
+        // "Knowledge is power" is Raphael's.
+        PStep.If("files", 0, g("On my back. Amasu always says knowledge is power. He never says how heavy it is.")),
+        PStep.If("files", 1, g("That one. No, put it down! We'd be here all night.")),
+        g("I've read these so many times, looking for a way to help Mum and Dad. I skipped everything else."),
+        g("So this time, we read every single page. You take that one."),
         PStep.Look(Cam(0.55f, 0.66f, 1.15f), 1600),
-        PStep.Touch("Reach for the book", 0.594f, 0.84f),
+        PStep.Touch("Open the book", 0.594f, 0.84f),
         // The finger touches the book and every sound stops.
         PStep.Reel(1500, listOf(
             Cue.Hit(0, R.raw.pro_sfx_paper_grab, 0.6f), Cue.Jolt(0, 0f, 1, 40, 100),
@@ -227,17 +279,18 @@ object KamonScript {
             Cue.Hit(1600, R.raw.kds_wing, 0.55f, 0.9f), Cue.Jolt(2020, 5f, 450, 90, 110),
             Cue.Hit(2800, R.raw.kds_wing, 0.8f, 0.85f), Cue.Jolt(3220, 8f, 500, 120, 170),
             Cue.Hit(3850, R.raw.kds_wing, 1f, 0.8f), Cue.Jolt(4270, 12f, 600, 180, 230))),
-        g("There's something above the house."),
+        g("{name}... don't move."),
         PStep.Reel(620, listOf(
             Cue.Shot(0, "fight_04", Cam(0.36f, 0.8f, 1.8f), Cam(0.52f, 0.42f, 1.08f), 520, fx = setOf(Fx.EMBERS)),
             Cue.Hit(0, R.raw.kds_whip, 0.8f), Cue.Jolt(60, 7f, 450))),
-        PStep.Say("Gogo", "STAY INSIDE!", loud = true),
+        shout("STAY INSIDE!"),
         PStep.Reel(1500, listOf(
             Cue.Hit(0, R.raw.pro_sfx_stairs, 0.8f),
             Cue.Look(0, Cam(0.8f, 0.4f, 1.6f), 900, Move.IN),
             Cue.Black(500, 1f, 500), Cue.Loop(500, "rumble", null, fadeMs = 700))),
 
         // ======================================================================== 6. The dragon (first contact, 7 to 9)
+        // She sees a friend she watched die. She wants him to know her.
         PStep.Mark("The dragon"),
         // In pieces first (a wing, the tails, an eye), each between two blacks. Then silence. Then all of him.
         PStep.Reel(13200, listOf(
@@ -253,18 +306,19 @@ object KamonScript {
             Cue.Black(7500, 0f), Cue.Flash(7500, RED, 0.55f, 900), Cue.Hit(7500, R.raw.kds_roar, 1f),
             Cue.Jolt(7500, 20f, 2200, 900, 255), Cue.Quake(7500, 6f), Cue.Quake(9800, 2f, 2500),
             Cue.Music(8600, R.raw.kds_mus_fight, 0.5f, 900))),
-        n("The dragon is bigger than the castle."),
-        // Gogo from above: a slow climb from her hands to her face, without words.
-        // RAPHAEL: her first words when she sees him are yours. They go right after this Reel.
+        // Gogo from above: a slow climb from her hands to her face, without words. Then one.
         PStep.Reel(6800, listOf(
             Cue.Shot(0, "fight_06", Cam(0.5f, 0.93f, 1.08f), Cam(0.52f, 0.42f, 1.08f), 5600, Move.SOFT, fadeMs = 500),
             Cue.Music(0, R.raw.kds_mus_fight, 0.16f, 900), Cue.Loop(0, "heart", R.raw.kds_heart, 0.9f, 500),
             Cue.Quake(0, 1f, 600))),
+        g("Hizan?"),
+        g("But you died. I was there."),
+        g("Hizan, it's me. It's Gogo."),
         // His tail tears off the roof (seen from inside, where the player is), then strikes her shield. It holds.
         PStep.Reel(9000, listOf(
             Cue.Music(0, R.raw.kds_mus_fight, 0.6f, 500), Cue.Loop(0, "heart", null, fadeMs = 300),
             Cue.Shot(0, "fight_05", Cam(0.62f, 0.8f, 2f), Cam(0.36f, 0.7f, 1.5f), 620, Move.IN), Cue.Hit(120, R.raw.kds_whip, 1f, 0.8f),
-            Cue.Red(620, 0.8f), 
+            Cue.Red(620, 0.8f),
             // Gogo is outside by now: the camera stays right of where she stands in this painting (x above 0.35).
             Cue.Shot(620, "kamon_05", Cam(0.69f, 0.36f, 1.75f), Cam(0.685f, 0.3f, 1.58f), 2700, fx = setOf(Fx.ROOF, Fx.DEBRIS, Fx.EMBERS)),
             Cue.Hit(620, R.raw.kds_roof, 1f), Cue.Jolt(620, 20f, 1600, 700, 255), Cue.Quake(620, 7f),
@@ -273,41 +327,45 @@ object KamonScript {
             Cue.Loop(3500, "shield", R.raw.kds_shield, 0.3f, 300),
             Cue.Hit(5300, R.raw.kds_whip, 0.7f, 0.9f), Cue.Hit(5640, R.raw.kds_impact, 0.9f, 0.85f), Cue.Flash(5700, BLUE, 0.5f, 600), Cue.Jolt(5700, 17f, 800, 250, 220),
             Cue.Look(6000, Cam(0.53f, 0.54f, 1.3f), 3000), Cue.Quake(6400, 1.5f, 1500))),
-        n("The shield holds."),
 
-        // ======================================================================== 7. The player runs out (the choice)
-        PStep.Reel(2600, listOf(
+        // ======================================================================== 7. The player goes out to her
+        // Inside: no roof, red light on her parents. Outside: she is still calling him.
+        PStep.Reel(4200, listOf(
             Cue.Loop(0, "shield", null, fadeMs = 500), Cue.Music(0, R.raw.kds_mus_fight, 0.3f, 900), Cue.Red(0, 0.8f),
-            Cue.Shot(0, "kamon_05", Cam(0.685f, 0.18f, 1.58f), Cam(0.685f, 0.3f, 1.58f), 5000, Move.SOFT, fadeMs = 500, fx = setOf(Fx.ROOF, Fx.EMBERS)),
-            Cue.Loop(0, "wind", R.raw.pro_amb_wind, WIND, 600))),
-        n("The roof is gone. Red light falls on the floor, on the files, and on Gogo's parents."),
-        PStep.Choice("run", listOf("Stay inside, like she told you.", "Run to her.")),
-        PStep.If("run", 0, n("The wall next to you cracks from the floor to the top. You can't stay here. You run.")),
-        PStep.If("run", 1, n("You run out of the house, into the street.")),
-        PStep.Reel(1900, listOf(
+            Cue.Shot(0, "kamon_05", Cam(0.685f, 0.18f, 1.58f), Cam(0.66f, 0.42f, 1.58f), 4000, Move.SOFT, fadeMs = 500, fx = setOf(Fx.ROOF, Fx.EMBERS)),
+            Cue.Loop(0, "wind", R.raw.pro_amb_wind, WIND, 600),
+            Cue.Hit(2600, R.raw.kds_whip, 0.45f, 0.8f), Cue.Hit(2940, R.raw.kds_impact, 0.55f, 0.8f), Cue.Jolt(3000, 10f, 700, 200, 180))),
+        shout("HIZAN, STOP! PLEASE!"),
+        PStep.Look(Cam(0.8f, 0.42f, 1.6f), 1300),
+        PStep.Touch("Go out to Gogo", 0.9f, 0.42f),
+        PStep.Reel(2300, listOf(
             Cue.Hit(0, R.raw.pro_sfx_stairs, 1f), Cue.Look(0, Cam(0.8f, 0.5f, 2.2f), 1000, Move.IN), Cue.Quake(0, 5f, 200),
             Cue.Black(600, 1f, 400), Cue.Quake(1100, 0f), Cue.Red(1100, 0f),
-            // The battle drops out. Only the wind and a heartbeat.
-            Cue.Music(700, null, fadeMs = 700), Cue.Loop(700, "heart", R.raw.kds_heart, 0.9f, 600))),
-        PStep.Bg("fight_05", fadeMs = 0, cam = Cam(0.5f, 0.42f, 1f), fx = setOf(Fx.EMBERS)),
-        PStep.Look(Cam(0.52f, 0.42f, 1.12f), 9000, Move.LINEAR),
-        PStep.FadeIn(700),
-        PStep.Wait(900),
-        n("The dragon stops moving."),
-        // First the head without a face, then both hands and their eyes.
-        PStep.Reel(4600, listOf(
-            Cue.Shot(0, "fight_08", Cam(0.66f, 0.24f, 1.7f), Cam(0.66f, 0.27f, 1.6f), 2200, Move.LINEAR, fadeMs = 600, fx = setOf(Fx.EMBERS)),
-            Cue.Look(2000, Cam(0.5f, 0.62f, 1f), 1300, Move.SOFT),
-            Cue.Hit(2700, R.raw.kds_eye, 0.9f, 1.1f), Cue.Jolt(2700, 0f, 1, 90, 90), Cue.Hit(3300, R.raw.kds_eye, 1f, 0.95f), Cue.Jolt(3300, 2f, 500, 150, 130))),
-        n("He has no face. There is an eye in each of his hands, and both of them are looking at you."),
-        PStep.Look(Cam(0.26f, 0.72f, 2.2f), 1100, Move.OUT),
-        PStep.Say("Gogo", "RUN, {name}!", loud = true),
+            Cue.Shot(1700, "fight_07", Cam(0.46f, 0.66f, 2.9f), Cam(0.55f, 0.65f, 2.55f), 480), Cue.Black(1700, 0f), Cue.Jolt(1700, 6f, 400))),
+        shout("I TOLD YOU TO STAY INSIDE!"),
+        PStep.Choice("inside", listOf("There IS no inside!", "I'm not leaving you out here alone!")),
+        // The battle drops out. Only the wind and a heartbeat.
+        PStep.Reel(7600, listOf(
+            Cue.Music(0, null, fadeMs = 700), Cue.Loop(0, "heart", R.raw.kds_heart, 0.9f, 600),
+            Cue.Shot(0, "fight_05", Cam(0.5f, 0.42f, 1f), Cam(0.52f, 0.42f, 1.12f), 3600, Move.LINEAR, fadeMs = 700, fx = setOf(Fx.EMBERS)),
+            // First the head without a face, then both hands and their eyes.
+            Cue.Shot(3000, "fight_08", Cam(0.66f, 0.24f, 1.7f), Cam(0.66f, 0.27f, 1.6f), 2200, Move.LINEAR, fadeMs = 600, fx = setOf(Fx.EMBERS)),
+            Cue.Look(5000, Cam(0.5f, 0.62f, 1f), 1300, Move.SOFT),
+            Cue.Hit(5700, R.raw.kds_eye, 0.9f, 1.1f), Cue.Jolt(5700, 0f, 1, 90, 90), Cue.Hit(6300, R.raw.kds_eye, 1f, 0.95f), Cue.Jolt(6300, 2f, 500, 150, 130))),
+        g("That isn't Hizan... The crystal took him too."),
 
         // ======================================================================== 8. The spell (10 out of 10)
+        // She hopes he is leaving.
         PStep.Mark("The spell"),
-        PStep.Reel(SPELL_END + 7400, listOf<Cue>(
+        PStep.Reel(3600, listOf(
             Cue.Loop(0, "heart", null, fadeMs = 300), Cue.Loop(0, "wind", R.raw.pro_amb_wind, WIND * 0.8f, 600),
-            Cue.Shot(0, "fight_09", Cam(0.617f, 0.66f, 2.3f), Cam(0.617f, 0.6f, 2.0f), 3000, Move.LINEAR, fadeMs = 500, fx = setOf(Fx.TOWER, Fx.EMBERS)),
+            Cue.Hit(0, R.raw.kds_wing, 1f, 0.8f), Cue.Jolt(420, 9f, 600, 120, 170), Cue.Black(300, 1f, 350),
+            Cue.Hit(1050, R.raw.kds_wing, 0.55f, 0.85f), Cue.Hit(2000, R.raw.kds_wing, 0.3f, 0.9f),
+            Cue.Shot(1500, "fight_09", Cam(0.617f, 0.58f, 1.55f), Cam(0.617f, 0.62f, 2.1f), 3400, Move.SOFT, fx = setOf(Fx.TOWER, Fx.EMBERS)),
+            Cue.Black(1500, 0f, 700))),
+        g("He's leaving..."),
+        PStep.Reel(SPELL_END + 1300, listOf<Cue>(
+            Cue.Shot(0, "fight_09", Cam(0.617f, 0.62f, 2.1f), Cam(0.617f, 0.6f, 2.0f), 3000, Move.LINEAR, fx = setOf(Fx.TOWER, Fx.EMBERS)),
             Cue.Music(SPELL_AT - 40, R.raw.kds_mus_tower, 0.85f, 30, loop = false),
             // The camera climbs with the rings.
             Cue.Look(SPELL_AT + 1800, Cam(0.617f, 0.53f, 1.7f), 1600, Move.OUT),
@@ -320,19 +378,100 @@ object KamonScript {
             // Everything pulls back toward him while the cymbal climbs...
             Cue.Sound(SPELL_END - 3750, R.raw.pro_sfx_cut, 0.8f),
             Cue.Look(SPELL_END - 2300, Cam(0.617f, 0.62f, 1.9f), 2300, Move.IN),
-            // ...and stops. Half a second without a sound, without a movement.
+            // ...and stops. No sound, no movement. The whole spell is lit (the painting as it is), waiting.
             Cue.Silence(SPELL_END), Cue.Quake(SPELL_END, 0f, 0),
-            // He fires.
-            Cue.Shot(SPELL_END + 550, "fight_10", Cam(0.17f, 0.22f, 2.6f), Cam(0.52f, 0.5f, 1f), 520, Move.OUT),
-            Cue.Hit(SPELL_END + 520, R.raw.kds_beam, 1f), Cue.Flash(SPELL_END + 550, WHITE, 0.95f, 700),
-            Cue.Jolt(SPELL_END + 550, 26f, 2600, 1700, 255), Cue.Quake(SPELL_END + 550, 11f),
-            Cue.Look(SPELL_END + 1150, Cam(0.72f, 0.7f, 1.5f), 1500, Move.IN),
-            Cue.Flood(SPELL_END + 1250, 1300),
-            // White, then nothing. The next illustrations start here.
-            Cue.Silence(SPELL_END + 2750), Cue.Black(SPELL_END + 2750, 1f), Cue.Quake(SPELL_END + 2750, 0f, 0))
+            Cue.Shot(SPELL_END + 40, "fight_09", Cam(0.617f, 0.62f, 1.9f), Cam(0.617f, 0.62f, 1.9f), 0, fx = setOf(Fx.EMBERS)),
+            Cue.Loop(SPELL_END + 700, "heart", R.raw.kds_heart, 0.9f, 300))
             + RINGS.mapIndexed { i, t -> Cue.Ring(SPELL_AT + t, i + 1) }
             + RINGS.mapIndexed { i, t -> Cue.Hit(SPELL_AT + t, R.raw.kds_ring, 0.55f + 0.045f * i, 0.8f + 0.09f * i) }
             + RINGS.mapIndexed { i, t -> Cue.Jolt(SPELL_AT + t, 2f + i, 420, 60L + 14 * i, 70 + 18 * i) }),
+        PStep.Choice("run", listOf("Gogo, we have to run!", "This is only a game... right?")),
+        PStep.If("run", 0, g("I can't! Mum and Dad are in there!")),
+        PStep.If("run", 1, g("What game?! Mum and Dad are in there!")),
+        shout("GET BEHIND ME!"),
+
+        // ======================================================================== 9. The dome (10)
+        // There is one thing left to ask, and one friend left to ask it of.
+        PStep.Mark("The dome"),
+        PStep.Reel(3600, listOf(
+            Cue.Loop(0, "heart", null, fadeMs = 60),
+            // He fires.
+            Cue.Shot(0, "fight_10", Cam(0.17f, 0.22f, 2.6f), Cam(0.52f, 0.5f, 1f), 520, Move.OUT),
+            Cue.Hit(0, R.raw.kds_beam, 1f), Cue.Flash(0, WHITE, 0.95f, 700),
+            Cue.Jolt(0, 26f, 1700, 1300, 255), Cue.Quake(0, 9f),
+            Cue.Loop(400, "rumble", R.raw.pro_amb_rumble, 0.6f, 800),
+            Cue.Look(600, Cam(0.72f, 0.7f, 1.5f), 1000, Move.IN),
+            // Her hand, two gold rings, then down to her face. This painting is drawn from very low: the camera never goes under
+            // her belt (y + 0.5 / zoom stays below 0.65, on every screen shape).
+            Cue.Shot(1500, "fight_11", Cam(0.45f, 0.15f, 2.5f), Cam(0.5f, 0.42f, 2.2f), 1900, Move.SOFT, fx = setOf(Fx.GOLD, Fx.HAND)),
+            Cue.Shine(1500, 1f, 900), Cue.Quake(1500, 4f, 500), Cue.Flash(1500, GOLD, 0.4f, 700),
+            Cue.Hit(1500, R.raw.sfx_spell, 0.7f, 0.8f), Cue.Loop(1500, "shield", R.raw.kds_shield, 0.35f, 600))),
+        g("His magic... His magic is still in the ground!"),
+        PStep.Reel(2300, listOf(
+            Cue.Look(0, Cam(0.46f, 0.16f, 2f), 480, Move.OUT),
+            Cue.Shot(560, "fight_12", Cam(0.46f, 0.86f, 2.6f), Cam(0.46f, 0.84f, 2.3f), 700, Move.OUT, fx = setOf(Fx.GOLD, Fx.PALM)),
+            Cue.Look(1150, Cam(0.53f, 0.58f, 1.06f), 1000, Move.SOFT),
+            Cue.Hit(520, R.raw.kds_impact, 1f, 1.1f), Cue.Flash(560, GOLD, 0.8f, 700), Cue.Jolt(560, 22f, 900, 300, 255), Cue.Quake(560, 6f, 200))),
+        shout("HIZAN! PLEASE! ONE MORE TIME!"),
+        // The gold runs into the ground, and the beam arrives.
+        PStep.Reel(6200, listOf(
+            Cue.Look(0, Cam(0.46f, 0.88f, 1.9f), 900, Move.IN), Cue.Shine(0, 2f, 800),
+            Cue.Loop(100, "shield", R.raw.kds_shield, 0.8f, 500),
+            Cue.Shot(900, "fight_13", Cam(0.16f, 0.14f, 1.5f), Cam(0.74f, 0.6f, 1.25f), 900, Move.IN),
+            Cue.Hit(860, R.raw.kds_beam, 1f, 0.9f), Cue.Flash(900, RED, 0.5f, 600), Cue.Quake(900, 10f, 200),
+            // It lands.
+            Cue.Flash(1800, WHITE, 0.85f, 900), Cue.Hit(1780, R.raw.kds_impact, 1f, 0.6f), Cue.Hit(1900, R.raw.kds_roof, 0.9f, 0.7f),
+            Cue.Jolt(1800, 30f, 2400, 1700, 255), Cue.Quake(1800, 14f, 100),
+            Cue.Look(1850, Cam(0.5f, 0.74f, 1f), 2000, Move.OUT),
+            Cue.Flood(3500, 1300), Cue.Loop(3600, "shield", null, fadeMs = 900),
+            // White, and not one sound.
+            Cue.Silence(4900), Cue.Quake(4900, 0f, 0))),
+        // The white leaves. The house is the only thing still standing in a crater.
+        PStep.Reel(14600, listOf(
+            Cue.Flash(0, WHITE, 1f, 4200),
+            Cue.Shot(0, "fight_14", Cam(0.5f, 0.5f, 1f), Cam(0.5f, 0.5f, 1f), 0, fx = setOf(Fx.DOME)),
+            Cue.Shine(0, 1f), Cue.Loop(1200, "wind", R.raw.pro_amb_wind, WIND, 3500),
+            Cue.Look(3800, Cam(0.69f, 0.6f, 2.3f), 8600, Move.SOFT),
+            Cue.Loop(4200, "shield", R.raw.kds_shield, 0.16f, 4000),
+            // Then it cracks, and it breaks. The glass sound breaks twice, 1.5 s apart: the second one is on the cut.
+            Cue.Ring(11500, 1), Cue.Hit(11500, R.raw.kds_scrape, 0.5f, 1.9f), Cue.Jolt(11500, 2f, 300, 40, 90), Cue.Shine(11500, 0.4f, 90), Cue.Shine(11800, 0.8f, 300),
+            Cue.Ring(13100, 2), Cue.Hit(13100, R.raw.pro_sfx_glass, 0.9f), Cue.Jolt(13100, 6f, 400, 90, 150), Cue.Shine(13100, 0.2f, 90),
+            Cue.Ring(13800, 3), Cue.Jolt(13800, 4f, 300, 60, 120),
+            Cue.Shine(13700, 2.2f, 900), Cue.Look(13300, Cam(0.69f, 0.6f, 2.7f), 1300, Move.IN))),
+
+        // ======================================================================== 10. Her arm (from 10 to silence)
+        // Stunned. Her parents are safe, and she is happy. Then she sees him, and she knows.
+        PStep.Mark("Her arm"),
+        PStep.Reel(6600, listOf(
+            Cue.Shot(0, "fight_15", Cam(0.56f, 0.29f, 2.7f), Cam(0.55f, 0.32f, 1.6f), 3000, Move.OUT, fx = setOf(Fx.GOLD, Fx.ARM_FRONT)),
+            Cue.Flash(0, GOLD, 0.8f, 1100), Cue.Jolt(0, 22f, 1200, 500, 255), Cue.Shine(0, 0.6f),
+            Cue.Loop(0, "shield", null, fadeMs = 60), Cue.Loop(0, "wind", R.raw.pro_amb_wind, WIND * 0.25f, 400),
+            Cue.Sound(1500, R.raw.pro_sfx_breath, 0.9f),
+            // Down her sleeve: the pieces of the dome are in her arm.
+            Cue.Look(3300, Cam(0.37f, 0.66f, 2.5f), 1900, Move.SOFT), Cue.Shine(3400, 1.3f, 1500))),
+        PStep.Choice("arm", listOf("Gogo, your arm!", "Gogo? Can you hear me?")),
+        // She looks back at the house (Raphael's order: stunned, she looks back smiling, she turns sad, her arm).
+        PStep.Reel(3000, listOf(
+            Cue.Shot(0, "fight_16", Cam(0.5f, 0.33f, 2.8f), Cam(0.505f, 0.33f, 2.5f), 9000, Move.LINEAR, fadeMs = 900, fx = setOf(Fx.GOLD, Fx.ARM_BACK)),
+            Cue.Music(300, R.raw.pro_music_letter, 0.42f, 2500), Cue.Shine(0, 0.5f, 900))),
+        g("They're all right... Mum and Dad are all right."),
+        g("Thank you, Hizan."),
+        // The camera leaves her smile and finds what she has just seen. Then her face changes.
+        PStep.Reel(7600, listOf(
+            Cue.Look(0, Cam(0.59f, 0.3f, 1.3f), 4200, Move.SOFT), Cue.Music(1900, null, fadeMs = 2200),
+            Cue.Hit(2700, R.raw.kds_wing, 0.5f, 0.7f), Cue.Loop(2700, "rumble", R.raw.pro_amb_rumble, 0.3f, 2500), Cue.Quake(2700, 1f, 2000),
+            Cue.Shot(4500, "fight_17", Cam(0.59f, 0.3f, 1.3f), Cam(0.58f, 0.3f, 1.36f), 8000, Move.LINEAR, fadeMs = 1500, fx = setOf(Fx.GOLD, Fx.ARM_BACK)),
+            Cue.Shine(4500, 0.9f, 2500))),
+        g("I'm sorry, {name}."),
+        g("I really wanted to show you around."),
+        PStep.Reel(9000, listOf(
+            Cue.Look(0, Cam(0.4f, 0.55f, 2.3f), 1700, Move.IN), Cue.Shine(0, 2.6f, 1700),
+            Cue.Hit(150, R.raw.kds_teleport, 0.8f, 0.9f), Cue.Quake(0, 6f, 1600),
+            // White. No sound at all.
+            Cue.Silence(1750), Cue.Quake(1750, 0f, 0),
+            Cue.Shot(1750, "fight_18", Cam(0.5f, 0.36f, 1f), Cam(0.46f, 0.35f, 1.08f), 5600, Move.LINEAR),
+            Cue.Jolt(1750, 0f, 1, 600, 255),
+            Cue.Black(6000, 1f, 1800))),
         PStep.Card("To be continued"),
         PStep.Wait(600),
     )

@@ -164,6 +164,7 @@ internal fun DrawScope.drawFx(fx: Set<Fx>, img: ImageBitmap, cam: Cam, now: Long
         val x = r.nextFloat() + 0.02f * sin(now / (2600f + 90f * i) + i); val y = (r.nextFloat() + now / (52_000f + 1600f * i)) % 1f
         glow(p(0.35f + 0.65f * x, y * 0.9f), (4f + 5f * r.nextFloat()) * s * cam.z, Color(0xFFFFE9C8), a * (0.12f + 0.22f * (0.5f + 0.5f * sin(now / 1300f + i * 2.4f))))
     }
+    drawGold(fx, cam, now, a, shine, iw, k, s, rings, ::p)
     if (Fx.EMBERS in fx) for (i in 0 until 34) {
         val r = Random(i * 97 + 3); val life = 4200 + r.nextInt(4200); val n = now + r.nextInt(20_000)
         val t = (n % life) / life.toFloat(); val r2 = Random(i * 97 + (n / life).toInt())
@@ -175,6 +176,73 @@ internal fun DrawScope.drawFx(fx: Set<Fx>, img: ImageBitmap, cam: Cam, now: Long
         drawCircle(Color(0xFFFFB090), rr * 0.7f, c, alpha = on * 0.85f)
     }
 }
+
+/** One crack in the dome of fight_14, spreading from the place where it starts ([grown] 0..1). */
+private fun DrawScope.drawCrack(i: Int, grown: Float, a: Float, iw: Float, k: Float, p: (Float, Float) -> Offset) {
+    val (x0, y0) = CRACKS[i % CRACKS.size]
+    val from = p(x0, y0); val r = Random(i * 41 + 7); val branches = 5 + 2 * i
+    clipPath(Path().apply { val c = p(0.689f, 0.61f); addOval(Rect(c.x - 0.09f * iw * k, c.y - 0.094f * iw * k, c.x + 0.09f * iw * k, c.y + 0.07f * iw * k)) }) {
+        for (b in 0 until branches) {
+            var at = from; var dir = (b + 0.6f * r.nextFloat()) * 2f * PI.toFloat() / branches
+            val path = Path().apply { moveTo(at.x, at.y) }
+            val parts = 4 + r.nextInt(3)
+            for (j in 0 until parts) {
+                val long = (0.008f + 0.012f * r.nextFloat()) * (1f + 0.35f * i) * iw * k; val turn = (r.nextFloat() - 0.5f) * 1.5f
+                val on = (grown.coerceIn(0f, 1f) * parts - j).coerceIn(0f, 1f)
+                if (on <= 0f) continue
+                dir += turn; at = Offset(at.x + long * on * cos(dir), at.y + long * on * sin(dir)); path.lineTo(at.x, at.y)
+            }
+            drawPath(path, HIZAN, alpha = 0.45f * a, style = Stroke(0.0026f * iw * k), blendMode = BlendMode.Screen)
+            drawPath(path, Color(0xFFFFF6DA), alpha = 0.9f * a, style = Stroke(0.0008f * iw * k))
+        }
+        glow(from, 0.05f * iw * k, Color(0xFFFFE9A8), a * 0.7f * (1f - grown / 2.5f).coerceIn(0f, 1f))
+    }
+}
+
+/** Where the dome cracks. */
+private val CRACKS = listOf(0.655f to 0.545f, 0.722f to 0.53f, 0.69f to 0.62f)
+
+/** Hizan's magic. [s]: pixels per dp-like unit, as in [drawFx]; [cracks]: when each crack of the dome started. */
+private fun DrawScope.drawGold(fx: Set<Fx>, cam: Cam, now: Long, a: Float, shine: Float, iw: Float, k: Float, s: Float, cracks: List<Long>, p: (Float, Float) -> Offset) {
+    val breath = 0.5f + 0.5f * sin(now / 520f)
+    if (Fx.HAND in fx) HAND_RINGS.forEachIndexed { i, r ->
+        val c = p(r[0], r[1]); val rx = r[2] * iw * k; val ry = r[3] * iw * k
+        flatGlow(c, rx * 1.7f, ry * 2.6f, HIZAN, a * shine * (0.3f + 0.12f * breath))
+        for (j in 0 until 9) {  // small lights run around each ring, so it turns
+            val t = now / (if (i == 0) 520f else -430f) + j * 2f * PI.toFloat() / 9f
+            glow(Offset(c.x + rx * cos(t), c.y + ry * sin(t)), 15f * s * cam.z, Color(0xFFFFE9A8), a * shine.coerceAtMost(1f) * (0.45f + 0.35f * sin(t)))
+        }
+    }
+    if (Fx.PALM in fx) {
+        val c = p(0.455f, 0.93f)
+        flatGlow(c, (0.22f + 0.1f * shine) * iw * k, (0.055f + 0.03f * shine) * iw * k, HIZAN, a * (0.3f + 0.25f * shine) * (0.85f + 0.15f * breath))
+        glow(c, 0.07f * iw * k, Color(0xFFFFF2C8), a * 0.3f * shine)
+    }
+    if (Fx.DOME in fx) {
+        glow(p(0.689f, 0.6f), (0.125f + 0.03f * shine) * iw * k, HIZAN, a * shine * (0.2f + 0.08f * breath))
+        cracks.forEachIndexed { i, t0 -> drawCrack(i, (now - t0) / 260f, a, iw, k, p) }
+    }
+    val arm = if (Fx.ARM_FRONT in fx) ARM_FRONT else if (Fx.ARM_BACK in fx) ARM_BACK else null
+    arm?.forEachIndexed { i, (x, y) ->
+        val beat = 0.55f + 0.45f * sin(now / 260f + i * 1.3f)
+        glow(p(x, y), (0.03f + 0.022f * shine) * iw * k, HIZAN, a * shine * (0.24f + 0.22f * beat))
+    }
+    if (Fx.GOLD in fx) for (i in 0 until 26) {
+        val r = Random(i * 89 + 17); val life = 5200 + r.nextInt(5200); val n = now + r.nextInt(20_000)
+        val t = (n % life) / life.toFloat(); val r2 = Random(i * 89 + (n / life).toInt())
+        val c = Offset((r2.nextFloat() + 0.05f * sin(now / 900f + i)) * size.width, (1.02f - r2.nextFloat() * 0.75f - 0.35f * t) * size.height)
+        val on = a * min(1f, 5f * t) * min(1f, 2.5f * (1f - t)); val rr = (1.8f + 2.6f * r.nextFloat()) * s
+        glow(c, rr * 4.5f, HIZAN, on * 0.5f)
+        drawCircle(Color(0xFFFFF0C4), rr * 0.7f, c, alpha = on * 0.8f)
+    }
+}
+
+private val HIZAN = Color(0xFFFFB637)
+/** The rings around her hand in fight_11: centre x, centre y (0..1), half width, half height (in painting widths). */
+private val HAND_RINGS = listOf(floatArrayOf(0.442f, 0.079f, 0.082f, 0.028f), floatArrayOf(0.439f, 0.2f, 0.075f, 0.024f))
+/** Where the gold pieces sit in her sleeve. */
+private val ARM_FRONT = listOf(0.455f to 0.55f, 0.432f to 0.66f, 0.505f to 0.7f, 0.427f to 0.765f, 0.46f to 0.85f)
+private val ARM_BACK = listOf(0.47f to 0.53f, 0.43f to 0.65f, 0.462f to 0.755f, 0.407f to 0.765f, 0.397f to 0.87f)
 
 private val ROOF_GLINTS = listOf(0.06f to 0.42f, 0.14f to 0.5f, 0.21f to 0.55f, 0.385f to 0.61f, 0.42f to 0.64f, 0.47f to 0.44f,
     0.585f to 0.36f, 0.62f to 0.56f, 0.7f to 0.53f, 0.78f to 0.49f, 0.84f to 0.36f, 0.92f to 0.3f)

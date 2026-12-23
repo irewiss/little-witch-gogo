@@ -126,7 +126,7 @@ import kotlin.random.Random
 /** A visual-novel story: its steps, and the name its save point goes by. */
 class Story(val key: String, val steps: List<PStep>) {
     companion object {
-        /** The start of the game: the prologue, then Kamon up to the dragon's spell. */
+        /** The start of the game: the prologue, then Kamon and the dragon. */
         val OPENING = Story("gogo_prologue", PrologueScript.steps + KamonScript.steps)
         /** Kamon alone (the "Gogo Dragon" icon): its own save point, so the game's save is never touched. */
         val KAMON = Story("gogo_kamon", KamonScript.steps)
@@ -550,9 +550,10 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
             is Cue.Silence -> { shake.snapTo(0f); audio.silence() }
         }
     }
+    var lastSay by remember { mutableStateOf<PStep.Say?>(null) }  // the line that stays under the answer bars
     /** Plays a film clip: its paintings are decoded first, then every cue falls on its own moment. */
     suspend fun reel(r: PStep.Reel) {
-        speaker = null
+        speaker = null; lastSay = null  // what was said before the clip doesn't lead to the answers after it
         val cues = r.cues.sortedBy { it.at }
         rings.clear(); blaze = Ramp.still(0f); flood = Ramp.still(0f)
         if (r.bars) bars = bars.to(1f, now, 450)
@@ -786,7 +787,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                 is PStep.Red -> red = red.to(s.to, now, if (skipping) 0 else s.ms)
                 is PStep.Quake -> quake = quake.to(s.to, now, if (skipping) 0 else s.ms)
                 is PStep.Shine -> shine = shine.to(s.to, now, if (skipping) 0 else s.ms)
-                is PStep.Mark -> {}
+                is PStep.Mark -> lastSay = null  // a new part: the line before it doesn't lead to the answers in it
                 is PStep.Reel -> {
                     if (skipping && i > readMax) skipping = false  // Skip never passes a clip not seen yet
                     if (skipping) s.cues.sortedBy { it.at }.forEach { cue(it, true) }
@@ -878,11 +879,11 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
     val textBox = stop is PStep.Say
     val curSay = stop as? PStep.Say
     val sayParsed = remember(curSay) { curSay?.let { parseItalics(withName(it.text)) } }
-    var shown by remember(curSay) { mutableIntStateOf(0) }
+    var shown by remember(curSay) { mutableIntStateOf(if (curSay?.loud == true) sayParsed!!.first.length else 0) }  // a shout is there at once
     val full = sayParsed == null || shown >= sayParsed.first.length
     LaunchedEffect(curSay) {
         val p = sayParsed ?: return@LaunchedEffect
-        if (curSay?.loud == true) { shown = p.first.length; return@LaunchedEffect }
+        if (curSay?.loud == true) return@LaunchedEffect
         val ms = when (speed) { 0 -> 48L; 2 -> 12L; else -> 28L }
         // Raphael's pencil scratch while the text writes itself: higher and quicker for Gogo, lower for the others.
         val blip = when (curSay?.who) { null -> R.raw.pro_blip_narr; "Gogo" -> R.raw.pro_blip_gogo; else -> R.raw.pro_blip_other }
@@ -905,7 +906,6 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
         advance()
     }
     val curLetter = stop as? PStep.Letter
-    var lastSay by remember { mutableStateOf<PStep.Say?>(null) }
     if (curSay != null) SideEffect { lastSay = curSay }
     // Under the choice bars the last line stays visible, dimmed (Raphael 2026-12-18).
     val dSay = curSay ?: (if (stop is PStep.Choice) lastSay else null)

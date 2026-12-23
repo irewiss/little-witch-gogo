@@ -74,8 +74,8 @@ class KamonActivity : ComponentActivity() {
 @Composable
 internal fun KamonParts(onPick: (Int) -> Unit) {
     Box(Modifier.fillMaxSize().background(Kit.Plum), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Kamon, up to the dragon's spell", style = TextStyle(color = Kit.Gold, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 26.sp, shadow = Kit.Shade))
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(7.dp)) {
+            Text("Kamon and the dragon", style = TextStyle(color = Kit.Gold, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 26.sp, shadow = Kit.Shade))
             Text("Pick where to start. It plays to the end from there.", style = TextStyle(color = Kit.Cream, fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 17.sp))
             KamonScript.parts.withIndex().chunked(2).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
