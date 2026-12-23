@@ -350,9 +350,9 @@ private fun filterFor(drain: Float, darken: Float): ColorFilter? {
 
 /** "Text *in italics*": the plain text and its italic ranges. */
 /** A styled run of a line: *italic*, or _emphasis_ (italic in turquoise, the word a line leans on, Raphael 2026-12-18). */
-private class Span(val range: IntRange, val emph: Boolean)
+internal class Span(val range: IntRange, val emph: Boolean)
 
-private fun parseItalics(s: String): Pair<String, List<Span>> {
+internal fun parseItalics(s: String): Pair<String, List<Span>> {
     val sb = StringBuilder(); val spans = ArrayList<Span>(); var it = -1; var em = -1
     for (c in s) {
         when (c) {
@@ -364,7 +364,12 @@ private fun parseItalics(s: String): Pair<String, List<Span>> {
     return sb.toString() to spans
 }
 
-private fun typed(plain: String, spans: List<Span>, shown: Int): AnnotatedString = buildAnnotatedString {
+/** A line for the Log with its styling kept: "\u0002" says it is marked up, "\u0001" italic all through (narration, thoughts),
+ *  "\u0003" a thought's lavender. [DialogueLog] draws it with the same [typed] the dialogue box uses, so the two always match. */
+internal fun logMarkup(s: PStep.Say, raw: String): String =
+    "\u0002" + (if (s.who == null || s.thought) "\u0001" else "") + (if (s.thought) "\u0003" else "") + raw
+
+internal fun typed(plain: String, spans: List<Span>, shown: Int): AnnotatedString = buildAnnotatedString {
     append(plain)
     spans.forEach {
         addStyle(if (it.emph) SpanStyle(fontStyle = FontStyle.Italic, fontWeight = FontWeight.Bold, color = ProTurquoise)
@@ -814,7 +819,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                     speaker = s.who
                     bars = bars.to(0f, now, 350)
                     if (skipping && i > readMax) skipping = false  // Skip never passes a line not read yet
-                    if (skipping) log.add(false to parseItalics(withName(s.text)).first)
+                    if (skipping) log.add(false to logMarkup(s, withName(s.text)))
                     else {
                         Prologue.markRead(ctx, story.key, i); if (i > readMax) readMax = i
                         Prologue.saveAt(ctx, story.key, i)
@@ -911,6 +916,8 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                 // A short breath before an emphasised word.
                 if (p.second.any { it.emph && it.range.first == shown }) delay(450)
                 delay(ms); shown++
+                // A rest after "..." on lines that ask for it (Say.beats).
+                if (curSay?.beats == true && !skipping && shown >= 3 && p.first.substring(shown - 3, shown) == "..." && p.first.getOrNull(shown) != '.') delay(550)
             }
         }
         finally { audio.set("blip", null, 0f, 90) }
@@ -919,7 +926,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
         val p = sayParsed ?: return
         if (flashing) return
         if (!full) { shown = p.first.length; return }
-        log.add(false to p.first)
+        log.add(false to (curSay?.let { logMarkup(it, withName(it.text)) } ?: p.first))
         Sfx.play(if (stepAt % 2 == 0) R.raw.sfx_page1 else R.raw.sfx_page2, 0.4f)
         advance()
     }
@@ -996,6 +1003,10 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
             if (bgStyle.ash) drawAsh(now)
             if (bgStyle.sparks) drawSparks(now)
             if (bgStyle.eyeGlow) drawEyeGlow(now)
+            if (Fx.ATELIER_CIRCLE_ASLEEP in bgStyle.fx) {
+                val (c, k) = coverPoint(4344f, 1448f, size.width, size.height, 2330f, 1185f)
+                drawAtelierCircle(c, 690f * k, 140f * k, now, bgIn.value * (0.12f + 0.2f * (0.5f + 0.5f * sin(now / 1300f))))
+            }
             if (Fx.ATELIER_CIRCLE in bgStyle.fx) {
                 val (c, k) = coverPoint(4344f, 1448f, size.width, size.height, 2330f, 1185f)
                 drawAtelierCircle(c, 690f * k, 140f * k, now, bgIn.value)
@@ -1057,7 +1068,8 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                 val t = stop as? PStep.Touch; val st = stop as? PStep.Stars
                 TouchPoint(t?.prompt ?: st!!.prompt, now, wholeBody = t?.gogo == true, target = { w, h ->
                     val img = bg.firstOrNull(); val c = camera
-                    if (t?.gogo == true || img == null || c == null) Offset(w * 0.25f + h * 0.195f, h * 0.83f)  // her hand
+                    if (st != null && c == null && img != null) coverPoint(img.width.toFloat(), img.height.toFloat(), w, h, st.x * img.width, st.y * img.height).first  // a circle in an uncamera'd painting
+                    else if (t?.gogo == true || img == null || c == null) Offset(w * 0.25f + h * 0.195f, h * 0.83f)  // her hand
                     else camPoint(c.alive(now), img.width.toFloat(), img.height.toFloat(), w, h, t?.x ?: st!!.x, t?.y ?: st!!.y)
                 }) {
                     view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
@@ -1128,7 +1140,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
             onSpeed = { speed = it; Prologue.setSpeed(ctx, it) },
             onMusic = { audio.musicK = it; audio.refresh(); Music.setMaster(ctx, it) },
             onSound = { audio.soundK = it; audio.refresh(); Prologue.setSound(ctx, it) }) { showSettings = false }
-        (stop as? PStep.Stars)?.let { st -> if (starsOpen) CirclePuzzle(st.place, onClose = { starsOpen = false }) { starsOpen = false; advance() } }
+        (stop as? PStep.Stars)?.let { st -> if (starsOpen) CirclePuzzle(st.place, onClose = { starsOpen = false }, signal = st.signal, sinkTo = if (st.sink) ({ w, h -> val (c, k) = coverPoint(4344f, 1448f, w, h, 2330f, 1185f); c to 690f * k }) else null) { starsOpen = false; advance() } }
         if (runeGame) CirclePuzzle("observatory", onClose = { runeGame = false }, signal = 0) {
             runeGame = false
             advance()

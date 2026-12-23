@@ -141,6 +141,19 @@ internal fun DrawScope.drawFx(fx: Set<Fx>, img: ImageBitmap, cam: Cam, now: Long
     if (Fx.CAVE_CIRCLE in fx) {
         val c = p(0.683f, 0.6f); val breath = 0.5f + 0.5f * sin(now / 850f)
         val v = shine.coerceAtLeast(0.12f)
+        // Asleep until its puzzle is solved: the painting already shows the rings and a beam of light, so a dark layer drawn in
+        // code covers them (the image file stays as Raphael made it) and lifts as [shine] rises.
+        val asleep = (1f - shine.coerceIn(0f, 1f)) * a
+        if (asleep > 0.01f) {
+            val dark = Color(0xFF070B18)
+            val rx = 0.30f * iw * k; val ry = 0.19f * ih * k
+            withTransform({ scale(1f, ry / rx, c) }) {
+                drawCircle(Brush.radialGradient(0f to dark.copy(alpha = 0.86f * asleep), 0.7f to dark.copy(alpha = 0.78f * asleep), 1f to Color.Transparent, center = c, radius = rx), rx, c)
+            }
+            val bw = 0.07f * iw * k
+            drawRect(Brush.horizontalGradient(0f to Color.Transparent, 0.3f to dark.copy(alpha = 0.85f * asleep), 0.7f to dark.copy(alpha = 0.85f * asleep), 1f to Color.Transparent, startX = c.x - bw, endX = c.x + bw),
+                Offset(c.x - bw, 0f), Size(bw * 2f, c.y))
+        }
         flatGlow(c, 0.2f * iw * k, 0.12f * ih * k, Color(0xFF66B8FF), a * v * (0.34f + 0.18f * breath))
         for (i in 0 until 22) {  // motes rise from the runes
             val r = Random(i * 71 + 5); val life = 2600 + r.nextInt(2200); val t = ((now + r.nextInt(9000)) % life) / life.toFloat()

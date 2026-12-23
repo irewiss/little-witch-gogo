@@ -254,8 +254,11 @@ fun CirclePuzzle(onSolved: () -> Unit) = StarPuzzle(1, null, onSolved)
 
 /** A place's magic circle. [onClose] leaves without solving. [signal] forces a level (0-based), else by place. */
 @Composable
-fun CirclePuzzle(placeId: String, onClose: () -> Unit, signal: Int? = null, onSolved: () -> Unit) =
-    StarPuzzle((signal ?: levelFor(placeId)).coerceIn(0, LEVELS.lastIndex), onClose, onSolved)
+fun CirclePuzzle(placeId: String, onClose: () -> Unit, signal: Int? = null, sinkTo: SinkTarget? = null, onSolved: () -> Unit) =
+    StarPuzzle((signal ?: levelFor(placeId)).coerceIn(0, LEVELS.lastIndex), onClose, onSolved, sinkTo)
+
+/** Where the finished constellation lands on a painted floor circle: given the screen size in px, its centre and half-width. */
+typealias SinkTarget = (Float, Float) -> Pair<Offset, Float>
 
 // ------------------------------------------------------------------------------------------------ Rules
 
@@ -322,7 +325,7 @@ private val SCALE = intArrayOf(0, 2, 4, 7, 9, 12, 14, 16, 19, 21)
 // ------------------------------------------------------------------------------------------------ Screen
 
 @Composable
-private fun StarPuzzle(level: Int, onClose: (() -> Unit)?, onSolved: () -> Unit) {
+private fun StarPuzzle(level: Int, onClose: (() -> Unit)?, onSolved: () -> Unit, sinkTo: SinkTarget? = null) {
     val lv = LEVELS[level]
     val n = lv.stars.size
     val view = LocalView.current
@@ -347,6 +350,7 @@ private fun StarPuzzle(level: Int, onClose: (() -> Unit)?, onSolved: () -> Unit)
     val pullBack = remember { Animatable(0f) }
     val flash = remember { Animatable(0f) }
     val nameIn = remember { Animatable(0f) }
+    val sink = remember { Animatable(0f) }   // 0..1: the finished constellation sinks onto the painted floor circle ([sinkTo])
     val litAt = remember { LongArray(n) { -100_000L } }     // when each star lit (bloom)
     val denyAt = remember { LongArray(n) { -100_000L } }    // when each star refused a link (shake)
     val proj = remember { Array(n) { Offset.Zero } }
@@ -415,8 +419,14 @@ private fun StarPuzzle(level: Int, onClose: (() -> Unit)?, onSolved: () -> Unit)
             var waited = 0
             while (waited < 1800 && !hurry) { delay(50); waited += 50 }
             launch { nameIn.animateTo(0f, tween(500)) }
-            pullBack.animateTo(1f, tween(500)); pullBack.animateTo(0f, tween(1000))
-            delay(250)
+            if (sinkTo != null) {
+                // Everything shrinks, flattens and slides down onto the floor circle, fading out at the end.
+                sink.animateTo(1f, tween(1500, easing = FastOutSlowInEasing))
+                view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
+            } else {
+                pullBack.animateTo(1f, tween(500)); pullBack.animateTo(0f, tween(1000))
+                delay(250)
+            }
             onSolved()
         }
     }
@@ -452,7 +462,7 @@ private fun StarPuzzle(level: Int, onClose: (() -> Unit)?, onSolved: () -> Unit)
         return best
     }
 
-    Box(Modifier.fillMaxSize().background(Color(0xFF040814).copy(alpha = 0.92f * appear.value))
+    Box(Modifier.fillMaxSize().background(Color(0xFF040814).copy(alpha = 0.92f * appear.value * (1f - sink.value)))
         .pointerInput(Unit) {
             detectTapGestures { p ->
                 if (solved) { hurry = true; return@detectTapGestures }
@@ -498,7 +508,19 @@ private fun StarPuzzle(level: Int, onClose: (() -> Unit)?, onSolved: () -> Unit)
                 }
             }
         }) {
-        Canvas(Modifier.fillMaxSize()) {
+        Canvas(Modifier.fillMaxSize().graphicsLayer {
+            val e = sink.value
+            if (e > 0f && sinkTo != null) {
+                val (to, rx) = sinkTo(size.width, size.height)
+                val sx = 1f + (rx * 2f * 0.9f / size.width - 1f) * e
+                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 0.53f)
+                translationX = (to.x - size.width / 2f) * e
+                translationY = (to.y - size.height * 0.53f) * e
+                scaleX = sx
+                scaleY = 1f + (rx * 2f * 0.9f / size.width * 0.3f - 1f) * e
+                alpha = 1f - ((e - 0.6f) / 0.4f).coerceIn(0f, 1f)
+            }
+        }) {
             val a = appear.value
             val c = Offset(size.width / 2f, size.height * 0.53f)
             val halfH = min(c.y - 96.dp.toPx(), size.height - c.y - 64.dp.toPx())
@@ -529,7 +551,7 @@ private fun StarPuzzle(level: Int, onClose: (() -> Unit)?, onSolved: () -> Unit)
             // chart puts it; the sway then turns the constellation and shows its depth.
             val dist0 = 2.2f
             val yaw = 0.30f * sin(camT * 0.35f); val pitch = 0.14f * sin(camT * 0.27f + 1f)
-            val dist = dist0 + 0.10f * sin(camT * 0.2f) + 1.4f * pullBack.value
+            val dist = dist0 + 0.10f * sin(camT * 0.2f)  // (no zoom-out on completion: the finished shape keeps its real size)
             lv.stars.forEachIndexed { i, s ->
                 val m = (s.z + dist0) / dist0
                 val wx = s.x * m; val wy = s.y * m

@@ -64,6 +64,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.imageResource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
@@ -325,6 +326,14 @@ internal fun DialogueLog(log: List<Pair<Boolean, String>>, onClose: () -> Unit) 
                 Column(Modifier.weight(1f).fillMaxWidth().scrollbar(st).verticalScroll(st).padding(end = 12.dp)) {
                     if (log.isEmpty()) Text("Nothing yet.", color = Kit.Cream.copy(alpha = 0.7f), fontSize = tsp(16))
                     log.forEach { (player, line) ->
+                        if (!player && line.startsWith("\u0002")) {
+                            // A story line: the same italics and turquoise key words as in the dialogue box.
+                            val italic = "\u0001" in line.take(3); val thought = "\u0003" in line.take(3)
+                            val (plain, spans) = parseItalics(line.trimStart('\u0001', '\u0002', '\u0003'))
+                            Text(typed(plain, spans, plain.length), color = if (thought) Color(0xFFD9C8F2) else Kit.Cream, fontFamily = Cormorant,
+                                fontWeight = FontWeight.SemiBold, fontStyle = if (italic) FontStyle.Italic else FontStyle.Normal,
+                                fontSize = tsp(18), lineHeight = tsp(22))
+                        } else
                         Text(if (player) "› $line" else line, color = if (player) Kit.Gold else Kit.Cream, fontFamily = Cormorant,
                             fontWeight = if (player) FontWeight.Bold else FontWeight.SemiBold, fontSize = tsp(18), lineHeight = tsp(22))
                         Spacer(Modifier.height(8.dp))
