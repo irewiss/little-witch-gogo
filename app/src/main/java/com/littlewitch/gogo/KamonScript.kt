@@ -39,7 +39,7 @@ object KamonScript {
         PStep.Mark("The Atelier"),
         PStep.Music(null, fadeMs = 2500),
         PStep.Stage(null, null),
-        PStep.Bg("atelier", fadeMs = 900, dim = 0.25f, ash = true, fx = setOf(Fx.ATELIER_CIRCLE)),
+        PStep.Bg("atelier", fadeMs = 0, dim = 0.25f, ash = true, fx = setOf(Fx.ATELIER_CIRCLE)),  // no fade: the prologue has just lit this circle
         PStep.Loop("wind", R.raw.pro_amb_wind, WIND * 0.5f, 1500),
         PStep.Loop("hum", R.raw.kds_hum, 0.4f, 300),
         PStep.Wait(2800),  // time to see the circle on the floor before the box covers it

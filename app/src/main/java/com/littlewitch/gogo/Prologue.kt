@@ -996,6 +996,10 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
             if (bgStyle.ash) drawAsh(now)
             if (bgStyle.sparks) drawSparks(now)
             if (bgStyle.eyeGlow) drawEyeGlow(now)
+            if (Fx.ATELIER_CIRCLE_ASLEEP in bgStyle.fx) {
+                val (c, k) = coverPoint(4344f, 1448f, size.width, size.height, 2330f, 1185f)
+                drawAtelierCircle(c, 690f * k, 140f * k, now, bgIn.value * (0.12f + 0.2f * (0.5f + 0.5f * sin(now / 1300f))))
+            }
             if (Fx.ATELIER_CIRCLE in bgStyle.fx) {
                 val (c, k) = coverPoint(4344f, 1448f, size.width, size.height, 2330f, 1185f)
                 drawAtelierCircle(c, 690f * k, 140f * k, now, bgIn.value)
@@ -1057,7 +1061,8 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                 val t = stop as? PStep.Touch; val st = stop as? PStep.Stars
                 TouchPoint(t?.prompt ?: st!!.prompt, now, wholeBody = t?.gogo == true, target = { w, h ->
                     val img = bg.firstOrNull(); val c = camera
-                    if (t?.gogo == true || img == null || c == null) Offset(w * 0.25f + h * 0.195f, h * 0.83f)  // her hand
+                    if (st != null && c == null && img != null) coverPoint(img.width.toFloat(), img.height.toFloat(), w, h, st.x * img.width, st.y * img.height).first  // a circle in an uncamera'd painting
+                    else if (t?.gogo == true || img == null || c == null) Offset(w * 0.25f + h * 0.195f, h * 0.83f)  // her hand
                     else camPoint(c.alive(now), img.width.toFloat(), img.height.toFloat(), w, h, t?.x ?: st!!.x, t?.y ?: st!!.y)
                 }) {
                     view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
@@ -1128,7 +1133,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
             onSpeed = { speed = it; Prologue.setSpeed(ctx, it) },
             onMusic = { audio.musicK = it; audio.refresh(); Music.setMaster(ctx, it) },
             onSound = { audio.soundK = it; audio.refresh(); Prologue.setSound(ctx, it) }) { showSettings = false }
-        (stop as? PStep.Stars)?.let { st -> if (starsOpen) CirclePuzzle(st.place, onClose = { starsOpen = false }) { starsOpen = false; advance() } }
+        (stop as? PStep.Stars)?.let { st -> if (starsOpen) CirclePuzzle(st.place, onClose = { starsOpen = false }, signal = st.signal) { starsOpen = false; advance() } }
         if (runeGame) CirclePuzzle("observatory", onClose = { runeGame = false }, signal = 0) {
             runeGame = false
             advance()
