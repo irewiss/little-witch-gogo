@@ -29,9 +29,10 @@ object KamonScript {
     /** Hizan's magic is gold, Gogo's is blue. */
     private const val GOLD = 0xFFFFC45A
 
-    /** When each ring of the spell lights up, in ms after the spell starts. The music kds_mus_tower is cut to these times.
+    /** When each ring of the spell lights up, in ms after the spell starts. They sit on the low hits of the battle song
+     *  kds_mus_battle (0.0 s, 3.3 s, 5.7 s, 6.5 s, 9.4 s, 12.3 s), which starts with the spell.
      *  Never closer than 600 ms: the last ones come fast, but the screen must never strobe. */
-    private val RINGS = listOf(0, 1800, 3600, 4800, 6000, 6600, 7200, 7800, 8400, 9000)
+    private val RINGS = listOf(0, 1800, 3300, 4600, 5700, 6500, 7300, 8100, 8800, 9400)
     private const val SPELL_AT = 1200
     private const val SPELL_END = SPELL_AT + 12800
 
@@ -259,6 +260,9 @@ object KamonScript {
         PStep.Sfx(R.raw.kds_mat, 0.6f),
         PStep.Bg("fight_01", fadeMs = 1100, cam = Cam(0.45f, 0.32f, 1.35f), fx = setOf(Fx.DUST)),
         PStep.Loop("tick", R.raw.kds_tick, 0.5f, 2000),
+        // The calm song (Raphael's "First Encounter (Polished)"): a small fade in, played once, and an 8 s fade out that starts
+        // when she hands over the book, so it is gone before the ticking stops.
+        PStep.Music(R.raw.kds_mus_files, 0.5f, 1600, loop = false),
         PStep.Look(Cam(0.52f, 0.52f, 1f), 7000),
         PStep.Wait(2200),
         g("Here they are. All of Amasu's notes."),
@@ -271,12 +275,13 @@ object KamonScript {
         g("I skipped everything else.", "gogo_30"),
         slow("So this time... we read everything.", "gogo_27"),
         slow("Well... except the soup.", "gogo_13"),
+        PStep.Music(null, fadeMs = 8000),
         g("Here. You take this one.", "gogo_12"),
         PStep.Look(Cam(0.55f, 0.66f, 1.15f), 1600),
         PStep.Touch("Open the book", 0.594f, 0.84f),
         // The finger touches the book and every sound stops.
         PStep.Reel(1500, listOf(
-            Cue.Hit(0, R.raw.pro_sfx_paper_grab, 0.6f), Cue.Jolt(0, 0f, 1, 40, 100),
+            Cue.Hit(0, R.raw.pro_sfx_paper_grab, 0.6f), Cue.Jolt(0, 0f, 1, 40, 100), Cue.Music(0, null, fadeMs = 400),
             Cue.Loop(500, "tick", null, fadeMs = 30), Cue.Loop(500, "wind", null, fadeMs = 30)), bars = false),
         n("The ticking has stopped."),
         PStep.Reel(5200, listOf(
@@ -384,7 +389,8 @@ object KamonScript {
         g("He's leaving..."),
         PStep.Reel(SPELL_END + 1300, listOf<Cue>(
             Cue.Shot(0, "fight_09", Cam(0.617f, 0.62f, 2.1f), Cam(0.617f, 0.6f, 2.0f), 3000, Move.LINEAR, fx = setOf(Fx.TOWER, Fx.EMBERS)),
-            Cue.Music(SPELL_AT - 40, R.raw.kds_mus_tower, 0.85f, 30, loop = false),
+            // The battle song starts with the spell and plays, with no cut, until the beam lands (see "The dome"). It loops.
+            Cue.Music(SPELL_AT - 40, R.raw.kds_mus_battle, 0.8f, 30),
             // The camera climbs with the rings.
             Cue.Look(SPELL_AT + 1800, Cam(0.617f, 0.53f, 1.7f), 1600, Move.OUT),
             Cue.Look(SPELL_AT + 3600, Cam(0.6f, 0.46f, 1.4f), 2200, Move.OUT),
@@ -397,7 +403,9 @@ object KamonScript {
             Cue.Sound(SPELL_END - 3750, R.raw.pro_sfx_cut, 0.8f),
             Cue.Look(SPELL_END - 2300, Cam(0.617f, 0.62f, 1.9f), 2300, Move.IN),
             // ...and stops. No sound, no movement. The whole spell is lit (the painting as it is), waiting.
-            Cue.Silence(SPELL_END), Cue.Quake(SPELL_END, 0f, 0),
+            // The ambience stops and the song drops under the dialogue; it never stops.
+            Cue.Loop(SPELL_END, "rumble", null, fadeMs = 60), Cue.Loop(SPELL_END, "wind", null, fadeMs = 60), Cue.Loop(SPELL_END, "shield", null, fadeMs = 60),
+            Cue.Loop(SPELL_END, "heart", null, fadeMs = 60), Cue.Music(SPELL_END, R.raw.kds_mus_battle, 0.38f, 900), Cue.Quake(SPELL_END, 0f, 0),
             Cue.Shot(SPELL_END + 40, "fight_09", Cam(0.617f, 0.62f, 1.9f), Cam(0.617f, 0.62f, 1.9f), 0, fx = setOf(Fx.EMBERS)),
             Cue.Loop(SPELL_END + 700, "heart", R.raw.kds_heart, 0.9f, 300))
             + RINGS.mapIndexed { i, t -> Cue.Ring(SPELL_AT + t, i + 1) }
@@ -412,7 +420,7 @@ object KamonScript {
         // There is one thing left to ask, and one friend left to ask it of.
         PStep.Mark("The dome"),
         PStep.Reel(3600, listOf(
-            Cue.Loop(0, "heart", null, fadeMs = 60),
+            Cue.Loop(0, "heart", null, fadeMs = 60), Cue.Music(0, R.raw.kds_mus_battle, 0.8f, 500),
             // He fires.
             Cue.Shot(0, "fight_10", Cam(0.17f, 0.22f, 2.6f), Cam(0.52f, 0.5f, 1f), 520, Move.OUT),
             Cue.Hit(0, R.raw.kds_beam, 1f), Cue.Flash(0, WHITE, 0.95f, 700),
@@ -423,17 +431,19 @@ object KamonScript {
             // her belt (y + 0.5 / zoom stays below 0.65, on every screen shape).
             Cue.Shot(1500, "fight_11", Cam(0.45f, 0.15f, 2.5f), Cam(0.5f, 0.42f, 2.2f), 1900, Move.SOFT, fx = setOf(Fx.GOLD, Fx.HAND)),
             Cue.Shine(1500, 1f, 900), Cue.Quake(1500, 4f, 500), Cue.Flash(1500, GOLD, 0.4f, 700),
-            Cue.Hit(1500, R.raw.sfx_spell, 0.7f, 0.8f), Cue.Loop(1500, "shield", R.raw.kds_shield, 0.35f, 600))),
+            Cue.Hit(1500, R.raw.sfx_spell, 0.7f, 0.8f), Cue.Loop(1500, "shield", R.raw.kds_shield, 0.35f, 600),
+            Cue.Music(2200, R.raw.kds_mus_battle, 0.4f, 1000))),
         g("His magic... His magic is still in the ground!"),
         PStep.Reel(2300, listOf(
             Cue.Look(0, Cam(0.46f, 0.16f, 2f), 480, Move.OUT),
             Cue.Shot(560, "fight_12", Cam(0.46f, 0.86f, 2.6f), Cam(0.46f, 0.84f, 2.3f), 700, Move.OUT, fx = setOf(Fx.GOLD, Fx.PALM)),
             Cue.Look(1150, Cam(0.53f, 0.58f, 1.06f), 1000, Move.SOFT),
+            Cue.Music(500, R.raw.kds_mus_battle, 0.75f, 400),
             Cue.Hit(520, R.raw.kds_impact, 1f, 1.1f), Cue.Flash(560, GOLD, 0.8f, 700), Cue.Jolt(560, 22f, 900, 300, 255), Cue.Quake(560, 6f, 200))),
         shout("HIZAN! PLEASE! ONE MORE TIME!"),
         // The gold runs into the ground, and the beam arrives.
         PStep.Reel(6200, listOf(
-            Cue.Look(0, Cam(0.46f, 0.88f, 1.9f), 900, Move.IN), Cue.Shine(0, 2f, 800),
+            Cue.Look(0, Cam(0.46f, 0.88f, 1.9f), 900, Move.IN), Cue.Shine(0, 2f, 800), Cue.Music(0, R.raw.kds_mus_battle, 0.85f, 600),
             Cue.Loop(100, "shield", R.raw.kds_shield, 0.8f, 500),
             Cue.Shot(900, "fight_13", Cam(0.16f, 0.14f, 1.5f), Cam(0.74f, 0.6f, 1.25f), 900, Move.IN),
             Cue.Hit(860, R.raw.kds_beam, 1f, 0.9f), Cue.Flash(900, RED, 0.5f, 600), Cue.Quake(900, 10f, 200),
@@ -441,7 +451,8 @@ object KamonScript {
             Cue.Flash(1800, WHITE, 0.85f, 900), Cue.Hit(1780, R.raw.kds_impact, 1f, 0.6f), Cue.Hit(1900, R.raw.kds_roof, 0.9f, 0.7f),
             Cue.Jolt(1800, 30f, 2400, 1700, 255), Cue.Quake(1800, 14f, 100),
             Cue.Look(1850, Cam(0.5f, 0.74f, 1f), 2000, Move.OUT),
-            Cue.Flood(3500, 1300), Cue.Loop(3600, "shield", null, fadeMs = 900),
+            // The song goes down under the white, so that the silence that follows is not a cut.
+            Cue.Flood(3500, 1300), Cue.Loop(3600, "shield", null, fadeMs = 900), Cue.Music(3300, null, fadeMs = 1500),
             // White, and not one sound.
             Cue.Silence(4900), Cue.Quake(4900, 0f, 0))),
         // The white leaves. The house is the only thing still standing in a crater.
