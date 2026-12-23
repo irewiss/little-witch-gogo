@@ -11,9 +11,21 @@ package com.littlewitch.gogo
 sealed class PStep {
     // ---- State: replayed on resume.
     /** Background: an image in assets/prologue, or "observatory" / "atelier" (the game's paintings), "black", "white".
-     *  [dim]: darkened (shutters closed); [smoke]: the dream circle puffs; [sparks]: fire sparks; [ash]: grey motes. */
+     *  [dim]: darkened (shutters closed); [smoke]: the dream circle puffs; [sparks]: fire sparks; [ash]: grey motes.
+     *  [cam]: where the camera starts (null: the whole painting, still); [fx]: more effects drawn over it. */
     data class Bg(val name: String, val fadeMs: Int = 700, val dim: Float = 0f, val smoke: Boolean = false,
-                  val sparks: Boolean = false, val ash: Boolean = false, val eyeGlow: Boolean = false) : PStep()
+                  val sparks: Boolean = false, val ash: Boolean = false, val eyeGlow: Boolean = false,
+                  val cam: Cam? = null, val fx: Set<Fx> = emptySet()) : PStep()
+    /** The camera travels to [to] over [ms] while the scene goes on (needs a [Bg] with a [Bg.cam]). */
+    data class Look(val to: Cam, val ms: Int, val move: Move = Move.SOFT) : PStep()
+    /** Red light falls on the picture (0 none, 1 full). */
+    data class Red(val to: Float, val ms: Int) : PStep()
+    /** The ground trembles until told otherwise ([to] in dp, 0 = still). */
+    data class Quake(val to: Float, val ms: Int) : PStep()
+    /** How strongly the magic in the painting shines (the cave's circle, and Hizan's gold: see [Fx]): 0 barely, 1 full. */
+    data class Shine(val to: Float, val ms: Int) : PStep()
+    /** The name of a part of the story (the chapter list of the test icon). */
+    data class Mark(val title: String) : PStep()
     data class Music(val res: Int?, val vol: Float = 0.6f, val fadeMs: Int = 1500) : PStep()
     /** A looping ambience under its own key (null res stops it). */
     data class Loop(val key: String, val res: Int?, val vol: Float = 0.5f, val fadeMs: Int = 1200) : PStep()
@@ -56,10 +68,77 @@ sealed class PStep {
     data object Give : PStep()
     /** The player types their name. */
     data object Name : PStep()
+    /** The player touches a point of the painting ([x], [y] in 0..1), or Gogo herself ([gogo]): prompt and pulsing pointer. */
+    data class Touch(val prompt: String, val x: Float = 0.5f, val y: Float = 0.5f, val gogo: Boolean = false) : PStep()
+    /** A magic circle in the painting: [Touch] it, then the constellation of [place] opens. */
+    data class Stars(val place: String, val prompt: String, val x: Float, val y: Float) : PStep()
+    /** A locked piece of film, [ms] long: shots, sounds, shakes and light, each at its own moment (see [Cue]). */
+    data class Reel(val ms: Int, val cues: List<Cue>, val bars: Boolean = true) : PStep()
     /** Gogo runs off and the shutters open. */
     data object Exit : PStep()
     /** The dream comes apart: glass, the eruption, black, silence. */
     data object Breakdown : PStep()
+}
+
+/** The camera over a painting: [x], [y] = the point of the painting (0..1) in the middle of the screen, [z] = zoom
+ *  (1 = the painting just covers the screen). The edges of the painting never show. */
+data class Cam(val x: Float, val y: Float, val z: Float = 1f)
+
+/** How a camera move feels: SOFT starts and ends gently, OUT hits fast and settles, IN winds up, LINEAR never changes pace. */
+enum class Move { SOFT, OUT, IN, LINEAR }
+
+/** Effects drawn over a painting. Soft round lights only (never 4-point sparkles, Raphael 2026-12-20). */
+enum class Fx {
+    /** The Atelier's circle glows gently: it is awake. */ ATELIER_CIRCLE,
+    /** The cave's circle follows [PStep.Shine]. */ CAVE_CIRCLE,
+    /** Red glints between Kamon's roof tiles. */ GLINTS,
+    /** The red light behind the hills breathes. */ HORIZON,
+    /** Dust in the light of the window. */ DUST,
+    /** Red motes in the air. */ EMBERS,
+    /** The room without its roof: red sky, red light. */ ROOF,
+    /** With [ROOF]: the roof comes down in pieces (the first seconds). */ DEBRIS,
+    /** The spell over the valley: rings light up one by one ([Cue.Ring]). */ TOWER,
+    // Hizan's magic, in gold. All of these but GOLD follow [PStep.Shine].
+    /** Gold dust in the air. */ GOLD,
+    /** The two rings turn around her raised hand (fight_11). */ HAND,
+    /** Light bursts from under her palm (fight_12). */ PALM,
+    /** The dome over the house (fight_14); each [Cue.Ring] cracks it. */ DOME,
+    /** The pieces of the dome in her arm: seen from the front (fight_15). */ ARM_FRONT,
+    /** The same, seen from behind (fight_16 and fight_17). */ ARM_BACK,
+}
+
+/** One thing that happens in a [PStep.Reel], [at] ms after it starts. */
+sealed class Cue {
+    abstract val at: Int
+    /** A new picture: hard cut, or a crossfade of [fadeMs]. The camera goes from [from] to [to] over [ms]. */
+    data class Shot(override val at: Int, val img: String, val from: Cam, val to: Cam, val ms: Int, val move: Move = Move.OUT,
+                    val fadeMs: Int = 0, val fx: Set<Fx> = emptySet()) : Cue()
+    /** The camera moves on inside the same picture. */
+    data class Look(override val at: Int, val to: Cam, val ms: Int, val move: Move = Move.SOFT) : Cue()
+    /** A short sound; [rate] changes its pitch (0.5 to 2). */
+    data class Hit(override val at: Int, val res: Int, val vol: Float = 0.9f, val rate: Float = 1f) : Cue()
+    /** A long sound that plays once. */
+    data class Sound(override val at: Int, val res: Int, val vol: Float = 0.8f) : Cue()
+    /** Music (null fades it out). [loop] false: it plays once. */
+    data class Music(override val at: Int, val res: Int?, val vol: Float = 0.6f, val fadeMs: Int = 400, val loop: Boolean = true) : Cue()
+    data class Loop(override val at: Int, val key: String, val res: Int?, val vol: Float = 0.5f, val fadeMs: Int = 400) : Cue()
+    /** One blow: the picture jumps ([dp], fading over [ms]) and the phone buzzes ([buzz] ms at [amp] 1..255). */
+    data class Jolt(override val at: Int, val dp: Float, val ms: Int = 500, val buzz: Long = 0, val amp: Int = 0) : Cue()
+    data class Quake(override val at: Int, val to: Float, val ms: Int = 400) : Cue()
+    /** A burst of light over the whole screen that fades over [ms]. */
+    data class Flash(override val at: Int, val color: Long, val alpha: Float, val ms: Int = 500) : Cue()
+    data class Red(override val at: Int, val to: Float, val ms: Int = 0) : Cue()
+    /** Fades to black (1) or back to the picture (0). */
+    data class Black(override val at: Int, val to: Float, val ms: Int = 0) : Cue()
+    data class Shine(override val at: Int, val to: Float, val ms: Int = 0) : Cue()
+    /** The [n]-th ring of the spell lights up (1 to 10); over [Fx.DOME], the dome cracks for the [n]-th time. */
+    data class Ring(override val at: Int, val n: Int) : Cue()
+    /** The whole spell burns (the painting as it is). */
+    data class Blaze(override val at: Int, val ms: Int) : Cue()
+    /** White light grows out of the lower right corner until it covers everything. */
+    data class Flood(override val at: Int, val ms: Int) : Cue()
+    /** Every sound stops dead. */
+    data class Silence(override val at: Int) : Cue()
 }
 
 object PrologueScript {
@@ -298,12 +377,13 @@ object PrologueScript {
         PStep.Circle,
     )
 
-    /** Every image the script names (for a missing-asset check). */
-    fun images(): Set<String> = steps.flatMap {
+    /** Every image a script names (for a missing-asset check). */
+    fun images(steps: List<PStep> = this.steps): Set<String> = steps.flatMap {
         when (it) {
             is PStep.Bg -> listOf(it.name)
             is PStep.Stage -> listOfNotNull(it.left, it.right)
             is PStep.Say -> listOfNotNull(it.face)
+            is PStep.Reel -> it.cues.filterIsInstance<Cue.Shot>().flatMap { c -> listOf(c.img) + (if (Fx.TOWER in c.fx) listOf("${c.img}_dark") else emptyList()) + (if (Fx.ROOF in c.fx) ROOF_ART else emptyList()) }
             else -> emptyList()
         }
     }.toSet()
