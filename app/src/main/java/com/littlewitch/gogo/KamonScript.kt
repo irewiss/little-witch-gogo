@@ -288,10 +288,10 @@ object KamonScript {
         PStep.Loop("heart", R.raw.kds_heart, 0.6f, 800),
         PStep.Reel(5000, listOf(
             Cue.Shot(0, "fight_03", Cam(0.4f, 0.5f, 1.55f), Cam(0.4f, 0.2f, 1.45f), 2600, Move.SOFT, fx = setOf(Fx.EMBERS)),
-            Cue.Hit(300, R.raw.kds_wing, 0.35f, 0.95f), Cue.Jolt(720, 3f, 400, 60, 60),
-            Cue.Hit(1600, R.raw.kds_wing, 0.55f, 0.9f), Cue.Jolt(2020, 5f, 450, 90, 110),
-            Cue.Hit(2800, R.raw.kds_wing, 0.8f, 0.85f), Cue.Jolt(3220, 8f, 500, 120, 170),
-            Cue.Hit(3850, R.raw.kds_wing, 1f, 0.8f), Cue.Jolt(4270, 12f, 600, 180, 230))),
+            Cue.Hit(300, R.raw.kds_wing, 0.35f), Cue.Jolt(720, 3f, 400, 60, 60),
+            Cue.Hit(1600, R.raw.kds_wing, 0.55f), Cue.Jolt(2020, 5f, 450, 90, 110),
+            Cue.Hit(2800, R.raw.kds_wing, 0.8f), Cue.Jolt(3220, 8f, 500, 120, 170),
+            Cue.Hit(3850, R.raw.kds_wing, 1f), Cue.Jolt(4270, 12f, 600, 180, 230))),
         g("{name}... don't move."),
         PStep.Reel(620, listOf(
             Cue.Shot(0, "fight_04", Cam(0.36f, 0.8f, 1.8f), Cam(0.52f, 0.42f, 1.08f), 520, fx = setOf(Fx.EMBERS)),
@@ -377,8 +377,8 @@ object KamonScript {
         PStep.Mark("The spell"),
         PStep.Reel(3600, listOf(
             Cue.Loop(0, "heart", null, fadeMs = 300), Cue.Loop(0, "wind", R.raw.pro_amb_wind, WIND * 0.8f, 600),
-            Cue.Hit(0, R.raw.kds_wing, 1f, 0.8f), Cue.Jolt(420, 9f, 600, 120, 170), Cue.Black(300, 1f, 350),
-            Cue.Hit(1050, R.raw.kds_wing, 0.55f, 0.85f), Cue.Hit(2000, R.raw.kds_wing, 0.3f, 0.9f),
+            Cue.Hit(0, R.raw.kds_wing, 1f), Cue.Jolt(420, 9f, 600, 120, 170), Cue.Black(300, 1f, 350),
+            Cue.Hit(1300, R.raw.kds_wing, 0.55f), Cue.Hit(2500, R.raw.kds_wing, 0.3f),
             Cue.Shot(1500, "fight_09", Cam(0.617f, 0.58f, 1.55f), Cam(0.617f, 0.62f, 2.1f), 3400, Move.SOFT, fx = setOf(Fx.TOWER, Fx.EMBERS)),
             Cue.Black(1500, 0f, 700))),
         g("He's leaving..."),
@@ -477,7 +477,7 @@ object KamonScript {
         // The camera leaves her smile and finds what she has just seen. Then her face changes.
         PStep.Reel(7600, listOf(
             Cue.Look(0, Cam(0.59f, 0.3f, 1.3f), 4200, Move.SOFT), Cue.Music(1900, null, fadeMs = 2200),
-            Cue.Hit(2700, R.raw.kds_wing, 0.5f, 0.7f), Cue.Loop(2700, "rumble", R.raw.pro_amb_rumble, 0.3f, 2500), Cue.Quake(2700, 1f, 2000),
+            Cue.Hit(2700, R.raw.kds_wing, 0.5f), Cue.Loop(2700, "rumble", R.raw.pro_amb_rumble, 0.3f, 2500), Cue.Quake(2700, 1f, 2000),
             Cue.Shot(4500, "fight_17", Cam(0.59f, 0.3f, 1.3f), Cam(0.58f, 0.3f, 1.36f), 8000, Move.LINEAR, fadeMs = 1500, fx = setOf(Fx.GOLD, Fx.ARM_BACK)),
             Cue.Shine(4500, 0.9f, 2500))),
         g("I'm sorry, {name}."),
