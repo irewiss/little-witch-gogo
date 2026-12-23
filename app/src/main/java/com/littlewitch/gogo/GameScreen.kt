@@ -391,6 +391,13 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             Study.resume(ctx); study = Study.get(ctx)
         }
     }
+    // A tutorial Study that ended while the game was away (or whose check-in was refused at that moment) must still
+    // reach its check-in: there is no button for it in the tutorial, so the screen would wait forever.
+    LaunchedEffect(study.state, resumed, recap, vn, panel) {
+        if (resumed && study.state == Study.State.DONE && save.tutorial < Tutorial.DONE && recap == null && vn == null) {
+            delay(STUDY_END_HOLD_MS + 500L); tryCheckIn()
+        }
+    }
     LaunchedEffect(resumed, studying) {
         if (!resumed || !studying) return@LaunchedEffect
         var last = SystemClock.elapsedRealtime()
@@ -487,6 +494,10 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
     LaunchedEffect(titleUp) {
         if (titleUp) return@LaunchedEffect
         if (save.tutorial in 3..4) { save.tutorial = Tutorial.RUNES; changed() }  // old search steps
+        // The game was closed (Android kills it in the background) after the Atelier's circle was restored but before
+        // its dialogue ended: the circle is done, so the runes lesson never shows again and nothing was left to do
+        // (Raphael, 2026-12-22: stuck with only the Ley bar and the plaque). Go on to the second Study.
+        if (save.tutorial == Tutorial.RUNES && save.circleDone(Places.ATELIER.id)) { save.tutorial = Tutorial.STUDY2; changed() }
         if (save.tutorial == Tutorial.END) { delay(500); finishTutorial() }
         if (save.tutorial == Tutorial.INTRO) {
             delay(700)
@@ -584,7 +595,11 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         var blockedAt = SystemClock.uptimeMillis()
         while (true) {
             delay(20)
-            if (!autoOkNow) { blockedAt = SystemClock.uptimeMillis(); continue }
+            // autoOk is only as fresh as the last recomposition, and Compose stops recomposing once the game is in the
+            // background: check the activity itself, so a Study never starts while the game is not on screen.
+            if (!autoOkNow || !(activity as androidx.lifecycle.LifecycleOwner).lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) {
+                blockedAt = SystemClock.uptimeMillis(); continue
+            }
             val since = SystemClock.uptimeMillis() - blockedAt
             val idle = minOf(Touch.idleMs(), since)
             val still = minOf(Stillness.stillMs(), since)
