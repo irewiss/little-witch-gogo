@@ -204,7 +204,7 @@ object KamonScript {
         g("Look at the garden. After all this time, his magic is still in the ground."),
         PStep.Look(Cam(0.51f, 0.27f, 1.8f), 5000),
         PStep.Wait(2200),
-        g("That's strange... The sky wasn't red a few days ago."),
+        g("Hmm... That's strange... The sky wasn't red like this yesterday?"),
         g("Let's get inside."),
 
         PStep.Bg("kamon_03", fadeMs = 1100, cam = Cam(0.5f, 0.4f, 1.12f)),
