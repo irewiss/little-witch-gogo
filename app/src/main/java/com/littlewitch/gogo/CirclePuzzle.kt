@@ -551,7 +551,7 @@ private fun StarPuzzle(level: Int, onClose: (() -> Unit)?, onSolved: () -> Unit,
             // chart puts it; the sway then turns the constellation and shows its depth.
             val dist0 = 2.2f
             val yaw = 0.30f * sin(camT * 0.35f); val pitch = 0.14f * sin(camT * 0.27f + 1f)
-            val dist = dist0 + 0.10f * sin(camT * 0.2f) + 1.4f * pullBack.value
+            val dist = dist0 + 0.10f * sin(camT * 0.2f)  // (no zoom-out on completion: the finished shape keeps its real size)
             lv.stars.forEachIndexed { i, s ->
                 val m = (s.z + dist0) / dist0
                 val wx = s.x * m; val wy = s.y * m
