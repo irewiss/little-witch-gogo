@@ -61,8 +61,11 @@ class Save(ctx: Context) {
     /** Ley energy gathered in this Scene toward waking its circle (World.charge). */
     fun charge(id: String) = p.getLong("charge_$id", 0L)
     fun addCharge(id: String, n: Long) = p.edit().putLong("charge_$id", charge(id) + n).apply()
-    /** This Scene's circle still waits for energy gathered here. */
-    fun needsCharge(id: String) = World.scene(id) != null && id != "atelier" && sceneOpen(id) && !circleDone(id) && charge(id) < World.charge(id)
+    /** This Scene's circle still waits for energy gathered here. Never any more (Raphael, 2026-12-22: Study and Walk are
+     *  optional bonuses that never block the story): a circle is awake as soon as its place opens. The charge saved by
+     *  older builds is kept but no longer read. */
+    @Suppress("UNUSED_PARAMETER")
+    fun needsCharge(id: String) = false
     /** Old saves (global thresholds): a circle that was already awake stays awake. Runs once. */
     fun migrateCharge() {
         if (p.getBoolean("chargeMig", false)) return
@@ -220,6 +223,35 @@ class Save(ctx: Context) {
     var playerName: String
         get() = p.getString("playerName", "") ?: ""
         set(v) = p.edit().putString("playerName", v).apply()
+
+    // ---- Study and Walk as optional bonuses (Raphael, 2026-12-22).
+    /** Study is taught at the Tea Garden's tea break, once Kamon's places are restored; the Study button shows from then. */
+    var studyOpen: Boolean
+        get() = p.getBoolean("studyOpen", false)
+        set(v) = p.edit().putBoolean("studyOpen", v).apply()
+    /** Walk (the step counter, the walk lesson, step goals) opens at the same moment; its lesson waits for the first Study. */
+    var walkOpen: Boolean
+        get() = p.getBoolean("walkOpen", false)
+        set(v) = p.edit().putBoolean("walkOpen", v).apply()
+    /** The hour (0-23, local time) when the day's steps count, once a day. The player picks it in Settings. */
+    var stepHour: Int
+        get() = p.getInt("stepHour", 21)
+        set(v) = p.edit().putInt("stepHour", v.coerceIn(0, 23)).apply()
+    /** The ash scene ("Kamon under the ash") was played as part of the story, after the prologue. */
+    var ashDone: Boolean
+        get() = p.getBoolean("ashDone", false)
+        set(v) = p.edit().putBoolean("ashDone", v).apply()
+
+    /** Saves from before 2026-12-22: a player already past the tutorial keeps Study and Walk, and never gets the ash
+     *  scene pushed on them. Runs once. */
+    fun migrateBonus() {
+        if (p.getBoolean("bonusMig", false)) return
+        val e = p.edit().putBoolean("bonusMig", true)
+        // Their Study lesson counts as seen: it speaks of the tea break after Kamon, which they may not be at.
+        if (tutorial >= Tutorial.DONE) e.putBoolean("studyOpen", true).putBoolean("walkOpen", true).putBoolean("g_study", true)
+        if (tutorial > Tutorial.INTRO) e.putBoolean("ashDone", true)
+        e.apply()
+    }
 
     /** Start over: this save only. */
     fun wipe() = p.edit().clear().apply()

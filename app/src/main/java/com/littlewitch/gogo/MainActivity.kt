@@ -26,6 +26,22 @@ class MainActivity : ComponentActivity() {
      * reopening it restores the old activity WITH a saved state, and the title was skipped (build 359).
      */
     private val title = mutableStateOf(false)
+    /** The ash scene is on screen as part of the story (AshActivity): the game waits under it, like under the prologue. */
+    private val ashUp = mutableStateOf(false)
+    /** The game has gone under the ash scene since it was opened (so the next resume means the scene has closed). */
+    private var ashLeft = false
+
+    /**
+     * Chapter 1 order (Raphael, 2026-12-22): prologue, then the ash scene, then the Atelier's constellation (Tutorial).
+     * The walk to Kamon and the dragon fight play inside the prologue screen, before this (thread "Kamon sequence").
+     * The prologue moves the tutorial on to RUNES, so the test is "Atelier circle not done yet", not "tutorial at INTRO".
+     */
+    private fun startAshIfNeeded() {
+        val s = Save(this)
+        if (s.tutorial >= Tutorial.DONE || s.circleDone(Places.ATELIER.id) || s.ashDone || Prologue.up.value) return
+        ashUp.value = true
+        startActivity(android.content.Intent(this, AshActivity::class.java).putExtra(AshActivity.EXTRA_STORY, true))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,6 +49,9 @@ class MainActivity : ComponentActivity() {
         // The visual-novel prologue plays after the title on a fresh save, before the first-gameplay tutorial.
         Prologue.up.value = Prologue.needed(this)
         Crash.install(this)
+        Save(this).migrateBonus()
+        // Back after the game was closed during the ash scene (or the title is skipped): it plays again.
+        if (!title.value) startAshIfNeeded()
         GameClock.init(this)
         Music.init(this)
         WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -70,11 +89,14 @@ class MainActivity : ComponentActivity() {
                         else -> Music.to(ctx, Music.GAME, 3000, delayMs = 2000)
                     }
                 }
-                GameScreen(resumes.intValue, resumed.value && !title.value && !prologue, titleUp = title.value || prologue)
+                val ash = ashUp.value
+                GameScreen(resumes.intValue, resumed.value && !title.value && !prologue && !ash, titleUp = title.value || prologue || ash)
                 // Under the title's fade-out the prologue starts from black: the game screen never shows first (Raphael).
                 if (prologue && title.value) androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black))
-                if (prologue && !title.value) PrologueScreen(foreground = resumed.value) { Prologue.up.value = false }
-                if (title.value) TitleScreen(foreground = resumed.value) { TitleGate.shown = true; title.value = false }
+                if (prologue && !title.value) PrologueScreen(foreground = resumed.value) { Prologue.up.value = false; startAshIfNeeded() }
+                // Under the ash scene the game screen stays hidden (no Atelier flash before the scene opens or as it closes).
+                if (ash && !prologue) androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black))
+                if (title.value) TitleScreen(foreground = resumed.value) { TitleGate.shown = true; title.value = false; startAshIfNeeded() }
             }
             }
         }
@@ -82,6 +104,12 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        // Back from the ash scene: the tutorial starts (it waits for titleUp to drop). If the scene closed without its
+        // Continue (Android closed its page), it counts as played, so nobody is stuck: the Gogo Ash icon replays it.
+        if (ashUp.value && ashLeft) {
+            ashUp.value = false; ashLeft = false
+            Save(this).let { if (!it.ashDone) it.ashDone = true }
+        }
         // Back within 10 s: the Study session never noticed. Longer: it waits, paused.
         Study.onReturn(this)
         // Coming back counts as a touch (no auto-Study the moment the game reopens), unless Gogo is still
@@ -92,6 +120,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onPause() {
+        if (ashUp.value) ashLeft = true
         Study.onLeave(this)
         resumed.value = false
         super.onPause()

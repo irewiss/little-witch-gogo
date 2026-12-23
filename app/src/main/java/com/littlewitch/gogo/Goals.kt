@@ -50,17 +50,19 @@ object Goals {
 
     private fun fresh(ctx: Context, save: Save, avoid: Set<Kind>): Goal {
         // One of the first goals: the study desk, until she has one.
-        if (Kind.DESK !in avoid && !save.made("study_desk") && save.crafting != "study_desk") return Goal(Kind.DESK, 1L, 0L)
+        // Study and Walk goals only once those are unlocked (Raphael, 2026-12-22: optional bonuses, taught later).
+        if (save.studyOpen && Kind.DESK !in avoid && !save.made("study_desk") && save.crafting != "study_desk") return Goal(Kind.DESK, 1L, 0L)
         val pool = Kind.entries.filter { it !in avoid }.filter {
             when (it) {
                 Kind.SEARCH -> Game.sensable(save).isNotEmpty()
                 Kind.DESK -> false
                 Kind.TELEPORT -> World.reached(save.points).size > 1
                 Kind.PLACE -> save.made("firefly_lantern") || Recipes.all.any { r -> save.furniture(r.id) > 0 }
-                Kind.STEPS -> Steps.today(ctx) < 7_000
+                Kind.STEPS -> save.walkOpen && Steps.today(ctx) < 7_000
+                Kind.STUDY -> save.studyOpen
                 else -> true
             }
-        }.ifEmpty { listOf(Kind.STUDY) }
+        }.ifEmpty { listOf(Kind.CRAFT) }
         val k = pool[Random.nextInt(pool.size)]
         val target = when (k) {
             Kind.STEPS -> listOf(1_000L, 3_000L, 5_000L, 7_000L).first { it > Steps.today(ctx) }

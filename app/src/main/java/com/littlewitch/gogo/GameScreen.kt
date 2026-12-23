@@ -321,7 +321,9 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         if (restoring || recap != null || vn != null || searching || decorate || (panel.isNotEmpty() && panel != "walk" && panel != "study")) return
         val tut = save.tutorial
         val s = Study.get(ctx)
-        val due = if (tut < Tutorial.DONE) (tut == Tutorial.STUDY || tut == Tutorial.STUDY2) && s.state == Study.State.DONE else Game.dueCheckIn(ctx)
+        // The tutorial has no Study any more (2026-12-22): nothing to check in during it.
+        val due = tut >= Tutorial.DONE && Game.dueCheckIn(ctx, save)
+        if (tut < Tutorial.DONE && s.state == Study.State.DONE) Study.clear(ctx)  // an old save's tutorial Study
         if (!due) return
         panel = ""
         searching = false
@@ -389,13 +391,6 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
     LaunchedEffect(study.state, resumed, save.tutorial) {
         if (resumed && study.state == Study.State.PAUSED && (save.tutorial == Tutorial.STUDY || save.tutorial == Tutorial.STUDY2)) {
             Study.resume(ctx); study = Study.get(ctx)
-        }
-    }
-    // A tutorial Study that ended while the game was away (or whose check-in was refused at that moment) must still
-    // reach its check-in: there is no button for it in the tutorial, so the screen would wait forever.
-    LaunchedEffect(study.state, resumed, recap, vn, panel) {
-        if (resumed && study.state == Study.State.DONE && save.tutorial < Tutorial.DONE && recap == null && vn == null) {
-            delay(STUDY_END_HOLD_MS + 500L); tryCheckIn()
         }
     }
     LaunchedEffect(resumed, studying) {
@@ -467,11 +462,8 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
     fun finishTutorial() {
         save.tutorial = Tutorial.END
         say("tutorial_end") {
-            // The tutorial ends with the ley line reaching Mouhtsue (150 Ley energy).
-            if (save.points < Tutorial.ARRIVAL.reachAt) save.points = Tutorial.ARRIVAL.reachAt
-            save.openScene(Tutorial.ARRIVAL.scenes.first().place.id)
-            save.setArrived(Tutorial.ARRIVAL.id)
-            save.add("twig", 2)  // enough for her study desk, the first To-Go goal
+            // The tutorial ends with the Glowing Cave open (2026-12-22): Mouhtsue now opens once Kamon is restored.
+            save.add("twig", 2)  // a first craft
             save.tutorial = Tutorial.DONE
             changed()
             // One next action only (Raphael, 2026-12-14: no stack of explanations). Mouhtsue, the map and
@@ -494,15 +486,20 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
     LaunchedEffect(titleUp) {
         if (titleUp) return@LaunchedEffect
         if (save.tutorial in 3..4) { save.tutorial = Tutorial.RUNES; changed() }  // old search steps
+        // The phone-down tutorial steps are gone (2026-12-22): an old save on the first one goes to the runes, one on the
+        // second (its circle already done) finishes the tutorial.
+        if (save.tutorial == Tutorial.STUDY) { Study.clear(ctx); study = Study.get(ctx); save.tutorial = Tutorial.RUNES; changed() }
         // The game was closed (Android kills it in the background) after the Atelier's circle was restored but before
         // its dialogue ended: the circle is done, so the runes lesson never shows again and nothing was left to do
-        // (Raphael, 2026-12-22: stuck with only the Ley bar and the plaque). Go on to the second Study.
-        if (save.tutorial == Tutorial.RUNES && save.circleDone(Places.ATELIER.id)) { save.tutorial = Tutorial.STUDY2; changed() }
+        // (Raphael, 2026-12-22: stuck with only the Ley bar and the plaque). RULE: every tutorial step whose lesson
+        // depends on remembered screen state must be recoverable from the save at launch. Here: finish the tutorial.
+        if (save.tutorial == Tutorial.RUNES && save.circleDone(Places.ATELIER.id)) save.tutorial = Tutorial.END
+        if (save.tutorial == Tutorial.STUDY2) { Study.clear(ctx); study = Study.get(ctx); save.tutorial = Tutorial.END }
         if (save.tutorial == Tutorial.END) { delay(500); finishTutorial() }
         if (save.tutorial == Tutorial.INTRO) {
             delay(700)
             play(Anim.WAVE)
-            say("intro") { save.tutorial = Tutorial.STUDY; changed() }
+            say("intro") { save.tutorial = Tutorial.RUNES; changed() }
         }
     }
 
@@ -530,14 +527,10 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         (if (save.studyEqual) World.POINTS_PER_STUDY_MIN_EQUAL else World.POINTS_PER_STUDY_MIN) * (if (save.isDayOne()) World.DAY_ONE_MULT else 1L) / 60_000L else 0L
     val circleFrac = if (circleWaits && circleNeed > 0) ((save.charge(place.id) + circleLive).toFloat() / circleNeed).coerceIn(0f, 1f) else 0f
 
-    // ---- Gogo studies by herself once the phone is put down (Raphael, 2026-12-15): lying still with no touch for
-    // 2.5 s (accelerometer, no permission needed), or 15 s with no touch for a phone held in a hand.
-    // Never while something else is going on: a window, the map, the menu, decorating, drawing runes, a Study.
-    val autoOk = resumed && recap == null && vn == null && panel.isEmpty() && notice == null && goTo == null && !decorate && !lessonReading && !teleporting &&
-        !quiet && !revealing && !restoring && !casting && celebrate == null && !notifyAsk &&
-        !menuOpen && !runeGame && study.state == Study.State.NONE &&
-        (((save.tutorial == Tutorial.STUDY || save.tutorial == Tutorial.STUDY2) && guideDone == save.tutorial) || save.tutorial >= Tutorial.DONE)
-    val autoOkNow by rememberUpdatedState(autoOk)
+    // ---- No auto-Study any more (Raphael, 2026-12-22): Study starts only when the player taps Study or the desk. The
+    // accelerometer is no longer read. The tutorial's phone-down steps (STUDY, STUDY2) are gone too; the code below that
+    // still names them stays inert, since no save enters them.
+    val autoOk = false
     // The accelerometer listens only while a Study could start.
     // Also during the first Study lesson, whose lines move on when the phone lies still.
     val tutStudying = (save.tutorial == Tutorial.STUDY || save.tutorial == Tutorial.STUDY2) && studying
@@ -589,35 +582,6 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
     val tutFrac by animateFloatAsState(if (save.tutorial == Tutorial.STUDY2 && study.state != Study.State.NONE) study.frac else 0f,
         tween(1_000, easing = LinearEasing), label = "tutLey")
     val tutLeyPts = save.points + ((Tutorial.ARRIVAL.reachAt - save.points).coerceAtLeast(0L) * tutFrac).toLong()
-    LaunchedEffect(Unit) {
-        // When Study last could not start: the still/untouched time counts from then, so a cinematic, a window or a
-        // quiet beat never counts towards it (the phone lying still during the dust reveal used to start a Study at once).
-        var blockedAt = SystemClock.uptimeMillis()
-        while (true) {
-            delay(20)
-            // autoOk is only as fresh as the last recomposition, and Compose stops recomposing once the game is in the
-            // background: check the activity itself, so a Study never starts while the game is not on screen.
-            if (!autoOkNow || !(activity as androidx.lifecycle.LifecycleOwner).lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) {
-                blockedAt = SystemClock.uptimeMillis(); continue
-            }
-            val since = SystemClock.uptimeMillis() - blockedAt
-            val idle = minOf(Touch.idleMs(), since)
-            val still = minOf(Stillness.stillMs(), since)
-            val go = if (save.tutorial == Tutorial.STUDY || save.tutorial == Tutorial.STUDY2)
-                // Tutorial: as soon as possible. 1 s still and untouched; or, for a phone held in a hand that never
-                // reads as still, 6 s with no touch, so nobody gets stuck.
-                (idle >= Study.TUT_STILL_MS && still >= Study.TUT_STILL_MS) || idle >= Study.TUT_NO_TOUCH_MS
-            else (idle >= Study.STILL_AFTER_MS && still >= Study.STILL_AFTER_MS) || idle >= Study.AUTO_AFTER_MS
-            if (!go) continue
-            when (save.tutorial) {
-                // The tutorial's Studies are short fixed sessions.
-                Tutorial.STUDY -> Study.start(ctx, Tutorial.STUDY_S)
-                Tutorial.STUDY2 -> Study.start(ctx, Tutorial.STUDY2_S)
-                else -> Study.startAuto(ctx)
-            }
-            study = Study.get(ctx); play(Anim.READING)
-        }
-    }
     var searchT0 by remember { mutableFloatStateOf(0f) }
     /** Where Gogo stands when not on her usual spot: at a crystal she picks up (Raphael, 2026-12-14). */
     var stand by remember { mutableStateOf<Pt?>(null) }
@@ -716,10 +680,16 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             scope.launch {
                 delay(REVEAL_MS)
                 revealing = false
+                // The last place of a town opens the next town (2026-12-22: the story moves on by playing).
+                val town = Game.townRestored(save, sd.place.id)
+                // Kamon restored: the tea break, where Study is taught; Walk opens with it (its lesson after the first Study).
+                if (sd.place.id == World.HOME.scenes.last().place.id && !save.studyOpen) { save.studyOpen = true; save.walkOpen = true }
+                changed()
                 if (save.tutorial == Tutorial.RUNES) {
                     vn = Dialogue.block(ctx, "tutorial_circle")
-                    vnThen = { endRestore(); save.tutorial = Tutorial.STUDY2; changed() }
+                    vnThen = { endRestore(); finishTutorial() }
                 } else if (opened != null) goTo = opened.place  // closing it ends the restoration
+                else if (town != null) goTo = town.scenes.first().place
                 else {
                     val msg = "${sd.place.name} is restored!"
                     toast = msg
@@ -939,19 +909,25 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 // (Raphael, build 387: "I don't see anything progressing"). Its ring fills with the walk; tap = what to do.
                 if (tut >= Tutorial.DONE) Recipes.byId(save.crafting)?.let { b ->
                     val pend = Steps.pending(ctx)
-                    val ready = pend >= Game.WALK_MIN
+                    // Steps finish it only when they count, once a day at the player's hour (2026-12-22).
+                    val ready = Game.walkWaiting(ctx, save)
                     // Walking: a few sparks fly from the step counter into this chip each time the count grows (Raphael, 2026-12-18).
                     LaunchedEffect(pend / 15) { if (pend > 0 && !ready) { sparkFrom = guideSpots["steps"]?.center; sparkTick++ } }
-                    HudButton(if (ready) "${b.name} ready! ›" else "Building · ${pend.coerceAtLeast(0)}/${Game.WALK_MIN} steps",
+                    HudButton(if (ready) "${b.name} ready! ›" else "Building · ${b.name}",
                         Modifier.align(Alignment.CenterVertically).spot("building").scale(chipPop.value), glow = ready,
                         icon = { BuildingIcon(b.icon, if (ready) 1f else pend.toFloat() / Game.WALK_MIN, it) }) {
                         gMark("craftwhen")
                         if (ready) { decorate = false; searching = false; tryCheckIn() }
-                        else toast = "I'm building the **${b.name}**. Walk **${Game.WALK_MIN} steps** or **Study 1 min** to finish it!"
+                        else toast = "I'm building the **${b.name}**. **Study 1 min** with me, or it's ready when your steps count at **${Steps.hourText(save)}**!"
                     }
                 }
-                if (tut >= Tutorial.DONE) {
-                    val waiting = Steps.pending(ctx) >= Game.WALK_MIN
+                // Study, once taught at the Tea Garden (2026-12-22): only ever started by the player.
+                if (tut >= Tutorial.DONE && save.studyOpen) {
+                    HudButton("Study", Modifier.align(Alignment.CenterVertically).spot("studybtn"), glow = !gSeen("study"),
+                        icon = { Image(painterResource(R.drawable.ui_ic_book_open), "Study", it) }) { gMark("study"); panel = "study" }
+                }
+                if (tut >= Tutorial.DONE && save.walkOpen) {
+                    val waiting = Game.walkWaiting(ctx, save)
                     // Short labels: this row must end left of the Ley bar (layout rule, 2026-12-15).
                     HudButton("${"%,d".format(Steps.today(ctx))}" + (if (waiting) " ›" else ""),
                         Modifier.align(Alignment.CenterVertically).spot("steps"), glow = waiting,
@@ -1045,7 +1021,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         if (tut >= Tutorial.STUDY && recap == null && vn == null && !searching && !decorate && !runeGame && !(tut == Tutorial.RUNES && placing) && !panel.startsWith("map")) {
             val rate = if (save.studyEqual) World.POINTS_PER_STUDY_MIN_EQUAL else World.POINTS_PER_STUDY_MIN
             val live = (if (study.state != Study.State.NONE) study.elapsedMs * rate * (if (save.isDayOne()) World.DAY_ONE_MULT else 1L) / 60_000L else 0L) +
-                (if (tut >= Tutorial.DONE) Steps.pending(ctx) else 0L)
+                (if (tut >= Tutorial.DONE && save.walkOpen) Steps.pending(ctx) else 0L)
             // The chip stays on the Location it was filling until the opening moment has been shown (Study done window,
             // map intro), then switches to the next Location's bar, which animates in from empty (Raphael, 2026-12-15).
             val want = World.next(save.points)?.id ?: -1
@@ -1161,7 +1137,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         // teleport or after a Study, while the dust of a restored place blows away, while a magic circle here is awake
         // (its runes come first: the top chip says so), or while a snack bubble or the note question is open.
         if (guideVer >= 0 && tut >= Tutorial.DONE && free && !searching && !runeGame && !teleporting && !revealing && !casting && !restoring && !placing && !notifyAsk) {
-            val waitingWalk = Steps.pending(ctx) >= Game.WALK_MIN
+            val waitingWalk = Game.walkWaiting(ctx, save)
             val deskSlot2 = place.slots.firstOrNull { it.id == "desk" && save.placed(it.id) == "study_desk" }
             val deskHole = deskSlot2?.let { s ->
                 val c = layout.pt(Pt(s.at.x, s.at.y - s.h / 2)); val r = s.h * layout.scale * 0.55f
@@ -1190,11 +1166,11 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             val showScene = circleWaits && save.charge(place.id) == 0L && !gSeen("scene") && !decorate && !menuOpen
             val stayTo = save.p.getString("stayTo", null)?.let { Places.byId(it) }
             // The big walking lesson: after the first real Study, or as soon as steps wait (Raphael, 2026-12-15).
-            val walkLesson = (save.p.getBoolean("walkReady", false) || waitingWalk) && !gSeen("steps") && !decorate && !menuOpen
+            // Walk is taught after the first Study (2026-12-22: both are optional bonuses, unlocked once Kamon is restored).
+            val walkLesson = save.walkOpen && (save.p.getBoolean("walkReady", false) || waitingWalk) && !gSeen("steps") && !decorate && !menuOpen
             // Where a Study wakes a sleeping circle: here, else the first one in story order; none when all are awake.
             val studyAt = place.takeIf { save.needsCharge(it.id) } ?: World.allScenes.firstOrNull { save.needsCharge(it.place.id) }?.place
             val studyHere = studyAt == null || studyAt.id == place.id
-            val deskHere = place.slots.any { save.placed(it.id) == "study_desk" }
             val lessons = listOf(
                 GL("scene", Tutorial.sceneLines(place, needMin, needSteps), if (showScene) circleHole else null, Alignment.TopStart, oval = true, handsOff = true),
                 // Three lines (review 2026-12-16). The objective names the lit sign; the Map then opens on that town's
@@ -1202,7 +1178,10 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 GL("stay", listOf("The **${stayTo?.name?.removePrefix("The ")}** is waiting for us!", "Open the **Map**, tap its glowing **Teleport** button, and I'll go there.",
                     "→ Tap the **${place.name.removePrefix("The ")}** sign to open the Map."),
                     if (stayTo != null && stayTo.id != place.id && !gSeen("stay") && !decorate && !menuOpen) pad(guideSpots["plaque"]) else null, Alignment.TopStart),
-                GL("walk", Tutorial.walkLines(save.pouic, save.studyEqual), if (walkLesson) pad(guideSpots["steps"]) else null, Alignment.TopCenter,
+                // The Study lesson: the tea break once Kamon is restored. The Study button is lit; tapping it opens the picker.
+                GL("study", Tutorial.STUDY_LINES, if (save.studyOpen && !gSeen("study") && !decorate && !menuOpen) pad(guideSpots["studybtn"]) else null,
+                    Alignment.CenterStart),
+                GL("walk", Tutorial.walkLines(save.pouic, save.studyEqual, Steps.hourText(save)), if (walkLesson) pad(guideSpots["steps"]) else null, Alignment.TopCenter,
                     width = (LocalConfiguration.current.screenWidthDp * 0.6f).dp.coerceAtMost(560.dp),
                     footer = { all ->
                         TrailStrip(Modifier.fillMaxWidth().height(96.dp), pouic = true)
@@ -1220,16 +1199,15 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                                     gMark("steps")
                                     when {
                                         !studyHere && studyAt != null -> teleport(studyAt)
-                                        deskHere -> panel = "study"
-                                        else -> toast = "Put your phone down and I'll start studying."
+                                        else -> panel = "study"
                                     }
                                 }
                             }
                         }
                     }),
                 // First time something is queued: spotlight on the Building chip (Raphael, 2026-12-18).
-                GL("craftwhen", listOf("Your **walks** and my **Study** build furniture!", "→ Put your phone down, or go for a walk."),
-                    if (save.crafting != null && tut >= Tutorial.DONE && !gSeen("craftwhen") && !decorate && !menuOpen && panel == "") pad(guideSpots["building"]) else null,
+                GL("craftwhen", listOf("Your **walks** and my **Study** build furniture!", "→ Tap **Study**, or go for a walk."),
+                    if (save.crafting != null && Game.buildsLater(save) && tut >= Tutorial.DONE && !gSeen("craftwhen") && !decorate && !menuOpen && panel == "") pad(guideSpots["building"]) else null,
                     Alignment.CenterStart),
                 GL("deskgo", listOf("I made my **study desk**! It only took three tries.", "→ Open the menu to place it."),
                     if (deskReady && !gSeen("deskplace") && !menuOpen && !decorate) pad(guideSpots["menutab"]) else null, Alignment.CenterStart),
@@ -1310,10 +1288,12 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                     if (!cineDone) return@LaunchedEffect
                     if (!save.p.getBoolean("mapHelp", false)) {
                         save.p.edit().putBoolean("mapHelp", true).apply()
-                        notice = listOf(
+                        // The line grows by restoring every place of a town; Study and walks only speed it up (2026-12-22).
+                        notice = listOfNotNull(
                             "Our green **ley line** is growing toward **${World.next(save.points)?.name ?: "new places"}**.",
-                            "Your **walks** and my **Study** give me **Ley energy**, which makes the line grow!",
-                            "→ Walk or **Study** to help me reach it.",
+                            "When every **place** of a town is restored, the line reaches the next town!",
+                            if (save.studyOpen || save.walkOpen) "Your **walks** and my **Study** make it grow faster." else null,
+                            "→ Restore every place to reach it.",
                         )
                     } else if (save.tutorial >= Tutorial.DONE && stayId == null && !save.p.getBoolean("locHelp", false)) {
                         // Taught the first time the map opens after the tutorial: one window. Not on the Stay-here path:
@@ -1356,7 +1336,8 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 },
                 // Like coming back from a real walk: close Settings and check in now (it only added pending steps, so nothing
                 // seemed to happen; Raphael, build 387).
-                onTestSteps = { Steps.addTest(ctx, save, 1_000); changed(); toast = "+1,000 test steps"; panel = ""; tryCheckIn() },
+                // The test steps count at once, whatever the daily hour (it also unlocks Walk for testing).
+                onTestSteps = { save.walkOpen = true; Steps.addTest(ctx, save, 1_000); Steps.forceDue(ctx); changed(); toast = "+1,000 test steps"; panel = ""; tryCheckIn() },
                 onFinishStudy = { Study.finishNow(ctx); study = Study.get(ctx); panel = ""; tryCheckIn() },
                 onNewGame = { save.wipe(); Steps.reset(ctx); Study.clear(ctx); study = Study.get(ctx); panel = ""; decorate = false; searching = false
                     // Start over plays the prologue again; the tutorial picks up after it (its first Study).
@@ -1379,16 +1360,16 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                         }
                     },
                     onGo = { go -> panel = when (go) {
-                        Goals.Go.WALK -> "walk"; Goals.Go.STUDY -> if (place.slots.any { save.placed(it.id) == "study_desk" }) "study" else { toast = "Put your phone down and I'll start studying."; "" }; Goals.Go.CRAFT -> "craft"; Goals.Go.MAP -> "map"
+                        Goals.Go.WALK -> "walk"; Goals.Go.STUDY -> "study"; Goals.Go.CRAFT -> "craft"; Goals.Go.MAP -> "map"
                         Goals.Go.DECORATE -> { startDecorate(); "" }
                         Goals.Go.SEARCH -> { Game.sensable(save).firstOrNull()?.let { if (it.place.id != place.id) teleport(it.place) }; "" }
                     } }, deskPlaced = Places.ATELIER.slots.any { save.placed(it.id) == "study_desk" }, deskBuilding = save.crafting == "study_desk") { panel = "" }
             }
-            panel == "study" -> StudyPick(when (tut) { Tutorial.STUDY -> Tutorial.STUDY_S; Tutorial.STUDY2 -> Tutorial.STUDY2_S; else -> null }, onPick = { m ->
+            panel == "study" -> StudyPick(null, onPick = { m ->
                 Study.start(ctx, m); study = Study.get(ctx); panel = ""; Touch.last = SystemClock.uptimeMillis(); play(Anim.READING)
             }) { panel = "" }
             panel == "walk" -> WalkPanel(save, Steps.today(ctx), Steps.pending(ctx), stepSource,
-                onSeeWalk = if (Steps.pending(ctx) >= Game.WALK_MIN) ({ panel = ""; tryCheckIn() }) else null,
+                onSeeWalk = if (Game.walkWaiting(ctx, save)) ({ panel = ""; tryCheckIn() }) else null,
                 onConnectHealth = if (hcAsk) ({ hcLauncher.launch(Health.permissions) }) else null,
                 onAllowSensor = if (sensorAsk) ({ sensorLauncher.launch(Manifest.permission.ACTIVITY_RECOGNITION) }) else null,
                 onMap = { panel = "map" }) { panel = "" }
@@ -1404,7 +1385,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         }
 
         // ---- Desk lesson in the craft panel: the desk's Craft button lit (first time, desk not built yet).
-        if (panel == "craft" && !gSeen("deskmake") && !save.made("study_desk") && save.crafting != "study_desk" && guideSpots["deskMake"] != null) {
+        if (panel == "craft" && save.studyOpen && !gSeen("deskmake") && !save.made("study_desk") && save.crafting != "study_desk" && guideSpots["deskMake"] != null) {
             androidx.compose.runtime.key("deskmake") {
                 GuideLesson(listOf("I need a **study desk**. Writing on my knees hurts!", "→ Tap Craft."), pad2(guideSpots["deskMake"]), Alignment.TopStart, oval = false) {}
             }

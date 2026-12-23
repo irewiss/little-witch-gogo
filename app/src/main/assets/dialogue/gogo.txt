@@ -29,7 +29,7 @@
 - [Gogo's reaction to answer 1]
 ? [Player answer 2, e.g. friendly]
 - [Gogo's reaction to answer 2]
-[She asks the player to put the phone down so she can study. (This first Study lasts 15 seconds.)]
+[She shows the player her Atelier's magic circle: it is awake, and the player can help her connect its stars.]
 
 === tutorial_study_back
 (happy)
@@ -44,7 +44,7 @@
 === tutorial_circle
 (thinking)
 # Plays once the dust has blown away (the player has just watched the Atelier come back).
-[The Atelier is clean again, and the way to the Glowing Cave is open. One more Study will open the ley line to Mouhtsue.]
+[The Atelier is clean again, and the way to the Glowing Cave is open.]
 
 # Not used any more (the lantern step was dropped). Kept in case it comes back.
 === tutorial_lantern
@@ -53,8 +53,7 @@
 
 === tutorial_end
 (happy)
-[She feels the ley line reach Mouhtsue.]
-Go for a walk, or come study with me!
+[She wants to see the rest of Kamon with the player, starting with the Glowing Cave.]
 
 # ---------- CHECK-INS ----------
 === walk_back

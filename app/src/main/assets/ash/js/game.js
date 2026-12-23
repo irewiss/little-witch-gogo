@@ -196,7 +196,7 @@ const G = {
     this.leaves.push({ k: 'petal', x: [0, 1200], y: [0, 260], c: [C.pink, [1, .85, .92]] }, { k: 'petal', x: [1900, 3200], y: [0, 260], c: [C.pink, [1, .85, .92]] }, { k: 'petal', x: [1900, 3200], y: [0, 260], c: [C.pink] });
   },
   roam() { $('end').hidden = true; this.free = true; this.finale = 1; this.wheel = 0; this.tween(.7, t => this.g.lift = 46 * (1 - t)).then(() => this.pose('idle')); this.camTo = { x: 1600, y: 1000, h: 860 }; this.prompt('Take a look around!<i>Hold your finger where Gogo should walk.</i>'); this.wait(5).then(() => this.prompt('')); },
-  finish() { const m = Math.floor(this.time / 60), s = Math.floor(this.time % 60); $('stats').textContent = `${m} min ${s < 10 ? '0' : ''}${s} s. Moonmint found: ${this.mint} of 3. Dust bunny: ${this.F[3].found ? 'found' : 'missed'}.`; $('end').hidden = false; },
+  finish() { const m = Math.floor(this.time / 60), s = Math.floor(this.time % 60); $('stats').textContent = `${m} min ${s < 10 ? '0' : ''}${s} s. Moonmint found: ${this.mint} of 3. Dust bunny: ${this.F[3].found ? 'found' : 'missed'}.`; $('end').hidden = false; if (window.GogoApp) { $('again').hidden = true; $('stay').textContent = 'Continue'; $('stay').onclick = () => GogoApp.done(); } },
 
   /* ---------- every frame ---------- */
   step(dt) {

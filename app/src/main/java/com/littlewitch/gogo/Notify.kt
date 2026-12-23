@@ -19,8 +19,9 @@ import java.util.concurrent.TimeUnit
 
 /**
  * Gogo's daily note (loop fix 4, Raphael 2026-12-15; lore: she dislikes being ignored, at most one cute note a day).
- * Opt-in, asked after the first Walk. A worker looks every 3 hours; between 9:00 and 21:00 it sends one note a day,
- * only when a walk of 1,000+ steps is waiting for its check-in. The lines are placeholders for Raphael.
+ * Opt-in, asked after the first Walk. A worker looks every 3 hours; once the day's steps have counted (the player's
+ * hour, Steps.due) it sends one note a day, only when 1,000+ steps wait for their check-in. Not after 23:00.
+ * The lines are placeholders for Raphael.
  */
 object Notify {
     private const val CHANNEL = "gogo_daily"
@@ -49,12 +50,13 @@ object Notify {
         val save = Save(ctx)
         if (save.notify != 1 || !allowed(ctx)) return false
         val h = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-        if (h < 9 || h >= 21) return false
+        if (h < 9 || h >= 23) return false
+        if (!Steps.due(ctx, save)) return false
         if (save.p.getString("notifiedDay", null) == dayKey()) return false
         if (Steps.pending(ctx) < MIN_STEPS) return false
         val nm = ctx.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(CHANNEL, "Gogo's daily note", NotificationManager.IMPORTANCE_DEFAULT).apply {
-            description = "At most one note a day, when Gogo is back from a walk."
+            description = "At most one note a day, when your steps have counted."
         })
         val open = PendingIntent.getActivity(ctx, 0, Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
