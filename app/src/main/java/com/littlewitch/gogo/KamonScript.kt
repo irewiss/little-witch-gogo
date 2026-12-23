@@ -17,6 +17,8 @@ package com.littlewitch.gogo
  */
 object KamonScript {
     private fun g(text: String, face: String? = null) = PStep.Say("Gogo", text, face)
+    /** A line that takes its time: the text rests at each "..." (Raphael, 2026-12-23). */
+    private fun slow(text: String, face: String? = null) = PStep.Say("Gogo", text, face, beats = true)
     private fun shout(text: String) = PStep.Say("Gogo", text, loud = true)
     private fun n(text: String) = PStep.Say(null, text)
 
@@ -264,8 +266,12 @@ object KamonScript {
         // "Knowledge is power" is Raphael's.
         PStep.If("files", 0, g("On my back. Amasu always says knowledge is power. He never says how heavy it is.")),
         PStep.If("files", 1, g("That one. No, put it down! We'd be here all night.")),
-        g("Every time I opened Amasu's notes, I was only looking for a way to help Mum and Dad. I skipped everything else."),
-        g("So this time, we read everything. Well... except the soup. You take that one.", "gogo_13"),
+        // One idea per box, and the text rests at each "..." (Raphael: take your time with the words).
+        g("Every time I opened Amasu's notes, I was only looking for a way to help Mum and Dad.", "gogo_30"),
+        g("I skipped everything else.", "gogo_30"),
+        slow("So this time... we read everything.", "gogo_27"),
+        slow("Well... except the soup.", "gogo_13"),
+        g("Here. You take this one.", "gogo_12"),
         PStep.Look(Cam(0.55f, 0.66f, 1.15f), 1600),
         PStep.Touch("Open the book", 0.594f, 0.84f),
         // The finger touches the book and every sound stops.

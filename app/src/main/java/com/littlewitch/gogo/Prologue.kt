@@ -911,6 +911,8 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                 // A short breath before an emphasised word.
                 if (p.second.any { it.emph && it.range.first == shown }) delay(450)
                 delay(ms); shown++
+                // A rest after "..." on lines that ask for it (Say.beats).
+                if (curSay?.beats == true && !skipping && shown >= 3 && p.first.substring(shown - 3, shown) == "..." && p.first.getOrNull(shown) != '.') delay(550)
             }
         }
         finally { audio.set("blip", null, 0f, 90) }
