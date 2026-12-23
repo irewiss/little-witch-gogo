@@ -26,7 +26,7 @@ sealed class PStep {
     data class Shine(val to: Float, val ms: Int) : PStep()
     /** The name of a part of the story (the chapter list of the test icon). */
     data class Mark(val title: String) : PStep()
-    data class Music(val res: Int?, val vol: Float = 0.6f, val fadeMs: Int = 1500) : PStep()
+    data class Music(val res: Int?, val vol: Float = 0.6f, val fadeMs: Int = 1500, val loop: Boolean = true) : PStep()
     /** A looping ambience under its own key (null res stops it). */
     data class Loop(val key: String, val res: Int?, val vol: Float = 0.5f, val fadeMs: Int = 1200) : PStep()
     /** Who stands on stage: Gogo on the left, the other speaker on the right (portrait names in assets/prologue). */
@@ -163,7 +163,9 @@ object PrologueScript {
     val steps: List<PStep> = listOf(
         // ---------------- P0 Cold open (Raphael's 4 lines). Music: Intro First Encounter.
         PStep.Bg("black", fadeMs = 0),
-        PStep.Music(R.raw.pro_music_cold, 0.6f, 2500),
+        // Raphael's remastered "First Encounter (Polished)", played once (49 s, silent ending). The four lines take about half of it;
+        // the glitch build-up after them cuts the music anyway. The old track pro_music_cold stays for the later scenes.
+        PStep.Music(R.raw.kds_mus_files, 0.6f, 2500, loop = false),
         PStep.Card("Prologue"),
         PStep.Bg("close_19", fadeMs = 1600),
         PStep.Wait(900),

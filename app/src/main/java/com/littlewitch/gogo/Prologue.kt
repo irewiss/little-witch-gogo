@@ -772,7 +772,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
             blackTo(blk, 0)
             setSlot(true, l, true); setSlot(false, r, true)
             val m = music
-            if (m?.res != null) audio.set("music", m.res, m.vol, if (rollback) 400 else 1500) else audio.set("music", null, fadeMs = 400)
+            if (m?.res != null) audio.set("music", m.res, m.vol, if (rollback) 400 else 1500, loop = m.loop) else audio.set("music", null, fadeMs = 400)
             val want = loops.values.filter { it.res != null }.associateBy { it.key }
             audio.keys().filter { it != "music" && !it.startsWith("once") && it !in want }.forEach { audio.set(it, null, fadeMs = 400) }
             want.values.forEach { lp -> audio.set(lp.key, lp.res, lp.vol, if (rollback) 400 else 1500) }
@@ -783,7 +783,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
             prefetch(i)
             when (val s = Prologue.resolve(ctx, story.key, script[i])) {
                 is PStep.Bg -> setBg(s, skipping)
-                is PStep.Music -> audio.set("music", s.res, s.vol, if (skipping) 300 else s.fadeMs)
+                is PStep.Music -> audio.set("music", s.res, s.vol, if (skipping) 300 else s.fadeMs, loop = s.loop)
                 is PStep.Loop -> audio.set(s.key, s.res, s.vol, if (skipping) 300 else s.fadeMs)
                 is PStep.Stage -> { setSlot(true, s.left, skipping); setSlot(false, s.right, skipping) }
                 is PStep.Drain -> if (skipping) drain.snapTo(s.to) else scope.launch { drain.animateTo(s.to, tween(s.ms)) }
