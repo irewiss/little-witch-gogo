@@ -59,7 +59,7 @@ object KamonScript {
         g("Amasu would know what to do. And he wrote everything down. Everything! He has a whole notebook about soup.", "gogo_04"),
         g("If anybody ever worked out how to send a person home, it's somewhere in his notes.", "gogo_27"),
         g("And his notes are at my parents' house. In Kamon.", "gogo_30"),
-        g("That's half a day on foot, and I can barely stand after that spell.", "gogo_23"),
+        g("That's half a day on foot, and I can barely stand after casting that spell.", "gogo_23"),
         g("But there's another circle, down in the cave. If we wake that one up too, we can just teleport there!", "gogo_11"),
         PStep.Choice("worst", listOf("Didn't you say you were bad at teleportation?", "Is that safe?")),
         PStep.If("worst", 0, g("I said I was bad at the classes.", "gogo_13")),
