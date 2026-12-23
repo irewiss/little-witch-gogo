@@ -265,7 +265,7 @@ object KamonScript {
         PStep.If("files", 0, g("On my back. Amasu always says knowledge is power. He never says how heavy it is.")),
         PStep.If("files", 1, g("That one. No, put it down! We'd be here all night.")),
         g("Every time I opened Amasu's notes, I was only looking for a way to help Mum and Dad. I skipped everything else."),
-        g("So this time, we read every single page. You take that one."),
+        g("So this time, we read everything. Well... except the soup. You take that one.", "gogo_13"),
         PStep.Look(Cam(0.55f, 0.66f, 1.15f), 1600),
         PStep.Touch("Open the book", 0.594f, 0.84f),
         // The finger touches the book and every sound stops.
