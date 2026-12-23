@@ -231,14 +231,14 @@ private fun DrawScope.drawTower(lit: ImageBitmap, dark: ImageBitmap?, cam: Cam, 
     inPainting(lit, cam) {
         whole(dark, a * (1f - blaze))
         val n = rings.size.coerceAtMost(RINGS.size)
+        var columnTop = 628f
         if (n > 0) {
             // The column: from the dragon up to the newest ring.
             val up = ((now - rings[n - 1]) / 350f).coerceIn(0f, 1f)
             val below = if (n > 1) RINGS[n - 2][1] else 625f
             val top = below + (RINGS[n - 1][1] - below) * up
             clipRect(1031f - 4f, top, 1031f + 4f, 628f) { whole(lit, a) }
-            drawRect(Brush.horizontalGradient(0f to Color(0x00FF2030), 0.5f to Color(0xFFFF6058).copy(alpha = 0.5f * a), 1f to Color(0x00FF2030), startX = 1031f - 26f, endX = 1031f + 26f),
-                Offset(1031f - 26f, top), Size(52f, 628f - top), blendMode = BlendMode.Screen)
+            columnTop = top
         }
         val settled = (0 until n).takeWhile { now - rings[it] > 900 }.size
         if (settled > 0) clipPath(RING_SETS[settled - 1]) { whole(lit, a) }
@@ -257,5 +257,8 @@ private fun DrawScope.drawTower(lit: ImageBitmap, dark: ImageBitmap?, cam: Cam, 
             val wave = 1f + 0.22f * ease((age / 700f).coerceIn(0f, 1f), Move.OUT)
             if (flare > 0.01f) drawOval(Color(0xFFFF4A48), Offset(r[0] - r[2] * wave, r[1] - r[3] * wave), Size(r[2] * 2 * wave, r[3] * 2 * wave), alpha = 0.55f * a * flare, style = Stroke(3f), blendMode = BlendMode.Screen)
         }
+        // The column's glow goes over the rings: drawn under them, they would cut it into blocks.
+        if (n > 0) drawRect(Brush.horizontalGradient(0f to Color(0x00FF2030), 0.5f to Color(0xFFFF6058).copy(alpha = 0.5f * a), 1f to Color(0x00FF2030), startX = 1031f - 26f, endX = 1031f + 26f),
+            Offset(1031f - 26f, columnTop), Size(52f, 628f - columnTop), blendMode = BlendMode.Screen)
     }
 }
