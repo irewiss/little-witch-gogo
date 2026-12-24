@@ -198,33 +198,26 @@ private val ProTurquoise = Color(0xFF7FF5E0)
 private val LIVING = setOf("gogo_11", "gogo_12", "gogo_13", "gogo_27", "gogo_25", "gogo_01")
 
 /**
- * Portraits that blink, with where the eye pictures go: x, y, width, height in portrait pixels. blink_<name>.webp holds both eyes closed
- * and blinkh_<name>.webp both half closed. Only the eye area is a separate picture; the rest stays the open portrait, so the expression never changes.
+ * Portraits that blink, with where the closed-eye picture goes: x, y, width, height in portrait pixels (blink_<name>.webp).
+ * The picture is the whole eye area of Raphael's closed-eye painting with soft edges; everything else stays the open portrait.
  */
 private val BLINK_RECT = mapOf(
-    "gogo_11" to intArrayOf(282, 210, 149, 60), "gogo_12" to intArrayOf(284, 212, 143, 61), "gogo_13" to intArrayOf(279, 227, 140, 67),
-    "gogo_23" to intArrayOf(364, 246, 175, 88), "gogo_27" to intArrayOf(416, 217, 150, 60),
+    "gogo_11" to intArrayOf(278, 212, 170, 63), "gogo_12" to intArrayOf(269, 214, 176, 65), "gogo_13" to intArrayOf(263, 229, 173, 70),
+    "gogo_23" to intArrayOf(358, 248, 198, 92), "gogo_27" to intArrayOf(410, 219, 165, 59),
 )
 
 /**
- * The state of the eyes at [now] ms: 0 open, 1 half closed, 2 closed. A blink is quick (about 170 ms: half, closed, half) and comes at
- * irregular intervals, 0.4 to 2.4 s into every 3.2 s slot; about one in five is a double blink.
+ * True while the eyes are closed at [now] ms. A blink is quick (eyes closed for 120 ms) and comes at irregular intervals,
+ * 0.4 to 2.4 s into every 3.2 s slot; about one in five is a double blink.
  */
-private fun blinkState(now: Long, seed: Int): Int {
+private fun blinkClosed(now: Long, seed: Int): Boolean {
     val slot = now / 3200L
     var h = (slot + seed * 7919L) * 2654435761L
     h = h xor (h ushr 15)
     val start = 400L + (h and 0xFFFFL) % 2000L
     val double = ((h ushr 20) and 0xFFL) % 5L == 0L
-    fun one(u: Long): Int = when {
-        u < 0 -> 0
-        u < 45 -> 1
-        u < 105 -> 2
-        u < 170 -> 1
-        else -> 0
-    }
     val u = now % 3200L - start
-    return max(one(u), if (double) one(u - 340L) else 0)
+    return u in 0L until 120L || (double && u - 340L in 0L until 120L)
 }
 
 // ------------------------------------------------------------------------------------------------ Audio
@@ -461,7 +454,6 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
     val drain = remember { Animatable(0f) }
     val faces = remember { mutableStateMapOf<String, ImageBitmap>() }
     val lids = remember { mutableStateMapOf<String, ImageBitmap>() }
-    val halfLids = remember { mutableStateMapOf<String, ImageBitmap>() }
     var left by remember { mutableStateOf<String?>(null) }
     var right by remember { mutableStateOf<String?>(null) }
     val leftIn = remember { Animatable(0f) }
@@ -537,10 +529,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
     fun loadFace(name: String?) {
         if (name == null || faces.containsKey(name)) return
         scope.launch { withContext(Dispatchers.IO) { runCatching { loadAssetBitmap(ctx, "prologue/$name.webp") }.getOrNull() }?.let { faces[name] = it } }
-        if (name in BLINK_RECT) scope.launch {
-            withContext(Dispatchers.IO) { runCatching { loadAssetBitmap(ctx, "prologue/blink_$name.webp") }.getOrNull() }?.let { lids[name] = it }
-            withContext(Dispatchers.IO) { runCatching { loadAssetBitmap(ctx, "prologue/blinkh_$name.webp") }.getOrNull() }?.let { halfLids[name] = it }
-        }
+        if (name in BLINK_RECT) scope.launch { withContext(Dispatchers.IO) { runCatching { loadAssetBitmap(ctx, "prologue/blink_$name.webp") }.getOrNull() }?.let { lids[name] = it } }
     }
     /** A painting, decoded once and kept for a while (Kamon's only: the game's own wide paintings are too big to keep). */
     suspend fun picture(name: String): List<ImageBitmap> {
@@ -1199,11 +1188,10 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                 }) {
                     drawImage(f, IntOffset.Zero, IntSize(f.width, f.height), IntOffset(x.roundToInt(), y.roundToInt()), IntSize(w.roundToInt(), h.roundToInt()),
                         alpha = inA.coerceIn(0f, 1f), colorFilter = filterFor(drain.value, if (dimmed) 0.4f else 0f), filterQuality = FilterQuality.Medium)
-                    // The blink: her half-closed and closed eyes over the open ones (same size and filter as the portrait, so they stay glued to it).
+                    // The blink: her closed eyes over the open ones (same size and filter as the portrait, so they stay glued to it).
                     val r = BLINK_RECT[name]
                     if (r != null && trip == 0f) {
-                        val state = blinkState(now, name!!.hashCode())
-                        val lid = if (state == 2) lids[name] else if (state == 1) halfLids[name] else null
+                        val lid = if (blinkClosed(now, name!!.hashCode())) lids[name] else null
                         if (lid != null) {
                             val k = h / f.height
                             drawImage(lid, IntOffset.Zero, IntSize(lid.width, lid.height),
