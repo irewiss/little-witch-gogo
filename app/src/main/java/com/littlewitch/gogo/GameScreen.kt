@@ -690,8 +690,8 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             scope.launch {
                 delay(REVEAL_MS)
                 revealing = false
-                // The last place of a town opens the next town (2026-12-22: the story moves on by playing).
-                val town = Game.townRestored(save, sd.place.id)
+                // The last place of a town opens ley lines to the towns around it (2026-12-24: 2 or 3 to choose from).
+                val towns = Game.townRestored(save, sd.place.id)
                 // Kamon restored: the tea break, where Study is taught; Walk opens with it (its lesson after the first Study).
                 if (sd.place.id == World.HOME.scenes.last().place.id && !save.studyOpen) { save.studyOpen = true; save.walkOpen = true }
                 changed()
@@ -699,7 +699,14 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                     vn = Dialogue.block(ctx, "tutorial_circle")
                     vnThen = { endRestore(); finishTutorial() }
                 } else if (opened != null) goTo = opened.place  // closing it ends the restoration
-                else if (town != null) goTo = town.scenes.first().place
+                else if (towns.size == 1) goTo = towns[0].scenes.first().place
+                else if (towns.size > 1) {
+                    // Several new lines: the map shows them growing, and the player picks where to go next.
+                    val names = towns.map { "**${it.name}**" }.let { n -> n.dropLast(1).joinToString(", ") + " and " + n.last() }
+                    endRestore()
+                    toast = "New **ley lines**! $names are open."
+                    panel = "map"
+                }
                 else {
                     val msg = "${sd.place.name} is restored!"
                     toast = msg
@@ -1332,28 +1339,34 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 introFrom = panel.removePrefix("mapIntro:").toLongOrNull() ?: 0L) {
                     panel = ""; save.p.edit().putBoolean("mapHelp", true).apply()
                     // The tutorial already showed this line growing: no cinematic for it later.
-                    save.p.edit().putInt("leySeen", World.reached(maxOf(save.points, Tutorial.ARRIVAL.reachAt)).size).apply(); finishTutorial() }
+                    val seen = (World.open(save) + World.reached(maxOf(save.points, Tutorial.ARRIVAL.reachAt))).distinct()
+                    save.p.edit().putInt("leySeen", seen.size).putStringSet("leySeenIds", seen.map { it.id.toString() }.toSet()).apply(); finishTutorial() }
             panel == "map" -> {
                 // Ley lines connected since the last visit play first, one after the other; the lessons wait until it ends.
                 val cine = remember {
-                    val all = World.reached(save.points)
-                    val seen = save.p.getInt("leySeen", -1).let { if (it < 0) all.size else it }
-                    if (save.tutorial >= Tutorial.DONE) all.drop(seen) else emptyList()
+                    val all = World.open(save)
+                    // Seen towns by id (2026-12-24: towns open out of list order now); older saves kept a count.
+                    val seenIds = save.p.getStringSet("leySeenIds", null)?.mapNotNull { it.toIntOrNull() }?.toSet()
+                        ?: save.p.getInt("leySeen", -1).let { n -> (if (n < 0) all else all.take(n)).map { it.id }.toSet() }
+                    if (save.tutorial >= Tutorial.DONE) all.filter { it.id !in seenIds } else emptyList()
                 }
                 var cineDone by remember { mutableStateOf(cine.isEmpty()) }
                 // Stay-here path: the Map opens on that Scene's Location, its Teleport button glowing.
                 val stayId = save.p.getString("stayTo", null)?.takeIf { !gSeen("stay") && it != place.id }
-                LaunchedEffect(Unit) { save.p.edit().putInt("leySeen", World.reached(save.points).size).apply() }
+                LaunchedEffect(Unit) {
+                    val all = World.open(save)
+                    save.p.edit().putInt("leySeen", all.size).putStringSet("leySeenIds", all.map { it.id.toString() }.toSet()).apply()
+                }
                 LaunchedEffect(cineDone) {
                     if (!cineDone) return@LaunchedEffect
                     if (!save.p.getBoolean("mapHelp", false)) {
                         save.p.edit().putBoolean("mapHelp", true).apply()
                         // The line grows by restoring every place of a town; Study and walks only speed it up (2026-12-22).
                         notice = listOfNotNull(
-                            "Our green **ley line** is growing toward **${World.next(save.points)?.name ?: "new places"}**.",
-                            "When every **place** of a town is restored, the line reaches the next town!",
-                            if (save.studyOpen || save.walkOpen) "Your **walks** and my **Study** make it grow faster." else null,
-                            "→ Restore every place to reach it.",
+                            "Every town has **magic circles** to wake with their **constellations**.",
+                            "When every circle of a town is awake, **ley lines** open to the towns around it!",
+                            if (save.studyOpen || save.walkOpen) "Your **walks** and my **Study** can open the first towns sooner." else null,
+                            "→ Wake every circle of a town to open new lines.",
                         )
                     } else if (save.tutorial >= Tutorial.DONE && stayId == null && !save.p.getBoolean("locHelp", false)) {
                         // Taught the first time the map opens after the tutorial: one window. Not on the Stay-here path:

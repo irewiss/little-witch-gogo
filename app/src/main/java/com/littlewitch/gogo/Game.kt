@@ -65,8 +65,8 @@ object Game {
 
     /** Where the next Walk goes: the chosen Location, else the next new one, else home. */
     fun walkTarget(save: Save): Loc {
-        val reached = World.reached(save.points)
-        return World.loc(save.destination)?.takeIf { it in reached } ?: World.next(save.points) ?: reached.last()
+        val reached = World.open(save)
+        return World.loc(save.destination)?.takeIf { it in reached } ?: World.next(save.points)?.takeIf { it !in reached } ?: reached.last()
     }
 
     /** Steps are counted once a day, at the player's hour (Steps.due). */
@@ -76,7 +76,7 @@ object Game {
         Study.get(ctx).state == Study.State.DONE || (walkWaiting(ctx, save) && Study.get(ctx).state != Study.State.RUNNING)
 
     /** Scenes whose crystals Gogo can sense now (open, circle not done, threshold reached). */
-    fun sensable(save: Save): List<SceneDef> = World.locations.filter { it in World.reached(save.points) }.flatMap { it.scenes }
+    fun sensable(save: Save): List<SceneDef> = World.open(save).flatMap { it.scenes }
         // Every open circle is awake (Raphael, 2026-12-22: no Study minutes needed). The Atelier's waits for the tutorial.
         .filter { save.sceneOpen(it.place.id) && !save.circleDone(it.place.id) && (it.place.id != "atelier" || save.tutorial >= Tutorial.RUNES) }
 
@@ -364,17 +364,21 @@ object Game {
     fun buildsLater(save: Save) = save.studyOpen || save.walkOpen
 
     /**
-     * A place's circle is done: when it was the last place of its town, the ley line reaches the next town (Raphael,
-     * 2026-12-22: the story moves on by playing; Study and walks only make the line grow faster). Returns that town.
+     * A place's circle is done: when it was the last place of its town, ley lines open to every town joined to it by a
+     * road (2026-12-24: each town's constellations open the next ley lines, so the player picks among 2 or 3 towns).
+     * Returns the towns that just opened.
      */
-    fun townRestored(save: Save, place: String): Loc? {
-        val loc = World.locations.firstOrNull { l -> l.scenes.any { it.place.id == place } } ?: return null
-        if (!loc.scenes.all { save.circleDone(it.place.id) }) return null
-        val next = World.locations.getOrNull(World.locations.indexOf(loc) + 1) ?: return null
-        if (save.points >= next.reachAt && save.sceneOpen(next.scenes.first().place.id)) return null
-        if (save.points < next.reachAt) save.points = next.reachAt
-        save.openScene(next.scenes.first().place.id)
-        return next
+    fun townRestored(save: Save, place: String): List<Loc> {
+        val loc = World.locations.firstOrNull { l -> l.scenes.any { it.place.id == place } } ?: return emptyList()
+        if (!World.restored(save, loc)) return emptyList()
+        val open = World.open(save)
+        val opened = World.neighbours(loc).filter { it !in open }
+        opened.forEach { n ->
+            save.openScene(n.scenes.first().place.id)
+            // The first four keep their walking thresholds in step, so the old walking line never points at an open town.
+            if (n.reachAt != World.FAR && save.points < n.reachAt) save.points = n.reachAt
+        }
+        return opened
     }
 
     // ---- Decoration spots.
