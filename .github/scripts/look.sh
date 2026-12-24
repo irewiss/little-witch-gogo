@@ -33,6 +33,8 @@ tapText() {
 }
 A shell am start -n $PKG/.MainActivity; sleep 14; shot 00-start 640
 tapText "DEV"; sleep 3
-tapText "Tour of skies"; sleep 2
+tapText "Tour of skies"
+if [ -z "$xy" ]; then SZ=$(A shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); P1=${SZ%x*}; P2=${SZ#*x}; W=$(( P1 > P2 ? P1 : P2 )); H=$(( P1 > P2 ? P2 : P1 )); A shell input tap $((W * 41 / 100)) $((H * 30 / 100)); echo "TAP by position $W x $H" >> $OUT/log.txt; fi
+sleep 2
 for i in $(seq 10 75); do shot "s$i"; sleep 0.3; done
 grep -iE "littlewitch|AndroidRuntime|FATAL" /tmp/live.txt | tail -80 > $OUT/live.txt

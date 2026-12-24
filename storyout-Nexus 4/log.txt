@@ -1,2 +1,0 @@
-TAP 'DEV' -> 506 34
-TAP 'Tour of skies' -> 620 458
