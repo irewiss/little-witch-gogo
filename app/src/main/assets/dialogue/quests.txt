@@ -21,13 +21,13 @@ I can hear something crying at the back. It's very high and very small.
 (sad)
 A fox cub is shut in behind the old storeroom door. Its mother is pacing outside. She won't leave without it.
 (thinking)
-The keepers of the cave carved a little fox on that door. Its runes are asleep.
+The keepers of the cave carved an arrow on that door. Its runes are asleep.
 ? Let's open it.
-- Yes! If we draw the Little Fox on its runes, the door should wake up.
+- Yes! If we draw the Arrow on its runes, the door should wake up.
 ? Is the cub hurt?
 - I don't think so. It's just scared, and very loud for something so small.
 (happy)
-Draw the Little Fox for me, please.
+Draw the Arrow for me, please.
 === q9s1_done
 (happy)
 The door is open! The cub ran straight out to its mother. She picked it up by the neck and walked off.
@@ -40,7 +40,7 @@ The tea house storeroom
 (happy)
 This was the best tea house in Kamon. I used to sweep the garden here, and they paid me in tea.
 (thinking)
-The storeroom behind it is still locked. There's an arrow carved on the lock, with runes all around it.
+The storeroom behind it is still locked. There's a little fox carved on the lock, with runes all around it.
 (cheeky)
 If the jars inside are still sealed, the tea leaves could be fine. Ash can't get into a sealed jar.
 ? You really want that tea.
@@ -48,7 +48,7 @@ If the jars inside are still sealed, the tea leaves could be fine. Ash can't get
 ? Let's open it.
 - I knew you'd understand!
 (happy)
-Draw the Arrow on the lock, please.
+Draw the Little Fox on the lock, please.
 === q9s2_done
 (surprised)
 It opened! The jars are all here, and they still smell green and sweet.

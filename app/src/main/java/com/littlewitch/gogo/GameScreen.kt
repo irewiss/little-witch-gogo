@@ -253,7 +253,11 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
     var sensorAsk by remember { mutableStateOf(false) }
     var refreshTick by remember { mutableIntStateOf(0) }
     fun say(id: String, tokens: Map<String, String> = emptyMap(), then: (() -> Unit)? = null) {
-        vn = Dialogue.block(ctx, id, tokens); vnThen = then
+        val beats = Dialogue.block(ctx, id, tokens)
+        // Nothing written yet (only [bracket] placeholders, 2026-12-24): no dialogue at all, the next step comes at once.
+        // Not an empty vn: a second dialogue set while the first closes reuses its screen, and an empty one never closes.
+        if (beats.isEmpty()) { then?.invoke(); return }
+        vn = beats; vnThen = then
     }
     // Reading time (Raphael, 2026-12-15: "I couldn't read it"): 1 s per 15 characters, 4 s at least; a tap closes it.
     LaunchedEffect(toast) { toast?.let { delay(readMs(it)); toast = null } }
@@ -703,8 +707,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 if (sd.place.id == World.HOME.scenes.last().place.id && !save.studyOpen) { save.studyOpen = true; save.walkOpen = true }
                 changed()
                 if (save.tutorial == Tutorial.RUNES) {
-                    vn = Dialogue.block(ctx, "tutorial_circle")
-                    vnThen = { endRestore(); finishTutorial() }
+                    say("tutorial_circle") { endRestore(); finishTutorial() }
                 } else if (opened != null) goTo = opened.place  // closing it ends the restoration
                 else if (towns.size == 1) goTo = towns[0].scenes.first().place
                 else if (towns.size > 1) {
@@ -758,8 +761,10 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
     fun startQuest(q: Quests.Quest) {
         Quests.tapped(save, q); gMark("quest"); changed()
         Sfx.play(R.raw.sfx_found, 0.6f); Haptic.tap(hv)
-        vn = Quests.intro(ctx, q)
-        vnThen = if (q.kind == Quests.Kind.RESCUE) ({ Rescue.start(ctx, q.town) }) else ({ questOn = q })
+        val go: () -> Unit = if (q.kind == Quests.Kind.RESCUE) ({ Rescue.start(ctx, q.town) }) else ({ questOn = q })
+        // An intro with nothing written (2026-12-24: placeholders are left out) goes straight on, like the outro.
+        val intro = Quests.intro(ctx, q)
+        if (intro.isEmpty()) go() else { vn = intro; vnThen = go }
     }
 
     fun tapScene(layout: SceneLayout, o: Offset) {
@@ -1163,7 +1168,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 // Study lesson (review 2026-12-16).
                 .clickable(enabled = tut >= Tutorial.DONE, onClick = debounced({ panel = "map" }))
                 .padding(horizontal = 8.dp, vertical = 4.dp)) {
-                Text(if (charging) "Ley energy → Magic circle" else if (nx != null) "Ley energy → ${nx.name}" else "Ley lines complete", color = Kit.Cream, maxLines = 1,
+                Text(if (charging) "Ley energy → Magic circle" else if (nx != null) "Ley energy → ${nx.name}" else if (World.townsWaiting(save)) "New towns are open!" else "Ley lines complete", color = Kit.Cream, maxLines = 1,
                     fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                 Box {
                     GoldBar(chipAnim.value, BarColor.TEAL, height = 6.dp)
@@ -1237,7 +1242,10 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         // ARRIVAL RULE (Raphael, 2026-12-16, Lantern Grove: "a total mess"): no new lesson during the quiet beat after a
         // teleport or after a Study, while the dust of a restored place blows away, while a magic circle here is awake
         // (its runes come first: the top chip says so), or while a snack bubble or the note question is open.
-        if (guideVer >= 0 && tut >= Tutorial.DONE && free && !searching && !puzzleOn && !teleporting && !revealing && !casting && !restoring && !placing && !notifyAsk) {
+        // Nor while the place still has to be cleaned (2026-12-24, transitions review B4): on the first visit to the cave,
+        // the To-Go List, menu, Map, Decorate and Pen lessons opened on top of the cleaning card, and Decorate even took
+        // Gogo home in the middle of it. They wait until the place is clean.
+        if (guideVer >= 0 && tut >= Tutorial.DONE && free && !cleaning && !searching && !puzzleOn && !teleporting && !revealing && !casting && !restoring && !placing && !notifyAsk) {
             val waitingWalk = Game.walkWaiting(ctx, save)
             val deskSlot2 = place.slots.firstOrNull { it.id == "desk" && save.placed(it.id) == "study_desk" }
             val deskHole = deskSlot2?.let { s ->
