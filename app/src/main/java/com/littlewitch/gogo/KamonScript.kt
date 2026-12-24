@@ -936,6 +936,9 @@ object KamonScript {
         g("The house has no roof any more, so I put a shield over Mum and Dad. For the rain.", "gogo_12"),
         g("Just a small one. It covers two people.", "gogo_13"),
         g("And I've packed all of Amasu's notes. We can take them back to the Atelier today.", "gogo_11"),
+        // The night ended with her unable to stand, and the house is a long walk away. It also sets up her fall at the end.
+        PStep.Choice("legs", listOf("You couldn't even stand up last night.", "Shouldn't you rest first?")),
+        g("I walked all the way here, and I didn't fall once!", "gogo_27"),
         slow("So... You said there was more.", "gogo_12"),
         PStep.Choice("ready", listOf("You should sit down for this.", "Promise me you won't panic.")),
         PStep.If("ready", 0, g("No, no, I'm fine! Tell me.", "gogo_11")),
