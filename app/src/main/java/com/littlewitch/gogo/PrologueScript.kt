@@ -238,6 +238,7 @@ object PrologueScript {
         PStep.If("late", 0, g("I'm sorry, Dad!", "gogo_23")),
         PStep.If("late", 1, g("I'm not late, the sun came up early!", "gogo_13")),
         baku("You know that...", "baku_04"),
+        PStep.Look(Cam(0.5f, 0.5f, 1.08f), 14000),  // slow move so the picture never sits still (Raphael)
         g("Yes, yes! YES! You can't do good if you do late!", "gogo_23"),
         baku("That's not what I was going to say.", "baku_01"),
         g("Isn't it though?", "gogo_13"),
@@ -275,6 +276,7 @@ object PrologueScript {
         PStep.If("speciality", 0, g("Potions, then. At least I already know where every jar is.", "gogo_13")),
         PStep.If("speciality", 1, g("Magic circles. If I can repair this broken one, I can repair any of them.", "gogo_27")),  // shocked face = trauma only (Raphael)
         amasu("Remember that... a good witch has a mind clear as water and sharp as a wand.", "amasu_04"),
+        PStep.Look(Cam(0.5f, 0.5f, 1.08f), 14000),  // slow move so the picture never sits still (Raphael)
         g("Does it have to be water? Can my mind be clear like tea instead? Hot tea?", "gogo_04"),
         amasu("Tea is mostly water, Kokone.", "amasu_02"),
         amasu("Now, can you tell me what's wrong with the magic circle?", "amasu_04"),
@@ -342,6 +344,7 @@ object PrologueScript {
         g("A part of me wants to stay here forever. The fire, and the smell of fresh bread.", "gogo_29"),
         g("And Dad... Dad is right there. I can just walk over and give him a hug.", "gogo_27"),
         g("But... I have to go. I have to save them all. Or this will have been for nothing.", "gogo_26"),
+        PStep.Look(Cam(0.5f, 0.5f, 1.08f), 14000),  // slow move so the picture never sits still (Raphael)
         g("Dad said he had my back. So I'm going to the ceremony.", "gogo_26"),
         g("I'll see you there, Dad. And... I'll see _you_ too.", "gogo_27"),
 
@@ -400,6 +403,7 @@ object PrologueScript {
         PStep.Choice("ley", listOf("What's a... Lee Line?", "Ley what? The only crazy thing here is me talking to a witch...")),
         PStep.If("ley", 0, g("I'm glad you asked! Ley (like \"lay\"!) Lines are the single most important thing in this world.", "gogo_11")),
         PStep.If("ley", 1, g("That's not crazy. I once saw a guy talk to a squirrel. Now _that_ is crazy! Ley (like \"lay\"!) Lines are the single most important thing in the world.", "gogo_13")),
+        PStep.Look(Cam(0.5f, 0.5f, 1.08f), 14000),  // slow move so the picture never sits still (Raphael)
         g("You see... the Ley Lines are like a tapestry.", "gogo_04"),
         g("Ley Lines never move. But sometimes the world loses contact with them.", "gogo_12"),
         g("It's like a branch getting torn off...", "gogo_30"),
@@ -408,6 +412,7 @@ object PrologueScript {
         g("Do you want to help me fix the Ley Lines?", "gogo_11"),
         PStep.Choice("help", listOf("Do I have a choice?", "Of course! We'll fix it in no time, together!")),
         PStep.If("help", 0, g("Not really, no. But I don't think I can send you back to your world, so now that you're here... Please?", "gogo_13")),
+        PStep.Look(Cam(0.46f, 0.52f, 1f), 14000),  // slow move so the picture never sits still (Raphael)
         g("Thank you! Let's start with the magic circle on the floor. If we draw its constellation, it will wake up.", "gogo_11"),
         PStep.Mark("The constellation"),
         // The Atelier's circle: turn the rings until the Ley Line runs straight to the centre.

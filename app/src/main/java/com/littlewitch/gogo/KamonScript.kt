@@ -101,6 +101,7 @@ object KamonScript {
         PStep.If("stuck", 1, g("I was only trying to call for help! I didn't think a whole person would come through!", "gogo_23")),
         g("Amasu would know what to do. And he wrote everything down. Everything! He has a whole notebook about soup.", "gogo_04"),
         g("If anybody ever worked out how to send a person home, it's somewhere in his notes.", "gogo_27"),
+        PStep.Look(Cam(0.5f, 0.5f, 1.08f), 14000),  // slow move so the picture never sits still (Raphael)
         g("And his notes are at my parents' house. Near Kamon.", "gogo_30"),
         g("That's half a day on foot, and I can barely stand after casting that spell.", "gogo_23"),
         g("But there's another circle, down in the cave. If we wake that one up too, we can just teleport there!", "gogo_11"),
@@ -140,8 +141,9 @@ object KamonScript {
         // One idea per box (Raphael, 2026-12-23): how a circle wakes, her usual job, her tiredness, the ask, the constellation.
         g("All right. To wake this circle up, one of us has to draw, and one of us has to give it magic."),
         g("I usually do both by myself."),
-        // EXEPTION to the portrait rule (asked of Raphael): the painting shows her smiling, this line is the opposite.
-        g("But I'm so tired today... I don't think I can.", "gogo_30"),
+        // Never two Gogos (Raphael): her tired line is told over the circle, away from her painted face.
+        PStep.Look(Cam(0.82f, 0.6f, 1.8f), 2500),
+        g("But I'm so tired today... I don't think I can."),
         g("I'll take care of the magic. Could you do the drawing?"),
         g("Every circle has its own constellation. This one is the Little Bear. He's my favourite."),
         PStep.Stars("cave", "Tap the circle to draw the Little Bear", 0.683f, 0.63f),
@@ -975,6 +977,7 @@ object KamonScript {
         g("It's still going.", "gogo_13"),
         g("The house has no roof any more, so I put a shield over Mum and Dad. For the rain.", "gogo_12"),
         g("Just a small one. It covers two people.", "gogo_13"),
+        PStep.Look(Cam(0.5f, 0.5f, 1.08f), 14000),  // slow move so the picture never sits still (Raphael)
         g("And I've packed all of Amasu's notes. We can take them back to the Atelier today.", "gogo_11"),
         // The night ended with her unable to stand, and the house is a long walk away. It also sets up her fall at the end.
         PStep.Choice("legs", listOf("You couldn't even stand up last night.", "Shouldn't you rest first?")),
