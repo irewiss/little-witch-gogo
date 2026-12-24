@@ -195,11 +195,10 @@ object KamonScript {
         PStep.Look(Cam(0.82f, 0.42f, 1.5f), 3500),
         PStep.Wait(900),
         g("Do you remember those stairs? Two hundred and twelve steps, and I was late every single morning."),
-        PStep.Stage("gogo_12", null),
-        g("My house is outside the village. It's about $WALK on foot. Stay close to me, okay?", "gogo_12"),
+        g("My house is outside the village. It's about $WALK on foot. Stay close to me, okay?"),
         PStep.Stage(null, null),
         PStep.Music(R.raw.kds_mus_dread, 0.22f, 6000),
-        PStep.Loop("tick", R.raw.kds_crackle, 0.6f, 2500),
+        PStep.Loop("tick", R.raw.kds_crackle_loop, 0.3f, 2500),
         // The crystal figure (Raphael's image). Nobody says what it is yet: that comes at her parents' house (Raphael, build 554).
         // The line comes after the picture changes, so the doorway it names is on screen; "Look closer" then opens that figure.
         PStep.Bg("kamon_06", fadeMs = 1200, ash = true, cam = Cam(0.25f, 0.46f, 1.45f)),
@@ -256,7 +255,7 @@ object KamonScript {
         PStep.Mark("Gogo's house"),
         PStep.Bg("kamon_02", fadeMs = 1200, ash = true, cam = Cam(0.36f, 0.8f, 2.1f), fx = setOf(Fx.HORIZON)),
         PStep.Loop("wind", R.raw.pro_amb_wind, WIND, 3000),
-        PStep.Loop("tick", R.raw.kds_crackle, 0.9f, 2500),
+        PStep.Loop("tick", R.raw.kds_crackle_loop, 0.45f, 2500),
         // The camera follows the footprints, from her boots to the gate, then opens on the whole street.
         PStep.Look(Cam(0.55f, 0.76f, 1.9f), 4500),
         PStep.Wait(3800),
@@ -334,10 +333,10 @@ object KamonScript {
         PStep.Mark("The files"),
         PStep.Sfx(R.raw.kds_mat, 0.6f),
         PStep.Bg("fight_01", fadeMs = 1100, cam = Cam(0.45f, 0.32f, 1.35f), fx = setOf(Fx.DUST)),
-        PStep.Loop("tick", R.raw.kds_crackle, 0.7f, 2000),
+        PStep.Loop("tick", R.raw.kds_crackle_loop, 0.35f, 2000),
         // The calm song (Raphael's "First Encounter (Polished)"): a small fade in, played once, and an 8 s fade out that starts
         // when she hands over the book, so it is gone before the book is touched.
-        PStep.Music(R.raw.kds_mus_files, 0.5f, 1600, loop = false),
+        PStep.Music(R.raw.kds_mus_files, 0.5f, 1600),
         PStep.Look(Cam(0.52f, 0.52f, 1f), 7000),
         PStep.Wait(2200),
         g("Here they are. All of Amasu's notes."),
@@ -346,12 +345,12 @@ object KamonScript {
         PStep.If("files", 0, g("On my back. Amasu always says knowledge is power. He never says how heavy it is.")),
         PStep.If("files", 1, g("That one. No, put it down! We'd be here all night.")),
         // One idea per box, and the text rests at each "..." (Raphael: take your time with the words).
-        g("Every time I opened Amasu's notes, I was only looking for a way to help Mum and Dad.", "gogo_30"),
-        g("I skipped everything else.", "gogo_30"),
-        slow("So this time... we read everything.", "gogo_27"),
-        slow("Well... except the soup.", "gogo_13"),
-        PStep.Music(null, fadeMs = 8000),
-        g("Here. You take this one.", "gogo_12"),
+        g("Every time I opened Amasu's notes, I was only looking for a way to help Mum and Dad."),
+        g("I skipped everything else."),
+        slow("So this time... we read everything."),
+        slow("Well... except the soup."),
+        PStep.Music(R.raw.kds_mus_files, 0.12f, 8000),  // stays on very softly (it replays by itself if she waits at the book); the touch silences it
+        g("Here. You take this one."),
         PStep.Stage(null, null),  // her portrait leaves with the calm: from the dragon on, she is in the paintings
         PStep.Look(Cam(0.55f, 0.66f, 1.15f), 1600),
         PStep.Touch("Open the book", 0.594f, 0.84f),
@@ -423,7 +422,7 @@ object KamonScript {
             Cue.Shot(620, "fight_07", Cam(0.5f, 0.3f, 1.7f), Cam(0.52f, 0.48f, 1.04f), 420, fx = setOf(Fx.DEBRIS, Fx.EMBERS)),
             Cue.Hit(560, R.raw.kds_impact, 1f), Cue.Hit(620, R.raw.kds_roof, 1f),
             Cue.Flash(620, BLUE, 0.75f, 700), Cue.Jolt(620, 24f, 900, 350, 255), Cue.Quake(620, 4f),
-            Cue.Loop(620, "shield", R.raw.kds_shield, 0.3f, 300),
+            Cue.Hit(70, R.raw.kds_shield_cast, 0.5f),  // her raised-hand shield sound (Raphael), peak on the blow; the shield hum is gone here
             Cue.Hit(2400, R.raw.kds_whip, 0.7f, 0.9f), Cue.Hit(2740, R.raw.kds_impact, 0.9f, 0.85f), Cue.Flash(2800, BLUE, 0.5f, 600), Cue.Jolt(2800, 17f, 800, 250, 220),
             Cue.Look(3100, Cam(0.53f, 0.54f, 1.3f), 3000), Cue.Quake(3500, 1.5f, 1500))),
 
