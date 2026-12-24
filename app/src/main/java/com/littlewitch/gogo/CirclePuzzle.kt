@@ -5,8 +5,20 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.draw.scale
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -14,9 +26,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -34,17 +48,26 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInParent
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -52,6 +75,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.min
@@ -60,292 +85,131 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 /**
- * Magic circle puzzles (Raphael, 2026-12-20 bare-bones, full pass 2026-12-22): every circle is a real constellation.
- * Star layouts come from real sky positions (J2000, gnomonic projection, rotated to fit a landscape screen and loosened
- * a little where stars sat too close to tap apart). Depth comes from each star's real distance from Earth: the order
- * is real, spread half by log distance and half by rank so it reads on screen. Near stars are bigger and their lines
- * thicker; a slow camera sway shows the depth. At rest the constellation looks exactly like the sky chart.
+ * Magic circle puzzles. Every circle is a real constellation (Raphael, 2026-12-20; rework 2026-12-24: 18 mechanics,
+ * a difficulty curve over the whole game, every one of the 88 constellations).
  *
- * Signal rules (inspired by how Transmission by LOJU plays): source stars start lit. Drag from a lit star to a dark
- * star to link them; a link lights the star it reaches. Dots under a star = links it can send (spent dots go hollow).
- * New rules arrive one per circle, in game order:
- *  1 link · 2 dots · 3 stars without dots · 4 practice · 5 colours (a link joins the same colour; white joins any)
- *  6 white stars pass light between colours · 7 double-ringed stars need two links · 8 two source stars · 9-15 mixes.
- * Every level was checked by a solver (all solutions enumerated); one solution is in each level's comment.
- * Background: small dim blue stars streaming past with trails (only they trail; puzzle stars never do).
+ * The rules live in stars/Sky.kt (shared with the level generator, so hints and levels always agree). The levels are in
+ * assets/stars/skies.txt, made by tools/constellations: star positions come from the real sky (J2000, gnomonic
+ * projection, rotated to fit a landscape screen), depth from each star's real distance; every puzzle was checked by a
+ * solver, and its difficulty measured by how often random play solves it.
+ *
+ * This file draws the sky and handles touch. At rest each constellation looks like the sky chart; a slow camera sway shows
+ * the depth (near stars are bigger, their lines thicker). Background: small dim blue stars streaming past with trails.
+ * Never draw 4-point white cross sparkles here (Raphael, 2026-12-20): soft round glows and dots only.
  */
-private const val W = 0   // white: links to any colour
-private const val G = 1   // gold
-private const val B = 2   // blue
-
-private class S(val name: String, val x: Float, val y: Float, val z: Float, val cap: Int, val col: Int, val need: Int, val src: Boolean = false)
-private class Lv(val title: String, val about: String, val stars: List<S>, val lines: List<Pair<Int, Int>>)
-
-/** Box: x in [-1, 1], y in [-0.5, 0.5] (screen y down), z in [-0.8, 0.8] (negative = nearer the camera). */
-private val LEVELS = listOf(
-    // 0. pointers: The Pointers. One solution: Dubhe>Merak
-    Lv("The Pointers", "These two stars point to the North Star.", listOf(
-        S("Dubhe", -0.963f, -0.500f, 0.80f, 1, 0, 1, src = true),
-        S("Merak", 0.963f, 0.500f, -0.80f, 0, 0, 1),
-    ), listOf(0 to 1)),
-    // 1. triangle: The Summer Triangle. One solution: Vega>Deneb, Vega>Altair
-    Lv("The Summer Triangle", "Three bright stars of summer nights.", listOf(
-        S("Vega", -0.417f, -0.500f, -0.34f, 2, 0, 1, src = true),
-        S("Deneb", -0.893f, 0.500f, 0.80f, 0, 0, 1),
-        S("Altair", 0.893f, 0.428f, -0.80f, 0, 0, 1),
-    ), listOf(0 to 1, 1 to 2, 2 to 0)),
-    // 2. cas: Cassiopeia. One solution: Schedar>Navi, Schedar>Segin, Navi>Ruchbah, Ruchbah>Caph
-    Lv("Cassiopeia", "The Queen on her throne.", listOf(
-        S("Caph", 1.000f, -0.108f, -0.80f, 0, 0, 1),
-        S("Schedar", 0.509f, 0.463f, 0.09f, 2, 0, 1, src = true),
-        S("Navi", 0.059f, -0.091f, 0.80f, 1, 0, 1),
-        S("Ruchbah", -0.474f, 0.052f, -0.40f, 1, 0, 1),
-        S("Segin", -1.000f, -0.463f, 0.50f, 0, 0, 1),
-    ), listOf(0 to 1, 1 to 2, 2 to 3, 3 to 4)),
-    // 3. umi: Ursa Minor. One solution: Polaris>Yildun, Yildun>Epsilon, Epsilon>Zeta, Zeta>Eta, Zeta>Kochab, Kochab>Pherkad
-    Lv("Ursa Minor", "The Little Bear. Its brightest star is the North Star.", listOf(
-        S("Polaris", -0.978f, -0.500f, 0.61f, 1, 0, 1, src = true),
-        S("Yildun", -0.679f, -0.160f, -0.25f, 1, 0, 1),
-        S("Epsilon", -0.256f, 0.152f, 0.23f, 1, 0, 1),
-        S("Zeta", 0.301f, 0.196f, 0.40f, 2, 0, 1),
-        S("Eta", 0.372f, 0.500f, -0.80f, 0, 0, 1),
-        S("Pherkad", 0.978f, 0.344f, 0.80f, 0, 0, 1),
-        S("Kochab", 0.816f, 0.022f, -0.52f, 1, 0, 1),
-    ), listOf(0 to 1, 1 to 2, 2 to 3, 3 to 4, 4 to 5, 5 to 6, 6 to 3)),
-    // 4. lyra: Lyra. One solution: Vega>Epsilon, Vega>Sheliak, Zeta>Delta, Zeta>Sulafat, Sheliak>Zeta
-    Lv("Lyra", "The Lyre, a little harp in the sky.", listOf(
-        S("Vega", 1.000f, -0.052f, -0.80f, 2, 0, 1, src = true),
-        S("Epsilon", 0.888f, -0.490f, -0.07f, 0, 2, 1),
-        S("Zeta", 0.485f, -0.112f, -0.24f, 2, 1, 1),
-        S("Delta", -0.016f, -0.347f, 0.63f, 0, 1, 1),
-        S("Sulafat", -1.000f, 0.257f, 0.38f, 0, 1, 1),
-        S("Sheliak", -0.523f, 0.490f, 0.80f, 1, 1, 1),
-    ), listOf(0 to 1, 0 to 2, 1 to 2, 2 to 3, 3 to 4, 4 to 5, 5 to 2)),
-    // 5. cyg: Cygnus. One solution: Deneb>Sadr, Sadr>Gienah, Sadr>Delta, Sadr>Eta, Eta>Albireo
-    Lv("Cygnus", "The Swan, flying along the Milky Way.", listOf(
-        S("Deneb", -0.668f, -0.282f, 0.80f, 1, 1, 1, src = true),
-        S("Sadr", -0.335f, -0.017f, 0.56f, 3, 1, 1),
-        S("Gienah", -0.531f, 0.492f, -0.80f, 0, 1, 1),
-        S("Delta", -0.015f, -0.500f, -0.30f, 0, 0, 1),
-        S("Eta", 0.117f, 0.196f, -0.49f, 1, 0, 1),
-        S("Albireo", 0.668f, 0.500f, 0.08f, 0, 2, 1),
-    ), listOf(0 to 1, 1 to 4, 4 to 5, 1 to 2, 1 to 3)),
-    // 6. ori: Orion. One solution: Betelgeuse>Bellatrix, Bellatrix>Alnitak, Meissa>Betelgeuse, Meissa>Mintaka, Alnitak>Alnilam, Alnitak>Rigel, Mintaka>Alnilam, Mintaka>Saiph
-    Lv("Orion", "The Hunter, with three stars on his belt.", listOf(
-        S("Betelgeuse", -0.827f, 0.323f, -0.38f, 1, 0, 1),
-        S("Bellatrix", -0.576f, -0.438f, -0.80f, 1, 0, 1),
-        S("Meissa", -1.000f, -0.245f, 0.23f, 2, 0, 1, src = true),
-        S("Alnitak", 0.237f, 0.171f, 0.51f, 2, 0, 1),
-        S("Alnilam", 0.170f, -0.017f, 0.80f, 0, 0, 2),
-        S("Mintaka", 0.058f, -0.182f, 0.37f, 2, 0, 1),
-        S("Saiph", 1.000f, 0.447f, -0.20f, 0, 0, 1),
-        S("Rigel", 0.998f, -0.447f, 0.02f, 0, 0, 1),
-    ), listOf(2 to 0, 2 to 1, 0 to 3, 1 to 5, 5 to 4, 4 to 3, 3 to 6, 5 to 7)),
-    // 7. gem: Gemini. One solution: Castor>Tejat, Pollux>Mekbuda, Mebsuta>Propus, Tejat>Mebsuta, Wasat>Alhena, Mekbuda>Wasat
-    Lv("Gemini", "The Twins, Castor and Pollux.", listOf(
-        S("Castor", -0.993f, -0.208f, -0.59f, 1, 2, 1, src = true),
-        S("Pollux", -1.000f, 0.247f, -0.80f, 1, 1, 1, src = true),
-        S("Mebsuta", 0.309f, -0.259f, 0.61f, 1, 2, 1),
-        S("Tejat", 0.844f, -0.340f, 0.09f, 1, 2, 1),
-        S("Propus", 1.000f, -0.465f, 0.31f, 0, 2, 1),
-        S("Wasat", -0.191f, 0.465f, -0.44f, 1, 1, 1),
-        S("Mekbuda", 0.194f, 0.376f, 0.80f, 1, 1, 1),
-        S("Alhena", 0.945f, 0.353f, -0.20f, 0, 0, 1),
-    ), listOf(0 to 1, 0 to 2, 2 to 3, 3 to 4, 1 to 5, 5 to 6, 6 to 7)),
-    // 8. uma: The Big Dipper. One solution: Dubhe>Merak, Dubhe>Megrez, Merak>Phecda, Phecda>Alioth, Megrez>Alioth, Megrez>Mizar, Alioth>Alkaid
-    Lv("The Big Dipper", "Seven stars of the Great Bear.", listOf(
-        S("Dubhe", 0.852f, -0.480f, 0.80f, 2, 0, 1, src = true),
-        S("Merak", 1.000f, -0.069f, -0.80f, 1, 1, 1),
-        S("Phecda", 0.452f, 0.263f, -0.16f, 1, 0, 1),
-        S("Megrez", 0.189f, 0.015f, -0.62f, 2, 2, 1),
-        S("Alioth", -0.239f, 0.083f, -0.44f, 1, 2, 2),
-        S("Mizar", -0.590f, 0.109f, -0.31f, 0, 2, 1),
-        S("Alkaid", -1.000f, 0.480f, 0.36f, 0, 2, 1),
-    ), listOf(0 to 1, 1 to 2, 2 to 3, 3 to 0, 3 to 4, 4 to 5, 5 to 6)),
-    // 9. leo: Leo. One solution: Regulus>Eta, Regulus>Chertan, Eta>Algieba, Eta>Adhafera, Algieba>Adhafera, Adhafera>Rasalas, Adhafera>Epsilon, Chertan>Zosma, Chertan>Denebola, Denebola>Zosma
-    Lv("Leo", "The Lion. Its heart is the star Regulus.", listOf(
-        S("Regulus", 0.736f, 0.500f, -0.42f, 2, 0, 1, src = true),
-        S("Eta", 0.713f, 0.169f, 0.80f, 2, 1, 1),
-        S("Algieba", 0.484f, -0.017f, -0.11f, 1, 1, 1),
-        S("Adhafera", 0.509f, -0.267f, 0.36f, 2, 1, 2),
-        S("Rasalas", 0.857f, -0.500f, -0.22f, 0, 0, 1),
-        S("Epsilon", 0.996f, -0.357f, 0.23f, 0, 1, 1),
-        S("Zosma", -0.391f, -0.007f, -0.59f, 0, 2, 2),
-        S("Chertan", -0.384f, 0.346f, 0.04f, 2, 2, 1),
-        S("Denebola", -0.996f, 0.420f, -0.80f, 1, 0, 1),
-    ), listOf(0 to 1, 1 to 2, 2 to 3, 3 to 4, 4 to 5, 2 to 6, 6 to 8, 8 to 7, 7 to 0, 6 to 7)),
-    // 10. aql: Aquila. One solution: Altair>Tarazed, Altair>Alshain, Alshain>Tarazed, Alshain>Delta, Alshain>Theta, Delta>Zeta, Delta>Lambda
-    Lv("Aquila", "The Eagle. Altair is its bright eye.", listOf(
-        S("Altair", -0.178f, -0.228f, -0.80f, 2, 1, 1, src = true),
-        S("Tarazed", -0.053f, -0.384f, 0.80f, 0, 1, 2),
-        S("Alshain", -0.240f, -0.038f, -0.43f, 3, 0, 1),
-        S("Delta", 0.173f, 0.073f, -0.27f, 2, 2, 1),
-        S("Zeta", 0.431f, -0.500f, -0.02f, 0, 2, 1),
-        S("Theta", -0.433f, 0.281f, 0.55f, 0, 1, 1),
-        S("Lambda", 0.433f, 0.500f, 0.22f, 0, 0, 1),
-    ), listOf(1 to 0, 0 to 2, 0 to 3, 3 to 4, 3 to 6, 2 to 5)),
-    // 11. cru: Crux. One solution: Acrux>Gacrux, Acrux>Ginan, Mimosa>Imai, Imai>Gacrux, Ginan>Mimosa
-    Lv("Crux", "The Southern Cross. Sailors steered by it.", listOf(
-        S("Acrux", -0.751f, 0.500f, 0.56f, 2, 0, 1, src = true),
-        S("Mimosa", -0.137f, -0.500f, 0.28f, 1, 0, 1),
-        S("Gacrux", 0.751f, -0.217f, -0.80f, 0, 2, 2),
-        S("Imai", 0.512f, 0.486f, 0.80f, 1, 2, 1),
-        S("Ginan", 0.011f, 0.418f, -0.04f, 1, 1, 1),
-    ), listOf(0 to 2, 1 to 3)),
-    // 12. peg: Pegasus. One solution: Markab>Scheat, Markab>Homam, Scheat>Matar, Alpheratz>Algenib, Alpheratz>Matar, Homam>Biham, Biham>Enif
-    Lv("Pegasus", "The Winged Horse and its great square.", listOf(
-        S("Markab", -0.078f, 0.258f, -0.43f, 2, 1, 1, src = true),
-        S("Scheat", -0.220f, -0.337f, -0.16f, 1, 0, 1),
-        S("Algenib", -0.868f, 0.431f, 0.46f, 0, 2, 1),
-        S("Alpheratz", -0.919f, -0.260f, -0.66f, 2, 2, 1, src = true),
-        S("Homam", 0.219f, 0.393f, -0.03f, 1, 1, 1),
-        S("Biham", 0.667f, 0.500f, -0.80f, 1, 1, 1),
-        S("Enif", 0.919f, 0.228f, 0.80f, 0, 1, 1),
-        S("Matar", -0.023f, -0.500f, 0.11f, 0, 2, 2),
-    ), listOf(0 to 1, 1 to 3, 3 to 2, 2 to 0, 0 to 4, 4 to 5, 5 to 6, 1 to 7)),
-    // 13. and: Andromeda. One solution: Alpheratz>Delta, Delta>Pi, Delta>Mirach, Mirach>Nu, Mu>Mirach, Almach>Mu
-    Lv("Andromeda", "The Princess. A whole galaxy hides near her.", listOf(
-        S("Alpheratz", 1.000f, 0.499f, -0.80f, 1, 2, 1, src = true),
-        S("Delta", 0.423f, 0.437f, -0.63f, 2, 2, 1),
-        S("Pi", 0.436f, 0.198f, 0.62f, 0, 2, 1),
-        S("Mirach", -0.130f, 0.090f, -0.11f, 1, 0, 2),
-        S("Mu", 0.133f, -0.164f, -0.45f, 1, 1, 1),
-        S("Nu", 0.159f, -0.380f, 0.80f, 0, 1, 1),
-        S("Almach", -1.000f, -0.499f, 0.26f, 1, 1, 1, src = true),
-    ), listOf(0 to 1, 1 to 2, 1 to 3, 3 to 6, 3 to 4, 4 to 5)),
-    // 14. sco: Scorpius. One solution: Dschubba>Graffias, Antares>Dschubba, Antares>Tau, Tau>Sargas, Epsilon>Zeta, Epsilon>Eta, Sargas>Epsilon, Kappa>Eta, Shaula>Epsilon, Shaula>Kappa
-    Lv("Scorpius", "The Scorpion, with red Antares at its heart.", listOf(
-        S("Graffias", 1.000f, -0.468f, 0.23f, 0, 2, 1),
-        S("Dschubba", 0.947f, -0.252f, 0.31f, 1, 0, 1),
-        S("Antares", 0.418f, -0.298f, 0.70f, 2, 1, 1, src = true),
-        S("Tau", 0.227f, -0.232f, 0.46f, 1, 1, 1),
-        S("Epsilon", -0.151f, 0.012f, -0.80f, 2, 0, 2),
-        S("Zeta", -0.483f, 0.468f, -0.37f, 0, 1, 1),
-        S("Eta", -0.711f, 0.417f, -0.67f, 0, 2, 2),
-        S("Sargas", -1.000f, 0.268f, 0.03f, 1, 1, 1),
-        S("Kappa", -0.961f, -0.014f, 0.56f, 1, 2, 1),
-        S("Shaula", -0.778f, -0.096f, 0.80f, 2, 2, 1, src = true),
-    ), listOf(0 to 1, 1 to 2, 2 to 3, 3 to 4, 4 to 5, 5 to 6, 6 to 7, 7 to 8, 8 to 9)),
-)
-
-/** The one new rule each circle teaches, shown above the stars (the last line is always the call to action). */
-private fun introFor(lv: Int): List<String> = when (lv) {
-    0 -> listOf("Drag from the **bright** star to the **dark** star.")
-    1 -> listOf("Each **dot** under a star is **one link** it can send.")
-    2 -> listOf("Stars **without dots** can't send links.", "Light the stars **with dots** first.")
-    4 -> listOf("A link joins stars of the **same colour**.", "**White** stars link to **any** colour.")
-    5 -> listOf("**Gold** can't link to **blue**.", "Pass the light through a **white** star.")
-    6 -> listOf("Stars with a **double ring** need **two links** to light up.")
-    7 -> listOf("**Two** stars already shine. Use both of them.")
-    else -> emptyList()
-} + "→ Light every star!"
-
-/** Which level a place's circle uses, in the order the player meets them (0 and 1 are the prologue's). */
-private fun levelFor(placeId: String): Int = when (placeId) {
-    "atelier" -> 2; "cave" -> 3; "observatory" -> 4; "tea_garden" -> 5
-    "grove" -> 6; "red_ruins" -> 7; "temple" -> 8; "grand_library" -> 9
-    "caravan" -> 10; "seaside" -> 11; "sky" -> 12; "galaxy" -> 13; "unnamed_temple" -> 14
-    else -> 3
-}
 
 /** The prologue's final circle (the Atelier, in the dream's last beat). */
 @Composable
-fun CirclePuzzle(onSolved: () -> Unit) = StarPuzzle(1, null, onSolved)
+fun CirclePuzzle(onSolved: () -> Unit) = StoryCircle(1, null, null, onSolved)
 
-/** A place's magic circle. [onClose] leaves without solving. [signal] forces a level (0-based), else by place. */
+/** A story circle (the prologue's and the Kamon chapter's). [signal] picks the story level (0 Pointers, 1 Summer
+ * Triangle); without one, the place's story level (the cave = the Little Bear). Kept as it was for the story scripts. */
 @Composable
 fun CirclePuzzle(placeId: String, onClose: () -> Unit, signal: Int? = null, sinkTo: SinkTarget? = null, onSolved: () -> Unit) =
-    StarPuzzle((signal ?: levelFor(placeId)).coerceIn(0, LEVELS.lastIndex), onClose, onSolved, sinkTo)
+    StoryCircle(signal ?: if (placeId == "atelier") 2 else 3, onClose, sinkTo, onSolved)
 
 /** Where the finished constellation lands on a painted floor circle: given the screen size in px, its centre and half-width. */
 typealias SinkTarget = (Float, Float) -> Pair<Offset, Float>
 
-// ------------------------------------------------------------------------------------------------ Rules
+/** A constellation puzzle from the level file: a place's circle, a town's story, a hard sky, the chest's lock. */
+@Composable
+fun StarCircle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget? = null, intro: List<String>? = null, onSolved: () -> Unit) =
+    StarPuzzle(sky, onClose, sinkTo, intro, onSolved)
 
-private class Board(val lv: Lv, val links: List<Pair<Int, Int>>) {
-    val n = lv.stars.size
-    fun incoming(i: Int) = links.count { it.second == i }
-    fun lit(i: Int) = lv.stars[i].src || incoming(i) >= lv.stars[i].need
-    fun used(i: Int) = links.count { it.first == i }
-    fun colourOk(a: Int, b: Int): Boolean { val p = lv.stars[a].col; val q = lv.stars[b].col; return p == W || q == W || p == q }
-    fun linked(a: Int, b: Int) = links.any { (p, q) -> (p == a && q == b) || (p == b && q == a) }
-    fun legal(a: Int, b: Int) = a != b && lit(a) && used(a) < lv.stars[a].cap && !lit(b) && !linked(a, b) && colourOk(a, b)
-    fun moves(): List<Pair<Int, Int>> {
-        val out = ArrayList<Pair<Int, Int>>()
-        for (a in 0 until n) if (lit(a) && used(a) < lv.stars[a].cap) for (b in 0 until n) if (legal(a, b)) out += a to b
-        return out
-    }
-    fun solved() = (0 until n).all { lit(it) }
-    /** Why a link from [a] to [b] isn't allowed, in the player's words. */
-    fun reason(a: Int, b: Int): String = when {
-        a < 0 || !lit(a) -> "Start from a **lit** star."
-        lv.stars[a].cap == 0 -> "This star has **no dots**, so it can't send links."
-        used(a) >= lv.stars[a].cap -> "This star has **no links** left to send."
-        lit(b) -> "That star is **already lit**."
-        linked(a, b) -> "These two stars are **already linked**."
-        !colourOk(a, b) -> "**Gold** and **blue** can't link. Pass through a **white** star."
-        else -> ""
-    }
+@Composable
+private fun StoryCircle(level: Int, onClose: (() -> Unit)?, sinkTo: SinkTarget?, onSolved: () -> Unit) {
+    val ctx = LocalContext.current
+    val sky = remember(level) { Skies.story(ctx, level) }
+    if (sky == null) { LaunchedEffect(Unit) { onSolved() }; return }
+    StarPuzzle(sky, onClose, sinkTo, storyIntro(level), onSolved)
 }
 
-/** Remove a link, then every link sent by a star that went dark because of it. */
-private fun withoutLink(lv: Lv, links: List<Pair<Int, Int>>, drop: Pair<Int, Int>): List<Pair<Int, Int>> {
-    var cur = links - drop
-    while (true) {
-        val b = Board(lv, cur)
-        val next = cur.filter { b.lit(it.first) }
-        if (next.size == cur.size) return cur
-        cur = next
-    }
+/** The story circles' own lessons (the first two teach the link and the dots). */
+private fun storyIntro(level: Int): List<String> = when (level) {
+    0 -> listOf("Drag from the **bright** star to the **dark** star.")
+    1 -> listOf("Each **dot** under a star is **one link** it can send.")
+    2 -> listOf("Stars **without dots** can't send links.", "Light the stars **with dots** first.")
+    else -> emptyList()
 }
 
-/** The next link of a solution from here, or null if this board can no longer be solved (then: undo). */
-private fun hintFrom(lv: Lv, links: List<Pair<Int, Int>>): Pair<Int, Int>? {
-    val seen = HashSet<Set<Pair<Int, Int>>>()
-    fun go(cur: List<Pair<Int, Int>>): Pair<Int, Int>? {
-        if (!seen.add(cur.toSet()) || seen.size > 200_000) return null
-        val b = Board(lv, cur)
-        for (m in b.moves()) {
-            val nxt = cur + m
-            if (Board(lv, nxt).solved() || go(nxt) != null) return m
-        }
-        return null
+/** What each mechanic says, the first time and on its chip. Short lines, key words in bold (UI text style). */
+object SkyRules {
+    fun name(m: Mech): String = when (m) {
+        Mech.DEAD -> "No dots"; Mech.COLOUR, Mech.WHITE -> "Colours"; Mech.DOUBLE -> "Double ring"; Mech.SOURCES -> "Two sources"
+        Mech.TWIN -> "Twins"; Mech.CRYSTAL -> "Red crystal"; Mech.BURST -> "Burst star"; Mech.EMERALD -> "Emerald"
+        Mech.GIFT -> "Gift star"; Mech.BLINK -> "Blinking"; Mech.PLANET -> "Planet"; Mech.ORDER -> "Greek order"
+        Mech.NEBULA -> "Nebula"; Mech.COMET -> "Comet"; Mech.ALIGN -> "Alignment"; else -> ""
     }
-    return go(links)
+
+    fun lines(m: Mech): List<String> = when (m) {
+        Mech.DEAD -> listOf("Stars **without dots** can't send links.", "Light the stars **with dots** first.")
+        Mech.COLOUR -> listOf("A link joins stars of the **same colour**.", "**White** stars link to **any** colour.")
+        Mech.WHITE -> listOf("**Gold** can't link to **blue**.", "Pass the light through a **white** star.")
+        Mech.DOUBLE -> listOf("Stars with a **double ring** need **two links** to light up.")
+        Mech.SOURCES -> listOf("**Two** stars already shine. Use both of them.")
+        Mech.TWIN -> listOf("**Twin stars** light up **together**.", "Light one, and its twin shines too.")
+        Mech.CRYSTAL -> listOf("**Red crystal** takes no link.", "Light every star **tied to it**, and it breaks free.")
+        Mech.BURST -> listOf("A **burst star** lights every star it **points at**.")
+        Mech.EMERALD -> listOf("An **emerald** star needs one **gold** link and one **blue** link.", "Then it links to **any** colour.")
+        Mech.GIFT -> listOf("A link to a **gift star** gives the sender", "its **dot back** right away.")
+        Mech.BLINK -> listOf("**Blinking** stars take a link only while **bright**.", "They change after **every link**.")
+        Mech.PLANET -> listOf("The **planet** hides the star it sits on.", "It moves one step after **every link**.")
+        Mech.ORDER -> listOf("Light the **Greek letters** in order:", "**α** first, then **β**, then **γ**...")
+        Mech.NEBULA -> listOf("Stars hide in the **cloud**.", "They appear once a star **next to it** shines.")
+        Mech.COMET -> listOf("**Comet**: one stroke. Each link starts from the **last star** lit", "and reaches only stars **inside its ring**.")
+        Mech.ALIGN -> listOf("**Drag the empty sky** to turn it.", "When the two **marked stars** meet, the light jumps across.")
+        else -> emptyList()
+    }
+
+    /** Chips shown on a puzzle: its special rules (the basics need none). */
+    fun chips(sky: Sky): List<Mech> = Mech.entries.filter {
+        it in sky.mechs && it != Mech.LINK && it != Mech.DOTS && it != Mech.DEAD && it != Mech.WHITE
+    }
 }
 
 private val CREAM = Color(0xFFFFF4DC)
 private val GOLD = Color(0xFFFFC65C)
 private val BLUE = Color(0xFF7DB6FF)
+private val EMERALD = Color(0xFF45E6A4)
 private val TURQ = Color(0xFF7FF5E0)
-private fun colourOf(c: Int) = when (c) { G -> GOLD; B -> BLUE; else -> CREAM }
+private val RUBY = Color(0xFFFF4B5C)
+private val LILAC = Color(0xFFC8A8FF)
+private val EMBER = Color(0xFFFFA866)
+private val PLANET_A = Color(0xFFE8B070)
+private val PLANET_B = Color(0xFF9A6A48)
+private fun colourOf(c: Int) = when (c) { SkyCol.G -> GOLD; SkyCol.B -> BLUE; SkyCol.E -> EMERALD; else -> CREAM }
 /** Pentatonic steps, so the chime climbs as stars light up. */
-private val SCALE = intArrayOf(0, 2, 4, 7, 9, 12, 14, 16, 19, 21)
+private val SCALE = intArrayOf(0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28, 31, 33, 36)
+
+/** A short flash of light running between two stars (twins, bursts, an alignment, a gift's dot coming back). */
+private class Beam(val from: Int, val to: Int, val t0: Long, val col: Color, val bead: Boolean = false)
 
 // ------------------------------------------------------------------------------------------------ Screen
 
 @Composable
-private fun StarPuzzle(level: Int, onClose: (() -> Unit)?, onSolved: () -> Unit, sinkTo: SinkTarget? = null) {
-    val lv = LEVELS[level]
-    val n = lv.stars.size
+private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, story: List<String>?, onSolved: () -> Unit) {
+    val n = sky.n
     val view = LocalView.current
     val scope = rememberCoroutineScope()
-    var links by remember { mutableStateOf(listOf<Pair<Int, Int>>()) }
-    val board = Board(lv, links)
+    val tm = rememberTextMeasurer()
+    var board by remember { mutableStateOf(SkyBoard.start(sky)) }
     var cur by remember { mutableIntStateOf(-1) }           // star the finger is drawing from
     var finger by remember { mutableStateOf<Offset?>(null) }
     var press by remember { mutableIntStateOf(-1) }         // dark star the finger last touched without linking
+    var turning by remember { mutableStateOf(false) }       // the finger turns the sky (alignment puzzles)
+    var turnYaw by remember { mutableStateOf(0f) }
+    var turnPitch by remember { mutableStateOf(0f) }
     var solved by remember { mutableStateOf(false) }
     var solvedAt by remember { mutableLongStateOf(0L) }
     var hurry by remember { mutableStateOf(false) }
     var now by remember { mutableLongStateOf(0L) }
     var lastAct by remember { mutableLongStateOf(0L) }
     var toast by remember { mutableStateOf<Pair<String, Long>?>(null) }
-    var hint by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+    var hint by remember { mutableStateOf<SkyLink?>(null) }
     var hintUndo by remember { mutableStateOf(false) }      // the board can't be solved any more: point at Undo
     var hintBusy by remember { mutableStateOf(false) }
-    var stuckShown by remember { mutableStateOf(false) }
     var dragging by remember { mutableStateOf(false) }
+    var moveAt by remember { mutableLongStateOf(-100_000L) } // the last link: planets move, blinking stars change
     val appear = remember { Animatable(0f) }
     val pullBack = remember { Animatable(0f) }
     val flash = remember { Animatable(0f) }
@@ -353,114 +217,162 @@ private fun StarPuzzle(level: Int, onClose: (() -> Unit)?, onSolved: () -> Unit,
     val sink = remember { Animatable(0f) }   // 0..1: the finished constellation sinks onto the painted floor circle ([sinkTo])
     val litAt = remember { LongArray(n) { -100_000L } }     // when each star lit (bloom)
     val denyAt = remember { LongArray(n) { -100_000L } }    // when each star refused a link (shake)
+    val showAt = remember { LongArray(n) { -100_000L } }    // when a star hidden in the nebula appeared
+    val beams = remember { ArrayList<Beam>() }
     val proj = remember { Array(n) { Offset.Zero } }
     val depth = remember { FloatArray(n) { 1f } }           // perspective scale per star: >1 near the camera, <1 far
+    var kPx by remember { mutableStateOf(1f) }              // screen px per sky unit at rest
+    var cardBottom by remember { mutableStateOf(0f) }       // where the rule card ends: the sky is fitted below it
     val bg = remember {
         val r = Random(7)
         List(320) { floatArrayOf((r.nextFloat() * 2 - 1) * 3f, (r.nextFloat() * 2 - 1) * 2f, 0.3f + r.nextFloat() * 6f, r.nextFloat()) }
     }
     var camZ by remember { mutableStateOf(0f) }
     var camT by remember { mutableStateOf(0f) }             // camera sway clock: slows while the finger is down
-    val litCount = (0 until n).count { board.lit(it) }
+    val litCount = board.litCount()
     val progress = litCount / n.toFloat()
+    val teach = sky.teach?.takeIf { story == null }
+    val intro = story ?: teach?.let { SkyRules.lines(it) } ?: emptyList()
+    val chips = if (story == null) SkyRules.chips(sky) else emptyList()
+    val swayAmp = when { sky.aligns.isNotEmpty() -> 0.25f; sky.comet -> 0.35f; else -> 1f }
+    // Depth only matters for real in alignment skies; elsewhere it is a gentle parallax, so near stars never fly off.
+    val zf = if (sky.aligns.isNotEmpty()) 1f else 0.5f
+    // Where the stars sit at rest (the sky chart), to fit them into the room left by the card and the buttons.
+    val bounds = remember(sky) {
+        floatArrayOf(sky.stars.minOf { it.x }, sky.stars.maxOf { it.x }, sky.stars.minOf { it.y }, sky.stars.maxOf { it.y })
+    }
+    val showGoal = sky.kind == SkyKind.STORY || (sky.kind == SkyKind.MAIN && sky.stage < 4)
+    val density = view.resources.displayMetrics.density
+    // In a lesson, the stars that carry the new rule pulse for a while, so nobody has to guess where to look.
+    val focus = remember { lessonStars(sky) }
 
     LaunchedEffect(Unit) { appear.animateTo(1f, tween(700, easing = FastOutSlowInEasing)) }
+
+    fun say(text: String) { toast = text to now }
+
+    fun link(l: SkyLink) {
+        val before = board
+        if (solved || !(if (l.align) before.alignLegal(l.a, l.b) else before.legal(l.a, l.b))) return
+        val after = before.plus(l)
+        board = after
+        moveAt = now; lastAct = now
+        val newly = (0 until n).filter { !before.lit(it) && after.lit(it) }
+        newly.forEach { litAt[it] = now }
+        for (i in 0 until n) if (before.hidden(i) && !after.hidden(i)) showAt[i] = now
+        // What the link set off: twins, bursts, a crystal breaking, a gift's dot coming home, light jumping across.
+        var special = false
+        for (i in newly) {
+            val tw = sky.twin[i]
+            if (tw >= 0 && tw != l.b && after.lit(tw) && i != l.b) { beams += Beam(tw, i, now, LILAC); special = true }
+            for (b in 0 until n) if (sky.burst[b]?.contains(i) == true && after.lit(b)) { beams += Beam(b, i, now, EMBER); special = true }
+            if (sky.isCrystal(i)) { special = true; Sfx.play(R.raw.sfx_found, 0.6f, 0.8f); view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS) }
+        }
+        if (!l.align && sky.gift[l.b]) { beams += Beam(l.b, l.a, now + 250, TURQ, bead = true); Sfx.play(R.raw.sfx_found, 0.35f, 1.4f) }
+        if (l.align) { beams += Beam(l.a, l.b, now, LILAC); Sfx.play(R.raw.sfx_spell, 0.35f, 1.2f); view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS) }
+        if (special) Sfx.play(R.raw.sfx_whoosh, 0.25f, 1.3f)
+        val k = after.litCount() - 1
+        // A rising chime for each star lit; a soft tick for half of a double ring.
+        if (newly.isNotEmpty()) Sfx.play(R.raw.sfx_make, 0.45f, 2f.pow((SCALE[k.coerceIn(0, SCALE.lastIndex)] - 7) / 12f))
+        else Sfx.play(R.raw.sfx_tap, 0.5f)
+        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        hint = null; hintUndo = false
+        if (after.solved()) {
+            solved = true; cur = -1; finger = null; solvedAt = now; toast = null
+            scope.launch {
+                delay(350 + 900)   // links flash gold in a wave, then the constellation's real lines draw in
+                view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                Sfx.play(R.raw.sfx_wake, 0.75f)
+                launch { flash.snapTo(1f); flash.animateTo(0f, tween(1400)) }
+                nameIn.animateTo(1f, tween(600))
+                var waited = 0
+                while (waited < 1800 && !hurry) { delay(50); waited += 50 }
+                launch { nameIn.animateTo(0f, tween(500)) }
+                if (sinkTo != null) {
+                    // Everything shrinks, flattens and slides down onto the floor circle, fading out at the end.
+                    sink.animateTo(1f, tween(1500, easing = FastOutSlowInEasing))
+                    view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
+                } else {
+                    pullBack.animateTo(1f, tween(500)); pullBack.animateTo(0f, tween(1000))
+                    delay(250)
+                }
+                onSolved()
+            }
+        } else if (after.moves().isEmpty()) {
+            scope.launch {
+                delay(500)
+                if (board === after && !solved) { hintUndo = true; say("No links left to send. Tap **Undo**.") }
+            }
+        }
+    }
+
+    fun askHint() {
+        if (hintBusy || solved) return
+        hintBusy = true
+        val snapshot = board.links
+        scope.launch {
+            val h = withContext(Dispatchers.Default) { SkySolver.hint(sky, snapshot) }
+            hintBusy = false
+            if (board.links != snapshot) return@launch
+            when (h) {
+                is SkySolver.Hint.Link -> {
+                    hint = h.link; hintUndo = false
+                    say(if (h.link.align) "**Turn the sky** until the two **pulsing** stars meet." else "Drag from the **pulsing** star to the one it points at.")
+                }
+                SkySolver.Hint.Undo -> { hint = null; hintUndo = true; say("This way can't light every star. Tap **Undo**.") }
+                SkySolver.Hint.Unknown -> { hint = null; hintUndo = board.links.isNotEmpty(); say(if (board.links.isEmpty()) "Start from a **lit** star." else "Try **Undo** and another way.") }
+            }
+        }
+    }
+
+    // Idle for a while: show the next link (the hint is always free).
+    LaunchedEffect(lastAct, board) {
+        delay(18_000)
+        if (!solved && hint == null && !hintUndo) askHint()
+    }
+
     LaunchedEffect(Unit) {
         var last = 0L
+        val alignPx = 16f * density
         while (true) withFrameMillis {
             if (last == 0L) { last = it; lastAct = it }
             val dt = (it - last) / 1000f; last = it; now = it
             camT += dt * (if (dragging) 0.25f else 1f)
             camZ += dt * (0.35f + 0.3f * progress - 9f * pullBack.value)   // the starfield speeds up as stars light
+            // Alignments: when a lit marked star covers its dark partner on screen, the light jumps across.
+            if (!solved) for ((p, q) in sky.aligns) {
+                val d = hypot(proj[p].x - proj[q].x, proj[p].y - proj[q].y)
+                if (d < alignPx) {
+                    val b = board
+                    if (b.alignLegal(p, q)) link(SkyLink(p, q, true)) else if (b.alignLegal(q, p)) link(SkyLink(q, p, true))
+                }
+            }
+            beams.removeAll { b -> it - b.t0 > 1200 }
         }
-    }
-
-    fun say(text: String) { toast = text to now }
-
-    fun askHint() {
-        if (hintBusy || solved) return
-        hintBusy = true
-        val snapshot = links
-        scope.launch {
-            val h = withContext(Dispatchers.Default) { hintFrom(lv, snapshot) }
-            hintBusy = false
-            if (links != snapshot) return@launch
-            hint = h; hintUndo = h == null
-            if (h == null) say("This way can't light every star. Tap **Undo**.")
-            else say("Drag from the **pulsing** star to the one it points at.")
-        }
-    }
-
-    // Stuck: nothing left to link but dark stars remain.
-    LaunchedEffect(links) {
-        hint = null; hintUndo = false; stuckShown = false
-        if (!solved && board.moves().isEmpty() && !board.solved()) {
-            delay(500)
-            stuckShown = true; hintUndo = true
-            say("No links left to send. Tap **Undo**.")
-        }
-    }
-    // Idle for a while: show the next link.
-    LaunchedEffect(lastAct, links) {
-        delay(18_000)
-        if (!solved && hint == null && !hintUndo) askHint()
     }
 
     if (onClose != null) BackHandler { if (!solved) onClose() }
 
-    fun payoff() {
-        solved = true; cur = -1; finger = null; solvedAt = now; hint = null; hintUndo = false; toast = null
-        scope.launch {
-            delay(350 + 900)   // links flash gold in a wave, then the constellation's real lines draw in
-            view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-            Sfx.play(R.raw.sfx_wake, 0.75f)
-            launch { flash.snapTo(1f); flash.animateTo(0f, tween(1400)) }
-            nameIn.animateTo(1f, tween(600))
-            var waited = 0
-            while (waited < 1800 && !hurry) { delay(50); waited += 50 }
-            launch { nameIn.animateTo(0f, tween(500)) }
-            if (sinkTo != null) {
-                // Everything shrinks, flattens and slides down onto the floor circle, fading out at the end.
-                sink.animateTo(1f, tween(1500, easing = FastOutSlowInEasing))
-                view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
-            } else {
-                pullBack.animateTo(1f, tween(500)); pullBack.animateTo(0f, tween(1000))
-                delay(250)
-            }
-            onSolved()
-        }
-    }
-
-    fun link(a: Int, b: Int) {
-        val now0 = Board(lv, links)   // not `board`: the gesture handler keeps the first composition's copy
-        val before = BooleanArray(n) { now0.lit(it) }
-        links = links + (a to b)
-        val after = Board(lv, links)
-        val newly = (0 until n).filter { !before[it] && after.lit(it) }
-        newly.forEach { litAt[it] = now }
-        val k = (0 until n).count { after.lit(it) } - 1
-        // A rising chime for each star lit; a soft tick for half of a double-ringed star.
-        if (newly.isNotEmpty()) Sfx.play(R.raw.sfx_make, 0.45f, 2f.pow((SCALE[k.coerceIn(0, SCALE.lastIndex)] - 7) / 12f))
-        else Sfx.play(R.raw.sfx_tap, 0.5f)
-        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-        if (after.solved() && !solved) payoff()
-    }
-
     fun undo() {
-        if (links.isEmpty() || solved) return
-        links = withoutLink(lv, links, links.last())
+        if (board.links.isEmpty() || solved) return
+        board = SkyBoard.of(sky, board.links.dropLast(1))
+        moveAt = now; hint = null; hintUndo = false
         Sfx.play(R.raw.sfx_click, 0.5f); lastAct = now
     }
 
     fun nearest(p: Offset, extra: Float): Int {
         var best = -1; var bd = Float.MAX_VALUE
+        val b = board
         proj.forEachIndexed { i, s ->
-            val r = 7f * view.resources.displayMetrics.density * depth[i].toDouble().pow(1.6).toFloat()
+            if (b.hidden(i)) return@forEachIndexed
+            val r = 6f * density * depth[i].pow(if (zf == 1f) 1.25f else 0.6f)
             val d = hypot(p.x - s.x, p.y - s.y)
             if (d < extra + r * 1.5f && d < bd) { bd = d; best = i }
         }
         return best
     }
+
+    /** Where a drag may start: any lit star, or only the comet's head once the stroke has begun. */
+    fun canStart(s: Int): Boolean { val b = board; val h = b.head(); return s >= 0 && b.lit(s) && (h < 0 || h == s) }
 
     Box(Modifier.fillMaxSize().background(Color(0xFF040814).copy(alpha = 0.92f * appear.value * (1f - sink.value)))
         .pointerInput(Unit) {
@@ -468,42 +380,67 @@ private fun StarPuzzle(level: Int, onClose: (() -> Unit)?, onSolved: () -> Unit,
                 if (solved) { hurry = true; return@detectTapGestures }
                 // A tap on a star says what to do with it.
                 val s = nearest(p, 36.dp.toPx())
-                if (s < 0) return@detectTapGestures
-                val b = Board(lv, links)
-                if (b.lit(s)) say(if (b.used(s) < lv.stars[s].cap) "**Drag** from this star to a dark star." else "This star has **no links** left to send.")
-                else { say("Start from a **lit** star and drag to this one."); denyAt[s] = now }
+                if (s < 0) { if (sky.aligns.isNotEmpty()) say("**Drag the empty sky** to turn it."); return@detectTapGestures }
+                val b = board
+                val h = b.head()
+                when {
+                    sky.isCrystal(s) && !b.lit(s) -> say(SkyRules.lines(Mech.CRYSTAL).joinToString(" "))
+                    b.lit(s) && h >= 0 && h != s -> say("One stroke: go on from the **comet**.")
+                    b.lit(s) -> say(if (b.left(s) > 0) "**Drag** from this star to a dark star." else "This star has **no dots** left to send.")
+                    sky.blink[s] >= 0 && !b.awake(s) -> say("That star is **dim** right now. It brightens after your next link.")
+                    else -> { say("Start from a **lit** star and drag to this one."); denyAt[s] = now }
+                }
             }
         }
         .pointerInput(Unit) {
+            // Generous where a drag starts and ends; tighter for the stars a drag only passes, so a long drag across the
+            // sky doesn't pick up stars on its way by accident.
             val snap = 36.dp.toPx()
+            val pass = 18.dp.toPx()
             detectDragGestures(
                 onDragStart = { p ->
                     if (!solved) {
                         dragging = true; finger = p; lastAct = now
                         val s = nearest(p, snap)
-                        cur = if (s >= 0 && Board(lv, links).lit(s)) s else -1
+                        cur = if (canStart(s)) s else -1
                         press = if (s >= 0 && cur < 0) s else -1
+                        turning = s < 0 && sky.aligns.isNotEmpty()
                     }
                 },
                 onDragEnd = {
-                    // Let go on a star that refused: say why, and shake it.
-                    val b = Board(lv, links)
-                    if (press >= 0 && !solved) {
-                        val why = b.reason(cur, press)
-                        if (why.isNotEmpty()) { say(why); denyAt[press] = now; Sfx.play(R.raw.sfx_tap, 0.35f, 0.7f) }
+                    // Let go near a star it can link to: link it. Let go on a star that refused: say why, and shake it.
+                    val b = board
+                    if (!solved && !turning) {
+                        val f = finger
+                        val s = if (f != null) nearest(f, snap) else -1
+                        val t = if (press >= 0) press else s
+                        when {
+                            cur >= 0 && s >= 0 && s != cur && b.legal(cur, s) -> link(SkyLink(cur, s))
+                            t >= 0 && t != cur && !b.lit(t) -> {
+                                val why = b.reason(cur, t)
+                                if (why.isNotEmpty()) { say(why); denyAt[t] = now; Sfx.play(R.raw.sfx_tap, 0.35f, 0.7f) }
+                            }
+                        }
                     }
-                    cur = -1; finger = null; press = -1; dragging = false
+                    cur = -1; finger = null; press = -1; dragging = false; turning = false
                 },
-                onDragCancel = { cur = -1; finger = null; press = -1; dragging = false },
-            ) { ch, _ ->
-                val p = ch.position; finger = p; lastAct = now
+                onDragCancel = { cur = -1; finger = null; press = -1; dragging = false; turning = false },
+            ) { ch, delta ->
+                val p = ch.position; lastAct = now
                 if (solved) return@detectDragGestures
-                val b = Board(lv, links)
-                val s = nearest(p, snap)
+                if (turning) {
+                    // Turning the sky: the stars swing around their depth.
+                    turnYaw = (turnYaw + delta.x / kPx * 0.55f).coerceIn(-0.62f, 0.62f)
+                    turnPitch = (turnPitch - delta.y / kPx * 0.55f).coerceIn(-0.40f, 0.40f)
+                    return@detectDragGestures
+                }
+                finger = p
+                val b = board
+                val s = nearest(p, pass)
                 if (s < 0 || s == cur) { if (s < 0) press = -1; return@detectDragGestures }
                 when {
-                    cur >= 0 && b.legal(cur, s) -> { link(cur, s); press = -1; cur = s }
-                    b.lit(s) -> { cur = s; press = -1 }   // any lit star the finger reaches becomes the new start
+                    cur >= 0 && b.legal(cur, s) -> { link(SkyLink(cur, s)); press = -1; cur = if (canStart(s)) s else -1 }
+                    canStart(s) -> { cur = s; press = -1 }   // any lit star the finger reaches becomes the new start
                     else -> press = s
                 }
             }
@@ -521,10 +458,19 @@ private fun StarPuzzle(level: Int, onClose: (() -> Unit)?, onSolved: () -> Unit,
                 alpha = 1f - ((e - 0.6f) / 0.4f).coerceIn(0f, 1f)
             }
         }) {
+            val b = board
             val a = appear.value
-            val c = Offset(size.width / 2f, size.height * 0.53f)
-            val halfH = min(c.y - 96.dp.toPx(), size.height - c.y - 64.dp.toPx())
-            val k = min(size.width * 0.42f, halfH * 2f)
+            // The sky fills the room between the rule card and the buttons (rings and dots need a little more below).
+            val top = (cardBottom + 22.dp.toPx()).coerceAtLeast(64.dp.toPx())
+            val bottom = (size.height - 30.dp.toPx()).coerceAtLeast(top + 120.dp.toPx())
+            val left = 118.dp.toPx(); val right = size.width - 118.dp.toPx()
+            val c = Offset(size.width / 2f, (top + bottom) / 2f)
+            // Room for the sway on top of the chart itself; a small sky is not blown up past a comfortable size.
+            val bw = (bounds[1] - bounds[0]).coerceAtLeast(0.4f) + 0.24f * swayAmp * zf * 2f
+            val bh = (bounds[3] - bounds[2]).coerceAtLeast(0.3f) + 0.10f * swayAmp * zf * 2f
+            val k = min(min((right - left) / bw, (bottom - top) / bh), (bottom - top) * 1.1f)
+            kPx = k
+            val o = Offset(c.x - k * (bounds[0] + bounds[1]) / 2f, c.y - k * (bounds[2] + bounds[3]) / 2f)
             val f = min(size.width, size.height) * 0.62f
             val t = now / 1000f
             val since = if (solved) now - solvedAt else 0L
@@ -548,23 +494,27 @@ private fun StarPuzzle(level: Int, onClose: (() -> Unit)?, onSolved: () -> Unit,
             }
 
             // Puzzle camera. World positions are set so that at rest (no sway) each star sits exactly where the sky
-            // chart puts it; the sway then turns the constellation and shows its depth.
+            // chart puts it; the sway (and, in alignment puzzles, the player's finger) turns it and shows its depth.
             val dist0 = 2.2f
-            val yaw = 0.30f * sin(camT * 0.35f); val pitch = 0.14f * sin(camT * 0.27f + 1f)
-            val dist = dist0 + 0.10f * sin(camT * 0.2f)  // (no zoom-out on completion: the finished shape keeps its real size)
-            lv.stars.forEachIndexed { i, s ->
-                val m = (s.z + dist0) / dist0
+            val yaw = 0.30f * swayAmp * sin(camT * 0.35f) + turnYaw
+            val pitch = 0.14f * swayAmp * sin(camT * 0.27f + 1f) + turnPitch
+            val dist = dist0 + 0.10f * swayAmp * sin(camT * 0.2f)
+            sky.stars.forEachIndexed { i, s ->
+                val sz = s.z * zf
+                val m = (sz + dist0) / dist0
                 val wx = s.x * m; val wy = s.y * m
-                val x1 = wx * cos(yaw) + s.z * sin(yaw); val z1 = -wx * sin(yaw) + s.z * cos(yaw)
+                val x1 = wx * cos(yaw) + sz * sin(yaw); val z1 = -wx * sin(yaw) + sz * cos(yaw)
                 val y2 = wy * cos(pitch) - z1 * sin(pitch); val z2 = wy * sin(pitch) + z1 * cos(pitch)
                 val d = z2 + dist
                 depth[i] = dist0 / d
-                var p = Offset(c.x + x1 / d * k * dist0, c.y + y2 / d * k * dist0)
+                var p = Offset(o.x + x1 / d * k * dist0, o.y + y2 / d * k * dist0)
                 val sk = (now - denyAt[i]) / 400f
                 if (sk in 0f..1f) p += Offset(sin(sk * 40f) * 6.dp.toPx() * (1f - sk), 0f)
                 proj[i] = p
             }
-            fun rad(i: Int) = 7.dp.toPx() * depth[i].pow(1.6f)
+            SkyProbe.proj = proj
+            fun rad(i: Int) = 6.dp.toPx() * depth[i].pow(if (zf == 1f) 1.25f else 0.6f)
+            fun seen(i: Int): Float = if (b.hidden(i)) 0f else ((now - showAt[i]) / 900f).coerceIn(0f, 1f).let { if (showAt[i] < 0) 1f else it }
 
             // A line whose width follows perspective (thick at its near end) and whose colour runs from one star's to the other's.
             fun taper(i: Int, j: Int, w: Float, c0: Color, c1: Color, alpha: Float, upTo: Float = 1f) {
@@ -578,21 +528,67 @@ private fun StarPuzzle(level: Int, onClose: (() -> Unit)?, onSolved: () -> Unit,
                 }
             }
 
+            // Ties drawn under everything: crystal threads, twin threads, the planet's path, the comet's ring.
+            if (!solved) {
+                for (i in 0 until n) sky.seal[i]?.let { seal ->
+                    if (b.lit(i)) return@let
+                    seal.forEach { j ->
+                        if (b.hidden(j)) return@forEach
+                        val on = b.lit(j)
+                        drawLine((if (on) GOLD else RUBY).copy(alpha = (if (on) 0.55f else 0.30f) * a), proj[i], proj[j], (if (on) 1.6f else 1.1f).dp.toPx(),
+                            pathEffect = if (on) null else PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 5.dp.toPx())))
+                    }
+                }
+                for (i in 0 until n) { val j = sky.twin[i]; if (j > i && seen(i) > 0f && seen(j) > 0f) {
+                    val on = b.lit(i) && b.lit(j)
+                    drawLine(LILAC.copy(alpha = (if (on) 0.2f else 0.5f) * a), proj[i], proj[j], 1.4.dp.toPx(),
+                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 6.dp.toPx()), -t * 20f))
+                } }
+                if (sky.planet.isNotEmpty()) {
+                    val tr = sky.planet
+                    for (q in tr.indices) {
+                        val p0 = proj[tr[q]]; val p1 = proj[tr[(q + 1) % tr.size]]
+                        if (p0 == p1) continue
+                        drawLine(PLANET_A.copy(alpha = 0.22f * a), p0, p1, 1.2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(1.dp.toPx(), 7.dp.toPx())))
+                    }
+                }
+                if (sky.comet) {
+                    val h = b.head()
+                    val heads = if (h >= 0) listOf(h) else (0 until n).filter { b.lit(it) && b.left(it) > 0 }
+                    heads.forEach { hh ->
+                        val pulse = 0.5f + 0.5f * sin(t * 2.4f)
+                        drawCircle(TURQ.copy(alpha = (0.16f + 0.1f * pulse) * a), sky.reach * k, proj[hh],
+                            style = Stroke(1.4.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 6.dp.toPx()), t * 12f)))
+                    }
+                }
+                for ((p, q) in sky.aligns) {
+                    if (b.aligned(p, q) || seen(p) < 1f || seen(q) < 1f) continue
+                    val dd = hypot(proj[p].x - proj[q].x, proj[p].y - proj[q].y)
+                    val close = (1f - dd / (120.dp.toPx())).coerceIn(0f, 1f)
+                    if (close > 0f) drawLine(LILAC.copy(alpha = 0.5f * close * a), proj[p], proj[q], 1.5.dp.toPx(), StrokeCap.Round)
+                }
+            }
+
             // The hint: a pulsing ghost line with a bright bead running from the star to start from to its target.
-            hint?.let { (i, j) ->
+            hint?.let { h ->
+                val i = h.a; val j = h.b
                 val pulse = 0.5f + 0.5f * sin(t * 5f)
-                taper(i, j, 2.5.dp.toPx(), TURQ, TURQ, (0.25f + 0.35f * pulse) * a)
-                val u = (t * 0.8f) % 1f
-                val bp = proj[i] + (proj[j] - proj[i]) * u
-                drawCircle(Brush.radialGradient(listOf(TURQ.copy(alpha = 0.8f * a), Color.Transparent), bp, 14.dp.toPx()), 14.dp.toPx(), bp)
+                if (!h.align) {
+                    taper(i, j, 2.5.dp.toPx(), TURQ, TURQ, (0.25f + 0.35f * pulse) * a)
+                    val u = (t * 0.8f) % 1f
+                    val bp = proj[i] + (proj[j] - proj[i]) * u
+                    drawCircle(Brush.radialGradient(listOf(TURQ.copy(alpha = 0.8f * a), Color.Transparent), bp, 14.dp.toPx()), 14.dp.toPx(), bp)
+                }
                 listOf(i, j).forEach { s -> drawCircle(TURQ.copy(alpha = (0.4f + 0.5f * pulse) * a), rad(s) * (3.0f + 0.6f * pulse), proj[s], style = Stroke(2.5.dp.toPx())) }
             }
 
             // Links: glow, bright core, and beads of light flowing from sender to receiver.
-            links.forEachIndexed { li, (p, q) ->
-                val c0 = colourOf(lv.stars[p].col); val c1 = colourOf(lv.stars[q].col)
+            b.links.forEachIndexed { li, l ->
+                if (l.align) return@forEachIndexed
+                val p = l.a; val q = l.b
+                val c0 = colourOf(sky.stars[p].col).let { if (sky.stars[p].col == SkyCol.E) CREAM else it }; val c1 = colourOf(sky.stars[q].col)
                 // On the payoff, a gold wave runs through the links in the order they were made.
-                val wave = if (solved) (1f - kotlin.math.abs(since / 350f - li * 0.6f / links.size.coerceAtLeast(1)) * 1.5f).coerceIn(0f, 1f) else 0f
+                val wave = if (solved) (1f - abs(since / 350f - li * 0.6f / b.links.size.coerceAtLeast(1)) * 1.5f).coerceIn(0f, 1f) else 0f
                 val fade = if (solved) (1f - ((since - 900) / 700f).coerceIn(0f, 1f) * 0.6f) else 1f
                 taper(p, q, 10.dp.toPx(), lerp(c0, GOLD, wave), lerp(c1, GOLD, wave), (0.30f + 0.4f * wave) * a * fade)
                 taper(p, q, 2.6.dp.toPx(), Color.White, Color.White, 0.9f * a * fade)
@@ -606,8 +602,8 @@ private fun StarPuzzle(level: Int, onClose: (() -> Unit)?, onSolved: () -> Unit,
             // Payoff: the constellation's real lines draw in, star to star.
             if (solved && since > 350) {
                 val up = ((since - 350) / 900f).coerceIn(0f, 1f)
-                lv.lines.forEachIndexed { li, (p, q) ->
-                    val start = li / lv.lines.size.toFloat() * 0.5f
+                sky.lines.forEachIndexed { li, (p, q) ->
+                    val start = li / sky.lines.size.toFloat() * 0.5f
                     val u = ((up - start) / 0.5f).coerceIn(0f, 1f)
                     if (u > 0f) {
                         taper(p, q, 8.dp.toPx(), GOLD, GOLD, 0.35f * a, u)
@@ -616,75 +612,209 @@ private fun StarPuzzle(level: Int, onClose: (() -> Unit)?, onSolved: () -> Unit,
                 }
             }
 
+            // Beams: twins lighting together, bursts, a jump between aligned stars, a gift's dot flying home.
+            beams.forEach { bm ->
+                val u = ((now - bm.t0) / 450f).coerceIn(0f, 1f)
+                if (now < bm.t0) return@forEach
+                val p0 = proj[bm.from]; val p1 = proj[bm.to]
+                val head = p0 + (p1 - p0) * FastOutSlowInEasing.transform(u)
+                val fadeB = 1f - ((now - bm.t0 - 450) / 600f).coerceIn(0f, 1f)
+                if (bm.bead) {
+                    drawCircle(Brush.radialGradient(listOf(bm.col.copy(alpha = 0.9f * fadeB * a), Color.Transparent), head, 12.dp.toPx()), 12.dp.toPx(), head)
+                    drawCircle(bm.col.copy(alpha = fadeB * a), 3.dp.toPx(), head)
+                } else {
+                    drawLine(bm.col.copy(alpha = 0.35f * fadeB * a), p0, head, 9.dp.toPx(), StrokeCap.Round)
+                    drawLine(Color.White.copy(alpha = 0.85f * fadeB * a), p0, head, 2.dp.toPx(), StrokeCap.Round)
+                    drawCircle(Brush.radialGradient(listOf(bm.col.copy(alpha = 0.9f * fadeB * a), Color.Transparent), head, 16.dp.toPx()), 16.dp.toPx(), head)
+                }
+            }
+
             // Rubber band from the active star to the finger; it snaps onto a star the link can reach.
             val fp = finger
             if (cur >= 0 && fp != null && !solved) {
-                val tgt = (0 until n).firstOrNull { it != cur && board.legal(cur, it) && hypot(proj[it].x - fp.x, proj[it].y - fp.y) < 36.dp.toPx() + rad(it) * 1.5f }
-                drawLine(colourOf(lv.stars[cur].col).copy(alpha = 0.75f * a), proj[cur], if (tgt != null) proj[tgt] else fp, 2.5.dp.toPx(), StrokeCap.Round)
+                val tgt = (0 until n).firstOrNull { it != cur && b.legal(cur, it) && hypot(proj[it].x - fp.x, proj[it].y - fp.y) < 36.dp.toPx() + rad(it) * 1.5f }
+                drawLine(colourOf(sky.stars[cur].col).copy(alpha = 0.75f * a), proj[cur], if (tgt != null) proj[tgt] else fp, 2.5.dp.toPx(), StrokeCap.Round)
             }
 
             // Stars.
-            lv.stars.forEachIndexed { i, s ->
+            val sinceMove = ((now - moveAt) / 450f).coerceIn(0f, 1f)
+            sky.stars.forEachIndexed { i, s ->
+                val vis = seen(i)
+                // Nebula: a slow cloud over the stars it hides; it thins out once they show.
+                if (sky.fog[i] != null) {
+                    val cloud = if (b.hidden(i)) 1f else 1f - vis
+                    if (cloud > 0f) nebulaCloud(proj[i], rad(i) * 7f, cloud * a, t, i)
+                }
+                if (vis <= 0f) return@forEachIndexed
                 val p = proj[i]; val r = rad(i)
-                val on = board.lit(i)
-                val col = colourOf(s.col)
+                val on = b.lit(i)
+                val crystal = sky.isCrystal(i)
+                val col = if (crystal && !on) RUBY else colourOf(s.col)
+                val av = a * vis
                 val pulse = 0.5f + 0.5f * sin(t * 2.2f + i)
                 val bloom = ((now - litAt[i]) / 600f).let { if (it in 0f..1f) 1f - it else 0f }
+                // Blinking stars: bright (takes a link) or dim, fading over after every link.
+                val dim = if (sky.blink[i] >= 0 && !on) {
+                    val awakeNow = b.awake(i)
+                    val wasAwake = (b.t - 1 + sky.blink[i]) % 2 == 0 || b.t == 0
+                    val from = if (wasAwake) 0f else 1f; val to = if (awakeNow) 0f else 1f
+                    if (b.t == 0) to else from + (to - from) * sinceMove
+                } else 0f
                 // Where the finger can link to right now: a soft breathing ring.
-                if (cur >= 0 && !solved && board.legal(cur, i))
-                    drawCircle(col.copy(alpha = (0.25f + 0.35f * pulse) * a), r * 3.4f, p, style = Stroke(1.6.dp.toPx()))
+                if (cur >= 0 && !solved && b.legal(cur, i))
+                    drawCircle(col.copy(alpha = (0.25f + 0.35f * pulse) * av), r * 3.4f, p, style = Stroke(1.6.dp.toPx()))
+                // A new rule's stars pulse during its lesson.
+                if (!solved && i in focus && now - lastAct < 12_000 && b.links.size < 2) {
+                    val ping = (t * 0.7f + i * 0.21f) % 1f
+                    drawCircle(TURQ.copy(alpha = (1f - ping) * 0.5f * av), r * (3.0f + 3f * ping), p, style = Stroke(2.dp.toPx()))
+                }
                 val halo = r * (4.2f + 3f * bloom)
-                drawCircle(Brush.radialGradient(listOf(col.copy(alpha = (if (on) 0.55f + 0.4f * bloom else 0.16f) * a), Color.Transparent), p, halo), halo, p)
+                drawCircle(Brush.radialGradient(listOf(col.copy(alpha = (if (on) 0.55f + 0.4f * bloom else 0.16f * (1f - 0.6f * dim)) * av), Color.Transparent), p, halo), halo, p)
                 // Source stars send out a slow ping, so the player sees where the light starts.
                 if (s.src && !solved) {
                     val ping = (t * 0.6f + i * 0.37f) % 1f
-                    drawCircle(col.copy(alpha = (1f - ping) * 0.55f * a), r * (2.4f + 3.5f * ping), p, style = Stroke(2.dp.toPx() * (1f - ping) + 0.5f))
+                    drawCircle(col.copy(alpha = (1f - ping) * 0.55f * av), r * (2.4f + 3.5f * ping), p, style = Stroke(2.dp.toPx() * (1f - ping) + 0.5f))
                 }
-                // Dark stars keep a ring of their colour, so colours read before they light.
-                drawCircle(col.copy(alpha = (if (on) 0.40f else 0.70f) * a), r * 2.3f, p, style = Stroke((if (on) 1f else 1.4f).dp.toPx()))
-                if (s.need > 1) drawCircle(col.copy(alpha = (if (on) 0.40f else 0.70f) * a), r * 2.3f + 4.dp.toPx(), p, style = Stroke((if (on) 1f else 1.4f).dp.toPx()))
-                val core = if (on) Color.White else lerp(Color(0xFF1A2238), col, 0.45f)
-                drawCircle(core.copy(alpha = a), r * (1f + 0.08f * pulse + 0.5f * bloom), p)
-                if (bloom > 0f) drawCircle(col.copy(alpha = bloom * a), r * (2.3f + 5f * (1f - bloom)), p, style = Stroke(3.dp.toPx() * bloom + 0.5f))
-                if (i == cur && !solved) drawCircle(TURQ.copy(alpha = 0.85f * a), r * 2.9f, p, style = Stroke(2.dp.toPx()))
+                if (crystal && !on) {
+                    redCrystal(p, r * 2.0f, av, t + i)
+                } else {
+                    // The ring of its colour (an emerald's ring is half gold, half blue until both links arrive).
+                    val ringA = (if (on) 0.40f else 0.70f * (1f - 0.55f * dim)) * av
+                    val ringW = (if (on) 1f else 1.4f).dp.toPx()
+                    if (s.col == SkyCol.E && !on) {
+                        drawArc(GOLD.copy(alpha = if (b.hasGold(i)) av else ringA * 0.7f), 90f, 180f, false, p - Offset(r * 2.3f, r * 2.3f), Size(r * 4.6f, r * 4.6f), style = Stroke(if (b.hasGold(i)) 2.6.dp.toPx() else ringW))
+                        drawArc(BLUE.copy(alpha = if (b.hasBlue(i)) av else ringA * 0.7f), -90f, 180f, false, p - Offset(r * 2.3f, r * 2.3f), Size(r * 4.6f, r * 4.6f), style = Stroke(if (b.hasBlue(i)) 2.6.dp.toPx() else ringW))
+                    } else if (dim > 0.5f) {
+                        drawCircle(col.copy(alpha = ringA), r * 2.3f, p, style = Stroke(ringW, pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 4.dp.toPx()))))
+                    } else {
+                        drawCircle(col.copy(alpha = ringA), r * 2.3f, p, style = Stroke(ringW))
+                    }
+                    if (s.need > 1 && s.col != SkyCol.E) drawCircle(col.copy(alpha = ringA), r * 2.3f + 4.dp.toPx(), p, style = Stroke(ringW))
+                    val core = if (on) Color.White else lerp(Color(0xFF1A2238), col, 0.45f * (1f - 0.7f * dim))
+                    drawCircle(core.copy(alpha = av), r * (1f + 0.08f * pulse * (1f - dim) + 0.5f * bloom), p)
+                    // A crystal that just broke: red shards fly off, and it shines white.
+                    if (crystal) {
+                        val br = ((now - litAt[i]) / 800f)
+                        if (br in 0f..1f) for (q in 0 until 9) {
+                            val ang = q * 0.698f + i
+                            val dd = r * (2f + 9f * FastOutSlowInEasing.transform(br))
+                            shard(p + Offset(cos(ang) * dd, sin(ang) * dd), r * 0.9f * (1f - br), ang + br * 6f, RUBY.copy(alpha = (1f - br) * av))
+                        }
+                    }
+                }
+                if (bloom > 0f) drawCircle(col.copy(alpha = bloom * av), r * (2.3f + 5f * (1f - bloom)), p, style = Stroke(3.dp.toPx() * bloom + 0.5f))
+                if (i == cur && !solved) drawCircle(TURQ.copy(alpha = 0.85f * av), r * 2.9f, p, style = Stroke(2.dp.toPx()))
+                // The comet's head: a bright tail streaming back along the last link.
+                if (!solved && sky.comet && b.head() == i) {
+                    val from = b.links.lastOrNull()?.a ?: i
+                    val dir = (proj[from] - p).let { v -> val l = hypot(v.x, v.y); if (l < 1f) Offset(-1f, 0.4f) else v / l }
+                    for (q in 0 until 6) {
+                        val u = q / 6f
+                        drawCircle(TURQ.copy(alpha = (0.45f * (1f - u)) * av), r * (2.2f - 1.4f * u), p + dir * (r * (2f + 14f * u)))
+                    }
+                    drawCircle(Brush.radialGradient(listOf(TURQ.copy(alpha = 0.7f * av), Color.Transparent), p, r * 5f), r * 5f, p)
+                }
                 if (!solved) {
                     // Dots under the star: links it can still send (full) and links it already sent (hollow).
                     val dotR = 3.dp.toPx(); val gap = 9.dp.toPx()
                     val y = p.y + r * 2.3f + 9.dp.toPx() + (if (s.need > 1) 4.dp.toPx() else 0f)
-                    val used = board.used(i)
+                    val used = b.used(i)
+                    val dotCol = if (crystal) CREAM else col
                     for (q in 0 until s.cap) {
                         val dp = Offset(p.x + (q - (s.cap - 1) / 2f) * gap, y)
-                        if (q < s.cap - used) drawCircle(col.copy(alpha = a), dotR, dp)
-                        else drawCircle(col.copy(alpha = 0.55f * a), dotR, dp, style = Stroke(1.2.dp.toPx()))
+                        if (q < s.cap - used) drawCircle(dotCol.copy(alpha = av), dotR, dp)
+                        else drawCircle(dotCol.copy(alpha = 0.55f * av), dotR, dp, style = Stroke(1.2.dp.toPx()))
                     }
-                    // Double-ringed stars: small marks above for the links they still need.
-                    if (s.need > 1 && !on) {
-                        val got = board.incoming(i)
+                    // Double rings and emeralds: small marks above for the links they still need.
+                    if (s.need > 1 && !on && s.col != SkyCol.E) {
+                        val got = b.incoming(i)
                         val yy = p.y - r * 2.3f - 12.dp.toPx()
                         for (q in 0 until s.need) {
                             val dp = Offset(p.x + (q - (s.need - 1) / 2f) * gap, yy)
-                            if (q < got) drawCircle(col.copy(alpha = a), dotR, dp)
-                            else drawCircle(col.copy(alpha = 0.7f * a), dotR, dp, style = Stroke(1.2.dp.toPx()))
+                            if (q < got) drawCircle(col.copy(alpha = av), dotR, dp)
+                            else drawCircle(col.copy(alpha = 0.7f * av), dotR, dp, style = Stroke(1.2.dp.toPx()))
+                        }
+                    }
+                    // Twins wear a small pair of rings.
+                    if (sky.twin[i] >= 0) {
+                        val tp = p + Offset(r * 2.6f, -r * 2.6f)
+                        drawCircle(LILAC.copy(alpha = 0.8f * av), 3.2.dp.toPx(), tp - Offset(2.2.dp.toPx(), 0f), style = Stroke(1.2.dp.toPx()))
+                        drawCircle(LILAC.copy(alpha = 0.8f * av), 3.2.dp.toPx(), tp + Offset(2.2.dp.toPx(), 0f), style = Stroke(1.2.dp.toPx()))
+                    }
+                    // Burst stars point at the stars they will light.
+                    sky.burst[i]?.let { ts -> if (!on) ts.forEach { j ->
+                        val v = proj[j] - p; val l = hypot(v.x, v.y); if (l < 1f) return@forEach
+                        val u = v / l
+                        val a0 = p + u * (r * 2.8f); val a1 = p + u * (r * 2.8f + 11.dp.toPx())
+                        drawLine(EMBER.copy(alpha = 0.85f * av), a0, a1, 2.dp.toPx(), StrokeCap.Round)
+                        val side = Offset(-u.y, u.x) * 3.5.dp.toPx()
+                        drawLine(EMBER.copy(alpha = 0.85f * av), a1, a1 - u * 4.dp.toPx() + side, 2.dp.toPx(), StrokeCap.Round)
+                        drawLine(EMBER.copy(alpha = 0.85f * av), a1, a1 - u * 4.dp.toPx() - side, 2.dp.toPx(), StrokeCap.Round)
+                    } }
+                    // Gift stars: a small dot circling them, ready to fly back to whoever links them.
+                    if (sky.gift[i] && !on) {
+                        val ang = t * 2.1f + i
+                        val gp = p + Offset(cos(ang), sin(ang) * 0.7f) * (r * 3.1f)
+                        drawCircle(Brush.radialGradient(listOf(TURQ.copy(alpha = 0.7f * av), Color.Transparent), gp, 7.dp.toPx()), 7.dp.toPx(), gp)
+                        drawCircle(TURQ.copy(alpha = av), 2.6.dp.toPx(), gp)
+                    }
+                    // Alignment marks: a double ring around each of the pair.
+                    if (sky.aligns.any { (pp, qq) -> (pp == i || qq == i) && !b.aligned(pp, qq) }) {
+                        drawCircle(LILAC.copy(alpha = 0.6f * av), r * 3.2f, p, style = Stroke(1.dp.toPx()))
+                        drawCircle(LILAC.copy(alpha = 0.35f * av), r * 3.9f, p, style = Stroke(1.dp.toPx()))
+                    }
+                    // Greek letters, for the order rule: the next one to light shines.
+                    if (sky.order[i] > 0 && !on) {
+                        val next = b.nextOrder() == sky.order[i]
+                        val g = SkyGreek.letter(s.greek)
+                        if (g.isNotEmpty()) {
+                            val st = TextStyle(color = (if (next) GOLD else CREAM).copy(alpha = (if (next) 0.95f else 0.55f) * av), fontSize = (if (next) 17 else 14).sp, fontWeight = FontWeight.Bold)
+                            val lay = tm.measure(g, st)
+                            drawText(lay, topLeft = p + Offset(-r * 2.6f - lay.size.width, -r * 2.6f - lay.size.height / 2f))
                         }
                     }
                 }
+            }
+
+            // The planet: it sits on one star and moves along its path after every link.
+            if (sky.planet.isNotEmpty() && !solved) {
+                val tr = sky.planet
+                val at = tr[b.t % tr.size]
+                val from = if (b.t > 0) tr[(b.t - 1) % tr.size] else at
+                val u = FastOutSlowInEasing.transform(((now - moveAt) / 600f).coerceIn(0f, 1f))
+                val pp = proj[from] + (proj[at] - proj[from]) * u + Offset(0f, -sin(u * PI.toFloat()) * 18.dp.toPx())
+                planetBody(pp, 11.dp.toPx() * depth[at].pow(0.8f), a, t)
+                // A faint mark where it goes next.
+                val nx = proj[tr[(b.t + 1) % tr.size]]
+                drawCircle(PLANET_A.copy(alpha = 0.35f * a), 4.dp.toPx(), nx, style = Stroke(1.2.dp.toPx()))
             }
             if (flash.value > 0f) drawRect(GOLD.copy(alpha = 0.22f * flash.value))
         }
 
         // Top: the rule for this circle, or the constellation's name once it is whole.
-        if (!solved) Column(Modifier.align(Alignment.TopCenter).padding(top = 14.dp, start = 72.dp, end = 72.dp)
-            .background(KitInk, RoundedCornerShape(10.dp)).padding(horizontal = 14.dp, vertical = 8.dp),
+        if (!solved) Column(Modifier.align(Alignment.TopCenter).padding(top = 12.dp, start = 72.dp, end = 72.dp)
+            .onGloballyPositioned { cardBottom = it.boundsInParent().bottom }
+            .background(KitInk, RoundedCornerShape(10.dp)).padding(horizontal = 14.dp, vertical = 5.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
-            introFor(level).forEach { line ->
-                Text(rich(line), fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, lineHeight = 21.sp, textAlign = TextAlign.Center)
+            intro.forEach { line ->
+                Text(rich(line), fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 18.sp, textAlign = TextAlign.Center)
+            }
+            if (showGoal) Text(rich("→ Light every star!"), fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 18.sp, textAlign = TextAlign.Center)
+            if (chips.isNotEmpty() && teach == null) Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                chips.forEach { m -> RuleChip(m) { say(SkyRules.lines(m).joinToString(" ")); lastAct = now } }
             }
         }
+        // The card's badge: a new rule, or a hard sky.
+        val badge = if (teach != null) "New: " + SkyRules.name(teach) else if (sky.kind == SkyKind.CHALLENGE) "A hard sky" else null
+        if (!solved && badge != null) Text(badge, Modifier.align(Alignment.TopCenter).padding(top = 3.dp)
+            .background(if (teach != null) Color(0xFF0F3B39) else Color(0xFF3B2A0F), RoundedCornerShape(50))
+            .border(1.dp, (if (teach != null) TURQ else GOLD).copy(alpha = 0.6f), RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 1.dp),
+            color = if (teach != null) TURQ else GOLD, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 13.sp)
         if (solved) Column(Modifier.align(Alignment.TopCenter).padding(top = 22.dp).graphicsLayer {
             alpha = nameIn.value; translationY = (1f - nameIn.value) * 12.dp.toPx()
         }, horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(lv.title, style = TextStyle(color = Kit.Gold, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 36.sp, shadow = Kit.Shade))
-            Text(lv.about, style = TextStyle(color = Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, shadow = Kit.Shade))
+            Text(sky.title, style = TextStyle(color = Kit.Gold, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 36.sp, shadow = Kit.Shade))
+            Text(sky.about, style = TextStyle(color = Parch.Ink, fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, shadow = Kit.Shade))
         }
         // Lit stars counter: pops a little each time one lights.
         if (!solved) {
@@ -697,21 +827,24 @@ private fun StarPuzzle(level: Int, onClose: (() -> Unit)?, onSolved: () -> Unit,
         // Toast: why a link was refused, hints, the stuck note.
         toast?.let { (msg, t0) ->
             val age = now - t0
-            if (age < 3200 && !solved) {
-                val al = (if (age < 200) age / 200f else if (age > 2700) (3200 - age) / 500f else 1f).coerceIn(0f, 1f)
-                Text(rich(msg), Modifier.align(Alignment.BottomCenter).padding(bottom = 74.dp, start = 24.dp, end = 24.dp)
+            if (age < 3600 && !solved) {
+                val al = (if (age < 200) age / 200f else if (age > 3100) (3600 - age) / 500f else 1f).coerceIn(0f, 1f)
+                Text(rich(msg), Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp, start = 120.dp, end = 120.dp)
                     .graphicsLayer { alpha = al; translationY = (1f - al) * 10.dp.toPx() }
                     .background(KitInk, RoundedCornerShape(10.dp)).padding(horizontal = 14.dp, vertical = 8.dp),
                     fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, textAlign = TextAlign.Center)
             }
         }
-        // Bottom: Hint, Undo, Reset (Undo glows when the board can't be solved any more).
-        if (!solved) Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            KitButton("Hint", height = 44.dp, fontSize = 18) { lastAct = now; askHint() }
-            if (links.isNotEmpty()) KitButton("↶ Undo", height = 44.dp, fontSize = 18, glow = hintUndo) { undo() }
-            if (links.isNotEmpty()) KitButton("↺ Reset", height = 44.dp, fontSize = 18) {
-                links = emptyList(); Sfx.play(R.raw.sfx_click, 0.5f); lastAct = now
+        // Corners, clear of the sky: Hint bottom left; Undo and Reset bottom right (Undo glows when the board can't be
+        // solved any more).
+        if (!solved) PillButton("Hint", Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = 12.dp)) { lastAct = now; askHint() }
+        if (!solved && board.links.isNotEmpty()) Column(Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.End) {
+            PillButton("↺ Reset") {
+                board = SkyBoard.start(sky); hint = null; hintUndo = false; moveAt = now
+                Sfx.play(R.raw.sfx_click, 0.5f); lastAct = now
             }
+            PillButton("↶ Undo", glow = hintUndo) { undo() }
         }
         if (onClose != null && !solved) Box(Modifier.align(Alignment.TopStart).padding(12.dp).size(48.dp).clip(CircleShape)
             .background(Color.Black.copy(alpha = 0.45f)).clickable { onClose() }, contentAlignment = Alignment.Center) {
@@ -719,3 +852,128 @@ private fun StarPuzzle(level: Int, onClose: (() -> Unit)?, onSolved: () -> Unit,
         }
     }
 }
+
+/** A small purple-and-gold button for the puzzle's corners (the kit's long bars would cover the sky). */
+@Composable
+private fun PillButton(text: String, modifier: Modifier = Modifier, glow: Boolean = false, onClick: () -> Unit) {
+    val src = remember { MutableInteractionSource() }
+    val pressed by src.collectIsPressedAsState()
+    val press by animateFloatAsState(if (pressed) 0.92f else 1f, spring(dampingRatio = 0.45f, stiffness = 700f), label = "pillPress")
+    val pulse = if (glow) rememberInfiniteTransition(label = "pill").animateFloat(0.35f, 1f,
+        infiniteRepeatable(tween(650), RepeatMode.Reverse), label = "pillGlow").value else 0f
+    Box(modifier.scale(press).height(40.dp).widthIn(min = 86.dp)
+        .background(Brush.verticalGradient(listOf(Color(0xFF41275F), Color(0xFF241538))), RoundedCornerShape(50))
+        .border((1.3f + 1.4f * pulse).dp, Kit.Gold.copy(alpha = 0.65f + 0.35f * pulse), RoundedCornerShape(50))
+        .clickable(interactionSource = src, indication = null, onClick = debounced(onClick, 250L))
+        .padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
+        Text(text, maxLines = 1, softWrap = false, style = TextStyle(color = if (pressed) Color.White else Kit.Gold,
+            fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp, shadow = Kit.Shade))
+    }
+}
+
+/** The stars a lesson is about (they pulse at the start). */
+private fun lessonStars(sky: Sky): Set<Int> {
+    val n = sky.n
+    return when (sky.teach) {
+        Mech.TWIN -> (0 until n).filter { sky.twin[it] >= 0 }
+        Mech.CRYSTAL -> (0 until n).filter { sky.isCrystal(it) }
+        Mech.BURST -> (0 until n).filter { sky.burst[it] != null }
+        Mech.EMERALD -> (0 until n).filter { sky.stars[it].col == SkyCol.E }
+        Mech.GIFT -> (0 until n).filter { sky.gift[it] }
+        Mech.BLINK -> (0 until n).filter { sky.blink[it] >= 0 }
+        Mech.PLANET -> sky.planet.toList().take(1)
+        Mech.ORDER -> (0 until n).filter { sky.order[it] == 1 }
+        Mech.ALIGN -> sky.aligns.flatMap { listOf(it.first, it.second) }
+        Mech.DOUBLE -> (0 until n).filter { sky.stars[it].need > 1 }
+        Mech.SOURCES -> (0 until n).filter { sky.stars[it].src }
+        Mech.WHITE -> (0 until n).filter { sky.stars[it].col == SkyCol.W && !sky.stars[it].src }
+        else -> emptyList()
+    }.toSet()
+}
+
+/** A rule's chip under the call to action: a small drawn sign and its name. Tap it to read the rule again. */
+@Composable
+private fun RuleChip(m: Mech, onTap: () -> Unit) {
+    Row(Modifier.clip(RoundedCornerShape(50)).border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(50))
+        .background(Color.White.copy(alpha = 0.06f)).clickable { onTap() }.padding(horizontal = 8.dp, vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Canvas(Modifier.size(14.dp)) { ruleIcon(m, center, size.minDimension / 2f) }
+        Spacer(Modifier.width(4.dp))
+        Text(SkyRules.name(m), color = CREAM, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+    }
+}
+
+private fun DrawScope.ruleIcon(m: Mech, c: Offset, r: Float) {
+    val w = r * 0.22f
+    when (m) {
+        Mech.COLOUR, Mech.WHITE -> { drawArc(GOLD, 90f, 180f, true, c - Offset(r, r), Size(r * 2, r * 2)); drawArc(BLUE, -90f, 180f, true, c - Offset(r, r), Size(r * 2, r * 2)) }
+        Mech.DOUBLE -> { drawCircle(CREAM, r * 0.55f, c, style = Stroke(w)); drawCircle(CREAM, r * 0.95f, c, style = Stroke(w)) }
+        Mech.SOURCES -> { drawCircle(CREAM, r * 0.4f, c - Offset(r * 0.5f, 0f)); drawCircle(CREAM, r * 0.4f, c + Offset(r * 0.5f, 0f)) }
+        Mech.TWIN -> { drawCircle(LILAC, r * 0.45f, c - Offset(r * 0.42f, 0f), style = Stroke(w)); drawCircle(LILAC, r * 0.45f, c + Offset(r * 0.42f, 0f), style = Stroke(w)) }
+        Mech.CRYSTAL -> redCrystal(c, r * 0.95f, 1f, 0f)
+        Mech.BURST -> { drawCircle(EMBER, r * 0.3f, c); for (q in 0 until 3) { val ang = -PI.toFloat() / 2 + q * 2.094f; drawLine(EMBER, c + Offset(cos(ang), sin(ang)) * (r * 0.5f), c + Offset(cos(ang), sin(ang)) * r, w, StrokeCap.Round) } }
+        Mech.EMERALD -> { drawCircle(EMERALD, r * 0.45f, c); drawArc(GOLD, 90f, 180f, false, c - Offset(r * 0.85f, r * 0.85f), Size(r * 1.7f, r * 1.7f), style = Stroke(w)); drawArc(BLUE, -90f, 180f, false, c - Offset(r * 0.85f, r * 0.85f), Size(r * 1.7f, r * 1.7f), style = Stroke(w)) }
+        Mech.GIFT -> { drawCircle(CREAM, r * 0.35f, c); drawCircle(TURQ, r * 0.22f, c + Offset(r * 0.7f, -r * 0.45f)) }
+        Mech.BLINK -> { drawCircle(CREAM, r * 0.4f, c - Offset(r * 0.45f, 0f)); drawCircle(CREAM.copy(alpha = 0.3f), r * 0.4f, c + Offset(r * 0.45f, 0f)) }
+        Mech.PLANET -> planetBody(c, r * 0.7f, 1f, 0f)
+        Mech.ORDER -> { drawCircle(GOLD, r * 0.25f, c - Offset(r * 0.6f, 0f)); drawCircle(GOLD.copy(alpha = 0.6f), r * 0.25f, c); drawCircle(GOLD.copy(alpha = 0.3f), r * 0.25f, c + Offset(r * 0.6f, 0f)) }
+        Mech.NEBULA -> { drawCircle(LILAC.copy(alpha = 0.6f), r * 0.6f, c - Offset(r * 0.3f, 0f)); drawCircle(TURQ.copy(alpha = 0.45f), r * 0.55f, c + Offset(r * 0.3f, r * 0.1f)) }
+        Mech.COMET -> { drawCircle(TURQ, r * 0.32f, c + Offset(r * 0.45f, -r * 0.3f)); for (q in 1..3) drawCircle(TURQ.copy(alpha = 0.6f - q * 0.15f), r * (0.32f - q * 0.06f), c + Offset(r * 0.45f - q * r * 0.35f, -r * 0.3f + q * r * 0.25f)) }
+        Mech.ALIGN -> { drawCircle(LILAC, r * 0.5f, c, style = Stroke(w)); drawCircle(LILAC, r * 0.9f, c, style = Stroke(w * 0.7f)); drawCircle(CREAM, r * 0.2f, c) }
+        else -> drawCircle(CREAM, r * 0.4f, c)
+    }
+}
+
+/** A red crystal: a faceted gem with a slow inner glow. */
+private fun DrawScope.redCrystal(c: Offset, r: Float, alpha: Float, t: Float) {
+    if (alpha <= 0f) return
+    val glow = 0.6f + 0.4f * sin(t * 2.3f)
+    drawCircle(Brush.radialGradient(listOf(RUBY.copy(alpha = 0.45f * glow * alpha), Color.Transparent), c, r * 2.4f), r * 2.4f, c)
+    val pts = listOf(Offset(0f, -1f), Offset(0.62f, -0.38f), Offset(0.5f, 0.55f), Offset(0f, 1f), Offset(-0.5f, 0.55f), Offset(-0.62f, -0.38f)).map { c + it * r }
+    val path = Path().apply { moveTo(pts[0].x, pts[0].y); pts.drop(1).forEach { lineTo(it.x, it.y) }; close() }
+    drawPath(path, Brush.linearGradient(listOf(Color(0xFFFF8A8F).copy(alpha = alpha), Color(0xFFB0102A).copy(alpha = alpha), Color(0xFF5A0414).copy(alpha = alpha)), pts[5], pts[2]))
+    // Facets: lines from a point near the top to the corners.
+    val core = c + Offset(-0.1f * r, -0.25f * r)
+    pts.forEach { drawLine(Color(0xFFFFC7C9).copy(alpha = 0.35f * alpha), core, it, r * 0.06f) }
+    drawPath(path, Color(0xFFFFD0D2).copy(alpha = 0.55f * alpha), style = Stroke(r * 0.08f))
+}
+
+/** A little ringed planet. */
+private fun DrawScope.planetBody(c: Offset, r: Float, alpha: Float, t: Float) {
+    if (alpha <= 0f) return
+    drawCircle(Brush.radialGradient(listOf(PLANET_A.copy(alpha = 0.35f * alpha), Color.Transparent), c, r * 2.6f), r * 2.6f, c)
+    rotate(-18f, c) {
+        drawArc(Color(0xFFFFE2B8).copy(alpha = 0.55f * alpha), 180f, 180f, false, c - Offset(r * 1.9f, r * 0.55f), Size(r * 3.8f, r * 1.1f), style = Stroke(r * 0.16f))
+        drawCircle(Brush.radialGradient(listOf(Color(0xFFFFE3B3).copy(alpha = alpha), PLANET_A.copy(alpha = alpha), PLANET_B.copy(alpha = alpha)), c - Offset(r * 0.35f, r * 0.35f), r * 1.4f), r, c)
+        // Bands.
+        for (q in -1..1) drawLine(PLANET_B.copy(alpha = 0.35f * alpha), c + Offset(-r * 0.92f * cos(q * 0.45f), q * r * 0.38f), c + Offset(r * 0.92f * cos(q * 0.45f), q * r * 0.38f), r * 0.12f)
+        drawArc(Color(0xFFFFE2B8).copy(alpha = 0.8f * alpha), 0f, 180f, false, c - Offset(r * 1.9f, r * 0.55f), Size(r * 3.8f, r * 1.1f), style = Stroke(r * 0.16f))
+    }
+}
+
+/** A nebula's cloud over a hidden star: soft overlapping glows, drifting slowly. */
+private fun DrawScope.nebulaCloud(c: Offset, r: Float, alpha: Float, t: Float, seed: Int) {
+    if (alpha <= 0f) return
+    for (q in 0 until 5) {
+        val ang = seed * 1.7f + q * 1.26f + t * 0.12f * (if (q % 2 == 0) 1f else -1f)
+        val off = Offset(cos(ang), sin(ang) * 0.6f) * (r * 0.32f)
+        val col = if (q % 2 == 0) Color(0xFF8E6BFF) else Color(0xFF3FB8C9)
+        val rr = r * (0.55f + 0.12f * q)
+        drawCircle(Brush.radialGradient(listOf(col.copy(alpha = 0.30f * alpha), col.copy(alpha = 0.10f * alpha), Color.Transparent), c + off, rr), rr, c + off)
+    }
+}
+
+/** A small red shard of a broken crystal. */
+private fun DrawScope.shard(c: Offset, r: Float, ang: Float, col: Color) {
+    if (r <= 0f) return
+    val p = Path().apply {
+        moveTo(c.x + cos(ang) * r, c.y + sin(ang) * r)
+        lineTo(c.x + cos(ang + 2.4f) * r * 0.5f, c.y + sin(ang + 2.4f) * r * 0.5f)
+        lineTo(c.x + cos(ang - 2.4f) * r * 0.5f, c.y + sin(ang - 2.4f) * r * 0.5f)
+        close()
+    }
+    drawPath(p, col)
+}
+
+/** Where the stars were last drawn, for the desktop test harness (tools/constellations) to drag between them. */
+object SkyProbe { @JvmField @Volatile var proj: Array<Offset>? = null }

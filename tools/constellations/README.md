@@ -1,0 +1,40 @@
+# Constellation puzzles
+
+Makes `app/src/main/assets/stars/skies.txt`, every star circle of the game: the story circles of the prologue, the main
+circle of each place, the side and hard skies of each town and the chest's lock.
+
+The game reads the file with `SkyBook` (`app/.../stars/Sky.kt`), and this tool is built on the same file, so the rules
+it checks are the game's own rules.
+
+## Run
+
+```
+cd tools/constellations
+gradle -q installDist
+build/install/gen/bin/gen                      # all puzzles, written to the game's assets
+build/install/gen/bin/gen /tmp/test.txt Ori,Leo  # only these constellations, to another file
+```
+
+All puzzles take 30 to 60 minutes on 4 cores. Each puzzle has a fixed seed (constellation, kind, stage), so a run gives
+the same file again.
+
+## How a puzzle is made
+
+1. The stars: the constellation's figure (its faintest stars dropped when the puzzle should be smaller), then field
+   stars around it, turned so they fill a wide screen.
+2. The plan: which stars are sources, twins, crystals and so on, for the rules of that stage (`SkyPlan.TEACH`), then
+   the links that light everything, then the colours and the timings (blinking, planet, Greek order) that make that plan
+   work.
+3. The checks: the solver proves it can be solved, and that each rule it teaches is needed (without it, the puzzle
+   breaks or gets much easier). Difficulty is the chance that random legal play wins; each stage has a target, and the
+   best of up to 18 good candidates is kept.
+
+The file's format is described at the top of `skies.txt` and in `SkyBook`.
+
+## Data
+
+- `data/layout.json`: the star charts, made by `prep/layout.py` from `data/raw.json`.
+- `data/raw.json`: stars and figure lines of the 88 constellations, made by `prep/prep.py` and `prep/prep_names.py`.
+- Sources (not kept here, put them in `data/dl/` to rebuild the two files): the HYG star database
+  (`hyg.csv`, github.com/astronexus/HYG-Database, CC BY-SA 4.0) and Stellarium's modern sky culture
+  (`stel_modern_index.json`, the figure lines, GPL).

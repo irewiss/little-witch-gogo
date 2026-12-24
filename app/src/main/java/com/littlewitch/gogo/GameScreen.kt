@@ -1577,7 +1577,12 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         }
 
         // ---- The rune mini-game covers everything (HUD included) while it is open; when the line closes, the circle wakes.
-        if (runeGame) CirclePuzzle(place.id, onClose = { runeGame = false }, onSolved = { runeGame = false; placeCrystals() })
+        // The place's own constellation, at the player's stage (Skies); the old shared puzzle only if it has none.
+        if (runeGame) {
+            val sky = remember(place.id) { Skies.forPlace(ctx, place.id, save) }
+            if (sky != null) StarCircle(sky, onClose = { runeGame = false }, onSolved = { runeGame = false; placeCrystals() })
+            else CirclePuzzle(place.id, onClose = { runeGame = false }, onSolved = { runeGame = false; placeCrystals() })
+        }
     }
     }
 }
