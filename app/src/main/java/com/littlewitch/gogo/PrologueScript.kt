@@ -344,7 +344,7 @@ object PrologueScript {
         g("Clear as water... Sharp... As a wand...", "gogo_27"),
         g("A part of me wants to stay here forever. The fire, and the smell of fresh bread.", "gogo_29"),
         g("And Dad... Dad is right there. I can just walk over and give him a hug.", "gogo_27"),
-        g("But... I have to go. I have to save them all. Or this will have been for nothing.", "gogo_26"),
+        g("But... I have to go. I have to save them all. Or all of this will have been for nothing.", "gogo_26"),
         PStep.Look(Cam(0.5f, 0.5f, 1.08f), 14000),  // slow move so the picture never sits still (Raphael)
         g("Dad said he had my back. So I'm going to the ceremony.", "gogo_26"),
         g("I'll see you there, Dad. And... I'll see _you_ too.", "gogo_27"),
@@ -364,10 +364,16 @@ object PrologueScript {
         PStep.Wait(1200),
         PStep.FadeIn(4500),
         g("I'm sorry you had to see all this. It's the after effects of the Red Crystal.", "gogo_08"),
-        // Still dizzy from the dream (Raphael 2026-12-20): one beat before she gets up.
+        // Getting up the way someone does after a long dream (Raphael 2026-12-24): crouched, dizzy, a sleepy stretch, then the name.
+        PStep.Stage("gogo_crouch", null),
+        PStep.Sfx(R.raw.kds_cloth, 0.5f),
+        n("Slowly, she pushes herself up from the floor. One hand stays flat on the stone, the other grips her knee."),
         PStep.Stage("gogo_31", null),
-        n("She presses a hand to her forehead and waits for the room to stop spinning."),
-        g("My name is Kokone, but everyone calls me Gogo.", "gogo_11"),
+        n("She stands, presses a hand to her forehead and waits for the room to stop spinning."),
+        PStep.Stage("gogo_stretch", null),
+        PStep.Sfx(R.raw.pro_sfx_breath, 0.6f),
+        n("She rubs her eye and yawns, stiff, as if she had slept for a very long time."),
+        g("My name is Kokone, but everyone calls me Gogo.", "gogo_30"),
         g("What's your name?", "gogo_11"),
         PStep.Name,
         // The name the player typed (Raphael); "Welcome to Nohan!" if there is none.
@@ -392,8 +398,11 @@ object PrologueScript {
         // Close-up of the sea-green crystal eye (Raphael 2026-12-20): soft crossfade in, glint, chime, tiny light motes, crossfade back.
         PStep.Stage(null, null),
         PStep.Bg("close_20", fadeMs = 900, eyeGlow = true),
-        PStep.Sfx(R.raw.sfx_found, 0.5f),
+        // A soft swell of his own magic-glow recording (Raphael, 2026-12-24: the old blip was wonky). About -30 LUFS as played,
+        // a little under the music (-25), fading in with the crossfade and out when the Atelier comes back. A seamless 7.5 s loop.
+        PStep.Loop("glow", R.raw.pro_loop_glow, 0.6f, 900),
         g("I think it's because of my eye..."),
+        PStep.Loop("glow", null, fadeMs = 900),
         PStep.Bg("atelier", fadeMs = 900, dim = 0.35f, ash = true),
         g("I'll tell you more about that later.", "gogo_11"),
         PStep.Choice("how", listOf("How did I end up here exactly?")),

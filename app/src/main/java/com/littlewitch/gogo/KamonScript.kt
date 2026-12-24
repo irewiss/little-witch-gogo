@@ -35,9 +35,11 @@ object KamonScript {
     /** How far her house is from Kamon, and the card in the middle of the way: change both together (Raphael hasn't confirmed the hour). */
     private const val WALK = "an hour"
     private const val HALFWAY = "Half an hour later"
-    /** [count] steps in the ash from [from] ms on, one every 540 ms, left and right a little different. A stand-in sound. */
+    /** [count] steps of her walk from [from] ms on: his recording of footsteps on a nature trail (Dragon Studio, Pixabay), slowed a little and
+     *  softened on top, played as one stretch so its natural rhythm stays (about 560 ms a step). It fades in softly, once the picture is black,
+     *  and out before the next picture. To swap it, replace res/raw/pro_walk_ash.ogg (6.9 s or longer) with real steps in ash or snow. */
     private fun footsteps(from: Int, count: Int): List<Cue> =
-        List(count) { i -> Cue.Hit(from + i * 540, R.raw.kds_land, if (i % 2 == 0) 0.16f else 0.12f, if (i % 2 == 0) 1.45f else 1.6f) }
+        listOf(Cue.Loop(from, "steps", R.raw.pro_walk_ash, 0.7f, 600), Cue.Loop(from + count * 560, "steps", null, fadeMs = 500))
     /** Her arm: the ice hits this long after it starts (its place in kds_ice.ogg), then the arm bursts with the glass. */
     private const val ICE = 1560
     private const val SHATTER = 2120
@@ -163,19 +165,21 @@ object KamonScript {
         PStep.Touch("Take her hand", 0.436f, 0.84f),
         // The teleport: the hum climbs, white, black, then the ground.
         PStep.Music(null, fadeMs = 900),
-        PStep.Reel(5600, listOf(
-            Cue.Hit(0, R.raw.sfx_found, 0.6f), Cue.Jolt(0, 0f, 1, 40, 120),
-            Cue.Hit(250, R.raw.kds_teleport, 0.8f),
-            Cue.Look(250, Cam(0.683f, 0.6f, 2.4f), 1650, Move.IN),
-            Cue.Quake(250, 5f, 1500), Cue.Shine(250, 1.6f, 1500),
-            Cue.Flash(1650, WHITE, 1f, 900),
-            Cue.Loop(1750, "cave", null, fadeMs = 60), Cue.Loop(1750, "hum", null, fadeMs = 60),
-            Cue.Quake(1800, 0f, 0), Cue.Black(1800, 1f, 350),
-            Cue.Shot(2700, "kamon_01", Cam(0.44f, 0.56f, 1.55f), Cam(0.47f, 0.54f, 1.12f), 1100),
-            Cue.Black(2700, 0f), Cue.Hit(2700, R.raw.kds_land, 0.9f), Cue.Jolt(2700, 16f, 700, 180, 230),
-            Cue.Loop(2900, "wind", R.raw.pro_amb_wind, WIND, 1500),
+        PStep.Reel(5950, listOf(
+            // Raphael 2026-12-24: the menu blip was silly. Her robe at the touch, his magic glow swelling under it and rising into the teleport
+            // (cloth about -25 LUFS as played, glow about -24, teleport about -14; the teleport comes 600 ms after the touch so the touch is heard).
+            Cue.Hit(0, R.raw.kds_cloth, 0.35f), Cue.Hit(0, R.raw.pro_sfx_glow_swell, 0.8f), Cue.Jolt(0, 0f, 1, 40, 120),
+            Cue.Hit(600, R.raw.kds_teleport, 0.8f),
+            Cue.Look(600, Cam(0.683f, 0.6f, 2.4f), 1650, Move.IN),
+            Cue.Quake(600, 5f, 1500), Cue.Shine(600, 1.6f, 1500),
+            Cue.Flash(2000, WHITE, 1f, 900),
+            Cue.Loop(2100, "cave", null, fadeMs = 60), Cue.Loop(2100, "hum", null, fadeMs = 60),
+            Cue.Quake(2150, 0f, 0), Cue.Black(2150, 1f, 350),
+            Cue.Shot(3050, "kamon_01", Cam(0.44f, 0.56f, 1.55f), Cam(0.47f, 0.54f, 1.12f), 1100),
+            Cue.Black(3050, 0f), Cue.Hit(3050, R.raw.kds_land, 0.9f), Cue.Jolt(3050, 16f, 700, 180, 230),
+            Cue.Loop(3250, "wind", R.raw.pro_amb_wind, WIND, 1500),
             // Raphael: about a second on the picture before the box covers her hand and boot.
-            Cue.Look(3900, Cam(0.5f, 0.52f, 1f), 5000))),
+            Cue.Look(4250, Cam(0.5f, 0.52f, 1f), 5000))),
 
         // ======================================================================== 3. Kamon (uneasy, 3)
         // She wants to show her village to a guest, and she wants to get through it quickly.
@@ -209,9 +213,13 @@ object KamonScript {
         n("There is something red in one of the doorways. It makes a soft crackling sound."),
         PStep.Wait(2500),
         PStep.Touch("Look closer", 0.7f, 0.42f),
-        PStep.Reel(1300, listOf(
-            Cue.Look(0, Cam(0.74f, 0.4f, 1.95f), 1100, Move.OUT),
-            Cue.Hit(150, R.raw.kds_scrape, 0.25f, 1.6f)), bars = false),
+        // The pitched-up scrape was the "musical buzz" (Raphael 2026-12-24). Now nothing tonal: the dread music fades out, and only the
+        // crystal's own crackle grows with the camera, cut dead by her shout.
+        PStep.Reel(1500, listOf(
+            Cue.Music(0, null, fadeMs = 600),
+            Cue.Look(0, Cam(0.74f, 0.4f, 1.95f), 1400, Move.OUT),
+            Cue.Loop(0, "grow", R.raw.pro_sfx_crackle_grow, 0.9f, 250),
+            Cue.Loop(1480, "grow", null, fadeMs = 30)), bars = false),
         shout("DON'T TOUCH IT!"),
         PStep.Look(Cam(0.55f, 0.46f, 1.1f), 2500),
         g("Sorry! I'm sorry. I didn't mean to shout."),
@@ -227,7 +235,7 @@ object KamonScript {
         PStep.Mark("The long walk"),
         PStep.Loop("tick", null, fadeMs = 2500),
         PStep.Loop("wind", R.raw.pro_amb_wind, WIND * 1.4f, 3000),
-        PStep.Reel(4600, listOf(Cue.Black(0, 1f, 900)) + footsteps(700, 7), bars = false),
+        PStep.Reel(4600, listOf(Cue.Black(0, 1f, 900)) + footsteps(1300, 5), bars = false),
         // RAPHAEL's two slides, as he sent them. The first starts on Kamon, tiny at the end of the road, and opens until Gogo is in it.
         PStep.Bg("kamon_07", fadeMs = 0, ash = true, cam = Cam(0.18f, 0.2f, 2.6f)),
         PStep.Reel(1800, listOf(Cue.Black(0, 0f, 1500)), bars = false),
@@ -243,10 +251,10 @@ object KamonScript {
         PStep.Choice("carry", listOf("Did he believe you?", "Can I pretend to be asleep too?")),
         PStep.If("carry", 0, g("Never. He carried me anyway.")),
         PStep.If("carry", 1, g("Only if I get to go first.")),
-        PStep.Reel(5000, listOf(Cue.Black(0, 1f, 1400)) + footsteps(900, 7), bars = false),
+        PStep.Reel(5000, listOf(Cue.Black(0, 1f, 1400)) + footsteps(900, 6), bars = false),
         // The second slide: from her boots up to her face. She is close to home now, and worried.
         PStep.Bg("kamon_08", fadeMs = 0, ash = true, cam = Cam(0.5f, 0.8f, 1.9f)),
-        PStep.Reel(5200, listOf(Cue.Black(0, 0f, 1500), Cue.Look(600, Cam(0.5f, 0.3f, 1.5f), 4600, Move.SOFT)) + footsteps(300, 8), bars = false),
+        PStep.Reel(5200, listOf(Cue.Black(0, 0f, 1500), Cue.Look(600, Cam(0.5f, 0.3f, 1.5f), 4600, Move.SOFT)) + footsteps(300, 7), bars = false),
         n("Gogo hasn't said anything for a long time. There's only the wind, and her boots in the ash."),
         PStep.Look(Cam(0.5f, 0.38f, 1.15f), 9000),
         PStep.Choice("silence", listOf("What are you thinking about?", "Are you all right?")),

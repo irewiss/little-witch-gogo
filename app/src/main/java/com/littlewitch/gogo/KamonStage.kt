@@ -85,7 +85,22 @@ private fun DrawScope.whole(img: ImageBitmap, alpha: Float = 1f, filter: ColorFi
 
 internal fun DrawScope.drawCam(imgs: List<ImageBitmap>, c: Cam, alpha: Float, filter: ColorFilter?) {
     val img = imgs.firstOrNull() ?: return
-    if (alpha > 0f) inPainting(img, c) { whole(img, alpha, filter) }
+    if (alpha <= 0f) return
+    if (imgs.size == 1) { inPainting(img, c) { whole(img, alpha, filter) }; return }
+    // A wide painting in tiles (the Atelier): the camera sees all of them side by side, as one painting.
+    val tw = imgs.sumOf { it.width }.toFloat()
+    val (o, k) = place(c, tw, img.height.toFloat(), size.width, size.height)
+    withTransform({ translate(o.x, o.y); scale(k, k, Offset.Zero) }) {
+        var x = 0
+        imgs.forEach { t -> drawImage(t, IntOffset.Zero, IntSize(t.width, t.height), IntOffset(x, 0), IntSize(t.width, t.height), alpha = alpha.coerceIn(0f, 1f), colorFilter = filter, filterQuality = FilterQuality.Medium); x += t.width }
+    }
+}
+
+/** Where a point of a painting in tiles (0..1 across all tiles together) lands under [drawCam]. */
+internal fun DrawScope.camPointOf(imgs: List<ImageBitmap>, c: Cam, x: Float, y: Float): Pair<Offset, Float> {
+    val tw = imgs.sumOf { it.width }.toFloat(); val ih = imgs.first().height.toFloat()
+    val (_, k) = place(c, tw, ih, size.width, size.height)
+    return camPoint(c, tw, ih, size.width, size.height, x, y) to k
 }
 
 /** Red light over a picture ([k] 0..1); with no red, [plain] as it is. */
