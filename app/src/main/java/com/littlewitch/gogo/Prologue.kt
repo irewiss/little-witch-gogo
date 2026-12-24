@@ -197,6 +197,29 @@ private val ProTurquoise = Color(0xFF7FF5E0)
 /** The portraits that breathe (Raphael: "don't do it on all portraits"). */
 private val LIVING = setOf("gogo_11", "gogo_12", "gogo_13", "gogo_27", "gogo_25", "gogo_01")
 
+/**
+ * Portraits that blink, with where the closed-eye picture goes: x, y, width, height in portrait pixels (blink_<name>.webp).
+ * The picture is the whole eye area of Raphael's closed-eye painting with soft edges; everything else stays the open portrait.
+ */
+private val BLINK_RECT = mapOf(
+    "gogo_11" to intArrayOf(278, 212, 170, 63), "gogo_12" to intArrayOf(269, 214, 176, 65), "gogo_13" to intArrayOf(263, 229, 173, 70),
+    "gogo_23" to intArrayOf(358, 248, 198, 92), "gogo_27" to intArrayOf(410, 219, 165, 59),
+)
+
+/**
+ * True while the eyes are closed at [now] ms. A blink is quick (eyes closed for 120 ms) and comes at irregular intervals,
+ * 0.4 to 2.4 s into every 3.2 s slot; about one in five is a double blink.
+ */
+private fun blinkClosed(now: Long, seed: Int): Boolean {
+    val slot = now / 3200L
+    var h = (slot + seed * 7919L) * 2654435761L
+    h = h xor (h ushr 15)
+    val start = 400L + (h and 0xFFFFL) % 2000L
+    val double = ((h ushr 20) and 0xFFL) % 5L == 0L
+    val u = now % 3200L - start
+    return u in 0L until 120L || (double && u - 340L in 0L until 120L)
+}
+
 // ------------------------------------------------------------------------------------------------ Audio
 
 /**
@@ -430,6 +453,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
     val dim = remember { Animatable(0f) }
     val drain = remember { Animatable(0f) }
     val faces = remember { mutableStateMapOf<String, ImageBitmap>() }
+    val lids = remember { mutableStateMapOf<String, ImageBitmap>() }
     var left by remember { mutableStateOf<String?>(null) }
     var right by remember { mutableStateOf<String?>(null) }
     val leftIn = remember { Animatable(0f) }
@@ -505,6 +529,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
     fun loadFace(name: String?) {
         if (name == null || faces.containsKey(name)) return
         scope.launch { withContext(Dispatchers.IO) { runCatching { loadAssetBitmap(ctx, "prologue/$name.webp") }.getOrNull() }?.let { faces[name] = it } }
+        if (name in BLINK_RECT) scope.launch { withContext(Dispatchers.IO) { runCatching { loadAssetBitmap(ctx, "prologue/blink_$name.webp") }.getOrNull() }?.let { lids[name] = it } }
     }
     /** A painting, decoded once and kept for a while (Kamon's only: the game's own wide paintings are too big to keep). */
     suspend fun picture(name: String): List<ImageBitmap> {
@@ -1130,14 +1155,19 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
             if (bgStyle.ash) drawAsh(now)
             if (bgStyle.sparks) drawSparks(now)
             if (bgStyle.eyeGlow) drawEyeGlow(now)
+            fun atelierCircleAt(imgs: List<ImageBitmap>, cam: CamMove?, t: Long): Pair<Offset, Float> =
+                if (cam != null && imgs.isNotEmpty()) camPointOf(imgs, cam.alive(t), 2330f / 4344f, 1185f / 1448f).let { (p, k) -> p to k }
+                else coverPoint(4344f, 1448f, size.width, size.height, 2330f, 1185f)
             if (Fx.ATELIER_CIRCLE_ASLEEP in bgStyle.fx) {
-                val (c, k) = coverPoint(4344f, 1448f, size.width, size.height, 2330f, 1185f)
+                val (c, k) = atelierCircleAt(bg, cc, now)
                 drawAtelierCircle(c, 690f * k, 140f * k, now, bgIn.value * (0.12f + 0.2f * (0.5f + 0.5f * sin(now / 1300f))))
             }
             if (Fx.ATELIER_CIRCLE in bgStyle.fx) {
-                val (c, k) = coverPoint(4344f, 1448f, size.width, size.height, 2330f, 1185f)
+                val (c, k) = atelierCircleAt(bg, cc, now)
                 drawAtelierCircle(c, 690f * k, 140f * k, now, bgIn.value)
             }
+            // The Atelier's circle follows the painting: under the slow camera moves, and on any screen shape.
+            // (It used to ignore the camera, so a ring stayed behind where the painting had moved away.)
             // The stage: Gogo on the left, the other speaker on the right; whoever is not speaking is a little darker.
             fun slot(name: String?, inA: Float, cx: Float, dimmed: Boolean, dx: Float, trip: Float = 0f) {
                 val f = name?.let { faces[it] } ?: return
@@ -1146,24 +1176,40 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                 // Sitting on the floor (gogo_08, gogo_09): framed from the hat to the waist, the waist on the bottom edge of the screen,
                 // in the left corner (Raphael, build 554: no legs, no faded sides).
                 val sitting = name == "gogo_08" || name == "gogo_09"
-                val hFrac = when (name) { "gogo_24" -> 0.98f; "gogo_08", "gogo_09" -> 0.84f; else -> 1.55f }
+                // The crouch (Raphael 2026-12-24) is shown whole, above the dialogue box, so her hand and knee can be seen.
+                val crouch = name == "gogo_crouch"
+                val hFrac = when (name) { "gogo_24" -> 0.98f; "gogo_08", "gogo_09" -> 0.84f; "gogo_crouch" -> 0.74f; else -> 1.55f }
                 val h = size.height * hFrac
                 val w = f.width * h / f.height
                 val slide = (1f - inA) * 30.dp.toPx() * (if (cx < 0.5f) -1f else 1f)
-                val x = if (sitting) -0.02f * w + dx * size.width + slide else cx * size.width - w / 2f + dx * size.width + slide
-                val y = if (sitting) size.height - h else if (whole && name != "gogo_26" && name != "gogo_27") size.height - h * (if (name == "gogo_24") 0.98f else 0.92f) else size.height * 0.04f
+                val x = if (sitting) 0.07f * size.width + dx * size.width + slide else cx * size.width - w / 2f + dx * size.width + slide
+                val y = if (sitting) size.height - h else if (crouch) size.height * 0.0f else if (whole && name != "gogo_26" && name != "gogo_27") size.height - h * (if (name == "gogo_24") 0.98f else 0.92f) else size.height * 0.04f
                 // Living portraits on a few standing Gogo poses only: a slow breath and a faint sway (no blink: that needs
                 // closed-eye art).
                 val alive = name in LIVING
-                val breath = if (alive) 1f + 0.006f * sin(now / 700f) else 1f
+                val breath = if (alive) 1f + 0.006f * sin(now / 700f) else if (sitting) 1f + 0.008f * sin(now / 1500f) else 1f
                 val sway = if (name == "gogo_31") sin(now / 1100f) * 5.dp.toPx() else if (alive) sin(now / 1900f) * 1.5.dp.toPx() else 0f
                 withTransform({
                     if (trip > 0f) { translate(0f, trip * trip * size.height * 1.15f); rotate(22f * trip, Offset(x + w / 2f, size.height)) }  // faster and faster
                     scale(1f, breath, Offset(x + w / 2f, y + h)); translate(sway, 0f)
                 }) {
                     drawImage(f, IntOffset.Zero, IntSize(f.width, f.height), IntOffset(x.roundToInt(), y.roundToInt()), IntSize(w.roundToInt(), h.roundToInt()),
-                        alpha = inA.coerceIn(0f, 1f), colorFilter = filterFor(drain.value, if (dimmed) 0.4f else 0f), filterQuality = FilterQuality.Medium)
+                        alpha = inA.coerceIn(0f, 1f), colorFilter = filterFor(drain.value, if (dimmed) 0.4f else if (sitting) 0.16f else 0f), filterQuality = FilterQuality.Medium)
+                    // The blink: her closed eyes over the open ones (same size and filter as the portrait, so they stay glued to it).
+                    val r = BLINK_RECT[name]
+                    if (r != null && trip == 0f) {
+                        val lid = if (blinkClosed(now, name!!.hashCode())) lids[name] else null
+                        if (lid != null) {
+                            val k = h / f.height
+                            drawImage(lid, IntOffset.Zero, IntSize(lid.width, lid.height),
+                                IntOffset((x + r[0] * k).roundToInt(), (y + r[1] * k).roundToInt()), IntSize((r[2] * k).roundToInt().coerceAtLeast(1), (r[3] * k).roundToInt().coerceAtLeast(1)),
+                                alpha = inA.coerceIn(0f, 1f), colorFilter = filterFor(drain.value, if (dimmed) 0.4f else 0f), filterQuality = FilterQuality.Medium)
+                        }
+                    }
                 }
+                // Lying in the dim Atelier (Raphael: the picture looked pasted on): the lower body sinks into the room's shadow
+                // and a slow, tired breath replaces the stillness, so she belongs to the floor she is on.
+                if (sitting) drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color(0xFF0B0612).copy(alpha = 0.55f * inA.coerceIn(0f, 1f))), startY = size.height - h * 0.45f, endY = size.height), Offset(0f, size.height - h * 0.45f), Size(w + x.coerceAtLeast(0f), h * 0.45f))
             }
             val gogoTalks = speaker == "Gogo"
             val otherTalks = speaker != null && speaker != "Gogo"
@@ -1205,7 +1251,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                     else camPoint(c.alive(now), img.width.toFloat(), img.height.toFloat(), w, h, t?.x ?: st!!.x, t?.y ?: st!!.y)
                 }) {
                     view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-                    if (st != null) { audio.sfx(R.raw.sfx_found, 0.5f); starsOpen = true } else advance()
+                    if (st != null) { audio.sfx(R.raw.pro_sfx_glow_tap, 0.9f); starsOpen = true } else advance()
                 }
             }
             is PStep.Hold -> {
