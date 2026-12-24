@@ -32,6 +32,9 @@ object KamonScript {
     private fun low(text: String) = PStep.Say(null, text, quiet = true)
 
     private const val WIND = 0.4f
+    /** Her arm: the ice hits this long after it starts (its place in kds_ice.ogg), then the arm bursts with the glass. */
+    private const val ICE = 1560
+    private const val SHATTER = 2120
     private const val RED = 0xFFFF2A3C
     private const val WHITE = 0xFFFFFFFF
     private const val BLUE = 0xFFA9D4FF
@@ -530,14 +533,21 @@ object KamonScript {
             Cue.Shine(4500, 0.9f, 2500))),
         g("I'm sorry, {name}."),
         g("I really wanted to show you around."),
-        PStep.Reel(9000, listOf(
-            Cue.Look(0, Cam(0.4f, 0.55f, 2.3f), 1700, Move.IN), Cue.Shine(0, 2.6f, 1700),
-            Cue.Hit(150, R.raw.kds_teleport, 0.8f, 0.9f), Cue.Quake(0, 6f, 1600),
-            // White. No sound at all.
-            Cue.Silence(1750), Cue.Quake(1750, 0f, 0),
-            Cue.Shot(1750, "fight_18", Cam(0.5f, 0.36f, 1f), Cam(0.46f, 0.35f, 1.08f), 5600, Move.LINEAR),
-            Cue.Jolt(1750, 0f, 1, 600, 255),
-            Cue.Black(6000, 1f, 1800))),
+        // Raphael, 2026-12-24: "use this ice impact noise just before the arm explosion slide. Then when it explodes the sound is glass
+        // shattering chandelier." The glass starts while the ice still sounds: nothing starts hard out of silence.
+        PStep.Reel(SHATTER + 7250, listOf<Cue>(
+            // The ice cracks while the camera goes down to the crystals in her arm (0.9 and 1.05 s in), then it hits.
+            Cue.Hit(0, R.raw.kds_ice, 1f), Cue.Look(0, Cam(0.4f, 0.55f, 2.3f), 1450, Move.SOFT), Cue.Shine(0, 1.4f, 1500), Cue.Quake(0, 5f, 1500),
+            Cue.Jolt(900, 3f, 160, 30, 100), Cue.Jolt(1060, 5f, 200, 40, 150),
+            Cue.Jolt(ICE, 14f, 560, 540, 235), Cue.Flash(ICE, WHITE, 0.5f, 450), Cue.Shine(ICE, 3f, 500), Cue.Quake(ICE, 9f, 100),
+            Cue.Look(ICE, Cam(0.4f, 0.56f, 2.8f), 540, Move.OUT),
+            // White. Only the glass, then no sound at all.
+            Cue.Shot(SHATTER, "fight_18", Cam(0.5f, 0.36f, 1f), Cam(0.46f, 0.35f, 1.08f), 5600, Move.LINEAR),
+            Cue.Hit(SHATTER, R.raw.kds_shatter, 1f), Cue.Loop(SHATTER, "wind", null, fadeMs = 60), Cue.Loop(SHATTER, "rumble", null, fadeMs = 60),
+            Cue.Quake(SHATTER, 0f, 0), Cue.Jolt(SHATTER, 10f, 700, 600, 255),
+            Cue.Black(SHATTER + 4250, 1f, 1800))
+            // The pieces of glass, fewer and weaker.
+            + listOf(660, 750, 860, 1000, 1180).mapIndexed { i, t -> Cue.Jolt(SHATTER + t, 0f, 1, 24, 130 - 22 * i) }),
 
         // ======================================================================== 11. She is dead (from silence)
         // Raphael, 2026-12-24: "She's dead. The player puts pressure on her wound. We make the player press on the screen for a long
