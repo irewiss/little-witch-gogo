@@ -141,15 +141,15 @@ private fun DevPanel(onClose: () -> Unit, onJump: (Dev.Jump) -> Unit) {
             Spacer(Modifier.height(6.dp))
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 DevHeading("Game")
-                DevGrid(listOf<Triple<String, Boolean, () -> Unit>>(
-                    Triple("Atelier: play now (skips the story)", false) { onJump(Dev.Jump.Atelier) },
-                    Triple("Ash scene", false) { onJump(Dev.Jump.Ash) },
-                    Triple("Title screen", false) { onJump(Dev.Jump.Title) },
+                DevGrid(listOf(
+                    DevItem("Atelier (skip the story)") { onJump(Dev.Jump.Atelier) },
+                    DevItem("Ash scene") { onJump(Dev.Jump.Ash) },
+                    DevItem("Title screen") { onJump(Dev.Jump.Title) },
                 ))
                 DevHeading("Prologue")
-                DevGrid(prologue.mapIndexed { i, (t, step) -> Triple("${i + 1}. $t", step == current) { onJump(Dev.Jump.Part(step)) } })
+                DevGrid(prologue.mapIndexed { i, (t, step) -> DevItem("${i + 1}. $t", step == current) { onJump(Dev.Jump.Part(step)) } })
                 DevHeading("Chapter 1: Kamon and the dragon")
-                DevGrid(kamon.mapIndexed { i, (t, step) -> Triple("${i + 1}. $t", step == current) { onJump(Dev.Jump.Part(step)) } })
+                DevGrid(kamon.mapIndexed { i, (t, step) -> DevItem("${i + 1}. $t", step == current) { onJump(Dev.Jump.Part(step)) } })
             }
         }
     }
@@ -160,13 +160,16 @@ private fun DevHeading(text: String) {
     Text(text, color = Kit.Gold, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp, modifier = Modifier.padding(top = 4.dp))
 }
 
-/** Three buttons a row. [items]: label, "the story is in this part now", action. */
+/** A button of the list. [here]: the story is in this part now. */
+private class DevItem(val label: String, val here: Boolean = false, val go: () -> Unit)
+
+/** Three buttons a row. */
 @Composable
-private fun DevGrid(items: List<Triple<String, Boolean, () -> Unit>>) {
+private fun DevGrid(items: List<DevItem>) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         items.chunked(3).forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                row.forEach { (label, here, go) -> DevButton(if (here) "▶ $label" else label, Modifier.weight(1f), lit = here, onClick = go) }
+                row.forEach { DevButton(if (it.here) "▶ ${it.label}" else it.label, Modifier.weight(1f), lit = it.here, onClick = it.go) }
                 repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
