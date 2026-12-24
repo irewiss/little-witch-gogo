@@ -16,8 +16,10 @@ import kotlin.random.Random
  * Raphael (2026-12-24) found the code-made nebula clouds ugly ("yellow horrible blob"), so the clouds are paintings now:
  * - [FAR]: a wide painted sky (3:1 is best, any landscape works). Drawn dark, so the puzzle stars stand out.
  * - [NEAR]: gas wisps painted on pure black, added as light in front of it, sliding at another depth when the sky turns.
- * Until those two files exist in assets/stars/, the title screen's own pictures stand in: his galaxy (galaxy_1) far, and
- * his nebula border (nebula_1, with a clear middle) near. Drop the new files in and they are used, no code change.
+ * The near wisps are cut into separate pieces (assets/stars/wisps/, wisps.txt: file|x|y|w|h|depth, made by
+ * project files gogo-demo/star-sky/split.py), each sliding at its own depth; the sides the painting cut are faded out.
+ * Each constellation starts on its own part of the wide sky. Without these files, the title screen's galaxy and nebula
+ * border stand in.
  *
  * Only soft glows and round dots (Raphael, 2026-12-20: no 4-point cross sparkles).
  */
@@ -28,13 +30,18 @@ object SkyArt {
     private const val NEAR_STANDIN = "title/vn/nebula_1.webp"
 
     /** [nearAdd]: the near picture is painted on black and is added as light; otherwise it has its own transparency. */
+    /** One piece of the wisps painting: where it sat in it (0..1) and how much it moves when the sky turns. */
+    class Wisp(val img: ImageBitmap, val x: Float, val y: Float, val w: Float, val h: Float, val par: Float)
+
     class Layers(
-        val far: ImageBitmap, val near: ImageBitmap?, val nearAdd: Boolean,
+        val far: ImageBitmap, val near: ImageBitmap?, val nearAdd: Boolean, val wisps: List<Wisp>,
+        /** 0..1: which part of the wide far sky this constellation starts on. */ val farAt: Float,
         val stars: List<List<Offset>>, val starCols: List<Color>, val starSize: List<Float>,
         val bright: List<FloatArray>,   // x, y, size, colour index
     )
 
-    @Volatile private var pics: Triple<ImageBitmap, ImageBitmap?, Boolean>? = null
+    private class Pics(val far: ImageBitmap, val near: ImageBitmap?, val nearAdd: Boolean, val wisps: List<Wisp>)
+    @Volatile private var pics: Pics? = null
     @Volatile private var last: Pair<String, Layers>? = null
 
     private fun load(ctx: Context, path: String): ImageBitmap? = try {
@@ -44,10 +51,16 @@ object SkyArt {
     /** Off the main thread: the pictures are decoded once, the star dust is made per constellation. */
     fun make(ctx: Context, key: String): Layers {
         last?.let { (k, l) -> if (k == key) return l }
-        val (far, near, add) = pics ?: run {
+        val pc = pics ?: run {
             val f = load(ctx, FAR) ?: load(ctx, FAR_STANDIN)!!
-            val own = load(ctx, NEAR)
-            Triple(f, own ?: load(ctx, NEAR_STANDIN), own != null).also { pics = it }
+            val wisps = try {
+                ctx.assets.open("stars/wisps/wisps.txt").bufferedReader().readLines().filter { it.isNotBlank() && !it.startsWith("#") }.mapNotNull { l ->
+                    val p = l.split('|')
+                    load(ctx, "stars/wisps/" + p[0])?.let { Wisp(it, p[1].toFloat(), p[2].toFloat(), p[3].toFloat(), p[4].toFloat(), p[5].toFloat()) }
+                }
+            } catch (e: Exception) { emptyList() }
+            val own = if (wisps.isEmpty()) load(ctx, NEAR) else null
+            Pics(f, if (wisps.isEmpty()) own ?: load(ctx, NEAR_STANDIN) else null, own != null, wisps).also { pics = it }
         }
         // Tiny stars, denser along a slanted band: one draw call per colour and size.
         val r = Random(key.hashCode())
@@ -66,7 +79,8 @@ object SkyArt {
             placed++
         }
         val bright = List(20) { floatArrayOf(r.nextFloat(), r.nextFloat(), 0.6f + r.nextFloat(), r.nextInt(cols.size).toFloat()) }
-        val layers = Layers(far, near, add, groups, List(groups.size) { cols[it % cols.size] }, List(groups.size) { sizes[it / cols.size] }, bright)
+        val farAt = Random(key.hashCode() * 7 + 3).nextFloat()
+        val layers = Layers(pc.far, pc.near, pc.nearAdd, pc.wisps, farAt, groups, List(groups.size) { cols[it % cols.size] }, List(groups.size) { sizes[it / cols.size] }, bright)
         last = key to layers
         return layers
     }

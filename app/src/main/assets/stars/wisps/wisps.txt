@@ -1,0 +1,6 @@
+# Raphael's gas wisps (2026-12-24), cut from one painting on black: file|x|y|w|h (0..1 of the 2172x724 painting)|depth (parallax)
+w0.webp|0.0000|0.0000|0.4052|0.6975|0.16
+w1.webp|0.6372|0.0000|0.3628|0.4434|0.12
+w2.webp|0.5336|0.0290|0.1257|0.2265|0.09
+w3.webp|0.5599|0.4075|0.4296|0.5925|0.19
+w4.webp|0.0732|0.6837|0.2634|0.3011|0.13

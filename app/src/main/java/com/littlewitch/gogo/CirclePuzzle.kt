@@ -619,10 +619,24 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
                         IntOffset((size.width / 2f - wPx / 2f + dx).toInt(), (size.height / 2f - hPx / 2f + dy).toInt()),
                         IntSize(wPx.toInt(), hPx.toInt()), alpha = alpha.coerceIn(0f, 1f), blendMode = mode, filterQuality = FilterQuality.Low)
                 }
-                // The far painting is kept dark so the puzzle's stars and lines stand out; it brightens with the payoff.
-                layer(L.far, 0.05f, ai * (0.34f + 0.10f * progress + 0.35f * payoff))
+                // The far painting: taller than the screen, wider still (3:1); each constellation starts on its own part of it.
+                // Kept a little dark so the puzzle's stars and lines stand out; it brightens with the payoff.
+                run {
+                    val img = L.far; val par = 0.05f
+                    val aspect = img.width / img.height.toFloat()
+                    val hPx = maxOf(size.height * 1.12f, size.width * (1f + 2f * par) / aspect)
+                    val wPx = hPx * aspect
+                    val margin = par * 0.9f * size.width
+                    val slack = (wPx - size.width - 2f * margin).coerceAtLeast(0f)
+                    val x0 = (size.width - wPx) / 2f + slack * (L.farAt - 0.5f) * 0.9f
+                    val dx = (yaw - 0.25f * sin(camT * 0.04f)) * par * size.width
+                    val dy = -pitch * par * size.height
+                    drawImage(img, IntOffset.Zero, IntSize(img.width, img.height),
+                        IntOffset((x0 + dx).toInt(), (size.height / 2f - hPx / 2f + dy).toInt()), IntSize(wPx.toInt(), hPx.toInt()),
+                        alpha = (ai * (0.62f + 0.12f * progress + 0.26f * payoff)).coerceIn(0f, 1f), filterQuality = FilterQuality.Low)
+                }
                 // A calm, darker middle where the constellation sits.
-                drawRect(Brush.radialGradient(listOf(Color(0xFF02030A).copy(alpha = 0.55f * ai * (1f - 0.6f * payoff)), Color.Transparent), c, min(size.width, size.height) * 0.75f))
+                drawRect(Brush.radialGradient(listOf(Color(0xFF02030A).copy(alpha = 0.5f * ai * (1f - 0.6f * payoff)), Color.Transparent), c, min(size.width, size.height) * 0.75f))
                 // Star dust: one draw call per colour and size; it twinkles group by group.
                 val dw = size.width * 1.2f; val dh = size.height * 1.2f
                 val cache = starPx[0] as? Pair<*, *>
@@ -644,7 +658,23 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
                         drawCircle(col.copy(alpha = 0.8f * tw * ai), bs[2] * 1.1.dp.toPx(), bp)
                     }
                 }
-                // Gas wisps in front, at the edges (the stand-in has a clear middle).
+                // Gas wisps in front, each piece at its own depth, added as light. They keep their place in the painting,
+                // spread over a frame a little bigger than the screen (cut sides land off screen, and are faded too).
+                if (L.wisps.isNotEmpty()) {
+                    val fw = size.width * 1.3f; val fh = size.height * 1.12f
+                    val sc = fw / 2172f
+                    val wa = (ai * (0.62f + 0.15f * progress + 0.3f * payoff)).coerceIn(0f, 1f)
+                    L.wisps.forEach { w ->
+                        val dx = (yaw - 0.25f * sin(camT * 0.04f)) * w.par * size.width
+                        val dy = -pitch * w.par * size.height
+                        val pw = w.img.width * sc; val ph = w.img.height * sc
+                        // Anchor: the piece's side nearest the frame's edge stays on that edge.
+                        val ax = (size.width - fw) / 2f + (if (w.x + w.w / 2f < 0.5f) w.x * fw else (w.x + w.w) * fw - pw)
+                        val ay = (size.height - fh) / 2f + (if (w.y + w.h / 2f < 0.5f) w.y * fh else (w.y + w.h) * fh - ph)
+                        drawImage(w.img, IntOffset.Zero, IntSize(w.img.width, w.img.height), IntOffset((ax + dx).toInt(), (ay + dy).toInt()),
+                            IntSize(pw.toInt(), ph.toInt()), alpha = wa, blendMode = BlendMode.Plus, filterQuality = FilterQuality.Low)
+                    }
+                }
                 L.near?.let { nb -> layer(nb, 0.14f, ai * (0.55f + 0.15f * progress + 0.3f * payoff), if (L.nearAdd) BlendMode.Plus else BlendMode.SrcOver) }
             }
             // Edges sink into the dark, so the eye stays on the constellation.
