@@ -12,7 +12,8 @@ const TUNE = [10, 12, 14, 12, 15, 14, 12, 10, 9, 10, 12, 14, 17, 15, 14, 12, 10,
 const G = {
   t: 0, rt: 0, slow: 1, slowTo: 1, freeze: 0, tweens: [], parts: [], gen: 0, on: false,
   async boot() {
-    if (!E.init($('cv'))) { $('lead').textContent = 'This sketch needs WebGL, and this browser has it turned off.'; $('load').hidden = true; return; }
+    const app = window.GogoApp; // there when the game opened this page as part of the story (AshActivity)
+    if (!E.init($('cv'))) { if (app) { app.done(); return; } $('lead').textContent = 'This sketch needs WebGL, and this browser has it turned off.'; $('load').hidden = true; return; }
     const names = ['clean', 'ash', ...Object.keys(SPR).map(k => 'g_' + k), 'dust_bunny', 'item_moonmint']; let n = 0; const img = {};
     await Promise.all(names.map(async k => { const i = new Image(); try { const b = await (await fetch('img/' + k + '.webp')).blob(); i.src = URL.createObjectURL(b); await i.decode(); img[k] = i; } catch (e) { console.error('image', k, e); } n++; $('load').style.setProperty('--p', n / names.length); }));
     for (const k in img) E.tex[k] = E.texture(img[k]);
@@ -20,6 +21,8 @@ const G = {
     this.reset(); addEventListener('resize', () => $('turn').hidden = innerWidth > innerHeight * 1.05); $('turn').hidden = innerWidth > innerHeight * 1.05;
     $('load').hidden = true; $('go').hidden = false; $('go').onclick = () => this.begin(); $('again').onclick = () => this.begin(); $('stay').onclick = () => this.roam(); $('redo').onclick = () => this.begin(); $('snd').onclick = () => { $('snd').textContent = Snd.toggle() ? 'Sound on' : 'Sound off'; }; $('vn').onclick = () => this.vnNext?.(); document.addEventListener('visibilitychange', () => { if (Snd.ctx) document.hidden ? Snd.ctx.suspend() : Snd.ctx.resume(); });
     this.input(); let prev = performance.now(), slowN = 0; const loop = now => { const dt = Math.min(.034, (now - prev) / 1000); if (!this.manual) { const ms = now - prev; if (ms > 25) slowN += ms > 100 ? 8 : 1; else slowN = Math.max(0, slowN - .5); if (slowN > 50 && E.q > (ms > 60 ? .2 : .5)) { E.q *= ms > 100 ? .6 : .8; slowN = 0; } this.step(dt); } prev = now; requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+    // In the story the scene opens by itself (the line before it is "...I'm listening."). Half a second under black first, so its first pictures don't stutter.
+    if (app) { document.addEventListener('pointerdown', () => Snd.start(), { once: true, capture: true }); setTimeout(() => this.begin(), 500); setTimeout(() => console.log('ash: sound ' + (Snd.ctx ? Snd.ctx.state : 'off')), 1500); }
   },
   reset() {
     this.gen++; this.tweens = []; this.parts = []; Ash.init(this.noise); const info = buildVillage(this.noise); if (!E.tex.mask) { E.tex.info = E.texture(info, { raw: 1 }); E.tex.mask = E.texture({ data: new Uint8Array(Ash.W * Ash.H * 4), w: Ash.W, h: Ash.H }, { raw: 1 }); } Ash.upload();

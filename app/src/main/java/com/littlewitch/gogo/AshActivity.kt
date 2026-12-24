@@ -42,7 +42,8 @@ class AshActivity : ComponentActivity() {
         }
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         web = WebView(this).apply {
-            setBackgroundColor(Color.rgb(13, 7, 20))
+            // In the story it follows a black screen, and the page opens the scene by itself (html.story in assets/ash).
+            setBackgroundColor(if (story) Color.BLACK else Color.rgb(13, 7, 20))
             overScrollMode = View.OVER_SCROLL_NEVER
             settings.javaScriptEnabled = true
             settings.mediaPlaybackRequiresUserGesture = false
