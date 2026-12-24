@@ -371,6 +371,11 @@ object Game {
     fun townRestored(save: Save, place: String): List<Loc> {
         val loc = World.locations.firstOrNull { l -> l.scenes.any { it.place.id == place } } ?: return emptyList()
         if (!World.restored(save, loc)) return emptyList()
+        return openAround(save, loc)
+    }
+
+    /** Opens the first place of every town joined to [loc] by a road. Returns the towns that just opened. */
+    private fun openAround(save: Save, loc: Loc): List<Loc> {
         val open = World.open(save)
         val opened = World.neighbours(loc).filter { it !in open }
         opened.forEach { n ->
@@ -379,6 +384,15 @@ object Game {
             if (n.reachAt != World.FAR && save.points < n.reachAt) save.points = n.reachAt
         }
         return opened
+    }
+
+    /**
+     * Saves from before the open map (2026-12-24), or a town restored while the game closed: every restored town has
+     * the towns around it open. The map plays their lines the next time it opens.
+     */
+    fun syncTowns(save: Save) {
+        if (save.tutorial < Tutorial.DONE) return
+        World.locations.filter { World.restored(save, it) }.forEach { openAround(save, it) }
     }
 
     // ---- Decoration spots.
