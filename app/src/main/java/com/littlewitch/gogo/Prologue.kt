@@ -643,7 +643,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
             grip = (grip + (if (holding) dt / 400f else -dt / 700f)).coerceIn(0f, 1f)
             val f = (done / s.ms).coerceIn(0f, 1f); held = s.from + (s.to - s.from) * f
             lifeLight(held, grip)
-            audio.now("hold", (if (spell) 0.3f else 0.5f) * held * grip)
+            audio.now("hold", (if (spell) 0.2f else 0.5f) * held * grip)
             if (spell && heldOnce) {
                 // His spell goes on when the finger is lifted. It steps back under each heartbeat and each ring. A ring comes just after a
                 // beat (her heart sounds for a third of a second), so neither hides the other.
@@ -652,7 +652,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                 }
                 near = (near + dt / 1200f).coerceAtMost(1f)
                 val under = maxOf(1f - (t - ringAt) / 900f, 1f - (t - beatAt) / 400f).coerceIn(0f, 1f)
-                audio.now("dark", near * (0.4f + 0.25f * f) * (1f - 0.5f * under))
+                audio.now("dark", near * (0.5f + 0.15f * f) * (1f - 0.5f * under))
             }
             if (!holding) continue
             if (s.last && !climbing && s.ms - done <= climb) { climbing = true; audio.set("rise", R.raw.pro_sfx_cut, 0.45f, 40, loop = false) }
