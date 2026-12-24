@@ -42,10 +42,11 @@ class MainActivity : ComponentActivity() {
      * The prologue moves the tutorial on to RUNES, so the test is "Atelier circle not done yet", not "tutorial at INTRO".
      */
     private fun startAshIfNeeded() {
-        val s = Save(this)
-        if (s.tutorial >= Tutorial.DONE || s.circleDone(Places.ATELIER.id) || s.ashDone || Prologue.up.value) return
-        startAsh()
+        if (ashNext() && !Prologue.up.value) startAsh()
     }
+
+    /** Whether the ash scene comes right after the opening story. */
+    private fun ashNext() = Save(this).let { it.tutorial < Tutorial.DONE && !it.circleDone(Places.ATELIER.id) && !it.ashDone }
 
     /** The ash scene, story version: it marks itself as played when it closes (see onResume). */
     private fun startAsh() {
@@ -124,7 +125,9 @@ class MainActivity : ComponentActivity() {
                     GameScreen(resumes.intValue, resumed.value && !title.value && !prologue && !ash, titleUp = title.value || prologue || ash)
                 }
                 // Under the title's fade-out the prologue starts from black: the game screen never shows first (Raphael).
-                if (prologue && title.value) androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black))
+                // The same black waits under the story's last picture when the ash scene comes next, which opens from black too.
+                val toAsh = androidx.compose.runtime.remember(prologue, storyKey.intValue) { ashNext() }
+                if (prologue && (title.value || toAsh)) androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black))
                 if (prologue && !title.value) androidx.compose.runtime.key(storyKey.intValue) {
                     PrologueScreen(foreground = resumed.value, from = devFrom.intValue) { devFrom.intValue = -1; Prologue.up.value = false; startAshIfNeeded() }
                 }

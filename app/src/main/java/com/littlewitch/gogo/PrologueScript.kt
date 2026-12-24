@@ -155,6 +155,8 @@ sealed class Cue {
     data class Blaze(override val at: Int, val ms: Int) : Cue()
     /** White light grows out of the lower right corner until it covers everything. */
     data class Flood(override val at: Int, val ms: Int) : Cue()
+    /** Gogo trips: her portrait tips over and drops out of the picture, and a cloud of ash rises where she lands ([TRIP_MS] later). */
+    data class Fall(override val at: Int) : Cue()
     /** Every sound stops dead. */
     data class Silence(override val at: Int) : Cue()
 }

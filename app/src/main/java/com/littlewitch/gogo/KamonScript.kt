@@ -915,10 +915,11 @@ object KamonScript {
         PStep.Choice("ready", listOf("You should sit down for this.", "Promise me you won't panic.")),
         PStep.If("ready", 0, g("No, no, I'm fine! Tell me.", "gogo_11")),
         PStep.If("ready", 1, g("I promise! Tell me.", "gogo_11")),
+        // She drops out of the picture, with the music. The ash scene opens on her, still on the ground.
+        PStep.Reel(1800, listOf(
+            Cue.Fall(0), Cue.Hit(0, R.raw.kds_cloth, 0.5f, 1.1f), Cue.Hit(TRIP_MS - 40, R.raw.kds_land, 0.45f, 1.2f), Cue.Jolt(TRIP_MS, 12f, 700, 200, 210),
+            Cue.Music(TRIP_MS, null, fadeMs = 200)), bars = false),
         PStep.Stage(null, null),
-        PStep.Reel(2300, listOf(
-            Cue.Hit(0, R.raw.kds_cloth, 0.5f, 1.1f), Cue.Hit(260, R.raw.kds_land, 0.45f, 1.2f), Cue.Jolt(260, 12f, 700, 200, 210),
-            Cue.Look(0, Cam(0.30f, 0.82f, 2.3f), 420, Move.IN), Cue.Music(260, null, fadeMs = 250)), bars = false),
         n("Gogo trips over a roof tile and lands flat in the ash."),
         slow("...I'm listening."),
     )

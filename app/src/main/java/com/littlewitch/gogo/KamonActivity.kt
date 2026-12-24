@@ -8,10 +8,14 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -70,16 +74,18 @@ class KamonActivity : ComponentActivity() {
     override fun onPause() { super.onPause(); resumed.value = false }
 }
 
-/** The list of the parts, two columns. */
+/** The list of the parts: three columns on a wide phone, two on a narrower one. It scrolls when it is taller than the screen. */
 @Composable
 internal fun KamonParts(onPick: (Int) -> Unit) {
-    Box(Modifier.fillMaxSize().background(Kit.Plum), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(7.dp)) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(Kit.Plum), contentAlignment = Alignment.Center) {
+        val columns = if (maxWidth >= 840.dp) 3 else 2
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(7.dp)) {
             Text("Kamon and the dragon", style = TextStyle(color = Kit.Gold, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 26.sp, shadow = Kit.Shade))
             Text("Pick where to start. It plays to the end from there.", style = TextStyle(color = Kit.Cream, fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 17.sp))
-            KamonScript.parts.withIndex().chunked(2).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    row.forEach { (i, part) -> KitButton("${i + 1}. ${part.first}", Modifier.width(290.dp), glow = i == 0) { onPick(part.second) } }
+            KamonScript.parts.withIndex().chunked(columns).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    row.forEach { (i, part) -> KitButton("${i + 1}. ${part.first}", Modifier.width(272.dp), glow = i == 0) { onPick(part.second) } }
                 }
             }
         }
