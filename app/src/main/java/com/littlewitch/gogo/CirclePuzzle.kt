@@ -240,6 +240,7 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
     val showAt = remember { LongArray(n) { -100_000L } }    // when a star hidden in the nebula appeared
     val beams = remember { ArrayList<Beam>() }
     val linkAt = remember { ArrayList<Long>() }              // when each link of the board was made (light runs along it)
+    val ctxA = LocalContext.current
     var art by remember { mutableStateOf<SkyArt.Layers?>(null) }   // the deep sky: nebula layers and star dust
     val artIn = remember { Animatable(0f) }
     val starPx = remember { arrayOfNulls<Any>(2) }          // star dust in px for the last canvas size
@@ -292,7 +293,7 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
 
     LaunchedEffect(Unit) { appear.animateTo(1f, tween(700, easing = FastOutSlowInEasing)) }
     LaunchedEffect(sky.con) {
-        art = withContext(Dispatchers.Default) { SkyArt.make(sky.con) }
+        art = withContext(Dispatchers.Default) { SkyArt.make(ctxA, sky.con) }
         artIn.animateTo(1f, tween(1100, easing = FastOutSlowInEasing))
     }
 
@@ -475,7 +476,7 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
     /** Where a drag may start: any lit star, or only the comet's head once the stroke has begun. */
     fun canStart(s: Int): Boolean { val b = board; val h = b.head(); return s >= 0 && b.lit(s) && (h < 0 || h == s) }
 
-    Box(Modifier.fillMaxSize().background(Color(0xFF040814).copy(alpha = 0.92f * appear.value * (1f - sink.value)))
+    Box(Modifier.fillMaxSize().background(Color(0xFF040814).copy(alpha = appear.value * (1f - sink.value)))   // opaque: nothing of the scene shows through
         .pointerInput(Unit) {
             detectTapGestures { p ->
                 if (solved) { hurry = true; return@detectTapGestures }
@@ -603,13 +604,14 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
             val payoff = if (!solved) 0f else ((since - 900) / 350f).coerceIn(0f, 1f) * (1f - 0.5f * ((since - 1250) / 1600f).coerceIn(0f, 1f))
             val skyFade = a * (1f - (sink.value * 1.6f).coerceAtMost(1f))
 
-            // Deep sky: far clouds, star dust, dark lanes, bright wisps, each layer moving a little more with the sway.
+            // Deep sky: a painted sky far away, star dust, painted gas wisps nearer, each moving a little more as the sky turns.
             art?.let { L ->
                 val ai = artIn.value * skyFade
-                val glow = 0.55f + 0.35f * progress + 0.5f * payoff
-                val wPx = (size.width * 1.4f).coerceAtLeast(size.height * 1.4f * 2f)   // room for a 0.9 rad turn at the nearest layer
-                val hPx = wPx / 2f
                 fun layer(img: androidx.compose.ui.graphics.ImageBitmap, par: Float, alpha: Float, mode: BlendMode = BlendMode.SrcOver) {
+                    // Covers the screen with room to slide: up to 0.9 rad of turn at this layer's depth.
+                    val aspect = img.width / img.height.toFloat()
+                    val wPx = maxOf(size.width * (1f + 1.8f * par), size.height * (1f + 1.8f * par) * aspect)
+                    val hPx = wPx / aspect
                     // Far layers move the way the far stars do when the sky turns; plus a slow idle drift, bounded.
                     val dx = (yaw - 0.25f * sin(camT * 0.04f)) * par * size.width
                     val dy = -pitch * par * size.height
@@ -617,29 +619,63 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
                         IntOffset((size.width / 2f - wPx / 2f + dx).toInt(), (size.height / 2f - hPx / 2f + dy).toInt()),
                         IntSize(wPx.toInt(), hPx.toInt()), alpha = alpha.coerceIn(0f, 1f), blendMode = mode, filterQuality = FilterQuality.Low)
                 }
-                layer(L.far, 0.03f, ai * glow)
+                // The far painting: taller than the screen, wider still (3:1); each constellation starts on its own part of it.
+                // Kept a little dark so the puzzle's stars and lines stand out; it brightens with the payoff.
+                run {
+                    val img = L.far; val par = 0.05f
+                    val aspect = img.width / img.height.toFloat()
+                    val hPx = maxOf(size.height * 1.12f, size.width * (1f + 2f * par) / aspect)
+                    val wPx = hPx * aspect
+                    val margin = par * 0.9f * size.width
+                    val slack = (wPx - size.width - 2f * margin).coerceAtLeast(0f)
+                    val x0 = (size.width - wPx) / 2f + slack * (L.farAt - 0.5f) * 0.9f
+                    val dx = (yaw - 0.25f * sin(camT * 0.04f)) * par * size.width
+                    val dy = -pitch * par * size.height
+                    drawImage(img, IntOffset.Zero, IntSize(img.width, img.height),
+                        IntOffset((x0 + dx).toInt(), (size.height / 2f - hPx / 2f + dy).toInt()), IntSize(wPx.toInt(), hPx.toInt()),
+                        alpha = (ai * (0.62f + 0.12f * progress + 0.26f * payoff)).coerceIn(0f, 1f), filterQuality = FilterQuality.Low)
+                }
+                // A calm, darker middle where the constellation sits.
+                drawRect(Brush.radialGradient(listOf(Color(0xFF02030A).copy(alpha = 0.5f * ai * (1f - 0.6f * payoff)), Color.Transparent), c, min(size.width, size.height) * 0.75f))
                 // Star dust: one draw call per colour and size; it twinkles group by group.
+                val dw = size.width * 1.2f; val dh = size.height * 1.2f
                 val cache = starPx[0] as? Pair<*, *>
                 @Suppress("UNCHECKED_CAST")
                 val pts = if (cache?.first == size) cache.second as List<List<Offset>> else
-                    L.stars.map { g -> g.map { o -> Offset(o.x * wPx, o.y * hPx) } }.also { starPx[0] = size to it }
-                translate(size.width / 2f - wPx / 2f + (yaw - 0.25f * sin(camT * 0.04f)) * 0.06f * size.width, size.height / 2f - hPx / 2f - pitch * 0.06f * size.height) {
+                    L.stars.map { g -> g.map { o -> Offset(o.x * dw, o.y * dh) } }.also { starPx[0] = size to it }
+                translate(size.width / 2f - dw / 2f + (yaw - 0.25f * sin(camT * 0.04f)) * 0.08f * size.width, size.height / 2f - dh / 2f - pitch * 0.08f * size.height) {
                     pts.forEachIndexed { gi, g ->
                         val tw = 0.65f + 0.35f * sin(t * (0.9f + gi * 0.23f) + gi * 1.7f)
-                        drawPoints(g, PointMode.Points, L.starCols[gi].copy(alpha = (0.55f * tw * ai).coerceIn(0f, 1f)),
+                        drawPoints(g, PointMode.Points, L.starCols[gi].copy(alpha = (0.45f * tw * ai).coerceIn(0f, 1f)),
                             strokeWidth = L.starSize[gi].dp.toPx(), cap = StrokeCap.Round)
                     }
                     L.bright.forEach { bs ->
-                        val bp = Offset(bs[0] * wPx, bs[1] * hPx)
+                        val bp = Offset(bs[0] * dw, bs[1] * dh)
                         val tw = 0.6f + 0.4f * sin(t * 1.3f + bs[0] * 40f)
-                        val rr = bs[2] * 7.dp.toPx()
+                        val rr = bs[2] * 6.dp.toPx()
                         val col = L.starCols[bs[3].toInt()]
-                        drawCircle(Brush.radialGradient(listOf(col.copy(alpha = 0.45f * tw * ai), Color.Transparent), bp, rr), rr, bp, blendMode = BlendMode.Plus)
-                        drawCircle(col.copy(alpha = 0.9f * tw * ai), bs[2] * 1.2.dp.toPx(), bp)
+                        drawCircle(Brush.radialGradient(listOf(col.copy(alpha = 0.35f * tw * ai), Color.Transparent), bp, rr), rr, bp, blendMode = BlendMode.Plus)
+                        drawCircle(col.copy(alpha = 0.8f * tw * ai), bs[2] * 1.1.dp.toPx(), bp)
                     }
                 }
-                layer(L.lanes, 0.07f, ai)
-                layer(L.wisps, 0.11f, ai * (0.55f + 0.25f * progress + 0.6f * payoff), BlendMode.Plus)
+                // Gas wisps in front, each piece at its own depth, added as light. They keep their place in the painting,
+                // spread over a frame a little bigger than the screen (cut sides land off screen, and are faded too).
+                if (L.wisps.isNotEmpty()) {
+                    val fw = size.width * 1.3f; val fh = size.height * 1.12f
+                    val sc = fw / 2172f
+                    val wa = (ai * (0.62f + 0.15f * progress + 0.3f * payoff)).coerceIn(0f, 1f)
+                    L.wisps.forEach { w ->
+                        val dx = (yaw - 0.25f * sin(camT * 0.04f)) * w.par * size.width
+                        val dy = -pitch * w.par * size.height
+                        val pw = w.img.width * sc; val ph = w.img.height * sc
+                        // Anchor: the piece's side nearest the frame's edge stays on that edge.
+                        val ax = (size.width - fw) / 2f + (if (w.x + w.w / 2f < 0.5f) w.x * fw else (w.x + w.w) * fw - pw)
+                        val ay = (size.height - fh) / 2f + (if (w.y + w.h / 2f < 0.5f) w.y * fh else (w.y + w.h) * fh - ph)
+                        drawImage(w.img, IntOffset.Zero, IntSize(w.img.width, w.img.height), IntOffset((ax + dx).toInt(), (ay + dy).toInt()),
+                            IntSize(pw.toInt(), ph.toInt()), alpha = wa, blendMode = BlendMode.Plus, filterQuality = FilterQuality.Low)
+                    }
+                }
+                L.near?.let { nb -> layer(nb, 0.14f, ai * (0.55f + 0.15f * progress + 0.3f * payoff), if (L.nearAdd) BlendMode.Plus else BlendMode.SrcOver) }
             }
             // Edges sink into the dark, so the eye stays on the constellation.
             drawRect(Brush.radialGradient(listOf(Color.Transparent, Color(0xFF02030A).copy(alpha = 0.65f * skyFade)), c, size.width * 0.62f))

@@ -134,6 +134,17 @@ private fun DevPanel(onClose: () -> Unit, onJump: (Dev.Jump) -> Unit) {
     var puzzle by remember { mutableStateOf<Sky?>(null) }   // a star puzzle opened from the list
     var demo by remember { mutableStateOf(false) }
     var firstCircle by remember { mutableStateOf(false) }     // the game's first circle, with its turning lesson
+    var tour by remember { mutableStateOf(false) }            // several skies one after another, then a solve (for checks)
+    androidx.compose.runtime.LaunchedEffect(tour) {
+        if (!tour) return@LaunchedEffect
+        val book = Skies.book(ctx); val es = book.entries()
+        fun teach(code: String) = es.firstOrNull { it.line.split('|').getOrNull(4) == code }?.let { book.build(it) }
+        firstCircle = true; kotlinx.coroutines.delay(9000); firstCircle = false
+        for (s in listOfNotNull(teach("dead"), teach("crys"), teach("planet"), es.firstOrNull { it.kind == SkyKind.CHALLENGE }?.let { book.build(it) })) {
+            demo = false; puzzle = s; kotlinx.coroutines.delay(7000); puzzle = null; kotlinx.coroutines.delay(400)
+        }
+        demo = true; puzzle = Skies.chest(ctx); tour = false
+    }
     // Blocks every touch to the screen under it; a tap on the dark outside the list does nothing.
     Box(Modifier.fillMaxSize().background(Color(0xF0140A1E)).pointerInput(Unit) { detectTapGestures { } }) {
         Column(Modifier.fillMaxSize().safe().padding(horizontal = 16.dp, vertical = 10.dp)) {
@@ -157,7 +168,7 @@ private fun DevPanel(onClose: () -> Unit, onJump: (Dev.Jump) -> Unit) {
                     DevItem("Lock the magic chest again") { Save(ctx).p.edit().putBoolean("g_chestlock", false).apply(); onClose() },
                 ))
                 DevHeading("Star puzzles: the first puzzle of each rule (nothing is saved)")
-                DevGrid(listOf(DevItem("0. Turning the sky (the game's first circle)") { firstCircle = true }) + puzzleItems(ctx) { sky, d -> demo = d; puzzle = sky })
+                DevGrid(listOf(DevItem("0. Turning the sky (the game's first circle)") { firstCircle = true }, DevItem("Tour of skies (for checks)") { tour = true }) + puzzleItems(ctx) { sky, d -> demo = d; puzzle = sky })
                 DevHeading("Critter rescue (the towns' mini-game, Rescue.kt)")
                 DevGrid(rescueItems(ctx, onClose))
                 DevHeading("Prologue")
