@@ -1,0 +1,1218 @@
+# ============================================================
+# TOWN QUESTS (2026-12-24). Same format as gogo.txt: you can change any line here.
+#
+# Every town has a short chain of quests. A light appears in the place once its magic circle is awake.
+# A tap on the light plays the block <quest>_intro, then the constellation (or the critter rescue),
+# then <quest>_done. <quest>_title is the name in the Quests list.
+#   s1, s2  story quests: a local story and one of the town's small constellations
+#   r       the critter rescue (every town but Kamon)
+#   h       the town's hard constellation: optional, bigger rewards
+# Faces: happy, sad, scared, surprised, thinking, cheeky
+# ============================================================
+
+# ---------- KAMOUHNARIMON (Kamon) ----------
+=== q9s1_title
+The fox cub in the cave
+=== q9s1_intro
+(surprised)
+Look at the ash by the entrance. Those are tiny paw prints, and they all go into the cave.
+(thinking)
+I can hear something crying at the back. It's very high and very small.
+(sad)
+A fox cub is shut in behind the old storeroom door. Its mother is pacing outside. She won't leave without it.
+(thinking)
+The keepers of the cave carved a little fox on that door. Its runes are asleep.
+? Let's open it.
+- Yes! If we draw the Little Fox on its runes, the door should wake up.
+? Is the cub hurt?
+- I don't think so. It's just scared, and very loud for something so small.
+(happy)
+Draw the Little Fox for me, please.
+=== q9s1_done
+(happy)
+The door is open! The cub ran straight out to its mother. She picked it up by the neck and walked off.
+(cheeky)
+She didn't even look back at us. Foxes are like that. I still think she was grateful.
+
+=== q9s2_title
+The tea house storeroom
+=== q9s2_intro
+(happy)
+This was the best tea house in Kamon. I used to sweep the garden here, and they paid me in tea.
+(thinking)
+The storeroom behind it is still locked. There's an arrow carved on the lock, with runes all around it.
+(cheeky)
+If the jars inside are still sealed, the tea leaves could be fine. Ash can't get into a sealed jar.
+? You really want that tea.
+- I really, really do. Is that so bad?
+? Let's open it.
+- I knew you'd understand!
+(happy)
+Draw the Arrow on the lock, please.
+=== q9s2_done
+(surprised)
+It opened! The jars are all here, and they still smell green and sweet.
+(happy)
+I'm taking only one jar. When everyone wakes up, I'll pay them back. I promise.
+
+=== q9h_title
+The Dragon on the ceiling
+=== q9h_intro
+(thinking)
+The Observatory's ceiling had a map of the whole sky. Half of it fell in the eruption, but the Dragon is still up there.
+(sad)
+After what happened with that dragon, I didn't want to see another one for a very long time.
+(happy)
+But this one is made of stars, and it's one of the hardest in the sky. Do you want to try it?
+=== q9h_done
+(surprised)
+The whole Dragon is shining on the ceiling! I never managed that alone, not even once.
+(happy)
+This is a dragon I'll be happy to remember.
+
+# ---------- MOUHTSUE ----------
+=== q8s1_title
+The little stone lion
+=== q8s1_intro
+(surprised)
+There's a stone lion cub at the start of the path, half hidden under the leaves. It's so small next to the big lion.
+(thinking)
+Every lantern in the grove has runes on its post, and the runes all lead back to the little lion.
+(happy)
+I think it lit the whole path at night, so people could walk home from the temple.
+? Let's light the path.
+- Yes! Then the critters here won't have to walk in the dark.
+? Why the small one?
+- Maybe the big one guards the grove, and the small one keeps people company on the way home.
+(happy)
+Draw the Little Lion, please.
+=== q8s1_done
+(happy)
+Look at the lanterns! They're coming on one after the other, all the way down the path.
+(happy)
+Something small is already following the lights. I think the grove missed them.
+
+=== q8s2_title
+The hunter's dogs
+=== q8s2_intro
+(sad)
+Someone lived in these ruins. He's still sitting by the door, all in crystal, with his boots on.
+(sad)
+Two dogs are sleeping at his feet. They're thin, but they're alive. I think they never left him.
+(thinking)
+Their water bowl is carved with the Hunting Dogs, and it's empty. Its runes used to fill it from the ley line.
+? We have to help them.
+- We will. I can't wake him, but I can wake his bowl.
+? Will they let us near?
+- They're too tired to bark at us. That makes me even sadder.
+(thinking)
+Draw the Hunting Dogs on the bowl, please.
+=== q8s2_done
+(happy)
+Water! The bowl is filling up, and it's clean and fresh. They're both drinking.
+(happy)
+The big one wagged its tail at you. I'll leave food here every time we pass. They can keep guarding him.
+
+=== q8r_title
+The critters of the grove
+=== q8r_intro
+(surprised)
+Shh. Listen. Something is shaking in the bushes, all around the grove.
+(thinking)
+The critters here are so scared of the red crystal that they hide from everything. Let's calm them with my ley light.
+
+=== q8h_title
+The Water Snake of the library
+=== q8h_intro
+(thinking)
+The reading room's ceiling is painted with the biggest constellation of all, the Water Snake. It goes from wall to wall.
+(scared)
+A snake made of water. Of course it is.
+(happy)
+It's a very hard one. If we draw all of it, the whole room should light up for reading again.
+=== q8h_done
+(surprised)
+The whole library is glowing! I can read the backs of the books from here.
+(happy)
+I take back what I said about the snake. It's lovely.
+
+# ---------- FUKUYAMOUH ----------
+=== q11s1_title
+The players' pony
+=== q11s1_intro
+(happy)
+This caravan belonged to a family of travelling players. Their posters are still inside, all about a dancing pony.
+(sad)
+The pony is alone in the field behind it. She comes to the window every day, looking for them.
+(thinking)
+Her harness has the Little Horse carved on the buckle. It's a charm to keep her warm on the road.
+? Can we wake the charm?
+- I think so. Then the nights won't be so cold for her.
+? Poor pony.
+- I know. She keeps looking at the door.
+(happy)
+Draw the Little Horse, please.
+=== q11s1_done
+(happy)
+The buckle is warm! She stopped shivering, and she just pushed her nose into my hand.
+(cheeky)
+Now she's trying to eat my hat. I think that means she likes us.
+
+=== q11s2_title
+The silent wind chimes
+=== q11s2_intro
+(thinking)
+Do you hear that? Nothing. A sky garden should be full of wind chimes, and these have all stopped.
+(thinking)
+They hang from one big iron triangle with runes on each corner. Three stars and nothing more.
+(happy)
+A sign at the entrance says the seabirds came home when the chimes rang at dusk.
+? Let's make them ring.
+- Yes! It's only three stars. That should be easy. I hope.
+? Where are the birds now?
+- On the rocks below, I think. They don't come up here any more.
+(happy)
+Draw the Triangle, please.
+=== q11s2_done
+(happy)
+Listen! All the chimes are ringing at once.
+(surprised)
+And here come the birds! Look at them all, landing on the railings!
+
+=== q11r_title
+The critters under the pavilion
+=== q11r_intro
+(surprised)
+Look under the pavilion. Little eyes, everywhere, watching us.
+(thinking)
+They're hiding in the sand because they're scared of the red crystal. Let's calm them with my ley light.
+
+=== q11h_title
+The River in the dome
+=== q11h_intro
+(thinking)
+The Galaxy Dome has the River drawn across its whole floor. It's one of the longest constellations there is.
+(scared)
+I don't like rivers. But a river made of stars can't make my feet wet, can it?
+(happy)
+It's very hard. If we draw it all, the dome should show the whole southern sky.
+=== q11h_done
+(surprised)
+The whole dome is full of stars, and the River runs right under our feet.
+(happy)
+My feet are completely dry. This is the best river I have ever seen.
+
+# ---------- HIMOUHJI ----------
+=== q14s1_title
+The temple cats
+=== q14s1_intro
+(happy)
+Cats! The temple steps are covered in cats. They're lying in the sun on every stone.
+(thinking)
+The monks fed them every morning. There's a big pair of scales by the kitchen, to share the rice fairly.
+(sad)
+The scales are stuck, and the rice store is shut. The cats have been hunting mice to live.
+? Let's feed them.
+- Yes! The rice store opens when the scales are balanced.
+? So many cats.
+- Forty-two. I counted. One of them sat on my foot.
+(thinking)
+Draw the Scales on the beam, please.
+=== q14s1_done
+(happy)
+The scales are balanced, and the rice store opened! It's dry and full.
+(cheeky)
+I filled forty-two bowls. Then forty-three. One of them came back for more.
+
+=== q14s2_title
+The ribbons of promises
+=== q14s2_intro
+(thinking)
+Behind the temple there's a small altar covered in ribbons. Every ribbon has a name and a promise on it.
+(sad)
+"I will come back for the harvest." "I will marry her in spring." "I will stop going to the crystal market."
+(thinking)
+The altar's runes kept the ribbons safe from the rain. They've gone quiet, and the ribbons are tearing.
+? Let's save the ribbons.
+- Yes. Nobody should lose a promise to the weather.
+? Who wrote them?
+- The people of Himouhji. The ones standing in the square, in crystal now.
+(thinking)
+Draw the Altar, please.
+=== q14s2_done
+(happy)
+The ribbons stopped tearing. They're moving in the wind again, all of them.
+(happy)
+I'm tying one too. "I will find a way to wake everyone." There.
+
+=== q14r_title
+The critters under the temple
+=== q14r_intro
+(surprised)
+Something just ran under the temple floor. Then another one, and another one!
+(thinking)
+The critters of Himouhji are hiding from the red crystal. Let's calm them with my ley light.
+
+=== q14h_title
+The teapot in the sky
+=== q14h_intro
+(happy)
+Eight stars of the Archer make a teapot. Did you know? There's a teapot carved above the temple door, in the middle of the Archer.
+(cheeky)
+A temple that loves tea. I like this place more and more.
+(thinking)
+It's a hard one, with lots of stars. Do you want to try it?
+=== q14h_done
+(happy)
+The Archer is shining above the door, teapot and all!
+(cheeky)
+Now I really want a cup of tea.
+
+# ---------- MATSUYAMOUH ----------
+=== q10s1_title
+The carpenter's square
+=== q10s1_intro
+(happy)
+Steam! Can you smell it? It's the hot spring. Hot water is the only water I like.
+(thinking)
+The bathhouse fence is broken. The carpenter's workshop next to it is full of tools, all still in their places.
+(thinking)
+His big iron set square has runes on it, and the Carpenter's Square is drawn on it in stars.
+? Let's fix the fence.
+- Yes! With straight corners this time.
+? Where is the carpenter?
+- At his bench. In crystal, with his pencil still in his hand.
+(thinking)
+Draw the Carpenter's Square, please.
+=== q10s1_done
+(surprised)
+The square lifted the planks by itself and set every corner straight. The fence is standing again!
+(happy)
+The monkeys are already coming back to the spring. They look so happy in the warm water.
+
+=== q10s2_title
+The broken spring
+=== q10s2_intro
+(thinking)
+There's a stone ring around the hot spring, and half of it has cracked. The water is running away into the woods.
+(thinking)
+The carpenter's drawing compass is lying on the edge. It has runes too, for drawing perfect circles.
+(cheeky)
+Drawing circles is my job, you know. Well, our job.
+? Let's do it.
+- Yes! A perfect circle, and the spring stays warm.
+? Our job?
+- Magic circles! I bring the ley light, and you draw the stars.
+(happy)
+Draw the Drawing Compass, please.
+=== q10s2_done
+(happy)
+The ring closed up, stone by stone. The spring is full again, and it's steaming.
+(cheeky)
+If we had time, I would get in right now. Hot water is the best water.
+
+=== q10r_title
+The critters of the hot spring
+=== q10r_intro
+(surprised)
+Something is splashing in the warm stream, and it runs away every time we look.
+(thinking)
+The critters of the grove are scared of the red crystal around the spring. Let's calm them with my ley light.
+
+=== q10h_title
+The Centaur's stable
+=== q10h_intro
+(thinking)
+The old stable has a centaur painted on its wall, half horse and half man. It's one of the biggest constellations of the south.
+(happy)
+It's a really hard one. If we draw it, the stable lanterns should come back on.
+=== q10h_done
+(happy)
+The stable is lit up, and the horses' names are shining above every stall.
+(happy)
+Somebody loved these horses very much.
+
+# ---------- OKAYAMOUH ----------
+=== q21s1_title
+The festival cup
+=== q21s1_intro
+(happy)
+Peach trees everywhere! Some of them still have fruit. The birds have been eating well.
+(thinking)
+In the village shrine there's a big silver cup on a stand. They filled it with peach juice for the summer festival.
+(sad)
+Now there's red crystal growing inside it, like a weed in a flower pot.
+? Let's clean it.
+- Yes. A festival cup shouldn't hold that.
+? Is it dangerous?
+- Only to someone who touches it. And nobody is going to.
+(thinking)
+Draw the Cup on its runes, please. They should push the crystal out.
+=== q21s1_done
+(happy)
+The red crystal crumbled away, and the cup is shining again.
+(happy)
+When everyone wakes up, they can have their festival. The cup will be ready.
+
+=== q21s2_title
+The children's stars
+=== q21s2_intro
+(happy)
+There's a little hut on the hill, and its walls are covered in children's drawings of the stars.
+(thinking)
+A teacher brought them up here at night. Her sextant is still on the table, next to a list of names.
+(sad)
+Twelve names, and a little star drawn next to each one. She gave every child a star of their own.
+? That's lovely.
+- It is. I wish someone had given me a star when I was small.
+? Let's wake the sextant.
+- Yes. I want to see which stars she gave them.
+(thinking)
+Draw the Sextant, please.
+=== q21s2_done
+(surprised)
+The sextant is pointing at the sky by itself, from one star to the next. Twelve stars, one after the other.
+(happy)
+When those children wake up, their stars will still be there. I'll make sure of it.
+
+=== q21r_title
+The peach thieves
+=== q21r_intro
+(surprised)
+There are bite marks in all the fallen peaches. Somebody small is having a feast and hiding from us.
+(thinking)
+They're scared of the red crystal in the woods. Let's calm them with my ley light.
+
+=== q21h_title
+The doctor's notes
+=== q21h_intro
+(thinking)
+The village doctor's house has the Serpent Bearer painted over the door. In the old stories, he was the greatest healer of all.
+(sad)
+Her desk is covered in notes about the crystal sickness. She tried everything she could think of.
+(thinking)
+It's one of the hardest constellations. I want to draw it for her.
+=== q21h_done
+(happy)
+The healer is shining above her door. Her notes are glowing too, every page.
+(thinking)
+I'm copying her notes. She worked so hard on them. Maybe they can help us one day.
+
+# ---------- MOUHSAKA ----------
+=== q13s1_title
+The little dog on the ice
+=== q13s1_intro
+(scared)
+The canal is frozen solid. I'm not going anywhere near the edge. Cold water is the worst thing in the world.
+(surprised)
+But look, there's a little dog on the other side, barking at a boat stuck in the ice.
+(thinking)
+The bridge lamp has a little dog carved on it. Its runes kept the bridge warm, so the ice never made it slippery.
+? Let's warm the bridge.
+- Yes, and then we can cross without me screaming. Probably.
+? I'll get the dog.
+- Not across the ice! Let's wake the bridge first, please.
+(thinking)
+Draw the Little Dog on the lamp, please.
+=== q13s1_done
+(happy)
+The bridge is warm! The snow is melting off it, and the little dog ran straight across to us.
+(cheeky)
+He's sniffing my boots. I think he can smell Pouic.
+
+=== q13r_title
+The critters of the canal
+=== q13r_intro
+(surprised)
+There are tiny footprints in the snow, going round and round the boats.
+(thinking)
+The critters of the canal are frozen with fear of the red crystal. Let's calm them with my ley light.
+
+=== q13h_title
+The Great Dog's bell
+=== q13h_intro
+(thinking)
+The town hall has the Great Dog on its bell. It carries Sirius, the brightest star of the night.
+(happy)
+The little dog keeps barking at the bell, as if it were his big brother.
+(thinking)
+It's a hard one. If we wake it, the bell should ring over the whole canal.
+=== q13h_done
+(happy)
+Listen! The bell is ringing, and the ice is cracking all along the canal. The boats are free.
+(scared)
+Now there's cold water everywhere. Let's stay right here on the bridge, please.
+
+# ---------- MOUHJIYAMA ----------
+=== q12s1_title
+The mountain hut
+=== q12s1_intro
+(thinking)
+Up here the snow is so deep that only the roofs show. There's a hut on the flat top of that mountain.
+(happy)
+The mountain guides lived there. They kept a fire going for anyone lost in the snow.
+(thinking)
+The stove has the Table Mountain on its door. If we wake its runes, the hut will be warm again.
+? For lost travellers?
+- For anyone. Critters get lost in the snow too.
+? Let's light it.
+- Yes! I'm freezing anyway.
+(thinking)
+Draw the Table Mountain, please.
+=== q12s1_done
+(happy)
+Smoke is coming out of the chimney! The hut is warm.
+(surprised)
+Look at the snow around it. Little paw prints already, and they all go to the door.
+
+=== q12r_title
+The critters in the snow
+=== q12r_intro
+(surprised)
+The snow is moving. Something white is hiding in the white, and it's shaking.
+(thinking)
+The critters up here are scared of the red crystal under the snow. Let's calm them with my ley light.
+
+=== q12h_title
+The lynx on the rock
+=== q12h_intro
+(thinking)
+A lynx lives on this mountain. I've seen her tracks all morning, but never the lynx herself.
+(happy)
+The guides carved the Lynx on the big rock above the hut. It's so faint that it takes a lynx's eyes to see it.
+(thinking)
+It's a hard one. Do you want to try?
+=== q12h_done
+(surprised)
+The Lynx is shining on the rock... and there she is, on top of it! She's looking right at us.
+(happy)
+She has the most beautiful eyes. Now she knows we're friends.
+
+# ---------- MOUHKKASHO ----------
+=== q15r_title
+The critters of the ridge
+=== q15r_intro
+(scared)
+The wind up here is so strong that I have to hold my hat with both hands.
+(thinking)
+Critters are crying between the rocks. They're scared of the red crystal, and of the wind. Let's calm them with my ley light.
+
+=== q15h_title
+The windmill on the ridge
+=== q15h_intro
+(thinking)
+The windmill on the ridge has stopped. The Octant is carved on its door. The south pole of the sky lies inside it.
+(happy)
+The windmill pumped warm water down to the village. It's a hard one, but the village needs it.
+=== q15h_done
+(happy)
+The sails are turning again! I can hear the water running in the pipes.
+(cheeky)
+So the wind is good for something after all.
+
+# ---------- AOMOUHRI ----------
+=== q16s1_title
+The frozen apple trees
+=== q16s1_intro
+(happy)
+Apple trees under the snow! There are still apples on the high branches, red and frozen.
+(thinking)
+There's a stone guard post with a shield on its wall. Its runes used to keep the frost off the trees.
+(sad)
+Without it, the frost gets a little deeper every winter. The oldest trees are starting to crack.
+? Let's protect them.
+- Yes. These trees are older than anyone in the town.
+? Frozen apples?
+- The birds love them. They peck at them and fly off all sticky.
+(thinking)
+Draw the Shield, please.
+=== q16s1_done
+(happy)
+Look at the branches! The frost is sliding off them, all through the orchard.
+(happy)
+Next spring, these trees will flower. I want to come back and see it.
+
+=== q16r_title
+The critters of the orchard
+=== q16r_intro
+(surprised)
+There are little holes dug under every tree, and something keeps peeking out of them.
+(thinking)
+The critters of the orchard are hiding from the red crystal. Let's calm them with my ley light.
+
+=== q16h_title
+The lizard in the snow
+=== q16h_intro
+(surprised)
+A lizard in the snow! It's lying on a warm stone by the cider house, and it won't move.
+(thinking)
+The stone is carved with the Lizard. Its runes are almost asleep, and the lizard is getting cold.
+(thinking)
+It's a hard one, but we can't let it freeze.
+=== q16h_done
+(happy)
+The stone is warm again! The lizard is stretching out on it like a cat in the sun.
+(cheeky)
+I want a warm stone too.
+
+# ---------- MOUHPORO ----------
+=== q17r_title
+The critters in the ice lanterns
+=== q17r_intro
+(surprised)
+The square is full of ice lanterns, and something small is hiding in every one of them.
+(thinking)
+The critters of Mouhporo are scared of the red crystal. Let's calm them with my ley light.
+
+=== q17h_title
+The winter festival
+=== q17h_intro
+(thinking)
+In the middle of the square there's a huge ice triangle with a candle at each corner. It was made for the winter festival.
+(sad)
+The candles went out long ago. The people stand around it in crystal, as if they were still waiting for it to light up.
+(thinking)
+It's a hard one. Let's light it for them.
+=== q17h_done
+(happy)
+All three candles are burning, and the whole triangle is glowing blue and gold.
+(sad)
+I wish they could see it. I'll come back every winter to light it, until they can.
+
+# ---------- MOUHGATA ----------
+=== q18s1_title
+The painting in the snow
+=== q18s1_intro
+(surprised)
+There's an easel standing in the snow, right at the edge of the terraces. Someone was painting this view.
+(sad)
+The painting is covered in frost. I can't see anything on it any more.
+(thinking)
+The Painter's Easel is carved at the top, with runes down its legs. Maybe it kept the painting safe from the weather.
+? Let's see the painting.
+- Yes! I want to see what they saw.
+? Who was painting?
+- I don't know. Their brushes are still in the jar.
+(thinking)
+Draw the Painter's Easel, please.
+=== q18s1_done
+(surprised)
+The frost is gone! It's the terraces in summer, full of green rice and water shining like mirrors.
+(happy)
+This is what it looked like. One day it will look like this again.
+
+=== q18r_title
+The critters of the terraces
+=== q18r_intro
+(surprised)
+Something is hopping from terrace to terrace, and it hides every time we look.
+(thinking)
+The critters here are scared of the red crystal under the snow. Let's calm them with my ley light.
+
+=== q18h_title
+The sheep's barn
+=== q18h_intro
+(thinking)
+Sheep live all over the terraces, and their wool is so long that they look like clouds.
+(sad)
+Every night they come back to the barn, but its door has been shut since winter, so they sleep in the snow.
+(happy)
+The Ram is carved on the door, with its golden fleece. It's a hard one. Let's open it for them.
+=== q18h_done
+(happy)
+The barn is open! The sheep are walking in one by one, very slowly, as if they had all the time in the world.
+(cheeky)
+That one is so woolly that it can't see where it's going.
+
+# ---------- FUKUSHIMOUH ----------
+=== q19s1_title
+The braid in the cedar
+=== q19s1_intro
+(thinking)
+The cedars here are so tall that I can't see their tops. There's a long braid of hair tied around the oldest one, with a red ribbon.
+(thinking)
+It's an offering. People here gave a lock of their hair to the old cedar, to ask for a safe journey.
+(sad)
+The braid is coming loose. The shrine stone's runes are asleep, so nothing holds the offering any more.
+? Let's tie it back.
+- With the stars, yes. Somebody's wish is in that braid.
+? Whose hair is it?
+- I don't know. A girl who left on a long journey, maybe.
+(thinking)
+Draw Berenice's Hair, please.
+=== q19s1_done
+(happy)
+The braid tied itself back around the cedar, ribbon and all.
+(happy)
+Whoever you are, I hope your journey was safe.
+
+=== q19r_title
+The critters in the roots
+=== q19r_intro
+(surprised)
+Little eyes in the roots of the cedars. They blink and disappear.
+(thinking)
+The critters of the cedar path are hiding from the red crystal. Let's calm them with my ley light.
+
+=== q19h_title
+The Sea Goat
+=== q19h_intro
+(thinking)
+At the end of the path there's a stone goat with a fish's tail. The Sea Goat, half goat and half fish.
+(cheeky)
+It can live on mountains and in the sea. I would only take the mountain half.
+(thinking)
+It's a hard one. The goat has runes all down its tail.
+=== q19h_done
+(happy)
+The Sea Goat is shining, and a little spring is running out of its mouth.
+(happy)
+And it's warm water! This goat knows what I like.
+
+# ---------- HAMOUHMOUHTSU ----------
+=== q20s1_title
+The letters for the doves
+=== q20s1_intro
+(surprised)
+Doves! The bamboo is full of them. There's a dovecote in the middle of the grove, with rolled-up letters in a basket.
+(sad)
+The post office sent its letters with doves. These were never sent. They all have the names of people in other towns.
+(thinking)
+The Dove is carved on the dovecote's roof. If we wake it, the doves will know where to fly again.
+? Send the letters.
+- Yes. The letters can wait in the right towns, for when everyone wakes up.
+? Who would read them?
+- Nobody yet. But look at the doves. They want to fly.
+(thinking)
+Draw the Dove, please.
+=== q20s1_done
+(happy)
+They're taking the letters! One dove each, and off they go over the bamboo.
+(happy)
+Every letter will be waiting at the right door. I like that very much.
+
+=== q20s2_title
+The stone carver
+=== q20s2_intro
+(thinking)
+At the edge of the grove there's a stone carver's workshop, full of his statues: a fox, a crane, an old woman laughing.
+(sad)
+And there he is, by the window, in red crystal. It's hard to tell him apart from his statues.
+(thinking)
+His chisel is on the bench, and it has runes. I think he used it to carve the shrine stones.
+? That's so sad.
+- It is. But look at his statues. They're all smiling. He made them happy.
+? What can we do?
+- The shrine stones are cracked. With his chisel we can mend them.
+(thinking)
+Draw the Engraving Tool, please.
+=== q20s2_done
+(happy)
+The chisel mended every crack in the shrine stones. They look new.
+(happy)
+I put his chisel back on the bench, right by his hand. He'll want it when he wakes up.
+
+=== q20r_title
+The critters of the bamboo
+=== q20r_intro
+(surprised)
+The bamboo keeps rustling, but there's no wind. Something is hiding between the stems.
+(thinking)
+The critters of the grove are scared of the red crystal. Let's calm them with my ley light.
+
+=== q20h_title
+The dry well
+=== q20h_intro
+(thinking)
+The old well of the grove has a stone serpent wrapped around it. The Serpent comes in two parts in the sky, its head and its tail.
+(thinking)
+The bamboo is drying up, because the well's runes stopped pulling water up to the roots.
+(thinking)
+It's a hard one, but the grove needs it.
+=== q20h_done
+(happy)
+The serpent is glowing, and I can hear the water rising under the bamboo.
+(happy)
+The leaves are already turning greener. The grove will be all right.
+
+# ---------- WAKAYAMOUH ----------
+=== q22s1_title
+The fish market bell
+=== q22s1_intro
+(surprised)
+The fish market! The stalls are covered in sand, but the big bell at the end of the pier is still hanging.
+(thinking)
+The Southern Fish is painted on it. The fishermen rang it at dawn, and the fish came into the cove.
+(thinking)
+The gulls and the cats still come here every morning, looking for breakfast.
+? Let's ring it.
+- Yes! Then the cove can have its fish again.
+? Hungry cats?
+- Very hungry, and very loud. They follow me everywhere.
+(thinking)
+Draw the Southern Fish, please.
+=== q22s1_done
+(happy)
+The bell is ringing! Look at the water. Silver fish, coming into the cove.
+(cheeky)
+The cats heard it too. There are going to be a lot of happy cats today.
+
+=== q22s2_title
+The driftwood whale
+=== q22s2_intro
+(thinking)
+There's a huge whale on the beach, made of driftwood. Its tail is lying broken in the sand.
+(happy)
+Every year, the children helped the sculptor add one more piece. There are little names carved on every plank.
+(thinking)
+The Sculptor is drawn on the workshop door. Its runes held the whale together against the sea wind.
+? Let's fix the whale.
+- Yes! The children would be so sad to see it broken.
+? Real whales come here?
+- Every spring, the sign says. I want to see one so much.
+(thinking)
+Draw the Sculptor, please.
+=== q22s2_done
+(happy)
+The tail is back on! The whole whale is standing in the sand, every name in its place.
+(happy)
+I carved two little stars on the last plank, one for each of us. I hope the children don't mind.
+
+=== q22r_title
+The critters in the sand
+=== q22r_intro
+(surprised)
+Look at the sand by the rocks. It's moving, and there are tiny claws sticking out.
+(thinking)
+The critters of the cove are hiding from the red crystal in the sand. Let's calm them with my ley light.
+
+=== q22h_title
+The lighthouse
+=== q22h_intro
+(thinking)
+At the end of the cove there's a lighthouse with two fish painted on its lamp, tied together by a ribbon. The Fishes.
+(happy)
+The lamp guided the boats home at night. It's a hard one. Let's try it.
+=== q22h_done
+(happy)
+The lighthouse is on! Its light is going round and round over the sea.
+(surprised)
+And there, far away! Was that a whale? I'm sure that was a whale!
+
+# ---------- MOUHRIOKA ----------
+=== q23s1_title
+The bakery on the cliff
+=== q23s1_intro
+(surprised)
+I can smell old bread. There's a bakery at the top of the cliff steps, with its door wide open.
+(sad)
+My father has the same kind of oven. I know exactly how it's supposed to smell when it's warm.
+(thinking)
+The oven door has the Furnace on it, a little chemist's stove made of stars. Its runes kept the fire going all night.
+? Let's light it.
+- Yes. A bakery should be warm.
+? Your father's oven?
+- In Kamon. He baked bread every morning before sunrise.
+(thinking)
+Draw the Furnace, please.
+=== q23s1_done
+(happy)
+The oven is warm! The whole bakery smells like a morning in Kamon.
+(happy)
+I'll bake something here one day. It won't be as good as my father's bread, but I'll try.
+
+=== q23r_title
+The critters of the harbour wall
+=== q23r_intro
+(surprised)
+Something is squeaking in the cliff, all along the harbour wall.
+(thinking)
+The critters of the harbour are hiding from the red crystal in the rocks. Let's calm them with my ley light.
+
+=== q23h_title
+The harbour wall
+=== q23h_intro
+(thinking)
+There's a stone water snake curled at the end of the harbour wall. Its runes held back the storms.
+(sad)
+Without it, the waves have been throwing the boats against the wall. Half of them are broken.
+(thinking)
+It's a hard one. Let's protect the boats that are left.
+=== q23h_done
+(happy)
+The waves are breaking far out now, and the harbour is calm.
+(happy)
+The boats are rocking gently, and the gulls are sitting on them again.
+
+# ---------- MOUNHDAI ----------
+=== q24s1_title
+The ferry's compass
+=== q24s1_intro
+(happy)
+Islands everywhere, with pine trees growing on every one of them! There's a little ferry tied to the pier.
+(thinking)
+The ferry's compass is stuck. Its needle spins and spins. The Mariner's Compass is engraved under the glass.
+(thinking)
+Without it, the ferry can't find its way between the islands in the fog.
+? Let's fix it.
+- Yes. But I'm not getting on that boat. I'm just saying.
+? You'd take the ferry?
+- Only if the sea were completely flat. And maybe not even then.
+(thinking)
+Draw the Mariner's Compass, please.
+=== q24s1_done
+(happy)
+The needle stopped spinning! It points right at the little island with the shrine.
+(happy)
+The ferry knows the way now. Maybe one day I'll be brave enough to ride it.
+
+=== q24s2_title
+The flying fish
+=== q24s2_intro
+(surprised)
+Did you see that? A fish just jumped out of the sea and flew over the waves!
+(thinking)
+The fishermen painted a flying fish on every boat for luck. There's a big one on the boathouse, with runes around it.
+(sad)
+Its runes kept the sea out of the boathouse. Now the sand is coming in and burying the boats.
+? Let's wake it.
+- Yes, before the boats disappear under the sand.
+? Fish can fly?
+- These ones can! Only a little, but still.
+(thinking)
+Draw the Flying Fish, please.
+=== q24s2_done
+(happy)
+The sand is sliding back out to the beach. The boats are free.
+(surprised)
+And look at the sea! There are so many flying fish today.
+
+=== q24r_title
+The critters of the islands
+=== q24r_intro
+(surprised)
+There's something hiding under every pine root, and the islands are full of little cries.
+(thinking)
+The critters of the islands are scared of the red crystal. Let's calm them with my ley light.
+
+=== q24h_title
+The great ship
+=== q24h_intro
+(thinking)
+There's an old ship stranded on the biggest island. Its stern is carved with Puppis, the Stern of a great ship.
+(happy)
+It's a hard one. If we wake the stern, the ship's lanterns will shine over the islands again.
+=== q24h_done
+(happy)
+The ship is lit from end to end! It can be seen from every island.
+(cheeky)
+It looks ready to sail. I'm still not getting on it.
+
+# ---------- MOUGOSHIMA ----------
+=== q7r_title
+The critters of the bay
+=== q7r_intro
+(surprised)
+The volcano across the bay is smoking, like Kamon-dake. The critters here are used to it, but they're hiding anyway.
+(thinking)
+It's the red crystal they're scared of. Let's calm them with my ley light.
+
+=== q7h_title
+The golden Swordfish
+=== q7h_intro
+(thinking)
+The fishermen's shrine has a golden swordfish over the door. The Swordfish has a whole small galaxy swimming inside it.
+(happy)
+It's a hard one. The fishermen of the bay came here to ask for calm seas.
+=== q7h_done
+(happy)
+The Swordfish is shining, and so is the little galaxy inside it.
+(thinking)
+The smoke over the volcano looks golden now. It's almost pretty.
+
+# ---------- AMOUKUSA ----------
+=== q5s1_title
+The petal net
+=== q5s1_intro
+(happy)
+Petals everywhere! The steps go all the way down to the sea, and every step is pink.
+(thinking)
+A fine net hangs over the steps, with little bells on it. The Reticle is woven into the middle.
+(thinking)
+It caught the petals before they fell into the sea. They dried them here to make tea. Petal tea!
+? Petal tea?
+- I've never tried it. I need to try it.
+? Let's fix the net.
+- Yes! The petals are all washing away into the sea.
+(thinking)
+Draw the Reticle, please.
+=== q5s1_done
+(happy)
+The net is catching the petals again, and all its little bells are ringing.
+(cheeky)
+I'm filling my pockets with petals. For research. Tea research.
+
+=== q5r_title
+The critters under the petals
+=== q5r_intro
+(surprised)
+The petals on the steps keep jumping, as if something small were breathing under them.
+(thinking)
+The critters of the steps are scared of the red crystal. Let's calm them with my ley light.
+
+=== q5h_title
+The traveller
+=== q5h_intro
+(thinking)
+At the top of the steps there's a statue of a traveller holding arrows, looking out to sea. Indus.
+(happy)
+People touched his foot for luck before a long trip. The stone is all shiny there.
+(thinking)
+It's a hard one. Let's wake him, for everyone who ever left on a trip from here.
+=== q5h_done
+(happy)
+The traveller is shining! His arrows point out to sea, toward the far islands.
+(happy)
+I touched his foot too. For our long trip.
+
+# ---------- KUMOUHMOTO ----------
+=== q4s1_title
+The quiet hives
+=== q4s1_intro
+(happy)
+The castle orchard is full of blossoms, but it's so quiet. There should be bees everywhere.
+(thinking)
+The hives are under the castle wall. The Fly is painted on each one, and the beekeeper wrote "Bee" under it.
+(thinking)
+The hive runes kept the bees warm in winter. They've gone quiet, and the bees are hiding inside.
+? Let's wake the hives.
+- Yes! An orchard needs its bees.
+? Will they sting?
+- Only if we bother them. We're helping, so they won't.
+(thinking)
+Draw the Fly, please.
+=== q4s1_done
+(happy)
+Listen to that! The bees are coming out, and the blossoms are full of them.
+(cheeky)
+There's honey dripping from the hives. I'm taking just a little. For tea.
+
+=== q4r_title
+The critters of the orchard
+=== q4r_intro
+(surprised)
+Something is hiding in the fallen blossoms under every tree.
+(thinking)
+The critters of the orchard are scared of the red crystal. Let's calm them with my ley light.
+
+=== q4h_title
+The toucan
+=== q4h_intro
+(surprised)
+There's a toucan in the castle garden! A real one, with a huge orange beak. The lord of the castle must have kept birds.
+(thinking)
+The Toucan is drawn on the aviary door. Its runes kept the birds warm, far from their home.
+(thinking)
+It's a hard one, but the toucan looks so cold.
+=== q4h_done
+(happy)
+The aviary is warm! The toucan is fluffing up its feathers.
+(cheeky)
+It keeps looking at my hat. Everyone wants my hat.
+
+# ---------- MOUHYAZAKI ----------
+=== q6s1_title
+The garden telescope
+=== q6s1_intro
+(happy)
+The Sun Gardens are full of palm trees and big red flowers. It's warm here, even in winter.
+(thinking)
+There's a brass telescope on the terrace, pointed at the sea. The Telescope is engraved on its tube.
+(thinking)
+A sign says the gardeners used it to watch the birds arrive from across the sea every spring.
+? Let's look through it.
+- Yes! The runes on the lens need waking first.
+? Birds come here?
+- Thousands of them, the sign says. From the other side of the sea.
+(thinking)
+Draw the Telescope, please.
+=== q6s1_done
+(surprised)
+I can see so far! There's a cloud of birds out at sea, coming this way.
+(happy)
+They still come every spring, even with nobody here to watch. Now we're here.
+
+=== q6r_title
+The critters in the flowers
+=== q6r_intro
+(surprised)
+The big flowers keep shaking. There's something small hiding in every one of them.
+(thinking)
+The critters of the gardens are scared of the red crystal. Let's calm them with my ley light.
+
+=== q6h_title
+The singing fountain
+=== q6h_intro
+(thinking)
+In the middle of the gardens there's a fountain shaped like a bird of paradise, with a long tail of copper feathers.
+(happy)
+Apus, the Bird of Paradise. It's a hard one. If we wake it, the fountain should sing again.
+=== q6h_done
+(happy)
+The fountain is singing! Every copper feather has its own little note.
+(happy)
+The birds will hear it when they arrive. They'll know someone is home.
+
+# ---------- MOUHKUOKA ----------
+=== q2s1_title
+The market clock
+=== q2s1_intro
+(thinking)
+The willow market has a clock tower in the middle. Both hands stopped at ten past nine.
+(sad)
+The market was opening when it stopped. The stalls still have their cloths on, and the baskets are full of dust.
+(thinking)
+The Clock is carved on the tower door. Its runes kept time with the ley line, so it was never late.
+? Let's start it again.
+- Yes. A market needs its clock.
+? Ten past nine?
+- Yes. I wonder what day it was.
+(thinking)
+Draw the Clock, please.
+=== q2s1_done
+(happy)
+Tick, tock! The hands are moving again.
+(happy)
+The pigeons are back on the tower. I think they like the ticking.
+
+=== q2r_title
+The critters of the market
+=== q2r_intro
+(surprised)
+Something is hiding under every market stall. I can see little tails sticking out.
+(thinking)
+The critters of the market are scared of the red crystal. Let's calm them with my ley light.
+
+=== q2h_title
+The market crown
+=== q2h_intro
+(thinking)
+Every year the market gave a crown to the best stall. It's in a glass case in the town hall, a ring of little stars.
+(happy)
+The Southern Crown. It's a hard one. Let's see it shine.
+=== q2h_done
+(happy)
+The crown is shining in its case, every little star of it.
+(cheeky)
+I give the crown to the willow trees. They kept the market cool all this time.
+
+# ---------- MOUTAKYUSHU ----------
+=== q1s1_title
+The chameleon shrine
+=== q1s1_intro
+(surprised)
+These camphor trees are huge, and the whole wood smells like medicine. My nose is tingling.
+(thinking)
+There's a little shrine in the roots of the biggest tree, with a chameleon carved on it. It almost disappears into the bark.
+(thinking)
+The shrine's runes kept the tree healthy. Now red crystal is growing in its roots.
+? Let's save the tree.
+- Yes. It's so old. Older than Kamon, I think.
+? A chameleon shrine?
+- For things that hide, maybe. This wood is full of them.
+(thinking)
+Draw the Chameleon, please.
+=== q1s1_done
+(happy)
+The red crystal in the roots is crumbling away. The tree looks greener already.
+(surprised)
+And look, a real chameleon, right on the shrine! It was there the whole time.
+
+=== q1r_title
+The critters of the camphor woods
+=== q1r_intro
+(surprised)
+Everything in these woods hides so well. Even the critters are the colour of bark.
+(thinking)
+They're scared of the red crystal. Let's calm them with my ley light.
+
+=== q1h_title
+The crab on the bridge
+=== q1h_intro
+(thinking)
+There's a river at the edge of the woods, and a stone crab sits on its bridge. The Crab has a cluster of stars called the Beehive in its shell.
+(scared)
+A bridge over a river. I'll walk in the very middle.
+(thinking)
+It's a hard one. If we wake it, the bridge will be safe again.
+=== q1h_done
+(happy)
+The crab is shining, and the Beehive in its shell is glowing.
+(cheeky)
+The bridge is perfectly solid now. I still walked in the very middle.
+
+# ---------- YAMOUHGUCHI ----------
+=== q3s1_title
+The glassblower's cellar
+=== q3s1_intro
+(thinking)
+Under the lantern bridge there's a glassblower's workshop. Its cellar smells of smoke and wet stone.
+(thinking)
+There's an old air pump by the stairs, with the Air Pump drawn on it in stars. It kept the air in the cellar clean.
+(scared)
+The air down there is heavy. I don't want to go down until it's clean.
+? Let's wake the pump.
+- Yes, then we can see what's down there.
+? Stay up here.
+- Gladly! Let's wake the pump first.
+(thinking)
+Draw the Air Pump, please.
+=== q3s1_done
+(happy)
+The pump is breathing! The air coming up is fresh and cool.
+(surprised)
+And the cellar is full of glass lanterns, hundreds of them, waiting to be hung on the bridge.
+
+=== q3s2_title
+The red crystal up close
+=== q3s2_intro
+(surprised)
+The glassblower had a microscope on his desk, and there's a sliver of red crystal under the lens.
+(thinking)
+Ordinary crystals show tiny ley lines inside, like threads of light. Amasu taught me to look for them.
+(thinking)
+The Microscope is carved on its brass foot. If we wake it, we'll see everything inside that sliver.
+? Let's look.
+- Yes. I've always wanted to see one this close.
+? Is it safe?
+- It's under glass. Nobody is touching anything.
+(thinking)
+Draw the Microscope, please.
+=== q3s2_done
+(thinking)
+I can see every grain of the red crystal. There's no ley line inside, not one.
+(scared)
+Then where does all its power come from? I don't like that at all.
+
+=== q3r_title
+The critters of the bridge
+=== q3r_intro
+(surprised)
+The lanterns on the bridge are swinging, and there's no wind. Something is hiding in each one.
+(thinking)
+The critters of the bridge are scared of the red crystal. Let's calm them with my ley light.
+
+=== q3h_title
+The Water Bearer
+=== q3h_intro
+(thinking)
+The river under the bridge is almost dry. Up the hill there's a statue of the Water Bearer, with a stone jar on her shoulder.
+(scared)
+She pours water. Cold river water. I'm not happy about this.
+(thinking)
+But the river is the life of this town. It's a hard one. Let's do it.
+=== q3h_done
+(happy)
+The jar is pouring again, and the river is filling up under the bridge.
+(cheeky)
+I'll admire it from up here, on the bridge. Far from the water.
