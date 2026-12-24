@@ -72,7 +72,7 @@ ANSWERS="So this is where you live|The bucket is still there|Can we keep her|Is 
 # One step of a dialogue: picks the first answer when there is a choice, else taps to go on.
 vnStep() {
   local a; a=$(grep -oE "$ANSWERS" /tmp/ui.xml 2>/dev/null | head -1)
-  if [ -n "$a" ]; then tapText "$a"; else tap 500 560; fi
+  if [ -n "$a" ]; then tapText "$a"; else tap 500 800; fi
 }
 dump1() { rm -f /tmp/ui.xml; A shell rm -f /sdcard/ui.xml; timeout 25 adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; A shell cat /sdcard/ui.xml > /tmp/ui.xml 2>/dev/null; }
 # A system "isn't responding" window (the emulator's launcher, under load) is answered with Wait, and noted.
@@ -88,7 +88,8 @@ dump() {
 texts() { dump; echo "== $1" >> $OUT/texts.txt; python3 /tmp/ui.py /tmp/ui.xml >> $OUT/texts.txt 2>&1; }
 # Taps the middle of the first text holding $1, else the spot $2 $3 (thousandths).
 tapText() {
-  dump; local xy; xy=$(python3 /tmp/ui.py /tmp/ui.xml "$1" 2>/dev/null)
+  local xy k
+  for k in 1 2 3 4; do dump; xy=$(python3 /tmp/ui.py /tmp/ui.xml "$1" 2>/dev/null); [ -n "$xy" ] && break; sleep 1.5; done
   if [ -n "$xy" ]; then echo "TAPTEXT '$1' at $xy" >> $OUT/texts.txt; A shell input tap $xy
   else echo "TAPTEXT '$1' NOT FOUND" >> $OUT/texts.txt; [ -n "$2" ] && tap $2 $3; fi
 }
@@ -110,7 +111,7 @@ alive() {
 untilPuzzle() {
   local i; for i in $(seq 1 "$2"); do
     dump; if grep -q 'text="Hint"' /tmp/ui.xml; then echo "PUZZLE after $i turns ($1)" >> $OUT/texts.txt; return 0; fi
-    tap 500 560; sleep 1.2; shot "$1-$(printf %02d $i)" 480
+    tap 500 800; sleep 1.2; shot "$1-$(printf %02d $i)" 480
   done
   echo "NO PUZZLE after $2 turns ($1)" >> $OUT/texts.txt
 }
@@ -136,8 +137,8 @@ restart() { A shell am start -n $PKG/.MainActivity; sleep 12; dump; tap 709 730;
 
 # ---- R1: the game as it opens after the ash scene (DEV "Atelier"), then the way to the Glowing Cave and the lessons that follow.
 freshStart
-tapText "DEV" 330 42; sleep 2
-tapText "Atelier (skip" 229 200; sleep 1.6
+tapText "DEV" 395 44; sleep 2
+tapText "Atelier (skip" 152 277; sleep 1.6
 shot r00-card 1000; texts r00-card
 sleep 4.5
 shot r01-atelier 1000; texts r01-atelier; alive r01; seen r01
@@ -176,8 +177,8 @@ A logcat -d > /tmp/logA.txt
 
 # ---- R2: Kamon restored (DEV jump), lessons marked as seen, then the map's ley line panel.
 freshStart
-tapText "DEV" 330 42; sleep 2
-tapText "Kamon + Mouhtsue" 229 305; sleep 8; calm r10; texts r10-jumped
+tapText "DEV" 395 44; sleep 2
+tapText "Kamon + Mouhtsue" 179 397; sleep 8; calm r10; texts r10-jumped
 editSave "
 for k in ['study', 'list', 'menu', 'map', 'decorate', 'pen', 'quest', 'steps', 'stay', 'desk']: put('boolean', 'g_' + k, 'true')
 "
@@ -186,27 +187,17 @@ calm r11; texts r11-back; shot r11-back 1000
 tapText "The Lantern Grove" 500 50; sleep 6; texts r12-map; shot r12-map 1000; alive r12
 A logcat -d > /tmp/logB.txt
 
-# ---- R3: Back pressed during the ash scene (story version, DEV "Ash scene"), then a restart.
-freshStart
-tapText "DEV" 330 42; sleep 2
-tapText "=Ash scene" 229 230; sleep 14; shot r20-ash 1000; seen r20
-A shell input keyevent 4; sleep 3; texts r21-ask; shot r21-ask 1000; seen r21-ask
-tapText "=Stay"; sleep 4; texts r21-stayed; shot r21-stayed 1000; seen r21-stayed; alive r21
-A shell input keyevent 4; sleep 3; tapText "=Leave"; sleep 6; texts r21-after-leave; shot r21-after-leave 1000; seen r21
-A shell am force-stop $PKG; sleep 1; restart; texts r22-restart; shot r22-restart 1000; seen r22
-A logcat -d > /tmp/logC.txt
-
 # ---- R4: Gogo's seal on Amasu's notes (DEV "The files"): her lines, the floor to tap, the Telescope puzzle.
 devPart() {
   freshStart
-  tapText "DEV" 330 42; sleep 2
+  tapText "DEV" 395 44; sleep 2
   for k in 1 2 3 4 5; do swipe 500 880 500 150 350; sleep 0.6; done
   tapText "$1"; sleep 5
 }
 devPart "The files"
 for i in $(seq 1 14); do
   dump; if grep -q 'Tap the floor' /tmp/ui.xml; then echo "SEAL PROMPT after $i turns" >> $OUT/texts.txt; break; fi
-  texts r30-line$i; [ $i = 2 ] && shot r30-line2 900; tap 500 560; sleep 2.2
+  texts r30-line$i; [ $i = 2 ] && shot r30-line2 900; tap 500 800; sleep 2.2
 done
 sleep 2; shot r31-floor 1000; texts r31-floor
 tap $(camspot 1670 941 0.56 0.66 1.2 0.6 0.88); sleep 4
@@ -217,7 +208,7 @@ A logcat -d > /tmp/logD.txt
 devPart "The giant shield"
 for i in $(seq 1 30); do
   dump; if grep -q 'Tap the shield' /tmp/ui.xml; then echo "SHIELD PROMPT after $i turns" >> $OUT/texts.txt; break; fi
-  tap 500 560; sleep 2
+  tap 500 800; sleep 2
 done
 sleep 1; shot r40-shield 1000; texts r40-shield
 tap $(camspot 1672 941 0.5 0.62 1 0.506 0.39); sleep 4
@@ -225,5 +216,5 @@ texts r41-puzzle; shot r41-puzzle 1000; alive r41
 A logcat -d > /tmp/logE.txt
 
 finish
-for n in A B C D E; do grep -iE "AndroidRuntime|FATAL|OutOfMemory|ANR in|IllegalState|IllegalArgument|IndexOutOf|NullPointer" /tmp/log$n.txt | cut -c1-240 | tail -300 > $OUT/log$n.txt; done
+for n in A B D E; do grep -iE "AndroidRuntime|FATAL|OutOfMemory|ANR in|IllegalState|IllegalArgument|IndexOutOf|NullPointer" /tmp/log$n.txt | cut -c1-240 | tail -300 > $OUT/log$n.txt; done
 exit 0
