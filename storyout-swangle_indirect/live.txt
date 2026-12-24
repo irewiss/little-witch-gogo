@@ -1,0 +1,80 @@
+12-24 15:00:47.819 I/AppsFilter(  518): interaction: PackageSetting{ad6712c com.littlewitch.gogo/10192} -> PackageSetting{7260edc com.google.android.apps.restore/10119} BLOCKED
+12-24 15:00:47.862 I/cr_VariationsUtils( 3318): Failed reading seed file "/data/user/0/com.littlewitch.gogo/app_webview/variations_seed_new"
+12-24 15:00:47.914 I/cr_VariationsUtils( 3318): Failed reading seed file "/data/user/0/com.littlewitch.gogo/app_webview/variations_seed"
+12-24 15:00:48.297 I/ActivityManager(  518): Start proc 3487:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {com.littlewitch.gogo/org.chromium.content.app.SandboxedProcessService0:0}
+12-24 15:00:48.316 D/ConnectivityService(  518): requestNetwork for uid/pid:10192/3318 activeRequest: null callbackRequest: 87 [NetworkRequest [ REQUEST id=88, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.littlewitch.gogo UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-24 15:00:48.612 D/WifiNetworkFactory(  518): got request NetworkRequest [ REQUEST id=88, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.littlewitch.gogo UnderlyingNetworks: Null] ]
+12-24 15:00:48.613 D/UntrustedWifiNetworkFactory(  518): got request NetworkRequest [ REQUEST id=88, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.littlewitch.gogo UnderlyingNetworks: Null] ]
+12-24 15:00:48.614 D/OemPaidWifiNetworkFactory(  518): got request NetworkRequest [ REQUEST id=88, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.littlewitch.gogo UnderlyingNetworks: Null] ]
+12-24 15:00:48.614 D/MultiInternetWifiNetworkFactory(  518): got request NetworkRequest [ REQUEST id=88, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.littlewitch.gogo UnderlyingNetworks: Null] ]
+12-24 15:00:48.900 D/CoreBackPreview(  518): Window{30b4ea8 u0 com.littlewitch.gogo/com.littlewitch.gogo.AshActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@4b42157, mPriority=0, mIsAnimationCallback=false}
+12-24 15:00:49.132 W/ziparchive(  518): Unable to open '/data/app/~~MZPFOPpXmOAMbT7zQEUqOQ==/com.littlewitch.gogo-hkLX-bIv_oo-mQ72CKJ4tw==/base.dm': No such file or directory
+12-24 15:00:49.143 I/ActivityTaskManager(  518): Displayed com.littlewitch.gogo/.AshActivity for user 0: +3s428ms
+12-24 15:00:49.300 I/AiAiEcho( 1540): AppFetcherImplV2 updateApps package:[com.littlewitch.gogo], userId:[0], reason:[package is added.].
+12-24 15:00:49.317 I/ImeTracker(  518): com.littlewitch.gogo:f820b36c: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-24 15:00:49.317 I/ImeTracker(  518): com.littlewitch.gogo:f820b36c: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-24 15:00:49.372 I/GoogleInputMethodService( 1466): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.littlewitch.gogo fieldId=0 fieldName=null extras=null}, false)
+12-24 15:00:49.843 D/CoreBackPreview(  518): Window{ab84356 u0 Splash Screen com.littlewitch.gogo EXITING}: Setting back callback null
+12-24 15:00:49.877 W/InputManager-JNI(  518): Input channel object 'ab84356 Splash Screen com.littlewitch.gogo (client)' was disposed without first being removed with the input manager!
+12-24 15:00:51.265 I/AiAiEcho( 1540): AppFetcherImpl onPackageChanged com.littlewitch.gogo.
+12-24 15:00:51.271 I/AiAiEcho( 1540): AppIndexer Package:[com.littlewitch.gogo] UserProfile:[0] Enabled:[true].
+12-24 15:00:51.272 I/AiAiEcho( 1540): AppFetcherImplV2 updateApps package:[com.littlewitch.gogo], userId:[0], reason:[package is updated.].
+12-24 15:00:53.369 I/AppsFilter(  518): interaction: PackageSetting{ad6712c com.littlewitch.gogo/10192} -> PackageSetting{695d036 com.google.android.gm/10140} BLOCKED
+12-24 15:00:54.893 D/ProfileInstaller( 3318): Installing profile for com.littlewitch.gogo
+12-24 15:00:56.836 I/AppsFilter(  518): interaction: PackageSetting{ad6712c com.littlewitch.gogo/10192} -> PackageSetting{f24d5aa com.google.android.settings.intelligence/10118} BLOCKED
+12-24 15:00:56.840 I/AppsFilter(  518): interaction: PackageSetting{ad6712c com.littlewitch.gogo/10192} -> PackageSetting{744f59b com.google.android.settings.intelligence/10118} BLOCKED
+12-24 15:00:57.084 I/AppsFilter(  518): interaction: PackageSetting{ad6712c com.littlewitch.gogo/10192} -> PackageSetting{574d664 com.google.android.googlequicksearchbox/10129} BLOCKED
+12-24 15:00:57.085 I/AppsFilter(  518): interaction: PackageSetting{ad6712c com.littlewitch.gogo/10192} -> PackageSetting{169f0cd com.android.camera2/10145} BLOCKED
+12-24 15:00:57.085 I/AppsFilter(  518): interaction: PackageSetting{ad6712c com.littlewitch.gogo/10192} -> PackageSetting{d082d82 com.google.android.devicelockcontroller/10172} BLOCKED
+12-24 15:00:57.085 I/AppsFilter(  518): interaction: PackageSetting{ad6712c com.littlewitch.gogo/10192} -> PackageSetting{ee52c93 com.google.android.rkpdapp/10183} BLOCKED
+12-24 15:00:57.085 I/AppsFilter(  518): interaction: PackageSetting{ad6712c com.littlewitch.gogo/10192} -> PackageSetting{150238f com.google.android.contacts/10155} BLOCKED
+12-24 15:00:57.085 I/AppsFilter(  518): interaction: PackageSetting{ad6712c com.littlewitch.gogo/10192} -> PackageSetting{b9ff565 com.google.android.projection.gearhead/10124} BLOCKED
+12-24 15:00:57.749 D/CarrierSvcBindHelper( 1042): onPackageModified: com.littlewitch.gogo
+12-24 15:00:57.768 D/ImsResolver( 1042): maybeAddedImsService, packageName: com.littlewitch.gogo
+12-24 15:01:00.529 E/FrameTracker( 3318): force finish cuj, time out: J<IME_INSETS_ANIMATION::1@0@com.littlewitch.gogo>
+12-24 15:01:02.377 D/AndroidRuntime( 4259): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 15:01:02.408 I/AndroidRuntime( 4259): Using default boot image
+12-24 15:01:02.408 I/AndroidRuntime( 4259): Leaving lock profiling enabled
+12-24 15:01:03.020 D/AndroidRuntime( 4259): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 15:01:04.641 D/AndroidRuntime( 4259): Shutting down VM
+12-24 15:01:06.404 I/AiAiEcho( 1540): AppFetcherImpl onPackageChanged com.littlewitch.gogo.
+12-24 15:01:06.404 I/AiAiEcho( 1540): AppIndexer Package:[com.littlewitch.gogo] UserProfile:[0] Enabled:[true].
+12-24 15:01:06.404 I/AiAiEcho( 1540): AppFetcherImplV2 updateApps package:[com.littlewitch.gogo], userId:[0], reason:[package is updated.].
+12-24 15:01:09.275 I/BlockstoreStorage( 1636): Clearing Blockstore Data for package com.littlewitch.gogo [CONTEXT service_id=258 ]
+12-24 15:01:10.175 I/FontLog ( 1412): Package com.littlewitch.gogo has no metadata [CONTEXT service_id=132 ]
+12-24 15:01:11.117 D/AndroidRuntime( 4613): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 15:01:11.126 I/AndroidRuntime( 4613): Using default boot image
+12-24 15:01:11.126 I/AndroidRuntime( 4613): Leaving lock profiling enabled
+12-24 15:01:11.356 I/AppsFilter(  518): interaction: PackageSetting{ad6712c com.littlewitch.gogo/10192} -> PackageSetting{20cb5ef com.google.android.googlequicksearchbox/10129} BLOCKED
+12-24 15:01:11.356 I/AppsFilter(  518): interaction: PackageSetting{ad6712c com.littlewitch.gogo/10192} -> PackageSetting{4b278fc com.google.android.apps.messaging/10132} BLOCKED
+12-24 15:01:11.356 I/AppsFilter(  518): interaction: PackageSetting{ad6712c com.littlewitch.gogo/10192} -> PackageSetting{fc27b85 com.google.android.gm/10140} BLOCKED
+12-24 15:01:11.534 D/AndroidRuntime( 4613): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 15:01:12.702 D/AndroidRuntime( 4613): Shutting down VM
+12-24 15:01:24.609 D/AndroidRuntime( 4854): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 15:01:24.619 I/AndroidRuntime( 4854): Using default boot image
+12-24 15:01:24.619 I/AndroidRuntime( 4854): Leaving lock profiling enabled
+12-24 15:01:24.954 D/AndroidRuntime( 4854): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 15:01:26.223 D/AndroidRuntime( 4854): Shutting down VM
+12-24 15:01:31.672 I/AppsFilter(  518): interaction: PackageSetting{ad6712c com.littlewitch.gogo/10192} -> PackageSetting{c51ce9e com.google.android.youtube/10139} BLOCKED
+12-24 15:01:31.672 I/AppsFilter(  518): interaction: PackageSetting{ad6712c com.littlewitch.gogo/10192} -> PackageSetting{7fd4d7f com.google.android.apps.messaging/10132} BLOCKED
+12-24 15:01:31.672 I/AppsFilter(  518): interaction: PackageSetting{ad6712c com.littlewitch.gogo/10192} -> PackageSetting{3b0e14c com.google.android.as/10123} BLOCKED
+12-24 15:01:31.672 I/AppsFilter(  518): interaction: PackageSetting{ad6712c com.littlewitch.gogo/10192} -> PackageSetting{b20b0da com.google.android.apps.maps/10152} BLOCKED
+12-24 15:01:31.672 I/AppsFilter(  518): interaction: PackageSetting{ad6712c com.littlewitch.gogo/10192} -> PackageSetting{3bd4595 com.google.android.contacts/10155} BLOCKED
+12-24 15:01:33.872 D/AndroidRuntime( 5063): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 15:01:33.886 I/AndroidRuntime( 5063): Using default boot image
+12-24 15:01:33.886 I/AndroidRuntime( 5063): Leaving lock profiling enabled
+12-24 15:01:34.205 D/AndroidRuntime( 5063): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 15:01:35.372 D/AndroidRuntime( 5063): Shutting down VM
+12-24 15:01:41.451 I/AppsFilter(  518): interaction: PackageSetting{ad6712c com.littlewitch.gogo/10192} -> PackageSetting{ff33809 com.google.android.contacts/10155} BLOCKED
+12-24 15:01:42.753 D/AndroidRuntime( 5119): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 15:01:42.761 I/AndroidRuntime( 5119): Using default boot image
+12-24 15:01:42.762 I/AndroidRuntime( 5119): Leaving lock profiling enabled
+12-24 15:01:42.940 D/AndroidRuntime( 5119): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 15:01:44.026 D/AndroidRuntime( 5119): Shutting down VM
+12-24 15:01:46.772 I/AppsFilter(  518): interaction: PackageSetting{ad6712c com.littlewitch.gogo/10192} -> PackageSetting{3c23992 com.google.android.apps.messaging/10132} BLOCKED
+12-24 15:01:49.647 I/AppsFilter(  518): interaction: PackageSetting{ad6712c com.littlewitch.gogo/10192} -> PackageSetting{594306d com.google.android.settings.intelligence/10118} BLOCKED
+12-24 15:01:55.835 I/AppsFilter(  518): interaction: PackageSetting{ad6712c com.littlewitch.gogo/10192} -> PackageSetting{c95eab6 com.google.android.as/10123} BLOCKED
+12-24 15:02:02.584 I/AppsFilter(  518): interaction: PackageSetting{ad6712c com.littlewitch.gogo/10192} -> PackageSetting{b1ffaba com.google.android.contacts/10155} BLOCKED
+12-24 15:02:04.076 I/AppsFilter(  518): interaction: PackageSetting{ad6712c com.littlewitch.gogo/10192} -> PackageSetting{fd66379 com.google.android.googlequicksearchbox/10129} BLOCKED
+12-24 15:02:22.365 I/AppsFilter(  518): interaction: PackageSetting{ad6712c com.littlewitch.gogo/10192} -> PackageSetting{f11e79a com.google.android.contacts/10155} BLOCKED
+12-24 15:02:32.140 I/AppsFilter(  518): interaction: PackageSetting{ad6712c com.littlewitch.gogo/10192} -> PackageSetting{6c2092f com.google.android.contacts/10155} BLOCKED
