@@ -119,8 +119,8 @@ typealias SinkTarget = (Float, Float) -> Pair<Offset, Float>
 
 /** A constellation puzzle from the level file: a place's circle, a town's story, a hard sky, the chest's lock. */
 @Composable
-fun StarCircle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget? = null, intro: List<String>? = null, onSolved: () -> Unit) =
-    StarPuzzle(sky, onClose, sinkTo, intro, onSolved)
+fun StarCircle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget? = null, intro: List<String>? = null, demo: Boolean = false, onSolved: () -> Unit) =
+    StarPuzzle(sky, onClose, sinkTo, intro, onSolved, demo)
 
 @Composable
 private fun StoryCircle(level: Int, onClose: (() -> Unit)?, sinkTo: SinkTarget?, onSolved: () -> Unit) {
@@ -195,7 +195,7 @@ private class Beam(val from: Int, val to: Int, val t0: Long, val col: Color, val
 // ------------------------------------------------------------------------------------------------ Screen
 
 @Composable
-private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, story: List<String>?, onSolved: () -> Unit) {
+private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, story: List<String>?, onSolved: () -> Unit, demo: Boolean = false) {
     val n = sky.n
     val view = LocalView.current
     val scope = rememberCoroutineScope()
@@ -344,6 +344,12 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
                 SkySolver.Hint.Unknown -> { hint = null; hintUndo = board.links.isNotEmpty(); say(if (board.links.isEmpty()) "Start from a **lit** star." else "Try **Undo** and another way.") }
             }
         }
+    }
+
+    // DEV: the puzzle plays its own solution, to watch the links and the payoff.
+    if (demo) LaunchedEffect(Unit) {
+        delay(1800)
+        for (l in sky.solution) { if (solved) break; link(l); delay(750) }
     }
 
     // Idle for a while: show the next link (the hint is always free).

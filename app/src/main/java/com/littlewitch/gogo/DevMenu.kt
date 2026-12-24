@@ -132,6 +132,7 @@ private fun DevPanel(onClose: () -> Unit, onJump: (Dev.Jump) -> Unit) {
     val current = if (at < 0) -1 else Dev.parts.lastOrNull { it.second <= at }?.second ?: -1
     val (prologue, kamon) = Dev.parts.partition { it.second < Dev.kamonFrom }
     var puzzle by remember { mutableStateOf<com.littlewitch.gogo.stars.Sky?>(null) }   // a star puzzle opened from the list
+    var demo by remember { mutableStateOf(false) }
     // Blocks every touch to the screen under it; a tap on the dark outside the list does nothing.
     Box(Modifier.fillMaxSize().background(Color(0xF0140A1E)).pointerInput(Unit) { detectTapGestures { } }) {
         Column(Modifier.fillMaxSize().safe().padding(horizontal = 16.dp, vertical = 10.dp)) {
@@ -155,7 +156,7 @@ private fun DevPanel(onClose: () -> Unit, onJump: (Dev.Jump) -> Unit) {
                     DevItem("Lock the magic chest again") { Save(ctx).p.edit().putBoolean("g_chestlock", false).apply(); onClose() },
                 ))
                 DevHeading("Star puzzles: the first puzzle of each rule (nothing is saved)")
-                DevGrid(puzzleItems(ctx) { puzzle = it })
+                DevGrid(puzzleItems(ctx) { sky, d -> demo = d; puzzle = sky })
                 DevHeading("Critter rescue (the towns' mini-game, Rescue.kt)")
                 DevGrid(rescueItems(ctx, onClose))
                 DevHeading("Prologue")
@@ -164,12 +165,13 @@ private fun DevPanel(onClose: () -> Unit, onJump: (Dev.Jump) -> Unit) {
                 DevGrid(kamon.mapIndexed { i, (t, step) -> DevItem("${i + 1}. $t", step == current) { onJump(Dev.Jump.Part(step)) } })
             }
         }
-        puzzle?.let { sky -> androidx.compose.runtime.key(sky.id) { StarCircle(sky, onClose = { puzzle = null }) { puzzle = null } } }
+        puzzle?.let { sky -> androidx.compose.runtime.key(sky.id) { StarCircle(sky, onClose = { puzzle = null }, demo = demo) { puzzle = null } } }
     }
 }
 
 /** One star puzzle per rule, in the order the game teaches them, plus the chest's lock and a hard sky. */
-private fun puzzleItems(ctx: Context, open: (com.littlewitch.gogo.stars.Sky) -> Unit): List<DevItem> {
+private fun puzzleItems(ctx: Context, open0: (com.littlewitch.gogo.stars.Sky, Boolean) -> Unit): List<DevItem> {
+    val open = { s: com.littlewitch.gogo.stars.Sky -> open0(s, false) }
     val book = Skies.book(ctx)
     val entries = book.entries()
     fun first(code: String) = entries.firstOrNull { it.line.split('|').getOrNull(4) == code }
@@ -178,7 +180,10 @@ private fun puzzleItems(ctx: Context, open: (com.littlewitch.gogo.stars.Sky) -> 
         val e = first(m.code) ?: return@forEachIndexed
         items += DevItem("${i + 1}. ${SkyRules.name(m)}") { book.build(e)?.let(open) }
     }
-    Skies.chest(ctx)?.let { s -> items += DevItem("Chest lock (${s.title})") { open(s) } }
+    Skies.chest(ctx)?.let { s ->
+        items += DevItem("Chest lock (${s.title})") { open(s) }
+        items += DevItem("Watch it solve itself (${s.title})") { open0(s, true) }
+    }
     entries.firstOrNull { it.kind == com.littlewitch.gogo.stars.SkyKind.CHALLENGE }?.let { e -> items += DevItem("A hard sky") { book.build(e)?.let(open) } }
     return items
 }
