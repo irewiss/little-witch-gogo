@@ -1023,7 +1023,9 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
             while (shown < p.first.length) {
                 // A short breath before an emphasised word.
                 if (p.second.any { it.emph && it.range.first == shown }) delay(450)
-                delay(ms); shown++
+                delay(ms)
+                if (shown >= p.first.length) break  // a tap has shown the whole line meanwhile ([tapLine])
+                shown++
                 // Each sign of her trance taps in the hand as it appears.
                 if (curSay?.rune == true && p.first[shown - 1].isLetter()) view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                 // A rest after "..." on lines that ask for it (Say.beats).
