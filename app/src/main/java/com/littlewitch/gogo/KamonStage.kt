@@ -174,6 +174,7 @@ internal fun DrawScope.drawFx(fx: Set<Fx>, img: ImageBitmap, cam: Cam, now: Long
         glow(p(0.35f + 0.65f * x, y * 0.9f), (4f + 5f * r.nextFloat()) * s * cam.z, Color(0xFFFFE9C8), a * (0.12f + 0.22f * (0.5f + 0.5f * sin(now / 1300f + i * 2.4f))))
     }
     drawGold(fx, cam, now, a, shine, iw, k, s, rings, ::p)
+    if (Fx.WOUND in fx) drawWound(now, a, shine, iw * k, rings, ::p)
     if (Fx.EMBERS in fx) for (i in 0 until 34) {
         val r = Random(i * 97 + 3); val life = 4200 + r.nextInt(4200); val n = now + r.nextInt(20_000)
         val t = (n % life) / life.toFloat(); val r2 = Random(i * 97 + (n / life).toInt())
@@ -245,6 +246,25 @@ private fun DrawScope.drawGold(fx: Set<Fx>, cam: Cam, now: Long, a: Float, shine
         drawCircle(Color(0xFFFFF0C4), rr * 0.7f, c, alpha = on * 0.8f)
     }
 }
+
+/** Gogo is dead, and a finger is on her wound (fight_19). The light starts there, reaches the cracks on her cheek, then her green eye,
+ *  as [shine] goes from 0 to 1; above 1 her eye floods the picture. It jumps with each of her heartbeats ([beats]). */
+private fun DrawScope.drawWound(now: Long, a: Float, shine: Float, u: Float, beats: List<Long>, p: (Float, Float) -> Offset) {
+    val beat = beats.lastOrNull()?.let { (1f - (now - it) / 480f).coerceIn(0f, 1f).pow(2) } ?: 0f
+    val s = shine.coerceIn(0f, 1f); val over = (shine - 1f).coerceAtLeast(0f)
+    glow(p(0.43f, 0.86f), (0.055f + 0.10f * s + 0.03f * beat) * u, HIZAN, a * (0.22f + 0.12f * (0.5f + 0.5f * sin(now / 520f)) + 0.35f * s + 0.3f * beat))
+    SLEEVE.forEachIndexed { i, (x, y) -> glow(p(x, y), 0.03f * u, HIZAN, a * (s * 7f - 0.5f * i).coerceIn(0f, 1f) * (0.4f + 0.45f * beat)) }
+    CHEEK.forEachIndexed { i, (x, y) -> glow(p(x, y), 0.022f * u, HIZAN, a * (s * 5f - 1.6f - 0.35f * i).coerceIn(0f, 1f) * (0.35f + 0.55f * beat)) }
+    val e = ((s - 0.4f) / 0.6f).coerceIn(0f, 1f); val eye = p(0.374f, 0.40f)
+    glow(eye, (0.03f + 0.07f * e * e + 0.02f * beat + 0.28f * over) * u, LIFE, a * e * (0.45f + 0.4f * beat + over))
+    glow(eye, (0.012f + 0.09f * over) * u, Color(0xFFE6FFF4), a * (e * e * (0.35f + 0.5f * beat) + over))
+}
+
+/** The light of her green eye. */
+private val LIFE = Color(0xFF4DF0A8)
+/** In fight_19: the gold cracks painted on the torn sleeve, and those on her cheek, from the wound outwards. */
+private val SLEEVE = listOf(0.43f to 0.90f, 0.46f to 0.86f, 0.40f to 0.95f, 0.48f to 0.93f, 0.36f to 0.92f, 0.47f to 0.81f)
+private val CHEEK = listOf(0.415f to 0.665f, 0.39f to 0.655f, 0.365f to 0.64f, 0.345f to 0.60f, 0.342f to 0.555f, 0.325f to 0.655f)
 
 private val HIZAN = Color(0xFFFFB637)
 /** The rings around her hand in fight_11: centre x, centre y (0..1), half width, half height (in painting widths). */

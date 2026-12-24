@@ -78,6 +78,9 @@ sealed class PStep {
     data object Name : PStep()
     /** The player touches a point of the painting ([x], [y] in 0..1), or Gogo herself ([gogo]): prompt and pulsing pointer. */
     data class Touch(val prompt: String, val x: Float = 0.5f, val y: Float = 0.5f, val gogo: Boolean = false) : PStep()
+    /** The player keeps a finger on a point of the painting for [ms] in all. The vibrations, the heartbeats and the light grow with it
+     *  ([Fx.WOUND] draws the light); letting go loses nothing but the last few seconds, and [again] takes the place of [prompt]. */
+    data class Hold(val prompt: String, val again: String, val x: Float, val y: Float, val ms: Int) : PStep()
     /** A magic circle in the painting: [Touch] it, then the constellation of [place] opens. */
     data class Stars(val place: String, val prompt: String, val x: Float, val y: Float,
                      /** Forces a puzzle level (0-based) instead of the place's own; the prologue's circle is level 1. */ val signal: Int? = null,
@@ -115,6 +118,7 @@ enum class Fx {
     /** The dome over the house (fight_14); each [Cue.Ring] cracks it. */ DOME,
     /** The pieces of the dome in her arm: seen from the front (fight_15). */ ARM_FRONT,
     /** The same, seen from behind (fight_16 and fight_17). */ ARM_BACK,
+    /** The light grows from the wound to her green eye, and beats with her heart (fight_19, driven by [PStep.Hold]). */ WOUND,
 }
 
 /** One thing that happens in a [PStep.Reel], [at] ms after it starts. */

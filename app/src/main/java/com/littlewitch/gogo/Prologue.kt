@@ -219,7 +219,7 @@ private class ProAudio(private val ctx: Context, private val scope: CoroutineSco
         listOf(R.raw.pro_sfx_stairs, R.raw.pro_sfx_door, R.raw.pro_sfx_shutter, R.raw.pro_sfx_paper_grab,
             R.raw.pro_sfx_page, R.raw.pro_sfx_glass, R.raw.pro_sfx_breath, R.raw.pro_sfx_buzz_a, R.raw.pro_sfx_buzz_b, R.raw.pro_sfx_whoosh,
             R.raw.kds_teleport, R.raw.kds_land, R.raw.kds_mat, R.raw.kds_wing, R.raw.kds_scrape, R.raw.kds_eye, R.raw.kds_roar, R.raw.kds_roof,
-            R.raw.kds_whip, R.raw.kds_impact, R.raw.kds_ring, R.raw.kds_beam)
+            R.raw.kds_whip, R.raw.kds_impact, R.raw.kds_ring, R.raw.kds_beam, R.raw.kds_heart)
             .forEach { ids[it] = pool.load(ctx.applicationContext, it, 1) }
     }
 
@@ -300,11 +300,27 @@ private class ProAudio(private val ctx: Context, private val scope: CoroutineSco
 /** A stronger buzz than a UI haptic, for the eruption ([amp] 1..255). Needs the VIBRATE permission (no prompt). */
 private fun buzz(ctx: Context, ms: Long, amp: Int) {
     runCatching {
-        val v: Vibrator = if (Build.VERSION.SDK_INT >= 31) ctx.getSystemService(VibratorManager::class.java).defaultVibrator
-        else ctx.getSystemService(Vibrator::class.java)
+        val v = vibrator(ctx)
         v.vibrate(VibrationEffect.createOneShot(ms, if (v.hasAmplitudeControl()) amp.coerceIn(1, 255) else VibrationEffect.DEFAULT_AMPLITUDE))
     }
 }
+
+private fun vibrator(ctx: Context): Vibrator = if (Build.VERSION.SDK_INT >= 31) ctx.getSystemService(VibratorManager::class.java).defaultVibrator
+    else ctx.getSystemService(Vibrator::class.java)
+
+/** One heartbeat in the hand, in time with kds_heart (the second beat comes 250 ms after the first). [low]: a rumble that fills the
+ *  [rest] ms that follow, so that the phone never stops shaking (0 = nothing). */
+private fun buzzHeart(ctx: Context, amp: Int, low: Int = 0, rest: Long = 0) {
+    runCatching {
+        val v = vibrator(ctx); val a = amp.coerceIn(1, 255)
+        val ms = longArrayOf(90, 160, 110) + (if (low > 0 && rest > 0) longArrayOf(rest) else longArrayOf())
+        val amps = intArrayOf(a, low, a * 4 / 5) + (if (low > 0 && rest > 0) intArrayOf(low) else intArrayOf())
+        // A phone that can't change its strength keeps the rhythm: on, off, on.
+        v.vibrate(if (v.hasAmplitudeControl()) VibrationEffect.createWaveform(ms, amps, -1) else VibrationEffect.createWaveform(longArrayOf(0, 90, 160, 110), -1))
+    }
+}
+
+private fun stopBuzz(ctx: Context) { runCatching { vibrator(ctx).cancel() } }
 
 // ------------------------------------------------------------------------------------------------ Images
 
@@ -444,6 +460,11 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
     var blackJob by remember { mutableStateOf<Job?>(null) }
     val pictures = remember { LinkedHashMap<String, List<ImageBitmap>>() }  // decoded ahead, so a cut never waits
     var starsOpen by remember { mutableStateOf(false) }
+    // ---- [PStep.Hold]: the finger on the wound, how much of the time is done (0..1), and the colour that comes back with it.
+    var holding by remember { mutableStateOf(false) }
+    var heldOnce by remember { mutableStateOf(false) }
+    var held by remember { mutableFloatStateOf(0f) }
+    var revived by remember { mutableFloatStateOf(0f) }
 
     // ---- Script state.
     var stop by remember { mutableStateOf<PStep?>(null) }
@@ -570,6 +591,53 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
             if (t >= r.ms) break
             withFrameMillis { }
         }
+    }
+
+    /**
+     * The player keeps a finger on the wound ([PStep.Hold]). Three stages, each stronger in the hand than the last:
+     * 1. nothing answers: small dry ticks under the finger, and the light of the wound;
+     * 2. her heart starts, slow and weak, then faster and stronger; the colours and the light come back with it;
+     * 3. the last 3.75 s: the reverse cymbal climbs, the phone no longer stops shaking between two beats.
+     * A lifted finger stops her heart and dims the light. The time already done is kept, except the last stage, which starts again.
+     */
+    suspend fun hold(s: PStep.Hold) {
+        val climb = 3750f  // where the swell of pro_sfx_cut peaks
+        val heartAt = 0.2f
+        var done = 0f; var grip = 0f; var last = now; var nextTick = 0L; var nextBeat = 0L; var climbing = false
+        holding = false; heldOnce = false; held = 0f; revived = 0f; rings.clear()
+        audio.set("hold", R.raw.kds_shield, 0f, 60)
+        var was = false
+        while (done < s.ms) {
+            withFrameMillis { }
+            val t = now; val dt = (t - last).toFloat(); last = t
+            if (holding != was) {
+                was = holding
+                if (holding) { heldOnce = true; buzz(ctx, 60, 170); nextTick = t + 260; nextBeat = t + 420 }
+                else {
+                    stopBuzz(ctx); quake = quake.to(0f, t, 300)
+                    if (climbing) { climbing = false; audio.set("rise", null, fadeMs = 250); done = s.ms - climb }
+                }
+            }
+            if (holding) done += dt
+            grip = (grip + (if (holding) dt / 400f else -dt / 700f)).coerceIn(0f, 1f)
+            val f = (done / s.ms).coerceIn(0f, 1f); held = f
+            shine = Ramp.still(f * (0.3f + 0.7f * grip)); revived = f * (0.45f + 0.55f * grip)
+            audio.now("hold", 0.5f * f * grip)
+            if (!holding) continue
+            if (!climbing && s.ms - done <= climb) { climbing = true; audio.set("rise", R.raw.pro_sfx_cut, 0.85f, 40, loop = false); quake = quake.to(5f, t, climb.toInt()) }
+            if (f < heartAt) {
+                if (t >= nextTick) { buzz(ctx, 30, (70 + 80 * f / heartAt).roundToInt()); nextTick = t + 240 }
+            } else if (t >= nextBeat) {
+                val g = (f - heartAt) / (1f - heartAt); val every = (1250 - 760 * g).toLong()
+                nextBeat = t + every
+                rings.add(t)
+                audio.sfx(R.raw.kds_heart, 0.45f + 0.55f * g, 1f)
+                buzzHeart(ctx, (105 + 150 * g).roundToInt(), low = if (g > 0.35f) (20 + 110 * g * g).roundToInt() else 0, rest = every - 360)
+                shakeNow(with(density) { (1.5f + 5f * g).dp.toPx() }, 280)
+            }
+        }
+        holding = false; rings.clear(); audio.set("hold", null, fadeMs = 150)
+        drain.snapTo(0f); revived = 0f; shine = Ramp.still(1f)
     }
 
     /** The one-off grey-bakery flash under "I'm going, I'm gooone!" (0.3 s full, 0.5 s fade, wind, fire and oven cut). */
@@ -754,6 +822,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                     is Cue.Black -> blk = c.to
                     else -> {}
                 }
+                is PStep.Hold -> { dr = 0f; shine = Ramp.still(1f) }
                 is PStep.Music -> music = s
                 is PStep.Loop -> loops[s.key] = s
                 is PStep.Stage -> { l = s.left; r = s.right }
@@ -846,6 +915,11 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                     bars = bars.to(0f, now, 350)
                     Prologue.saveAt(ctx, story.key, i); drainTaps(); stop = s; go.receive(); stop = null
                 }
+                is PStep.Hold -> {
+                    skipping = false; speaker = null
+                    bars = bars.to(0f, now, 350)
+                    Prologue.saveAt(ctx, story.key, i); stop = s; hold(s); stop = null
+                }
                 is PStep.Ask -> {
                     // The question menu: each answer plays like a line, then the menu comes back without that question.
                     skipping = false
@@ -884,7 +958,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
             when (Prologue.resolve(ctx, story.key, script[j])) {
                 is PStep.Say, is PStep.Letter -> return j
                 is PStep.Runes, is PStep.Search, is PStep.Give, is PStep.Name, is PStep.Choice, is PStep.Ask, is PStep.Exit, is PStep.Breakdown, is PStep.Cinematic, is PStep.Circle,
-                is PStep.Touch, is PStep.Stars, is PStep.Reel -> return -1
+                is PStep.Touch, is PStep.Hold, is PStep.Stars, is PStep.Reel -> return -1
                 else -> j--
             }
         }
@@ -970,7 +1044,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
             scaleX = grow; scaleY = grow
         }) {
             @Suppress("UNUSED_VARIABLE") val tick = now
-            val filter = redden(filterFor(drain.value, dim.value), red.at(now))
+            val filter = redden(filterFor(drain.value * (1f - revived), dim.value), red.at(now))
             fun solid(name: String, a: Float) { if (name == "white") drawRect(Color.White, alpha = a) }
             val pc = prevCamera; val cc = camera
             val prevFilter = filterFor(drain.value, if (prevName == "bg_bakery") dim.value else 0f)
@@ -1077,6 +1151,13 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                     view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
                     if (st != null) { audio.sfx(R.raw.sfx_found, 0.5f); starsOpen = true } else advance()
                 }
+            }
+            is PStep.Hold -> {
+                val h = stop as PStep.Hold
+                HoldPoint(if (heldOnce) h.again else h.prompt, now, held, holding, target = { w, hh ->
+                    val img = bg.firstOrNull(); val c = camera
+                    if (img == null || c == null) Offset(w * h.x, hh * h.y) else camPoint(c.alive(now), img.width.toFloat(), img.height.toFloat(), w, hh, h.x, h.y)
+                }) { holding = it }
             }
             else -> {}
         }
@@ -1262,6 +1343,41 @@ private fun TouchPoint(prompt: String, now: Long, wholeBody: Boolean, target: (F
             }
         }) { drawTouchRing(target(size.width, size.height), 34.dp.toPx(), now) }
         Prompt(prompt, Modifier.align(Alignment.TopCenter))
+    }
+}
+
+/** A point of the picture to keep a finger on: a ring that fills around the finger ([done] 0..1), and a prompt that leaves while the
+ *  finger is there. The finger has to land on the point, then it may slide anywhere. */
+@Composable
+private fun HoldPoint(prompt: String, now: Long, done: Float, holding: Boolean, target: (Float, Float) -> Offset, onHold: (Boolean) -> Unit) {
+    val at = rememberUpdatedState(target)
+    val hold = rememberUpdatedState(onHold)
+    val on = remember { Animatable(0f) }
+    LaunchedEffect(holding) { on.animateTo(if (holding) 1f else 0f, tween(if (holding) 450 else 250)) }
+    Box(Modifier.fillMaxSize()) {
+        Canvas(Modifier.fillMaxSize().pointerInput(Unit) {
+            awaitEachGesture {
+                var down = false
+                try {
+                    do {
+                        val ev = awaitPointerEvent()
+                        val c = at.value(size.width.toFloat(), size.height.toFloat())
+                        if (!down && ev.changes.any { it.pressed && (it.position - c).getDistance() < 110.dp.toPx() }) { down = true; hold.value(true) }
+                        ev.changes.forEach { it.consume() }
+                    } while (ev.changes.any { it.pressed })
+                } finally { if (down) hold.value(false) }
+            }
+        }) {
+            val c = target(size.width, size.height); val k = on.value
+            if (k < 1f) drawTouchRing(c, 40.dp.toPx() * (1f + 0.5f * k), now)
+            // The time done, around the finger: wide enough to be seen past a thumb.
+            val r = 60.dp.toPx(); val box = Size(r * 2, r * 2); val corner = Offset(c.x - r, c.y - r); val show = max(k, if (done > 0f) 0.6f else 0f)
+            fun arc(color: Color, to: Float, w: Float) = drawArc(color, -90f, 360f * to, false, corner, box, style = androidx.compose.ui.graphics.drawscope.Stroke(w, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+            arc(Color.Black.copy(alpha = 0.45f * show), 1f, 9.dp.toPx())
+            arc(ProTurquoise.copy(alpha = 0.22f * show), 1f, 4.dp.toPx())
+            if (done > 0f) { arc(ProTurquoise.copy(alpha = 0.35f * show), done, 10.dp.toPx()); arc(ProTurquoise.copy(alpha = show), done, 4.dp.toPx()) }
+        }
+        if (on.value < 1f) Prompt(prompt, Modifier.align(Alignment.TopCenter).graphicsLayer { alpha = 1f - on.value })
     }
 }
 
