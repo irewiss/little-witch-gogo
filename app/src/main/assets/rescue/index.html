@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Critter Rescue</title>
+<link rel="stylesheet" href="rescue.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud">
+  <div id="plateWrap">
+    <div id="plate"><span id="town"></span></div>
+    <div id="gems"></div>
+  </div>
+  <div id="tokens"></div>
+  <div id="buttons">
+    <button id="hintBtn" class="bar"><span class="glowdot"></span><span class="label">Hint</span></button>
+    <button id="closeBtn" aria-label="Close"></button>
+  </div>
+</div>
+
+<div id="prompt"></div>
+<div id="bark"></div>
+
+<div id="talk" class="hidden">
+  <div class="dim"></div>
+  <div class="face"><img id="talkFace" alt=""></div>
+  <div class="box">
+    <div class="plate"><span>Gogo</span></div>
+    <div class="frame"><div id="talkText"></div><div id="talkNext"></div></div>
+  </div>
+</div>
+
+<div id="card" class="overlay hidden">
+  <div class="panel">
+    <div id="cardTitle" class="title"></div>
+    <div id="cardRows" class="rows"></div>
+    <div id="cardCta" class="ctaLine"></div>
+  </div>
+</div>
+
+<div id="results" class="overlay hidden">
+  <div class="panel wide">
+    <div id="resTitle" class="title"></div>
+    <div id="resCritters" class="critters"></div>
+    <div id="resRows" class="rows"></div>
+    <div class="btnRow">
+      <button id="resAgain" class="bar small"></button>
+      <button id="resBack" class="bar glow"></button>
+    </div>
+  </div>
+</div>
+
+<div id="leave" class="overlay hidden">
+  <div class="panel small">
+    <div id="leaveTitle" class="title"></div>
+    <div id="leaveBody" class="body"></div>
+    <div class="btnRow">
+      <button id="leaveGo" class="bar small"></button>
+      <button id="leaveStay" class="bar glow"></button>
+    </div>
+  </div>
+</div>
+
+<div id="fade"></div>
+
+<script src="js/util.js"></script>
+<script src="js/data.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/gfx.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/game.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
