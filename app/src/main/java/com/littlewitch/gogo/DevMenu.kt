@@ -133,6 +133,7 @@ private fun DevPanel(onClose: () -> Unit, onJump: (Dev.Jump) -> Unit) {
     val (prologue, kamon) = Dev.parts.partition { it.second < Dev.kamonFrom }
     var puzzle by remember { mutableStateOf<Sky?>(null) }   // a star puzzle opened from the list
     var demo by remember { mutableStateOf(false) }
+    var firstCircle by remember { mutableStateOf(false) }     // the game's first circle, with its turning lesson
     // Blocks every touch to the screen under it; a tap on the dark outside the list does nothing.
     Box(Modifier.fillMaxSize().background(Color(0xF0140A1E)).pointerInput(Unit) { detectTapGestures { } }) {
         Column(Modifier.fillMaxSize().safe().padding(horizontal = 16.dp, vertical = 10.dp)) {
@@ -156,7 +157,7 @@ private fun DevPanel(onClose: () -> Unit, onJump: (Dev.Jump) -> Unit) {
                     DevItem("Lock the magic chest again") { Save(ctx).p.edit().putBoolean("g_chestlock", false).apply(); onClose() },
                 ))
                 DevHeading("Star puzzles: the first puzzle of each rule (nothing is saved)")
-                DevGrid(puzzleItems(ctx) { sky, d -> demo = d; puzzle = sky })
+                DevGrid(listOf(DevItem("0. Turning the sky (the game's first circle)") { firstCircle = true }) + puzzleItems(ctx) { sky, d -> demo = d; puzzle = sky })
                 DevHeading("Critter rescue (the towns' mini-game, Rescue.kt)")
                 DevGrid(rescueItems(ctx, onClose))
                 DevHeading("Prologue")
@@ -165,7 +166,8 @@ private fun DevPanel(onClose: () -> Unit, onJump: (Dev.Jump) -> Unit) {
                 DevGrid(kamon.mapIndexed { i, (t, step) -> DevItem("${i + 1}. $t", step == current) { onJump(Dev.Jump.Part(step)) } })
             }
         }
-        puzzle?.let { sky -> androidx.compose.runtime.key(sky.id) { StarCircle(sky, onClose = { puzzle = null }, demo = demo) { puzzle = null } } }
+        puzzle?.let { sky -> androidx.compose.runtime.key(sky.id) { StarCircle(sky, onClose = { puzzle = null }, demo = demo, keep = false) { puzzle = null } } }
+        if (firstCircle) CirclePuzzle("observatory", onClose = { firstCircle = false }, signal = 0) { firstCircle = false }
     }
 }
 

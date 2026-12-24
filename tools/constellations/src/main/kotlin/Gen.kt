@@ -5,6 +5,7 @@ import com.littlewitch.gogo.Mech.*
 import com.littlewitch.gogo.Sky
 import com.littlewitch.gogo.SkyBoard
 import com.littlewitch.gogo.SkyBook
+import com.littlewitch.gogo.SkyCam
 import com.littlewitch.gogo.SkyCol
 import com.littlewitch.gogo.SkyGreek
 import com.littlewitch.gogo.SkyKind
@@ -68,28 +69,33 @@ fun loadLays(path: String, codes: Set<String>): Map<String, Lay> {
 class Spec(
     val kind: SkyKind, val stage: Int, val teach: Mech?, val mechs: Set<Mech>, val n: Int, val sources: Int,
     val target: Double, val decoys: Int,
+    /** Stars hidden right behind another one (turn the sky to find them), on top of [n]. */ val hidden: Int = 0,
 ) {
-    override fun toString() = "${kind.code}.$stage n=$n src=$sources teach=${teach?.code} [${mechs.joinToString(",") { it.code }}] p=${"%.3f".format(target)}"
+    override fun toString() = "${kind.code}.$stage n=$n+$hidden src=$sources teach=${teach?.code} [${mechs.joinToString(",") { it.code }}] p=${"%.3f".format(target)}"
 }
 
-val TEACH_N = mapOf(DEAD to 5, COLOUR to 7, WHITE to 7, DOUBLE to 7, SOURCES to 8, TWIN to 8, CRYSTAL to 8, BURST to 9,
-    EMERALD to 8, GIFT to 8, BLINK to 8, PLANET to 9, ORDER to 9, NEBULA to 9, COMET to 9, ALIGN to 8)
+val TEACH_N = mapOf(DEAD to 5, CRYSTAL to 7, PLANET to 7, ALIGN to 8, BURST to 8, COLOUR to 7, TWIN to 8, COMET to 9,
+    NEBULA to 9, EMERALD to 8, BLINK to 8, WHITE to 7, DOUBLE to 7, SOURCES to 8, GIFT to 8, ORDER to 9)
 
+/** The mix right after each lesson brings the new rule back with two older ones. */
 val MIXES = mapOf(
-    6 to listOf(TWIN, DOUBLE, COLOUR), 8 to listOf(CRYSTAL, DOUBLE, COLOUR), 10 to listOf(BURST, CRYSTAL, SOURCES),
-    12 to listOf(EMERALD, TWIN, DOUBLE), 14 to listOf(GIFT, CRYSTAL, COLOUR), 16 to listOf(BLINK, BURST, COLOUR),
-    18 to listOf(PLANET, TWIN, COLOUR), 20 to listOf(ORDER, GIFT, DOUBLE), 22 to listOf(NEBULA, CRYSTAL, EMERALD),
-    24 to listOf(COMET, COLOUR, BLINK), 26 to listOf(ALIGN, PLANET, COLOUR),
+    5 to listOf(CRYSTAL, BURST, COLOUR), 7 to listOf(TWIN, PLANET, COLOUR), 9 to listOf(COMET, CRYSTAL, TWIN),
+    11 to listOf(NEBULA, ALIGN, TWIN), 13 to listOf(EMERALD, BURST, PLANET), 15 to listOf(BLINK, COMET, TWIN),
+    17 to listOf(WHITE, NEBULA, CRYSTAL), 19 to listOf(DOUBLE, TWIN, ALIGN), 21 to listOf(SOURCES, BURST, EMERALD),
+    23 to listOf(GIFT, CRYSTAL, COLOUR), 25 to listOf(ORDER, PLANET, GIFT),
 )
-val MIX_N = mapOf(6 to 9, 8 to 9, 10 to 10, 12 to 10, 14 to 10, 16 to 11, 18 to 11, 20 to 11, 22 to 11, 24 to 10, 26 to 11)
+val MIX_N = mapOf(5 to 9, 7 to 9, 9 to 10, 11 to 10, 13 to 10, 15 to 10, 17 to 11, 19 to 11, 21 to 11, 23 to 11, 25 to 11)
+
+/** Lessons that keep every star in view: their own rule already hides or moves stars. */
+val NO_HIDDEN_LESSON = setOf(ALIGN, COMET, NEBULA, PLANET)
 
 /** Mechanics that can't share a puzzle with a comet (one stroke never comes back to a star). */
 val NOT_WITH_COMET = setOf(DOUBLE, EMERALD, GIFT)
-val SPECIAL = listOf(COLOUR, DOUBLE, SOURCES, TWIN, CRYSTAL, BURST, EMERALD, GIFT, BLINK, PLANET, ORDER, NEBULA, COMET, ALIGN)
+/** Rules a random mix can pick (white bridges come with colours, see [support]). */
+val SPECIAL = listOf(CRYSTAL, PLANET, ALIGN, BURST, COLOUR, TWIN, COMET, NEBULA, EMERALD, BLINK, DOUBLE, SOURCES, GIFT, ORDER)
 
 fun support(ms: Set<Mech>, known: Set<Mech>): Set<Mech> {
-    var m = ms + setOf(LINK, DOTS)
-    if (DEAD in known || DEAD in ms) m = m + DEAD
+    var m = ms + setOf(LINK, DOTS, DEAD)
     if (EMERALD in m) m = m + COLOUR
     if (COLOUR in m && WHITE in known) m = m + WHITE
     if (WHITE in m) m = m + COLOUR
@@ -107,6 +113,8 @@ fun randomMix(known: Set<Mech>, k: Int, rnd: Random): List<Mech> {
         val m = pool.removeAt(i)
         if (m == COMET && out.any { it in NOT_WITH_COMET }) continue
         if (m in NOT_WITH_COMET && COMET in out) continue
+        // One stroke through gold and blue stars needs white bridges to pass between the colours.
+        if (WHITE !in known && ((m == COMET && COLOUR in out) || (m == COLOUR && COMET in out))) continue
         out += m
     }
     return out
@@ -119,24 +127,27 @@ fun specFor(kind: SkyKind, s: Int, rnd: Random): Spec {
             val teach = SkyPlan.TEACH.entries.firstOrNull { it.value == s }?.key
             if (teach != null) {
                 val ms = support(setOf(teach), known + teach)
-                Spec(kind, s, teach, ms, TEACH_N[teach] ?: 8, if (teach == SOURCES) 2 else 1, 0.40 * 0.955.pow(s), if (s < 4) 1 else 0)
+                // Kamon's four lessons keep every star in view; later lessons hide one star behind another.
+                val hid = if (s >= 4 && teach !in NO_HIDDEN_LESSON) 1 else 0
+                Spec(kind, s, teach, ms, TEACH_N[teach] ?: 8, if (teach == SOURCES) 2 else 1, 0.40 * 0.955.pow(s), if (s < 4) 1 else 0, hid)
             } else {
                 val mix = MIXES[s] ?: randomMix(known, 3 + rnd.nextInt(2), rnd)
                 val ms = support(mix.toSet(), known)
-                Spec(kind, s, null, ms, MIX_N[s] ?: (11 + rnd.nextInt(2)), if (SOURCES in ms) 2 else 1, 0.20 * 0.90.pow(s - 6), 0)
+                val hid = 1 + (if (s >= 14 && rnd.nextFloat() < 0.4f) 1 else 0)
+                Spec(kind, s, null, ms, MIX_N[s] ?: (11 + rnd.nextInt(2)), if (SOURCES in ms) 2 else 1, 0.20 * 0.90.pow(s - 6), 0, hid)
             }
         }
         SkyKind.SIDE -> {
             val mix = randomMix(known, 1 + rnd.nextInt(2), rnd)
             val ms = support(mix.toSet(), known)
-            Spec(kind, s, null, ms, 7 + min(3, s / 8), if (SOURCES in ms) 2 else 1, 0.32 * 0.95.pow(s), 1)
+            Spec(kind, s, null, ms, 7 + min(3, s / 8), if (SOURCES in ms) 2 else 1, 0.32 * 0.95.pow(s), 1, if (rnd.nextFloat() < 0.75f) 1 else 0)
         }
         SkyKind.CHALLENGE -> {
             val mix = randomMix(known, min(4, 2 + s / 8), rnd)
             val ms = support(mix.toSet(), known)
-            Spec(kind, s, null, ms, 12 + (if (s > 16) 1 else 0), if (SOURCES in ms) 2 else 1, 0.035 * 0.93.pow(s - 4), 0)
+            Spec(kind, s, null, ms, 12 + (if (s > 16) 1 else 0), if (SOURCES in ms) 2 else 1, 0.035 * 0.93.pow(s - 4), 0, 1 + (if (rnd.nextFloat() < 0.5f) 1 else 0))
         }
-        SkyKind.CHEST -> Spec(kind, s, null, support(emptySet(), setOf(DEAD)), 7, 1, 0.35, 0)
+        SkyKind.CHEST -> Spec(kind, s, null, support(emptySet(), setOf(DEAD)), 7, 1, 0.35, 0, 1)
         SkyKind.STORY -> Spec(kind, s, null, emptySet(), 5, 1, 0.5, 0)
     }
 }
@@ -158,7 +169,8 @@ class Builder(val lay: Lay, val spec: Spec, val rnd: Random, val id: String) {
     fun has(m: Mech) = m in spec.mechs
     fun d(a: Int, b: Int) = hypot(px[a] - px[b], py[a] - py[b])
 
-    /** Pick the stars: the figure (its faintest stars left out when the puzzle should be smaller), then field stars. */
+    /** Pick the stars: the figure (its faintest stars left out when the puzzle should be smaller), then field stars, then
+     * the field stars that will hide right behind another star. */
     fun choose(): Boolean {
         val fig = lay.stars.indices.filter { lay.stars[it].fig }.toMutableList()
         var edges = lay.lines.filter { it.first in fig && it.second in fig }.toMutableList()
@@ -177,31 +189,84 @@ class Builder(val lay: Lay, val spec: Spec, val rnd: Random, val id: String) {
         if (field.size < need && fig.size + field.size < 4) return false
         val cx = fig.map { lay.stars[it].x }.average().toFloat(); val cy = fig.map { lay.stars[it].y }.average().toFloat()
         field.sortBy { hypot(lay.stars[it].x - cx, lay.stars[it].y - cy) + rnd.nextFloat() * 0.5f }
-        sel = fig + field.take(need)
+        val hid = min(spec.hidden, (field.size - need).coerceAtLeast(0))
+        sel = fig + field.take(need) + field.drop(need).take(hid)
         n = sel.size
         if (n < 3 || n > 15) return false
+        val nv = n - hid   // stars in view when the sky faces front; each hidden one sits right behind one of them
         // Turn the chosen stars so they fill a wide screen best (north kept up when it costs little).
         var bestScore = -1f
         for (deg in -90..90 step 3) {
             val a = Math.toRadians(deg.toDouble()); val ca = cos(a).toFloat(); val sa = sin(a).toFloat()
-            val qx = sel.map { lay.stars[it].x * ca - lay.stars[it].y * sa }; val qy = sel.map { lay.stars[it].x * sa + lay.stars[it].y * ca }
+            val qx = sel.take(nv).map { lay.stars[it].x * ca - lay.stars[it].y * sa }; val qy = sel.take(nv).map { lay.stars[it].x * sa + lay.stars[it].y * ca }
             val w0 = (qx.max() - qx.min()).coerceAtLeast(1e-3f); val h0 = (qy.max() - qy.min()).coerceAtLeast(1e-3f)
             val score = min(3.2f / w0, 1f / h0) * (1f - 0.22f * abs(deg) / 90f)
             if (score > bestScore) { bestScore = score; rot = deg }
         }
         val ra = Math.toRadians(rot.toDouble()); val rca = cos(ra).toFloat(); val rsa = sin(ra).toFloat()
         // Positions as the game will show them (the same fit as SkyBook).
-        val xs = sel.map { lay.stars[it].x * rca - lay.stars[it].y * rsa }; val ys = sel.map { lay.stars[it].x * rsa + lay.stars[it].y * rca }
+        val xs = sel.take(nv).map { lay.stars[it].x * rca - lay.stars[it].y * rsa }; val ys = sel.take(nv).map { lay.stars[it].x * rsa + lay.stars[it].y * rca }
         val w = (xs.max() - xs.min()).coerceAtLeast(1e-3f); val h = (ys.max() - ys.min()).coerceAtLeast(1e-3f)
         val sc = min(3f / w, 1f / h); val mx = (xs.max() + xs.min()) / 2f; val my = (ys.max() + ys.min()) / 2f
-        px = FloatArray(n) { (xs[it] - mx) * sc }
-        py = FloatArray(n) { (ys[it] - my) * sc }
+        px = FloatArray(n) { if (it < nv) (xs[it] - mx) * sc else 0f }
+        py = FloatArray(n) { if (it < nv) (ys[it] - my) * sc else 0f }
         pz = FloatArray(n) { lay.stars[sel[it]].z }
+        reserved = BooleanArray(n)
+        for (hh in nv until n) if (!hideBehind(hh, nv)) return false
         val loc = sel.withIndex().associate { it.value to it.index }
         lines = edges.mapNotNull { (a, b) -> val p = loc[a]; val q = loc[b]; if (p != null && q != null) p to q else null }
         figEdge = Array(n) { BooleanArray(n) }
         lines.forEach { (a, b) -> figEdge[a][b] = true; figEdge[b][a] = true }
         return true
+    }
+
+    /** Hidden stars (h to its front star): h sits exactly behind it when the sky faces front. */
+    val hidden = ArrayList<Pair<Int, Int>>()
+    lateinit var reserved: BooleanArray
+    fun isHidden(i: Int) = hidden.any { it.first == i }
+
+    /** Put star [h] right behind one of the first [nv] stars, one that stands clear of the others so the hidden star
+     * shows plainly once the sky turns a little. */
+    fun hideBehind(h: Int, nv: Int): Boolean {
+        val out = FloatArray(3); val o2 = FloatArray(3)
+        val fronts = (0 until nv).filter { f -> !reserved[f] }.sortedBy { (if (lay.stars[sel[it]].fig) 0f else 0.6f) + rnd.nextFloat() }
+        for (f in fronts) {
+            val clear = (0 until nv).filter { it != f }.minOfOrNull { hypot(px[it] - px[f], py[it] - py[f]) } ?: 9f
+            if (clear < 0.18f) continue
+            val zf = pz[f].coerceIn(-0.8f, -0.25f)
+            val zh = (zf + 1.05f).coerceIn(0.55f, 0.8f)
+            val oldZ = pz[f]
+            px[h] = px[f]; py[h] = py[f]; pz[h] = zh; pz[f] = zf
+            // A small turn (left, right, up or down) shows it clear of its front star and of every other star.
+            val ok = listOf(0.30f to 0f, -0.30f to 0f, 0f to 0.24f, 0f to -0.24f).any { (yw, pt) ->
+                SkyCam.project(px[h], py[h], pz[h], yw, pt, out)
+                (0 until h).all { j ->
+                    SkyCam.project(px[j], py[j], pz[j], yw, pt, o2)
+                    hypot(out[0] - o2[0], out[1] - o2[1]) >= if (j == f) 0.14f else 0.11f
+                }
+            }
+            if (!ok) { pz[f] = oldZ; continue }
+            if (zf != oldZ) zOver[f] = zf
+            zOver[h] = zh
+            reserved[h] = true; reserved[f] = true
+            hidden += h to f
+            return true
+        }
+        return false
+    }
+
+    fun hiddenClear(): Boolean {
+        val out = FloatArray(3); val o2 = FloatArray(3)
+        return hidden.all { (h, f) ->
+            listOf(0.30f to 0f, -0.30f to 0f, 0f to 0.24f, 0f to -0.24f).any { (yw, pt) ->
+                SkyCam.project(px[h], py[h], pz[h], yw, pt, out)
+                (0 until n).all { j ->
+                    if (j == h) return@all true
+                    SkyCam.project(px[j], py[j], pz[j], yw, pt, o2)
+                    hypot(out[0] - o2[0], out[1] - o2[1]) >= if (j == f) 0.14f else 0.11f
+                }
+            }
+        }
     }
 
     // Plan state
@@ -227,17 +292,18 @@ class Builder(val lay: Lay, val spec: Spec, val rnd: Random, val id: String) {
     val inc by lazy { IntArray(n) }
     val sender by lazy { Array(n) { ArrayList<Int>() } }
 
-    fun free(i: Int) = !src[i] && role[i] == LINKED && need[i] == 1 && !emer[i]
+    fun free(i: Int) = !src[i] && role[i] == LINKED && need[i] == 1 && !emer[i] && !reserved[i]
 
     fun pickFree(pred: (Int) -> Boolean = { true }): Int? = (0 until n).filter { free(it) && pred(it) }.let { if (it.isEmpty()) null else it[rnd.nextInt(it.size)] }
 
     fun assignRoles(): Boolean {
         // Sources: a bright figure star, and for two sources the far end of the sky.
-        val byMag = (0 until n).sortedBy { lay.stars[sel[it]].mag }
-        val s1 = if (rnd.nextFloat() < 0.6f) byMag[rnd.nextInt(min(3, n))] else rnd.nextInt(n)
+        val inView = (0 until n).filter { !isHidden(it) }
+        val byMag = inView.sortedBy { lay.stars[sel[it]].mag }
+        val s1 = if (rnd.nextFloat() < 0.6f) byMag[rnd.nextInt(min(3, byMag.size))] else inView[rnd.nextInt(inView.size)]
         src[s1] = true
         if (spec.sources >= 2) {
-            val s2 = (0 until n).filter { it != s1 }.sortedByDescending { d(it, s1) }.take(3).let { it[rnd.nextInt(it.size)] }
+            val s2 = inView.filter { it != s1 }.sortedByDescending { d(it, s1) }.take(3).let { it[rnd.nextInt(it.size)] }
             src[s2] = true
         }
         val mix = spec.teach == null
@@ -258,13 +324,13 @@ class Builder(val lay: Lay, val spec: Spec, val rnd: Random, val id: String) {
         if (has(CRYSTAL)) repeat(if (mix && rnd.nextFloat() < 0.3f) 2 else 1) {
             val c = pickFree { partner[it] == -1 } ?: return false
             val k = 2 + (if (rnd.nextFloat() < 0.4f) 1 else 0)
-            val ss = (0 until n).filter { it != c && !src[it] && role[it] != R_CRYSTAL && seal[it] == null }.sortedBy { d(it, c) + rnd.nextFloat() * 0.1f }.take(k)
+            val ss = (0 until n).filter { it != c && !src[it] && role[it] != R_CRYSTAL && seal[it] == null && !isHidden(it) }.sortedBy { d(it, c) + rnd.nextFloat() * 0.1f }.take(k)
             if (ss.size < 2) return false
             role[c] = R_CRYSTAL; seal[c] = ss.toIntArray(); partner[c] = -3
         }
         if (has(ALIGN)) repeat(1) {
             val q = pickFree { partner[it] == -1 } ?: return false
-            val ps = (0 until n).filter { it != q && role[it] == LINKED && d(it, q) in 0.28f..0.75f }
+            val ps = (0 until n).filter { it != q && role[it] == LINKED && !reserved[it] && d(it, q) in 0.28f..0.75f }
             if (ps.isEmpty()) return false
             val p = ps[rnd.nextInt(ps.size)]
             role[q] = ALIGN_LIT; partner[q] = p
@@ -408,7 +474,7 @@ class Builder(val lay: Lay, val spec: Spec, val rnd: Random, val id: String) {
         if (!has(GIFT)) return true
         repeat(if (spec.teach == GIFT) 1 else 1 + (if (rnd.nextFloat() < 0.35f) 1 else 0)) {
             // A star whose sender sends at least one more link: that sender gets one dot fewer.
-            val cands = seq.filter { !it.align && !gift[it.b] && role[it.b] == LINKED && need[it.b] == 1 && !emer[it.b] && cap[it.a] >= 2 }
+            val cands = seq.filter { !it.align && !gift[it.b] && role[it.b] == LINKED && need[it.b] == 1 && !emer[it.b] && cap[it.a] >= 2 && !reserved[it.b] }
             if (cands.isEmpty()) return false
             val l = cands[rnd.nextInt(cands.size)]
             gift[l.b] = true; cap[l.a]--
@@ -476,7 +542,7 @@ class Builder(val lay: Lay, val spec: Spec, val rnd: Random, val id: String) {
     fun timing(): Boolean {
         if (has(BLINK)) {
             val k = if (spec.teach == BLINK) 2 else 1 + rnd.nextInt(2)
-            val cands = seq.withIndex().filter { (i, l) -> i >= 1 && !l.align && role[l.b] == LINKED && need[l.b] == 1 && !emer[l.b] && blink[l.b] < 0 }
+            val cands = seq.withIndex().filter { (i, l) -> i >= 1 && !l.align && role[l.b] == LINKED && need[l.b] == 1 && !emer[l.b] && blink[l.b] < 0 && !reserved[l.b] }
             if (cands.size < k) return false
             cands.shuffled(rnd).take(k).forEach { (i, l) -> blink[l.b] = i % 2 }
         }
@@ -484,7 +550,8 @@ class Builder(val lay: Lay, val spec: Spec, val rnd: Random, val id: String) {
             var ok = false
             for (tries in 0 until 60) {
                 val len = 3 + rnd.nextInt(2)
-                val pool = (0 until n).sortedBy { abs(py[it]) + rnd.nextFloat() * 0.4f }.take(min(n, len + 3))
+                val pool = (0 until n).filter { !reserved[it] }.sortedBy { abs(py[it]) + rnd.nextFloat() * 0.4f }.take(min(n, len + 3))
+                if (pool.size < len) continue
                 val pick = pool.shuffled(rnd).take(len).sortedBy { px[it] }.let { if (rnd.nextBoolean()) it.reversed() else it }
                 val track = if (len == 3 && rnd.nextBoolean()) intArrayOf(pick[0], pick[1], pick[2], pick[1]) else pick.toIntArray()
                 val valid = seq.withIndex().all { (i, l) -> track[i % track.size] != l.a && track[i % track.size] != l.b }
@@ -496,7 +563,7 @@ class Builder(val lay: Lay, val spec: Spec, val rnd: Random, val id: String) {
         }
         if (has(ORDER)) {
             // Stars with Greek letters, in the order the plan lights them: keep the longest run in alphabetical order.
-            val ls = (0 until n).filter { role[it] == LINKED && !src[it] && SkyGreek.rank(lay.stars[sel[it]].greek) >= 0 }.sortedBy { litAt[it] }
+            val ls = (0 until n).filter { role[it] == LINKED && !src[it] && !reserved[it] && SkyGreek.rank(lay.stars[sel[it]].greek) >= 0 }.sortedBy { litAt[it] }
             val rk = ls.map { SkyGreek.rank(lay.stars[sel[it]].greek) }
             val best = IntArray(ls.size) { 1 }; val prev = IntArray(ls.size) { -1 }
             for (i in ls.indices) for (j in 0 until i) if (rk[j] < rk[i] && best[j] + 1 > best[i]) { best[i] = best[j] + 1; prev[i] = j }
@@ -510,7 +577,7 @@ class Builder(val lay: Lay, val spec: Spec, val rnd: Random, val id: String) {
         }
         if (has(NEBULA)) {
             val k = if (spec.teach == NEBULA) 2 + rnd.nextInt(2) else 2
-            val cands = (0 until n).filter { role[it] == LINKED && !src[it] && sender[it].isNotEmpty() && order[it] == 0 }.shuffled(rnd).take(k)
+            val cands = (0 until n).filter { role[it] == LINKED && !src[it] && !reserved[it] && sender[it].isNotEmpty() && order[it] == 0 }.shuffled(rnd).take(k)
             if (cands.size < 2) return false
             for (h in cands) {
                 val near = (0 until n).filter { it != h && it !in cands }.sortedBy { d(it, h) }.take(2)
@@ -520,22 +587,25 @@ class Builder(val lay: Lay, val spec: Spec, val rnd: Random, val id: String) {
         return true
     }
 
-    /** The yaw and pitch at which two stars cover each other on screen (the game's camera), or null if out of reach. */
+    /** The yaw and pitch at which two stars cover each other on screen (the game's camera, [SkyCam]), or null if out of reach. */
     fun alignAngles(p: Int, q: Int): Pair<Float, Float>? {
         if (d(p, q) < 0.25f) return null
         var best = Float.MAX_VALUE; var at: Pair<Float, Float>? = null
-        var yaw = -0.62f
-        while (yaw <= 0.62f) {
-            var pitch = -0.40f
-            while (pitch <= 0.40f) {
-                val a = projectSky(px[p], py[p], pz[p], yaw, pitch); val b = projectSky(px[q], py[q], pz[q], yaw, pitch)
-                val dd = hypot(a.first - b.first, a.second - b.second)
+        val a = FloatArray(3); val b = FloatArray(3)
+        var yaw = -SkyCam.YAW
+        while (yaw <= SkyCam.YAW) {
+            var pitch = -SkyCam.PITCH
+            while (pitch <= SkyCam.PITCH) {
+                SkyCam.project(px[p], py[p], pz[p], yaw, pitch, a); SkyCam.project(px[q], py[q], pz[q], yaw, pitch, b)
+                val dd = hypot(a[0] - b[0], a[1] - b[1])
                 if (dd < best) { best = dd; at = yaw to pitch }
                 pitch += 0.01f
             }
             yaw += 0.01f
         }
-        return if (best < 0.02f && at != null && (abs(at.first) > 0.12f || abs(at.second) > 0.08f)) at else null
+        // Not too close to the front view (it must take a real turn) nor at the very end of the turn.
+        return if (best < 0.02f && at != null && (abs(at.first) > 0.12f || abs(at.second) > 0.08f) &&
+            abs(at.first) < SkyCam.YAW - 0.05f && abs(at.second) < SkyCam.PITCH - 0.04f) at else null
     }
 
     fun encode(sol: List<SkyLink>?): String {
@@ -553,10 +623,11 @@ class Builder(val lay: Lay, val spec: Spec, val rnd: Random, val id: String) {
         for (i in 0 until n) if (gift[i]) ex += "gi=$i"
         for (i in 0 until n) fog[i]?.let { ex += "fo=$i:" + it.joinToString(".") }
         for ((p, q) in aligns) ex += "al=$p.$q"
+        for ((h, f) in hidden) ex += "hb=$h.$f"
         if (reach > 0f) ex += "re=" + f3(reach)
         ex += "ln=" + lines.joinToString(",") { "${it.first}.${it.second}" }
         if (rot != 0) ex += "ro=$rot"
-        val mechs = spec.mechs.filter { m -> used(m) }.joinToString(",") { it.code }
+        val mechs = (spec.mechs + BEHIND).filter { m -> used(m) }.joinToString(",") { it.code }
         val s = (sol ?: emptyList()).joinToString(" ") { if (it.align) "${it.a}~${it.b}" else "${it.a}>${it.b}" }
         return "P $id|${lay.code}|${spec.kind.code}|${spec.stage}|${spec.teach?.code ?: "-"}|$mechs|$stars|${ex.joinToString(" ")}|$s"
     }
@@ -580,12 +651,15 @@ class Builder(val lay: Lay, val spec: Spec, val rnd: Random, val id: String) {
         NEBULA -> fog.any { it != null }
         COMET -> reach > 0f
         ALIGN -> aligns.isNotEmpty()
+        BEHIND -> hidden.isNotEmpty()
     }
 
     var why = ""
     fun build(): Cand? {
         if (!choose()) { why = "choose"; return null }
         if (!assignRoles()) { why = "roles"; return null }
+        // Alignments move their two stars in depth: each hidden star must still show clear of every star once turned.
+        if (!hiddenClear()) { why = "hidden"; return null }
         if (!grow()) { why = "grow"; return null }
         if (!gifts()) { why = "gifts"; return null }
         // A broken crystal or a lit emerald should send light on: that is the reward of the lesson.
@@ -599,16 +673,6 @@ class Builder(val lay: Lay, val spec: Spec, val rnd: Random, val id: String) {
         val sky = parseOne(lay, line) ?: return null
         return Cand(line, sky, seq.toList())
     }
-}
-
-fun projectSky(x: Float, y: Float, z: Float, yaw: Float, pitch: Float): Pair<Float, Float> {
-    val d0 = 2.2f
-    val m = (z + d0) / d0
-    val wx = x * m; val wy = y * m
-    val x1 = wx * cos(yaw) + z * sin(yaw); val z1 = -wx * sin(yaw) + z * cos(yaw)
-    val y2 = wy * cos(pitch) - z1 * sin(pitch); val z2 = wy * sin(pitch) + z1 * cos(pitch)
-    val dd = z2 + d0
-    return (x1 / dd * d0) to (y2 / dd * d0)
 }
 
 fun parseOne(lay: Lay, line: String): Sky? {

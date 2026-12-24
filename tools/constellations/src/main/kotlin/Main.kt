@@ -8,13 +8,16 @@ import java.io.File
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
 
-/** The prologue's and Kamon story's circles, kept exactly as they were (2026-12-22): old level index = story stage. */
-class OldS(val name: String, val x: Float, val y: Float, val z: Float, val cap: Int, val col: Int, val need: Int, val src: Boolean = false)
+/** The prologue's and Kamon story's circles (2026-12-22), old level index = story stage. [behind] = the star this one hides
+ * right behind (same chart place, farther away): the Pointers teach turning the sky with one (2026-12-24). */
+class OldS(val name: String, val x: Float, val y: Float, val z: Float, val cap: Int, val col: Int, val need: Int, val src: Boolean = false,
+           val behind: Int = -1)
 class OldLv(val title: String, val about: String, val stars: List<OldS>, val lines: List<Pair<Int, Int>>)
 
 val OLD = listOf(
-    OldLv("The Pointers", "These two stars point to the North Star.", listOf(
-        OldS("Dubhe", -0.963f, -0.500f, 0.80f, 1, 0, 1, true), OldS("Merak", 0.963f, 0.500f, -0.80f, 0, 0, 1)), listOf(0 to 1)),
+    OldLv("The Pointers", "Dubhe and Merak point to the North Star.", listOf(
+        OldS("Dubhe", -0.963f, -0.500f, 0.80f, 1, 0, 1, true), OldS("Merak", 0.963f, 0.500f, -0.80f, 1, 0, 1),
+        OldS("Phecda", 0.963f, 0.500f, 0.55f, 0, 0, 1, behind = 1)), listOf(0 to 1)),
     OldLv("The Summer Triangle", "Three bright stars of summer nights.", listOf(
         OldS("Vega", -0.417f, -0.500f, -0.34f, 2, 0, 1, true), OldS("Deneb", -0.893f, 0.500f, 0.80f, 0, 0, 1),
         OldS("Altair", 0.893f, 0.428f, -0.80f, 0, 0, 1)), listOf(0 to 1, 1 to 2, 2 to 0)),
@@ -25,8 +28,9 @@ val OLD = listOf(
     OldLv("Ursa Minor", "The Little Bear. Its brightest star is the North Star.", listOf(
         OldS("Polaris", -0.978f, -0.500f, 0.61f, 1, 0, 1, true), OldS("Yildun", -0.679f, -0.160f, -0.25f, 1, 0, 1),
         OldS("Epsilon", -0.256f, 0.152f, 0.23f, 1, 0, 1), OldS("Zeta", 0.301f, 0.196f, 0.40f, 2, 0, 1),
-        OldS("Eta", 0.372f, 0.500f, -0.80f, 0, 0, 1), OldS("Pherkad", 0.978f, 0.344f, 0.80f, 0, 0, 1),
-        OldS("Kochab", 0.816f, 0.022f, -0.52f, 1, 0, 1)), listOf(0 to 1, 1 to 2, 2 to 3, 3 to 4, 4 to 5, 5 to 6, 6 to 3)),
+        OldS("Eta", 0.372f, 0.500f, -0.80f, 1, 0, 1), OldS("Pherkad", 0.978f, 0.344f, 0.80f, 0, 0, 1),
+        OldS("Kochab", 0.816f, 0.022f, -0.52f, 1, 0, 1), OldS("19 UMi", 0.372f, 0.500f, 0.50f, 0, 0, 1, behind = 4)),
+        listOf(0 to 1, 1 to 2, 2 to 3, 3 to 4, 4 to 5, 5 to 6, 6 to 3)),
 )
 
 fun oldLines(): String = buildString {
@@ -38,14 +42,18 @@ fun oldLines(): String = buildString {
         val stars = lv.stars.withIndex().joinToString(" ") { (i, s) ->
             "$i.${when (s.col) { 1 -> "g"; 2 -> "b"; else -> "w" }}.${s.cap}.${s.need}.${if (s.src) 1 else 0}"
         }
+        val hides = lv.stars.withIndex().filter { it.value.behind >= 0 }.map { (i, s) -> "hb=$i.${s.behind}" }
         val mechs = buildList {
             add("link"); add("dots")
             if (lv.stars.any { it.cap == 0 }) add("dead")
+            if (hides.isNotEmpty()) add("behind")
             if (lv.stars.any { it.col != 0 }) add("col")
             if (lv.stars.any { it.need > 1 }) add("dbl")
             if (lv.stars.count { it.src } > 1) add("src2")
         }.joinToString(",")
-        append("P story.$k|$code|story|$k|-|$mechs|$stars||\n")
+        // The first circle of the game teaches turning the sky (CirclePuzzle shows its lesson step by step).
+        val teach = if (k == 0) "behind" else "-"
+        append("P story.$k|$code|story|$k|$teach|$mechs|$stars|${hides.joinToString(" ")}|\n")
     }
 }
 
@@ -102,9 +110,37 @@ fun main(args: Array<String>) {
     for (e in book.entries()) {
         val sky = book.build(e)
         if (sky == null) { println("PARSE FAIL ${e.id}"); bad++; continue }
-        if (e.kind == SkyKind.STORY) { if (SkySolver.solve(sky, 100_000) == null) { println("STORY UNSOLVABLE ${e.id}"); bad++ }; continue }
+        if (e.kind == SkyKind.STORY) {
+            if (SkySolver.solve(sky, 100_000) == null) { println("STORY UNSOLVABLE ${e.id}"); bad++ }
+            if (!hiddenOk(sky)) { println("HIDDEN FAIL ${e.id}"); bad++ }
+            continue
+        }
         val b = com.littlewitch.gogo.SkyBoard.of(sky, sky.solution)
         if (!b.solved() || b.links.size != sky.solution.size) { println("SOLUTION FAIL ${e.id}"); bad++ }
+        if (!hiddenOk(sky)) { println("HIDDEN FAIL ${e.id}"); bad++ }
     }
     println("wrote ${out.path}: ${book.size} puzzles, ${text.length / 1024} KB, $bad bad, ${(System.currentTimeMillis() - t0) / 1000}s")
+}
+
+/** As the game reads it: each hidden star sits exactly on its front star at rest, farther away, and shows clear of every
+ * star after a small turn of the sky. */
+fun hiddenOk(sky: com.littlewitch.gogo.Sky): Boolean {
+    val a = FloatArray(3); val b = FloatArray(3)
+    for (h in 0 until sky.n) {
+        val f = sky.behind[h]
+        if (f < 0) continue
+        val sh = sky.stars[h]; val sf = sky.stars[f]
+        if (kotlin.math.abs(sh.x - sf.x) > 1e-4f || kotlin.math.abs(sh.y - sf.y) > 1e-4f || sh.z - sf.z < 0.9f) return false
+        val clear = listOf(0.30f to 0f, -0.30f to 0f, 0f to 0.24f, 0f to -0.24f).any { (yw, pt) ->
+            com.littlewitch.gogo.SkyCam.project(sh.x, sh.y, sh.z, yw, pt, a)
+            (0 until sky.n).all { j ->
+                if (j == h) return@all true
+                val s = sky.stars[j]
+                com.littlewitch.gogo.SkyCam.project(s.x, s.y, s.z, yw, pt, b)
+                kotlin.math.hypot(a[0] - b[0], a[1] - b[1]) >= if (j == f) 0.14f else 0.10f
+            }
+        }
+        if (!clear) return false
+    }
+    return true
 }

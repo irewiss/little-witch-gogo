@@ -27,7 +27,33 @@ object Skies {
 
     /** The puzzle on a place's circle, at the player's stage; null for a place with no constellation. */
     fun forPlace(ctx: Context, placeId: String, save: Save): Sky? =
-        codeOf(placeId)?.let { book(ctx).pick(it, SkyKind.MAIN, stage(save)) }
+        codeOf(placeId)?.let { book(ctx).pickFor(it, SkyKind.MAIN, stage(save), seen(save)) }
+
+    /** A town's story or hard sky, at the player's stage. */
+    fun forQuest(ctx: Context, code: String, kind: SkyKind, save: Save): Sky? = book(ctx).pickFor(code, kind, stage(save), seen(save))
+
+    /**
+     * The puzzle rules this player has had (their lesson, or a solved puzzle that used them). Saves from before
+     * 2026-12-24 15:00 UTC start with the lessons the old curve had given them at their stage ([SkyPlan.OLD_TEACH]), so
+     * the rules that moved get their lesson when they first show up.
+     */
+    fun seen(save: Save): Set<Mech> {
+        val stored = save.p.getStringSet(SEEN, null)
+        if (stored != null) return stored.mapNotNull { Mech.of(it) }.toSet()
+        val st = stage(save)
+        val old = setOf(Mech.LINK, Mech.DOTS) + SkyPlan.OLD_TEACH.filter { it.value < st }.keys
+        save.p.edit().putStringSet(SEEN, old.map { it.code }.toSet()).apply()
+        return old
+    }
+
+    /** A puzzle was solved: its rules are known from now on. */
+    fun markSeen(ctx: Context, sky: Sky) {
+        val save = Save(ctx)
+        val now = seen(save) + sky.mechs + listOfNotNull(sky.teach)
+        save.p.edit().putStringSet(SEEN, now.map { it.code }.toSet()).apply()
+    }
+
+    private const val SEEN = "sky_seen"
 
     /** The magic chest's lock: the Northern Crown. */
     fun chest(ctx: Context): Sky? = book(ctx).pick(SkyPlan.CHEST, SkyKind.CHEST, 1)

@@ -8,23 +8,28 @@ package com.littlewitch.gogo
  * THE CORE (since 2026-12-20): source stars start lit. Drag from a lit star to a dark star to link them; the link lights
  * the star it reaches. Dots under a star = links it can still send. Light every star.
  *
- * THE MECHANICS, in the order players meet them (each one is taught alone first, then mixed with the others):
- *  dots · stars without dots · colours (gold, blue; white links to any) · white bridges · double rings (need two links) ·
- *  two sources · TWINS (they light together) · RED CRYSTAL (takes no link; it breaks once every star tied to it is lit,
- *  then it shines and sends) · BURST stars (they light every star they point at) · EMERALD stars (need one gold AND one
- *  blue link, then send to any colour) · GIFT stars (a link to one gives the sender its dot back) · BLINKING stars (take a
- *  link only while bright; they change after every link) · PLANETS (hide the star they sit on; they move one step after
- *  every link) · GREEK ORDER (Alpha, Beta, Gamma... must light in that order) · NEBULAE (stars in a cloud show once a star
- *  beside them is lit) · COMETS (one stroke, only to stars inside the comet's ring) · ALIGNMENTS (turn the sky: two
- *  marked stars that line up share their light, for free).
+ * TURNING THE SKY (2026-12-24, Raphael: "a basic mechanic"): in every puzzle, dragging the empty sky turns it in 3D
+ * ([SkyCam]). Stars have real depth, and some hide right behind another star: turn the sky to find them. The prologue's
+ * first circle teaches it.
+ *
+ * THE RULES, in the order players meet them (each one is taught alone first, then mixed with the others; SkyPlan.TEACH):
+ *  RED CRYSTAL (takes no link; it breaks once every star tied to it is lit, then it shines and sends) · PLANETS (hide the
+ *  star they sit on; they move one step after every link) · ALIGNMENTS (turn the sky until two marked stars meet: they
+ *  share their light, for free) · BURST stars (they light every star they point at) · colours (gold, blue; white links to
+ *  any) · TWINS (they light together) · COMETS (one stroke, only to stars inside the comet's ring) · NEBULAE (stars in a
+ *  cloud show once a star beside them is lit) · EMERALD stars (need one gold AND one blue link, then send to any colour) ·
+ *  BLINKING stars (take a link only while bright; they change after every link) · white bridges · double rings (need two
+ *  links) · two sources · GIFT stars (a link to one gives the sender its dot back) · GREEK ORDER (Alpha, Beta, Gamma...
+ *  must light in that order).
  */
 object SkyCol { const val W = 0; const val G = 1; const val B = 2; const val E = 3 }
 
-/** Every mechanic, in teaching order. [code] is its word in the level file. */
+/** Every mechanic, in teaching order. [code] is its word in the level file. LINK, DOTS, DEAD and BEHIND are the basics
+ * the prologue teaches; the others come one by one ([SkyPlan.TEACH]). */
 enum class Mech(val code: String) {
-    LINK("link"), DOTS("dots"), DEAD("dead"), COLOUR("col"), WHITE("white"), DOUBLE("dbl"), SOURCES("src2"),
-    TWIN("twin"), CRYSTAL("crys"), BURST("burst"), EMERALD("emer"), GIFT("gift"), BLINK("blink"),
-    PLANET("planet"), ORDER("order"), NEBULA("neb"), COMET("comet"), ALIGN("align");
+    LINK("link"), DOTS("dots"), DEAD("dead"), BEHIND("behind"),
+    CRYSTAL("crys"), PLANET("planet"), ALIGN("align"), BURST("burst"), COLOUR("col"), TWIN("twin"), COMET("comet"),
+    NEBULA("neb"), EMERALD("emer"), BLINK("blink"), WHITE("white"), DOUBLE("dbl"), SOURCES("src2"), GIFT("gift"), ORDER("order");
     companion object { fun of(code: String): Mech? = entries.firstOrNull { it.code == code } }
 }
 
@@ -42,6 +47,33 @@ class SkyStar(
 
 /** A link from star [a] to star [b]; [align] = light that jumped between two aligned stars (no dot used). */
 data class SkyLink(val a: Int, val b: Int, val align: Boolean = false)
+
+/**
+ * The puzzle's camera, shared with the level generator (alignments and hidden stars are made for it). The player turns
+ * the sky by [yaw] (left and right) and [pitch] (up and down). At rest (0, 0) every star sits exactly where the sky chart
+ * puts it, whatever its depth. Positions use a weak perspective, so a turned sky stays on screen; sizes use a strong one,
+ * so near stars look much bigger than far ones.
+ */
+object SkyCam {
+    /** How far the sky turns, in radians. */
+    const val YAW = 0.62f
+    const val PITCH = 0.40f
+    private const val D = 5f
+    private const val DS = 2.2f
+
+    /** Where a star at chart (x, y) and depth z shows from (yaw, pitch), in sky units: out[0], out[1]; out[2] = its size
+     * scale (1 at mid depth, bigger when near). */
+    fun project(x: Float, y: Float, z: Float, yaw: Float, pitch: Float, out: FloatArray) {
+        val m = (z + D) / D
+        val wx = x * m; val wy = y * m
+        val cy = kotlin.math.cos(yaw); val sy = kotlin.math.sin(yaw); val cp = kotlin.math.cos(pitch); val sp = kotlin.math.sin(pitch)
+        val x1 = wx * cy + z * sy; val z1 = -wx * sy + z * cy
+        val y2 = wy * cp - z1 * sp; val z2 = wy * sp + z1 * cp
+        val dd = z2 + D
+        out[0] = x1 / dd * D; out[1] = y2 / dd * D
+        out[2] = DS / (DS + z2.coerceIn(-0.95f, 1.4f))
+    }
+}
 
 class Sky(
     /** "Ori.main.12": constellation, kind, stage. */ val id: String,
@@ -61,6 +93,7 @@ class Sky(
     /** gift[i]: a link to this star gives the sender its dot back. */ val gift: BooleanArray,
     /** fog[i] = the stars that reveal hidden star i once one of them is lit, or null. */ val fog: Array<IntArray?>,
     /** Pairs of stars that share their light when they line up on screen. */ val aligns: List<Pair<Int, Int>>,
+    /** behind[i] = the star that star i hides right behind when the sky faces front (turn the sky to see it), or -1. */ val behind: IntArray,
     /** Comet: > 0 = one stroke, every link starts from the star the last one reached and goes at most this far. */ val reach: Float,
     /** The mechanic this puzzle teaches (its first appearance), or null. */ val teach: Mech?,
     /** Mechanics in play. */ val mechs: Set<Mech>,
@@ -369,6 +402,7 @@ object SkySolver {
  *  P id|code|kind|stage|teach|mechs|stars|extras|solution
  *     stars: "i.col.cap.need.src[@z]" per puzzle star (i = index in the constellation; col w g b e)
  *     extras: tw=a.b  cr=c:a.b.c  bu=b:x.y  bl=i:phase  pl=i.j.k  or=i.j.k  gi=i  fo=i:a.b  al=i.j  re=reach
+ *             hb=h.f (star h hides right behind star f: same place on the chart, farther away)
  *             ln=a.b,c.d (the figure's lines when a puzzle leaves some faint stars of the figure out)
  *             ro=degrees (the stars are turned by this much, so the ones the puzzle uses fill the screen)
  *     solution: a>b (link) or a~b (alignment), puzzle-local indices
@@ -395,6 +429,24 @@ class SkyBook private constructor(
         return build(e)
     }
 
+    /**
+     * Like [pick], for a player who has had the lessons in [seen]: from the puzzle made for [stage] down, the first one
+     * that brings at most one rule they haven't had (the puzzle screen teaches it). On the normal path that is the puzzle
+     * made for [stage]; a save from before a new curve catches up one rule at a time.
+     */
+    fun pickFor(con: String, kind: SkyKind, stage: Int, seen: Set<Mech>): Sky? {
+        val list = puzzles.filter { it.con == con && it.kind == kind }
+        if (list.isEmpty()) return null
+        val order = list.filter { it.stage <= stage }.sortedByDescending { it.stage }.ifEmpty { listOf(list.minByOrNull { it.stage }!!) }
+        var first: Sky? = null
+        for (e in order) {
+            val sky = build(e) ?: continue
+            if (first == null) first = sky
+            if ((sky.mechs - seen - SkyPlan.BASICS).size <= 1) return sky
+        }
+        return first
+    }
+
     fun byId(id: String): Sky? = puzzles.firstOrNull { it.id == id }?.let { build(it) }
 
     fun build(e: Entry): Sky? = try { parsePuzzle(e) } catch (x: Exception) { null }
@@ -413,7 +465,14 @@ class SkyBook private constructor(
         // Turn the stars this puzzle uses (ro=degrees), then fit them to the box, keeping their shape.
         val ro = f[7].split(' ').firstOrNull { it.startsWith("ro=") }?.substringAfter('=')?.toFloatOrNull() ?: 0f
         val ca = kotlin.math.cos(Math.toRadians(ro.toDouble())).toFloat(); val sa = kotlin.math.sin(Math.toRadians(ro.toDouble())).toFloat()
-        val rx = ps.map { con.stars[it.ci].x * ca - con.stars[it.ci].y * sa }; val ry = ps.map { con.stars[it.ci].x * sa + con.stars[it.ci].y * ca }
+        val rx = ps.map { con.stars[it.ci].x * ca - con.stars[it.ci].y * sa }.toMutableList()
+        val ry = ps.map { con.stars[it.ci].x * sa + con.stars[it.ci].y * ca }.toMutableList()
+        // A hidden star sits exactly behind its front star on the chart (hb=h.f): only its depth differs.
+        val behind = IntArray(ps.size) { -1 }
+        f[7].trim().split(' ').filter { it.startsWith("hb=") }.forEach { kv ->
+            val h = kv.substringAfter('=').substringBefore('.').toInt(); val fr = kv.substringAfterLast('.').toInt()
+            if (h in ps.indices && fr in ps.indices && h != fr) { behind[h] = fr; rx[h] = rx[fr]; ry[h] = ry[fr] }
+        }
         val xs = rx; val ys = ry
         val w = (xs.max() - xs.min()).coerceAtLeast(1e-3f); val h = (ys.max() - ys.min()).coerceAtLeast(1e-3f)
         val sc = minOf(3f / w, 1f / h)
@@ -458,7 +517,7 @@ class SkyBook private constructor(
             else SkyLink(tok.substringBefore('>').toInt(), tok.substringAfter('>').toInt())
         } ?: emptyList()
         return Sky(e.id, con.code, con.title, con.about, e.kind, e.stage, stars, lineOverride ?: lines, twin, seal, burst, blink, planet,
-            order, gift, fog, aligns, reach, teach, mechs, solution)
+            order, gift, fog, aligns, behind, reach, teach, mechs, solution)
     }
 
     companion object {
