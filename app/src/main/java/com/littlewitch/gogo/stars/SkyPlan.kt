@@ -102,13 +102,28 @@ object SkyPlan {
         }
     }
 
-    /** The mechanic each main stage teaches. LINK and DOTS are taught by the prologue's circles. */
+    /**
+     * The rule each main stage teaches (Raphael, 2026-12-24: the coolest rules come first). The prologue's circles teach
+     * the basics ([BASICS]): linking, dots, and turning the sky to find a star hidden behind another. Then Kamon's four
+     * circles bring the red crystal, the planet, the alignment and the burst star; the quieter rules come later, one every
+     * other circle.
+     */
     val TEACH: Map<Mech, Int> = linkedMapOf(
+        Mech.CRYSTAL to 0, Mech.PLANET to 1, Mech.ALIGN to 2, Mech.BURST to 3, Mech.COLOUR to 4, Mech.TWIN to 6,
+        Mech.COMET to 8, Mech.NEBULA to 10, Mech.EMERALD to 12, Mech.BLINK to 14, Mech.WHITE to 16, Mech.DOUBLE to 18,
+        Mech.SOURCES to 20, Mech.GIFT to 22, Mech.ORDER to 24,
+    )
+
+    /** What the prologue teaches before any main circle. */
+    val BASICS: Set<Mech> = setOf(Mech.LINK, Mech.DOTS, Mech.DEAD, Mech.BEHIND)
+
+    /** The curve of builds 630 to 649 (2026-12-24 morning), only to know which lessons an older save has already had. */
+    val OLD_TEACH: Map<Mech, Int> = mapOf(
         Mech.DEAD to 0, Mech.COLOUR to 1, Mech.WHITE to 2, Mech.DOUBLE to 3, Mech.SOURCES to 4, Mech.TWIN to 5,
         Mech.CRYSTAL to 7, Mech.BURST to 9, Mech.EMERALD to 11, Mech.GIFT to 13, Mech.BLINK to 15, Mech.PLANET to 17,
         Mech.ORDER to 19, Mech.NEBULA to 21, Mech.COMET to 23, Mech.ALIGN to 25,
     )
 
     /** The mechanics a player has met after solving [solved] main puzzles. */
-    fun known(solved: Int): Set<Mech> = setOf(Mech.LINK, Mech.DOTS) + TEACH.filter { it.value < solved }.keys
+    fun known(solved: Int): Set<Mech> = BASICS + TEACH.filter { it.value < solved }.keys
 }

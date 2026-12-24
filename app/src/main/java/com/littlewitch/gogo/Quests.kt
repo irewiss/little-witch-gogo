@@ -111,7 +111,7 @@ object Quests {
     /** Its constellation at the player's stage (the hard ones mix more rules and more stars). */
     fun sky(ctx: Context, save: Save, q: Quest): Sky? {
         val code = q.sky ?: return null
-        return Skies.book(ctx).pick(code, if (q.kind == Kind.HARD) SkyKind.CHALLENGE else SkyKind.SIDE, Skies.stage(save))
+        return Skies.forQuest(ctx, code, if (q.kind == Kind.HARD) SkyKind.CHALLENGE else SkyKind.SIDE, save)
     }
 
     // ---- Rewards: a story quest gives XP and two of the town's materials; a hard constellation more, and a sticker.
