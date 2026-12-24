@@ -16,7 +16,7 @@ const Snd = {
       this.lowF = F('lowpass', 420, 1); this.lowG = G(0); NZ().connect(this.lowF); this.lowF.connect(this.lowG); this.lowG.connect(this.out);
       this.humF = F('lowpass', 300, 4); this.humG = G(0); this.h1 = O('sawtooth', 100); this.h2 = O('triangle', 150); this.h1.connect(this.humF); this.h2.connect(this.humF); this.humF.connect(this.humG); this.humG.connect(this.out); this.humG.connect(this.rev);
       this.musF = F('lowpass', 260, .4); this.musG = G(0); this.musF.connect(this.musG); this.musG.connect(this.out); this.windG = G(0); this.windG.connect(this.out); this.birdG = G(0); this.birdG.connect(this.out);
-      for (const [k, to] of [['kamon', this.musF], ['wind', this.windG], ['birds', this.birdG]]) this.load(k).then(b => { if (!b) return; const s = c.createBufferSource(); s.buffer = b; s.loop = true; s.connect(to); s.start(); }); for (const k of ['sfx_wake', 'sfx_make', 'sfx_found', 'sfx_spell']) this.load(k);
+      for (const [k, to] of [['kamon', this.musF], ['wind', this.windG], ['birds', this.birdG]]) this.load(k).then(b => { if (!b) return; const s = c.createBufferSource(); s.buffer = b; s.loop = true; s.connect(to); s.start(); }); for (const k of ['sfx_wake', 'sfx_make', 'sfx_found', 'sfx_spell', 'c_ice', 'c_shatter', 'c_dissipate', 'c_charge', 'c_cast', 'c_elem', 'c_shield_cast']) this.load(k);
       this.mood(0);
     } catch (e) { console.warn(e); this.ctx = null; }
   },
