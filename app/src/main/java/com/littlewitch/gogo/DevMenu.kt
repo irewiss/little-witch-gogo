@@ -131,7 +131,7 @@ private fun DevPanel(onClose: () -> Unit, onJump: (Dev.Jump) -> Unit) {
     val at = remember { if (Prologue.up.value) Prologue.at(ctx, Story.OPENING.key) else -1 }
     val current = if (at < 0) -1 else Dev.parts.lastOrNull { it.second <= at }?.second ?: -1
     val (prologue, kamon) = Dev.parts.partition { it.second < Dev.kamonFrom }
-    var puzzle by remember { mutableStateOf<com.littlewitch.gogo.stars.Sky?>(null) }   // a star puzzle opened from the list
+    var puzzle by remember { mutableStateOf<Sky?>(null) }   // a star puzzle opened from the list
     var demo by remember { mutableStateOf(false) }
     // Blocks every touch to the screen under it; a tap on the dark outside the list does nothing.
     Box(Modifier.fillMaxSize().background(Color(0xF0140A1E)).pointerInput(Unit) { detectTapGestures { } }) {
@@ -170,13 +170,13 @@ private fun DevPanel(onClose: () -> Unit, onJump: (Dev.Jump) -> Unit) {
 }
 
 /** One star puzzle per rule, in the order the game teaches them, plus the chest's lock and a hard sky. */
-private fun puzzleItems(ctx: Context, open0: (com.littlewitch.gogo.stars.Sky, Boolean) -> Unit): List<DevItem> {
-    val open = { s: com.littlewitch.gogo.stars.Sky -> open0(s, false) }
+private fun puzzleItems(ctx: Context, open0: (Sky, Boolean) -> Unit): List<DevItem> {
+    val open = { s: Sky -> open0(s, false) }
     val book = Skies.book(ctx)
     val entries = book.entries()
     fun first(code: String) = entries.firstOrNull { it.line.split('|').getOrNull(4) == code }
     val items = ArrayList<DevItem>()
-    com.littlewitch.gogo.stars.SkyPlan.TEACH.keys.forEachIndexed { i, m ->
+    SkyPlan.TEACH.keys.forEachIndexed { i, m ->
         val e = first(m.code) ?: return@forEachIndexed
         items += DevItem("${i + 1}. ${SkyRules.name(m)}") { book.build(e)?.let(open) }
     }
@@ -184,7 +184,7 @@ private fun puzzleItems(ctx: Context, open0: (com.littlewitch.gogo.stars.Sky, Bo
         items += DevItem("Chest lock (${s.title})") { open(s) }
         items += DevItem("Watch it solve itself (${s.title})") { open0(s, true) }
     }
-    entries.firstOrNull { it.kind == com.littlewitch.gogo.stars.SkyKind.CHALLENGE }?.let { e -> items += DevItem("A hard sky") { book.build(e)?.let(open) } }
+    entries.firstOrNull { it.kind == SkyKind.CHALLENGE }?.let { e -> items += DevItem("A hard sky") { book.build(e)?.let(open) } }
     return items
 }
 
