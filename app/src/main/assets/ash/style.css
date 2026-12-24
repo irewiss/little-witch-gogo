@@ -63,3 +63,11 @@ button:focus-visible{outline:3px solid #4fe8d0;outline-offset:3px}
 .goal #box{grid-template:'t' auto 'p' auto 'x' auto 'b' auto/1fr;width:min(95vw,940px)}.goal #pic{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(8px,1.4vw,18px)}.goal #pic img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:12px;border:2px solid #c99b4f}
 .goal #pic p{position:relative;padding-top:6px;text-align:center;font-size:clamp(17px,2.05vw,23px);line-height:1.15;text-wrap:balance}.goal em{position:absolute;left:-6px;top:-22px;width:32px;height:32px;border-radius:50%;background:#ffd27a;color:#2a1036;border:3px solid #2c1147;font-style:normal;font-weight:700;font-size:19px;line-height:26px}.goal #txt{text-align:center}
 #vn.plain{padding-left:60px}#vn.plain #who{left:46px}#vn.act{font-style:italic;color:#d9c4ff}#vn.act #line{text-wrap:balance;margin:auto;text-align:center}
+
+.ding.ba{animation:dg 3.6s both;text-align:center}
+.barow{display:flex;gap:10px;justify-content:center;margin-top:6px}
+.barow figure{margin:0;border:2px solid #e8c26a;border-radius:8px;overflow:hidden;background:#1a0f24;box-shadow:0 4px 14px #0008}
+.barow canvas{display:block;width:clamp(96px,11vw,150px);height:auto}
+.barow figcaption{font-size:clamp(12px,1.4vw,16px);padding:1px 0 3px;color:#ffe3a1}
+.barow figure:last-child{animation:baglow 3.6s both}
+@keyframes baglow{0%,30%{box-shadow:0 4px 14px #0008}55%{box-shadow:0 0 18px #7dffb8,0 4px 14px #0008}100%{box-shadow:0 4px 14px #0008}}
