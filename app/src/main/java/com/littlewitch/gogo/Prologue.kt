@@ -1155,15 +1155,18 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                 // Living portraits on a few standing Gogo poses only: a slow breath and a faint sway (no blink: that needs
                 // closed-eye art).
                 val alive = name in LIVING
-                val breath = if (alive) 1f + 0.006f * sin(now / 700f) else 1f
+                val breath = if (alive) 1f + 0.006f * sin(now / 700f) else if (sitting) 1f + 0.008f * sin(now / 1500f) else 1f
                 val sway = if (name == "gogo_31") sin(now / 1100f) * 5.dp.toPx() else if (alive) sin(now / 1900f) * 1.5.dp.toPx() else 0f
                 withTransform({
                     if (trip > 0f) { translate(0f, trip * trip * size.height * 1.15f); rotate(22f * trip, Offset(x + w / 2f, size.height)) }  // faster and faster
                     scale(1f, breath, Offset(x + w / 2f, y + h)); translate(sway, 0f)
                 }) {
                     drawImage(f, IntOffset.Zero, IntSize(f.width, f.height), IntOffset(x.roundToInt(), y.roundToInt()), IntSize(w.roundToInt(), h.roundToInt()),
-                        alpha = inA.coerceIn(0f, 1f), colorFilter = filterFor(drain.value, if (dimmed) 0.4f else 0f), filterQuality = FilterQuality.Medium)
+                        alpha = inA.coerceIn(0f, 1f), colorFilter = filterFor(drain.value, if (dimmed) 0.4f else if (sitting) 0.16f else 0f), filterQuality = FilterQuality.Medium)
                 }
+                // Lying in the dim Atelier (Raphael: the picture looked pasted on): the lower body sinks into the room's shadow
+                // and a slow, tired breath replaces the stillness, so she belongs to the floor she is on.
+                if (sitting) drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color(0xFF0B0612).copy(alpha = 0.55f * inA.coerceIn(0f, 1f))), startY = size.height - h * 0.45f, endY = size.height), Offset(0f, size.height - h * 0.45f), Size(w + x.coerceAtLeast(0f), h * 0.45f))
             }
             val gogoTalks = speaker == "Gogo"
             val otherTalks = speaker != null && speaker != "Gogo"
