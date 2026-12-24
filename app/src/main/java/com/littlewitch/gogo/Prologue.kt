@@ -630,7 +630,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                     heldOnce = true; buzz(ctx, 90, p.amp0.coerceAtLeast(170)); shakeNow(with(density) { p.shake.dp.toPx() }, 260)
                     nextTick = t + 260; nextBeat = t + 420; quake = quake.to(p.quake, t, s.ms)
                 } else {
-                    stopBuzz(ctx); quake = quake.to(0f, t, 300)
+                    stopBuzz(ctx); quake = quake.to(0f, t, 300); rings.clear()  // no beat any more: the circle blinks by itself again
                     if (climbing) { climbing = false; audio.set("rise", null, fadeMs = 250); done = s.ms - climb }
                 }
             }
