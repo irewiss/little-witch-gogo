@@ -51,6 +51,7 @@ sealed class PStep {
     data class Say(val who: String?, val text: String, val face: String? = null, val loud: Boolean = false,
                    val flash: Boolean = false, val thought: Boolean = false, val quiet: Boolean = false,
                    /** The text rests for half a second at each "..." instead of typing straight through. */ val beats: Boolean = false,
+                   /** Something interrupts her: the line goes on by itself as soon as it is written. */ val cut: Boolean = false,
                    /** Gogo speaks the language of her trance: drawn in signs nobody can read ([TranceRunes]). */ val rune: Boolean = false) : PStep()
     /** The player picks one answer (saved under [id]); the answer is the player's own words, shown in the log. */
     data class Choice(val id: String, val options: List<String>) : PStep()

@@ -6,7 +6,7 @@ package com.littlewitch.gogo
  *
  * THE WRITING (third version, 2026-12-23). Every line comes from what Gogo wants at that moment, never from something the
  * player should learn. What she wants, all the way through: to be a good host. "Wait... I'll show you around!" is the first
- * thing she promises in the game, she repeats it when they land in Kamon, and it is the last thing she says here.
+ * thing she promises in the game, she repeats it when they land in Kamon, and it is the last thing she says before she dies. The next morning a roof tile cuts it short.
  * Lines marked RAPHAEL are his. Anything else is a draft he may change.
  *
  * PLAYER RULES (Raphael, 2026-12-23): the narration never says "you"; the player only touches, or picks what to say; what
@@ -802,25 +802,18 @@ object KamonScript {
         low("It's quiet again."),
 
         // ======================================================================== 14. She wakes up (out of silence)
-        // RAPHAEL, 2026-12-24: she is in shock and collapses, unable to walk, like after the summoning, only worse. The last thing she
-        // remembers is Hizan's shield that exploded. The player is amazed that she healed, tells her plainly that she was dead, and
-        // is torn between amazement, fear and stupor: "What are you exactly, how did you just come back to life?" The lines are mine.
-        // What holds the scene together: she looks at the house and says the same two lines as before she died, word for word,
-        // because she has forgotten that she said them. She believes the player when she hears her own last line again.
+        // RAPHAEL's scene (2026-12-24): a cut in time, then one conversation that starts when they have already talked for a long time. She
+        // remembers the shield exploding, and her arm. That she was dead, she only knows from the player. Every line from "Thanks for the
+        // water" to her fall is his, with light fixes (commas, "I would be grounded"). MINE: the short waking-up before the cut in time, and
+        // the line that says how long they have talked.
         PStep.Mark("Gogo wakes up"),
-        // Her fall is only heard, in the dark. Then her, slowly: her open hand and her face. The camera stays on this half of the picture.
+        // Her fall is only heard, in the dark. Then her, slowly: her open hand and her face.
         PStep.Reel(6400, listOf(
             Cue.Black(0, 1f), Cue.Hit(700, R.raw.kds_land, 0.38f, 0.75f), Cue.Jolt(700, 0f, 1, 260, 200),
             Cue.Shot(2000, "fight_30", Cam(0.24f, 0.67f, 2.3f), Cam(0.32f, 0.565f, 1.7f), 7000, Move.SOFT), Cue.Black(2000, 0f, 2600),
             Cue.Loop(2000, "wind", R.raw.pro_amb_wind, WIND * 0.2f, 3000))),
-        low("Gogo is lying on the ground. Her eyes are closed."),
-        low("She's breathing."),
-        PStep.Choice("asleep", listOf("Gogo? Please wake up.", "Please don't die on me again.")),
-        PStep.Reel(3500, listOf(
-            Cue.Look(0, Cam(0.13f, 0.70f, 2.6f), 2200, Move.SOFT),
-            Cue.Jolt(2450, 0f, 1, 25, 80), Cue.Jolt(2700, 0f, 1, 35, 120))),  // felt in the hand before it is read
-        low("Her fingers move."),
-        // Her eyes open on what she saw last: the shield breaking, and Hizan about to fire.
+        low("Gogo is lying on the ground. She's breathing."),
+        // Her eyes open on what she saw last.
         PStep.Reel(4600, listOf(
             Cue.Black(0, 1f, 450), Cue.Loop(0, "wind", null, fadeMs = 600),
             Cue.Shot(1000, "fight_31", Cam(0.355f, 0.37f, 2.9f), Cam(0.40f, 0.42f, 1.45f), 1700, Move.OUT, fx = AIR), Cue.Black(1000, 0f, 90),
@@ -828,171 +821,124 @@ object KamonScript {
             Cue.Loop(1600, "wind", R.raw.pro_amb_wind, WIND * 0.35f, 2500))
             // Her heart, fast, then slower.
             + listOf(1450, 1960, 2560, 3280, 4120).flatMapIndexed { i, t -> listOf(Cue.Hit(t, R.raw.kds_heart, 0.4f - 0.07f * i), Cue.Jolt(t, 0f, 1, 60, 150 - 25 * i)) }),
-        PStep.Say("Gogo", "The shield... It exploded. He's going to...", quiet = true, beats = true),
-        PStep.Choice("awake", listOf("You're alive... You're really alive!", "Don't get up! Please, just stay there.")),
-        // She isn't listening.
-        g("Where is he?"),
-        PStep.Reel(4300, listOf(
-            Cue.Look(0, Cam(0.80f, 0.02f, 2f), 2600, Move.SOFT), Cue.Loop(0, "wind", R.raw.pro_amb_wind, WIND * 0.6f, 2600))),
-        n("There's nobody in the sky. Only a hole in the clouds, and a little sun."),
-        PStep.Reel(1700, listOf(Cue.Look(0, Cam(0.37f, 0.40f, 2.2f), 1600, Move.SOFT)), bars = false),
-        slow("He's gone... And the house? Is the house..."),
-        shout("MUM! DAD!"),
-        PStep.Reel(2100, listOf(
-            Cue.Shot(0, "fight_33", Cam(0.49f, 0.30f, 1.9f), Cam(0.48f, 0.24f, 2.4f), 1100, Move.OUT, fx = AIR),
-            Cue.Hit(0, R.raw.kds_cloth, 0.5f), Cue.Hit(90, R.raw.kds_land, 0.22f, 1.35f), Cue.Jolt(0, 12f, 600, 120, 190))),
-        n("Gogo jumps to her feet, and then she stops."),
-        // Her hands shake, and so does the phone.
-        PStep.Reel(2000, listOf<Cue>(Cue.Look(0, Cam(0.475f, 0.265f, 2.6f), 1700, Move.SOFT), Cue.Quake(0, 1.4f, 700))
-            + (0 until 11).map { Cue.Jolt(150 + 170 * it, 0f, 1, 40, 45 + 5 * it) }, bars = false),
-        n("Her hands are shaking. She looks at them as if they were somebody else's."),
-        g("I'm fine! I'm fine. I just have to..."),
-        n("She takes one step, and her legs give way."),
-        // The picture drops and goes black: her fall is heard and felt. Then her, on her knees.
-        PStep.Reel(4700, listOf(
-            Cue.Quake(0, 0f, 200), Cue.Look(0, Cam(0.46f, 0.34f, 2.5f), 300, Move.IN), Cue.Black(190, 1f, 90),
-            Cue.Hit(120, R.raw.kds_cloth, 0.5f, 0.9f), Cue.Hit(380, R.raw.kds_land, 0.5f, 0.8f), Cue.Jolt(380, 16f, 900, 420, 240),
-            Cue.Shot(1900, "fight_32", Cam(0.47f, 0.345f, 2f), Cam(0.47f, 0.325f, 2.6f), 3000, Move.SOFT, fx = AIR), Cue.Black(1900, 0f, 1200))),
-        slow("Get up... Come on, Gogo, get up!"),
-        PStep.Choice("up", listOf("Gogo, stop! The house is still there. Look!", "Your parents are safe! Look behind you!")),
-        // The house. The same lines and the same music as the first time (section 10): she has no idea that she repeats herself.
-        PStep.Reel(5200, listOf(
-            Cue.Shot(0, "fight_15", Cam(0.93f, 0.30f, 3.2f), Cam(0.90f, 0.34f, 2.9f), 6000, Move.SOFT, fadeMs = 800),
-            Cue.Music(900, R.raw.pro_music_letter, 0.32f, 2500))),
-        g("They're all right... Mum and Dad are all right."),
-        g("Thank you, Hizan."),
-        PStep.Choice("said", listOf("You said that already.", "That's exactly what you said before.")),
-        PStep.Reel(900, listOf(Cue.Shot(0, "fight_31", Cam(0.36f, 0.397f, 2.3f), Cam(0.36f, 0.393f, 2.45f), 9000, Move.LINEAR, fadeMs = 500, fx = AIR)), bars = false),
-        g("Did I? When?"),
-        PStep.Choice("died", listOf("Before you died.", "Just before you... Gogo, you died.")),
-        // Everything stops. The only sound left is her heart, which beats.
-        PStep.Reel(5400, listOf<Cue>(Cue.Silence(0), Cue.Look(0, Cam(0.355f, 0.375f, 2.75f), 5200, Move.SOFT))
-            + listOf(1500, 2900, 4300).flatMap { listOf(Cue.Hit(it, R.raw.kds_heart, 0.36f, 0.92f), Cue.Jolt(it, 0f, 1, 90, 150), Cue.Jolt(it + 270, 0f, 1, 90, 110)) }),
-        g("What? No. I'm right here."),
-        PStep.Reel(1000, listOf(
-            Cue.Shot(0, "fight_32", Cam(0.47f, 0.345f, 1.7f), Cam(0.47f, 0.34f, 1.85f), 9000, Move.LINEAR, fadeMs = 500, fx = AIR),
-            Cue.Loop(0, "wind", R.raw.pro_amb_wind, WIND * 0.3f, 5000)), bars = false),
-        g("The shield exploded, and I fainted. That's all. I get like this when I cast too much."),
-        slow("I could barely stand after I brought you here, remember? This is just... a bit worse."),
-        PStep.Look(Cam(0.47f, 0.325f, 2.5f), 2600),
-        g("I can't feel my legs."),
-        PStep.Choice("regrown", listOf("Your legs?! Gogo, your ARM was gone! It grew BACK!", "You had one arm. Then there was all this light. And then you had two.")),
-        PStep.Reel(3000, listOf(
-            Cue.Look(0, Cam(0.42f, 0.455f, 2.3f), 1900, Move.SOFT), Cue.Jolt(2100, 0f, 1, 30, 90), Cue.Jolt(2650, 0f, 1, 45, 120))),
-        n("Gogo looks at her right hand. She opens it, and closes it again."),
-        g("It's my hand. It's still got the burn from Dad's oven."),
-        PStep.Reel(800, listOf(Cue.Shot(0, "fight_31", Cam(0.36f, 0.397f, 2.3f), Cam(0.36f, 0.393f, 2.45f), 9000, Move.LINEAR, fadeMs = 500, fx = AIR)), bars = false),
-        g("{name}... did you hit your head?"),
-        PStep.Choice("goodbye", listOf("No! You said goodbye to me, Gogo!", "I'm not making this up! You told me you were sorry.")),
-        PStep.If("goodbye", 0, g("I did? What did I say?")),
-        PStep.If("goodbye", 1, g("Sorry for what?")),
-        PStep.Choice("around", listOf("You said, \"I really wanted to show you around.\"")),
-        // She believes it.
-        PStep.Reel(4200, listOf(
-            Cue.Shot(0, "fight_32", Cam(0.47f, 0.335f, 2.1f), Cam(0.47f, 0.322f, 2.65f), 5200, Move.SOFT, fadeMs = 900, fx = AIR),
-            Cue.Music(700, R.raw.kds_mus_piano, 0.2f, 3500))),
-        PStep.Say("Gogo", "...That does sound like me.", quiet = true),
-        PStep.Reel(6400, listOf(
-            Cue.Look(0, Cam(0.42f, 0.37f, 1.05f), 5400, Move.SOFT), Cue.Music(0, R.raw.kds_mus_piano, 0.5f, 3500), Cue.Loop(0, "wind", R.raw.pro_amb_wind, WIND * 0.15f, 3000))),
-        PStep.Look(Cam(0.47f, 0.34f, 1.8f), 3200),
-        PStep.Music(R.raw.kds_mus_piano, 0.34f, 3000),
-        slow("How long was I... like that?"),
-        PStep.Choice("long", listOf("I don't know. I kept pressing on the wound and screaming at you.", "Too long.")),
-        PStep.If("long", 0, slow("I'm sorry... I didn't hear you.")),
-        PStep.If("long", 1, slow("I'm sorry... You were all by yourself.")),
-        slow("But Mum and Dad are all right... So who stopped the dragon?"),
-        PStep.Choice("who", listOf("You did.", "You stopped him, Gogo.")),
-        g("Me? With what? I had nothing left."),
-        // Not the teleport, nor the light in her eye: the player tells her in Kamon, the next morning, in Raphael's own lines (assets/ash).
-        PStep.Ask("power", listOf(
-            PStep.Ask.Q("You made a shield. It covered the whole valley!", g("My shields barely cover two people.")),
-            PStep.Ask.Q("You were speaking a language I've never heard.", g("But I only know one language.")),
-            PStep.Ask.Q("You weren't scared of him at all.", g("I'm scared of puddles."))), leave = "..."),
-        PStep.Look(Cam(0.47f, 0.325f, 2.5f), 5000),
-        g("That doesn't sound like me at all."),
-        PStep.Choice("witches", listOf("Can all witches come back from the dead?", "Where I come from, dead people stay dead.")),
-        PStep.If("witches", 0, slow("No... Nobody can.")),
-        PStep.If("witches", 1, g("Here too.")),
-        PStep.Choice("what", listOf("Then what ARE you?", "Then how are you alive?")),
-        // She has no answer, and no sound covers it. The piano goes on, unheard.
+        PStep.Say("Gogo", "The shield... It exploded.", quiet = true, beats = true),
+        // Her two hands: she has both of them. They shake, and so does the phone.
+        PStep.Reel(2300, listOf<Cue>(
+            Cue.Shot(0, "fight_33", Cam(0.475f, 0.32f, 2.1f), Cam(0.475f, 0.265f, 2.6f), 5200, Move.SOFT, fadeMs = 500, fx = AIR),
+            Cue.Hit(0, R.raw.kds_cloth, 0.35f), Cue.Quake(500, 1.2f, 900))
+            + (0 until 9).map { Cue.Jolt(700 + 170 * it, 0f, 1, 40, 45 + 5 * it) }),
+        PStep.Say("Gogo", "And my arm...", quiet = true, beats = true),
+        // The cut in time. One heartbeat in the dark, then nothing.
+        PStep.Reel(2600, listOf(
+            Cue.Silence(0), Cue.Black(0, 1f, 60), Cue.Quake(0, 0f), Cue.Hit(60, R.raw.kds_heart, 0.4f, 0.92f), Cue.Jolt(60, 0f, 1, 110, 170))),
+        PStep.Card("That evening"),
+        PStep.Reel(3600, listOf(
+            Cue.Shot(0, "fight_32", Cam(0.42f, 0.37f, 1.05f), Cam(0.45f, 0.36f, 1.45f), 16000, Move.LINEAR, fx = AIR), Cue.Black(0, 0f, 2600),
+            Cue.Loop(0, "wind", R.raw.pro_amb_wind, WIND * 0.35f, 3000))),
+        low("It took a long time to tell her what happened."),
+        // She only ever drinks tea, and cold water scares her: "Maybe we could make her drink while pinching her nose" (Raphael).
+        n("Gogo pinches her nose and drinks the whole cup in one go."),
+        g("Thanks for the water, and thank you for checking on my parents."),
+        PStep.Choice("thanks", listOf("I'm the one who should say thanks. The whole area has been pulverised. If it wasn't for you, we would be...")),
+        // What is left of the valley: only the left of the picture, because the gold dome on its right is gone.
+        PStep.Reel(4000, listOf(
+            Cue.Shot(0, "fight_14", Cam(0.27f, 0.25f, 1.9f), Cam(0.27f, 0.62f, 1.9f), 20000, Move.LINEAR, fadeMs = 1100, fx = setOf(Fx.EMBERS)),
+            Cue.Loop(0, "wind", R.raw.pro_amb_wind, WIND * 0.8f, 2000), Cue.Loop(0, "fire", R.raw.pro_amb_fire, 0.12f, 2500))),
+        slow("Everything is gone..."),
+        slow("There were still people in the houses down the road..."),
+        PStep.Choice("everyone", listOf("You can't save everyone all the time... You saved us. You saved your parents.")),
+        // "Camera showing the parents' statues" (Raphael). The piano he chose for the two of them starts here.
         PStep.Reel(4600, listOf(
-            Cue.Music(0, R.raw.kds_mus_piano, 0f, 1200), Cue.Loop(0, "wind", null, fadeMs = 1600),
-            Cue.Shot(900, "fight_31", Cam(0.36f, 0.397f, 2.3f), Cam(0.355f, 0.375f, 2.75f), 14000, Move.LINEAR, fadeMs = 1100, fx = AIR))),
-        g("I don't know."),
-        PStep.Wait(1700),
-        // What she told Hizan before he fired.
-        g("{name}, it's me. It's Gogo."),
-        PStep.Wait(1500),
-        PStep.Say("Gogo", "Are you afraid of me?", quiet = true),
-        PStep.Choice("afraid", listOf("A little.", "No.")),
-        PStep.If("afraid", 0, g("Me too.")),
-        PStep.If("afraid", 1, g("I am.")),
-        // Nobody finds anything to say. Her hat is on the ground.
-        PStep.Reel(5600, listOf(
-            Cue.Shot(300, "fight_32", Cam(0.42f, 0.37f, 1.4f), Cam(0.17f, 0.74f, 2.2f), 4600, Move.SOFT, fadeMs = 1100, fx = AIR),
-            Cue.Loop(300, "wind", R.raw.pro_amb_wind, WIND * 0.3f, 3000))),
-        PStep.Touch("Give her hat back", 0.165f, 0.76f),
-        PStep.Reel(1500, listOf(
-            Cue.Hit(0, R.raw.kds_cloth, 0.45f, 1.2f), Cue.Jolt(0, 0f, 1, 30, 110), Cue.Jolt(240, 0f, 1, 45, 150), Cue.Black(150, 1f, 500))),
-        PStep.Bg("close_29", fadeMs = 0, cam = Cam(0.5f, 0.60f, 1f)),
-        PStep.Reel(2400, listOf(
-            Cue.Black(0, 0f, 1500), Cue.Music(0, R.raw.kds_mus_piano, 0.36f, 3000))),
-        slow("My hat... Thank you."),
-        n("She puts it on with both hands. It's crooked."),
-        g("Right. I'm getting up now."),
-        // The picture goes up with her, and comes back down.
-        PStep.Reel(2000, listOf(
-            Cue.Look(0, Cam(0.5f, 0.50f, 1.06f), 800, Move.SOFT), Cue.Hit(100, R.raw.kds_cloth, 0.3f), Cue.Look(950, Cam(0.5f, 0.61f, 1f), 330, Move.IN),
-            Cue.Hit(1270, R.raw.kds_land, 0.2f, 1.25f), Cue.Jolt(1270, 4f, 300, 70, 110)), bars = false),
-        n("Gogo doesn't get up."),
-        g("My legs won't do it."),
-        PStep.Choice("stay", listOf("Then we'll stay here until they do.", "You can hold on to me, if you want.")),
-        PStep.If("stay", 0, g("We will?")),
-        PStep.If("stay", 1, g("Yes. Please.")),
-        PStep.Choice("more", listOf("We've got time. You haven't heard the craziest part yet.", "There's no hurry. And there's one more thing I have to tell you.")),
-        g("There's more?"),
-        slow("Tell me tomorrow... Please."),
-        PStep.Wait(1600),
-        slow("{name}... when we go back in, please don't tell Mum and Dad I died."),
-        PStep.Bg("close_28", fadeMs = 450, cam = Cam(0.5f, 0.60f, 1f)),
-        g("They'd never let me out of the house again."),
-        PStep.Reel(6800, listOf(
-            Cue.Look(0, Cam(0.5f, 0.50f, 1.08f), 6800, Move.SOFT), Cue.Music(0, R.raw.kds_mus_piano, 0.46f, 1500),
-            Cue.Black(3200, 1f, 3000), Cue.Loop(3200, "wind", null, fadeMs = 3000))),
+            Cue.Shot(0, "kamon_05", Cam(0.65f, 0.42f, 1.65f), Cam(0.63f, 0.40f, 1.85f), 16000, Move.LINEAR, fadeMs = 1100, fx = setOf(Fx.DUST)),
+            Cue.Loop(0, "fire", null, fadeMs = 1500), Cue.Loop(0, "wind", R.raw.pro_amb_wind, WIND * 0.15f, 1500),
+            Cue.Loop(400, "tick", R.raw.kds_crackle_loop, 0.3f, 2000), Cue.Music(900, R.raw.kds_mus_piano, 0.3f, 3500))),
+        slow("I can't really consider them *saved*."),
+        PStep.Choice("heal", listOf("I'm sure you'll find a way to heal them. Damn, you came back from the dead! You must be super powerful too!")),
+        PStep.Reel(1800, listOf(
+            Cue.Shot(0, "fight_32", Cam(0.47f, 0.345f, 1.7f), Cam(0.47f, 0.335f, 2.1f), 14000, Move.LINEAR, fadeMs = 800, fx = AIR),
+            Cue.Loop(0, "tick", null, fadeMs = 900), Cue.Loop(0, "wind", R.raw.pro_amb_wind, WIND * 0.3f, 2500)), bars = false),
+        slow("Are you sure? Are you sure it was..."),
+        PStep.Say("Gogo", "That I was dead?", quiet = true),
+        PStep.Choice("dead", listOf("I told you what I saw. You were lying there. Your arm was gone. And then...")),
+        // Her hands, then her face again.
+        PStep.Look(Cam(0.42f, 0.455f, 2.3f), 2600),
+        g("Then I used Hizan's power?"),
+        PStep.Look(Cam(0.47f, 0.325f, 2.5f), 5000),
+        slow("But how... It's impossible. Once a spell is shattered, it's gone. Gone for good."),
+        PStep.Choice("gone", listOf("Just like you were gone for good, yeah?")),
+        // Neither of them finds anything to say. The piano stops too.
+        PStep.Reel(3800, listOf(Cue.Music(0, null, fadeMs = 1600), Cue.Look(0, Cam(0.42f, 0.37f, 1.05f), 5200, Move.SOFT))),
+        slow("..."),
+        PStep.Choice("silence", listOf("...")),
+        // Her hat is on the ground in this picture, and on her head in the next one: she puts it back on.
+        PStep.Reel(6000, listOf(
+            Cue.Look(0, Cam(0.17f, 0.74f, 2.2f), 2600, Move.SOFT), Cue.Loop(0, "wind", R.raw.pro_amb_wind, WIND * 0.2f, 2000),
+            Cue.Black(2800, 1f, 300), Cue.Hit(2900, R.raw.kds_cloth, 0.45f, 1.2f), Cue.Jolt(2900, 0f, 1, 30, 110), Cue.Jolt(3140, 0f, 1, 45, 150),
+            Cue.Shot(3800, "close_29", Cam(0.5f, 0.60f, 1f), Cam(0.5f, 0.63f, 1.07f), 20000, Move.LINEAR), Cue.Black(3800, 0f, 1100))),
+        slow("If I ever save my parents from the curse, and you're still around..."),
+        slow("Please don't tell them I... died. Please."),
+        PStep.Choice("why", listOf("Why?")),
+        // Her dad: the music of his letter, very low, until she falls.
+        PStep.Music(R.raw.pro_music_letter, 0.26f, 3500),
+        g("I would be grounded for the rest of my life. You don't know my dad."),
+        PStep.Choice("shoes", listOf("I saw him in your dream. Yeah... I wouldn't want to be in your shoes.")),
+        // She takes it literally.
+        PStep.Bg("close_20", fadeMs = 0, cam = Cam(0.5f, 0.66f, 1f)),
+        g("My shoes? They wouldn't fit you."),
+        PStep.Choice("walk", listOf("...Never mind. By the way, can you walk?")),
+        PStep.Bg("close_28", fadeMs = 250, cam = Cam(0.5f, 0.60f, 1f)),
+        g("Yes! Let's go!"),
+        // "[Gets up and trips over her feet]" (Raphael). Her boots: she is up, she takes one step, and the picture goes down with her.
+        PStep.Reel(4300, listOf(
+            Cue.Shot(0, "fight_33", Cam(0.5f, 0.97f, 3f), Cam(0.5f, 0.86f, 2.4f), 420, Move.OUT),
+            Cue.Hit(0, R.raw.kds_cloth, 0.5f, 1.1f), Cue.Hit(150, R.raw.kds_land, 0.25f, 1.35f), Cue.Jolt(150, 5f, 300, 40, 110),
+            Cue.Hit(1000, R.raw.kds_land, 0.2f, 1.5f), Cue.Look(1000, Cam(0.57f, 0.86f, 2.4f), 300, Move.OUT), Cue.Jolt(1000, 3f, 200, 30, 90),
+            Cue.Look(1450, Cam(0.40f, 1f, 3.2f), 330, Move.IN), Cue.Hit(1560, R.raw.kds_cloth, 0.5f, 0.9f), Cue.Music(1600, null, fadeMs = 120),
+            Cue.Black(1700, 1f, 80), Cue.Hit(1860, R.raw.kds_land, 0.55f, 0.8f), Cue.Jolt(1860, 16f, 700, 320, 235),
+            Cue.Shot(2900, "fight_31", Cam(0.40f, 0.42f, 1.5f), Cam(0.40f, 0.42f, 1.25f), 6000, Move.OUT, fx = AIR), Cue.Black(2900, 0f, 140))),
+        n("Gogo gets up and trips over her own feet."),
+        // She lays her head back down, in the picture that opened the scene.
+        PStep.Reel(1700, listOf(
+            Cue.Shot(0, "fight_30", Cam(0.34f, 0.53f, 1.5f), Cam(0.40f, 0.5f, 1.15f), 16000, Move.LINEAR, fadeMs = 700),
+            Cue.Hit(100, R.raw.kds_cloth, 0.25f, 0.9f)), bars = false),
+        slow("Okay... Maybe I need to rest a little more..."),
+        // Her heart, slow and regular. The piano takes the night over into the morning.
+        PStep.Reel(6400, listOf(
+            Cue.Look(0, Cam(0.5f, 0.5f, 1f), 6400, Move.SOFT), Cue.Music(300, R.raw.kds_mus_piano, 0.4f, 2500),
+            Cue.Black(2400, 1f, 3000), Cue.Loop(2400, "wind", null, fadeMs = 3000))
+            + listOf(500, 1700, 2900, 4100).flatMapIndexed { i, t -> listOf(Cue.Hit(t, R.raw.kds_heart, 0.26f - 0.05f * i, 0.9f), Cue.Jolt(t, 0f, 1, 60, 90 - 15 * i)) }),
 
         // ======================================================================== 15. The next morning (warm, 3)
         // The way into the game: Kamon again, where the ash scene (assets/ash) starts right after this, at the foot of the statue, with
-        // Gogo on the ground and the player's line about the dragon (Raphael's). What Amasu's notes say is still his to write.
+        // Gogo on the ground and the player's line about the dragon (Raphael's). Every line here is a draft of mine. The valley is gone and
+        // Kamon isn't; she can walk again, and falls again; and she asks for the end of the story, which that line of the player gives her.
+        // What Amasu's notes say is still Raphael's to write.
         PStep.Mark("The next morning"),
         PStep.Music(R.raw.kds_mus_piano, 0.24f, 3000),
         PStep.Loop("wind", R.raw.pro_amb_wind, WIND * 0.5f, 3000),
         PStep.Bg("kamon_view", fadeMs = 0, ash = true, cam = Cam(0.72f, 0.42f, 1.5f)),
         PStep.Reel(2600, listOf(Cue.Black(0, 0f, 2200), Cue.Look(0, Cam(0.55f, 0.46f, 1.25f), 9000, Move.SOFT)), bars = false),
         PStep.Card("The next morning"),
-        n("The fight never reached the village. It's as quiet as it was yesterday."),
-        g("Everybody's still here. Nobody got hurt.", "gogo_11"),
-        PStep.Choice("slept", listOf("Did you sleep?", "How do you feel?")),
-        PStep.If("slept", 0, g("Not much. I kept listening to my heart.", "gogo_30")),
-        PStep.If("slept", 1, g("Strange. I kept listening to my heart all night.", "gogo_30")),
-        g("It's still going.", "gogo_13"),
-        g("The house has no roof any more, so I put a shield over Mum and Dad. For the rain.", "gogo_12"),
-        g("Just a small one. It covers two people.", "gogo_13"),
-        PStep.Look(Cam(0.5f, 0.5f, 1.08f), 14000),  // slow move so the picture never sits still (Raphael)
-        g("And I've packed all of Amasu's notes. We can take them back to the Atelier today.", "gogo_11"),
-        // The night ended with her unable to stand, and the house is a long walk away. It also sets up her fall at the end.
-        PStep.Choice("legs", listOf("You couldn't even stand up last night.", "Shouldn't you rest first?")),
-        g("I walked all the way here, and I didn't fall once!", "gogo_27"),
-        slow("So... You said there was more.", "gogo_12"),
-        PStep.Choice("ready", listOf("You should sit down for this.", "Promise me you won't panic.")),
-        PStep.If("ready", 0, g("No, no, I'm fine! Tell me.", "gogo_11")),
-        PStep.If("ready", 1, g("I promise! Tell me.", "gogo_11")),
+        slow("I was scared Kamon would be gone too...", "gogo_30"),
+        // The crystal figure is still in her doorway.
+        PStep.Stage(null, null),
+        PStep.Bg("kamon_06", fadeMs = 900, ash = true, cam = Cam(0.70f, 0.44f, 1.65f)),
+        PStep.Look(Cam(0.74f, 0.42f, 1.9f), 9000),
+        g("But everybody's still here."),
+        PStep.Bg("kamon_view", fadeMs = 700, ash = true, cam = Cam(0.55f, 0.46f, 1.25f)),
+        PStep.Look(Cam(0.5f, 0.5f, 1.12f), 14000),  // slow move so the picture never sits still (Raphael)
+        g("I carried Amasu's notes all the way here, and I didn't fall once!", "gogo_27"),
+        // "I really wanted to show you around" was the last thing she said before she died. A roof tile doesn't let her finish it.
+        PStep.Say("Gogo", "Come on, I'll show you arou-", "gogo_24", cut = true),
         // She drops out of the picture, with the music. The ash scene opens on her, still on the ground.
         PStep.Reel(1800, listOf(
             Cue.Fall(0), Cue.Hit(0, R.raw.kds_cloth, 0.42f, 1.1f), Cue.Hit(TRIP_MS - 40, R.raw.kds_land, 0.38f, 1.2f), Cue.Jolt(TRIP_MS, 12f, 700, 200, 210),
             Cue.Music(TRIP_MS, null, fadeMs = 200)), bars = false),
         PStep.Stage(null, null),
-        n("Gogo steps closer, trips over a roof tile and lands flat in the ash."),
-        slow("...I'm listening."),
+        n("Gogo trips over a roof tile and lands flat in the ash."),
+        slow("..."),
+        slow("Last night you said \"And then...\" and I didn't let you finish."),
+        g("And then what?"),
     )
 
     /** The parts of the scene and where each one starts (for the "Gogo Dragon" icon). */

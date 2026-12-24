@@ -122,6 +122,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -1051,9 +1052,11 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
         if (flashing) return
         if (!full) { shown = p.first.length; return }
         log.add(false to (curSay?.let { logMarkup(it, withName(it.text)) } ?: p.first))
-        Sfx.play(if (stepAt % 2 == 0) R.raw.sfx_page1 else R.raw.sfx_page2, 0.4f)
+        if (curSay?.cut != true) Sfx.play(if (stepAt % 2 == 0) R.raw.sfx_page1 else R.raw.sfx_page2, 0.4f)
         advance()
     }
+    // A line that is cut short doesn't wait for a tap: what interrupts it happens now.
+    LaunchedEffect(curSay, full, showLog) { if (curSay?.cut == true && full && !showLog) { delay(160); tapLine() } }
     val curLetter = stop as? PStep.Letter
     if (curSay != null) SideEffect { lastSay = curSay }
     // Under the choice bars the last line stays visible, dimmed (Raphael 2026-12-18).
@@ -1819,6 +1822,12 @@ private fun VnSettings(speed: Int, music: Float, sound: Float, onSpeed: (Int) ->
 }
 
 
+/** A long answer on two lines: cut after a sentence that ends near the middle, or else at the space closest to it. */
+private fun twoLines(text: String): String {
+    val at = text.indices.filter { it > 0 && text[it] == ' ' }.minByOrNull { abs(2 * it - text.length) - if (text[it - 1] in ".!?") 36 else 0 } ?: return text
+    return text.substring(0, at) + "\n" + text.substring(at + 1)
+}
+
 /** The player's answers, stacked in the middle of the screen (the VN standard), each a kit bar that lights under the finger. */
 @Composable
 private fun ChoiceBars(options: List<String>, onPick: (Int) -> Unit) {
@@ -1828,7 +1837,8 @@ private fun ChoiceBars(options: List<String>, onPick: (Int) -> Unit) {
     LaunchedEffect(Unit) { inA.animateTo(1f, tween(450, easing = FastOutSlowInEasing)) }
     var picked by remember { mutableIntStateOf(-1) }
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f * inA.value)), contentAlignment = Alignment.Center) {
-        // The bars keep the art's own height (one line): a taller bar breaks its slices. Long answers shrink their text instead.
+        // One line, in a bar as high as the art. A long answer shrinks its text a little; if that is not enough, it takes two lines in a
+        // higher bar, whose ends grow with it.
         Column(Modifier.widthIn(max = 820.dp).fillMaxWidth(0.86f).graphicsLayer { alpha = inA.value; translationY = (1f - inA.value) * 24.dp.toPx() },
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
             options.forEachIndexed { k, text ->
@@ -1836,12 +1846,16 @@ private fun ChoiceBars(options: List<String>, onPick: (Int) -> Unit) {
                 val pressed by src.collectIsPressedAsState()
                 val on = pressed || picked == k
                 var size by remember(text) { mutableIntStateOf(20) }
-                Box(Modifier.fillMaxWidth().height(56.dp).drawBehind { drawBar(if (on) lit else dark) }
+                var two by remember(text) { mutableStateOf(false) }
+                val grow = if (two) 1.4f else 1f
+                Box(Modifier.fillMaxWidth().height(56.dp * grow).drawBehind { drawBar(if (on) lit else dark) }
                     .clickable(interactionSource = src, indication = null) { if (picked < 0) { picked = k; onPick(k) } }
-                    .padding(start = 60.dp, end = 54.dp), contentAlignment = Alignment.Center) {
-                    Text(text, color = if (on) Kit.Plum else Kit.Gold, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
-                        fontSize = tsp(size), maxLines = 1, softWrap = false, textAlign = TextAlign.Center,
-                        onTextLayout = { if (it.hasVisualOverflow && size > 14) size-- })
+                    .padding(start = 60.dp * grow, end = 54.dp * grow), contentAlignment = Alignment.Center) {
+                    Text(if (two) twoLines(text) else text, color = if (on) Kit.Plum else Kit.Gold, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
+                        fontSize = tsp(size), lineHeight = tsp(size + 3), maxLines = if (two) 2 else 1, softWrap = false, textAlign = TextAlign.Center,
+                        onTextLayout = {
+                            if (it.hasVisualOverflow) { if (!two && size <= 17 && options.size <= 3) { two = true; size = 20 } else if (size > 14) size-- }
+                        })
                 }
             }
         }
