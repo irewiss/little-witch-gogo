@@ -197,6 +197,29 @@ private val ProTurquoise = Color(0xFF7FF5E0)
 /** The portraits that breathe (Raphael: "don't do it on all portraits"). */
 private val LIVING = setOf("gogo_11", "gogo_12", "gogo_13", "gogo_27", "gogo_25", "gogo_01")
 
+/**
+ * Portraits that blink, with where the closed-eye picture goes: x, y, width, height in portrait pixels (blink_<name>.webp).
+ * The picture is the whole eye area of Raphael's closed-eye painting with soft edges; everything else stays the open portrait.
+ */
+private val BLINK_RECT = mapOf(
+    "gogo_11" to intArrayOf(278, 212, 170, 63), "gogo_12" to intArrayOf(269, 214, 176, 65), "gogo_13" to intArrayOf(263, 229, 173, 70),
+    "gogo_23" to intArrayOf(358, 248, 198, 92), "gogo_27" to intArrayOf(410, 219, 165, 59),
+)
+
+/**
+ * True while the eyes are closed at [now] ms. A blink is quick (eyes closed for 120 ms) and comes at irregular intervals,
+ * 0.4 to 2.4 s into every 3.2 s slot; about one in five is a double blink.
+ */
+private fun blinkClosed(now: Long, seed: Int): Boolean {
+    val slot = now / 3200L
+    var h = (slot + seed * 7919L) * 2654435761L
+    h = h xor (h ushr 15)
+    val start = 400L + (h and 0xFFFFL) % 2000L
+    val double = ((h ushr 20) and 0xFFL) % 5L == 0L
+    val u = now % 3200L - start
+    return u in 0L until 120L || (double && u - 340L in 0L until 120L)
+}
+
 // ------------------------------------------------------------------------------------------------ Audio
 
 /**
@@ -430,6 +453,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
     val dim = remember { Animatable(0f) }
     val drain = remember { Animatable(0f) }
     val faces = remember { mutableStateMapOf<String, ImageBitmap>() }
+    val lids = remember { mutableStateMapOf<String, ImageBitmap>() }
     var left by remember { mutableStateOf<String?>(null) }
     var right by remember { mutableStateOf<String?>(null) }
     val leftIn = remember { Animatable(0f) }
@@ -505,6 +529,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
     fun loadFace(name: String?) {
         if (name == null || faces.containsKey(name)) return
         scope.launch { withContext(Dispatchers.IO) { runCatching { loadAssetBitmap(ctx, "prologue/$name.webp") }.getOrNull() }?.let { faces[name] = it } }
+        if (name in BLINK_RECT) scope.launch { withContext(Dispatchers.IO) { runCatching { loadAssetBitmap(ctx, "prologue/blink_$name.webp") }.getOrNull() }?.let { lids[name] = it } }
     }
     /** A painting, decoded once and kept for a while (Kamon's only: the game's own wide paintings are too big to keep). */
     suspend fun picture(name: String): List<ImageBitmap> {
@@ -1163,6 +1188,17 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                 }) {
                     drawImage(f, IntOffset.Zero, IntSize(f.width, f.height), IntOffset(x.roundToInt(), y.roundToInt()), IntSize(w.roundToInt(), h.roundToInt()),
                         alpha = inA.coerceIn(0f, 1f), colorFilter = filterFor(drain.value, if (dimmed) 0.4f else 0f), filterQuality = FilterQuality.Medium)
+                    // The blink: her closed eyes over the open ones (same size and filter as the portrait, so they stay glued to it).
+                    val r = BLINK_RECT[name]
+                    if (r != null && trip == 0f) {
+                        val lid = if (blinkClosed(now, name!!.hashCode())) lids[name] else null
+                        if (lid != null) {
+                            val k = h / f.height
+                            drawImage(lid, IntOffset.Zero, IntSize(lid.width, lid.height),
+                                IntOffset((x + r[0] * k).roundToInt(), (y + r[1] * k).roundToInt()), IntSize((r[2] * k).roundToInt().coerceAtLeast(1), (r[3] * k).roundToInt().coerceAtLeast(1)),
+                                alpha = inA.coerceIn(0f, 1f), colorFilter = filterFor(drain.value, if (dimmed) 0.4f else 0f), filterQuality = FilterQuality.Medium)
+                        }
+                    }
                 }
             }
             val gogoTalks = speaker == "Gogo"
