@@ -1,0 +1,3 @@
+TAP 'DEV' -> 
+TAP 'Tour of skies' -> 
+TAP by position 2048 x 1536
