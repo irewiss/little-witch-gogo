@@ -8,7 +8,7 @@ import java.io.File
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
 
-/** The prologue's and Kamon story's circles (2026-12-22), old level index = story stage. [behind] = the star this one hides
+/** The prologue's and Kamon story's circles (2026-12-22; the shield and the seal 2026-12-24), old level index = story stage. [behind] = the star this one hides
  * right behind (same chart place, farther away): the Pointers teach turning the sky with one (2026-12-24). */
 class OldS(val name: String, val x: Float, val y: Float, val z: Float, val cap: Int, val col: Int, val need: Int, val src: Boolean = false,
            val behind: Int = -1)
@@ -31,6 +31,18 @@ val OLD = listOf(
         OldS("Eta", 0.372f, 0.500f, -0.80f, 1, 0, 1), OldS("Pherkad", 0.978f, 0.344f, 0.80f, 0, 0, 1),
         OldS("Kochab", 0.816f, 0.022f, -0.52f, 1, 0, 1), OldS("19 UMi", 0.372f, 0.500f, 0.50f, 0, 0, 1, behind = 4)),
         listOf(0 to 1, 1 to 2, 2 to 3, 3 to 4, 4 to 5, 5 to 6, 6 to 3)),
+    // The giant shield in the fight (2026-12-24): the player guides her light along it. Every star can send one link, so
+    // any order works and it can't go wrong in the middle of the fight.
+    OldLv("The Shield", "Scutum, five faint stars beside the Eagle.", listOf(
+        OldS("Beta", 0.911f, -0.493f, 0.22f, 1, 0, 1), OldS("R Scuti", 0.578f, -0.500f, 0.32f, 1, 0, 1),
+        OldS("HIP 92814", -0.911f, -0.496f, 0.50f, 1, 0, 1), OldS("Gamma", -0.558f, 0.500f, -0.34f, 1, 0, 1),
+        OldS("Alpha", 0.335f, 0.072f, -0.80f, 2, 0, 1, true)), listOf(4 to 0, 1 to 2, 3 to 2, 0 to 1, 3 to 4)),
+    // Gogo's seal on the hiding place of Amasu's notes (2026-12-24): a quiet puzzle before the dragon. Zeta must be lit
+    // before the stars without dots.
+    OldLv("The Telescope", "Telescopium. Gogo's seal on Amasu's notes.", listOf(
+        OldS("Alpha", 1.000f, -0.102f, -0.30f, 2, 0, 1, true), OldS("Epsilon", 0.762f, 0.421f, -0.08f, 0, 0, 1),
+        OldS("Zeta", -0.236f, 0.107f, -0.80f, 2, 0, 1), OldS("Lambda", -1.000f, 0.024f, 0.27f, 0, 0, 1),
+        OldS("Delta", 0.080f, -0.421f, 0.40f, 0, 0, 1)), listOf(0 to 1, 0 to 2)),
 )
 
 fun oldLines(): String = buildString {
