@@ -172,7 +172,7 @@ object KamonScript {
         g("My house is ten minutes from here. Stay close to me, okay?", "gogo_12"),
         PStep.Stage(null, null),
         PStep.Music(R.raw.kds_mus_dread, 0.22f, 6000),
-        PStep.Loop("tick", R.raw.kds_crackle, 1f, 2500),
+        PStep.Loop("tick", R.raw.kds_crackle, 0.6f, 2500),
         // The crystal figure (Raphael's image). Nobody says what it is yet: that comes at her parents' house (Raphael, build 554).
         // The line comes after the picture changes, so the doorway it names is on screen; "Look closer" then opens that figure.
         PStep.Bg("kamon_06", fadeMs = 1200, ash = true, cam = Cam(0.25f, 0.46f, 1.45f)),
@@ -195,7 +195,7 @@ object KamonScript {
         // She doesn't want to be here, she doesn't want to say so, and she would much rather talk about Hizan.
         PStep.Mark("Gogo's house"),
         PStep.Bg("kamon_02", fadeMs = 1200, ash = true, cam = Cam(0.36f, 0.8f, 2.1f), fx = setOf(Fx.HORIZON)),
-        PStep.Loop("tick", R.raw.kds_crackle, 0.6f, 2500),
+        PStep.Loop("tick", R.raw.kds_crackle, 0.9f, 2500),
         // The camera follows the footprints, from her boots to the gate, then opens on the whole street.
         PStep.Look(Cam(0.55f, 0.76f, 1.9f), 4500),
         PStep.Wait(3800),
@@ -273,7 +273,7 @@ object KamonScript {
         PStep.Mark("The files"),
         PStep.Sfx(R.raw.kds_mat, 0.6f),
         PStep.Bg("fight_01", fadeMs = 1100, cam = Cam(0.45f, 0.32f, 1.35f), fx = setOf(Fx.DUST)),
-        PStep.Loop("tick", R.raw.kds_crackle, 0.8f, 2000),
+        PStep.Loop("tick", R.raw.kds_crackle, 0.7f, 2000),
         // The calm song (Raphael's "First Encounter (Polished)"): a small fade in, played once, and an 8 s fade out that starts
         // when she hands over the book, so it is gone before the book is touched.
         PStep.Music(R.raw.kds_mus_files, 0.5f, 1600, loop = false),
