@@ -138,12 +138,14 @@ const A = (() => {
     o1.start(); o2.start();
     hum = { g, f, o1, o2 };
   }
-  function humSet(speed, charged) {
+  /** near (0 to 1): how close the loop is to closing. The hum rises a little as it gets there. */
+  function humSet(speed, charged, near = 0) {
     if (!hum || !ac) return;
-    const k = Math.min(1, speed);
-    hum.g.gain.setTargetAtTime(0.012 + 0.05 * k, ac.currentTime, 0.06);
-    hum.f.frequency.setTargetAtTime(600 + 1500 * k + (charged ? 900 : 0), ac.currentTime, 0.08);
-    hum.o2.frequency.setTargetAtTime(charged ? 392 : 293.7, ac.currentTime, 0.1);
+    const k = Math.min(1, speed), up = 1 + 0.12 * Math.min(1, near);
+    hum.g.gain.setTargetAtTime(0.012 + 0.05 * k + 0.02 * near, ac.currentTime, 0.06);
+    hum.f.frequency.setTargetAtTime(600 + 1500 * k + (charged ? 900 : 0) + 500 * near, ac.currentTime, 0.08);
+    hum.o1.frequency.setTargetAtTime(196 * up, ac.currentTime, 0.1);
+    hum.o2.frequency.setTargetAtTime((charged ? 392 : 293.7) * up, ac.currentTime, 0.1);
   }
   function humStop() {
     if (!hum || !ac) return;

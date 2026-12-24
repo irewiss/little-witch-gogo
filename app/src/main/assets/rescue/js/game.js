@@ -21,6 +21,8 @@ const G = (() => {
   let critters = [], bushes = [], shards = [], springs = [];
   let fx = [], flashes = [], floats = [], ambient = [];
   const line = { pts: [], len: 0, charged: false, max: 0, stun: 0, fade: [], alive: false };
+  // A loop that is about to close: where it will close (it glows) and how close the finger is (0 to 1).
+  const near = { k: 0, x: 0, y: 0 };
   const ptr = { down: false, id: null, x: 0, y: 0, sx: 0, sy: 0, t0: 0, moved: false, speed: 0, lx: 0, ly: 0, lt: 0 };
   const gogo = { clip: null, i: 0, ft: 0, x: 0, y: 0, h: 0, casting: false, glow: 0 };
   const chest = { x: 0, y: 0, w: 0, h: 0, state: 'open', t: 0, glow: 0, bump: 0 };
@@ -647,6 +649,35 @@ const G = (() => {
   }
 
   const eligible = (c) => (c.state === 'idle' || c.state === 'flee') && c.calm < c.need;
+
+  // When the finger comes back near the line, the point where the loop will close glows, and the critters inside
+  // look up: the player sees the circle is about to work before it does.
+  function updNear(dt) {
+    let target = 0;
+    const p = line.pts, n = p.length - 1;
+    if (line.alive && line.stun <= 0 && mode === 'play' && n > 8) {
+      const b = p[n], reach = H * 0.16, minPerim = H * 0.55;
+      let bj = -1, bd = reach;
+      for (let j = 0; j < n - 6; j++) {
+        if (b.s - p[j].s < minPerim) break;
+        const d = U.dist(b.x, b.y, p[j].x, p[j].y);
+        if (d < bd) { bd = d; bj = j; }
+      }
+      if (bj >= 0) {
+        const poly = [];
+        for (let k = bj; k <= n; k++) poly.push(p[k].x, p[k].y);
+        if (U.polyArea(poly) >= Math.PI * Math.pow(H * 0.045, 2)) {
+          const inside = critters.filter((c) => eligible(c) && U.inPoly(c.bx, c.by, poly));
+          if (inside.length) {
+            target = 1 - bd / reach;
+            near.x = p[bj].x; near.y = p[bj].y;
+            for (const c of inside) c.hopeT = T;
+          }
+        }
+      }
+    }
+    near.k += (target - near.k) * Math.min(1, dt * (target > near.k ? 14 : 8));
+  }
   // A critter that is running away runs under the line (no double punishment).
   const touchable = (c) => (c.state === 'idle' || c.state === 'enter') && c.calm < c.need;
 
@@ -824,7 +855,7 @@ const G = (() => {
     UI.tick(dt);
     updGogo(dt);
     if (line.stun > 0) { line.stun -= dt; if (line.stun <= 0 && ptr.down && ptr.moved && mode === 'play') { line.stun = 0; restartAt(ptr.x, ptr.y); if (!gogo.casting) { gogo.casting = true; playClipForce('castIn'); } } }
-    A.humSet(line.alive && ptr.down ? ptr.speed / 2.5 : 0, line.charged);
+    A.humSet(line.alive && ptr.down ? ptr.speed / 2.5 : 0, line.charged, near.k);
     // Wind pushes the line, the older points the most.
     if (spec && spec.wind) {
       wind.x = wind.dir * H * 0.12 * spec.wind * (0.65 + 0.35 * Math.sin(T * 0.8) + 0.25 * Math.sin(T * 2.3 + 1.3));
@@ -841,6 +872,7 @@ const G = (() => {
       const busy = critters.some((c) => c.state === 'enter');
       if (!busy && T - modeT > 0.4) afterEnter();
     }
+    updNear(dt);
     for (const c of critters) updCritter(c, dt);
     separate(dt);
     for (const b of bushes) {
@@ -878,6 +910,7 @@ const G = (() => {
     c.fear += (target - c.fear) * Math.min(1, dt * 3);
     c.squash = Math.max(0, c.squash - dt * 3.2);
     c.glow = Math.max(0, c.glow - dt * 1.5);
+    c.hope = (c.hope || 0) + ((T - (c.hopeT || -9) < 0.1 && eligible(c) ? 1 : 0) - (c.hope || 0)) * Math.min(1, dt * 10);
     if (c.mark && T - c.mark.t > 1.1) c.mark = null;
     const sp = H * 0.075;
     switch (c.state) {
@@ -1242,22 +1275,24 @@ const G = (() => {
     let img = a.c;
     if (happy && a.happy.length) img = a.happy[Math.floor((T - c.st) * 3) % a.happy.length];
     // Trembling: fast and small, less as the critter calms down.
-    const tr = c.state === 'idle' || c.state === 'flee' ? c.fear * H * 0.004 * (1 + c.alarm * 3) : 0;
+    const hope = c.hope || 0;
+    const tr = c.state === 'idle' || c.state === 'flee' ? c.fear * H * 0.004 * (1 + c.alarm * 3) * (1 - 0.6 * hope) : 0;
     const jx = Math.sin(T * 47 + c.phase) * tr, jy = Math.cos(T * 39 + c.phase) * tr * 0.5;
     const sq = c.squash > 0 ? Math.sin(c.squash * Math.PI) * 0.16 : 0;
     const crouch = c.crouch ? 0.14 : 0;
     const breathe = Math.sin(T * 2.4 + c.phase) * 0.02;
-    const sx = 1 + sq * 0.6 + crouch * 0.6 - breathe * 0.3, sy = 1 - sq - crouch + breathe;
+    // Looking up at a loop about to close: a little taller, on tiptoes.
+    const sx = 1 + sq * 0.6 + crouch * 0.6 - breathe * 0.3 - hope * 0.05, sy = 1 - sq - crouch + breathe + hope * 0.1;
     const k = c.shrink ? 1 - c.shrink * 0.75 : 1;
     const w = c.w * sx * k, h = c.h * sy * k;
-    const px = c.x + jx, py = c.y - c.lift + jy;
+    const px = c.x + jx, py = c.y - c.lift + jy - hope * c.h * 0.06;
     x.save();
     if (c.shrink) x.globalAlpha = 1 - c.shrink;
     if (spec && spec.ice && c.state === 'idle') { x.translate(px, py); x.rotate(U.clamp(c.vx / (H * 2), -0.18, 0.18)); x.translate(-px, -py); }
     // A soft light behind a critter that was just calmed a step.
-    if (c.glow > 0 || happy) {
+    if (c.glow > 0 || happy || hope > 0.02) {
       x.globalCompositeOperation = 'lighter';
-      x.globalAlpha = (happy ? 0.55 : c.glow * 0.5) * (c.shrink ? 1 - c.shrink : 1);
+      x.globalAlpha = (happy ? 0.55 : Math.max(c.glow * 0.5, hope * 0.3)) * (c.shrink ? 1 - c.shrink : 1);
       const gs = c.h * 1.8;
       x.drawImage(D.haloGreen, c.bx - gs / 2, c.by + jy - gs / 2, gs, gs);
       x.globalCompositeOperation = 'source-over'; x.globalAlpha = c.shrink ? 1 - c.shrink : 1;
@@ -1562,6 +1597,17 @@ const G = (() => {
     const p = line.pts;
     if (p.length > 1) {
       strokeLine(p, 1, line.charged);
+      // Where the loop is about to close: a soft light that grows as the finger comes closer.
+      if (near.k > 0.02) {
+        x.save(); x.globalCompositeOperation = 'lighter';
+        const s = H * (0.05 + 0.09 * near.k) * (1 + 0.12 * Math.sin(T * 10));
+        x.globalAlpha = Math.min(1, 0.25 + near.k * 1.2);
+        x.drawImage(line.charged ? D.haloGold : D.haloGreen, near.x - s, near.y - s, s * 2, s * 2);
+        x.drawImage(line.charged ? D.haloGold : D.haloGreen, near.x - s * 0.6, near.y - s * 0.6, s * 1.2, s * 1.2);
+        const w = s * 0.26;
+        x.drawImage(D.white, near.x - w, near.y - w, w * 2, w * 2);
+        x.restore();
+      }
       // A bright head and a few motes where the finger is.
       const h = p[p.length - 1];
       x.save(); x.globalCompositeOperation = 'lighter';
@@ -1689,7 +1735,7 @@ const G = (() => {
         bushes: bushes.map((b) => ({ x: b.x, y: b.y, h: b.h, w: b.w, has: !!b.critter })),
         shards: shards.map((s) => ({ x: s.x, y: s.y - s.h * 0.32, r: s.r })),
         springs: springs.map((s) => ({ x: s.x, y: s.y, r: s.r })),
-        line: line.pts.length,
+        line: line.pts.length, near: { k: near.k, x: near.x, y: near.y }, hope: critters.map((c) => c.hope || 0),
         events: events.slice(),
       };
     },
