@@ -66,6 +66,19 @@ class AshActivity : ComponentActivity() {
             @android.webkit.JavascriptInterface
             fun done() = runOnUiThread { leaveStory() }
         }, "GogoApp")
+        // Android's WebView has no navigator.vibrate: the page buzzes through this ("ms" or "on,off,on" like the web API).
+        web.addJavascriptInterface(object {
+            @android.webkit.JavascriptInterface
+            fun buzz(pattern: String) {
+                val ms = pattern.split(',').mapNotNull { it.trim().toLongOrNull() }.map { it.coerceIn(0L, 600L) }.take(12)
+                if (ms.isEmpty()) return
+                runCatching {
+                    val v = if (android.os.Build.VERSION.SDK_INT >= 31) getSystemService(android.os.VibratorManager::class.java).defaultVibrator
+                        else getSystemService(android.os.Vibrator::class.java)
+                    v.vibrate(android.os.VibrationEffect.createWaveform(longArrayOf(0L) + ms.toLongArray(), -1))
+                }
+            }
+        }, "GogoHaptic")
         setContentView(web, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         web.loadUrl("https://$HOST/index.html?app")
         // Back in the story counts as done too (the scene can be replayed from the Gogo Ash icon), so nobody is stuck.
