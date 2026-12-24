@@ -18,6 +18,7 @@
 #
 # Several blocks with the same name: the game picks one at random each time (good for walk_back, study_back).
 # Every line below in [brackets] is a placeholder that says what goes there. Replace it with your line.
+# Until then the game leaves it out (a block with only placeholders is skipped).
 # ============================================================
 
 # ---------- FIRST SESSION (tutorial) ----------

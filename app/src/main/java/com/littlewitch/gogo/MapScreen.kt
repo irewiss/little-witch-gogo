@@ -494,7 +494,12 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
         // Ley line progress, bottom left.
         Column(Modifier.align(Alignment.BottomStart).safe().padding(14.dp).widthIn(max = 260.dp).clip(RoundedCornerShape(12.dp))
             .background(HudBrown.copy(alpha = 0.88f)).padding(horizontal = 12.dp, vertical = 6.dp)) {
-            if (next == null) Text("The ley lines hit a wall of red crystal. More soon!", color = HudCream, fontFamily = Cormorant,
+            // Past the walking line's last town. While an open town still has circles to wake, that is where the ley lines go
+            // next (2026-12-24, transitions review B7: right after Kamon, with 3 new towns open, the "wall" line read as
+            // the end of the game). The wall only shows once every open town is restored.
+            if (next == null && World.townsWaiting(save)) Text(rich("**New towns are open!**\nWake their circles to open more ley lines.", HudCream),
+                fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+            else if (next == null) Text("The ley lines hit a wall of red crystal. More soon!", color = HudCream, fontFamily = Cormorant,
                 fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
             else {
                 Text("Ley energy → ${next.name}", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp)
