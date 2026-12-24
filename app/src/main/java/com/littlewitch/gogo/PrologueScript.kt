@@ -79,9 +79,12 @@ sealed class PStep {
     data object Name : PStep()
     /** The player touches a point of the painting ([x], [y] in 0..1), or Gogo herself ([gogo]): prompt and pulsing pointer. */
     data class Touch(val prompt: String, val x: Float = 0.5f, val y: Float = 0.5f, val gogo: Boolean = false) : PStep()
-    /** The player keeps a finger on a point of the painting for [ms] in all. The vibrations, the heartbeats and the light grow with it
-     *  ([Fx.WOUND] draws the light); letting go loses nothing but the last few seconds, and [again] takes the place of [prompt]. */
-    data class Hold(val prompt: String, val again: String, val x: Float, val y: Float, val ms: Int) : PStep()
+    /** The player presses on a point of the painting for [ms] in all. Bringing her back takes several presses: [press] is the number of
+     *  this one (1 to 4), and [from], [to] say how much of her life it gives back (0 to 1; the one that ends at 1 is the last).
+     *  The vibrations, the heartbeats and the light grow with it ([Fx.WOUND] draws the light). A lifted finger loses nothing but the
+     *  last seconds of the last press, and [again] takes the place of [prompt]. */
+    data class Hold(val prompt: String, val again: String, val x: Float, val y: Float, val ms: Int,
+                    val press: Int, val from: Float, val to: Float) : PStep() { val last get() = to >= 1f }
     /** A magic circle in the painting: [Touch] it, then the constellation of [place] opens. */
     data class Stars(val place: String, val prompt: String, val x: Float, val y: Float,
                      /** Forces a puzzle level (0-based) instead of the place's own; the prologue's circle is level 1. */ val signal: Int? = null,
