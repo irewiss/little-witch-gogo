@@ -1,0 +1,5 @@
+TAP 'DEV' -> 506 34
+TAP '1. No dots' -> 114 458
+TAP '12. Planet' -> 932 731
+TAP '14. Nebula' -> 
+TAP 'Watch it solve itself' -> 
