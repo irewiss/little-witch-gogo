@@ -194,6 +194,7 @@ object Rescue {
             .put("seen", JSONArray((p.getStringSet("rescue_seen", null) ?: emptySet()).toList()))
             .put("place", placeJson)
             .put("materials", mats)
+            .put("speed", Prologue.speed(ctx))
             .put("music", Prologue.music(ctx).toDouble())
             .put("sound", Prologue.sound(ctx).toDouble())
             .put("player", save.playerName)

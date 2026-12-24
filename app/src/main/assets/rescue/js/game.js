@@ -576,7 +576,9 @@ const G = (() => {
       if (U.segX && U.distSeg(s.x, s.y, a.x, a.y, px, py) < s.r) {
         if (!line.charged) {
           line.charged = true; np.c = true;
-          A.play('spell', 0.32); A.sparkle(0.05); Bridge.haptic('tick');
+          // The long spell sound once in a while; quick repeats only get the sparkle, so it never piles up.
+          if (T - (G._spellT || -9) > 2.2) { G._spellT = T; A.play('spell', 0.26); }
+          A.sparkle(0.06); Bridge.haptic('tick');
           burst(s.x, s.y, 14, 'gold', H * 0.35);
           if (!G._chargedOnce) { G._chargedOnce = true; bark(TEXT.bark.charged, 2); }
         }

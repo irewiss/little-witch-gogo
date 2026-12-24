@@ -40,6 +40,22 @@ const A = (() => {
     s.connect(g); g.connect(sfxBus); s.start(c.currentTime + delay);
   }
 
+  /** A looping sound (the pencil scratch while a line types itself, as in the prologue): starts at a random point. */
+  function loop(name, v = 0.21, fade = 0.06) {
+    const c = ctx(); const b = buf[name]; if (!c || !b) return null;
+    const s = c.createBufferSource(); s.buffer = b; s.loop = true;
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, c.currentTime); g.gain.linearRampToValueAtTime(v, c.currentTime + fade);
+    s.connect(g); g.connect(sfxBus); s.start(c.currentTime, Math.random() * b.duration);
+    return { s, g };
+  }
+  function stopLoop(h, fade = 0.09) {
+    if (!h || !ac) return;
+    const now = ac.currentTime;
+    h.g.gain.cancelScheduledValues(now); h.g.gain.setValueAtTime(h.g.gain.value, now); h.g.gain.linearRampToValueAtTime(0.0001, now + fade);
+    try { h.s.stop(now + fade + 0.02); } catch (e) { /* already stopped */ }
+  }
+
   /** A soft bell: a sine with a quiet overtone and a long tail. */
   function bell(freq, v, t0 = 0, len = 1.4) {
     const c = ctx(); if (!c) return;
@@ -147,7 +163,7 @@ const A = (() => {
     init(c) { vol.music = c.music ?? 1; vol.sound = c.sound ?? 1; },
     load,
     resume() { const c = ctx(); if (c && c.state === 'suspended') c.resume(); for (const s of [music, amb]) if (s && s.a.paused) s.a.play().catch(() => { }); },
-    play,
+    play, loop, stopLoop,
     chime(step, v = 0.16) { bell(note(step), v * 1.0, 0, 1.5); },
     chord(base = 0, v = 0.14) { [0, 2, 4, 5].forEach((k, i) => bell(note(base + k), v, i * 0.075, 1.8)); },
     sparkle(v = 0.06) { for (let i = 0; i < 3; i++) bell(note(8 + i * 2) * 2, v, i * 0.05, 0.6); },

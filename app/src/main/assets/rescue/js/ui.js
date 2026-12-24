@@ -19,11 +19,13 @@ const UI = (() => {
   let armLeft = 0;
 
   let residents = [];
+  let cfgSpeed = 1;
   const nameOf = (sp) => (residents.find((r) => r.id === sp) || {}).name || sp.replace(/_/g, ' ');
 
   function init(cfg, h) {
     onHint = h.hint; onClose = h.close;
     residents = cfg.residents || [];
+    cfgSpeed = cfg.speed ?? 1;
     $('town').textContent = cfg.name || '';
     $('hintBtn').querySelector('span.label').textContent = TEXT.hud.hint;
     $('hintBtn').addEventListener('click', (e) => { e.stopPropagation(); A.play('tap', 0.4); if (onHint) onHint(); });
@@ -89,12 +91,16 @@ const UI = (() => {
   // ---- Gogo's lines, visual-novel style (the game's dialogue box, name plate and portraits).
   function talk(lines, done) {
     const el = $('talk'), txt = $('talkText'), img = $('talkFace');
-    let i = -1, shown = 0, full = '', typing = false;
+    let i = -1, shown = 0, full = '', typing = false, blip = null;
+    // The player's text speed from the game's settings (ms per letter, as in the prologue).
+    const msPer = [48, 28, 12][Math.max(0, Math.min(2, cfgSpeed))];
+    const endTyping = () => { typing = false; A.stopLoop(blip); blip = null; $('talkNext').classList.add('show'); };
     el.classList.remove('hidden');
     requestAnimationFrame(() => el.classList.add('show'));
     const next = () => {
       i++;
       if (i >= lines.length) {
+        A.stopLoop(blip); blip = null;
         el.classList.remove('show');
         setTimeout(() => el.classList.add('hidden'), 260);
         el.onclick = null; typer = null;
@@ -106,14 +112,14 @@ const UI = (() => {
       if (!img.src.endsWith(src)) { img.classList.remove('in'); img.src = src; void img.offsetWidth; img.classList.add('in'); }
       full = text; shown = 0; typing = true;
       $('talkNext').classList.remove('show');
-      A.play('blip', 0.25);
+      A.stopLoop(blip); blip = A.loop('blip', 0.21);
       let acc = 0;
       typer = (dt) => {
         if (!typing) return;
-        acc += dt * 60;
+        acc += dt * 1000 / msPer;
         const n = Math.floor(acc); if (!n) return;
         acc -= n; shown += n;
-        if (shown >= full.length) { shown = full.length; typing = false; $('talkNext').classList.add('show'); }
+        if (shown >= full.length) { shown = full.length; endTyping(); }
         txt.innerHTML = typed(full, shown);
       };
       txt.innerHTML = typed(full, 0);
@@ -121,7 +127,7 @@ const UI = (() => {
     // The whole line is laid out from the start (the rest invisible), so words never jump mid-line.
     const typed = (s, n) => `${rich(s.slice(0, n))}<span class="rest">${esc(s.slice(n)).replace(/\*\*/g, '')}</span>`;
     el.onclick = () => {
-      if (typing) { shown = full.length; typing = false; txt.innerHTML = typed(full, shown); $('talkNext').classList.add('show'); return; }
+      if (typing) { shown = full.length; txt.innerHTML = typed(full, shown); endTyping(); return; }
       A.play('page', 0.3);
       next();
     };
