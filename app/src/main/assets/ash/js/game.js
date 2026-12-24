@@ -98,6 +98,14 @@ const G = {
     if (deep && Math.random() < .5) this.dust(T.x + rnd(-R, R) * .6, T.y, 1, 90, 40); if (m.contact > 2) this.shake(this.level * .5 + .4);
     if (!this.level && this.sputters < 2 && !this.demo) { this.heat += dt; if (this.heat > (this.sputters ? 3.2 : 1.9)) { this.heat = 0; this.sputters++; this.sput = .75; Snd.fizzle(.3); Snd.puff(.4); buzz(40); this.pose('trip', 1); const q = this.hand(); this.dust(q.x, q.y, 7, 120, 34, C.dark); this.burst(q.x, q.y, 10, [C.green, C.gold], 220, 6); this.bark(this.sputters === 1 ? 'Ack! It went out!' : 'Again?!'); } }
   },
+  // the flute under the beam: its pulse comes faster as a crystal comes loose or a connection point appears, and stops on the payoff
+  beamSnd(dt) {
+    const live = !this.busy && ((this.ray && this.sput <= 0 && this.beam > 0) || !!this.pull); let u = 0;
+    if (this.pull) { const o = this.pull.o, all = o.all || 1; u = .55 + .45 * ((all - (o.roots || 0)) + (o.hold || 0) / (o.s ? .5 : .22)) / all; if (!this.wasPull) this.pulseT = 0; }
+    else if (live && this.tip) for (const k of this.K) if (k.state === 'in' && !k.seen && Math.hypot(k.x - this.tip.x, k.y - this.tip.y) < 260) u = Math.max(u, clamp(k.rev / .62));
+    this.wasPull = !!this.pull; u = clamp(u); this.urg = u > (this.urg || 0) ? u : lerp(this.urg, u, Math.min(1, dt * 3)); Snd.beam(live ? .9 : 0);
+    if (!live) { this.pulseT = .2; return; } const gap = 3.4 * Math.pow(.09, this.urg); this.pulseT = Math.min(gap, (this.pulseT ?? .2) - dt); if (this.pulseT <= 0) { Snd.file('beam_pulse', .22 + .14 * this.urg); this.pulseT = gap; }
+  },
   full() { Snd.chord([12, 14, 17], .1, .05); Snd.file('c_charge', .35); buzz([15, 30, 15]); E.wave2(this.g.x, this.g.y, 160, .5, .35); this.burst(this.g.x, this.g.y - 40, 18, [C.green, C.gold], 260, 8); if (this.bursts < 2) this.prompt('The ring at her feet is <b>full of light</b>!<i>Tap the ash once to throw the light.</i>'); },
   async throwBurst(w) {
     this.charge = 0; this.bursts++; if (this.bursts <= 2) this.prompt(''); const g = this.g; this.pose('cast', 3); const e = this.hand(); this.lock = .5; Snd.whoosh(.3, .3); Snd.file('c_cast', .22); e.y -= 60; this.comet = { x: e.x, y: e.y }; const m = { x: (e.x + w.x) / 2, y: Math.min(e.y, w.y) - 130 };
@@ -206,7 +214,7 @@ const G = {
     this.rt += dt; E.shakeA *= Math.exp(-7.5 * dt); if (E.shakeA < .15) E.shakeA = 0; if (this.freeze > 0) { this.freeze -= dt; this.draw(); return; }
     this.slow += (this.slowTo - this.slow) * Math.min(1, dt * 12); const d = dt * this.slow; this.t += d; E.t = this.t; if (this.on && !this.finale) this.time += dt; this.idle = (this.idle || 0) + dt;
     const cur = this.tweens; this.tweens = []; const keep = cur.filter(f => !f(dt)); this.tweens = keep.concat(this.tweens);
-    if (this.on) { this.fire(d); this.tug(d); this.walk(d); this.things(d); this.wheelStep(d); } else { E.cam.x = 1500 + Math.sin(this.rt * .06) * 380; E.cam.y = 900; E.cam.h = 1180; E.black = Math.max(0, E.black - dt); }
+    if (this.on) { this.fire(d); this.tug(d); this.beamSnd(d); this.walk(d); this.things(d); this.wheelStep(d); } else { E.cam.x = 1500 + Math.sin(this.rt * .06) * 380; E.cam.y = 900; E.cam.h = 1180; E.black = Math.max(0, E.black - dt); }
     this.nameStep(d); if (this.lesson) this.teachPull(this.lesson, d); this.pullHint(d); this.autoGuide(); Ash.step(d); this.air(d); this.motes(d); for (const w of E.waves) w.t += dt / w.d; E.waves = E.waves.filter(w => w.t < 1); E.flash[3] *= Math.exp(-5.5 * dt); if (this.on) this.camera(dt);
     this.moodT = (this.moodT || 0) + dt; if (this.finale && this.finale < 1) this.hud(); if (this.moodT > .25) { this.moodT = 0; this.hud(); for (let i = 1; i < Zones.length; i++) { const z = Zones[i]; if (!z.done && z.left / z.total < (z.kind === 'lamp' ? .3 : .15)) { this.wakePlace(z, this.tip && this.ray ? this.tip : null); break; } } } const M = this.finale ? lerp(this.done0 ?? .4, 1, this.finale) : this.done * .55; if (!this.finale) this.done0 = M; this.mood = lerp(this.mood, M, Math.min(1, dt * 1.5)); E.mood = this.mood; if ((this.sm = (this.sm || 0) + dt) > .5) { this.sm = 0; Snd.mood(this.finale ? this.mood : this.done * .72); }
     this.draw(); if (this.barkT > 0) { this.barkT -= dt; const e = this.eye(), s = E.toScreen(e.x, e.y - this.g.H * this.g.k * .5), b = $('bark'); b.style.left = clamp(s.x, 120, innerWidth - 120) + 'px'; b.style.top = Math.max(70, s.y) + 'px'; if (this.barkT <= 0) b.hidden = true; }
