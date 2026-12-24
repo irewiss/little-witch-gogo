@@ -1,0 +1,306 @@
+SCREEN 1280x768
+TAPTEXT 'DEV' at 506 34
+TAPTEXT 'Atelier (skip' at 195 213
+== r00-card
+Gogo @218,460
+Home at last! Mind the bucket. The roof leaks. @513,559
+DEV @506,34
+== r01-atelier
+Gogo @218,460
+Home at last! Mind the bucket. The roof leaks. @513,559
+DEV @506,34
+alive at r01
+SAVE r01: name="tutorial" value="2"  name="ashDone" value="true"  name="scene">atelier< 
+== r01-line1
+Gogo @218,480
+Home at last! Mind the bucket. The roof leaks. @513,559
+So this is where you live? @331,330
+Can we fix the roof? @294,426
+DEV @506,34
+TAPTEXT 'So this is where you live' at 331 330
+== r01-line2
+Gogo @218,460
+Yes! Me, my books, and a lot of dust. @427,559
+DEV @506,34
+== r01-line3
+Gogo @218,460
+Oh no. The circle on the floor... It's asleep again. @527,559
+DEV @506,34
+== r01-line4
+Gogo @218,460
+I used everything that was left in the ley line to raise the dome. The circles had nothing left. @622,586
+DEV @506,34
+== r01-line5
+Gogo @218,460
+So we wake it again. Properly this time, with its own constellation. @622,586
+DEV @506,34
+== r01-line6
+Each magic circle has its own conste @301,86
+DEV @506,34
+== r01-line7
+The Atelier @905,59
+Witchcraft level 1 @906,105
+Red crystal takes no link. @641,54
+Light every star tied to it, and it breaks free. @640,94
+→ Light every star! @640,134
+New: Red crystal @640,23
+★ 1 / 7 @1176,72
+Hint @110,704
+✕ @72,72
+DEV @506,34
+== r01-line8
+The Atelier @905,59
+Witchcraft level 1 @906,105
+Red crystal takes no link. @641,54
+Light every star tied to it, and it breaks free. @640,94
+→ Light every star! @640,134
+New: Red crystal @640,23
+★ 1 / 7 @1176,72
+Hint @110,704
+✕ @72,72
+DEV @506,34
+== r01-line9
+The Atelier @905,59
+Witchcraft level 1 @906,105
+Red crystal takes no link. @641,54
+Light every star tied to it, and it breaks free. @640,94
+→ Light every star! @640,134
+New: Red crystal @640,23
+★ 1 / 7 @1176,72
+Hint @110,704
+✕ @72,72
+DEV @506,34
+== r01-line10
+The Atelier @905,59
+Witchcraft level 1 @906,105
+Red crystal takes no link. @641,54
+Light every star tied to it, and it breaks free. @640,94
+→ Light every star! @640,134
+New: Red crystal @640,23
+★ 1 / 7 @1176,72
+Hint @110,704
+✕ @72,72
+DEV @506,34
+== r01-line11
+The Atelier @905,59
+Witchcraft level 1 @906,105
+Red crystal takes no link. @641,54
+Light every star tied to it, and it breaks free. @640,94
+→ Light every star! @640,134
+New: Red crystal @640,23
+★ 1 / 7 @1176,72
+Hint @110,704
+✕ @72,72
+DEV @506,34
+== r01-line12
+The Atelier @905,59
+Witchcraft level 1 @906,105
+Red crystal takes no link. @641,54
+Light every star tied to it, and it breaks free. @640,94
+→ Light every star! @640,134
+New: Red crystal @640,23
+★ 1 / 7 @1176,72
+Hint @110,704
+✕ @72,72
+DEV @506,34
+== r02-back
+Gogo @218,460
+This circle has a twin, in the Glowing Cave. Now that this one is awake, I can reach it. @622,586
+DEV @506,34
+== r02-vn1
+Gogo @218,460
+This circle has a twin, in the Glowing Cave. Now that this one is awake, I can reach it. @622,586
+DEV @506,34
+== r02-vn2
+Gogo @218,460
+Let's wake that one too. Then the Observatory and the Tea Garden, until every circle around Kamon is awake. @622,586
+DEV @506,34
+== r03-goto
+Go to the Glowing Cave now? @628,94
+Stay here @477,178
+Go there @806,178
+DEV @506,34
+TAPTEXT '=Go there' at 806 178
+== r04-cave-4s
+‹ @32,384
+› @1248,384
+The Glowing Cave @905,59
+Witchcraft level 2 @906,105
+Next: Shell chime recipe, new spot: Floor by the shelves, new spot: Wall by the shelves, 2 snacks @862,192
+My To-Go List! @251,66
+The Glowing Cave @640,295
+Pen @134,645
+Ley energy → Mouhtsue @181,713
+DEV @506,34
+== r04-cave-8s
+‹ @32,384
+› @1248,384
+The Glowing Cave @905,59
+Witchcraft level 2 @906,105
+Next: Shell chime recipe, new spot: Floor by the shelves, new spot: Wall by the shelves, 2 snacks @862,192
+My To-Go List! @251,66
+Clean the ash away! @793,264
+→ Drag over the place. @813,302
+Pen @134,645
+Ley energy → Mouhtsue @181,713
+DEV @506,34
+== r04-cave-14s
+‹ @32,384
+› @1248,384
+The Glowing Cave @905,59
+Witchcraft level 2 @906,105
+Next: Shell chime recipe, new spot: Floor by the shelves, new spot: Wall by the shelves, 2 snacks @862,192
+My To-Go List! @251,66
+Clean the ash away! @793,264
+→ Drag over the place. @813,302
+Pen @134,645
+Ley energy → Mouhtsue @181,713
+DEV @506,34
+== r05-1
+‹ @32,384
+› @1248,384
+The Glowing Cave @905,59
+Witchcraft level 2 @906,105
+Next: Shell chime recipe, new spot: Floor by the shelves, new spot: Wall by the shelves, 2 snacks @862,192
+My To-Go List! @251,66
+Clean the ash away! @793,264
+→ Drag over the place. @813,302
+Pen @134,645
+Ley energy → Mouhtsue @181,713
+DEV @506,34
+== r05-2
+‹ @32,384
+› @1248,384
+The Glowing Cave @905,59
+Witchcraft level 2 @906,105
+Next: Shell chime recipe, new spot: Floor by the shelves, new spot: Wall by the shelves, 2 snacks @862,192
+My To-Go List! @251,66
+Clean the ash away! @793,264
+→ Drag over the place. @813,302
+Pen @134,645
+Ley energy → Mouhtsue @181,713
+DEV @506,34
+== r05-3
+‹ @32,384
+› @1248,384
+The Glowing Cave @905,59
+Witchcraft level 2 @906,105
+Next: Shell chime recipe, new spot: Floor by the shelves, new spot: Wall by the shelves, 2 snacks @862,192
+My To-Go List! @251,66
+Clean the ash away! @793,264
+→ Drag over the place. @813,302
+Pen @134,645
+Ley energy → Mouhtsue @181,713
+DEV @506,34
+== r05-4
+‹ @32,384
+› @1248,384
+The Glowing Cave @905,59
+Witchcraft level 2 @906,105
+Next: Shell chime recipe, new spot: Floor by the shelves, new spot: Wall by the shelves, 2 snacks @862,192
+My To-Go List! @251,66
+Clean the ash away! @793,264
+→ Drag over the place. @813,302
+Pen @134,645
+Ley energy → Mouhtsue @181,713
+DEV @506,34
+== r05-5
+‹ @32,384
+› @1248,384
+The Glowing Cave @905,59
+Witchcraft level 2 @906,105
+Next: Shell chime recipe, new spot: Floor by the shelves, new spot: Wall by the shelves, 2 snacks @862,192
+My To-Go List! @251,66
+Clean the ash away! @793,264
+→ Drag over the place. @813,302
+Pen @134,645
+Ley energy → Mouhtsue @181,713
+DEV @506,34
+== r05-6
+‹ @32,384
+› @1248,384
+The Glowing Cave @905,59
+Witchcraft level 2 @906,105
+Next: Shell chime recipe, new spot: Floor by the shelves, new spot: Wall by the shelves, 2 snacks @862,192
+My To-Go List! @251,66
+Clean the ash away! @793,264
+→ Drag over the place. @813,302
+Pen @134,645
+Ley energy → Mouhtsue @181,713
+DEV @506,34
+== r06-end
+‹ @32,384
+› @1248,384
+The Glowing Cave @905,59
+Witchcraft level 2 @906,105
+Next: Shell chime recipe, new spot: Floor by the shelves, new spot: Wall by the shelves, 2 snacks @862,192
+My To-Go List! @251,66
+Clean the ash away! @793,264
+→ Drag over the place. @813,302
+Pen @134,645
+Ley energy → Mouhtsue @181,713
+DEV @506,34
+alive at r06
+SAVE r06: name="circle_atelier" value="true"  name="ashDone" value="true"  name="scene">cave< name="xp" value="100"  name="tutorial" value="7"  
+TAPTEXT 'DEV' at 506 34
+TAPTEXT 'Kamon + Mouhtsue' at 229 305
+== r10-jumped
+Study @1049,700
+Let's stop for a cup of tea before we explore! @301,362
+tap ▾ @404,425
+DEV @506,34
+== r11-back
+‹ @32,384
+› @1248,384
+The Lantern Grove @906,60
+Witchcraft level 1 @906,105
+Next: Potted moss recipe, Acorn cookie recipe, new spot: Window ledge @862,192
+My To-Go List! @251,66
+Study @1049,710
+0 @1220,710
+A magic circle is awake in the Caravan › @312,162
+Pen @134,645
+New towns are open! @166,713
+DEV @506,34
+TAPTEXT 'The Lantern Grove' at 906 60
+== r12-map
+Fukuyamouh, Himouhji and Matsuyamouh are open! @301,124
+tap ▾ @404,225
+DEV @506,34
+alive at r12
+TAPTEXT 'DEV' NOT FOUND
+TAPTEXT 'The files' NOT FOUND
+== r30-line1
+== r30-line2
+== r30-line3
+== r30-line4
+== r30-line5
+== r30-line6
+== r30-line7
+== r30-line8
+== r30-line9
+== r30-line10
+== r30-line11
+== r30-line12
+== r30-line13
+== r30-line14
+== r31-floor
+== r32-puzzle
+THE GAME IS GONE at r32
+TAPTEXT 'DEV' at 506 34
+TAPTEXT 'The giant shield' at 169 708
+SHIELD PROMPT after 8 turns
+== r40-shield
+‹ @32,384
+› @1248,384
+→ Tap the shield to draw its stars @640,71
+DEV @506,34
+== r41-puzzle
+‹ @32,384
+› @1248,384
+→ Light every star! @640,54
+★ 1 / 5 @1176,72
+Hint @110,704
+✕ @72,72
+DEV @506,34
+alive at r41

@@ -1,0 +1,700 @@
+12-24 19:43:01.780 D/nativeloader( 8367): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:43:01.804 D/AndroidRuntime( 8367): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:43:02.859 D/AndroidRuntime( 8367): Shutting down VM
+12-24 19:43:03.775 D/AndroidRuntime( 8386): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:43:03.779 I/AndroidRuntime( 8386): Using default boot image
+12-24 19:43:03.779 I/AndroidRuntime( 8386): Leaving lock profiling enabled
+12-24 19:43:03.827 D/nativeloader( 8386): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:43:03.853 D/AndroidRuntime( 8386): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:43:04.874 D/AndroidRuntime( 8386): Shutting down VM
+12-24 19:43:07.311 D/AndroidRuntime( 8405): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:43:07.315 I/AndroidRuntime( 8405): Using default boot image
+12-24 19:43:07.315 I/AndroidRuntime( 8405): Leaving lock profiling enabled
+12-24 19:43:07.365 D/nativeloader( 8405): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:43:07.390 D/AndroidRuntime( 8405): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:43:08.414 D/AndroidRuntime( 8405): Shutting down VM
+12-24 19:43:08.442 D/OomAdjuster(  520): Not killing cached processes
+12-24 19:43:10.881 D/AndroidRuntime( 8424): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:43:10.884 I/AndroidRuntime( 8424): Using default boot image
+12-24 19:43:10.884 I/AndroidRuntime( 8424): Leaving lock profiling enabled
+12-24 19:43:10.932 D/nativeloader( 8424): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:43:10.956 D/AndroidRuntime( 8424): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:43:11.982 D/AndroidRuntime( 8424): Shutting down VM
+12-24 19:43:14.417 D/AndroidRuntime( 8444): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:43:14.420 I/AndroidRuntime( 8444): Using default boot image
+12-24 19:43:14.420 I/AndroidRuntime( 8444): Leaving lock profiling enabled
+12-24 19:43:14.465 D/nativeloader( 8444): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:43:14.488 D/AndroidRuntime( 8444): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:43:15.516 D/AndroidRuntime( 8444): Shutting down VM
+12-24 19:43:15.551 D/OomAdjuster(  520): Not killing cached processes
+12-24 19:43:17.133 D/EGL_emulation(  836): app_time_stats: avg=17113.44ms min=17113.44ms max=17113.44ms count=1
+12-24 19:43:19.924 W/InputDispatcher(  520): Not sending touch gesture to 6e94a25 ActivityRecordInputSink com.littlewitch.gogo/.MainActivity because it has config NO_INPUT_CHANNEL
+12-24 19:43:20.899 W/InputDispatcher(  520): Not sending touch gesture to 6e94a25 ActivityRecordInputSink com.littlewitch.gogo/.MainActivity because it has config NO_INPUT_CHANNEL
+12-24 19:43:21.874 W/InputDispatcher(  520): Not sending touch gesture to 6e94a25 ActivityRecordInputSink com.littlewitch.gogo/.MainActivity because it has config NO_INPUT_CHANNEL
+12-24 19:43:22.847 W/InputDispatcher(  520): Not sending touch gesture to 6e94a25 ActivityRecordInputSink com.littlewitch.gogo/.MainActivity because it has config NO_INPUT_CHANNEL
+12-24 19:43:23.820 W/InputDispatcher(  520): Not sending touch gesture to 6e94a25 ActivityRecordInputSink com.littlewitch.gogo/.MainActivity because it has config NO_INPUT_CHANNEL
+12-24 19:43:24.858 D/AndroidRuntime( 8494): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:43:24.862 I/AndroidRuntime( 8494): Using default boot image
+12-24 19:43:24.862 I/AndroidRuntime( 8494): Leaving lock profiling enabled
+12-24 19:43:24.909 D/nativeloader( 8494): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:43:24.935 D/AndroidRuntime( 8494): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:43:25.968 D/AndroidRuntime( 8494): Shutting down VM
+12-24 19:43:25.979 D/OomAdjuster(  520): Not killing cached processes
+12-24 19:43:28.411 D/AndroidRuntime( 8525): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:43:28.414 I/AndroidRuntime( 8525): Using default boot image
+12-24 19:43:28.414 I/AndroidRuntime( 8525): Leaving lock profiling enabled
+12-24 19:43:28.461 D/nativeloader( 8525): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:43:28.488 D/AndroidRuntime( 8525): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:43:29.523 D/AndroidRuntime( 8525): Shutting down VM
+12-24 19:43:31.677 D/OomAdjuster(  520): Not killing cached processes
+12-24 19:43:31.960 D/AndroidRuntime( 8544): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:43:31.963 I/AndroidRuntime( 8544): Using default boot image
+12-24 19:43:31.964 I/AndroidRuntime( 8544): Leaving lock profiling enabled
+12-24 19:43:32.009 D/nativeloader( 8544): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:43:32.032 D/AndroidRuntime( 8544): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:43:33.081 D/AndroidRuntime( 8544): Shutting down VM
+12-24 19:43:35.531 D/AndroidRuntime( 8564): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:43:35.534 I/AndroidRuntime( 8564): Using default boot image
+12-24 19:43:35.534 I/AndroidRuntime( 8564): Leaving lock profiling enabled
+12-24 19:43:35.580 D/nativeloader( 8564): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:43:35.603 D/AndroidRuntime( 8564): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:43:36.643 D/AndroidRuntime( 8564): Shutting down VM
+12-24 19:43:36.707 D/OomAdjuster(  520): Not killing cached processes
+12-24 19:43:42.356 D/OomAdjuster(  520): Not killing cached processes
+12-24 19:43:44.079 D/AndroidRuntime( 8583): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:43:44.082 I/AndroidRuntime( 8583): Using default boot image
+12-24 19:43:44.082 I/AndroidRuntime( 8583): Leaving lock profiling enabled
+12-24 19:43:44.126 D/nativeloader( 8583): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:43:44.148 D/AndroidRuntime( 8583): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:43:45.159 D/AndroidRuntime( 8583): Shutting down VM
+12-24 19:43:46.069 D/AndroidRuntime( 8602): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:43:46.073 I/AndroidRuntime( 8602): Using default boot image
+12-24 19:43:46.073 I/AndroidRuntime( 8602): Leaving lock profiling enabled
+12-24 19:43:46.120 D/nativeloader( 8602): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:43:46.146 D/AndroidRuntime( 8602): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:43:47.176 D/AndroidRuntime( 8602): Shutting down VM
+12-24 19:43:48.055 W/InputDispatcher(  520): Not sending touch gesture to 6e94a25 ActivityRecordInputSink com.littlewitch.gogo/.MainActivity because it has config NO_INPUT_CHANNEL
+12-24 19:43:50.339 D/AndroidRuntime( 8627): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:43:50.342 I/AndroidRuntime( 8627): Using default boot image
+12-24 19:43:50.342 I/AndroidRuntime( 8627): Leaving lock profiling enabled
+12-24 19:43:50.390 D/nativeloader( 8627): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:43:50.415 D/AndroidRuntime( 8627): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:43:51.440 D/AndroidRuntime( 8627): Shutting down VM
+12-24 19:43:51.473 D/OomAdjuster(  520): Not killing cached processes
+12-24 19:43:52.359 D/AndroidRuntime( 8646): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:43:52.362 I/AndroidRuntime( 8646): Using default boot image
+12-24 19:43:52.362 I/AndroidRuntime( 8646): Leaving lock profiling enabled
+12-24 19:43:52.409 D/nativeloader( 8646): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:43:52.432 D/AndroidRuntime( 8646): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:43:53.463 D/AndroidRuntime( 8646): Shutting down VM
+12-24 19:43:54.404 I/Gralloc4( 8665): mapper 4.x is not supported
+12-24 19:43:54.579 W/InputDispatcher(  520): Not sending touch gesture to 6e94a25 ActivityRecordInputSink com.littlewitch.gogo/.MainActivity because it has config NO_INPUT_CHANNEL
+12-24 19:43:56.866 D/AndroidRuntime( 8674): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:43:56.870 I/AndroidRuntime( 8674): Using default boot image
+12-24 19:43:56.870 I/AndroidRuntime( 8674): Leaving lock profiling enabled
+12-24 19:43:56.918 D/nativeloader( 8674): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:43:56.943 D/AndroidRuntime( 8674): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:43:57.957 D/AndroidRuntime( 8674): Shutting down VM
+12-24 19:43:57.992 D/OomAdjuster(  520): Not killing cached processes
+12-24 19:43:58.874 D/AndroidRuntime( 8693): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:43:58.877 I/AndroidRuntime( 8693): Using default boot image
+12-24 19:43:58.877 I/AndroidRuntime( 8693): Leaving lock profiling enabled
+12-24 19:43:58.924 D/nativeloader( 8693): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:43:58.949 D/AndroidRuntime( 8693): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:43:59.999 D/AndroidRuntime( 8693): Shutting down VM
+12-24 19:44:00.060 D/EGL_emulation(  836): app_time_stats: avg=42927.69ms min=42927.69ms max=42927.69ms count=1
+12-24 19:44:00.894 W/InputDispatcher(  520): Not sending touch gesture to 6e94a25 ActivityRecordInputSink com.littlewitch.gogo/.MainActivity because it has config NO_INPUT_CHANNEL
+12-24 19:44:03.179 D/AndroidRuntime( 8717): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:44:03.182 I/AndroidRuntime( 8717): Using default boot image
+12-24 19:44:03.182 I/AndroidRuntime( 8717): Leaving lock profiling enabled
+12-24 19:44:03.231 D/nativeloader( 8717): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:44:03.257 D/AndroidRuntime( 8717): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:44:04.283 D/AndroidRuntime( 8717): Shutting down VM
+12-24 19:44:04.293 D/OomAdjuster(  520): Not killing cached processes
+12-24 19:44:05.200 D/AndroidRuntime( 8736): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:44:05.203 I/AndroidRuntime( 8736): Using default boot image
+12-24 19:44:05.204 I/AndroidRuntime( 8736): Leaving lock profiling enabled
+12-24 19:44:05.251 D/nativeloader( 8736): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:44:05.276 D/AndroidRuntime( 8736): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:44:06.297 D/AndroidRuntime( 8736): Shutting down VM
+12-24 19:44:07.172 W/InputDispatcher(  520): Not sending touch gesture to 6e94a25 ActivityRecordInputSink com.littlewitch.gogo/.MainActivity because it has config NO_INPUT_CHANNEL
+12-24 19:44:09.458 D/AndroidRuntime( 8760): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:44:09.461 I/AndroidRuntime( 8760): Using default boot image
+12-24 19:44:09.461 I/AndroidRuntime( 8760): Leaving lock profiling enabled
+12-24 19:44:09.510 D/nativeloader( 8760): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:44:09.537 D/AndroidRuntime( 8760): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:44:10.568 D/AndroidRuntime( 8760): Shutting down VM
+12-24 19:44:10.595 D/OomAdjuster(  520): Not killing cached processes
+12-24 19:44:11.490 D/AndroidRuntime( 8779): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:44:11.494 I/AndroidRuntime( 8779): Using default boot image
+12-24 19:44:11.494 I/AndroidRuntime( 8779): Leaving lock profiling enabled
+12-24 19:44:11.541 D/nativeloader( 8779): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:44:11.564 D/AndroidRuntime( 8779): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:44:12.597 D/AndroidRuntime( 8779): Shutting down VM
+12-24 19:44:13.471 W/InputDispatcher(  520): Not sending touch gesture to 6e94a25 ActivityRecordInputSink com.littlewitch.gogo/.MainActivity because it has config NO_INPUT_CHANNEL
+12-24 19:44:15.756 D/AndroidRuntime( 8803): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:44:15.760 I/AndroidRuntime( 8803): Using default boot image
+12-24 19:44:15.760 I/AndroidRuntime( 8803): Leaving lock profiling enabled
+12-24 19:44:15.810 D/nativeloader( 8803): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:44:15.837 D/AndroidRuntime( 8803): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:44:16.856 D/AndroidRuntime( 8803): Shutting down VM
+12-24 19:44:16.874 D/OomAdjuster(  520): Not killing cached processes
+12-24 19:44:17.774 D/AndroidRuntime( 8822): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:44:17.777 I/AndroidRuntime( 8822): Using default boot image
+12-24 19:44:17.777 I/AndroidRuntime( 8822): Leaving lock profiling enabled
+12-24 19:44:17.822 D/nativeloader( 8822): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:44:17.846 D/AndroidRuntime( 8822): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:44:18.860 D/AndroidRuntime( 8822): Shutting down VM
+12-24 19:44:19.734 W/InputDispatcher(  520): Not sending touch gesture to 6e94a25 ActivityRecordInputSink com.littlewitch.gogo/.MainActivity because it has config NO_INPUT_CHANNEL
+12-24 19:44:22.019 D/AndroidRuntime( 8846): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:44:22.022 I/AndroidRuntime( 8846): Using default boot image
+12-24 19:44:22.022 I/AndroidRuntime( 8846): Leaving lock profiling enabled
+12-24 19:44:22.071 D/nativeloader( 8846): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:44:22.097 D/AndroidRuntime( 8846): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:44:23.145 D/AndroidRuntime( 8846): Shutting down VM
+12-24 19:44:23.170 D/OomAdjuster(  520): Not killing cached processes
+12-24 19:44:24.095 D/AndroidRuntime( 8866): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:44:24.098 I/AndroidRuntime( 8866): Using default boot image
+12-24 19:44:24.098 I/AndroidRuntime( 8866): Leaving lock profiling enabled
+12-24 19:44:24.146 D/nativeloader( 8866): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:44:24.172 D/AndroidRuntime( 8866): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:44:25.208 D/AndroidRuntime( 8866): Shutting down VM
+12-24 19:44:26.089 W/InputDispatcher(  520): Not sending touch gesture to 6e94a25 ActivityRecordInputSink com.littlewitch.gogo/.MainActivity because it has config NO_INPUT_CHANNEL
+12-24 19:44:28.377 D/AndroidRuntime( 8891): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:44:28.381 I/AndroidRuntime( 8891): Using default boot image
+12-24 19:44:28.381 I/AndroidRuntime( 8891): Leaving lock profiling enabled
+12-24 19:44:28.431 D/nativeloader( 8891): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:44:28.458 D/AndroidRuntime( 8891): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:44:29.478 D/AndroidRuntime( 8891): Shutting down VM
+12-24 19:44:29.494 D/OomAdjuster(  520): Not killing cached processes
+12-24 19:44:30.402 D/AndroidRuntime( 8910): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:44:30.405 I/AndroidRuntime( 8910): Using default boot image
+12-24 19:44:30.405 I/AndroidRuntime( 8910): Leaving lock profiling enabled
+12-24 19:44:30.452 D/nativeloader( 8910): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:44:30.476 D/AndroidRuntime( 8910): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:44:31.523 D/AndroidRuntime( 8910): Shutting down VM
+12-24 19:44:32.397 W/InputDispatcher(  520): Not sending touch gesture to 6e94a25 ActivityRecordInputSink com.littlewitch.gogo/.MainActivity because it has config NO_INPUT_CHANNEL
+12-24 19:44:34.684 D/AndroidRuntime( 8934): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:44:34.688 I/AndroidRuntime( 8934): Using default boot image
+12-24 19:44:34.688 I/AndroidRuntime( 8934): Leaving lock profiling enabled
+12-24 19:44:34.736 D/nativeloader( 8934): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:44:34.765 D/AndroidRuntime( 8934): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:44:35.784 D/AndroidRuntime( 8934): Shutting down VM
+12-24 19:44:35.795 D/OomAdjuster(  520): Not killing cached processes
+12-24 19:44:36.709 D/AndroidRuntime( 8955): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:44:36.712 I/AndroidRuntime( 8955): Using default boot image
+12-24 19:44:36.712 I/AndroidRuntime( 8955): Leaving lock profiling enabled
+12-24 19:44:36.757 D/nativeloader( 8955): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:44:36.781 D/AndroidRuntime( 8955): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:44:37.796 D/AndroidRuntime( 8955): Shutting down VM
+12-24 19:44:38.673 W/InputDispatcher(  520): Not sending touch gesture to 6e94a25 ActivityRecordInputSink com.littlewitch.gogo/.MainActivity because it has config NO_INPUT_CHANNEL
+12-24 19:44:40.954 D/AndroidRuntime( 8979): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:44:40.958 I/AndroidRuntime( 8979): Using default boot image
+12-24 19:44:40.958 I/AndroidRuntime( 8979): Leaving lock profiling enabled
+12-24 19:44:41.005 D/nativeloader( 8979): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:44:41.029 D/AndroidRuntime( 8979): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:44:42.046 D/AndroidRuntime( 8979): Shutting down VM
+12-24 19:44:42.075 D/OomAdjuster(  520): Not killing cached processes
+12-24 19:44:42.990 D/AndroidRuntime( 8998): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:44:42.993 I/AndroidRuntime( 8998): Using default boot image
+12-24 19:44:42.993 I/AndroidRuntime( 8998): Leaving lock profiling enabled
+12-24 19:44:43.041 D/nativeloader( 8998): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:44:43.064 D/AndroidRuntime( 8998): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:44:44.083 D/AndroidRuntime( 8998): Shutting down VM
+12-24 19:44:44.956 W/InputDispatcher(  520): Not sending touch gesture to 6e94a25 ActivityRecordInputSink com.littlewitch.gogo/.MainActivity because it has config NO_INPUT_CHANNEL
+12-24 19:44:47.247 D/AndroidRuntime( 9022): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:44:47.250 I/AndroidRuntime( 9022): Using default boot image
+12-24 19:44:47.250 I/AndroidRuntime( 9022): Leaving lock profiling enabled
+12-24 19:44:47.299 D/nativeloader( 9022): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:44:47.327 D/AndroidRuntime( 9022): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:44:48.351 D/AndroidRuntime( 9022): Shutting down VM
+12-24 19:44:48.361 D/OomAdjuster(  520): Not killing cached processes
+12-24 19:44:49.271 D/AndroidRuntime( 9041): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:44:49.274 I/AndroidRuntime( 9041): Using default boot image
+12-24 19:44:49.274 I/AndroidRuntime( 9041): Leaving lock profiling enabled
+12-24 19:44:49.326 D/nativeloader( 9041): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:44:49.354 D/AndroidRuntime( 9041): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:44:50.377 D/AndroidRuntime( 9041): Shutting down VM
+12-24 19:44:51.257 W/InputDispatcher(  520): Not sending touch gesture to 6e94a25 ActivityRecordInputSink com.littlewitch.gogo/.MainActivity because it has config NO_INPUT_CHANNEL
+12-24 19:44:53.546 D/AndroidRuntime( 9065): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:44:53.550 I/AndroidRuntime( 9065): Using default boot image
+12-24 19:44:53.550 I/AndroidRuntime( 9065): Leaving lock profiling enabled
+12-24 19:44:53.599 D/nativeloader( 9065): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:44:53.623 D/AndroidRuntime( 9065): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:44:54.650 D/AndroidRuntime( 9065): Shutting down VM
+12-24 19:44:54.666 D/OomAdjuster(  520): Not killing cached processes
+12-24 19:44:55.569 D/AndroidRuntime( 9086): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:44:55.572 I/AndroidRuntime( 9086): Using default boot image
+12-24 19:44:55.573 I/AndroidRuntime( 9086): Leaving lock profiling enabled
+12-24 19:44:55.622 D/nativeloader( 9086): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:44:55.649 D/AndroidRuntime( 9086): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:44:56.678 D/AndroidRuntime( 9086): Shutting down VM
+12-24 19:44:57.150 D/EGL_emulation(  836): app_time_stats: avg=57089.23ms min=57089.23ms max=57089.23ms count=1
+12-24 19:44:57.555 W/InputDispatcher(  520): Not sending touch gesture to 6e94a25 ActivityRecordInputSink com.littlewitch.gogo/.MainActivity because it has config NO_INPUT_CHANNEL
+12-24 19:44:59.836 D/AndroidRuntime( 9111): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:44:59.839 I/AndroidRuntime( 9111): Using default boot image
+12-24 19:44:59.839 I/AndroidRuntime( 9111): Leaving lock profiling enabled
+12-24 19:44:59.886 D/nativeloader( 9111): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:44:59.913 D/AndroidRuntime( 9111): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:45:00.037 D/EGL_emulation(  836): app_time_stats: avg=2887.05ms min=2887.05ms max=2887.05ms count=1
+12-24 19:45:00.942 D/AndroidRuntime( 9111): Shutting down VM
+12-24 19:45:00.971 D/OomAdjuster(  520): Not killing cached processes
+12-24 19:45:01.893 D/AndroidRuntime( 9130): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:45:01.897 I/AndroidRuntime( 9130): Using default boot image
+12-24 19:45:01.897 I/AndroidRuntime( 9130): Leaving lock profiling enabled
+12-24 19:45:01.947 D/nativeloader( 9130): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:45:01.972 D/AndroidRuntime( 9130): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:45:03.016 D/AndroidRuntime( 9130): Shutting down VM
+12-24 19:45:03.898 W/InputDispatcher(  520): Not sending touch gesture to 6e94a25 ActivityRecordInputSink com.littlewitch.gogo/.MainActivity because it has config NO_INPUT_CHANNEL
+12-24 19:45:06.183 D/AndroidRuntime( 9154): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:45:06.186 I/AndroidRuntime( 9154): Using default boot image
+12-24 19:45:06.186 I/AndroidRuntime( 9154): Leaving lock profiling enabled
+12-24 19:45:06.216 D/OomAdjuster(  520): Not killing cached processes
+12-24 19:45:06.241 D/nativeloader( 9154): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:45:06.270 D/AndroidRuntime( 9154): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:45:07.290 D/AndroidRuntime( 9154): Shutting down VM
+12-24 19:45:08.211 D/AndroidRuntime( 9174): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:45:08.214 I/AndroidRuntime( 9174): Using default boot image
+12-24 19:45:08.214 I/AndroidRuntime( 9174): Leaving lock profiling enabled
+12-24 19:45:08.276 D/nativeloader( 9174): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:45:08.312 D/AndroidRuntime( 9174): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:45:09.353 D/AndroidRuntime( 9174): Shutting down VM
+12-24 19:45:10.246 W/InputDispatcher(  520): Not sending touch gesture to 6e94a25 ActivityRecordInputSink com.littlewitch.gogo/.MainActivity because it has config NO_INPUT_CHANNEL
+12-24 19:45:14.531 I/Gralloc4( 9212): mapper 4.x is not supported
+12-24 19:45:14.761 D/AndroidRuntime( 9216): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:45:14.764 I/AndroidRuntime( 9216): Using default boot image
+12-24 19:45:14.764 I/AndroidRuntime( 9216): Leaving lock profiling enabled
+12-24 19:45:14.814 D/nativeloader( 9216): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:45:14.839 D/AndroidRuntime( 9216): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:45:15.876 D/AndroidRuntime( 9216): Shutting down VM
+12-24 19:45:15.889 D/OomAdjuster(  520): Not killing cached processes
+12-24 19:45:16.761 W/InputDispatcher(  520): Not sending touch gesture to 6e94a25 ActivityRecordInputSink com.littlewitch.gogo/.MainActivity because it has config NO_INPUT_CHANNEL
+12-24 19:45:20.839 D/AndroidRuntime( 9241): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:45:20.842 I/AndroidRuntime( 9241): Using default boot image
+12-24 19:45:20.842 I/AndroidRuntime( 9241): Leaving lock profiling enabled
+12-24 19:45:20.886 D/nativeloader( 9241): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:45:20.909 D/AndroidRuntime( 9241): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:45:21.926 D/AndroidRuntime( 9241): Shutting down VM
+12-24 19:45:21.949 D/OomAdjuster(  520): Not killing cached processes
+12-24 19:45:22.858 I/Gralloc4( 9260): mapper 4.x is not supported
+12-24 19:45:23.090 I/ActivityManager(  520): Force stopping com.littlewitch.gogo appid=10192 user=0: from pid 9269
+12-24 19:45:23.090 I/WindowManager(  520):   Force removing ActivityRecord{58fc1ab u0 com.littlewitch.gogo/.MainActivity t12}
+12-24 19:45:23.091 W/UsageStatsService(  520): Unexpected activity event reported! (com.littlewitch.gogo/com.littlewitch.gogo.MainActivity event : 23 instanceId : 176776097)
+12-24 19:45:23.093 W/InputManager-JNI(  520): Input channel object '5b798dd Splash Screen com.littlewitch.gogo (client)' was disposed without first being removed with the input manager!
+12-24 19:45:23.152 D/CarrierSvcBindHelper( 1047): onHandleForceStop: [com.littlewitch.gogo]
+12-24 19:45:23.161 E/OpenGLRenderer( 1666): Unable to match the desired swap behavior.
+12-24 19:45:23.190 I/ActivityManager(  520): Exiting empty application process 0:com.littlewitch.gogo/u0a192 (null)
+12-24 19:45:23.230 E/OpenGLRenderer( 1090): Unable to match the desired swap behavior.
+12-24 19:45:23.239 E/OpenGLRenderer(  836): Unable to match the desired swap behavior.
+12-24 19:45:23.303 I/ActivityManager(  520): Force stopping com.littlewitch.gogo appid=10192 user=0: clear data
+12-24 19:45:23.366 I/ActivityManager(  520): Force stopping com.littlewitch.gogo appid=10192 user=-1: clearApplicationUserData
+12-24 19:45:23.368 E/OpenGLRenderer(  836): Unable to match the desired swap behavior.
+12-24 19:45:23.530 W/Looper  (  836): Slow delivery took 41ms wmshell.anim h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@a52f111 m=0
+12-24 19:45:23.658 W/Looper  (  836): Slow delivery took 44ms wmshell.anim h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@a52f111 m=0
+12-24 19:45:23.724 D/CarrierSvcBindHelper( 1047): onHandleForceStop: [com.littlewitch.gogo]
+12-24 19:45:23.837 D/PersistedStoragePackageUninstalledReceiver(  837): Received android.intent.action.PACKAGE_DATA_CLEARED for com.littlewitch.gogo for u0
+12-24 19:45:23.841 D/MediaProvider( 1539): Deleted 0 Android/media items belonging to com.littlewitch.gogo on /data/user/0/com.google.android.providers.media.module/databases/external.db
+12-24 19:45:23.843 D/MediaGrants( 1539): Removed 0 media_grants for 0 user for com.littlewitch.gogo. Reason: Package orphaned
+12-24 19:45:23.854 I/Icing   ( 6064): doRemovePackageData com.littlewitch.gogo
+12-24 19:45:23.986 V/WindowManagerShell(  836): Transition requested: android.os.BinderProxy@cbc3026 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=13 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.littlewitc
+12-24 19:45:23.987 I/ActivityTaskManager(  520): START u0 {flg=0x10000000 cmp=com.littlewitch.gogo/.MainActivity} with LAUNCH_MULTIPLE from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-24 19:45:24.036 I/ActivityManager(  520): Start proc 9341:com.littlewitch.gogo/u0a192 for next-top-activity {com.littlewitch.gogo/com.littlewitch.gogo.MainActivity}
+12-24 19:45:24.038 D/CoreBackPreview(  520): Window{66a9afc u0 Splash Screen com.littlewitch.gogo}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@92e1de7, mPriority=0, mIsAnimationCallback=false}
+12-24 19:45:24.085 E/OpenGLRenderer(  836): Unable to match the desired swap behavior.
+12-24 19:45:24.187 V/WindowManager(  520): Sent Transition #25 createdAt=12-24 19:45:23.975 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=13 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.littlew
+12-24 19:45:24.194 V/WindowManager(  520):     info={id=25 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{e18dd7e Task{dac31d0 #13 type=standard A=10192:com.littlewitch.gogo}}} m=OPEN f=NONE leash=Surface(name=Task=13)/@0x157af00 sb=Rect(0, 0 - 768, 
+12-24 19:45:24.201 W/ziparchive( 9341): Unable to open '/data/app/~~dyTVKRFNrkxYc456-HuVtw==/com.littlewitch.gogo-qmsW4qJmKvlDjtq2-pqinA==/base.dm': No such file or directory
+12-24 19:45:24.201 W/ziparchive( 9341): Unable to open '/data/app/~~dyTVKRFNrkxYc456-HuVtw==/com.littlewitch.gogo-qmsW4qJmKvlDjtq2-pqinA==/base.dm': No such file or directory
+12-24 19:45:24.237 E/OpenGLRenderer(  836): Unable to match the desired swap behavior.
+12-24 19:45:24.407 D/EGL_emulation( 1090): app_time_stats: avg=74.82ms min=2.87ms max=270.04ms count=13
+12-24 19:45:24.476 W/Looper  (  836): Slow dispatch took 45ms wmshell.anim h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@a52f111 m=0
+12-24 19:45:24.644 E/OpenGLRenderer(  836): Unable to match the desired swap behavior.
+12-24 19:45:24.649 V/WindowManager(  520):     info={id=26 t=CHANGE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{e18dd7e Task{dac31d0 #13 type=standard A=10192:com.littlewitch.gogo}}} m=CHANGE f=NONE p=WCT{RemoteToken{f687e2 DefaultTaskDisplayArea@9290069
+12-24 19:45:24.658 D/nativeloader( 9341): Configuring clns-6 for other apk /data/app/~~dyTVKRFNrkxYc456-HuVtw==/com.littlewitch.gogo-qmsW4qJmKvlDjtq2-pqinA==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~dyTVKRFNrkxYc456-HuVtw==/co
+12-24 19:45:24.672 V/GraphicsEnvironment( 9341): ANGLE GameManagerService for com.littlewitch.gogo: false
+12-24 19:45:24.672 V/GraphicsEnvironment( 9341): com.littlewitch.gogo is not listed in per-application setting
+12-24 19:45:24.697 E/OpenGLRenderer(  836): Unable to match the desired swap behavior.
+12-24 19:45:24.830 D/libEGL  ( 9341): loaded /vendor/lib64/egl/libEGL_emulation.so
+12-24 19:45:24.831 D/libEGL  ( 9341): loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-24 19:45:24.850 D/libEGL  ( 9341): loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-24 19:45:24.992 W/OpenGLRenderer( 9341): Unknown dataspace 0
+12-24 19:45:25.386 D/CoreBackPreview(  520): Window{bef3cbf u0 com.littlewitch.gogo/com.littlewitch.gogo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@3967fb6, mPriority=0, mIsAnimatio
+12-24 19:45:25.473 W/OpenGLRenderer( 9341): Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+12-24 19:45:25.474 W/OpenGLRenderer( 9341): Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-24 19:45:25.511 I/Gralloc4( 9341): mapper 4.x is not supported
+12-24 19:45:25.523 E/OpenGLRenderer( 9341): Unable to match the desired swap behavior.
+12-24 19:45:25.557 W/ziparchive(  520): Unable to open '/data/app/~~dyTVKRFNrkxYc456-HuVtw==/com.littlewitch.gogo-qmsW4qJmKvlDjtq2-pqinA==/base.dm': No such file or directory
+12-24 19:45:25.558 I/ActivityTaskManager(  520): Displayed com.littlewitch.gogo/.MainActivity for user 0: +1s583ms
+12-24 19:45:25.572 I/OpenGLRenderer( 9341): Davey! duration=866ms; Flags=1, FrameTimelineVsyncId=76906, IntendedVsync=625935835892, Vsync=626235835880, InputEventId=0, HandleInputStart=626239507207, AnimationStart=626239511463, PerformTraversalsStart=626239918
+12-24 19:45:25.603 I/Choreographer( 9341): Skipped 34 frames!  The application may be doing too much work on its main thread.
+12-24 19:45:25.623 D/EGL_emulation(  836): app_time_stats: avg=550.72ms min=23.67ms max=1077.78ms count=2
+12-24 19:45:25.628 I/ImeTracker(  520): com.littlewitch.gogo:3af492ce: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-24 19:45:25.629 I/ImeTracker(  520): com.littlewitch.gogo:3af492ce: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-24 19:45:25.653 I/GoogleInputMethodService( 1474): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSe
+12-24 19:45:25.992 W/ProcessStats(  520): Tracking association SourceState{81e60d5 com.littlewitch.gogo/10192 BTop #14227} whose proc state 2 is better than process ProcessState{582a98b com.google.android.gms.persistent/10130 pkg=com.google.android.gms} proc s
+12-24 19:45:26.131 W/InputManager-JNI(  520): Input channel object '66a9afc Splash Screen com.littlewitch.gogo (client)' was disposed without first being removed with the input manager!
+12-24 19:45:26.134 D/CoreBackPreview(  520): Window{66a9afc u0 Splash Screen com.littlewitch.gogo EXITING}: Setting back callback null
+12-24 19:45:26.839 D/EGL_emulation( 9341): app_time_stats: avg=97.06ms min=13.01ms max=229.30ms count=12
+12-24 19:45:26.978 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:27.313 D/EGL_emulation(  836): app_time_stats: avg=1272.19ms min=70.03ms max=2474.35ms count=2
+12-24 19:45:27.388 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:27.953 D/EGL_emulation( 9341): app_time_stats: avg=44.46ms min=7.57ms max=134.26ms count=13
+12-24 19:45:27.955 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:28.575 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:28.978 D/EGL_emulation( 9341): app_time_stats: avg=42.35ms min=15.26ms max=93.83ms count=10
+12-24 19:45:29.177 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:29.762 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:30.055 D/EGL_emulation( 9341): app_time_stats: avg=40.44ms min=10.61ms max=105.96ms count=11
+12-24 19:45:30.260 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:30.825 D/ProfileInstaller( 9341): Installing profile for com.littlewitch.gogo
+12-24 19:45:30.958 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:31.093 D/EGL_emulation( 9341): app_time_stats: avg=50.31ms min=13.90ms max=117.89ms count=9
+12-24 19:45:31.635 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:32.165 D/EGL_emulation( 9341): app_time_stats: avg=53.22ms min=15.80ms max=144.30ms count=9
+12-24 19:45:32.376 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:32.924 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:33.232 D/EGL_emulation( 9341): app_time_stats: avg=34.74ms min=8.86ms max=105.29ms count=10
+12-24 19:45:33.542 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:34.173 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:34.176 I/keystore2(  158): system/security/keystore2/src/watchdog.rs:319 - Watchdog thread idle -> terminating. Have a great day.
+12-24 19:45:34.273 D/EGL_emulation( 9341): app_time_stats: avg=35.68ms min=9.68ms max=89.60ms count=10
+12-24 19:45:34.794 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:35.261 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:35.347 D/EGL_emulation( 9341): app_time_stats: avg=17.08ms min=13.04ms max=21.42ms count=11
+12-24 19:45:35.765 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:36.291 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:36.383 D/EGL_emulation( 9341): app_time_stats: avg=52.39ms min=11.75ms max=113.14ms count=11
+12-24 19:45:37.002 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:37.434 D/EGL_emulation( 9341): app_time_stats: avg=43.78ms min=15.50ms max=102.49ms count=10
+12-24 19:45:37.450 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:38.122 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:38.323 D/AndroidRuntime( 9442): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:45:38.330 I/AndroidRuntime( 9442): Using default boot image
+12-24 19:45:38.330 I/AndroidRuntime( 9442): Leaving lock profiling enabled
+12-24 19:45:38.407 D/nativeloader( 9442): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:45:38.473 D/AndroidRuntime( 9442): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:45:38.483 D/EGL_emulation( 9341): app_time_stats: avg=45.20ms min=13.42ms max=106.57ms count=10
+12-24 19:45:38.787 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:39.418 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:39.519 D/EGL_emulation( 9341): app_time_stats: avg=25.69ms min=12.13ms max=82.38ms count=10
+12-24 19:45:40.008 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:40.558 D/EGL_emulation( 9341): app_time_stats: avg=42.44ms min=15.34ms max=112.18ms count=9
+12-24 19:45:40.575 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:40.859 D/AndroidRuntime( 9442): Shutting down VM
+12-24 19:45:41.305 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:41.609 D/EGL_emulation( 9341): app_time_stats: avg=44.00ms min=11.07ms max=108.88ms count=10
+12-24 19:45:42.034 D/AndroidRuntime( 9463): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:45:42.038 I/AndroidRuntime( 9463): Using default boot image
+12-24 19:45:42.039 I/AndroidRuntime( 9463): Leaving lock profiling enabled
+12-24 19:45:42.119 D/nativeloader( 9463): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:45:42.179 D/AndroidRuntime( 9463): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:45:42.462 I/ittlewitch.gogo( 9341): JIT allocated 94KB for compiled code of void com.littlewitch.gogo.GameScreenKt.GameScreen(int, boolean, boolean, androidx.compose.runtime.Composer, int, int)
+12-24 19:45:42.466 I/ittlewitch.gogo( 9341): JIT allocated 68KB for stack maps of void com.littlewitch.gogo.GameScreenKt.GameScreen(int, boolean, boolean, androidx.compose.runtime.Composer, int, int)
+12-24 19:45:42.467 I/ittlewitch.gogo( 9341): Compiler allocated 14MB to compile void com.littlewitch.gogo.GameScreenKt.GameScreen(int, boolean, boolean, androidx.compose.runtime.Composer, int, int)
+12-24 19:45:42.472 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:42.534 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:42.633 D/EGL_emulation( 9341): app_time_stats: avg=48.13ms min=5.35ms max=111.57ms count=9
+12-24 19:45:43.145 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:43.636 D/EGL_emulation( 9341): app_time_stats: avg=32.51ms min=12.03ms max=99.70ms count=10
+12-24 19:45:43.740 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:44.163 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:44.418 D/AndroidRuntime( 9463): Shutting down VM
+12-24 19:45:44.644 D/EGL_emulation( 9341): app_time_stats: avg=46.26ms min=6.81ms max=107.81ms count=10
+12-24 19:45:44.840 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:45.448 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:45.681 D/EGL_emulation( 9341): app_time_stats: avg=35.33ms min=13.58ms max=101.03ms count=10
+12-24 19:45:46.216 I/Choreographer( 9341): Skipped 31 frames!  The application may be doing too much work on its main thread.
+12-24 19:45:46.444 I/OpenGLRenderer( 9341): Davey! duration=842ms; Flags=0, FrameTimelineVsyncId=80395, IntendedVsync=646719168394, Vsync=646919168386, InputEventId=-954562780, HandleInputStart=646931379411, AnimationStart=646931382245, PerformTraversalsStart=
+12-24 19:45:46.469 I/OpenGLRenderer( 9341): Davey! duration=769ms; Flags=0, FrameTimelineVsyncId=80418, IntendedVsync=646935835052, Vsync=647452501698, InputEventId=0, HandleInputStart=647454069223, AnimationStart=647454071978, PerformTraversalsStart=647457915
+12-24 19:45:46.483 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:46.708 D/EGL_emulation( 9341): app_time_stats: avg=140.25ms min=17.92ms max=436.38ms count=5
+12-24 19:45:47.156 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:47.751 D/EGL_emulation( 9341): app_time_stats: avg=52.42ms min=13.22ms max=116.50ms count=9
+12-24 19:45:47.765 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:48.533 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:48.788 D/EGL_emulation( 9341): app_time_stats: avg=41.90ms min=17.39ms max=103.90ms count=9
+12-24 19:45:49.110 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:49.707 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:49.813 D/EGL_emulation( 9341): app_time_stats: avg=60.26ms min=14.03ms max=111.11ms count=9
+12-24 19:45:50.442 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:50.836 D/EGL_emulation( 9341): app_time_stats: avg=44.09ms min=14.13ms max=88.57ms count=10
+12-24 19:45:50.943 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:51.609 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:51.971 D/EGL_emulation( 9341): app_time_stats: avg=31.48ms min=14.03ms max=104.57ms count=10
+12-24 19:45:52.282 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:53.037 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:53.052 D/EGL_emulation( 9341): app_time_stats: avg=67.91ms min=16.92ms max=142.87ms count=8
+12-24 19:45:53.845 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:54.114 D/EGL_emulation( 9341): app_time_stats: avg=89.14ms min=18.03ms max=141.86ms count=8
+12-24 19:45:54.242 D/AndroidRuntime( 9513): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:45:54.247 I/AndroidRuntime( 9513): Using default boot image
+12-24 19:45:54.247 I/AndroidRuntime( 9513): Leaving lock profiling enabled
+12-24 19:45:54.382 D/nativeloader( 9513): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:45:54.472 D/AndroidRuntime( 9513): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:45:54.697 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:55.209 D/EGL_emulation( 9341): app_time_stats: avg=34.07ms min=17.00ms max=121.49ms count=8
+12-24 19:45:55.322 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:56.016 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:56.222 D/EGL_emulation( 9341): app_time_stats: avg=60.74ms min=10.59ms max=127.66ms count=9
+12-24 19:45:56.646 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:57.206 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:57.304 D/EGL_emulation( 9341): app_time_stats: avg=38.37ms min=15.43ms max=95.59ms count=10
+12-24 19:45:57.896 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:58.337 D/EGL_emulation( 9341): app_time_stats: avg=59.81ms min=13.70ms max=111.74ms count=9
+12-24 19:45:58.561 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:59.188 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:45:59.401 D/EGL_emulation( 9341): app_time_stats: avg=52.26ms min=9.77ms max=111.24ms count=10
+12-24 19:45:59.745 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:00.173 D/EGL_emulation(  836): app_time_stats: avg=32860.46ms min=32860.46ms max=32860.46ms count=1
+12-24 19:46:00.394 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:00.510 D/EGL_emulation( 9341): app_time_stats: avg=54.23ms min=15.88ms max=129.00ms count=10
+12-24 19:46:00.973 D/AndroidRuntime( 9513): Shutting down VM
+12-24 19:46:01.175 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:01.525 D/EGL_emulation( 9341): app_time_stats: avg=36.72ms min=11.80ms max=145.42ms count=8
+12-24 19:46:01.776 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:02.583 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:02.667 D/EGL_emulation( 9341): app_time_stats: avg=69.63ms min=16.49ms max=206.05ms count=9
+12-24 19:46:03.112 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:03.540 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:03.723 D/EGL_emulation( 9341): app_time_stats: avg=46.97ms min=9.73ms max=91.48ms count=12
+12-24 19:46:03.998 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:04.480 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:04.726 D/EGL_emulation( 9341): app_time_stats: avg=45.22ms min=11.19ms max=92.08ms count=12
+12-24 19:46:04.975 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:05.572 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:05.755 D/EGL_emulation( 9341): app_time_stats: avg=22.30ms min=10.99ms max=69.19ms count=12
+12-24 19:46:05.968 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:06.458 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:06.843 D/EGL_emulation( 9341): app_time_stats: avg=42.96ms min=11.31ms max=88.38ms count=13
+12-24 19:46:06.985 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:07.448 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:07.497 D/AndroidRuntime( 9643): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:46:07.504 I/AndroidRuntime( 9643): Using default boot image
+12-24 19:46:07.504 I/AndroidRuntime( 9643): Leaving lock profiling enabled
+12-24 19:46:07.623 D/nativeloader( 9643): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:46:07.725 D/AndroidRuntime( 9643): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:46:07.909 D/EGL_emulation( 9341): app_time_stats: avg=57.82ms min=11.73ms max=119.11ms count=11
+12-24 19:46:07.936 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:08.474 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:08.913 D/EGL_emulation( 9341): app_time_stats: avg=42.08ms min=15.20ms max=95.58ms count=12
+12-24 19:46:08.979 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:09.036 D/AndroidRuntime( 9643): Shutting down VM
+12-24 19:46:09.370 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:09.843 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:09.921 D/EGL_emulation( 9341): app_time_stats: avg=34.30ms min=16.27ms max=84.69ms count=13
+12-24 19:46:10.383 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:10.970 D/EGL_emulation( 9341): app_time_stats: avg=47.90ms min=15.86ms max=107.18ms count=11
+12-24 19:46:11.024 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:11.479 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:11.926 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:11.994 D/EGL_emulation( 9341): app_time_stats: avg=47.18ms min=11.30ms max=116.64ms count=11
+12-24 19:46:12.358 D/AndroidRuntime( 9723): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:46:12.370 I/AndroidRuntime( 9723): Using default boot image
+12-24 19:46:12.371 I/AndroidRuntime( 9723): Leaving lock profiling enabled
+12-24 19:46:12.465 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:12.516 D/nativeloader( 9723): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:46:12.576 D/AndroidRuntime( 9723): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:46:12.920 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:13.083 D/EGL_emulation( 9341): app_time_stats: avg=31.93ms min=11.26ms max=93.41ms count=12
+12-24 19:46:13.481 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:13.919 D/AndroidRuntime( 9723): Shutting down VM
+12-24 19:46:13.922 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:14.089 D/EGL_emulation( 9341): app_time_stats: avg=33.66ms min=13.22ms max=86.00ms count=12
+12-24 19:46:14.434 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:14.882 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:15.120 D/EGL_emulation( 9341): app_time_stats: avg=44.58ms min=12.89ms max=82.24ms count=12
+12-24 19:46:15.430 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:15.840 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:16.177 D/EGL_emulation( 9341): app_time_stats: avg=23.44ms min=14.46ms max=68.53ms count=14
+12-24 19:46:16.246 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:16.673 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:17.010 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:17.236 D/EGL_emulation( 9341): app_time_stats: avg=27.97ms min=14.43ms max=68.16ms count=15
+12-24 19:46:17.314 D/AndroidRuntime( 9764): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:46:17.325 I/AndroidRuntime( 9764): Using default boot image
+12-24 19:46:17.331 I/AndroidRuntime( 9764): Leaving lock profiling enabled
+12-24 19:46:17.415 D/nativeloader( 9764): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:46:17.463 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:17.509 D/AndroidRuntime( 9764): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:46:17.916 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:18.293 D/EGL_emulation( 9341): app_time_stats: avg=34.22ms min=8.05ms max=74.67ms count=14
+12-24 19:46:18.301 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:18.744 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:18.870 D/AndroidRuntime( 9764): Shutting down VM
+12-24 19:46:19.229 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:19.301 D/EGL_emulation( 9341): app_time_stats: avg=42.91ms min=14.34ms max=106.39ms count=13
+12-24 19:46:19.601 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:20.060 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:20.345 D/EGL_emulation( 9341): app_time_stats: avg=26.09ms min=12.06ms max=84.86ms count=14
+12-24 19:46:20.481 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:20.828 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:21.270 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:21.412 D/EGL_emulation( 9341): app_time_stats: avg=19.99ms min=6.54ms max=58.96ms count=15
+12-24 19:46:21.685 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:22.052 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:22.142 D/AndroidRuntime( 9798): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:46:22.146 I/AndroidRuntime( 9798): Using default boot image
+12-24 19:46:22.146 I/AndroidRuntime( 9798): Leaving lock profiling enabled
+12-24 19:46:22.257 D/nativeloader( 9798): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:46:22.300 D/AndroidRuntime( 9798): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:46:22.477 D/EGL_emulation( 9341): app_time_stats: avg=20.66ms min=7.26ms max=75.71ms count=14
+12-24 19:46:22.545 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:22.977 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:23.329 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:23.544 D/EGL_emulation( 9341): app_time_stats: avg=27.91ms min=10.07ms max=69.96ms count=15
+12-24 19:46:23.684 D/AndroidRuntime( 9798): Shutting down VM
+12-24 19:46:23.797 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:24.239 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:24.624 D/EGL_emulation( 9341): app_time_stats: avg=25.86ms min=13.18ms max=79.38ms count=14
+12-24 19:46:24.628 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:25.073 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:25.555 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:25.690 D/EGL_emulation( 9341): app_time_stats: avg=29.57ms min=10.24ms max=79.20ms count=14
+12-24 19:46:25.904 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:26.335 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:26.708 D/EGL_emulation( 9341): app_time_stats: avg=37.07ms min=14.64ms max=73.84ms count=14
+12-24 19:46:26.776 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:27.113 D/AndroidRuntime( 9835): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:46:27.118 I/AndroidRuntime( 9835): Using default boot image
+12-24 19:46:27.118 I/AndroidRuntime( 9835): Leaving lock profiling enabled
+12-24 19:46:27.194 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:27.286 D/nativeloader( 9835): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:46:27.388 D/AndroidRuntime( 9835): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:46:27.658 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:27.750 D/EGL_emulation( 9341): app_time_stats: avg=26.51ms min=12.12ms max=58.40ms count=13
+12-24 19:46:28.138 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:28.464 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:28.797 D/EGL_emulation( 9341): app_time_stats: avg=33.31ms min=7.88ms max=101.29ms count=14
+12-24 19:46:28.918 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:29.337 D/AndroidRuntime( 9835): Shutting down VM
+12-24 19:46:29.431 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:29.772 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:29.841 D/EGL_emulation( 9341): app_time_stats: avg=37.48ms min=12.33ms max=78.18ms count=14
+12-24 19:46:30.207 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:30.586 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:30.863 D/EGL_emulation( 9341): app_time_stats: avg=20.01ms min=7.74ms max=53.34ms count=14
+12-24 19:46:30.994 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:31.403 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:31.744 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:31.873 D/EGL_emulation( 9341): app_time_stats: avg=21.03ms min=7.87ms max=64.09ms count=15
+12-24 19:46:32.089 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:32.564 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:32.684 D/AndroidRuntime( 9863): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:46:32.688 I/AndroidRuntime( 9863): Using default boot image
+12-24 19:46:32.688 I/AndroidRuntime( 9863): Leaving lock profiling enabled
+12-24 19:46:32.798 D/nativeloader( 9863): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:46:32.861 D/AndroidRuntime( 9863): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:46:32.903 D/EGL_emulation( 9341): app_time_stats: avg=31.09ms min=11.49ms max=67.84ms count=14
+12-24 19:46:32.964 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:33.348 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:33.788 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:33.947 D/EGL_emulation( 9341): app_time_stats: avg=33.05ms min=10.88ms max=63.42ms count=15
+12-24 19:46:34.155 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:34.159 D/AndroidRuntime( 9863): Shutting down VM
+12-24 19:46:34.591 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:34.983 D/EGL_emulation( 9341): app_time_stats: avg=22.57ms min=1.56ms max=70.64ms count=15
+12-24 19:46:34.998 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:35.326 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:35.744 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:35.986 D/EGL_emulation( 9341): app_time_stats: avg=18.45ms min=1.92ms max=61.64ms count=15
+12-24 19:46:36.084 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:36.522 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:36.971 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:37.043 D/EGL_emulation( 9341): app_time_stats: avg=28.58ms min=11.46ms max=80.77ms count=14
+12-24 19:46:37.436 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:37.554 D/AndroidRuntime( 9898): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:46:37.558 I/AndroidRuntime( 9898): Using default boot image
+12-24 19:46:37.558 I/AndroidRuntime( 9898): Leaving lock profiling enabled
+12-24 19:46:37.675 D/nativeloader( 9898): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:46:37.752 D/AndroidRuntime( 9898): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:46:37.833 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:38.072 D/EGL_emulation( 9341): app_time_stats: avg=32.68ms min=11.10ms max=70.41ms count=13
+12-24 19:46:38.289 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:38.736 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:39.103 D/EGL_emulation( 9341): app_time_stats: avg=26.40ms min=15.53ms max=63.57ms count=14
+12-24 19:46:39.112 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:39.261 D/AndroidRuntime( 9898): Shutting down VM
+12-24 19:46:39.586 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:40.010 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:40.104 D/EGL_emulation( 9341): app_time_stats: avg=33.11ms min=12.41ms max=75.98ms count=13
+12-24 19:46:40.392 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:40.803 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:41.163 D/EGL_emulation( 9341): app_time_stats: avg=30.32ms min=4.27ms max=97.94ms count=15
+12-24 19:46:41.228 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:41.568 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:42.008 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:42.203 D/EGL_emulation( 9341): app_time_stats: avg=23.60ms min=4.09ms max=59.19ms count=15
+12-24 19:46:42.397 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:42.612 D/AndroidRuntime( 9927): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:46:42.618 I/AndroidRuntime( 9927): Using default boot image
+12-24 19:46:42.619 I/AndroidRuntime( 9927): Leaving lock profiling enabled
+12-24 19:46:42.722 D/nativeloader( 9927): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:46:42.801 D/AndroidRuntime( 9927): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:46:42.847 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:43.203 D/EGL_emulation( 9341): app_time_stats: avg=29.63ms min=1.82ms max=66.28ms count=13
+12-24 19:46:43.242 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:43.718 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:44.056 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:44.286 D/AndroidRuntime( 9927): Shutting down VM
+12-24 19:46:44.299 D/EGL_emulation( 9341): app_time_stats: avg=36.88ms min=15.61ms max=76.10ms count=15
+12-24 19:46:44.524 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:44.956 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:45.298 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:45.308 D/EGL_emulation( 9341): app_time_stats: avg=33.63ms min=11.57ms max=85.18ms count=14
+12-24 19:46:45.660 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:46.067 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:46.334 D/EGL_emulation( 9341): app_time_stats: avg=32.87ms min=4.31ms max=64.81ms count=15
+12-24 19:46:46.533 I/Gralloc4( 9949): mapper 4.x is not supported
+12-24 19:46:46.537 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:46.941 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:47.363 D/EGL_emulation( 9341): app_time_stats: avg=20.48ms min=12.34ms max=49.95ms count=14
+12-24 19:46:47.373 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:47.739 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:48.222 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:48.417 D/EGL_emulation( 9341): app_time_stats: avg=30.28ms min=9.09ms max=81.02ms count=14
+12-24 19:46:48.644 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:49.028 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:49.212 D/AndroidRuntime( 9953): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:46:49.228 I/AndroidRuntime( 9953): Using default boot image
+12-24 19:46:49.231 I/AndroidRuntime( 9953): Leaving lock profiling enabled
+12-24 19:46:49.345 D/nativeloader( 9953): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:46:49.418 D/EGL_emulation( 9341): app_time_stats: avg=35.02ms min=2.26ms max=75.62ms count=13
+12-24 19:46:49.449 D/AndroidRuntime( 9953): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:46:49.504 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:49.914 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:50.268 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:50.451 D/EGL_emulation( 9341): app_time_stats: avg=26.88ms min=10.64ms max=63.63ms count=15
+12-24 19:46:50.592 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:50.791 D/AndroidRuntime( 9953): Shutting down VM
+12-24 19:46:51.088 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:51.438 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:51.506 D/EGL_emulation( 9341): app_time_stats: avg=28.50ms min=13.74ms max=65.95ms count=15
+12-24 19:46:51.935 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:52.510 D/EGL_emulation( 9341): app_time_stats: avg=59.08ms min=12.20ms max=159.60ms count=10
+12-24 19:46:52.539 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:53.355 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:53.513 D/EGL_emulation( 9341): app_time_stats: avg=56.99ms min=15.75ms max=139.87ms count=7
+12-24 19:46:54.296 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:54.606 D/EGL_emulation( 9341): app_time_stats: avg=59.80ms min=18.69ms max=140.46ms count=7
+12-24 19:46:55.214 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:55.657 D/EGL_emulation( 9341): app_time_stats: avg=36.93ms min=10.74ms max=147.98ms count=7
+12-24 19:46:56.001 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:56.160 D/AndroidRuntime( 9982): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:46:56.165 I/AndroidRuntime( 9982): Using default boot image
+12-24 19:46:56.166 I/AndroidRuntime( 9982): Leaving lock profiling enabled
+12-24 19:46:56.227 D/nativeloader( 9982): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 19:46:56.298 D/AndroidRuntime( 9982): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:46:56.786 D/EGL_emulation( 9341): app_time_stats: avg=44.29ms min=19.19ms max=154.12ms count=7
+12-24 19:46:56.960 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:57.746 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:57.852 D/EGL_emulation( 9341): app_time_stats: avg=76.88ms min=18.53ms max=142.11ms count=7
+12-24 19:46:58.199 D/AndroidRuntime( 9982): Shutting down VM
+12-24 19:46:58.597 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:58.855 D/EGL_emulation( 9341): app_time_stats: avg=104.49ms min=19.94ms max=196.03ms count=6
+12-24 19:46:59.378 I/Gralloc4(10001): mapper 4.x is not supported
+12-24 19:46:59.736 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:46:59.898 D/EGL_emulation( 9341): app_time_stats: avg=126.55ms min=15.22ms max=214.28ms count=6
+12-24 19:47:00.219 D/EGL_emulation(  836): app_time_stats: avg=60044.95ms min=60044.95ms max=60044.95ms count=1
+12-24 19:47:00.680 I/ittlewitch.gogo( 9341): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:47:00.993 I/OpenGLRenderer( 9341): Davey! duration=722ms; Flags=0, FrameTimelineVsyncId=91162, IntendedVsync=721469165404, Vsync=721802498724, InputEventId=0, HandleInputStart=721814152055, AnimationStart=721814155090, PerformTraversalsStart=721816959
+12-24 19:47:01.001 D/EGL_emulation( 9341): app_time_stats: avg=135.16ms min=38.10ms max=211.43ms count=6
