@@ -46,6 +46,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -89,6 +90,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -381,17 +383,17 @@ internal fun parseItalics(s: String): Pair<String, List<Span>> {
 }
 
 /** A line for the Log with its styling kept: "\u0002" says it is marked up, "\u0001" italic all through (narration, thoughts),
- *  "\u0003" a thought's lavender. [DialogueLog] draws it with the same [typed] the dialogue box uses, so the two always match. */
+ *  "\u0003" a thought's lavender, "\u0004" the signs of her trance. [DialogueLog] draws it with the same [typed] the dialogue box uses, so the two always match. */
 internal fun logMarkup(s: PStep.Say, raw: String): String =
-    "\u0002" + (if (s.who == null || s.thought) "\u0001" else "") + (if (s.thought) "\u0003" else "") + raw
+    "\u0002" + (if (s.who == null || s.thought) "\u0001" else "") + (if (s.thought) "\u0003" else "") + (if (s.rune) "\u0004" else "") + raw
 
-internal fun typed(plain: String, spans: List<Span>, shown: Int): AnnotatedString = buildAnnotatedString {
+internal fun typed(plain: String, spans: List<Span>, shown: Int, glow: Boolean = false): AnnotatedString = buildAnnotatedString {
     append(plain)
     spans.forEach {
         addStyle(if (it.emph) SpanStyle(fontStyle = FontStyle.Italic, fontWeight = FontWeight.Bold, color = ProTurquoise)
             else SpanStyle(fontStyle = FontStyle.Italic), it.range.first, it.range.last + 1)
     }
-    if (shown < plain.length) addStyle(SpanStyle(color = Color.Transparent), shown, plain.length)
+    if (shown < plain.length) addStyle(if (glow) SpanStyle(color = Color.Transparent, shadow = Shadow(Color.Transparent)) else SpanStyle(color = Color.Transparent), shown, plain.length)
 }
 
 // ------------------------------------------------------------------------------------------------ Screen
@@ -983,7 +985,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
     LaunchedEffect(curSay) {
         val p = sayParsed ?: return@LaunchedEffect
         if (curSay?.loud == true) return@LaunchedEffect
-        val ms = when (speed) { 0 -> 48L; 2 -> 12L; else -> 28L } * (if (curSay?.quiet == true) 3 else 1)
+        val ms = when (speed) { 0 -> 48L; 2 -> 12L; else -> 28L } * (if (curSay?.quiet == true) 3 else if (curSay?.rune == true) 2 else 1)
         // Raphael's pencil scratch while the text writes itself: higher and quicker for Gogo, lower for the others.
         val blip = when (curSay?.who) { null -> R.raw.pro_blip_narr; "Gogo" -> R.raw.pro_blip_gogo; else -> R.raw.pro_blip_other }
         if (!skipping) audio.set("blip", blip, 0.21f, 60, anyStart = true)
@@ -992,6 +994,8 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                 // A short breath before an emphasised word.
                 if (p.second.any { it.emph && it.range.first == shown }) delay(450)
                 delay(ms); shown++
+                // Each sign of her trance taps in the hand as it appears.
+                if (curSay?.rune == true && p.first[shown - 1].isLetter()) view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                 // A rest after "..." on lines that ask for it (Say.beats).
                 if (curSay?.beats == true && !skipping && shown >= 3 && p.first.substring(shown - 3, shown) == "..." && p.first.getOrNull(shown) != '.') delay(550)
             }
@@ -1188,9 +1192,11 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                 if (dSay != null && dParsed != null) {
                     Column(Modifier.fillMaxWidth().heightIn(min = 132.dp).kitDialogBox(fill = 0.75f).padding(start = 40.dp, end = 40.dp, top = 24.dp, bottom = 18.dp)) {
                         Box(Modifier.fillMaxWidth()) {
-                            Text(typed(dParsed.first, dParsed.second, if (curSay != null) shown else dParsed.first.length), color = if (dSay.thought) Color(0xFFD9C8F2) else Kit.Cream, fontFamily = Cormorant,
-                                fontWeight = if (dSay.loud) FontWeight.Bold else FontWeight.SemiBold,
+                            Text(typed(dParsed.first, dParsed.second, if (curSay != null) shown else dParsed.first.length, dSay.rune), color = if (dSay.rune) TranceRunes.Ink else if (dSay.thought) Color(0xFFD9C8F2) else Kit.Cream,
+                                fontFamily = if (dSay.rune) TranceRunes.Signs else Cormorant,
+                                fontWeight = if (dSay.rune) FontWeight.Normal else if (dSay.loud) FontWeight.Bold else FontWeight.SemiBold,
                                 fontSize = tsp(if (dSay.loud) 30 else if (dSay.quiet) 18 else 22), lineHeight = tsp(if (dSay.loud) 34 else if (dSay.quiet) 23 else 27),
+                                style = if (dSay.rune) LocalTextStyle.current.copy(shadow = TranceRunes.Glow) else LocalTextStyle.current,
                                 // Narration and Gogo's thoughts are in italics; spoken lines are upright.
                                 fontStyle = if (dSay.who == null || dSay.thought) FontStyle.Italic else FontStyle.Normal,
                                 modifier = Modifier.padding(end = 22.dp))

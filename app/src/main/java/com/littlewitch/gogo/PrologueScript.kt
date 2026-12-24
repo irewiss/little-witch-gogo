@@ -50,7 +50,8 @@ sealed class PStep {
      *  text that writes itself slowly). */
     data class Say(val who: String?, val text: String, val face: String? = null, val loud: Boolean = false,
                    val flash: Boolean = false, val thought: Boolean = false, val quiet: Boolean = false,
-                   /** The text rests for half a second at each "..." instead of typing straight through. */ val beats: Boolean = false) : PStep()
+                   /** The text rests for half a second at each "..." instead of typing straight through. */ val beats: Boolean = false,
+                   /** Gogo speaks the language of her trance: drawn in signs nobody can read ([TranceRunes]). */ val rune: Boolean = false) : PStep()
     /** The player picks one answer (saved under [id]); the answer is the player's own words, shown in the log. */
     data class Choice(val id: String, val options: List<String>) : PStep()
     /** A locked cinematic: the close-up glitches, softly at first, as the Red Crystal's rumble takes over the music. */

@@ -328,10 +328,10 @@ internal fun DialogueLog(log: List<Pair<Boolean, String>>, onClose: () -> Unit) 
                     log.forEach { (player, line) ->
                         if (!player && line.startsWith("\u0002")) {
                             // A story line: the same italics and turquoise key words as in the dialogue box.
-                            val italic = "\u0001" in line.take(3); val thought = "\u0003" in line.take(3)
-                            val (plain, spans) = parseItalics(line.trimStart('\u0001', '\u0002', '\u0003'))
-                            Text(typed(plain, spans, plain.length), color = if (thought) Color(0xFFD9C8F2) else Kit.Cream, fontFamily = Cormorant,
-                                fontWeight = FontWeight.SemiBold, fontStyle = if (italic) FontStyle.Italic else FontStyle.Normal,
+                            val italic = "\u0001" in line.take(4); val thought = "\u0003" in line.take(4); val rune = "\u0004" in line.take(4)
+                            val (plain, spans) = parseItalics(line.trimStart('\u0001', '\u0002', '\u0003', '\u0004'))
+                            Text(typed(plain, spans, plain.length), color = if (rune) TranceRunes.Ink else if (thought) Color(0xFFD9C8F2) else Kit.Cream,
+                                fontFamily = if (rune) TranceRunes.Signs else Cormorant, fontWeight = if (rune) FontWeight.Normal else FontWeight.SemiBold, fontStyle = if (italic) FontStyle.Italic else FontStyle.Normal,
                                 fontSize = tsp(18), lineHeight = tsp(22))
                         } else
                         Text(if (player) "› $line" else line, color = if (player) Kit.Gold else Kit.Cream, fontFamily = Cormorant,
