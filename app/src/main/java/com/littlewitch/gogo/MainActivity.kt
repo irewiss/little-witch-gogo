@@ -30,6 +30,11 @@ class MainActivity : ComponentActivity() {
     private val ashUp = mutableStateOf(false)
     /** The game has gone under the ash scene since it was opened (so the next resume means the scene has closed). */
     private var ashLeft = false
+    /** Developer menu (DevMenu.kt): the step the opening story starts at (-1: its save point), and the keys that start the
+     *  story and the game screen afresh after a jump. */
+    private val devFrom = mutableIntStateOf(-1)
+    private val storyKey = mutableIntStateOf(0)
+    private val gameKey = mutableIntStateOf(0)
 
     /**
      * Chapter 1 order (Raphael, 2026-12-22): prologue, then the ash scene, then the Atelier's constellation (Tutorial).
@@ -39,8 +44,33 @@ class MainActivity : ComponentActivity() {
     private fun startAshIfNeeded() {
         val s = Save(this)
         if (s.tutorial >= Tutorial.DONE || s.circleDone(Places.ATELIER.id) || s.ashDone || Prologue.up.value) return
+        startAsh()
+    }
+
+    /** The ash scene, story version: it marks itself as played when it closes (see onResume). */
+    private fun startAsh() {
         ashUp.value = true
         startActivity(android.content.Intent(this, AshActivity::class.java).putExtra(AshActivity.EXTRA_STORY, true))
+    }
+
+    /** A jump picked in the developer menu (Raphael, 2026-12-24). It works from the title, in the story and in the game. */
+    private fun devJump(j: Dev.Jump) {
+        TitleGate.shown = true
+        title.value = false
+        when (j) {
+            // The opening story from that part, inside the game: when it ends, the game goes on as after a normal play.
+            is Dev.Jump.Part -> { devFrom.intValue = j.step; storyKey.intValue++; Prologue.up.value = true }
+            // The game where it starts after the story (the Atelier's circle on a fresh save); a further save keeps its progress.
+            Dev.Jump.Atelier -> {
+                devFrom.intValue = -1; Prologue.up.value = false
+                Prologue.finish(this)
+                Save(this).apply { ashDone = true; scene = Places.ATELIER.id }
+                gameKey.intValue++
+            }
+            Dev.Jump.Ash -> { devFrom.intValue = -1; Prologue.up.value = false; Prologue.finish(this); startAsh() }
+            // If the story was on screen, it picks up at its save point once the title is gone.
+            Dev.Jump.Title -> { devFrom.intValue = -1; title.value = true }
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -90,13 +120,19 @@ class MainActivity : ComponentActivity() {
                     }
                 }
                 val ash = ashUp.value
-                GameScreen(resumes.intValue, resumed.value && !title.value && !prologue && !ash, titleUp = title.value || prologue || ash)
+                androidx.compose.runtime.key(gameKey.intValue) {
+                    GameScreen(resumes.intValue, resumed.value && !title.value && !prologue && !ash, titleUp = title.value || prologue || ash)
+                }
                 // Under the title's fade-out the prologue starts from black: the game screen never shows first (Raphael).
                 if (prologue && title.value) androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black))
-                if (prologue && !title.value) PrologueScreen(foreground = resumed.value) { Prologue.up.value = false; startAshIfNeeded() }
+                if (prologue && !title.value) androidx.compose.runtime.key(storyKey.intValue) {
+                    PrologueScreen(foreground = resumed.value, from = devFrom.intValue) { devFrom.intValue = -1; Prologue.up.value = false; startAshIfNeeded() }
+                }
                 // Under the ash scene the game screen stays hidden (no Atelier flash before the scene opens or as it closes).
                 if (ash && !prologue) androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black))
                 if (title.value) TitleScreen(foreground = resumed.value) { TitleGate.shown = true; title.value = false; startAshIfNeeded() }
+                // Over everything: the developer menu's button (DevMenu.kt; off when Dev.ENABLED is false).
+                DevMenu { devJump(it) }
             }
             }
         }
