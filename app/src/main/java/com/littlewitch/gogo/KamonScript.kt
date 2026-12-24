@@ -743,7 +743,7 @@ object KamonScript {
         PStep.Mark("Gogo wakes up"),
         // Her fall is only heard, in the dark. Then her, slowly: her open hand and her face. The camera stays on this half of the picture.
         PStep.Reel(6400, listOf(
-            Cue.Black(0, 1f), Cue.Hit(700, R.raw.kds_land, 0.6f, 0.75f), Cue.Jolt(700, 0f, 1, 260, 200),
+            Cue.Black(0, 1f), Cue.Hit(700, R.raw.kds_land, 0.38f, 0.75f), Cue.Jolt(700, 0f, 1, 260, 200),
             Cue.Shot(2000, "fight_30", Cam(0.24f, 0.67f, 2.3f), Cam(0.32f, 0.565f, 1.7f), 7000, Move.SOFT), Cue.Black(2000, 0f, 2600),
             Cue.Loop(2000, "wind", R.raw.pro_amb_wind, WIND * 0.2f, 3000))),
         low("Gogo is lying on the ground. Her eyes are closed."),
@@ -757,10 +757,10 @@ object KamonScript {
         PStep.Reel(4600, listOf(
             Cue.Black(0, 1f, 450), Cue.Loop(0, "wind", null, fadeMs = 600),
             Cue.Shot(1000, "fight_31", Cam(0.355f, 0.37f, 2.9f), Cam(0.40f, 0.42f, 1.45f), 1700, Move.OUT, fx = AIR), Cue.Black(1000, 0f, 90),
-            Cue.Sound(950, R.raw.kds_breath, 0.42f), Cue.Hit(1000, R.raw.kds_cloth, 0.3f), Cue.Jolt(1000, 9f, 600, 260, 210),
+            Cue.Sound(950, R.raw.kds_breath, 0.32f), Cue.Hit(1000, R.raw.kds_cloth, 0.3f), Cue.Jolt(1000, 9f, 600, 260, 210),
             Cue.Loop(1600, "wind", R.raw.pro_amb_wind, WIND * 0.35f, 2500))
             // Her heart, fast, then slower.
-            + listOf(1450, 1960, 2560, 3280, 4120).flatMapIndexed { i, t -> listOf(Cue.Hit(t, R.raw.kds_heart, 0.5f - 0.09f * i), Cue.Jolt(t, 0f, 1, 60, 150 - 25 * i)) }),
+            + listOf(1450, 1960, 2560, 3280, 4120).flatMapIndexed { i, t -> listOf(Cue.Hit(t, R.raw.kds_heart, 0.4f - 0.07f * i), Cue.Jolt(t, 0f, 1, 60, 150 - 25 * i)) }),
         PStep.Say("Gogo", "The shield... It exploded. He's going to...", quiet = true, beats = true),
         PStep.Choice("awake", listOf("You're alive... You're really alive!", "Don't get up! Please, just stay there.")),
         // She isn't listening.
@@ -773,7 +773,7 @@ object KamonScript {
         shout("MUM! DAD!"),
         PStep.Reel(2100, listOf(
             Cue.Shot(0, "fight_33", Cam(0.49f, 0.30f, 1.9f), Cam(0.48f, 0.24f, 2.4f), 1100, Move.OUT, fx = AIR),
-            Cue.Hit(0, R.raw.kds_cloth, 0.6f), Cue.Hit(90, R.raw.kds_land, 0.25f, 1.35f), Cue.Jolt(0, 12f, 600, 120, 190))),
+            Cue.Hit(0, R.raw.kds_cloth, 0.5f), Cue.Hit(90, R.raw.kds_land, 0.22f, 1.35f), Cue.Jolt(0, 12f, 600, 120, 190))),
         n("Gogo jumps to her feet, and then she stops."),
         // Her hands shake, and so does the phone.
         PStep.Reel(2000, listOf<Cue>(Cue.Look(0, Cam(0.475f, 0.265f, 2.6f), 1700, Move.SOFT), Cue.Quake(0, 1.4f, 700))
@@ -784,7 +784,7 @@ object KamonScript {
         // The picture drops and goes black: her fall is heard and felt. Then her, on her knees.
         PStep.Reel(4700, listOf(
             Cue.Quake(0, 0f, 200), Cue.Look(0, Cam(0.46f, 0.34f, 2.5f), 300, Move.IN), Cue.Black(190, 1f, 90),
-            Cue.Hit(120, R.raw.kds_cloth, 0.6f, 0.9f), Cue.Hit(380, R.raw.kds_land, 0.75f, 0.8f), Cue.Jolt(380, 16f, 900, 420, 240),
+            Cue.Hit(120, R.raw.kds_cloth, 0.5f, 0.9f), Cue.Hit(380, R.raw.kds_land, 0.5f, 0.8f), Cue.Jolt(380, 16f, 900, 420, 240),
             Cue.Shot(1900, "fight_32", Cam(0.47f, 0.345f, 2f), Cam(0.47f, 0.325f, 2.6f), 3000, Move.SOFT, fx = AIR), Cue.Black(1900, 0f, 1200))),
         slow("Get up... Come on, Gogo, get up!"),
         PStep.Choice("up", listOf("Gogo, stop! The house is still there. Look!", "Your parents are safe! Look behind you!")),
@@ -800,7 +800,7 @@ object KamonScript {
         PStep.Choice("died", listOf("Before you died.", "Just before you... Gogo, you died.")),
         // Everything stops. The only sound left is her heart, which beats.
         PStep.Reel(5400, listOf<Cue>(Cue.Silence(0), Cue.Look(0, Cam(0.355f, 0.375f, 2.75f), 5200, Move.SOFT))
-            + listOf(1500, 2900, 4300).flatMap { listOf(Cue.Hit(it, R.raw.kds_heart, 0.5f, 0.92f), Cue.Jolt(it, 0f, 1, 90, 150), Cue.Jolt(it + 270, 0f, 1, 90, 110)) }),
+            + listOf(1500, 2900, 4300).flatMap { listOf(Cue.Hit(it, R.raw.kds_heart, 0.36f, 0.92f), Cue.Jolt(it, 0f, 1, 90, 150), Cue.Jolt(it + 270, 0f, 1, 90, 110)) }),
         g("What? No. I'm right here."),
         PStep.Reel(1000, listOf(
             Cue.Shot(0, "fight_32", Cam(0.47f, 0.345f, 1.7f), Cam(0.47f, 0.34f, 1.85f), 9000, Move.LINEAR, fadeMs = 500, fx = AIR),
@@ -866,7 +866,7 @@ object KamonScript {
             Cue.Loop(300, "wind", R.raw.pro_amb_wind, WIND * 0.3f, 3000))),
         PStep.Touch("Give her hat back", 0.165f, 0.76f),
         PStep.Reel(1500, listOf(
-            Cue.Hit(0, R.raw.kds_cloth, 0.55f, 1.2f), Cue.Jolt(0, 0f, 1, 30, 110), Cue.Jolt(240, 0f, 1, 45, 150), Cue.Black(150, 1f, 500))),
+            Cue.Hit(0, R.raw.kds_cloth, 0.45f, 1.2f), Cue.Jolt(0, 0f, 1, 30, 110), Cue.Jolt(240, 0f, 1, 45, 150), Cue.Black(150, 1f, 500))),
         PStep.Bg("close_29", fadeMs = 0, cam = Cam(0.5f, 0.60f, 1f)),
         PStep.Reel(2400, listOf(
             Cue.Black(0, 0f, 1500), Cue.Music(0, R.raw.kds_mus_piano, 0.36f, 3000))),
@@ -917,10 +917,10 @@ object KamonScript {
         PStep.If("ready", 1, g("I promise! Tell me.", "gogo_11")),
         // She drops out of the picture, with the music. The ash scene opens on her, still on the ground.
         PStep.Reel(1800, listOf(
-            Cue.Fall(0), Cue.Hit(0, R.raw.kds_cloth, 0.5f, 1.1f), Cue.Hit(TRIP_MS - 40, R.raw.kds_land, 0.45f, 1.2f), Cue.Jolt(TRIP_MS, 12f, 700, 200, 210),
+            Cue.Fall(0), Cue.Hit(0, R.raw.kds_cloth, 0.42f, 1.1f), Cue.Hit(TRIP_MS - 40, R.raw.kds_land, 0.38f, 1.2f), Cue.Jolt(TRIP_MS, 12f, 700, 200, 210),
             Cue.Music(TRIP_MS, null, fadeMs = 200)), bars = false),
         PStep.Stage(null, null),
-        n("Gogo trips over a roof tile and lands flat in the ash."),
+        n("Gogo steps closer, trips over a roof tile and lands flat in the ash."),
         slow("...I'm listening."),
     )
 
