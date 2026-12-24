@@ -21,10 +21,13 @@ object KamonScript {
     private fun slow(text: String, face: String? = null) = PStep.Say("Gogo", text, face, beats = true)
     private fun shout(text: String) = PStep.Say("Gogo", text, loud = true)
     private fun n(text: String) = PStep.Say(null, text)
-    /** Gogo in her trance: she only speaks a language nobody can read. The syllables mean nothing, see [TranceRunes]. */
-    private fun rune(text: String) = PStep.Say("Gogo", text, rune = true)
+    /** Gogo in her trance speaks Ley Language: the screen only shows [signs], and nothing tells the player what they mean or what
+     *  the language is called (Raphael, 2026-12-24). [meaning] is what she says, for the day the real language exists. See [TranceRunes]. */
+    @Suppress("UNUSED_PARAMETER")
+    private fun ley(meaning: String, signs: String) = PStep.Say("Gogo", signs, rune = true)
     /** The same language, shouted: she casts a spell. */
-    private fun cast(text: String) = PStep.Say("Gogo", text, loud = true, rune = true)
+    @Suppress("UNUSED_PARAMETER")
+    private fun leySpell(meaning: String, signs: String) = PStep.Say("Gogo", signs, loud = true, rune = true)
     /** The narration, almost a whisper. */
     private fun low(text: String) = PStep.Say(null, text, quiet = true)
 
@@ -575,16 +578,22 @@ object KamonScript {
             Cue.Hit(5100, R.raw.kds_eye, 0.6f, 1.2f), Cue.Jolt(5100, 6f, 700, 400, 220))),
         n("Gogo gets up."),
         n("She doesn't look afraid any more."),
-        // The first time she speaks in her trance. Whatever the player shouts, nobody can read her answer.
-        PStep.Choice("alive", listOf("Gogo! You're alive!", "Gogo, get down! He's still up there!")),
-        rune("Osir venath."),
+        PStep.Choice("alive", listOf("Gogo! You're alive! We have to run!", "Gogo! He's still up there! RUN!")),
+        // The four lines of the trance and the player's two shouts are RAPHAEL's (2026-12-24).
+        ley("I'm not running away.", "Osir venath dural."),
+        // Behind her second line, Hizan's next attack is charging: red light, and the ground trembles.
+        PStep.Loop("rumble", R.raw.pro_amb_rumble, 0.35f, 2500),
+        PStep.Red(0.8f, 3500),
+        PStep.Quake(2.5f, 2500),
+        ley("This is my home.", "Thal osema nir."),
+        PStep.Choice("charge", listOf("I CAN'T UNDERSTAND A WORD YOU'RE SAYING! PLEASE RUN!", "IT'S CHARGING ANOTHER ATTACK!!!")),
 
         // ======================================================================== 13. The giant shield (10 out of 10)
         // "The dragon fires another beam. She makes a giant fucking massive shield."
         PStep.Mark("The giant shield"),
         PStep.Reel(2600, listOf(
             Cue.Shot(0, "fight_08", Cam(0.225f, 0.63f, 2.5f), Cam(0.225f, 0.62f, 2.3f), 900, Move.LINEAR, fx = setOf(Fx.EMBERS)),
-            Cue.Loop(0, "wind", null, fadeMs = 300),
+            Cue.Red(0, 0f), Cue.Loop(0, "wind", null, fadeMs = 300),
             Cue.Hit(0, R.raw.kds_roar, 0.9f, 0.9f), Cue.Flash(0, RED, 0.6f, 800), Cue.Jolt(0, 10f, 900, 500, 220), Cue.Quake(0, 3f, 200),
             Cue.Look(900, Cam(0.5f, 0.51f, 1f), 900, Move.OUT))),
         n("Hizan opens his hands again."),
@@ -597,7 +606,7 @@ object KamonScript {
             Cue.Shot(1600, "fight_21", Cam(0.506f, 0.24f, 2.2f), Cam(0.506f, 0.25f, 2.5f), 5000, Move.LINEAR, fx = setOf(Fx.EMBERS)),
             Cue.Red(1600, 0.3f), Cue.Red(1650, 1f, 1800), Cue.Quake(1600, 3f, 200))),
         // "I also want her to say something when she casts the shield." (Raphael)
-        cast("Koraen thal isuro!"),
+        leySpell("Repel!", "Koraen!"),
         PStep.Reel(2300, listOf(
             // She puts the shield in place: from behind her, the beam lands on it.
             Cue.Shot(0, "fight_23", Cam(0.51f, 0.45f, 1.7f), Cam(0.5f, 0.62f, 1f), 1300, Move.OUT), Cue.Red(0, 0f),
@@ -639,14 +648,11 @@ object KamonScript {
             Cue.Shot(0, "fight_24", Cam(0.47f, 0.66f, 1.7f), Cam(0.48f, 0.68f, 1.5f), 5000, Move.LINEAR), Cue.Quake(0, 1f, 400),
             Cue.Loop(0, "shield", R.raw.kds_shield, 0.6f, 300))),
         n("Gogo looks up at him. She can't destroy him."),
-        // "Even when the player screams at her that they should run, she just replies, and it's impossible to read."
-        PStep.Choice("flee", listOf("GOGO, WE HAVE TO RUN!", "Teleport us out of here! NOW!", "I don't understand what you're saying!")),
-        rune("Nemir osal thuvane. Osal."),
         // She casts again, and the shield leaves her hand.
         PStep.Reel(1300, listOf(
             Cue.Look(0, Cam(0.49f, 0.62f, 2f), 1300, Move.IN), Cue.Loop(0, "shield", R.raw.kds_shield, 0.9f, 1200), Cue.Quake(0, 5f, 1300),
             Cue.Jolt(0, 2f, 400, 380, 110), Cue.Jolt(430, 3f, 400, 380, 160), Cue.Jolt(860, 4f, 400, 400, 210))),
-        cast("Varen osuro koraen!"),
+        leySpell("Teleport!", "Isuvaro!"),
         // "Gogo pushes the shield flat thing in his face..."
         PStep.Reel(2600, listOf(
             Cue.Shot(0, "fight_26", Cam(0.515f, 0.8f, 2.4f), Cam(0.5f, 0.48f, 1f), 1300, Move.OUT, fx = setOf(Fx.EMBERS)),
