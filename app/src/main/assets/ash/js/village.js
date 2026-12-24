@@ -1,4 +1,11 @@
 // What is where in the Kamon painting (3200 x 1600). Outlines were measured on the clean painting.
+// Everything place-specific lives in this file (plus img/ash.webp and img/clean.webp): to reuse the cleaning in another
+// town, swap the two paintings and this file. game.js only holds the rules and Kamon's story lines.
+// The statue's wheel: where the final wave starts.
+const STATUE = { x: 1054, y: 1306 };
+// Where Gogo walks while she follows the beam: spots lower than 'low' pull her down (clamped to top..bottom); the
+// street (x from..to, spots below y) has its own floor line at 'street[3]'; everywhere else she stands on 'front'.
+const WALKF = { low: 1380, top: 1220, bottom: 1575, street: [1380, 2200, 1200, 1330], front: 1530 };
 const P = s => s.trim().split(/\s+/).map(q => { const [x, y] = q.split(','); return { x: +x, y: +y }; });
 // Later places cover earlier ones where they overlap.
 const PLACES = [

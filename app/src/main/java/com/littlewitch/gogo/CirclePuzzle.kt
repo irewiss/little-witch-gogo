@@ -49,7 +49,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.PointMode
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
@@ -113,8 +119,8 @@ typealias SinkTarget = (Float, Float) -> Pair<Offset, Float>
 
 /** A constellation puzzle from the level file: a place's circle, a town's story, a hard sky, the chest's lock. */
 @Composable
-fun StarCircle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget? = null, intro: List<String>? = null, onSolved: () -> Unit) =
-    StarPuzzle(sky, onClose, sinkTo, intro, onSolved)
+fun StarCircle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget? = null, intro: List<String>? = null, demo: Boolean = false, onSolved: () -> Unit) =
+    StarPuzzle(sky, onClose, sinkTo, intro, onSolved, demo)
 
 @Composable
 private fun StoryCircle(level: Int, onClose: (() -> Unit)?, sinkTo: SinkTarget?, onSolved: () -> Unit) {
@@ -179,6 +185,8 @@ private val PLANET_A = Color(0xFFE8B070)
 private val PLANET_B = Color(0xFF9A6A48)
 private fun colourOf(c: Int) = when (c) { SkyCol.G -> GOLD; SkyCol.B -> BLUE; SkyCol.E -> EMERALD; else -> CREAM }
 /** Pentatonic steps, so the chime climbs as stars light up. */
+/** How long the light takes to run along a new link, in ms. */
+private const val TRAVEL = 240L
 private val SCALE = intArrayOf(0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28, 31, 33, 36)
 
 /** A short flash of light running between two stars (twins, bursts, an alignment, a gift's dot coming back). */
@@ -187,7 +195,7 @@ private class Beam(val from: Int, val to: Int, val t0: Long, val col: Color, val
 // ------------------------------------------------------------------------------------------------ Screen
 
 @Composable
-private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, story: List<String>?, onSolved: () -> Unit) {
+private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, story: List<String>?, onSolved: () -> Unit, demo: Boolean = false) {
     val n = sky.n
     val view = LocalView.current
     val scope = rememberCoroutineScope()
@@ -219,6 +227,10 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
     val denyAt = remember { LongArray(n) { -100_000L } }    // when each star refused a link (shake)
     val showAt = remember { LongArray(n) { -100_000L } }    // when a star hidden in the nebula appeared
     val beams = remember { ArrayList<Beam>() }
+    val linkAt = remember { ArrayList<Long>() }              // when each link of the board was made (light runs along it)
+    var art by remember { mutableStateOf<SkyArt.Layers?>(null) }   // the deep sky: nebula layers and star dust
+    val artIn = remember { Animatable(0f) }
+    val starPx = remember { arrayOfNulls<Any>(2) }          // star dust in px for the last canvas size
     val proj = remember { Array(n) { Offset.Zero } }
     val depth = remember { FloatArray(n) { 1f } }           // perspective scale per star: >1 near the camera, <1 far
     var kPx by remember { mutableStateOf(1f) }              // screen px per sky unit at rest
@@ -247,6 +259,10 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
     val focus = remember { lessonStars(sky) }
 
     LaunchedEffect(Unit) { appear.animateTo(1f, tween(700, easing = FastOutSlowInEasing)) }
+    LaunchedEffect(sky.con) {
+        art = withContext(Dispatchers.Default) { SkyArt.make(sky.con) }
+        artIn.animateTo(1f, tween(1100, easing = FastOutSlowInEasing))
+    }
 
     fun say(text: String) { toast = text to now }
 
@@ -257,7 +273,10 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
         board = after
         moveAt = now; lastAct = now
         val newly = (0 until n).filter { !before.lit(it) && after.lit(it) }
-        newly.forEach { litAt[it] = now }
+        // The light runs along the new link first; the star it reaches lights when it arrives.
+        while (linkAt.size >= after.links.size) linkAt.removeAt(linkAt.lastIndex)
+        while (linkAt.size < after.links.size) linkAt += now
+        newly.forEach { litAt[it] = now + TRAVEL }
         for (i in 0 until n) if (before.hidden(i) && !after.hidden(i)) showAt[i] = now
         // What the link set off: twins, bursts, a crystal breaking, a gift's dot coming home, light jumping across.
         var special = false
@@ -279,7 +298,10 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
         if (after.solved()) {
             solved = true; cur = -1; finger = null; solvedAt = now; toast = null
             scope.launch {
-                delay(350 + 900)   // links flash gold in a wave, then the constellation's real lines draw in
+                delay(700)         // links flash gold in a wave, the constellation's real lines start to draw in
+                Sfx.play(R.raw.sfx_spell, 0.35f, 0.8f)   // ...and the magic circle draws itself around them
+                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                delay(550)
                 view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
                 Sfx.play(R.raw.sfx_wake, 0.75f)
                 launch { flash.snapTo(1f); flash.animateTo(0f, tween(1400)) }
@@ -322,6 +344,12 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
                 SkySolver.Hint.Unknown -> { hint = null; hintUndo = board.links.isNotEmpty(); say(if (board.links.isEmpty()) "Start from a **lit** star." else "Try **Undo** and another way.") }
             }
         }
+    }
+
+    // DEV: the puzzle plays its own solution, to watch the links and the payoff.
+    if (demo) LaunchedEffect(Unit) {
+        delay(1800)
+        for (l in sky.solution) { if (solved) break; link(l); delay(750) }
     }
 
     // Idle for a while: show the next link (the hint is always free).
@@ -474,10 +502,54 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
             val f = min(size.width, size.height) * 0.62f
             val t = now / 1000f
             val since = if (solved) now - solvedAt else 0L
-            // Nebula wash: brightens as stars light.
-            val neb = 0.45f + 0.35f * progress
-            drawCircle(Brush.radialGradient(listOf(Color(0xFF123A4A).copy(alpha = neb * a), Color.Transparent), c + Offset(-size.width * 0.2f, 0f), size.width * 0.5f), size.width * 0.5f, c + Offset(-size.width * 0.2f, 0f))
-            drawCircle(Brush.radialGradient(listOf(Color(0xFF2A1545).copy(alpha = neb * a), Color.Transparent), c + Offset(size.width * 0.25f, -size.height * 0.2f), size.width * 0.45f), size.width * 0.45f, c + Offset(size.width * 0.25f, -size.height * 0.2f))
+            // Camera sway (used by the deep sky's parallax and by the puzzle's own stars below).
+            val dist0 = 2.2f
+            val yaw = 0.30f * swayAmp * sin(camT * 0.35f) + turnYaw
+            val pitch = 0.14f * swayAmp * sin(camT * 0.27f + 1f) + turnPitch
+            val dist = dist0 + 0.10f * swayAmp * sin(camT * 0.2f)
+            // The payoff lights the whole sky up: 0 before, 1 at the flash, then it settles at half.
+            val payoff = if (!solved) 0f else ((since - 900) / 350f).coerceIn(0f, 1f) * (1f - 0.5f * ((since - 1250) / 1600f).coerceIn(0f, 1f))
+            val skyFade = a * (1f - (sink.value * 1.6f).coerceAtMost(1f))
+
+            // Deep sky: far clouds, star dust, dark lanes, bright wisps, each layer moving a little more with the sway.
+            art?.let { L ->
+                val ai = artIn.value * skyFade
+                val glow = 0.55f + 0.35f * progress + 0.5f * payoff
+                val wPx = (size.width * 1.4f).coerceAtLeast(size.height * 1.4f * 2f)   // room for a 0.9 rad turn at the nearest layer
+                val hPx = wPx / 2f
+                fun layer(img: androidx.compose.ui.graphics.ImageBitmap, par: Float, alpha: Float, mode: BlendMode = BlendMode.SrcOver) {
+                    val dx = -(yaw + 0.25f * sin(camT * 0.04f)) * par * size.width   // slow idle drift, bounded
+                    val dy = pitch * par * size.height
+                    drawImage(img, IntOffset.Zero, IntSize(img.width, img.height),
+                        IntOffset((size.width / 2f - wPx / 2f + dx).toInt(), (size.height / 2f - hPx / 2f + dy).toInt()),
+                        IntSize(wPx.toInt(), hPx.toInt()), alpha = alpha.coerceIn(0f, 1f), blendMode = mode, filterQuality = FilterQuality.Low)
+                }
+                layer(L.far, 0.03f, ai * glow)
+                // Star dust: one draw call per colour and size; it twinkles group by group.
+                val cache = starPx[0] as? Pair<*, *>
+                @Suppress("UNCHECKED_CAST")
+                val pts = if (cache?.first == size) cache.second as List<List<Offset>> else
+                    L.stars.map { g -> g.map { o -> Offset(o.x * wPx, o.y * hPx) } }.also { starPx[0] = size to it }
+                translate(size.width / 2f - wPx / 2f - (yaw + 0.25f * sin(camT * 0.04f)) * 0.06f * size.width, size.height / 2f - hPx / 2f + pitch * 0.06f * size.height) {
+                    pts.forEachIndexed { gi, g ->
+                        val tw = 0.65f + 0.35f * sin(t * (0.9f + gi * 0.23f) + gi * 1.7f)
+                        drawPoints(g, PointMode.Points, L.starCols[gi].copy(alpha = (0.55f * tw * ai).coerceIn(0f, 1f)),
+                            strokeWidth = L.starSize[gi].dp.toPx(), cap = StrokeCap.Round)
+                    }
+                    L.bright.forEach { bs ->
+                        val bp = Offset(bs[0] * wPx, bs[1] * hPx)
+                        val tw = 0.6f + 0.4f * sin(t * 1.3f + bs[0] * 40f)
+                        val rr = bs[2] * 7.dp.toPx()
+                        val col = L.starCols[bs[3].toInt()]
+                        drawCircle(Brush.radialGradient(listOf(col.copy(alpha = 0.45f * tw * ai), Color.Transparent), bp, rr), rr, bp, blendMode = BlendMode.Plus)
+                        drawCircle(col.copy(alpha = 0.9f * tw * ai), bs[2] * 1.2.dp.toPx(), bp)
+                    }
+                }
+                layer(L.lanes, 0.07f, ai)
+                layer(L.wisps, 0.11f, ai * (0.55f + 0.25f * progress + 0.6f * payoff), BlendMode.Plus)
+            }
+            // Edges sink into the dark, so the eye stays on the constellation.
+            drawRect(Brush.radialGradient(listOf(Color.Transparent, Color(0xFF02030A).copy(alpha = 0.65f * skyFade)), c, size.width * 0.62f))
 
             // Background stars: wrap in depth around the camera; trail = where the star was a moment ago.
             val speed = 0.35f + 0.3f * progress - 9f * pullBack.value
@@ -489,16 +561,12 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
                 val p = Offset(c.x + s[0] / z * bgf, c.y + s[1] / z * bgf)
                 val q = Offset(c.x + s[0] / z2.coerceAtLeast(0.2f) * bgf, c.y + s[1] / z2.coerceAtLeast(0.2f) * bgf)
                 val near = (1f - z / 6.3f).coerceIn(0f, 1f)
-                val col = Color(0xFF9CC8FF).copy(alpha = a * (0.15f + 0.55f * near) * (0.7f + 0.3f * sin(t * 2f + s[3] * 9f)))
+                val col = Color(0xFF9CC8FF).copy(alpha = a * (0.12f + 0.45f * near) * (0.7f + 0.3f * sin(t * 2f + s[3] * 9f)))
                 drawLine(col, q, p, (0.6f + 1.4f * near).dp.toPx(), StrokeCap.Round)
             }
 
             // Puzzle camera. World positions are set so that at rest (no sway) each star sits exactly where the sky
             // chart puts it; the sway (and, in alignment puzzles, the player's finger) turns it and shows its depth.
-            val dist0 = 2.2f
-            val yaw = 0.30f * swayAmp * sin(camT * 0.35f) + turnYaw
-            val pitch = 0.14f * swayAmp * sin(camT * 0.27f + 1f) + turnPitch
-            val dist = dist0 + 0.10f * swayAmp * sin(camT * 0.2f)
             sky.stars.forEachIndexed { i, s ->
                 val sz = s.z * zf
                 val m = (sz + dist0) / dist0
@@ -590,8 +658,19 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
                 // On the payoff, a gold wave runs through the links in the order they were made.
                 val wave = if (solved) (1f - abs(since / 350f - li * 0.6f / b.links.size.coerceAtLeast(1)) * 1.5f).coerceIn(0f, 1f) else 0f
                 val fade = if (solved) (1f - ((since - 900) / 700f).coerceIn(0f, 1f) * 0.6f) else 1f
-                taper(p, q, 10.dp.toPx(), lerp(c0, GOLD, wave), lerp(c1, GOLD, wave), (0.30f + 0.4f * wave) * a * fade)
-                taper(p, q, 2.6.dp.toPx(), Color.White, Color.White, 0.9f * a * fade)
+                // A new link: a head of light runs from the sender to the receiver, drawing the line behind it.
+                val age = now - (linkAt.getOrNull(li) ?: -100_000L)
+                val grow = FastOutSlowInEasing.transform((age / TRAVEL.toFloat()).coerceIn(0f, 1f))
+                val fresh = (1f - (age - TRAVEL) / 700f).coerceIn(0f, 1f)
+                if (fresh > 0f && grow >= 1f) taper(p, q, 22.dp.toPx(), c0, c1, 0.22f * fresh * a)
+                taper(p, q, 10.dp.toPx(), lerp(c0, GOLD, wave), lerp(c1, GOLD, wave), (0.30f + 0.4f * wave) * a * fade, grow)
+                taper(p, q, 2.6.dp.toPx(), Color.White, Color.White, 0.9f * a * fade, grow)
+                if (grow < 1f) {
+                    val hp = proj[p] + (proj[q] - proj[p]) * grow
+                    val hr = 18.dp.toPx()
+                    drawCircle(Brush.radialGradient(listOf(Color.White.copy(alpha = a), c1.copy(alpha = 0.7f * a), Color.Transparent), hp, hr), hr, hp, blendMode = BlendMode.Plus)
+                    return@forEachIndexed
+                }
                 for (j in 0 until 3) {
                     val u = ((t * 0.7f + j / 3f) % 1f)
                     val sc = depth[p] + (depth[q] - depth[p]) * u
@@ -606,9 +685,60 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
                     val start = li / sky.lines.size.toFloat() * 0.5f
                     val u = ((up - start) / 0.5f).coerceIn(0f, 1f)
                     if (u > 0f) {
+                        taper(p, q, 20.dp.toPx(), GOLD, GOLD, 0.12f * a, u)
                         taper(p, q, 8.dp.toPx(), GOLD, GOLD, 0.35f * a, u)
                         taper(p, q, 2.2.dp.toPx(), Color(0xFFFFF0C8), Color(0xFFFFF0C8), a, u)
                     }
+                }
+            }
+
+            // Payoff: a magic circle draws itself around the constellation, a shock of light rolls out, gold motes rise.
+            if (solved) {
+                val mid = Offset(proj.sumOf { it.x.toDouble() }.toFloat() / n, proj.sumOf { it.y.toDouble() }.toFloat() / n)
+                val far = proj.maxOf { hypot(it.x - mid.x, it.y - mid.y) }
+                val R = min(far + 36.dp.toPx(), size.height * 0.47f)
+                val ru = ((since - 700) / 900f).coerceIn(0f, 1f)
+                if (ru > 0f) {
+                    val e = FastOutSlowInEasing.transform(ru)
+                    val ringA = a * (0.55f + 0.45f * payoff)
+                    val spin = t * 6f
+                    // Outer ring sweeps round; its glow under it.
+                    drawArc(GOLD.copy(alpha = 0.22f * ringA), -90f, 360f * e, false, mid - Offset(R, R), Size(R * 2, R * 2), style = Stroke(10.dp.toPx()), blendMode = BlendMode.Plus)
+                    drawArc(Color(0xFFFFF0C8).copy(alpha = 0.9f * ringA), -90f, 360f * e, false, mid - Offset(R, R), Size(R * 2, R * 2), style = Stroke(2.dp.toPx()))
+                    val inner = ((ru - 0.25f) / 0.75f).coerceIn(0f, 1f)
+                    if (inner > 0f) {
+                        drawCircle(GOLD.copy(alpha = 0.6f * inner * ringA), R * 0.9f, mid, style = Stroke(1.dp.toPx()))
+                        // A band of round glyph dots between the two rings, turning slowly.
+                        for (q in 0 until 24) {
+                            val ang = Math.toRadians((q * 15f + spin).toDouble()).toFloat()
+                            val dp = mid + Offset(cos(ang), sin(ang)) * (R * 0.95f)
+                            drawCircle(GOLD.copy(alpha = inner * ringA * (if (q % 3 == 0) 0.95f else 0.5f)), (if (q % 3 == 0) 2.6f else 1.6f).dp.toPx(), dp)
+                        }
+                        drawCircle(LILAC.copy(alpha = 0.45f * inner * ringA), R * 0.66f, mid,
+                            style = Stroke(1.2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(10.dp.toPx(), 8.dp.toPx()), -spin * 3f)))
+                        drawCircle(Brush.radialGradient(listOf(GOLD.copy(alpha = 0.10f * inner * ringA), Color.Transparent), mid, R), R, mid, blendMode = BlendMode.Plus)
+                    }
+                }
+                // The shockwave at the flash.
+                val sw = ((since - 1250) / 1000f).coerceIn(0f, 1f)
+                if (sw > 0f && sw < 1f) {
+                    val e = FastOutSlowInEasing.transform(sw)
+                    val rr = R * 0.4f + (size.width * 0.75f) * e
+                    drawCircle(Color(0xFFFFF0C8).copy(alpha = (1f - sw) * 0.55f * a), rr, mid, style = Stroke(14.dp.toPx() * (1f - sw) + 1f), blendMode = BlendMode.Plus)
+                }
+                // Gold motes rising off the figure's lines.
+                if (since > 1250 && sky.lines.isNotEmpty()) for (q in 0 until 70) {
+                    val life = 2200f
+                    val st = 1250 + (q * 37) % 900
+                    val u = ((since - st) / life)
+                    if (u !in 0f..1f) continue
+                    val (lp, lq) = sky.lines[q % sky.lines.size]
+                    val along = ((q * 0.618f) % 1f)
+                    val base = proj[lp] + (proj[lq] - proj[lp]) * along
+                    val mp = base + Offset(sin(u * 6f + q) * 6.dp.toPx(), -u * 70.dp.toPx())
+                    val al = (if (u < 0.15f) u / 0.15f else 1f - (u - 0.15f) / 0.85f) * a
+                    drawCircle(Brush.radialGradient(listOf(GOLD.copy(alpha = 0.6f * al), Color.Transparent), mp, 5.dp.toPx()), 5.dp.toPx(), mp, blendMode = BlendMode.Plus)
+                    drawCircle(Color(0xFFFFF0C8).copy(alpha = al), 1.4.dp.toPx(), mp)
                 }
             }
 
@@ -647,7 +777,7 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
                 }
                 if (vis <= 0f) return@forEachIndexed
                 val p = proj[i]; val r = rad(i)
-                val on = b.lit(i)
+                val on = b.lit(i) && now >= litAt[i]
                 val crystal = sky.isCrystal(i)
                 val col = if (crystal && !on) RUBY else colourOf(s.col)
                 val av = a * vis
@@ -668,8 +798,19 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
                     val ping = (t * 0.7f + i * 0.21f) % 1f
                     drawCircle(TURQ.copy(alpha = (1f - ping) * 0.5f * av), r * (3.0f + 3f * ping), p, style = Stroke(2.dp.toPx()))
                 }
-                val halo = r * (4.2f + 3f * bloom)
-                drawCircle(Brush.radialGradient(listOf(col.copy(alpha = (if (on) 0.55f + 0.4f * bloom else 0.16f * (1f - 0.6f * dim)) * av), Color.Transparent), p, halo), halo, p)
+                // A soft dark pool behind each star keeps it readable over the bright nebula.
+                drawCircle(Brush.radialGradient(listOf(Color(0xFF02030A).copy(alpha = 0.55f * av), Color.Transparent), p, r * 6f), r * 6f, p)
+                val flare = if (solved) (1f - abs((since - i * 25f) / 300f - 1f)).coerceIn(0f, 1f) else 0f
+                val halo = r * (4.2f + 3f * bloom + 3f * flare)
+                drawCircle(Brush.radialGradient(listOf(col.copy(alpha = ((if (on) 0.55f + 0.4f * bloom else 0.16f * (1f - 0.6f * dim)) + 0.5f * flare) * av), Color.Transparent), p, halo), halo, p,
+                    blendMode = if (on) BlendMode.Plus else BlendMode.SrcOver)
+                // The light arriving: a ring of round sparks flies out of the star.
+                if (bloom > 0f) for (q in 0 until 10) {
+                    val ang = q * 0.628f + i
+                    val e = 1f - bloom
+                    val sp = p + Offset(cos(ang), sin(ang)) * (r * 2f + 26.dp.toPx() * FastOutSlowInEasing.transform(e))
+                    drawCircle(col.copy(alpha = bloom * av), 1.8.dp.toPx() * bloom + 0.5f, sp)
+                }
                 // Source stars send out a slow ping, so the player sees where the light starts.
                 if (s.src && !solved) {
                     val ping = (t * 0.6f + i * 0.37f) % 1f
