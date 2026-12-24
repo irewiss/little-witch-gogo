@@ -105,7 +105,7 @@ object KamonScript {
         PStep.If("stuck", 1, g("I was only trying to call for help! I didn't think a whole person would come through!", "gogo_23")),
         g("Amasu would know what to do. And he wrote everything down. Everything! He has a whole notebook about soup.", "gogo_04"),
         g("If anybody ever worked out how to send a person home, it's somewhere in his notes.", "gogo_27"),
-        g("And his notes are at my parents' house. In Kamon.", "gogo_30"),
+        g("And his notes are at my parents' house. Near Kamon.", "gogo_30"),
         g("That's half a day on foot, and I can barely stand after casting that spell.", "gogo_23"),
         g("But there's another circle, down in the cave. If we wake that one up too, we can just teleport there!", "gogo_11"),
         PStep.Choice("worst", listOf("Didn't you say you were bad at teleportation?", "Is that safe?")),
