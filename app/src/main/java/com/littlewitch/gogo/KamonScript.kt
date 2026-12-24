@@ -172,12 +172,12 @@ object KamonScript {
         g("My house is ten minutes from here. Stay close to me, okay?", "gogo_12"),
         PStep.Stage(null, null),
         PStep.Music(R.raw.kds_mus_dread, 0.22f, 6000),
-        PStep.Loop("tick", R.raw.kds_tick, 0.7f, 2500),
+        PStep.Loop("tick", R.raw.kds_crackle, 1f, 2500),
         // The crystal figure (Raphael's image). Nobody says what it is yet: that comes at her parents' house (Raphael, build 554).
         // The line comes after the picture changes, so the doorway it names is on screen; "Look closer" then opens that figure.
         PStep.Bg("kamon_06", fadeMs = 1200, ash = true, cam = Cam(0.25f, 0.46f, 1.45f)),
         PStep.Look(Cam(0.8f, 0.45f, 1.45f), 6500),
-        n("There is something red in one of the doorways. It makes a tiny ticking sound, like an oven cooling down."),
+        n("There is something red in one of the doorways. It makes a soft crackling sound."),
         PStep.Wait(2500),
         PStep.Touch("Look closer", 0.7f, 0.42f),
         PStep.Reel(1300, listOf(
@@ -195,7 +195,7 @@ object KamonScript {
         // She doesn't want to be here, she doesn't want to say so, and she would much rather talk about Hizan.
         PStep.Mark("Gogo's house"),
         PStep.Bg("kamon_02", fadeMs = 1200, ash = true, cam = Cam(0.36f, 0.8f, 2.1f), fx = setOf(Fx.HORIZON)),
-        PStep.Loop("tick", R.raw.kds_tick, 0.35f, 2500),
+        PStep.Loop("tick", R.raw.kds_crackle, 0.6f, 2500),
         // The camera follows the footprints, from her boots to the gate, then opens on the whole street.
         PStep.Look(Cam(0.55f, 0.76f, 1.9f), 4500),
         PStep.Wait(3800),
@@ -253,6 +253,7 @@ object KamonScript {
         PStep.Say("Gogo", "Mum... Dad... I'm home.", quiet = true),
         PStep.Wait(1200),
         n("Nobody answers."),
+        n("The two crystals crackle softly. Nothing else makes a sound."),
         PStep.Ask("parents", listOf(
             PStep.Ask.Q("Are those... your parents?", g("Yes.")),
             PStep.Ask.Q("The one in the village... was that a person too?", g("Mrs Ume. She used to wave at me every morning.")),
@@ -272,9 +273,9 @@ object KamonScript {
         PStep.Mark("The files"),
         PStep.Sfx(R.raw.kds_mat, 0.6f),
         PStep.Bg("fight_01", fadeMs = 1100, cam = Cam(0.45f, 0.32f, 1.35f), fx = setOf(Fx.DUST)),
-        PStep.Loop("tick", R.raw.kds_tick, 0.5f, 2000),
+        PStep.Loop("tick", R.raw.kds_crackle, 0.8f, 2000),
         // The calm song (Raphael's "First Encounter (Polished)"): a small fade in, played once, and an 8 s fade out that starts
-        // when she hands over the book, so it is gone before the ticking stops.
+        // when she hands over the book, so it is gone before the book is touched.
         PStep.Music(R.raw.kds_mus_files, 0.5f, 1600, loop = false),
         PStep.Look(Cam(0.52f, 0.52f, 1f), 7000),
         PStep.Wait(2200),
@@ -296,9 +297,10 @@ object KamonScript {
         // The finger touches the book and every sound stops.
         PStep.Reel(1500, listOf(
             Cue.Hit(0, R.raw.pro_sfx_paper_grab, 0.6f), Cue.Jolt(0, 0f, 1, 40, 100), Cue.Music(0, null, fadeMs = 400),
-            Cue.Loop(500, "tick", null, fadeMs = 30), Cue.Loop(500, "wind", null, fadeMs = 30)), bars = false),
-        n("The ticking has stopped."),
+            Cue.Loop(500, "tick", null, fadeMs = 1500), Cue.Loop(500, "wind", null, fadeMs = 30)), bars = false),
+        // No words (Raphael): the crystals' crackle grows louder and faster as the dragon comes (8 s, ends at its peak).
         PStep.Reel(5200, listOf(
+            Cue.Sound(0, R.raw.kds_crackle_rise, 1f),
             Cue.Sound(0, R.raw.pro_sfx_influence_long, 0.8f),
             Cue.Shot(300, "fight_02", Cam(0.55f, 0.66f, 1.15f), Cam(0.45f, 0.36f, 1.2f), 4900, Move.SOFT, fadeMs = 2600, fx = setOf(Fx.EMBERS)),
             Cue.Loop(600, "rumble", R.raw.pro_amb_rumble, 0.35f, 3500),
