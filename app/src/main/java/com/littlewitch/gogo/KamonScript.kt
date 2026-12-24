@@ -35,9 +35,24 @@ object KamonScript {
     /** How far her house is from Kamon, and the card in the middle of the way: change both together (Raphael hasn't confirmed the hour). */
     private const val WALK = "an hour"
     private const val HALFWAY = "Half an hour later"
-    /** [count] steps in the ash from [from] ms on, one every 540 ms, left and right a little different. A stand-in sound. */
-    private fun footsteps(from: Int, count: Int): List<Cue> =
-        List(count) { i -> Cue.Hit(from + i * 540, R.raw.kds_land, if (i % 2 == 0) 0.16f else 0.12f, if (i % 2 == 0) 1.45f else 1.6f) }
+    /** Four soft steps cut from his stair recording (filtered, so the knock is gone): easy to swap, put real ash or snow steps under these names. */
+    private val STEPS = intArrayOf(R.raw.pro_step_1, R.raw.pro_step_2, R.raw.pro_step_3, R.raw.pro_step_4)
+    /** [count] steps in soft ash from [from] ms on, about one every 600 ms. No two are alike: the sample, the level, the pitch and the
+     *  timing change on every step, and a little robe sound falls between some of them. A stand-in until a real recording of steps in ash. */
+    private fun footsteps(from: Int, count: Int): List<Cue> {
+        val rnd = java.util.Random(7L + from)
+        val out = ArrayList<Cue>()
+        var t = from
+        var last = -1
+        repeat(count) { i ->
+            var k = rnd.nextInt(STEPS.size); if (k == last) k = (k + 1) % STEPS.size; last = k
+            val soft = if (i == 0) 0.5f else 1f   // the first one comes in gently, after the picture has gone dark
+            out += Cue.Hit(t, STEPS[k], (0.4f + 0.1f * rnd.nextFloat()) * soft, 0.88f + 0.2f * rnd.nextFloat())
+            if (i % 3 == 1) out += Cue.Hit(t + 250, R.raw.kds_cloth, 0.07f + 0.03f * rnd.nextFloat(), 0.9f + 0.2f * rnd.nextFloat())
+            t += 540 + rnd.nextInt(130)
+        }
+        return out
+    }
     /** Her arm: the ice hits this long after it starts (its place in kds_ice.ogg), then the arm bursts with the glass. */
     private const val ICE = 1560
     private const val SHATTER = 2120
@@ -211,9 +226,13 @@ object KamonScript {
         n("There is something red in one of the doorways. It makes a soft crackling sound."),
         PStep.Wait(2500),
         PStep.Touch("Look closer", 0.7f, 0.42f),
-        PStep.Reel(1300, listOf(
-            Cue.Look(0, Cam(0.74f, 0.4f, 1.95f), 1100, Move.OUT),
-            Cue.Hit(150, R.raw.kds_scrape, 0.25f, 1.6f)), bars = false),
+        // The pitched-up scrape was the "musical buzz" (Raphael 2026-12-24). Now nothing tonal: the dread music fades out, and only the
+        // crystal's own crackle grows with the camera, cut dead by her shout.
+        PStep.Reel(1500, listOf(
+            Cue.Music(0, null, fadeMs = 600),
+            Cue.Look(0, Cam(0.74f, 0.4f, 1.95f), 1400, Move.OUT),
+            Cue.Loop(0, "grow", R.raw.pro_sfx_crackle_grow, 0.9f, 250),
+            Cue.Loop(1480, "grow", null, fadeMs = 30)), bars = false),
         shout("DON'T TOUCH IT!"),
         PStep.Look(Cam(0.55f, 0.46f, 1.1f), 2500),
         g("Sorry! I'm sorry. I didn't mean to shout."),
@@ -229,7 +248,7 @@ object KamonScript {
         PStep.Mark("The long walk"),
         PStep.Loop("tick", null, fadeMs = 2500),
         PStep.Loop("wind", R.raw.pro_amb_wind, WIND * 1.4f, 3000),
-        PStep.Reel(4600, listOf(Cue.Black(0, 1f, 900)) + footsteps(700, 7), bars = false),
+        PStep.Reel(4600, listOf(Cue.Black(0, 1f, 900)) + footsteps(1300, 6), bars = false),
         // RAPHAEL's two slides, as he sent them. The first starts on Kamon, tiny at the end of the road, and opens until Gogo is in it.
         PStep.Bg("kamon_07", fadeMs = 0, ash = true, cam = Cam(0.18f, 0.2f, 2.6f)),
         PStep.Reel(1800, listOf(Cue.Black(0, 0f, 1500)), bars = false),
