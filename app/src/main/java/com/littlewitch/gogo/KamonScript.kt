@@ -32,6 +32,12 @@ object KamonScript {
     private fun low(text: String) = PStep.Say(null, text, quiet = true)
 
     private const val WIND = 0.4f
+    /** How far her house is from Kamon, and the card in the middle of the way: change both together (Raphael hasn't confirmed the hour). */
+    private const val WALK = "an hour"
+    private const val HALFWAY = "Half an hour later"
+    /** [count] steps in the ash from [from] ms on, one every 540 ms, left and right a little different. A stand-in sound. */
+    private fun footsteps(from: Int, count: Int): List<Cue> =
+        List(count) { i -> Cue.Hit(from + i * 540, R.raw.kds_land, if (i % 2 == 0) 0.16f else 0.12f, if (i % 2 == 0) 1.45f else 1.6f) }
     /** Her arm: the ice hits this long after it starts (its place in kds_ice.ogg), then the arm bursts with the glass. */
     private const val ICE = 1560
     private const val SHATTER = 2120
@@ -95,7 +101,7 @@ object KamonScript {
         PStep.If("stuck", 1, g("I was only trying to call for help! I didn't think a whole person would come through!", "gogo_23")),
         g("Amasu would know what to do. And he wrote everything down. Everything! He has a whole notebook about soup.", "gogo_04"),
         g("If anybody ever worked out how to send a person home, it's somewhere in his notes.", "gogo_27"),
-        g("And his notes are at my parents' house. In Kamon.", "gogo_30"),
+        g("And his notes are at my parents' house. Near Kamon.", "gogo_30"),
         g("That's half a day on foot, and I can barely stand after casting that spell.", "gogo_23"),
         g("But there's another circle, down in the cave. If we wake that one up too, we can just teleport there!", "gogo_11"),
         PStep.Choice("worst", listOf("Didn't you say you were bad at teleportation?", "Is that safe?")),
@@ -190,7 +196,7 @@ object KamonScript {
         PStep.Wait(900),
         g("Do you remember those stairs? Two hundred and twelve steps, and I was late every single morning."),
         PStep.Stage("gogo_12", null),
-        g("My house is ten minutes from here. Stay close to me, okay?", "gogo_12"),
+        g("My house is outside the village. It's about $WALK on foot. Stay close to me, okay?", "gogo_12"),
         PStep.Stage(null, null),
         PStep.Music(R.raw.kds_mus_dread, 0.22f, 6000),
         PStep.Loop("tick", R.raw.kds_crackle, 0.6f, 2500),
@@ -210,12 +216,46 @@ object KamonScript {
         PStep.Look(Cam(0.72f, 0.42f, 1.5f), 6000),
         PStep.Wait(1800),
         PStep.Choice("figure", listOf("What is that?", "It looks like somebody.")),
-        g("Just... please don't touch it. Come on, the house isn't far."),
+        g("Just... please don't touch it. Come on."),
+
+        // ======================================================================== The long walk (tired and warm, 3)
+        // RAPHAEL, 2026-12-24: the way to her house must feel much longer, so that the player understands how far it is from
+        // Kamon. Two cuts to black with only her steps, and the house stays out of the picture until the end.
+        // She wants to keep her guest cheerful, until she is close enough to home to go quiet.
+        PStep.Mark("The long walk"),
+        PStep.Loop("tick", null, fadeMs = 2500),
+        PStep.Loop("wind", R.raw.pro_amb_wind, WIND * 1.4f, 3000),
+        PStep.Reel(4600, listOf(Cue.Black(0, 1f, 900)) + footsteps(700, 7), bars = false),
+        // RAPHAEL's two slides, as he sent them. The first starts on Kamon, tiny at the end of the road, and opens until Gogo is in it.
+        PStep.Bg("kamon_07", fadeMs = 0, ash = true, cam = Cam(0.18f, 0.2f, 2.6f)),
+        PStep.Reel(1800, listOf(Cue.Black(0, 0f, 1500)), bars = false),
+        PStep.Card(HALFWAY),
+        PStep.Look(Cam(0.5f, 0.48f, 1f), 7000),
+        PStep.Wait(6200),
+        n("From here, all of Kamon is smaller than Gogo's hat."),
+        PStep.Choice("far", listOf("Is it still far?", "Did you walk this every morning?")),
+        PStep.If("far", 0, slow("We're halfway... I think.")),
+        PStep.If("far", 1, g("Every morning, and back again every night! Now you know why I was always late.")),
+        g("All of this used to be rice fields. In summer the frogs were so loud, I had to shout to talk to Dad."),
+        g("When I was little, I used to pretend I was asleep, so he would carry me the rest of the way."),
+        PStep.Choice("carry", listOf("Did he believe you?", "Can I pretend to be asleep too?")),
+        PStep.If("carry", 0, g("Never. He carried me anyway.")),
+        PStep.If("carry", 1, g("Only if I get to go first.")),
+        PStep.Reel(5000, listOf(Cue.Black(0, 1f, 1400)) + footsteps(900, 7), bars = false),
+        // The second slide: from her boots up to her face. She is close to home now, and worried.
+        PStep.Bg("kamon_08", fadeMs = 0, ash = true, cam = Cam(0.5f, 0.8f, 1.9f)),
+        PStep.Reel(5200, listOf(Cue.Black(0, 0f, 1500), Cue.Look(600, Cam(0.5f, 0.3f, 1.5f), 4600, Move.SOFT)) + footsteps(300, 8), bars = false),
+        n("Gogo hasn't said anything for a long time. There's only the wind, and her boots in the ash."),
+        PStep.Look(Cam(0.5f, 0.38f, 1.15f), 9000),
+        PStep.Choice("silence", listOf("What are you thinking about?", "Are you all right?")),
+        PStep.If("silence", 0, slow("Hm? Oh... Nothing. We're nearly there.")),
+        PStep.If("silence", 1, slow("Hm? Yes! Yes... We're nearly there.")),
 
         // ======================================================================== 4. Her house (dread, 5)
         // She doesn't want to be here, she doesn't want to say so, and she would much rather talk about Hizan.
         PStep.Mark("Gogo's house"),
         PStep.Bg("kamon_02", fadeMs = 1200, ash = true, cam = Cam(0.36f, 0.8f, 2.1f), fx = setOf(Fx.HORIZON)),
+        PStep.Loop("wind", R.raw.pro_amb_wind, WIND, 3000),
         PStep.Loop("tick", R.raw.kds_crackle, 0.9f, 2500),
         // The camera follows the footprints, from her boots to the gate, then opens on the whole street.
         PStep.Look(Cam(0.55f, 0.76f, 1.9f), 4500),
