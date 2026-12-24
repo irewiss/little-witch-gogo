@@ -1,0 +1,325 @@
+SCREEN 1280x768
+TAPTEXT 'DEV' at 506 34
+TAPTEXT 'Atelier (skip' NOT FOUND
+== r00-card
+‹ @22,384
+› @1258,384
+Little Witch @909,103
+DEV @506,22
+Developer menu @174,60
+A story part plays to its end, then the ash scene, then the game goes on as usual. @700,60
+Close @1111,60
+Game @71,140
+Atelier (skip the story) @195,213
+Ash scene @524,213
+Title screen @946,213
+Kamon + Mouhtsue restored (new towns) @229,305
+Same, with every town open on the map @639,305
+Lock the magic chest again @1040,305
+Star puzzles: the first puzzle of each rule (nothing is saved) @420,385
+0. Turning the sky (the game's first circle) @229,458
+Watch it solve itself (Corona Borealis) @639,458
+1. Red crystal @955,458
+2. Planet @105,550
+3. Alignment @544,550
+4. Burst star @949,550
+5. Colours @116,642
+6. Twins @515,642
+7. Comet @930,642
+8. Nebula @111,731
+9. Emerald @529,731
+10. Blinking @947,731
+== r01-atelier
+‹ @22,384
+› @1258,384
+Little Witch @909,103
+DEV @506,22
+Developer menu @174,60
+A story part plays to its end, then the ash scene, then the game goes on as usual. @700,60
+Close @1111,60
+Game @71,140
+Atelier (skip the story) @195,213
+Ash scene @524,213
+Title screen @946,213
+Kamon + Mouhtsue restored (new towns) @229,305
+Same, with every town open on the map @639,305
+Lock the magic chest again @1040,305
+Star puzzles: the first puzzle of each rule (nothing is saved) @420,385
+0. Turning the sky (the game's first circle) @229,458
+Watch it solve itself (Corona Borealis) @639,458
+1. Red crystal @955,458
+2. Planet @105,550
+3. Alignment @544,550
+4. Burst star @949,550
+5. Colours @116,642
+6. Twins @515,642
+7. Comet @930,642
+8. Nebula @111,731
+9. Emerald @529,731
+10. Blinking @947,731
+alive at r01
+
+== r01-line1
+== r01-line2
+== r01-line3
+== r01-line4
+== r01-line5
+== r01-line6
+‹ @22,384
+› @1258,384
+Little Witch @909,103
+DEV @506,22
+Developer menu @174,60
+A story part plays to its end, then the ash scene, then the game goes on as usual. @700,60
+Close @1111,60
+Game @71,140
+Atelier (skip the story) @195,213
+Ash scene @524,213
+Title screen @946,213
+Kamon + Mouhtsue restored (new towns) @229,305
+Same, with every town open on the map @639,305
+Lock the magic chest again @1040,305
+Star puzzles: the first puzzle of each rule (nothing is saved) @420,385
+0. Turning the sky (the game's first circle) @229,458
+Watch it solve itself (Corona Borealis) @639,458
+1. Red crystal @955,458
+2. Planet @105,550
+3. Alignment @544,550
+4. Burst star @949,550
+5. Colours @116,642
+6. Twins @515,642
+7. Comet @930,642
+8. Nebula @111,731
+9. Emerald @529,731
+10. Blinking @947,731
+== r01-line7
+== r01-line8
+== r01-line9
+‹ @22,384
+› @1258,384
+Little Witch @909,103
+DEV @506,22
+Developer menu @174,60
+A story part plays to its end, then the ash scene, then the game goes on as usual. @700,60
+Close @1111,60
+Game @71,140
+Atelier (skip the story) @195,213
+Ash scene @524,213
+Title screen @946,213
+Kamon + Mouhtsue restored (new towns) @229,305
+Same, with every town open on the map @639,305
+Lock the magic chest again @1040,305
+Star puzzles: the first puzzle of each rule (nothing is saved) @420,385
+0. Turning the sky (the game's first circle) @229,458
+Watch it solve itself (Corona Borealis) @639,458
+1. Red crystal @955,458
+2. Planet @105,550
+3. Alignment @544,550
+4. Burst star @949,550
+5. Colours @116,642
+6. Twins @515,642
+7. Comet @930,642
+8. Nebula @111,731
+9. Emerald @529,731
+10. Blinking @947,731
+== r01-line10
+‹ @22,384
+› @1258,384
+Little Witch @909,103
+DEV @506,22
+Developer menu @218,60
+A story part plays to its end, then the ash scene, then the game goes on as usual. @700,60
+Close @1111,60
+Game @71,140
+Atelier (skip the story) @195,213
+Ash scene @524,213
+Title screen @946,213
+Kamon + Mouhtsue restored (new towns) @229,305
+Same, with every town open on the map @639,305
+Lock the magic chest again @1040,305
+Star puzzles: the first puzzle of each rule (nothing is saved) @420,385
+0. Turning the sky (the game's first circle) @229,458
+Watch it solve itself (Corona Borealis) @639,458
+1. Red crystal @955,458
+2. Planet @105,550
+3. Alignment @544,550
+4. Burst star @949,550
+5. Colours @116,642
+6. Twins @515,642
+7. Comet @930,642
+8. Nebula @111,731
+9. Emerald @529,731
+10. Blinking @947,731
+== r01-line11
+== r01-line12
+== r02-back
+‹ @32,384
+› @1248,384
+Gogo @218,460
+He-hello? Is someone there?... I think... I can see you. @570,559
+DEV @506,34
+== r02-vn1
+‹ @32,384
+› @1248,384
+Gogo @218,460
+He-hello? Is someone there?... I think... I can see you. @570,559
+DEV @506,34
+== r02-vn2
+Log @648,142
+Nothing yet. @225,202
+DEV @506,34
+== r02-vn3
+Log @648,142
+Nothing yet. @225,202
+DEV @506,34
+== r02-vn4
+Log @648,142
+Nothing yet. @225,202
+DEV @506,34
+== r02-vn5
+Log @648,142
+Nothing yet. @225,202
+DEV @506,34
+== r02-vn6
+Log @648,142
+Nothing yet. @225,202
+DEV @506,34
+== r02-vn7
+Log @648,142
+Nothing yet. @225,202
+DEV @506,34
+== r02-vn8
+Log @648,142
+Nothing yet. @225,202
+DEV @506,34
+== r02-vn9
+Log @648,142
+Nothing yet. @225,202
+DEV @506,34
+== r03-goto
+Log @648,142
+Nothing yet. @225,202
+DEV @506,34
+TAPTEXT '=Go there' NOT FOUND
+== r04-cave-4s
+Log @648,142
+Nothing yet. @225,202
+DEV @506,34
+== r04-cave-8s
+Log @648,142
+Nothing yet. @225,202
+DEV @506,34
+== r04-cave-14s
+Log @648,142
+Nothing yet. @225,202
+DEV @506,34
+== r05-1
+Log @648,142
+Nothing yet. @225,202
+DEV @506,34
+== r05-2
+Log @648,142
+Nothing yet. @225,202
+DEV @506,34
+== r05-3
+Log @648,142
+Nothing yet. @225,202
+DEV @506,34
+== r05-4
+Log @648,142
+Nothing yet. @225,202
+DEV @506,34
+== r05-5
+Log @648,142
+Nothing yet. @225,202
+DEV @506,34
+== r05-6
+Log @648,142
+Nothing yet. @225,202
+DEV @506,34
+== r06-end
+Log @648,142
+Nothing yet. @225,202
+DEV @506,34
+alive at r06
+SAVE r06: name="circle_atelier" value="true"  name="xp" value="100"  
+TAPTEXT 'DEV' at 506 34
+TAPTEXT 'Kamon + Mouhtsue' at 229 305
+== r10-jumped
+Study @1049,700
+Let's stop for a cup of tea before we explore! @301,362
+tap ▾ @404,425
+DEV @506,34
+== r11-back
+‹ @32,384
+› @1248,384
+The Lantern Grove @906,60
+Witchcraft level 1 @906,105
+Next: Potted moss recipe, Acorn cookie recipe, new spot: Window ledge @862,192
+My To-Go List! @251,66
+Study @1049,710
+0 @1220,710
+A magic circle is awake in the Caravan › @312,162
+Pen @134,645
+New towns are open! @166,713
+DEV @506,34
+TAPTEXT 'The Lantern Grove' at 906 60
+== r12-map
+Fukuyamouh, Himouhji and Matsuyamouh are open! @301,124
+tap ▾ @404,225
+DEV @506,34
+alive at r12
+TAPTEXT 'DEV' at 506 34
+TAPTEXT '=Ash scene' at 524 213
+SAVE r20: name="tutorial" value="2"  
+== r21-ask
+Leave Kamon? @640,290
+If you leave now, this scene ends and won't play again. @640,373
+Leave @808,485
+Stay @936,485
+SAVE r21-ask: name="tutorial" value="2"  
+TAPTEXT '=Stay' at 936 485
+== r21-stayed
+SAVE r21-stayed: name="tutorial" value="2"  
+alive at r21
+TAPTEXT '=Leave' at 808 485
+== r21-after-leave
+Gogo @218,460
+Home at last! Mind the bucket. The roof leaks. @513,559
+DEV @506,34
+SAVE r21: name="tutorial" value="2"  name="ashDone" value="true"  
+== r22-restart
+Gogo @218,460
+Home at last! Mind the bucket. The roof leaks. @513,559
+DEV @506,34
+SAVE r22: name="tutorial" value="2"  name="ashDone" value="true"  
+TAPTEXT 'DEV' NOT FOUND
+TAPTEXT 'The files' NOT FOUND
+== r30-line1
+== r30-line2
+== r30-line3
+== r30-line4
+== r30-line5
+== r30-line6
+== r30-line7
+== r30-line8
+== r30-line9
+== r30-line10
+== r30-line11
+== r30-line12
+== r30-line13
+== r30-line14
+== r31-floor
+== r32-puzzle
+THE GAME IS GONE at r32
+TAPTEXT 'DEV' at 506 34
+TAPTEXT 'The giant shield' at 169 708
+== r40-shield
+Log @648,142
+Nothing yet. @225,202
+DEV @506,34
+== r41-puzzle
+Log @648,142
+Nothing yet. @225,202
+DEV @506,34
+alive at r41

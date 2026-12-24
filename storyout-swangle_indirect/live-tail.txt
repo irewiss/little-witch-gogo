@@ -1,0 +1,60 @@
+12-24 19:29:57.588 W/A       ( 1633): Disposing empty manager. Did you forgot to subscribe observables?
+12-24 19:29:57.588 W/A       ( 1633): Disposing empty manager. Did you forgot to subscribe observables?
+12-24 19:29:57.588 W/A       ( 1633): Disposing empty manager. Did you forgot to subscribe observables?
+12-24 19:29:57.588 W/A       ( 1633): Disposing empty manager. Did you forgot to subscribe observables?
+12-24 19:29:57.588 W/A       ( 1633): Disposing empty manager. Did you forgot to subscribe observables?
+12-24 19:29:57.588 I/A       ( 1633): setNavBarVisible: GestureNavBarVisible{navbarVisible=true}
+12-24 19:29:57.589 W/A       ( 1633): Disposing empty manager. Did you forgot to subscribe observables?
+12-24 19:29:57.589 W/A       ( 1633): Disposing empty manager. Did you forgot to subscribe observables?
+12-24 19:29:57.589 W/A       ( 1633): Disposing empty manager. Did you forgot to subscribe observables?
+12-24 19:29:57.589 W/A       ( 1633): Disposing empty manager. Did you forgot to subscribe observables?
+12-24 19:29:57.589 W/A       ( 1633): Disposing empty manager. Did you forgot to subscribe observables?
+12-24 19:29:57.589 W/A       ( 1633): Disposing empty manager. Did you forgot to subscribe observables?
+12-24 19:29:57.589 I/A       ( 1633): onDisabled. Registered: false
+12-24 19:29:57.605 I/A       ( 1633): Initialize
+12-24 19:29:57.610 I/A       ( 1633): State changed: IDLE => IDLE by NGA_STATE_CHANGED and N/A with Optional.empty
+12-24 19:29:57.610 I/A       ( 1633): Recognizer choice: (recognizer_type: 1, recognizer_mode: 1, choice_reason: 4)
+12-24 19:29:57.610 I/A       ( 1633): onActiveStateChangeEvent: IDLE => IDLE
+12-24 19:29:57.611 I/A       ( 1633): #onActiveStateChangeEvent, newState: IDLE, previousState: IDLE.
+12-24 19:29:57.615 I/NgaEntryPointEventSendr( 1633): setupConnection
+12-24 19:29:57.617 I/NgaEntryPointEventSendr( 1633): State changed: Disconnected => Connecting
+12-24 19:29:57.619 I/A       ( 1633): stopListening(NGA_PAUSED_UNKNOWN_REASON, NGA_CREATE), idleOverride=NOT_LISTENING
+12-24 19:29:57.619 I/A       ( 1633): on opa visibility changed false
+12-24 19:29:57.624 I/A       ( 1691): Creating pss binder().
+12-24 19:29:57.644 I/NgaEntryPointEventSendr( 1633): onServiceConnected
+12-24 19:29:57.644 I/A       ( 1691): Calling beginBinderSession().
+12-24 19:29:57.644 I/A       ( 1691): beginBinderSession(): calling binder
+12-24 19:29:57.645 I/A       ( 1633): on opa visibility changed false
+12-24 19:29:57.646 I/NgaEntryPointEventSendr( 1633): State changed: Connecting => Ready
+12-24 19:29:57.652 W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-24 19:29:57.655 I/A       ( 1633): Successfully initialized all components
+12-24 19:29:57.679 I/NgaEntryPointEventSendr( 1633): State changed: Ready => Disconnected (onOpaDisconnected)
+12-24 19:29:57.682 I/PBSessionCacheImpl( 1691): Deleted sessionId[7438894789801513] from persistence.
+12-24 19:29:57.683 W/A       ( 1691): UiCallbackStub-onGenericEvent[ServiceEvent = 60] task was not run. Callback from Service received after client was disposed.
+12-24 19:29:57.688 W/SearchServiceCore( 1691): Abort, client detached.
+12-24 19:29:57.767 D/BufferPoolAccessor2.0(  473): bufferpool2 0x760ed67ceda8 : 9(294912 size) total buffers - 5(163840 size) used buffers - 8415/8429 (recycle/alloc) - 208/16828 (fetch/transfer)
+12-24 19:29:57.807 D/CCodecBufferChannel(  473): [c2.android.vorbis.decoder#707] buffers after EOS ignored (0 us)
+12-24 19:29:57.987 I/ittlewitch.gogo(10638): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:29:57.987 D/AudioFlinger(  399): mixer(0x7531ff6ac930) throttle end: throttle time(4)
+12-24 19:29:58.069 D/AudioTrack(  473): stop(71): called with 715968 frames delivered
+12-24 19:29:58.455 W/AudioTrack(  473): pauseAndWait: timeout expired state:7 still pausing:7 after 41 ms
+12-24 19:29:58.460 D/MediaCodec(  473): keep callback message for reclaim
+12-24 19:29:58.460 I/CCodecConfig(  473): query failed after returning 7 values (BAD_INDEX)
+12-24 19:29:58.470 W/Codec2Client(  473): query -- param skipped: index = 1342179345.
+12-24 19:29:58.470 W/Codec2Client(  473): query -- param skipped: index = 2415921170.
+12-24 19:29:58.476 D/C2SoftVorbisDec(  479): vorbis_dsp_synthesis returned -135; ignored
+12-24 19:29:58.477 D/C2SoftVorbisDec(  479): vorbis_dsp_synthesis returned -135; ignored
+12-24 19:29:58.479 D/AudioTrack(  473): getTimestamp_l(71): device stall time corrected using current time 1113906022561
+12-24 19:29:58.483 I/ittlewitch.gogo(10638): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:29:58.582 D/EGL_emulation(10638): app_time_stats: avg=72.98ms min=20.38ms max=119.78ms count=9
+12-24 19:29:58.699 W/BpBinder(11795): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should set
+12-24 19:29:58.699 W/ProcessState(11795): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-24 19:29:58.771 I/hwservicemanager(  137): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-24 19:29:58.771 I/Gralloc4(11795): mapper 4.x is not supported
+12-24 19:29:58.778 D/AudioTrack(  473): getTimestamp_l(70): device stall time corrected using current time 1114205128701
+12-24 19:29:58.853 D/AudioFlinger(  399): mixer(0x7531ff6ac930) throttle end: throttle time(60)
+12-24 19:29:58.992 D/AudioAnalytics(  471): gc(1700, 2000): log size:1700 item map size:23, item map items:1700
+12-24 19:29:59.041 D/AudioFlinger(  399): mixer(0x7531ff6ac930) throttle end: throttle time(29)
+12-24 19:29:59.228 D/AudioFlinger(  399): mixer(0x7531ff6ac930) throttle end: throttle time(22)
+12-24 19:29:59.304 I/ittlewitch.gogo(10638): Method exceeds compiler instruction limit: 29290 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 19:29:59.648 D/EGL_emulation(10638): app_time_stats: avg=87.64ms min=28.63ms max=132.87ms count=8
