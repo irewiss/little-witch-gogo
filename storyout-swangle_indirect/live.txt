@@ -1,0 +1,700 @@
+12-24 18:25:41.544 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:25:41.970 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:25:42.231 D/EGL_emulation( 7964): app_time_stats: avg=39.88ms min=16.74ms max=133.30ms count=8
+12-24 18:25:42.235 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:25:42.639 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:25:42.993 D/AndroidRuntime( 8108): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 18:25:43.008 I/AndroidRuntime( 8108): Using default boot image
+12-24 18:25:43.011 I/AndroidRuntime( 8108): Leaving lock profiling enabled
+12-24 18:25:43.088 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:25:43.131 D/nativeloader( 8108): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 18:25:43.182 D/AndroidRuntime( 8108): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 18:25:43.270 D/EGL_emulation( 7964): app_time_stats: avg=67.97ms min=20.33ms max=157.12ms count=7
+12-24 18:25:43.392 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:25:43.803 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:25:44.124 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:25:44.335 D/EGL_emulation( 7964): app_time_stats: avg=54.48ms min=12.45ms max=131.95ms count=8
+12-24 18:25:44.478 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:25:44.486 D/OomAdjuster(  520): Not killing cached processes
+12-24 18:25:44.879 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:25:45.186 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:25:45.406 D/EGL_emulation( 7964): app_time_stats: avg=83.32ms min=25.89ms max=156.03ms count=8
+12-24 18:25:45.552 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:25:45.936 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:25:46.297 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:25:46.501 D/EGL_emulation( 7964): app_time_stats: avg=40.23ms min=17.05ms max=122.99ms count=8
+12-24 18:25:46.558 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:25:47.018 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:25:47.257 D/AndroidRuntime( 8108): Shutting down VM
+12-24 18:25:47.430 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:25:47.642 D/EGL_emulation( 7964): app_time_stats: avg=92.56ms min=17.61ms max=177.24ms count=7
+12-24 18:25:47.955 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:25:48.367 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:25:48.571 D/AndroidRuntime( 8129): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 18:25:48.584 I/AndroidRuntime( 8129): Using default boot image
+12-24 18:25:48.584 I/AndroidRuntime( 8129): Leaving lock profiling enabled
+12-24 18:25:48.746 D/EGL_emulation( 7964): app_time_stats: avg=112.27ms min=59.20ms max=169.21ms count=6
+12-24 18:25:48.762 D/nativeloader( 8129): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 18:25:48.797 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:25:48.858 D/AndroidRuntime( 8129): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 18:25:49.108 I/OpenGLRenderer( 7964): Davey! duration=713ms; Flags=0, FrameTimelineVsyncId=69866, IntendedVsync=518379754388, Vsync=518696421042, InputEventId=0, HandleInputStart=518709914395, AnimationStart=518709918193, PerformTraversalsStart=518742755
+12-24 18:25:49.399 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:25:49.769 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:25:49.805 D/EGL_emulation( 7964): app_time_stats: avg=70.78ms min=19.49ms max=187.18ms count=7
+12-24 18:25:50.063 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:25:50.448 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:25:50.608 D/OomAdjuster(  520): Not killing cached processes
+12-24 18:25:50.834 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:25:50.864 D/EGL_emulation( 7964): app_time_stats: avg=65.96ms min=20.39ms max=118.07ms count=8
+12-24 18:25:51.129 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:25:51.428 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:25:51.895 D/EGL_emulation( 7964): app_time_stats: avg=76.29ms min=19.07ms max=121.07ms count=8
+12-24 18:25:51.903 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:25:52.171 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:25:52.311 D/AndroidRuntime( 8129): Shutting down VM
+12-24 18:25:52.548 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:25:52.931 D/EGL_emulation( 7964): app_time_stats: avg=73.95ms min=24.79ms max=160.84ms count=7
+12-24 18:25:52.958 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:25:53.245 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:25:53.509 I/Gralloc4( 8150): mapper 4.x is not supported
+12-24 18:25:53.786 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:25:54.055 D/EGL_emulation( 7964): app_time_stats: avg=67.23ms min=19.64ms max=152.30ms count=8
+12-24 18:25:54.177 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:25:54.520 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:25:54.880 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:25:55.193 D/EGL_emulation( 7964): app_time_stats: avg=57.61ms min=18.77ms max=142.94ms count=8
+12-24 18:25:55.324 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:25:55.636 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:25:56.039 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:25:56.334 D/EGL_emulation( 7964): app_time_stats: avg=88.58ms min=44.21ms max=139.88ms count=8
+12-24 18:25:56.347 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:25:56.659 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:25:56.672 D/OomAdjuster(  520): Not killing cached processes
+12-24 18:25:56.823 D/AndroidRuntime( 8154): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 18:25:56.830 I/AndroidRuntime( 8154): Using default boot image
+12-24 18:25:56.830 I/AndroidRuntime( 8154): Leaving lock profiling enabled
+12-24 18:25:56.924 D/nativeloader( 8154): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 18:25:57.009 D/AndroidRuntime( 8154): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 18:25:57.228 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:25:57.365 D/EGL_emulation( 7964): app_time_stats: avg=81.96ms min=23.16ms max=155.48ms count=7
+12-24 18:25:57.546 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:25:57.917 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:25:58.278 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:25:58.397 D/EGL_emulation( 7964): app_time_stats: avg=38.71ms min=20.44ms max=120.29ms count=8
+12-24 18:25:58.723 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:25:58.953 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:25:59.336 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:25:59.470 D/EGL_emulation( 7964): app_time_stats: avg=52.97ms min=13.17ms max=122.28ms count=8
+12-24 18:25:59.729 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:25:59.984 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:26:00.103 D/EGL_emulation(  830): app_time_stats: avg=21766.70ms min=21766.70ms max=21766.70ms count=1
+12-24 18:26:00.326 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:26:00.523 D/EGL_emulation( 7964): app_time_stats: avg=53.27ms min=18.42ms max=133.93ms count=8
+12-24 18:26:00.755 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:26:00.998 D/AndroidRuntime( 8154): Shutting down VM
+12-24 18:26:01.043 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:26:01.418 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:26:01.528 D/EGL_emulation( 7964): app_time_stats: avg=46.54ms min=17.52ms max=144.10ms count=8
+12-24 18:26:01.773 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:26:02.080 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:26:02.551 D/EGL_emulation( 7964): app_time_stats: avg=70.75ms min=13.86ms max=154.74ms count=8
+12-24 18:26:02.571 D/OomAdjuster(  520): Not killing cached processes
+12-24 18:26:02.681 W/ittlewitch.gogo( 7964): Verification of void com.littlewitch.gogo.CheckInKt.TrailRecap(com.littlewitch.gogo.Recap, kotlin.jvm.functions.Function0, androidx.compose.runtime.Composer, int) took 117.502ms (13455.03 bytecodes/s) (38048B approx
+12-24 18:26:03.497 I/Choreographer( 7964): Skipped 36 frames!  The application may be doing too much work on its main thread.
+12-24 18:26:03.662 I/OpenGLRenderer( 7964): Davey! duration=740ms; Flags=0, FrameTimelineVsyncId=71670, IntendedVsync=532746420480, Vsync=532813087144, InputEventId=0, HandleInputStart=532819438384, AnimationStart=532819440548, PerformTraversalsStart=532822247
+12-24 18:26:03.686 D/EGL_emulation( 7964): app_time_stats: avg=122.45ms min=18.26ms max=613.93ms count=8
+12-24 18:26:03.825 I/OpenGLRenderer( 7964): Davey! duration=817ms; Flags=0, FrameTimelineVsyncId=71686, IntendedVsync=532913087140, Vsync=533513087116, InputEventId=0, HandleInputStart=533522394428, AnimationStart=533522397172, PerformTraversalsStart=533532599
+12-24 18:26:04.707 D/EGL_emulation( 7964): app_time_stats: avg=42.88ms min=18.04ms max=138.02ms count=7
+12-24 18:26:05.770 D/EGL_emulation( 7964): app_time_stats: avg=99.97ms min=32.53ms max=161.27ms count=7
+12-24 18:26:05.924 I/ittlewitch.gogo( 7964): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:26:06.839 D/EGL_emulation( 7964): app_time_stats: avg=83.29ms min=24.46ms max=160.96ms count=7
+12-24 18:26:07.918 D/EGL_emulation( 7964): app_time_stats: avg=84.56ms min=22.01ms max=174.18ms count=7
+12-24 18:26:08.328 D/OomAdjuster(  520): Not killing cached processes
+12-24 18:26:08.437 D/AndroidRuntime( 8185): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 18:26:08.442 I/AndroidRuntime( 8185): Using default boot image
+12-24 18:26:08.442 I/AndroidRuntime( 8185): Leaving lock profiling enabled
+12-24 18:26:08.516 D/nativeloader( 8185): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 18:26:08.571 D/AndroidRuntime( 8185): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 18:26:09.014 D/EGL_emulation( 7964): app_time_stats: avg=61.31ms min=18.36ms max=137.27ms count=7
+12-24 18:26:10.084 D/EGL_emulation( 7964): app_time_stats: avg=78.00ms min=22.00ms max=162.94ms count=7
+12-24 18:26:10.401 D/AndroidRuntime( 8185): Shutting down VM
+12-24 18:26:11.178 D/EGL_emulation( 7964): app_time_stats: avg=79.79ms min=24.91ms max=164.66ms count=7
+12-24 18:26:11.701 I/Gralloc4( 8205): mapper 4.x is not supported
+12-24 18:26:12.232 D/EGL_emulation( 7964): app_time_stats: avg=109.44ms min=24.36ms max=272.41ms count=6
+12-24 18:26:13.338 D/EGL_emulation( 7964): app_time_stats: avg=45.40ms min=18.80ms max=150.42ms count=7
+12-24 18:26:14.414 D/EGL_emulation( 7964): app_time_stats: avg=61.72ms min=23.73ms max=153.16ms count=7
+12-24 18:26:14.437 I/ActivityManager(  520): Force stopping com.littlewitch.gogo appid=10192 user=0: from pid 8216
+12-24 18:26:14.442 I/ActivityManager(  520): Killing 7964:com.littlewitch.gogo/u0a192 (adj 0): stop com.littlewitch.gogo due to from pid 8216
+12-24 18:26:14.443 W/ActivityTaskManager(  520): Force removing ActivityRecord{9f2626e u0 com.littlewitch.gogo/.MainActivity t11 f}}: app died, no saved state
+12-24 18:26:14.453 V/WindowManagerShell(  830): Transition requested: android.os.BinderProxy@6d964bf TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=11 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=com.littlewi
+12-24 18:26:14.474 D/OomAdjuster(  520): Not killing cached processes
+12-24 18:26:14.502 D/CarrierSvcBindHelper( 1045): onHandleForceStop: [com.littlewitch.gogo]
+12-24 18:26:14.585 E/OpenGLRenderer( 1096): Unable to match the desired swap behavior.
+12-24 18:26:14.632 E/OpenGLRenderer( 1842): Unable to match the desired swap behavior.
+12-24 18:26:14.670 V/ActivityManager(  520): Got obituary of 7964:com.littlewitch.gogo
+12-24 18:26:14.671 I/ImeTracker(  520): com.littlewitch.gogo:ed4fbdca: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_REMOVE_CLIENT
+12-24 18:26:14.671 I/ImeTracker(  520): com.littlewitch.gogo:ed4fbdca: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-24 18:26:14.671 I/WindowManager(  520): WIN DEATH: Window{a6d118 u0 com.littlewitch.gogo/com.littlewitch.gogo.MainActivity}
+12-24 18:26:14.671 W/InputManager-JNI(  520): Input channel object 'a6d118 com.littlewitch.gogo/com.littlewitch.gogo.MainActivity (client)' was disposed without first being removed with the input manager!
+12-24 18:26:14.784 I/ActivityManager(  520): Force stopping com.littlewitch.gogo appid=10192 user=0: clear data
+12-24 18:26:14.831 V/WindowManager(  520): Sent Transition #20 createdAt=12-24 18:26:14.443 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=11 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=com.littl
+12-24 18:26:14.831 V/WindowManager(  520):     info={id=20 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{ce16c91 Task{5459d0f #11 type=standard A=10192:com.littlewitch.gogo}}} m=CLOSE f=NONE leash=Surface(name=Task=11)/@0x14de7ff sb=Rect(0, 0 - 128
+12-24 18:26:14.840 I/WindowManager(  520):   Force removing ActivityRecord{9f2626e u0 com.littlewitch.gogo/.MainActivity t11 f} isExiting}
+12-24 18:26:14.840 W/WindowManager(  520): removeAppToken: Attempted to remove non-existing token: Token{d18a19c ActivityRecord{9f2626e u0 com.littlewitch.gogo/.MainActivity t11 f} isExiting}}
+12-24 18:26:14.871 I/ActivityManager(  520): Force stopping com.littlewitch.gogo appid=10192 user=-1: clearApplicationUserData
+12-24 18:26:14.891 I/WindowManager(  520):   Force removing ActivityRecord{9f2626e u0 com.littlewitch.gogo/.MainActivity t11 f} isExiting}
+12-24 18:26:14.891 W/WindowManager(  520): removeAppToken: Attempted to remove non-existing token: Token{d18a19c ActivityRecord{9f2626e u0 com.littlewitch.gogo/.MainActivity t11 f} isExiting}}
+12-24 18:26:14.911 W/WindowManager(  520): Failed to deliver inset control state change to w=Window{a6d118 u0 com.littlewitch.gogo/com.littlewitch.gogo.MainActivity EXITING}
+12-24 18:26:14.912 D/EGL_emulation(  830): app_time_stats: avg=18860.56ms min=75.10ms max=56367.78ms count=3
+12-24 18:26:15.077 W/Looper  (  830): Slow delivery took 70ms wmshell.anim h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@dbec752 m=0
+12-24 18:26:15.142 W/WindowManager(  520): Exception thrown during dispatchAppVisibility Window{a6d118 u0 com.littlewitch.gogo/com.littlewitch.gogo.MainActivity EXITING}
+12-24 18:26:15.247 D/SearchTargetUtil( 1096): layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,sugges
+12-24 18:26:15.465 D/CarrierSvcBindHelper( 1045): onHandleForceStop: [com.littlewitch.gogo]
+12-24 18:26:15.576 D/PersistedStoragePackageUninstalledReceiver(  832): Received android.intent.action.PACKAGE_DATA_CLEARED for com.littlewitch.gogo for u0
+12-24 18:26:15.583 D/MediaProvider( 1641): Deleted 0 Android/media items belonging to com.littlewitch.gogo on /data/user/0/com.google.android.providers.media.module/databases/external.db
+12-24 18:26:15.583 D/MediaGrants( 1641): Removed 0 media_grants for 0 user for com.littlewitch.gogo. Reason: Package orphaned
+12-24 18:26:15.616 I/Icing   ( 6386): doRemovePackageData com.littlewitch.gogo
+12-24 18:26:15.654 E/OpenGLRenderer(  830): Unable to match the desired swap behavior.
+12-24 18:26:15.718 E/OpenGLRenderer(  830): Unable to match the desired swap behavior.
+12-24 18:26:15.862 I/ActivityTaskManager(  520): Destroy timeout of remove-task, attempt to kill Task{5459d0f #11 type=standard A=10192:com.littlewitch.gogo}
+12-24 18:26:15.885 V/WindowManagerShell(  830): Transition requested: android.os.BinderProxy@423434b TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=12 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.littlewitc
+12-24 18:26:15.901 I/ActivityTaskManager(  520): START u0 {flg=0x10000000 cmp=com.littlewitch.gogo/.MainActivity} with LAUNCH_MULTIPLE from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-24 18:26:15.924 I/ActivityManager(  520): Start proc 8287:com.littlewitch.gogo/u0a192 for next-top-activity {com.littlewitch.gogo/com.littlewitch.gogo.MainActivity}
+12-24 18:26:15.965 D/CoreBackPreview(  520): Window{a3ca660 u0 Splash Screen com.littlewitch.gogo}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@dbbb1b7, mPriority=0, mIsAnimationCallback=false}
+12-24 18:26:16.037 D/EGL_emulation( 1096): app_time_stats: avg=258.12ms min=1.44ms max=802.29ms count=5
+12-24 18:26:16.202 E/OpenGLRenderer(  830): Unable to match the desired swap behavior.
+12-24 18:26:16.294 W/ziparchive( 8287): Unable to open '/data/app/~~EMDfXPiVnVOYX01Fee0EEg==/com.littlewitch.gogo-UrHEaRKYnJFzYpWhvbfaYQ==/base.dm': No such file or directory
+12-24 18:26:16.294 W/ziparchive( 8287): Unable to open '/data/app/~~EMDfXPiVnVOYX01Fee0EEg==/com.littlewitch.gogo-UrHEaRKYnJFzYpWhvbfaYQ==/base.dm': No such file or directory
+12-24 18:26:16.451 V/WindowManager(  520): Sent Transition #22 createdAt=12-24 18:26:15.869 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=12 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.littlew
+12-24 18:26:16.451 V/WindowManager(  520):     info={id=22 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{5d9308e Task{e7b8ef4 #12 type=standard A=10192:com.littlewitch.gogo}}} m=OPEN f=NONE leash=Surface(name=Task=12)/@0xe766790 sb=Rect(0, 0 - 768, 
+12-24 18:26:16.505 D/nativeloader( 8287): Configuring clns-6 for other apk /data/app/~~EMDfXPiVnVOYX01Fee0EEg==/com.littlewitch.gogo-UrHEaRKYnJFzYpWhvbfaYQ==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~EMDfXPiVnVOYX01Fee0EEg==/co
+12-24 18:26:16.518 V/GraphicsEnvironment( 8287): ANGLE GameManagerService for com.littlewitch.gogo: false
+12-24 18:26:16.518 V/GraphicsEnvironment( 8287): com.littlewitch.gogo is not listed in per-application setting
+12-24 18:26:16.720 D/libEGL  ( 8287): loaded /vendor/lib64/egl/libEGL_emulation.so
+12-24 18:26:16.726 D/libEGL  ( 8287): loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-24 18:26:16.805 D/libEGL  ( 8287): loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-24 18:26:16.882 V/WindowManager(  520):     info={id=23 t=CHANGE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{5d9308e Task{e7b8ef4 #12 type=standard A=10192:com.littlewitch.gogo}}} m=CHANGE f=NONE p=WCT{RemoteToken{499ce3f DefaultTaskDisplayArea@120886
+12-24 18:26:16.949 E/OpenGLRenderer(  830): Unable to match the desired swap behavior.
+12-24 18:26:17.045 W/OpenGLRenderer( 8287): Unknown dataspace 0
+12-24 18:26:17.051 I/Choreographer( 8287): Skipped 30 frames!  The application may be doing too much work on its main thread.
+12-24 18:26:17.113 E/OpenGLRenderer(  830): Unable to match the desired swap behavior.
+12-24 18:26:17.772 W/ittlewitch.gogo( 8287): Verification of void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int) took 124.945ms (large method) (230716
+12-24 18:26:17.801 D/CoreBackPreview(  520): Window{b2cd633 u0 com.littlewitch.gogo/com.littlewitch.gogo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@bfc8b08, mPriority=0, mIsAnimatio
+12-24 18:26:17.851 W/OpenGLRenderer( 8287): Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+12-24 18:26:17.851 W/OpenGLRenderer( 8287): Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-24 18:26:17.890 I/Gralloc4( 8287): mapper 4.x is not supported
+12-24 18:26:17.915 E/OpenGLRenderer( 8287): Unable to match the desired swap behavior.
+12-24 18:26:17.972 W/ziparchive(  520): Unable to open '/data/app/~~EMDfXPiVnVOYX01Fee0EEg==/com.littlewitch.gogo-UrHEaRKYnJFzYpWhvbfaYQ==/base.dm': No such file or directory
+12-24 18:26:17.973 I/ActivityTaskManager(  520): Displayed com.littlewitch.gogo/.MainActivity for user 0: +2s104ms
+12-24 18:26:17.977 I/OpenGLRenderer( 8287): Davey! duration=1414ms; Flags=1, FrameTimelineVsyncId=74381, IntendedVsync=546563086594, Vsync=547063086574, InputEventId=0, HandleInputStart=547075619622, AnimationStart=547075623519, PerformTraversalsStart=54707571
+12-24 18:26:18.014 I/Choreographer( 8287): Skipped 48 frames!  The application may be doing too much work on its main thread.
+12-24 18:26:18.028 I/ImeTracker(  520): com.littlewitch.gogo:f42cbe88: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-24 18:26:18.028 I/ImeTracker(  520): com.littlewitch.gogo:f42cbe88: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-24 18:26:18.032 I/GoogleInputMethodService( 1491): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSe
+12-24 18:26:18.035 D/EGL_emulation(  830): app_time_stats: avg=820.88ms min=410.51ms max=1231.26ms count=2
+12-24 18:26:18.618 W/InputManager-JNI(  520): Input channel object 'a3ca660 Splash Screen com.littlewitch.gogo (client)' was disposed without first being removed with the input manager!
+12-24 18:26:18.619 D/CoreBackPreview(  520): Window{a3ca660 u0 Splash Screen com.littlewitch.gogo EXITING}: Setting back callback null
+12-24 18:26:18.622 W/ProcessStats(  520): Tracking association SourceState{86d59ea com.littlewitch.gogo/10192 BTop #14846} whose proc state 2 is better than process ProcessState{be06e49 com.google.android.gms.persistent/10128 pkg=com.google.android.gms} proc s
+12-24 18:26:19.260 D/EGL_emulation( 8287): app_time_stats: avg=152.53ms min=57.22ms max=434.81ms count=8
+12-24 18:26:19.612 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:26:20.111 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:26:20.298 D/EGL_emulation( 8287): app_time_stats: avg=54.63ms min=20.19ms max=107.70ms count=11
+12-24 18:26:20.824 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:26:21.373 D/EGL_emulation( 8287): app_time_stats: avg=39.15ms min=15.67ms max=115.09ms count=8
+12-24 18:26:21.616 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:26:22.349 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:26:22.480 D/EGL_emulation( 8287): app_time_stats: avg=41.18ms min=15.34ms max=104.98ms count=9
+12-24 18:26:22.553 I/ittlewitch.gogo( 8287): JIT allocated 92KB for compiled code of void com.littlewitch.gogo.GameScreenKt.GameScreen(int, boolean, boolean, androidx.compose.runtime.Composer, int, int)
+12-24 18:26:22.553 I/ittlewitch.gogo( 8287): JIT allocated 68KB for stack maps of void com.littlewitch.gogo.GameScreenKt.GameScreen(int, boolean, boolean, androidx.compose.runtime.Composer, int, int)
+12-24 18:26:22.553 I/ittlewitch.gogo( 8287): Compiler allocated 14MB to compile void com.littlewitch.gogo.GameScreenKt.GameScreen(int, boolean, boolean, androidx.compose.runtime.Composer, int, int)
+12-24 18:26:22.589 D/OomAdjuster(  520): Not killing cached processes
+12-24 18:26:23.164 D/ProfileInstaller( 8287): Installing profile for com.littlewitch.gogo
+12-24 18:26:23.167 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:26:23.581 D/EGL_emulation( 8287): app_time_stats: avg=48.56ms min=12.53ms max=137.57ms count=8
+12-24 18:26:24.008 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:26:24.699 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:26:24.708 D/EGL_emulation( 8287): app_time_stats: avg=70.84ms min=21.09ms max=156.45ms count=8
+12-24 18:26:25.455 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:26:25.729 D/EGL_emulation( 8287): app_time_stats: avg=47.93ms min=11.30ms max=101.50ms count=8
+12-24 18:26:25.959 I/keystore2(  156): system/security/keystore2/src/watchdog.rs:319 - Watchdog thread idle -> terminating. Have a great day.
+12-24 18:26:26.242 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:26:26.761 D/EGL_emulation( 8287): app_time_stats: avg=48.36ms min=16.32ms max=134.31ms count=8
+12-24 18:26:26.952 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:26:27.769 D/EGL_emulation( 8287): app_time_stats: avg=50.82ms min=15.50ms max=119.83ms count=8
+12-24 18:26:27.769 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:26:27.860 D/OomAdjuster(  520): Not killing cached processes
+12-24 18:26:28.375 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:26:28.852 D/EGL_emulation( 8287): app_time_stats: avg=33.21ms min=16.47ms max=121.24ms count=9
+12-24 18:26:29.131 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:26:29.889 D/EGL_emulation( 8287): app_time_stats: avg=31.88ms min=15.58ms max=124.59ms count=8
+12-24 18:26:29.926 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:26:30.216 D/AndroidRuntime( 8391): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 18:26:30.226 I/AndroidRuntime( 8391): Using default boot image
+12-24 18:26:30.229 I/AndroidRuntime( 8391): Leaving lock profiling enabled
+12-24 18:26:30.446 D/nativeloader( 8391): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 18:26:30.528 D/AndroidRuntime( 8391): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 18:26:30.746 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:26:30.992 D/EGL_emulation( 8287): app_time_stats: avg=63.18ms min=2.52ms max=133.17ms count=8
+12-24 18:26:31.414 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:26:32.071 D/EGL_emulation( 8287): app_time_stats: avg=78.02ms min=20.08ms max=135.97ms count=8
+12-24 18:26:32.241 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:26:32.689 D/AndroidRuntime( 8391): Shutting down VM
+12-24 18:26:32.865 D/OomAdjuster(  520): Not killing cached processes
+12-24 18:26:33.115 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:26:33.133 D/EGL_emulation( 8287): app_time_stats: avg=65.44ms min=19.50ms max=167.61ms count=7
+12-24 18:26:33.944 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:26:33.973 D/AndroidRuntime( 8412): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 18:26:33.979 I/AndroidRuntime( 8412): Using default boot image
+12-24 18:26:33.979 I/AndroidRuntime( 8412): Leaving lock profiling enabled
+12-24 18:26:34.063 D/nativeloader( 8412): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 18:26:34.120 D/AndroidRuntime( 8412): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 18:26:34.170 D/EGL_emulation( 8287): app_time_stats: avg=52.62ms min=18.94ms max=141.78ms count=8
+12-24 18:26:34.691 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:26:35.195 D/EGL_emulation( 8287): app_time_stats: avg=49.72ms min=20.57ms max=125.21ms count=8
+12-24 18:26:35.455 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:26:36.131 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:26:36.262 D/EGL_emulation( 8287): app_time_stats: avg=43.65ms min=20.18ms max=117.77ms count=8
+12-24 18:26:36.524 D/AndroidRuntime( 8412): Shutting down VM
+12-24 18:26:36.873 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:26:37.330 D/EGL_emulation( 8287): app_time_stats: avg=32.41ms min=13.44ms max=119.99ms count=9
+12-24 18:26:37.477 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:26:38.424 I/Choreographer( 8287): Skipped 41 frames!  The application may be doing too much work on its main thread.
+12-24 18:26:38.433 D/EGL_emulation( 8287): app_time_stats: avg=218.89ms min=19.48ms max=595.23ms count=4
+12-24 18:26:38.575 I/OpenGLRenderer( 8287): Davey! duration=1079ms; Flags=0, FrameTimelineVsyncId=78130, IntendedVsync=567513085756, Vsync=567729752414, InputEventId=-971484224, HandleInputStart=567746923979, AnimationStart=567746926974, PerformTraversalsStart
+12-24 18:26:38.840 I/OpenGLRenderer( 8287): Davey! duration=982ms; Flags=0, FrameTimelineVsyncId=78155, IntendedVsync=567763085746, Vsync=568446419052, InputEventId=0, HandleInputStart=568449258511, AnimationStart=568449261567, PerformTraversalsStart=568459662
+12-24 18:26:38.885 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:26:39.440 D/EGL_emulation( 8287): app_time_stats: avg=73.89ms min=19.35ms max=144.84ms count=7
+12-24 18:26:39.705 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:26:40.041 D/OomAdjuster(  520): Not killing cached processes
+12-24 18:26:40.165 D/AndroidRuntime( 8438): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 18:26:40.174 I/AndroidRuntime( 8438): Using default boot image
+12-24 18:26:40.174 I/AndroidRuntime( 8438): Leaving lock profiling enabled
+12-24 18:26:40.315 D/nativeloader( 8438): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 18:26:40.367 D/AndroidRuntime( 8438): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 18:26:40.505 D/EGL_emulation( 8287): app_time_stats: avg=64.36ms min=17.30ms max=141.96ms count=7
+12-24 18:26:40.640 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:26:41.587 D/EGL_emulation( 8287): app_time_stats: avg=102.94ms min=21.65ms max=170.64ms count=7
+12-24 18:26:41.613 I/ittlewitch.gogo( 8287): JIT allocated 92KB for compiled code of void com.littlewitch.gogo.GameScreenKt.GameScreen(int, boolean, boolean, androidx.compose.runtime.Composer, int, int)
+12-24 18:26:41.613 I/ittlewitch.gogo( 8287): JIT allocated 68KB for stack maps of void com.littlewitch.gogo.GameScreenKt.GameScreen(int, boolean, boolean, androidx.compose.runtime.Composer, int, int)
+12-24 18:26:41.613 I/ittlewitch.gogo( 8287): Compiler allocated 14MB to compile void com.littlewitch.gogo.GameScreenKt.GameScreen(int, boolean, boolean, androidx.compose.runtime.Composer, int, int)
+12-24 18:26:41.616 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:26:42.589 D/EGL_emulation( 8287): app_time_stats: avg=86.48ms min=21.83ms max=159.05ms count=6
+12-24 18:26:42.603 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:26:43.370 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:26:43.715 D/EGL_emulation( 8287): app_time_stats: avg=99.25ms min=40.23ms max=141.12ms count=8
+12-24 18:26:44.196 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:26:44.731 D/EGL_emulation( 8287): app_time_stats: avg=71.13ms min=18.95ms max=138.56ms count=7
+12-24 18:26:44.934 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:26:45.766 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:26:45.785 D/EGL_emulation( 8287): app_time_stats: avg=61.86ms min=19.58ms max=143.87ms count=7
+12-24 18:26:46.636 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:26:46.938 D/EGL_emulation( 8287): app_time_stats: avg=67.50ms min=17.36ms max=136.24ms count=8
+12-24 18:26:47.408 D/OomAdjuster(  520): Not killing cached processes
+12-24 18:26:47.503 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:26:48.039 D/EGL_emulation( 8287): app_time_stats: avg=81.98ms min=35.87ms max=179.18ms count=6
+12-24 18:26:48.454 D/AndroidRuntime( 8438): Shutting down VM
+12-24 18:26:48.729 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:26:49.129 D/EGL_emulation( 8287): app_time_stats: avg=80.67ms min=20.83ms max=178.08ms count=6
+12-24 18:26:49.612 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:26:50.007 I/ActivityTaskManager(  520): START u0 {cmp=com.littlewitch.gogo/.AshActivity (has extras)} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-24 18:26:50.007 V/WindowManagerShell(  830): Transition requested: android.os.BinderProxy@f530152 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=12 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.littlewitc
+12-24 18:26:50.201 D/EGL_emulation( 8287): app_time_stats: avg=84.42ms min=12.28ms max=196.14ms count=7
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{4aa20a3 com.android.cts.priv.ctsshim/10182} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{99572ae com.google.android.youtube/10139} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{373bfa0 com.android.internal.display.cutout.emulation.corner/10022} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{26b8759 com.android.internal.display.cutout.emulation.double/10048} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{abdca18 com.google.android.googlequicksearchbox/10132} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{2dbef1e com.google.android.onetimeinitializer/10125} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{9b423ff com.google.android.ext.shared/10100} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{ae535cc com.android.internal.systemui.navbar.gestural_wide_back/10006} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{1c44015 com.android.virtualmachine.res/10173} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{153df2a com.google.android.federatedcompute/10188} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{331011b com.android.managedprovisioning.auto_generated_rro_product__/10024} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{15e2b8 com.android.carrierconfig.auto_generated_rro_vendor__/10075} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{6b5c891 com.android.systemui.emulation.pixel_3_xl/10031} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{fa8c3f6 com.android.systemui.emulation.pixel_4_xl/10059} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{cd493f7 com.android.systemui.emulation.pixel_fold/10010} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{3a27264 com.android.simappdialog.auto_generated_rro_product__/10027} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{85d5ccd com.android.htmlviewer/10115} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{5952982 com.google.android.health.connect.backuprestore/10179} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{fb47893 com.android.systemui.auto_generated_rro_product__/10028} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{52a10b1 com.google.android.apps.messaging/10131} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{14650d0 com.google.android.soundpicker/10137} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{86ff8c9 com.google.android.marvin.talkbackoverlay/10079} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{9f05bce com.google.android.configupdater/10130} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{6a40aef com.android.internal.emulation.pixel_3a_xl/10044} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{307a9fc com.android.internal.emulation.pixel_6_pro/10038} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{4f65885 com.android.internal.emulation.pixel_7_pro/10004} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{7ba66da com.android.internal.emulation.pixel_8_pro/10058} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{c50670b com.android.internal.emulation.pixel_3a/10053} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{b2369e8 com.android.internal.emulation.pixel_4a/10008} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{9c8f801 com.android.internal.emulation.pixel_6a/10023} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{7e816a6 com.android.internal.emulation.pixel_7a/10034} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{f1c68e7 com.google.android.overlay.googlewebview/10049} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{b93c94 com.google.android.hotspot2.osulogin/10177} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{dcc133d com.android.simappdialog/10112} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{beef732 com.android.internal.display.cutout.emulation.hole/10073} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{6bcac83 com.android.internal.display.cutout.emulation.tall/10065} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{b378e00 com.android.internal.systemui.navbar.threebutton/10068} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{74bf160 com.android.camera2/10147} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{7eba639 com.android.systemui.auto_generated_rro_vendor__/10081} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{511547e com.google.android.deskclock/10152} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{7938ddf com.android.internal.systemui.navbar.twobutton/10017} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{c005ddb com.google.android.as/10127} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{cc9cf02 com.google.android.gm/10140} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{8878a2c com.android.internal.systemui.navbar.gestural_extra_wide_back/10045} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{7d76cf5 com.android.systemui.emulation.pixel_3/10018} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{46a3a8a com.android.systemui.emulation.pixel_4/10035} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{fcd28fb com.android.systemui.emulation.pixel_5/10071} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{9f91d18 com.android.systemui.emulation.pixel_6/10074} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{e7ee371 com.android.systemui.emulation.pixel_7/10072} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{fb97556 com.android.systemui.emulation.pixel_8/10070} BLOCKED
+12-24 18:26:50.346 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{a3b59d7 com.android.nfc.auto_generated_rro_product__/10036} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{3eef2c4 com.android.printspooler/10102} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{24d45ad com.android.emergency.auto_generated_rro_product__/10041} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{6ef90e2 com.google.android.connectivity.resources.goldfish.overlay/10076} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{2f1bc73 com.android.dreams.basic/10106} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{c4a7730 com.google.android.networkstack.tethering.emulator/10021} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{b258fa9 com.android.providers.settings.auto_generated_rro_product__/10001} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{679d92e com.google.android.as.oss/10122} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{9a1accf com.android.traceur.auto_generated_rro_product__/10002} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{77f6aee com.google.android.devicelockcontroller/10187} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{b2ab15d com.google.android.dialer/10129} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{397d65c com.android.internal.emulation.pixel_3/10046} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{21e7d65 com.android.internal.emulation.pixel_4/10060} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{24e5a3a com.android.internal.emulation.pixel_5/10009} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{db646eb com.android.internal.emulation.pixel_6/10037} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{4f9fc48 com.android.internal.emulation.pixel_7/10067} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{fe8ae1 com.android.internal.emulation.pixel_8/10039} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{5b7e006 com.google.android.captiveportallogin/10114} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{3066c7 com.android.musicfx/10088} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{8d694f4 com.google.android.apps.docs/10155} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{970c5df com.google.android.apps.maps/10153} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{d77f41d com.google.android.modulemetadata/10146} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{3e1f692 com.google.android.markup/10135} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{742a863 com.android.providers.settings.auto_generated_rro_vendor__/10077} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{5e93b8f com.google.android.rkpdapp/10180} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{60d8d22 com.google.android.contacts/10154} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{6420c60 com.android.server.telecom.auto_generated_rro_product__/10029} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{c24b519 com.google.android.overlay.googleconfig/10052} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{524e9de com.android.chrome/10150} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{fad67bf com.android.bips.auto_generated_rro_product__/10032} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{f2b8e8c com.google.android.apps.customization.pixel/10144} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{74289d5 com.google.android.tag/10083} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{d11c5ea com.google.android.overlay.permissioncontroller/10014} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{1fe88a com.google.android.partnersetup/10124} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{7dac0db com.google.android.apps.wallpaper.nexus/10142} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{3490778 com.google.android.apps.nexuslauncher/10169} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{52eee51 com.google.android.nearby.halfsheet/10186} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{53e56b6 com.android.theme.font.notoserifsource/10066} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{ba8fb7 com.google.android.safetycenter.resources/10190} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{5c32324 com.android.internal.display.cutout.emulation.waterfall/10040} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{aa31e8d com.android.internal.systemui.navbar.transparent/10030} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{8d12842 com.google.android.connectivity.resources/10185} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{5e7053 com.android.providers.contacts.auto_generated_rro_product__/10016} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{1a14d90 com.google.android.feedback/10163} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{4b01689 com.google.android.printservice.recommendation/10109} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{ccd868e com.google.android.apps.photos/10145} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{4bb2f0a com.google.android.calendar/10141} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{255beaf com.google.android.documentsui/10099} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{8f5b2bc com.android.systemui.emulation.pixel_3a_xl/10019} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{67a9245 com.android.systemui.emulation.pixel_6_pro/10063} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{11f7d9a com.android.systemui.emulation.pixel_7_pro/10054} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{1c996cb com.android.systemui.emulation.pixel_8_pro/10011} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{ac93ea8 com.google.mainline.telemetry/10151} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{6b70dc1 com.android.carrierconfig.auto_generated_rro_product__/10064} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{667d966 com.android.providers.partnerbookmarks/10101} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{958d4a7 com.android.wallpaper.livepicker/10089} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{bc79d54 com.android.providers.telephony.auto_generated_rro_product__/10062} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{8e5c4fd com.android.phone.auto_generated_rro_vendor__/10078} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{48825f2 com.google.mainline.adservices/10136} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{4b41443 com.android.imsserviceentitlement/10117} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{dab3ac0 com.android.internal.emulation.pixel_2_xl/10020} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{e4eb3f9 com.android.internal.emulation.pixel_3_xl/10056} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{deeaf3e com.android.internal.emulation.pixel_4_xl/10047} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{ff9b19f com.android.internal.emulation.pixel_fold/10003} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{16942ec com.android.bookmarkprovider/10113} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{abd96b5 com.google.android.overlay.pixelconfigcommon/10012} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{ba2814a com.android.systemui.accessibility.accessibilitymenu.auto_generated_rro_product__/10050} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{d1c8bb com.android.systemui.emulation.pixel_3a/10013} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{1da1d8 com.android.systemui.emulation.pixel_4a/10000} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{8fde931 com.android.systemui.emulation.pixel_6a/10042} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{e0f6816 com.android.systemui.emulation.pixel_7a/10015} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{f385e94 com.google.android.settings.intelligence/10118} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{6eafe66 com.google.android.projection.gearhead/10123} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{54a3597 com.google.android.uwb.resources/10172} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{7f6fa6a com.android.cts.ctsshim/10183} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{6b70384 com.google.android.wifi.resources/10175} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{b16e76d com.google.android.wifi.dialog/10176} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{e91efa2 com.google.android.apps.wallpaper/10159} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{4729433 com.google.android.odad/10121} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{62d3f0 com.android.settings.auto_generated_rro_product__/10026} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{2478d69 com.android.internal.systemui.navbar.gestural/10051} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{deac7a3 com.google.android.apps.youtube.music/10156} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{dc363ee com.android.bluetoothmidiservice/10107} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{cb8408f com.android.storagemanager.auto_generated_rro_product__/10025} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{b2c3efb com.google.android.cellbroadcastreceiver/10174} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{bb93f1c com.android.phone.auto_generated_rro_product__/10061} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{ac29725 android.auto_generated_rro_product__/10069} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{a85d0fa com.android.internal.systemui.navbar.gestural_narrow_back/10055} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{e297b18 com.google.android.inputmethod.latin/10143} BLOCKED
+12-24 18:26:50.347 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{c0256ab android.auto_generated_rro_vendor__/10080} BLOCKED
+12-24 18:26:50.348 I/AppsFilter(  520): interaction: PackageSetting{f5727d2 com.littlewitch.gogo/10192} -> PackageSetting{6a93108 com.google.android.apps.restore/10119} BLOCKED
+12-24 18:26:50.445 I/cr_VariationsUtils( 8287): Failed reading seed file "/data/user/0/com.littlewitch.gogo/app_webview/variations_seed_new"
+12-24 18:26:50.446 I/cr_VariationsUtils( 8287): Failed reading seed file "/data/user/0/com.littlewitch.gogo/app_webview/variations_seed"
+12-24 18:26:50.502 I/ActivityManager(  520): Start proc 8500:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {com.littlewitch.gogo/org.chromium.content.app.SandboxedProcessService0:0}
+12-24 18:26:50.608 D/ConnectivityService(  520): requestNetwork for uid/pid:10192/8287 activeRequest: null callbackRequest: 163 [NetworkRequest [ REQUEST id=164, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 Req
+12-24 18:26:50.610 D/WifiNetworkFactory(  520): got request NetworkRequest [ REQUEST id=164, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.littlewitch.gogo UnderlyingNetworks: Null] ]
+12-24 18:26:50.610 D/UntrustedWifiNetworkFactory(  520): got request NetworkRequest [ REQUEST id=164, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.littlewitch.gogo UnderlyingNetworks: Null] ]
+12-24 18:26:50.610 D/OemPaidWifiNetworkFactory(  520): got request NetworkRequest [ REQUEST id=164, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.littlewitch.gogo UnderlyingNetworks: Null] ]
+12-24 18:26:50.610 D/MultiInternetWifiNetworkFactory(  520): got request NetworkRequest [ REQUEST id=164, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.littlewitch.gogo UnderlyingNetworks: Null
+12-24 18:26:50.787 I/Choreographer( 8287): Skipped 31 frames!  The application may be doing too much work on its main thread.
+12-24 18:26:50.802 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:26:50.847 D/CoreBackPreview(  520): Window{1a6662f u0 com.littlewitch.gogo/com.littlewitch.gogo.AshActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@513a4be, mPriority=0, mIsAnimation
+12-24 18:26:50.914 E/OpenGLRenderer( 8287): Unable to match the desired swap behavior.
+12-24 18:26:50.969 V/WindowManagerShell(  830): onTransitionReady android.os.BinderProxy@f530152: {id=24 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=OPEN f=FILLS_TASK leash=Surface(name=ActivityRecord{f24db07 u0 com.littlewitch.gogo/.AshActivity)/@0x6b64ed
+12-24 18:26:50.970 V/WindowManagerShell(  830): Transition doesn't have explicit remote, search filters for match for {id=24 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=OPEN f=FILLS_TASK leash=Surface(name=ActivityRecord{f24db07 u0 com.littlewitch.gogo/.As
+12-24 18:26:50.970 V/WindowManagerShell(  830): start default transition animation, info = {id=24 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=OPEN f=FILLS_TASK leash=Surface(name=ActivityRecord{f24db07 u0 com.littlewitch.gogo/.AshActivity)/@0x6b64ed9 sb=Re
+12-24 18:26:50.974 I/ActivityTaskManager(  520): Displayed com.littlewitch.gogo/.AshActivity for user 0: +969ms
+12-24 18:26:50.974 V/WindowManager(  520): Sent Transition #24 createdAt=12-24 18:26:50.000 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=12 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.littlew
+12-24 18:26:50.974 V/WindowManager(  520):     info={id=24 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=OPEN f=FILLS_TASK leash=Surface(name=ActivityRecord{f24db07 u0 com.littlewitch.gogo/.AshActivity)/@0xc7eeb58 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1280, 76
+12-24 18:26:50.999 I/OpenGLRenderer( 8287): Davey! duration=716ms; Flags=1, FrameTimelineVsyncId=79504, IntendedVsync=580279751912, Vsync=580796418558, InputEventId=0, HandleInputStart=580811811660, AnimationStart=580811820947, PerformTraversalsStart=580856440
+12-24 18:26:51.313 D/EGL_emulation( 8287): app_time_stats: avg=278.00ms min=126.01ms max=510.54ms count=4
+12-24 18:26:51.403 I/ImeTracker(  520): com.littlewitch.gogo:b818fef7: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-24 18:26:51.403 I/ImeTracker(  520): com.littlewitch.gogo:b818fef7: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-24 18:26:51.411 I/GoogleInputMethodService( 1491): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSe
+12-24 18:26:51.636 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:26:51.916 W/ProcessStats(  520): Tracking association SourceState{86d59ea com.littlewitch.gogo/10192 BTop #15047} whose proc state 2 is better than process ProcessState{be06e49 com.google.android.gms.persistent/10128 pkg=com.google.android.gms} proc s
+12-24 18:26:52.190 D/EGL_emulation( 8287): app_time_stats: avg=244.89ms min=16.83ms max=501.09ms count=5
+12-24 18:26:54.331 D/EGL_emulation( 8287): app_time_stats: avg=153.73ms min=1.32ms max=1581.85ms count=13
+12-24 18:26:55.223 I/Choreographer( 8287): Skipped 42 frames!  The application may be doing too much work on its main thread.
+12-24 18:26:55.247 I/OpenGLRenderer( 8287): Davey! duration=758ms; Flags=0, FrameTimelineVsyncId=80885, IntendedVsync=584463085078, Vsync=584479751744, InputEventId=0, HandleInputStart=584488957649, AnimationStart=584488959993, PerformTraversalsStart=584490861
+12-24 18:26:56.397 D/OomAdjuster(  520): Not killing cached processes
+12-24 18:26:56.952 D/EGL_emulation( 8287): app_time_stats: avg=319.26ms min=6.50ms max=1704.94ms count=8
+12-24 18:26:56.955 I/Choreographer( 8287): Skipped 53 frames!  The application may be doing too much work on its main thread.
+12-24 18:26:57.795 I/OpenGLRenderer( 8287): Davey! duration=947ms; Flags=0, FrameTimelineVsyncId=81247, IntendedVsync=586046418348, Vsync=586046418348, InputEventId=0, HandleInputStart=586046845693, AnimationStart=586046847988, PerformTraversalsStart=586049569
+12-24 18:26:57.797 I/Choreographer( 8287): Skipped 49 frames!  The application may be doing too much work on its main thread.
+12-24 18:26:58.893 I/OpenGLRenderer( 8287): Davey! duration=867ms; Flags=0, FrameTimelineVsyncId=81254, IntendedVsync=586063085014, Vsync=586063085014, InputEventId=0, HandleInputStart=586074574339, AnimationStart=586074577104, PerformTraversalsStart=586074865
+12-24 18:26:58.894 D/EGL_emulation( 8287): app_time_stats: avg=970.79ms min=843.72ms max=1097.86ms count=2
+12-24 18:26:58.897 I/Choreographer( 8287): Skipped 65 frames!  The application may be doing too much work on its main thread.
+12-24 18:26:59.481 I/OpenGLRenderer( 8287): Davey! duration=2022ms; Flags=0, FrameTimelineVsyncId=81261, IntendedVsync=586079751680, Vsync=586963084978, InputEventId=0, HandleInputStart=586984499278, AnimationStart=586984555794, PerformTraversalsStart=58698932
+12-24 18:26:59.515 I/Choreographer( 8287): Skipped 36 frames!  The application may be doing too much work on its main thread.
+12-24 18:27:00.174 I/OpenGLRenderer( 8287): Davey! duration=1504ms; Flags=0, FrameTimelineVsyncId=81277, IntendedVsync=586996418310, Vsync=587813084944, InputEventId=0, HandleInputStart=587821950305, AnimationStart=587821952860, PerformTraversalsStart=58782329
+12-24 18:27:00.175 D/EGL_emulation( 8287): app_time_stats: avg=640.73ms min=620.51ms max=660.94ms count=2
+12-24 18:27:00.181 I/Choreographer( 8287): Skipped 39 frames!  The application may be doing too much work on its main thread.
+12-24 18:27:00.778 I/OpenGLRenderer( 8287): Davey! duration=2244ms; Flags=0, FrameTimelineVsyncId=81292, IntendedVsync=587829751610, Vsync=588913084900, InputEventId=0, HandleInputStart=588921958316, AnimationStart=588921960861, PerformTraversalsStart=58892459
+12-24 18:27:00.780 I/Choreographer( 8287): Skipped 35 frames!  The application may be doing too much work on its main thread.
+12-24 18:27:00.794 D/EGL_emulation(  830): app_time_stats: avg=21814.59ms min=53.28ms max=43575.91ms count=2
+12-24 18:27:01.377 I/OpenGLRenderer( 8287): Davey! duration=1223ms; Flags=0, FrameTimelineVsyncId=81308, IntendedVsync=588929751566, Vsync=589529751542, InputEventId=0, HandleInputStart=589540249516, AnimationStart=589540252091, PerformTraversalsStart=58954194
+12-24 18:27:01.377 D/EGL_emulation( 8287): app_time_stats: avg=598.70ms min=598.03ms max=599.37ms count=2
+12-24 18:27:01.397 I/OpenGLRenderer(  830): Davey! duration=1114ms; Flags=0, FrameTimelineVsyncId=81341, IntendedVsync=590046418188, Vsync=590046418188, InputEventId=0, HandleInputStart=590046672076, AnimationStart=590046672427, PerformTraversalsStart=59004667
+12-24 18:27:01.427 I/OpenGLRenderer( 8287): Davey! duration=1278ms; Flags=0, FrameTimelineVsyncId=81324, IntendedVsync=589546418208, Vsync=590196418182, InputEventId=0, HandleInputStart=590206660426, AnimationStart=590206663502, PerformTraversalsStart=59020783
+12-24 18:27:02.772 I/OpenGLRenderer( 8287): Davey! duration=1049ms; Flags=0, FrameTimelineVsyncId=81656, IntendedVsync=591479751464, Vsync=591896418114, InputEventId=0, HandleInputStart=591907470978, AnimationStart=591907473613, PerformTraversalsStart=59190902
+12-24 18:27:02.776 D/EGL_emulation( 8287): app_time_stats: avg=297.09ms min=215.06ms max=504.32ms count=4
+12-24 18:27:03.599 D/OomAdjuster(  520): Not killing cached processes
+12-24 18:27:03.599 W/ProcessStats(  520): Tracking association SourceState{86d59ea com.littlewitch.gogo/10192 BTop #15065} whose proc state 2 is better than process ProcessState{be06e49 com.google.android.gms.persistent/10128 pkg=com.google.android.gms} proc s
+12-24 18:27:03.956 D/EGL_emulation( 8287): app_time_stats: avg=189.56ms min=34.56ms max=230.51ms count=6
+12-24 18:27:04.722 I/Gralloc4( 8596): mapper 4.x is not supported
+12-24 18:27:04.984 D/EGL_emulation( 8287): app_time_stats: avg=113.36ms min=16.44ms max=217.63ms count=8
+12-24 18:27:06.057 D/EGL_emulation( 8287): app_time_stats: avg=62.01ms min=17.20ms max=100.02ms count=14
+12-24 18:27:07.036 E/OpenGLRenderer( 8287): Unable to match the desired swap behavior.
+12-24 18:27:07.257 V/WindowManager(  520):     info={id=25 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=CLOSE f=FILLS_TASK leash=Surface(name=ActivityRecord{f24db07 u0 com.littlewitch.gogo/.AshActivity)/@0xc7eeb58 sb=Rect(0, 0 - 1280, 768) eb=Rect(0, 0 - 1
+12-24 18:27:07.257 V/WindowManagerShell(  830): onTransitionReady android.os.BinderProxy@4896261: {id=25 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=CLOSE f=FILLS_TASK leash=Surface(name=ActivityRecord{f24db07 u0 com.littlewitch.gogo/.AshActivity)/@0x27ea
+12-24 18:27:07.258 V/WindowManagerShell(  830): Transition doesn't have explicit remote, search filters for match for {id=25 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=CLOSE f=FILLS_TASK leash=Surface(name=ActivityRecord{f24db07 u0 com.littlewitch.gogo/.
+12-24 18:27:07.258 V/WindowManagerShell(  830): start default transition animation, info = {id=25 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=CLOSE f=FILLS_TASK leash=Surface(name=ActivityRecord{f24db07 u0 com.littlewitch.gogo/.AshActivity)/@0x27ea186 sb=
+12-24 18:27:07.258 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:07.916 I/ImeTracker(  520): com.littlewitch.gogo:6c89eb7b: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-24 18:27:07.916 I/ImeTracker(  520): com.littlewitch.gogo:6c89eb7b: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-24 18:27:07.926 I/GoogleInputMethodService( 1491): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSe
+12-24 18:27:07.935 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:08.434 D/EGL_emulation( 8287): app_time_stats: avg=95.49ms min=6.03ms max=204.91ms count=8
+12-24 18:27:08.465 D/CoreBackPreview(  520): Window{1a6662f u0 com.littlewitch.gogo/com.littlewitch.gogo.AshActivity}: Setting back callback null
+12-24 18:27:08.598 W/InputManager-JNI(  520): Input channel object '1a6662f com.littlewitch.gogo/com.littlewitch.gogo.AshActivity (client)' was disposed without first being removed with the input manager!
+12-24 18:27:08.606 D/OomAdjuster(  520): Not killing cached processes
+12-24 18:27:08.628 W/ActivityManager(  520): Exception when unbinding service com.littlewitch.gogo/org.chromium.content.app.SandboxedProcessService0:0
+12-24 18:27:08.663 I/ActivityManager(  520): PendingStartActivityUids startActivity to updateOomAdj delay:1815ms, uid:10192
+12-24 18:27:08.714 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:09.403 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:09.540 D/EGL_emulation( 8287): app_time_stats: avg=142.63ms min=30.08ms max=247.88ms count=7
+12-24 18:27:10.224 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:10.650 D/EGL_emulation( 8287): app_time_stats: avg=52.06ms min=12.12ms max=148.91ms count=8
+12-24 18:27:10.926 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:11.499 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:11.670 D/EGL_emulation( 8287): app_time_stats: avg=27.02ms min=16.94ms max=49.46ms count=7
+12-24 18:27:12.198 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:12.771 D/EGL_emulation( 8287): app_time_stats: avg=63.54ms min=17.83ms max=139.04ms count=8
+12-24 18:27:12.931 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:13.343 D/AndroidRuntime( 8609): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 18:27:13.366 I/AndroidRuntime( 8609): Using default boot image
+12-24 18:27:13.366 I/AndroidRuntime( 8609): Leaving lock profiling enabled
+12-24 18:27:13.723 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:13.774 D/nativeloader( 8609): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 18:27:13.793 D/OomAdjuster(  520): Not killing cached processes
+12-24 18:27:13.903 D/EGL_emulation( 8287): app_time_stats: avg=88.95ms min=22.29ms max=157.63ms count=7
+12-24 18:27:13.906 D/AndroidRuntime( 8609): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 18:27:14.510 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:14.947 D/EGL_emulation( 8287): app_time_stats: avg=62.75ms min=21.24ms max=164.10ms count=7
+12-24 18:27:15.236 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:15.796 D/AndroidRuntime( 8609): Shutting down VM
+12-24 18:27:15.968 D/EGL_emulation( 8287): app_time_stats: avg=37.06ms min=15.04ms max=129.03ms count=7
+12-24 18:27:16.016 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:16.564 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:17.092 D/EGL_emulation( 8287): app_time_stats: avg=86.74ms min=23.78ms max=179.56ms count=7
+12-24 18:27:17.101 I/Gralloc4( 8638): mapper 4.x is not supported
+12-24 18:27:17.295 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:17.995 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:18.119 D/EGL_emulation( 8287): app_time_stats: avg=96.16ms min=31.95ms max=143.81ms count=7
+12-24 18:27:18.283 D/EGL_emulation(  830): app_time_stats: avg=17487.59ms min=17487.59ms max=17487.59ms count=1
+12-24 18:27:18.878 I/ittlewitch.gogo( 8287): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:19.242 D/EGL_emulation( 8287): app_time_stats: avg=107.78ms min=33.39ms max=192.17ms count=7
+12-24 18:27:19.397 I/ActivityManager(  520): Force stopping com.littlewitch.gogo appid=10192 user=0: from pid 8644
+12-24 18:27:19.401 I/ActivityManager(  520): Killing 8287:com.littlewitch.gogo/u0a192 (adj 0): stop com.littlewitch.gogo due to from pid 8644
+12-24 18:27:19.402 W/ActivityTaskManager(  520): Force removing ActivityRecord{5c508c7 u0 com.littlewitch.gogo/.MainActivity t12 f}}: app died, no saved state
+12-24 18:27:19.402 V/WindowManagerShell(  830): Transition requested: android.os.BinderProxy@28eecf8 TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=12 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=com.littlewi
+12-24 18:27:19.448 I/ImeTracker(  520): com.littlewitch.gogo:a25eb042: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_REMOVE_CLIENT
+12-24 18:27:19.452 I/ImeTracker(  520): com.littlewitch.gogo:a25eb042: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-24 18:27:19.533 I/WindowManager(  520): WIN DEATH: Window{b2cd633 u0 com.littlewitch.gogo/com.littlewitch.gogo.MainActivity}
+12-24 18:27:19.533 W/InputManager-JNI(  520): Input channel object 'b2cd633 com.littlewitch.gogo/com.littlewitch.gogo.MainActivity (client)' was disposed without first being removed with the input manager!
+12-24 18:27:19.540 D/OomAdjuster(  520): Not killing cached processes
+12-24 18:27:19.549 V/ActivityManager(  520): Got obituary of 8287:com.littlewitch.gogo
+12-24 18:27:19.553 E/OpenGLRenderer( 1096): Unable to match the desired swap behavior.
+12-24 18:27:19.569 W/WindowManager(  520): Failed to deliver inset control state change to w=Window{b2cd633 u0 com.littlewitch.gogo/com.littlewitch.gogo.MainActivity EXITING}
+12-24 18:27:19.569 W/WindowManager(  520): 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1337)
+12-24 18:27:19.569 W/WindowManager(  520): 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1348)
+12-24 18:27:19.569 W/WindowManager(  520): 	at android.view.Choreographer.doCallbacks(Choreographer.java:952)
+12-24 18:27:19.569 W/WindowManager(  520): 	at android.view.Choreographer.doFrame(Choreographer.java:878)
+12-24 18:27:19.569 W/WindowManager(  520): 	at android.view.Choreographer$FrameDisplayEventReceiver.run(Choreographer.java:1322)
+12-24 18:27:19.637 D/CarrierSvcBindHelper( 1045): onHandleForceStop: [com.littlewitch.gogo]
+12-24 18:27:19.646 V/WindowManager(  520): Sent Transition #26 createdAt=12-24 18:27:19.402 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=12 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=com.littl
+12-24 18:27:19.646 V/WindowManager(  520):     info={id=26 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{5d9308e Task{e7b8ef4 #12 type=standard A=10192:com.littlewitch.gogo}}} m=CLOSE f=NONE leash=Surface(name=Task=12)/@0xe766790 sb=Rect(0, 0 - 128
+12-24 18:27:19.668 E/OpenGLRenderer( 1842): Unable to match the desired swap behavior.
+12-24 18:27:19.717 W/WindowManager(  520): Failed to deliver inset control state change to w=Window{b2cd633 u0 com.littlewitch.gogo/com.littlewitch.gogo.MainActivity EXITING}
+12-24 18:27:19.905 W/Looper  (  830): Slow delivery took 66ms wmshell.anim h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@dbec752 m=0
+12-24 18:27:19.960 W/WindowManager(  520): Exception thrown during dispatchAppVisibility Window{b2cd633 u0 com.littlewitch.gogo/com.littlewitch.gogo.MainActivity EXITING}
+12-24 18:27:20.317 D/SearchTargetUtil( 1096): layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,sugges
+12-24 18:27:20.327 E/OpenGLRenderer(  830): Unable to match the desired swap behavior.
+12-24 18:27:20.467 E/OpenGLRenderer(  830): Unable to match the desired swap behavior.
+12-24 18:27:20.749 I/ActivityTaskManager(  520): START u0 {flg=0x10000000 cmp=com.littlewitch.gogo/.MainActivity} with LAUNCH_MULTIPLE from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-24 18:27:20.751 V/WindowManagerShell(  830): Transition requested: android.os.BinderProxy@23f16f9 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=13 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.littlewitc
+12-24 18:27:20.763 I/ActivityManager(  520): Start proc 8659:com.littlewitch.gogo/u0a192 for next-top-activity {com.littlewitch.gogo/com.littlewitch.gogo.MainActivity}
+12-24 18:27:20.776 D/CoreBackPreview(  520): Window{4beda80 u0 Splash Screen com.littlewitch.gogo}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@a94b4fe, mPriority=0, mIsAnimationCallback=false}
+12-24 18:27:20.858 E/OpenGLRenderer(  830): Unable to match the desired swap behavior.
+12-24 18:27:20.971 V/WindowManager(  520): Sent Transition #28 createdAt=12-24 18:27:20.724 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=13 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.littlew
+12-24 18:27:20.971 V/WindowManager(  520):     info={id=28 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{6550af3 Task{2712f67 #13 type=standard A=10192:com.littlewitch.gogo}}} m=OPEN f=NONE leash=Surface(name=Task=13)/@0x18ec057 sb=Rect(0, 0 - 768, 
+12-24 18:27:21.020 W/ziparchive( 8659): Unable to open '/data/app/~~EMDfXPiVnVOYX01Fee0EEg==/com.littlewitch.gogo-UrHEaRKYnJFzYpWhvbfaYQ==/base.dm': No such file or directory
+12-24 18:27:21.020 W/ziparchive( 8659): Unable to open '/data/app/~~EMDfXPiVnVOYX01Fee0EEg==/com.littlewitch.gogo-UrHEaRKYnJFzYpWhvbfaYQ==/base.dm': No such file or directory
+12-24 18:27:21.033 E/OpenGLRenderer(  830): Unable to match the desired swap behavior.
+12-24 18:27:21.059 D/EGL_emulation( 1096): app_time_stats: avg=274.43ms min=72.36ms max=787.84ms count=5
+12-24 18:27:21.321 W/Looper  (  830): Slow delivery took 115ms wmshell.anim h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@dbec752 m=0
+12-24 18:27:21.400 D/nativeloader( 8659): Configuring clns-6 for other apk /data/app/~~EMDfXPiVnVOYX01Fee0EEg==/com.littlewitch.gogo-UrHEaRKYnJFzYpWhvbfaYQ==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~EMDfXPiVnVOYX01Fee0EEg==/co
+12-24 18:27:21.421 V/GraphicsEnvironment( 8659): ANGLE GameManagerService for com.littlewitch.gogo: false
+12-24 18:27:21.421 V/GraphicsEnvironment( 8659): com.littlewitch.gogo is not listed in per-application setting
+12-24 18:27:21.519 E/OpenGLRenderer(  830): Unable to match the desired swap behavior.
+12-24 18:27:21.537 V/WindowManager(  520):     info={id=29 t=CHANGE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{6550af3 Task{2712f67 #13 type=standard A=10192:com.littlewitch.gogo}}} m=CHANGE f=NONE p=WCT{RemoteToken{499ce3f DefaultTaskDisplayArea@120886
+12-24 18:27:21.633 E/OpenGLRenderer(  830): Unable to match the desired swap behavior.
+12-24 18:27:21.781 D/libEGL  ( 8659): loaded /vendor/lib64/egl/libEGL_emulation.so
+12-24 18:27:21.782 D/libEGL  ( 8659): loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-24 18:27:21.786 D/libEGL  ( 8659): loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-24 18:27:21.921 W/OpenGLRenderer( 8659): Unknown dataspace 0
+12-24 18:27:22.434 D/CoreBackPreview(  520): Window{904fa10 u0 com.littlewitch.gogo/com.littlewitch.gogo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@e29754b, mPriority=0, mIsAnimatio
+12-24 18:27:22.598 W/OpenGLRenderer( 8659): Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+12-24 18:27:22.599 W/OpenGLRenderer( 8659): Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-24 18:27:22.664 I/Gralloc4( 8659): mapper 4.x is not supported
+12-24 18:27:22.673 E/OpenGLRenderer( 8659): Unable to match the desired swap behavior.
+12-24 18:27:22.731 W/ziparchive(  520): Unable to open '/data/app/~~EMDfXPiVnVOYX01Fee0EEg==/com.littlewitch.gogo-UrHEaRKYnJFzYpWhvbfaYQ==/base.dm': No such file or directory
+12-24 18:27:22.732 I/ActivityTaskManager(  520): Displayed com.littlewitch.gogo/.MainActivity for user 0: +2s16ms
+12-24 18:27:22.752 I/OpenGLRenderer( 8659): Davey! duration=1199ms; Flags=1, FrameTimelineVsyncId=85814, IntendedVsync=611563083994, Vsync=611946417312, InputEventId=0, HandleInputStart=611958713724, AnimationStart=611958717651, PerformTraversalsStart=61195883
+12-24 18:27:22.753 D/EGL_emulation(  830): app_time_stats: avg=731.86ms min=9.27ms max=1454.44ms count=2
+12-24 18:27:22.875 I/Choreographer( 8659): Skipped 54 frames!  The application may be doing too much work on its main thread.
+12-24 18:27:22.964 I/ImeTracker(  520): com.littlewitch.gogo:c4ed9e84: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-24 18:27:22.964 I/ImeTracker(  520): com.littlewitch.gogo:c4ed9e84: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-24 18:27:22.989 I/GoogleInputMethodService( 1491): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSe
+12-24 18:27:22.999 I/OpenGLRenderer( 8659): Davey! duration=954ms; Flags=0, FrameTimelineVsyncId=86159, IntendedVsync=611996417310, Vsync=612896417274, InputEventId=0, HandleInputStart=612900114829, AnimationStart=612900118415, PerformTraversalsStart=612927346
+12-24 18:27:23.153 W/ittlewitch.gogo( 8659): Verification of void com.littlewitch.gogo.CheckInKt.DialogueScreen(java.util.List, java.util.List, boolean, java.util.Map, kotlin.jvm.functions.Function0, androidx.compose.runtime.Composer, int, int) took 252.404ms 
+12-24 18:27:23.260 W/InputManager-JNI(  520): Input channel object '4beda80 Splash Screen com.littlewitch.gogo (client)' was disposed without first being removed with the input manager!
+12-24 18:27:23.266 D/CoreBackPreview(  520): Window{4beda80 u0 Splash Screen com.littlewitch.gogo EXITING}: Setting back callback null
+12-24 18:27:23.936 D/EGL_emulation( 8659): app_time_stats: avg=117.07ms min=20.51ms max=570.85ms count=10
+12-24 18:27:25.035 D/EGL_emulation( 8659): app_time_stats: avg=47.74ms min=18.05ms max=110.40ms count=17
+12-24 18:27:25.152 I/ittlewitch.gogo( 8659): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:25.641 I/ittlewitch.gogo( 8659): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:25.747 I/ittlewitch.gogo( 8659): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:26.071 D/EGL_emulation( 8659): app_time_stats: avg=46.99ms min=17.35ms max=81.16ms count=10
+12-24 18:27:26.303 I/ittlewitch.gogo( 8659): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:26.974 I/ittlewitch.gogo( 8659): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:27.181 D/EGL_emulation( 8659): app_time_stats: avg=69.68ms min=16.97ms max=205.41ms count=8
+12-24 18:27:27.322 I/ittlewitch.gogo( 8659): JIT allocated 92KB for compiled code of void com.littlewitch.gogo.GameScreenKt.GameScreen(int, boolean, boolean, androidx.compose.runtime.Composer, int, int)
+12-24 18:27:27.322 I/ittlewitch.gogo( 8659): JIT allocated 68KB for stack maps of void com.littlewitch.gogo.GameScreenKt.GameScreen(int, boolean, boolean, androidx.compose.runtime.Composer, int, int)
+12-24 18:27:27.322 I/ittlewitch.gogo( 8659): Compiler allocated 14MB to compile void com.littlewitch.gogo.GameScreenKt.GameScreen(int, boolean, boolean, androidx.compose.runtime.Composer, int, int)
+12-24 18:27:27.723 I/ittlewitch.gogo( 8659): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:27.809 D/ProfileInstaller( 8659): Installing profile for com.littlewitch.gogo
+12-24 18:27:28.292 D/EGL_emulation( 8659): app_time_stats: avg=103.92ms min=17.14ms max=187.57ms count=7
+12-24 18:27:28.485 D/OomAdjuster(  520): Not killing cached processes
+12-24 18:27:28.485 W/ProcessStats(  520): Tracking association SourceState{86d59ea com.littlewitch.gogo/10192 BTop #15150} whose proc state 2 is better than process ProcessState{be06e49 com.google.android.gms.persistent/10128 pkg=com.google.android.gms} proc s
+12-24 18:27:28.494 I/ittlewitch.gogo( 8659): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:29.378 D/EGL_emulation( 8659): app_time_stats: avg=181.00ms min=162.95ms max=201.59ms count=6
+12-24 18:27:29.390 I/ittlewitch.gogo( 8659): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:30.171 I/ittlewitch.gogo( 8659): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:30.414 D/EGL_emulation( 8659): app_time_stats: avg=115.79ms min=41.82ms max=172.42ms count=7
+12-24 18:27:30.969 I/ittlewitch.gogo( 8659): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:31.508 D/EGL_emulation( 8659): app_time_stats: avg=68.47ms min=22.35ms max=137.21ms count=8
+12-24 18:27:31.567 I/ittlewitch.gogo( 8659): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:32.323 I/ittlewitch.gogo( 8659): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:32.574 D/EGL_emulation( 8659): app_time_stats: avg=39.28ms min=15.54ms max=156.85ms count=8
+12-24 18:27:32.974 I/ittlewitch.gogo( 8659): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:33.050 D/AndroidRuntime( 8757): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 18:27:33.056 I/AndroidRuntime( 8757): Using default boot image
+12-24 18:27:33.056 I/AndroidRuntime( 8757): Leaving lock profiling enabled
+12-24 18:27:33.180 D/nativeloader( 8757): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 18:27:33.273 D/AndroidRuntime( 8757): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 18:27:33.644 D/EGL_emulation( 8659): app_time_stats: avg=57.20ms min=4.66ms max=150.20ms count=8
+12-24 18:27:33.652 I/ittlewitch.gogo( 8659): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:34.317 I/ittlewitch.gogo( 8659): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:34.727 D/EGL_emulation( 8659): app_time_stats: avg=25.93ms min=16.31ms max=34.99ms count=8
+12-24 18:27:34.968 D/OomAdjuster(  520): Not killing cached processes
+12-24 18:27:35.025 I/ittlewitch.gogo( 8659): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:35.537 I/ittlewitch.gogo( 8659): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:35.802 D/EGL_emulation( 8659): app_time_stats: avg=61.98ms min=20.19ms max=112.63ms count=8
+12-24 18:27:36.062 D/AndroidRuntime( 8757): Shutting down VM
+12-24 18:27:36.268 I/ittlewitch.gogo( 8659): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:36.885 D/EGL_emulation( 8659): app_time_stats: avg=89.27ms min=23.65ms max=168.60ms count=7
+12-24 18:27:36.922 I/ittlewitch.gogo( 8659): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:37.873 I/ittlewitch.gogo( 8659): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:38.045 D/EGL_emulation( 8659): app_time_stats: avg=193.17ms min=177.47ms max=203.29ms count=6
+12-24 18:27:38.694 I/ittlewitch.gogo( 8659): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:39.078 D/EGL_emulation( 8659): app_time_stats: avg=122.60ms min=28.67ms max=179.87ms count=6
+12-24 18:27:39.681 I/ittlewitch.gogo( 8659): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:40.117 D/EGL_emulation( 8659): app_time_stats: avg=56.17ms min=17.16ms max=138.05ms count=7
+12-24 18:27:40.401 I/ittlewitch.gogo( 8659): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:41.068 I/ittlewitch.gogo( 8659): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:41.203 D/EGL_emulation( 8659): app_time_stats: avg=35.60ms min=12.21ms max=112.37ms count=8
+12-24 18:27:41.661 I/ittlewitch.gogo( 8659): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:42.319 D/EGL_emulation( 8659): app_time_stats: avg=53.00ms min=20.10ms max=132.31ms count=8
+12-24 18:27:42.319 I/ittlewitch.gogo( 8659): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:43.043 I/ittlewitch.gogo( 8659): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:43.373 D/EGL_emulation( 8659): app_time_stats: avg=84.11ms min=34.93ms max=155.88ms count=7
+12-24 18:27:43.842 I/ittlewitch.gogo( 8659): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:44.429 D/EGL_emulation( 8659): app_time_stats: avg=75.28ms min=19.71ms max=135.70ms count=7
+12-24 18:27:44.441 D/AndroidRuntime( 8797): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 18:27:44.446 I/AndroidRuntime( 8797): Using default boot image
+12-24 18:27:44.446 I/AndroidRuntime( 8797): Leaving lock profiling enabled
+12-24 18:27:44.524 D/nativeloader( 8797): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-24 18:27:44.584 I/ittlewitch.gogo( 8659): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:44.588 D/AndroidRuntime( 8797): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 18:27:45.351 I/ittlewitch.gogo( 8659): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:45.506 D/EGL_emulation( 8659): app_time_stats: avg=41.17ms min=22.24ms max=131.33ms count=7
+12-24 18:27:46.085 I/ittlewitch.gogo( 8659): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:46.441 D/AndroidRuntime( 8797): Shutting down VM
+12-24 18:27:46.556 D/EGL_emulation( 8659): app_time_stats: avg=61.85ms min=20.63ms max=175.16ms count=7
+12-24 18:27:46.855 I/ittlewitch.gogo( 8659): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:47.562 D/EGL_emulation( 8659): app_time_stats: avg=83.17ms min=24.32ms max=188.11ms count=6
+12-24 18:27:47.778 I/ittlewitch.gogo( 8659): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:47.993 I/Gralloc4( 8817): mapper 4.x is not supported
+12-24 18:27:48.411 I/OpenGLRenderer( 8659): Davey! duration=818ms; Flags=0, FrameTimelineVsyncId=89728, IntendedVsync=637429749626, Vsync=637779749612, InputEventId=0, HandleInputStart=637797998860, AnimationStart=637798002186, PerformTraversalsStart=637807530
+12-24 18:27:48.440 D/EGL_emulation(  830): app_time_stats: avg=13362.04ms min=63.49ms max=26660.58ms count=2
+12-24 18:27:48.479 I/ittlewitch.gogo( 8659): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:48.653 D/EGL_emulation( 8659): app_time_stats: avg=103.53ms min=8.16ms max=193.49ms count=5
+12-24 18:27:48.852 I/OpenGLRenderer( 8659): Davey! duration=743ms; Flags=0, FrameTimelineVsyncId=89778, IntendedVsync=638096416266, Vsync=638429749586, InputEventId=0, HandleInputStart=638468662363, AnimationStart=638468664767, PerformTraversalsStart=638474051
+12-24 18:27:49.331 I/OpenGLRenderer( 8659): Davey! duration=734ms; Flags=0, FrameTimelineVsyncId=89822, IntendedVsync=638496416250, Vsync=638829749570, InputEventId=0, HandleInputStart=638843718361, AnimationStart=638843721767, PerformTraversalsStart=638865710
+12-24 18:27:49.484 I/ittlewitch.gogo( 8659): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:27:49.820 D/EGL_emulation( 8659): app_time_stats: avg=96.32ms min=19.48ms max=202.02ms count=7
+12-24 18:27:50.315 I/ittlewitch.gogo( 8659): Method exceeds compiler instruction limit: 28827 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
