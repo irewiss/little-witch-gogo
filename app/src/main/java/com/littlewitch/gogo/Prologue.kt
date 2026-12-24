@@ -1218,7 +1218,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
 
         // The VN box: name plate on the top edge, Auto / Skip / Log on the frame.
         if ((textBox || curLetter != null || stop is PStep.Choice) && !hidden) {
-            Column(Modifier.align(Alignment.BottomEnd).graphicsLayer { alpha = if (stop is PStep.Choice) 0.7f else 1f }.safe().padding(start = 18.dp, end = 14.dp, bottom = 10.dp).widthIn(max = 640.dp).fillMaxWidth()) {
+            Column(Modifier.align(Alignment.BottomEnd).graphicsLayer { alpha = if (stop is PStep.Choice) 0.7f else 1f }.safe().padding(start = 18.dp, end = 14.dp, bottom = 10.dp).widthIn(max = 760.dp).fillMaxWidth()) {
                 Row(Modifier.fillMaxWidth().padding(bottom = 2.dp), verticalAlignment = Alignment.Bottom) {
                     if (dSay?.who != null) KitNamePlate(dSay.who, Modifier.padding(start = 6.dp).offset(y = 10.dp))
                     Spacer(Modifier.weight(1f))
