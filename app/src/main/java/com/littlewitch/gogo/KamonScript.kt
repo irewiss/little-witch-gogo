@@ -72,6 +72,8 @@ object KamonScript {
     private const val WOUND_Y = 0.86f
     private const val PRESS = "APPLY PRESSURE ON THE WOUND!"
     private const val LIFTED = "DON'T LET GO!"
+    /** The rings of Hizan's next spell, heard during the last press: the heartbeats that each of them follows. The press lasts 12 beats. */
+    private val FAR_RINGS = listOf(1, 3, 5, 7, 8, 9, 10, 11)
     /** The moment of the burst inside kds_heal. */
     private const val BURST = 1600
     /** The length of kds_charge_fast: he fires when it ends. The ticks come closer and closer until then. */
@@ -478,6 +480,9 @@ object KamonScript {
             // His power charges from the first ring to the last moment (Raphael's sound, cut to the length of the spell). It dips under each
             // ring: the rings stay in front.
             Cue.Sound(SPELL_AT, R.raw.kds_charge, 0.65f),
+            // His dark spell (Raphael's sound) lies under the rings while they pile up. It climbs with them, dips under each one, and gives
+            // way when the song enters.
+            Cue.Sound(SPELL_AT, R.raw.kds_dark, 1f),
             // Everything pulls back toward him while the cymbal climbs...
             Cue.Sound(SPELL_END - 3750, R.raw.pro_sfx_cut, 0.8f),
             Cue.Look(SPELL_END - 2300, Cam(0.617f, 0.62f, 1.9f), 2300, Move.IN),
@@ -502,7 +507,7 @@ object KamonScript {
             Cue.Loop(0, "heart", null, fadeMs = 60), Cue.Music(0, R.raw.kds_mus_battle, 0.8f, 500),
             // He fires.
             Cue.Shot(0, "fight_10", Cam(0.17f, 0.22f, 2.6f), Cam(0.52f, 0.5f, 1f), 520, Move.OUT),
-            Cue.Hit(0, R.raw.kds_beam, 1f), Cue.Flash(0, WHITE, 0.95f, 700),
+            Cue.Hit(0, R.raw.kds_beam_cast, 1f), Cue.Flash(0, WHITE, 0.95f, 700),
             Cue.Jolt(0, 26f, 1700, 1300, 255), Cue.Quake(0, 9f),
             Cue.Loop(400, "rumble", R.raw.pro_amb_rumble, 0.6f, 800),
             Cue.Look(600, Cam(0.72f, 0.7f, 1.5f), 1000, Move.IN),
@@ -510,8 +515,11 @@ object KamonScript {
             // her belt (y + 0.5 / zoom stays below 0.65, on every screen shape).
             Cue.Shot(1500, "fight_11", Cam(0.45f, 0.15f, 2.5f), Cam(0.5f, 0.42f, 2.2f), 1900, Move.SOFT, fx = setOf(Fx.GOLD, Fx.HAND)),
             Cue.Shine(1500, 1f, 900), Cue.Quake(1500, 4f, 500), Cue.Flash(1500, GOLD, 0.4f, 700),
-            Cue.Hit(1500, R.raw.sfx_spell, 0.7f, 0.8f), Cue.Loop(1500, "shield", R.raw.kds_shield, 0.35f, 600),
-            Cue.Music(2200, R.raw.kds_mus_battle, 0.72f, 1000))),
+            // "I have a spell cast for her hand risen casting the spell" (Raphael, 2026-12-24). The beam and the song step back for it.
+            Cue.Hit(1350, R.raw.kds_cast, 0.85f), Cue.Loop(1500, "shield", R.raw.kds_shield, 0.35f, 600),
+            Cue.Music(1250, R.raw.kds_mus_battle, 0.5f, 500), Cue.Music(3000, R.raw.kds_mus_battle, 0.72f, 800))
+            // The spell gathers in her hand.
+            + (0 until 9).map { Cue.Jolt(1600 + 130 * it, 0f, 1, 36, 60 + 14 * it) }),
         // Raphael, 2026-12-24: she announces it, "something like: I can reactivate Hizan's magic! One more time!"
         g("Hizan's magic is still in the ground..."),
         g("I can reactivate it!"),
@@ -519,8 +527,10 @@ object KamonScript {
             Cue.Look(0, Cam(0.46f, 0.16f, 2f), 480, Move.OUT),
             Cue.Shot(560, "fight_12", Cam(0.46f, 0.86f, 2.6f), Cam(0.46f, 0.84f, 2.3f), 700, Move.OUT, fx = setOf(Fx.GOLD, Fx.PALM)),
             Cue.Look(1150, Cam(0.53f, 0.58f, 1.06f), 1000, Move.SOFT),
-            Cue.Music(500, R.raw.kds_mus_battle, 0.85f, 400),
-            Cue.Hit(520, R.raw.kds_impact, 1f, 1.1f), Cue.Flash(560, GOLD, 0.8f, 700), Cue.Jolt(560, 22f, 900, 300, 255), Cue.Quake(560, 6f, 200))),
+            // "A clap reverb when she slams her hand paired very shortly after with the elemental spell" (Raphael, 2026-12-24).
+            Cue.Hit(550, R.raw.kds_clap, 1f), Cue.Hit(620, R.raw.kds_elem, 0.85f),
+            Cue.Music(0, R.raw.kds_mus_battle, 0.42f, 450), Cue.Music(1500, R.raw.kds_mus_battle, 0.85f, 900),
+            Cue.Flash(560, GOLD, 0.8f, 700), Cue.Jolt(560, 22f, 900, 300, 255), Cue.Quake(560, 6f, 200), Cue.Jolt(900, 0f, 1, 500, 150))),
         shout("HIZAN! PLEASE! ONE MORE TIME!"),
         // The gold runs into the ground, and the beam arrives.
         PStep.Reel(6200, listOf(
@@ -620,8 +630,10 @@ object KamonScript {
         PStep.Choice("back", listOf("PLEASE COME BACK!")),
         PStep.Look(Cam(0.48f, 0.63f, 1.08f), 700),
         PStep.Hold(PRESS, LIFTED, WOUND_X, WOUND_Y, 4600, press = 3, from = 0.45f, to = 0.72f),
-        PStep.Music(R.raw.pro_music_letter, 0.28f, 1500),
-        PStep.Hold(PRESS, LIFTED, WOUND_X, WOUND_Y, 5000, press = 4, from = 0.72f, to = 1f),
+        // The last press: "you hear the spell being charged again, and the circles piling up again, you just hear their sound" (Raphael,
+        // 2026-12-24). It plays only once, and Dad's music goes down under it.
+        PStep.Music(R.raw.pro_music_letter, 0.15f, 4000),
+        PStep.Hold(PRESS, LIFTED, WOUND_X, WOUND_Y, 6300, press = 4, from = 0.72f, to = 1f, rings = FAR_RINGS),
 
         // ======================================================================== 12. She comes back (10)
         // "Sudden bright green flash burst of light, accelerated heartbeat sound. Healing and lightning magic sound plays. Illustration with
@@ -630,7 +642,7 @@ object KamonScript {
         PStep.Drain(0f, 0),
         PStep.Reel(BURST + 6400, listOf<Cue>(
             // The light has reached her eye: the camera dives into it while the healing sound climbs (it bursts 1.6 s in).
-            Cue.Sound(0, R.raw.kds_heal, 1f), Cue.Music(0, null, fadeMs = 1300),
+            Cue.Sound(0, R.raw.kds_heal, 1f), Cue.Music(0, null, fadeMs = 1300), Cue.Loop(BURST - 200, "dark", null, fadeMs = 250),
             Cue.Look(0, Cam(0.374f, 0.40f, 3f), BURST, Move.IN), Cue.Shine(0, 2.6f, BURST), Cue.Quake(0, 6f, 200),
             // Her arm, from the shoulder to the fingers. Many small ticks in the hand.
             Cue.Shot(BURST, "fight_20", Cam(0.37f, 0.46f, 2.3f), Cam(0.25f, 0.47f, 1.9f), 3800, Move.SOFT, fx = setOf(Fx.GOLD)),
@@ -779,6 +791,9 @@ object KamonScript {
         PStep.Reel(8200, listOf(
             Cue.Shot(0, "fight_29", Cam(0.514f, 0.55f, 1.25f), Cam(0.512f, 0.53f, 1.7f), 6000, Move.LINEAR, fadeMs = 2800),
             Cue.Loop(2500, "wind", null, fadeMs = 2500),
+            // Raphael's "magical dissipating effect", placed here to try it: this line is all there is to remove. It is silent again before
+            // the picture is black.
+            Cue.Sound(150, R.raw.kds_dissipate, 1f),
             Cue.Black(4000, 1f, 1500), Cue.Jolt(5300, 0f, 1, 30, 60))),
         low("It's quiet again."),
 
