@@ -35,24 +35,11 @@ object KamonScript {
     /** How far her house is from Kamon, and the card in the middle of the way: change both together (Raphael hasn't confirmed the hour). */
     private const val WALK = "an hour"
     private const val HALFWAY = "Half an hour later"
-    /** Four soft steps cut from his stair recording (filtered, so the knock is gone): easy to swap, put real ash or snow steps under these names. */
-    private val STEPS = intArrayOf(R.raw.pro_step_1, R.raw.pro_step_2, R.raw.pro_step_3, R.raw.pro_step_4)
-    /** [count] steps in soft ash from [from] ms on, about one every 600 ms. No two are alike: the sample, the level, the pitch and the
-     *  timing change on every step, and a little robe sound falls between some of them. A stand-in until a real recording of steps in ash. */
-    private fun footsteps(from: Int, count: Int): List<Cue> {
-        val rnd = java.util.Random(7L + from)
-        val out = ArrayList<Cue>()
-        var t = from
-        var last = -1
-        repeat(count) { i ->
-            var k = rnd.nextInt(STEPS.size); if (k == last) k = (k + 1) % STEPS.size; last = k
-            val soft = if (i == 0) 0.5f else 1f   // the first one comes in gently, after the picture has gone dark
-            out += Cue.Hit(t, STEPS[k], (0.4f + 0.1f * rnd.nextFloat()) * soft, 0.88f + 0.2f * rnd.nextFloat())
-            if (i % 3 == 1) out += Cue.Hit(t + 250, R.raw.kds_cloth, 0.07f + 0.03f * rnd.nextFloat(), 0.9f + 0.2f * rnd.nextFloat())
-            t += 540 + rnd.nextInt(130)
-        }
-        return out
-    }
+    /** [count] steps of her walk from [from] ms on: his recording of footsteps on a nature trail (Dragon Studio, Pixabay), slowed a little and
+     *  softened on top, played as one stretch so its natural rhythm stays (about 560 ms a step). It fades in softly, once the picture is black,
+     *  and out before the next picture. To swap it, replace res/raw/pro_walk_ash.ogg (6.9 s or longer) with real steps in ash or snow. */
+    private fun footsteps(from: Int, count: Int): List<Cue> =
+        listOf(Cue.Loop(from, "steps", R.raw.pro_walk_ash, 0.7f, 600), Cue.Loop(from + count * 560, "steps", null, fadeMs = 500))
     /** Her arm: the ice hits this long after it starts (its place in kds_ice.ogg), then the arm bursts with the glass. */
     private const val ICE = 1560
     private const val SHATTER = 2120
@@ -248,7 +235,7 @@ object KamonScript {
         PStep.Mark("The long walk"),
         PStep.Loop("tick", null, fadeMs = 2500),
         PStep.Loop("wind", R.raw.pro_amb_wind, WIND * 1.4f, 3000),
-        PStep.Reel(4600, listOf(Cue.Black(0, 1f, 900)) + footsteps(1300, 6), bars = false),
+        PStep.Reel(4600, listOf(Cue.Black(0, 1f, 900)) + footsteps(1300, 5), bars = false),
         // RAPHAEL's two slides, as he sent them. The first starts on Kamon, tiny at the end of the road, and opens until Gogo is in it.
         PStep.Bg("kamon_07", fadeMs = 0, ash = true, cam = Cam(0.18f, 0.2f, 2.6f)),
         PStep.Reel(1800, listOf(Cue.Black(0, 0f, 1500)), bars = false),
@@ -264,10 +251,10 @@ object KamonScript {
         PStep.Choice("carry", listOf("Did he believe you?", "Can I pretend to be asleep too?")),
         PStep.If("carry", 0, g("Never. He carried me anyway.")),
         PStep.If("carry", 1, g("Only if I get to go first.")),
-        PStep.Reel(5000, listOf(Cue.Black(0, 1f, 1400)) + footsteps(900, 7), bars = false),
+        PStep.Reel(5000, listOf(Cue.Black(0, 1f, 1400)) + footsteps(900, 6), bars = false),
         // The second slide: from her boots up to her face. She is close to home now, and worried.
         PStep.Bg("kamon_08", fadeMs = 0, ash = true, cam = Cam(0.5f, 0.8f, 1.9f)),
-        PStep.Reel(5200, listOf(Cue.Black(0, 0f, 1500), Cue.Look(600, Cam(0.5f, 0.3f, 1.5f), 4600, Move.SOFT)) + footsteps(300, 8), bars = false),
+        PStep.Reel(5200, listOf(Cue.Black(0, 0f, 1500), Cue.Look(600, Cam(0.5f, 0.3f, 1.5f), 4600, Move.SOFT)) + footsteps(300, 7), bars = false),
         n("Gogo hasn't said anything for a long time. There's only the wind, and her boots in the ash."),
         PStep.Look(Cam(0.5f, 0.38f, 1.15f), 9000),
         PStep.Choice("silence", listOf("What are you thinking about?", "Are you all right?")),
