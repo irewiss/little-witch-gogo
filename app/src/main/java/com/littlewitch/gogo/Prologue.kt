@@ -20,6 +20,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -46,6 +47,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -89,7 +91,10 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -219,7 +224,7 @@ private class ProAudio(private val ctx: Context, private val scope: CoroutineSco
         listOf(R.raw.pro_sfx_stairs, R.raw.pro_sfx_door, R.raw.pro_sfx_shutter, R.raw.pro_sfx_paper_grab,
             R.raw.pro_sfx_page, R.raw.pro_sfx_glass, R.raw.pro_sfx_breath, R.raw.pro_sfx_buzz_a, R.raw.pro_sfx_buzz_b, R.raw.pro_sfx_whoosh,
             R.raw.kds_teleport, R.raw.kds_land, R.raw.kds_mat, R.raw.kds_wing, R.raw.kds_scrape, R.raw.kds_eye, R.raw.kds_roar, R.raw.kds_roof,
-            R.raw.kds_whip, R.raw.kds_impact, R.raw.kds_ring, R.raw.kds_beam)
+            R.raw.kds_whip, R.raw.kds_impact, R.raw.kds_ring, R.raw.kds_beam, R.raw.kds_heart, R.raw.kds_shield_cast)
             .forEach { ids[it] = pool.load(ctx.applicationContext, it, 1) }
     }
 
@@ -300,11 +305,28 @@ private class ProAudio(private val ctx: Context, private val scope: CoroutineSco
 /** A stronger buzz than a UI haptic, for the eruption ([amp] 1..255). Needs the VIBRATE permission (no prompt). */
 private fun buzz(ctx: Context, ms: Long, amp: Int) {
     runCatching {
-        val v: Vibrator = if (Build.VERSION.SDK_INT >= 31) ctx.getSystemService(VibratorManager::class.java).defaultVibrator
-        else ctx.getSystemService(Vibrator::class.java)
+        val v = vibrator(ctx)
         v.vibrate(VibrationEffect.createOneShot(ms, if (v.hasAmplitudeControl()) amp.coerceIn(1, 255) else VibrationEffect.DEFAULT_AMPLITUDE))
     }
 }
+
+private fun vibrator(ctx: Context): Vibrator = if (Build.VERSION.SDK_INT >= 31) ctx.getSystemService(VibratorManager::class.java).defaultVibrator
+    else ctx.getSystemService(Vibrator::class.java)
+
+/** One heartbeat in the hand, in time with kds_heart (the second beat comes 250 ms after the first). [low]: a rumble that fills the
+ *  [rest] ms that follow, so that the phone never stops shaking (0 = nothing). A stronger beat is also a longer one: some phones can't
+ *  change their strength. */
+private fun buzzHeart(ctx: Context, amp: Int, low: Int = 0, rest: Long = 0) {
+    runCatching {
+        val v = vibrator(ctx); val a = amp.coerceIn(1, 255); val more = (a - 130).coerceAtLeast(0) / 3L
+        val ms = longArrayOf(90 + more, 160 - more, 110 + more) + (if (low > 0 && rest > more) longArrayOf(rest - more) else longArrayOf())
+        val amps = intArrayOf(a, low, a * 4 / 5) + (if (low > 0 && rest > more) intArrayOf(low) else intArrayOf())
+        // A phone that can't change its strength keeps the rhythm: on, off, on.
+        v.vibrate(if (v.hasAmplitudeControl()) VibrationEffect.createWaveform(ms, amps, -1) else VibrationEffect.createWaveform(longArrayOf(0) + ms.copyOf(3), -1))
+    }
+}
+
+private fun stopBuzz(ctx: Context) { runCatching { vibrator(ctx).cancel() } }
 
 // ------------------------------------------------------------------------------------------------ Images
 
@@ -365,17 +387,17 @@ internal fun parseItalics(s: String): Pair<String, List<Span>> {
 }
 
 /** A line for the Log with its styling kept: "\u0002" says it is marked up, "\u0001" italic all through (narration, thoughts),
- *  "\u0003" a thought's lavender. [DialogueLog] draws it with the same [typed] the dialogue box uses, so the two always match. */
+ *  "\u0003" a thought's lavender, "\u0004" the signs of her trance. [DialogueLog] draws it with the same [typed] the dialogue box uses, so the two always match. */
 internal fun logMarkup(s: PStep.Say, raw: String): String =
-    "\u0002" + (if (s.who == null || s.thought) "\u0001" else "") + (if (s.thought) "\u0003" else "") + raw
+    "\u0002" + (if (s.who == null || s.thought) "\u0001" else "") + (if (s.thought) "\u0003" else "") + (if (s.rune) "\u0004" else "") + raw
 
-internal fun typed(plain: String, spans: List<Span>, shown: Int): AnnotatedString = buildAnnotatedString {
+internal fun typed(plain: String, spans: List<Span>, shown: Int, glow: Boolean = false): AnnotatedString = buildAnnotatedString {
     append(plain)
     spans.forEach {
         addStyle(if (it.emph) SpanStyle(fontStyle = FontStyle.Italic, fontWeight = FontWeight.Bold, color = ProTurquoise)
             else SpanStyle(fontStyle = FontStyle.Italic), it.range.first, it.range.last + 1)
     }
-    if (shown < plain.length) addStyle(SpanStyle(color = Color.Transparent), shown, plain.length)
+    if (shown < plain.length) addStyle(if (glow) SpanStyle(color = Color.Transparent, shadow = Shadow(Color.Transparent)) else SpanStyle(color = Color.Transparent), shown, plain.length)
 }
 
 // ------------------------------------------------------------------------------------------------ Screen
@@ -444,6 +466,13 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
     var blackJob by remember { mutableStateOf<Job?>(null) }
     val pictures = remember { LinkedHashMap<String, List<ImageBitmap>>() }  // decoded ahead, so a cut never waits
     var starsOpen by remember { mutableStateOf(false) }
+    // ---- [PStep.Hold]: the finger on the wound, how much of her life is back (0..1), and the colour that comes back with it.
+    var holding by remember { mutableStateOf(false) }
+    var heldOnce by remember { mutableStateOf(false) }
+    var held by remember { mutableFloatStateOf(0f) }
+    var revived by remember { mutableFloatStateOf(0f) }
+    var pressAt by remember { mutableLongStateOf(0L) }  // when this press was asked for
+    var fading by remember { mutableStateOf<Job?>(null) }  // the light going down between two presses
 
     // ---- Script state.
     var stop by remember { mutableStateOf<PStep?>(null) }
@@ -569,6 +598,68 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
             while (i < cues.size && cues[i].at <= t) cue(cues[i++])
             if (t >= r.ms) break
             withFrameMillis { }
+        }
+    }
+
+    /** The light and the colours that [life] gives back: all of them under the finger ([grip] 1), a faint rest without it. */
+    fun lifeLight(life: Float, grip: Float) { shine = Ramp.still(life * (0.3f + 0.7f * grip)); revived = life * (0.45f + 0.55f * grip) }
+
+    /**
+     * The player presses on the wound ([PStep.Hold]), four times, each stronger than the last (see [PRESSES]):
+     * 1. nothing answers: small dry ticks under the finger;
+     * 2. her heart starts, and stops when the press ends;
+     * 3. it beats faster, with a green light on every beat, and the phone shakes between two beats;
+     * 4. faster still, and the reverse cymbal climbs to the burst of light that follows.
+     * A lifted finger stops her heart and dims the light. The time already done is kept, except the climb, which starts again.
+     */
+    suspend fun hold(s: PStep.Hold) {
+        val p = PRESSES[(s.press - 1).coerceIn(PRESSES.indices)]
+        val climb = 2150f  // the swell of pro_sfx_cut peaks 3.75 s in: 1.6 s after the press, on the burst
+        var done = 0f; var grip = 0f; var last = now; var nextTick = 0L; var nextBeat = 0L; var climbing = false
+        fading?.cancel()
+        heldOnce = false; held = s.from; pressAt = now; rings.clear()
+        if (s.press == 1) { revived = 0f; shine = Ramp.still(0f) }
+        audio.set("hold", R.raw.kds_shield, 0f, 60)
+        var was = false
+        while (done < s.ms) {
+            withFrameMillis { }
+            val t = now; val dt = (t - last).toFloat(); last = t
+            if (holding != was) {
+                was = holding
+                if (holding) {
+                    heldOnce = true; buzz(ctx, 90, p.amp0.coerceAtLeast(170)); shakeNow(with(density) { p.shake.dp.toPx() }, 260)
+                    nextTick = t + 260; nextBeat = t + 420; quake = quake.to(p.quake, t, s.ms)
+                } else {
+                    stopBuzz(ctx); quake = quake.to(0f, t, 300); rings.clear()  // no beat any more: the circle blinks by itself again
+                    if (climbing) { climbing = false; audio.set("rise", null, fadeMs = 250); done = s.ms - climb }
+                }
+            }
+            if (holding) done += dt
+            grip = (grip + (if (holding) dt / 400f else -dt / 700f)).coerceIn(0f, 1f)
+            val f = (done / s.ms).coerceIn(0f, 1f); held = s.from + (s.to - s.from) * f
+            lifeLight(held, grip)
+            audio.now("hold", 0.5f * held * grip)
+            if (!holding) continue
+            if (s.last && !climbing && s.ms - done <= climb) { climbing = true; audio.set("rise", R.raw.pro_sfx_cut, 0.45f, 40, loop = false) }
+            if (p.every0 == 0L) {
+                if (t >= nextTick) { buzz(ctx, 30, (p.amp0 + (p.amp1 - p.amp0) * f).roundToInt()); nextTick = t + 240 }
+            } else if (t >= nextBeat) {
+                val every = (p.every0 + (p.every1 - p.every0) * f).toLong()
+                nextBeat = t + every
+                rings.add(t)
+                audio.sfx(R.raw.kds_heart, p.vol, 1f)
+                buzzHeart(ctx, (p.amp0 + (p.amp1 - p.amp0) * f).roundToInt(), low = p.low, rest = every - 360)
+                shakeNow(with(density) { p.shake.dp.toPx() }, 280)
+                if (p.flash > 0f) light = Light(LifeGreen, p.flash, t, 420)
+            }
+        }
+        rings.clear(); stopBuzz(ctx); audio.set("hold", null, fadeMs = 150)
+        if (s.last) { drain.snapTo(0f); revived = 0f; shine = Ramp.still(1f) }
+        else {
+            // Her heart stops with the press, and most of the light goes.
+            buzz(ctx, 140, 230); quake = quake.to(0f, now, 300)
+            val g0 = grip; val t0 = now
+            fading = scope.launch { while (now - t0 < 900) { withFrameMillis { }; lifeLight(s.to, g0 * (1f - (now - t0) / 900f).coerceAtLeast(0f)) } }
         }
     }
 
@@ -727,7 +818,9 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
         jumpTo = -1
         stop = null; skipping = false; glass = null; flashA = 0f; panning = false; blackTo(0f, 0)
         quake = Ramp.still(0f); red = Ramp.still(0f); shine = Ramp.still(0f); bars = Ramp.still(0f); blaze = Ramp.still(0f); flood = Ramp.still(0f)
-        light = null; rings.clear(); starsOpen = false
+        light = null; rings.clear(); starsOpen = false; holding = false; fading?.cancel(); revived = 0f
+        var life = 0f
+        var under: PStep.Say? = null  // the line that led to the answers at [start]
         // Rebuild the picture and the sound from every state step before [start] (resume, or a rollback).
         var music: PStep.Music? = null
         val loops = LinkedHashMap<String, PStep.Loop>()
@@ -742,7 +835,8 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                 is PStep.Quake -> quake = Ramp.still(s.to)
                 is PStep.Shine -> shine = Ramp.still(s.to)
                 is PStep.FadeIn -> blk = 0f
-                is PStep.Reel -> for (c in s.cues.sortedBy { it.at }) when (c) {
+                is PStep.Mark -> under = null
+                is PStep.Reel -> { under = null; for (c in s.cues.sortedBy { it.at }) when (c) {
                     is Cue.Shot -> { lastBg = PStep.Bg(c.img, fx = c.fx, cam = c.to); exited = false; cam = c.to }
                     is Cue.Look -> cam = c.to
                     is Cue.Music -> music = PStep.Music(if (c.loop) c.res else null, c.vol)
@@ -753,12 +847,13 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                     is Cue.Shine -> shine = Ramp.still(c.to)
                     is Cue.Black -> blk = c.to
                     else -> {}
-                }
+                } }
+                is PStep.Hold -> if (s.last) { dr = 0f; life = 0f; shine = Ramp.still(1f) } else life = s.to
                 is PStep.Music -> music = s
                 is PStep.Loop -> loops[s.key] = s
                 is PStep.Stage -> { l = s.left; r = s.right }
                 is PStep.Drain -> dr = s.to
-                is PStep.Say -> if (s.face != null) { if (s.who == "Gogo") l = s.face else r = s.face }
+                is PStep.Say -> { under = s; if (s.face != null) { if (s.who == "Gogo") l = s.face else r = s.face } }
                 is PStep.Exit -> { l = null; exited = true }
                 // The eruption ends in silence and black (breakdown()); the cold open's glitch fades its music out.
                 is PStep.Breakdown -> { l = null; r = null; dr = 0f; music = null; loops.clear(); blk = 1f }
@@ -768,6 +863,8 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
         }
         if (start > 0) {
             drain.snapTo(dr)
+            if (life > 0f) lifeLight(life, 0f)
+            lastSay = under
             val lb = lastBg
             if (lb != null) { setBg(lb, true); if (exited) dim.snapTo(0f) }
             cam?.let { look(it, 0, Move.SOFT) }
@@ -846,6 +943,11 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                     bars = bars.to(0f, now, 350)
                     Prologue.saveAt(ctx, story.key, i); drainTaps(); stop = s; go.receive(); stop = null
                 }
+                is PStep.Hold -> {
+                    skipping = false; speaker = null
+                    bars = bars.to(0f, now, 350)
+                    Prologue.saveAt(ctx, story.key, i); stop = s; hold(s); stop = null
+                }
                 is PStep.Ask -> {
                     // The question menu: each answer plays like a line, then the menu comes back without that question.
                     skipping = false
@@ -884,7 +986,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
             when (Prologue.resolve(ctx, story.key, script[j])) {
                 is PStep.Say, is PStep.Letter -> return j
                 is PStep.Runes, is PStep.Search, is PStep.Give, is PStep.Name, is PStep.Choice, is PStep.Ask, is PStep.Exit, is PStep.Breakdown, is PStep.Cinematic, is PStep.Circle,
-                is PStep.Touch, is PStep.Stars, is PStep.Reel -> return -1
+                is PStep.Touch, is PStep.Hold, is PStep.Stars, is PStep.Reel -> return -1
                 else -> j--
             }
         }
@@ -909,7 +1011,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
     LaunchedEffect(curSay) {
         val p = sayParsed ?: return@LaunchedEffect
         if (curSay?.loud == true) return@LaunchedEffect
-        val ms = when (speed) { 0 -> 48L; 2 -> 12L; else -> 28L } * (if (curSay?.quiet == true) 3 else 1)
+        val ms = when (speed) { 0 -> 48L; 2 -> 12L; else -> 28L } * (if (curSay?.quiet == true) 3 else if (curSay?.rune == true) 2 else 1)
         // Raphael's pencil scratch while the text writes itself: higher and quicker for Gogo, lower for the others.
         val blip = when (curSay?.who) { null -> R.raw.pro_blip_narr; "Gogo" -> R.raw.pro_blip_gogo; else -> R.raw.pro_blip_other }
         if (!skipping) audio.set("blip", blip, 0.21f, 60, anyStart = true)
@@ -918,6 +1020,8 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                 // A short breath before an emphasised word.
                 if (p.second.any { it.emph && it.range.first == shown }) delay(450)
                 delay(ms); shown++
+                // Each sign of her trance taps in the hand as it appears.
+                if (curSay?.rune == true && p.first[shown - 1].isLetter()) view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                 // A rest after "..." on lines that ask for it (Say.beats).
                 if (curSay?.beats == true && !skipping && shown >= 3 && p.first.substring(shown - 3, shown) == "..." && p.first.getOrNull(shown) != '.') delay(550)
             }
@@ -970,7 +1074,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
             scaleX = grow; scaleY = grow
         }) {
             @Suppress("UNUSED_VARIABLE") val tick = now
-            val filter = redden(filterFor(drain.value, dim.value), red.at(now))
+            val filter = redden(filterFor(drain.value * (1f - revived), dim.value), red.at(now))
             fun solid(name: String, a: Float) { if (name == "white") drawRect(Color.White, alpha = a) }
             val pc = prevCamera; val cc = camera
             val prevFilter = filterFor(drain.value, if (prevName == "bg_bakery") dim.value else 0f)
@@ -1078,6 +1182,13 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                     if (st != null) { audio.sfx(R.raw.sfx_found, 0.5f); starsOpen = true } else advance()
                 }
             }
+            is PStep.Hold -> {
+                val h = stop as PStep.Hold
+                HoldPoint(if (heldOnce && !holding) h.again else h.prompt, now, pressAt, held, rings.lastOrNull(), holding, target = { w, hh ->
+                    val img = bg.firstOrNull(); val c = camera
+                    if (img == null || c == null) Offset(w * h.x, hh * h.y) else camPoint(c.alive(now), img.width.toFloat(), img.height.toFloat(), w, hh, h.x, h.y)
+                }) { holding = it }
+            }
             else -> {}
         }
         if (curLetter != null && !hidden) LetterPage(curLetter) { letterReady = true }
@@ -1107,9 +1218,11 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                 if (dSay != null && dParsed != null) {
                     Column(Modifier.fillMaxWidth().heightIn(min = 132.dp).kitDialogBox(fill = 0.75f).padding(start = 40.dp, end = 40.dp, top = 24.dp, bottom = 18.dp)) {
                         Box(Modifier.fillMaxWidth()) {
-                            Text(typed(dParsed.first, dParsed.second, if (curSay != null) shown else dParsed.first.length), color = if (dSay.thought) Color(0xFFD9C8F2) else Kit.Cream, fontFamily = Cormorant,
-                                fontWeight = if (dSay.loud) FontWeight.Bold else FontWeight.SemiBold,
+                            Text(typed(dParsed.first, dParsed.second, if (curSay != null) shown else dParsed.first.length, dSay.rune), color = if (dSay.rune) TranceRunes.Ink else if (dSay.thought) Color(0xFFD9C8F2) else Kit.Cream,
+                                fontFamily = if (dSay.rune) TranceRunes.Signs else Cormorant,
+                                fontWeight = if (dSay.rune) FontWeight.Normal else if (dSay.loud) FontWeight.Bold else FontWeight.SemiBold,
                                 fontSize = tsp(if (dSay.loud) 30 else if (dSay.quiet) 18 else 22), lineHeight = tsp(if (dSay.loud) 34 else if (dSay.quiet) 23 else 27),
+                                style = if (dSay.rune) LocalTextStyle.current.copy(shadow = TranceRunes.Glow) else LocalTextStyle.current,
                                 // Narration and Gogo's thoughts are in italics; spoken lines are upright.
                                 fontStyle = if (dSay.who == null || dSay.thought) FontStyle.Italic else FontStyle.Normal,
                                 modifier = Modifier.padding(end = 22.dp))
@@ -1127,6 +1240,8 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                 Prologue.setChoice(ctx, story.key, c.id, k)
                 log.add(true to c.options[k])
                 Sfx.play(R.raw.sfx_page1, 0.5f * audio.soundK); view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
+                // An answer in capitals is shouted: the screen feels it, as it does when Gogo shouts.
+                if (c.options[k].any { it.isLetter() } && c.options[k].none { it.isLowerCase() }) { shakeNow(with(density) { 8.dp.toPx() }, 400); buzz(ctx, 90, 220) }
                 advance()
             }
         }
@@ -1262,6 +1377,78 @@ private fun TouchPoint(prompt: String, now: Long, wholeBody: Boolean, target: (F
             }
         }) { drawTouchRing(target(size.width, size.height), 34.dp.toPx(), now) }
         Prompt(prompt, Modifier.align(Alignment.TopCenter))
+    }
+}
+
+/** The light of her green eye, on the beats of her heart. */
+private val LifeGreen = Color(0xFF6CFFC0)
+private val WoundRed = Color(0xFFFF1E2D)
+
+/** What one press on the wound does: the time between two heartbeats and their strength in the hand, at its start and at its end
+ *  ([every0] = 0: no heart yet, only ticks), the rumble between them ([low]), the sound of the heart, how much the picture jumps and
+ *  shakes, and the green light on each beat. */
+private class Press(val every0: Long, val every1: Long, val amp0: Int, val amp1: Int, val low: Int, val vol: Float, val shake: Float, val quake: Float, val flash: Float)
+/** The beats never come faster than 440 ms: their light has to stay well under 3 flashes a second. */
+private val PRESSES = listOf(
+    Press(0, 0, 70, 115, 0, 0f, 1.5f, 0f, 0f),
+    Press(1150, 900, 135, 180, 0, 0.7f, 2.5f, 0f, 0f),
+    Press(800, 620, 190, 235, 60, 0.85f, 5f, 2f, 0.38f),
+    Press(540, 440, 240, 255, 130, 1f, 9f, 6f, 0.5f))
+
+/** The wound to press on (Raphael: "bright red blinking circle with red light aura into the illustration"). The circle and its light turn
+ *  green as her life comes back ([life] 0..1), and blink with her heart ([beat] = its last beat) once it beats. The prompt stays while the
+ *  finger is there, and jumps out again at each new press ([since]). The finger has to land on the point, then it may slide anywhere. */
+@Composable
+private fun HoldPoint(prompt: String, now: Long, since: Long, life: Float, beat: Long?, holding: Boolean, target: (Float, Float) -> Offset, onHold: (Boolean) -> Unit) {
+    val at = rememberUpdatedState(target)
+    val hold = rememberUpdatedState(onHold)
+    val on = remember { Animatable(0f) }
+    LaunchedEffect(holding) { on.animateTo(if (holding) 1f else 0f, tween(if (holding) 300 else 250)) }
+    // On for the first half of 0.9 s, then off: once a second. With a heartbeat, one blink for each beat.
+    val blink = if (beat != null) (1f - (now - beat) / 420f).coerceIn(0f, 1f) else { val p = ((now - since) % 900L) / 900f; ((0.62f - p) / 0.12f).coerceIn(0f, 1f) }
+    val green = ((life - 0.45f) / 0.08f).coerceIn(0f, 1f)
+    val color = lerp(WoundRed, LifeGreen, green)
+    Box(Modifier.fillMaxSize()) {
+        Canvas(Modifier.fillMaxSize().pointerInput(Unit) {
+            awaitEachGesture {
+                var down = false
+                try {
+                    do {
+                        val ev = awaitPointerEvent()
+                        val c = at.value(size.width.toFloat(), size.height.toFloat())
+                        if (!down && ev.changes.any { it.pressed && (it.position - c).getDistance() < 110.dp.toPx() }) { down = true; hold.value(true) }
+                        ev.changes.forEach { it.consume() }
+                    } while (ev.changes.any { it.pressed })
+                } finally { if (down) hold.value(false) }
+            }
+        }) {
+            val c = target(size.width, size.height); val k = on.value
+            fun stroke(w: Float) = androidx.compose.ui.graphics.drawscope.Stroke(w, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+            fun aura(r: Float, a: Float) = drawCircle(Brush.radialGradient(0f to color.copy(alpha = a), 0.4f to color.copy(alpha = 0.42f * a), 1f to color.copy(alpha = 0f), center = c, radius = r), r, c, blendMode = BlendMode.Screen)
+            // The light on the picture: wide and soft, then strong around the wound.
+            aura(size.height * (0.95f + 0.25f * k), 0.30f + 0.28f * blink)
+            aura(size.height * 0.36f, 0.25f + 0.45f * blink)
+            val r = 46.dp.toPx() * (1f + 0.3f * k + 0.06f * blink)
+            // A wave that leaves the circle while nobody presses: this is where the finger goes.
+            if (k < 1f) { val p = ((now - since) % 900L) / 900f; drawCircle(color.copy(alpha = 0.75f * (1f - p) * (1f - k)), r * (1f + 0.75f * p), c, style = stroke(4.dp.toPx())) }
+            drawCircle(Color.Black.copy(alpha = 0.5f), r, c, style = stroke(13.dp.toPx()))
+            drawCircle(color.copy(alpha = 0.25f + 0.35f * blink), r, c, style = stroke(20.dp.toPx()), blendMode = BlendMode.Screen)
+            drawCircle(color.copy(alpha = 0.22f + 0.78f * blink), r, c, style = stroke(7.dp.toPx()))
+            // Her life so far, around the finger: wide enough to be seen past a thumb.
+            if (life > 0f) {
+                val o = r + 12.dp.toPx(); val box = Size(o * 2, o * 2); val corner = Offset(c.x - o, c.y - o)
+                drawArc(Color.Black.copy(alpha = 0.45f), -90f, 360f, false, corner, box, style = stroke(8.dp.toPx()))
+                drawArc(LifeGreen.copy(alpha = 0.4f), -90f, 360f * life, false, corner, box, style = stroke(9.dp.toPx()))
+                drawArc(LifeGreen, -90f, 360f * life, false, corner, box, style = stroke(4.dp.toPx()))
+            }
+        }
+        val pop = 1f + 0.35f * (1f - ((now - since) / 380f).coerceIn(0f, 1f)).let { it * it }
+        // In the corner: her eyes stay in sight on the widest phones, they are what changes.
+        Box(Modifier.align(Alignment.TopEnd).safe().padding(top = 16.dp, end = 18.dp).graphicsLayer { transformOrigin = TransformOrigin(1f, 0f); scaleX = pop; scaleY = pop; alpha = 1f - 0.2f * on.value }
+            .clip(RoundedCornerShape(16.dp)).background(KitInk).border(2.dp, color.copy(alpha = 0.35f + 0.65f * blink), RoundedCornerShape(16.dp))
+            .padding(horizontal = 22.dp, vertical = 9.dp)) {
+            Text(prompt, color = Color.White, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(27), textAlign = TextAlign.Center)
+        }
     }
 }
 

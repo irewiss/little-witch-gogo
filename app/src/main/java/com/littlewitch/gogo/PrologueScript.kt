@@ -50,7 +50,8 @@ sealed class PStep {
      *  text that writes itself slowly). */
     data class Say(val who: String?, val text: String, val face: String? = null, val loud: Boolean = false,
                    val flash: Boolean = false, val thought: Boolean = false, val quiet: Boolean = false,
-                   /** The text rests for half a second at each "..." instead of typing straight through. */ val beats: Boolean = false) : PStep()
+                   /** The text rests for half a second at each "..." instead of typing straight through. */ val beats: Boolean = false,
+                   /** Gogo speaks the language of her trance: drawn in signs nobody can read ([TranceRunes]). */ val rune: Boolean = false) : PStep()
     /** The player picks one answer (saved under [id]); the answer is the player's own words, shown in the log. */
     data class Choice(val id: String, val options: List<String>) : PStep()
     /** A locked cinematic: the close-up glitches, softly at first, as the Red Crystal's rumble takes over the music. */
@@ -78,6 +79,12 @@ sealed class PStep {
     data object Name : PStep()
     /** The player touches a point of the painting ([x], [y] in 0..1), or Gogo herself ([gogo]): prompt and pulsing pointer. */
     data class Touch(val prompt: String, val x: Float = 0.5f, val y: Float = 0.5f, val gogo: Boolean = false) : PStep()
+    /** The player presses on a point of the painting for [ms] in all. Bringing her back takes several presses: [press] is the number of
+     *  this one (1 to 4), and [from], [to] say how much of her life it gives back (0 to 1; the one that ends at 1 is the last).
+     *  The vibrations, the heartbeats and the light grow with it ([Fx.WOUND] draws the light). A lifted finger loses nothing but the
+     *  last seconds of the last press, and [again] takes the place of [prompt]. */
+    data class Hold(val prompt: String, val again: String, val x: Float, val y: Float, val ms: Int,
+                    val press: Int, val from: Float, val to: Float) : PStep() { val last get() = to >= 1f }
     /** A magic circle in the painting: [Touch] it, then the constellation of [place] opens. */
     data class Stars(val place: String, val prompt: String, val x: Float, val y: Float,
                      /** Forces a puzzle level (0-based) instead of the place's own; the prologue's circle is level 1. */ val signal: Int? = null,
@@ -115,6 +122,7 @@ enum class Fx {
     /** The dome over the house (fight_14); each [Cue.Ring] cracks it. */ DOME,
     /** The pieces of the dome in her arm: seen from the front (fight_15). */ ARM_FRONT,
     /** The same, seen from behind (fight_16 and fight_17). */ ARM_BACK,
+    /** The light grows from the wound to her green eye, and beats with her heart (fight_19, driven by [PStep.Hold]). */ WOUND,
 }
 
 /** One thing that happens in a [PStep.Reel], [at] ms after it starts. */
