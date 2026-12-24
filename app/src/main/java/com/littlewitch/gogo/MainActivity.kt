@@ -71,7 +71,7 @@ class MainActivity : ComponentActivity() {
             }
             Dev.Jump.Ash -> { devFrom.intValue = -1; Prologue.up.value = false; Prologue.finish(this); startAsh() }
             // Kamon and Mouhtsue restored (every circle awake and clean): the towns around them open when the game starts.
-            Dev.Jump.Towns -> {
+            Dev.Jump.Towns, Dev.Jump.AllTowns -> {
                 devFrom.intValue = -1; Prologue.up.value = false
                 Prologue.finish(this)
                 Save(this).apply {
@@ -82,6 +82,7 @@ class MainActivity : ComponentActivity() {
                     Clean.setAny(this)
                     if (points < World.MOUHTSUE.reachAt) points = World.MOUHTSUE.reachAt
                     scene = Places.GROVE.id
+                    if (j == Dev.Jump.AllTowns) World.locations.forEach { openScene(it.scenes.first().place.id) }
                 }
                 gameKey.intValue++
             }
