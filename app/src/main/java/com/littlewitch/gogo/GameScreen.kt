@@ -209,6 +209,10 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
     /** The lesson on screen still has lines to read: Gogo waits before she studies, so she does not flick between
      *  studying and waving at every tap (review 2026-12-16). Once its objective shows, she may study underneath. */
     var lessonReading by remember { mutableStateOf(false) }
+    /** I1 (2026-12-24, transitions review): the card "That evening, at the Atelier" before Gogo's first lines in the game. */
+    var bridgeCard by remember { mutableStateOf(false) }
+    /** I4: Study was already open when the game opened, so its lesson may come anywhere (otherwise it waits for a new town). */
+    val studyOpenAtLaunch = remember { save.studyOpen }
     /** The first-use lesson on screen now, if any: it stays up if a Study starts under it. */
     var lessonOn by remember { mutableStateOf<String?>(null) }
     /** Gogo is teleporting: nothing else may start (no auto-Study) until she has arrived (Raphael, 2026-12-15). */
@@ -505,6 +509,9 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             play(Anim.WAVE)
             say("intro") { save.tutorial = Tutorial.RUNES; changed() }
         }
+        // I1: the first time the game opens after the story, Gogo is home for the evening and on screen, and she says why
+        // the circle sleeps again before its lesson. Once per save (an old save on this step sees it once too).
+        if (save.tutorial == Tutorial.RUNES && !save.circleDone(Places.ATELIER.id) && !gSeen("bridge")) bridgeCard = true
     }
 
     // ---- Crystals in this Scene.
@@ -617,7 +624,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
     // Gogo (and Pouic) step out of view while a magic circle is spotlit: the veil's oval would cut through them
     // (Raphael, 2026-12-16, Lantern Grove). Every circle spotlight: the tutorial's runes lesson and the Scene lesson.
     // She comes back to cast the spell once the runes are drawn. Hidden, she cannot be tapped either.
-    val gogoHidden = (save.tutorial == Tutorial.RUNES && placing && !runeGame && !casting) || lessonOn == "scene"
+    val gogoHidden = (save.tutorial == Tutorial.RUNES && placing && !runeGame && !casting && gSeen("bridge") && !bridgeCard) || lessonOn == "scene"
 
     /** Places Gogo has been to (the Atelier always): the first visit shows the place's name card. */
     fun visited(id: String) = id == Places.ATELIER.id || save.p.getBoolean("visit_$id", false)
@@ -715,6 +722,8 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                     val names = towns.map { "**${it.name}**" }.let { n -> n.dropLast(1).joinToString(", ") + " and " + n.last() }
                     endRestore()
                     toast = "New **ley lines**! $names are open."
+                    // I4 (2026-12-24): after Kamon, the map asks which town first; the Study lesson waits for a new town.
+                    if (sd.place.id == World.HOME.scenes.last().place.id) save.p.edit().putBoolean("pickTown", true).apply()
                     panel = "map"
                 }
                 else {
@@ -1097,7 +1106,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                     if (placing) {
                         // Awake: the next action, pointing at the glowing circle (the chip itself works too).
                         Text(rich("The **magic circle** is awake!", Kit.Cream), fontSize = 15.sp)
-                        Text(rich("→ Tap it to draw its runes.", Kit.Cream), fontSize = 15.sp)
+                        Text(rich("→ Tap it to draw its constellation.", Kit.Cream), fontSize = 15.sp)
                     } else {
                         val min = ((left + rate * mult - 1) / (rate * mult)).coerceAtLeast(if (left > 0) 1 else 0)
                         // A walk under 100 steps does not count yet (it waits for more), so never ask for less.
@@ -1187,7 +1196,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         // During the tutorial Study, the explanation sits inside the Study panel (no window on top of it).
         val tutText = if ((tut == Tutorial.STUDY || tut == Tutorial.STUDY2) && studying) null else Tutorial.text(tut)
         val tutShow = tutText != null && free && !searching && !((tut == Tutorial.STUDY || tut == Tutorial.STUDY2) && study.state != Study.State.NONE && !studying) &&
-            !(tut == Tutorial.RUNES && !placing) && !puzzleOn && !casting
+            !(tut == Tutorial.RUNES && !placing) && !puzzleOn && !casting && !(tut == Tutorial.RUNES && (bridgeCard || !gSeen("bridge")))
         if (tutShow && tutText != null) {
             // LAYOUT RULE (Raphael, 2026-12-15: windows must never overlap). Tutorial windows sit in a top corner,
             // sized to their text. The bottom of the screen (Search button, magic circle, Study panel, Ley bar,
@@ -1280,6 +1289,10 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             // Where a Study wakes a sleeping circle: here, else the first one in story order; none when all are awake.
             val studyAt = place.takeIf { save.needsCharge(it.id) } ?: World.allScenes.firstOrNull { save.needsCharge(it.place.id) }?.place
             val studyHere = studyAt == null || studyAt.id == place.id
+            val inKamon = World.HOME.scenes.any { it.place.id == place.id }
+            // I3: the place where the last tour lesson opened. A lesson already on screen stays (it is lessonOn).
+            val tourAt = save.p.getString("lessonAt", null)
+            val tourOk = { id: String -> tourAt != place.id || lessonOn == id }
             val lessons = listOf(
                 GL("scene", Tutorial.sceneLines(place, needMin, needSteps), if (showScene) circleHole else null, Alignment.TopStart, oval = true, handsOff = true),
                 // Three lines (review 2026-12-16). The objective names the lit sign; the Map then opens on that town's
@@ -1288,7 +1301,9 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                     "→ Tap the **${place.name.removePrefix("The ")}** sign to open the Map."),
                     if (stayTo != null && stayTo.id != place.id && !gSeen("stay") && !decorate && !menuOpen) pad(guideSpots["plaque"]) else null, Alignment.TopStart),
                 // The Study lesson: the tea break once Kamon is restored. The Study button is lit; tapping it opens the picker.
-                GL("study", Tutorial.STUDY_LINES, if (save.studyOpen && !gSeen("study") && !decorate && !menuOpen) pad(guideSpots["studybtn"]) else null,
+                // I4: not in Kamon the moment it is restored (the player picks a town first); in the first new town, or anywhere
+                // once the game has been reopened.
+                GL("study", Tutorial.STUDY_LINES, if (save.studyOpen && !gSeen("study") && !decorate && !menuOpen && (studyOpenAtLaunch || !inKamon)) pad(guideSpots["studybtn"]) else null,
                     Alignment.CenterStart),
                 GL("walk", Tutorial.walkLines(save.pouic, save.studyEqual, Steps.hourText(save)), if (walkLesson) pad(guideSpots["steps"]) else null, Alignment.TopCenter,
                     width = (LocalConfiguration.current.screenWidthDp * 0.6f).dp.coerceAtMost(560.dp),
@@ -1326,23 +1341,27 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                     if (deskReady && !gSeen("deskplace") && decorate) deskSlotHole else null, Alignment.TopStart, oval = true),
                 // The list always holds three goals (a new one replaces each one collected); the 3rd collected in a day
                 // gives the gift box (Goals.collect).
+                // I3 (2026-12-24, transitions review): the tour lessons (quest light, To-Go List, menu and Map, Decorate, Pen) come
+                // one group per place, so Kamon's four places share them instead of the cave getting them all at once. The
+                // quest light goes first where there is one. Map follows the menu at the same place; Decorate only at the
+                // Atelier (it used to teleport Gogo home from wherever she was).
+                // The first quest light (2026-12-24): what it is, then the tap.
+                GL("quest", listOf("A **quest light**! Something here needs our help.", "Quests tell the **stories** of each town, with their own **constellations**.",
+                    "→ Tap the light."), if (questLights && !gSeen("quest") && !decorate && !menuOpen && tourOk("quest")) Quests.lightRect(layout, 0) else null, Alignment.TopStart, oval = true),
                 GL("list", listOf("There are always three goals on my **To-Go List**.", "Finish all three in one day, and I'll give you a **gift box**!", "→ Open my list."),
-                    if (!decorate && !gSeen("list")) pad(guideSpots["list"]) else null, Alignment.CenterStart),
+                    if (!decorate && !gSeen("list") && tourOk("list")) pad(guideSpots["list"]) else null, Alignment.CenterStart),
                 GL("menu", listOf("I've rolled up my **menu** in here.", "→ Tap the roll to open it."),
-                    if (!decorate && gSeen("list") && !gSeen("menu") && !menuOpen) pad(guideSpots["menutab"]) else null, Alignment.CenterStart),
+                    if (!decorate && gSeen("list") && !gSeen("menu") && !menuOpen && tourOk("menu")) pad(guideSpots["menutab"]) else null, Alignment.CenterStart),
                 GL("map", listOf("The **Map** shows our **ley lines**, and I can **teleport** from there!", "→ Tap the Map."),
                     if (!decorate && menuOpen && gSeen("menu") && !gSeen("map")) pad(guideSpots["map"]) else null, Alignment.CenterStart),
                 GL("decorate", listOf("I can place furniture in my **Atelier** with **Decorate**.", "→ Tap Decorate."),
-                    if (!decorate && menuOpen && gSeen("map") && !gSeen("decorate")) pad(guideSpots["decorate"]) else null, Alignment.CenterStart),
+                    if (!decorate && menuOpen && gSeen("map") && !gSeen("decorate") && place.id == Places.ATELIER.id && tourOk("decorate")) pad(guideSpots["decorate"]) else null, Alignment.CenterStart),
                 GL("desk", listOf("My **study desk** lets me start a **Study** for 5 to 60 minutes.", "→ Tap the desk."),
                     if (!decorate && !gSeen("desk") && !menuOpen) deskHole else null, Alignment.TopStart, oval = true),
-                // The first quest light (2026-12-24): what it is, then the tap.
-                GL("quest", listOf("A **quest light**! Something here needs our help.", "Quests tell the **stories** of each town, with their own **constellations**.",
-                    "→ Tap the light."), if (questLights && !gSeen("quest") && !decorate && !menuOpen) Quests.lightRect(layout, 0) else null, Alignment.TopStart, oval = true),
                 // The Critter Pen (starter rush, 2026-12-18): taught once the tour is done, or as soon as a critter waits there.
                 GL("pen0", listOf("I have a surprise for you!", "Little creatures called **critters** have come to live near my Atelier.",
                     "They live in my **Critter Pen**. You can open it with this button any time.", "→ Tap the Pen."),
-                    if (!decorate && !menuOpen && !gSeen("pen") && (gSeen("decorate") || save.critterCount() > 0)) pad(guideSpots["penbtn"]) else null, Alignment.TopStart),
+                    if (!decorate && !menuOpen && !gSeen("pen") && (gSeen("decorate") || save.critterCount() > 0) && tourOk("pen0")) pad(guideSpots["penbtn"]) else null, Alignment.TopStart),
             )
             // A NEW lesson waits for: no Study, the end of the quiet beat, no snack bubble. The one already on screen stays.
             lessons.firstOrNull { it.hole != null && ((study.state == Study.State.NONE && !quiet && gift == null) || (it.id == lessonOn && !it.handsOff)) }?.let { l ->
@@ -1350,7 +1369,11 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                     // While its lines are being read, Gogo does not start studying (Raphael, 2026-12-16: the Stay-here lesson
                     // vanished when the phone lay still). Once the objective shows, she may study underneath and the
                     // lesson stays. A hands-off lesson ("put your phone down") lets her start once its last line is read.
-                    DisposableEffect(Unit) { lessonOn = l.id; lessonReading = true; onDispose { lessonOn = null; lessonReading = false } }
+                    DisposableEffect(Unit) {
+                        lessonOn = l.id; lessonReading = true
+                        if (l.id in TOUR) save.p.edit().putString("lessonAt", place.id).apply()
+                        onDispose { lessonOn = null; lessonReading = false }
+                    }
                     GuideLesson(l.lines, l.hole, l.align, oval = l.oval, handsOff = l.handsOff, width = l.width, footer = l.footer,
                         // The Scene lesson's lit circle is something to look at, not to press: taps there are "next line".
                         holeTaps = !l.handsOff,
@@ -1404,7 +1427,18 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 }
                 LaunchedEffect(cineDone) {
                     if (!cineDone) return@LaunchedEffect
-                    if (!save.p.getBoolean("mapHelp", false)) {
+                    if (save.p.getBoolean("pickTown", false)) {
+                        // I4: Kamon is restored and its ley lines just grew. One window: what opened, how towns work, the choice.
+                        save.p.edit().putBoolean("pickTown", false).putBoolean("mapHelp", true).apply()
+                        val waiting = World.open(save).filter { it.id != World.HOME.id && !World.restored(save, it) }.map { "**${it.name}**" }
+                        val names = if (waiting.size <= 1) waiting.joinToString("") else waiting.dropLast(1).joinToString(", ") + " and " + waiting.last()
+                        notice = listOfNotNull(
+                            if (waiting.isEmpty()) null else if (waiting.size == 1) "$names is open!" else "$names are open!",
+                            "Each town has **magic circles** to wake with their **constellations**.",
+                            "When every circle of a town is awake, new **ley lines** open.",
+                            "→ Which town first? Tap one on the map.",
+                        )
+                    } else if (!save.p.getBoolean("mapHelp", false)) {
                         save.p.edit().putBoolean("mapHelp", true).apply()
                         // The line grows by restoring every place of a town; Study and walks only speed it up (2026-12-22).
                         notice = listOfNotNull(
@@ -1561,6 +1595,12 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                     if (r.levelAfter > r.levelBefore) levelHelp(r.levelAfter)
                 }
             }
+        }
+        // I1: the evening card; then Gogo's lines (tutorial_bridge), then the circle lesson.
+        if (bridgeCard) TimeCard("That evening, at the Atelier") {
+            bridgeCard = false
+            play(Anim.WAVE)
+            say("tutorial_bridge") { gMark("bridge"); changed() }
         }
         vn?.let { beats ->
             DialogueScreen(beats, bg) {
@@ -1724,3 +1764,28 @@ fun Modifier.slideIn(key: Any): Modifier {
     val dy = with(LocalDensity.current) { 14.dp.toPx() }
     return this.graphicsLayer { translationY = -dy * (1f - a.value); alpha = a.value.coerceIn(0f, 1f) }
 }
+
+/**
+ * A time card over black (2026-12-24, transitions review I1): the words fade in, stay, fade out, then the black lifts on
+ * the scene. It follows the black screen after the ash scene, so it starts black. Taps do nothing while it is up.
+ */
+@Composable
+private fun TimeCard(text: String, onDone: () -> Unit) {
+    val black = remember { Animatable(1f) }
+    val words = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        delay(300)
+        words.animateTo(1f, tween(700))
+        delay(1700)
+        words.animateTo(0f, tween(500))
+        black.animateTo(0f, tween(800))
+        onDone()
+    }
+    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = black.value))
+        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}, contentAlignment = Alignment.Center) {
+        Text(text, color = Kit.Cream.copy(alpha = words.value), fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 30.sp)
+    }
+}
+
+/** I3 (2026-12-24): the tour lessons that come one group per place (the Map lesson follows the menu's at the same place). */
+private val TOUR = setOf("quest", "list", "menu", "decorate", "pen0")

@@ -35,9 +35,11 @@ object Tutorial {
             "Wait a moment! You'll see me start **studying** on my own!",
             "While I study magic, my **Ley energy** goes up!",
         )
+        // After Gogo's evening lines at the Atelier (tutorial_bridge in gogo.txt, 2026-12-24): the circle is asleep again,
+        // and here is how it wakes. The first line is Raphael's approved wording (2026-12-23).
         RUNES -> listOf(
-            "My **magic circle** is awake!",
-            "Help me connect its **runes** so we can restore the **Atelier**.",
+            "Each **magic circle** has its own **constellation**.",
+            "When we draw it, the circle wakes up and the **Atelier** is restored!",
             "→ Tap the glowing circle.",
         )
         STUDY2 -> listOf(
@@ -92,13 +94,15 @@ object Tutorial {
     const val CHARGE_LINE_MS = 4_500L
 
     /**
-     * The Study lesson, at the Tea Garden's tea break once Kamon is restored (2026-12-22). Lines in Gogo's voice,
-     * one fact per line; Raphael may rewrite them. The objective names the lit Study button.
+     * The Study lesson (2026-12-22). Since 2026-12-24 (transitions review I4) it waits for the first new town after Kamon,
+     * or the next time the game opens: right after Kamon is restored, the player picks a town first. Lines in Gogo's voice,
+     * one fact per line; Raphael may rewrite them. The objective names the lit Study button. The ley line is no longer
+     * named: once Kamon is restored, towns open with constellations, not with Study.
      */
     val STUDY_LINES = listOf(
-        "Kamon is awake again! Let's stop for a cup of tea.",
+        "Let's stop for a cup of tea before we explore!",
         "When you rest, I can **Study**! It's a **bonus**: our story never waits for it.",
-        "Put your phone down, and I find **materials**, build **furniture** and make our **ley line** grow faster.",
+        "Put your phone down, and I find **materials** and build **furniture**.",
         "→ Tap **Study**.",
     )
 

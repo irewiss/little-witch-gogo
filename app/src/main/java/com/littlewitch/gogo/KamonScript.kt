@@ -342,6 +342,13 @@ object KamonScript {
         // ======================================================================== 5. The files (the light turns, 6)
         // She wants to get to work. Working is how she holds herself together.
         PStep.Mark("The files"),
+        // Her star seal on the hiding place, drawn by the player (2026-12-24): a quiet puzzle right before the dragon. Her three
+        // lines are Claude's. The Telescope is for Amasu; the camera goes down to the mat that hides the notes.
+        g("I sealed the hiding place with a constellation."),
+        g("The Telescope. I picked it for Amasu."),
+        g("Same as at the cave: you draw, and I give it magic."),
+        PStep.Look(Cam(0.56f, 0.66f, 1.2f), 1800),
+        PStep.Stars("house", "Tap the floor to draw the Telescope", 0.6f, 0.88f, signal = 5),
         PStep.Sfx(R.raw.kds_mat, 0.6f),
         PStep.Bg("fight_01", fadeMs = 1100, cam = Cam(0.45f, 0.32f, 1.35f), fx = setOf(Fx.DUST)),
         PStep.Loop("tick", R.raw.kds_crackle_loop, 0.35f, 2000),
@@ -746,6 +753,13 @@ object KamonScript {
             Cue.Look(1400, Cam(0.5f, 0.82f, 1f), 2300, Move.SOFT), Cue.Jolt(2000, 4f, 600, 600, 170),
             Cue.Look(3900, Cam(0.5f, 0.66f, 1f), 1700, Move.SOFT), Cue.Jolt(3900, 4f, 600, 600, 190))),
         n("It's so big that it covers the whole valley."),
+        // The player draws the shield's stars (2026-12-24). She is in her trance and says nothing; his battle music and the
+        // shield's hum go on under the puzzle. Every star can send one link, so it can't go wrong. The drawing only makes the
+        // shield light up: why the shield came back stays Raphael's mystery.
+        PStep.Reel(900, listOf(
+            Cue.Shot(0, "fight_23", Cam(0.5f, 0.62f, 1f), Cam(0.5f, 0.62f, 1f), 1, Move.LINEAR, fadeMs = 300),
+            Cue.Hit(0, R.raw.kds_impact, 0.6f, 0.7f), Cue.Jolt(0, 6f, 600, 500, 180))),
+        PStep.Stars("kamon", "Tap the shield to draw its stars", 0.506f, 0.39f, signal = 4),
         // Phase two: the same view, and the whole shield lights up.
         PStep.Reel(4700, listOf(
             Cue.Shot(0, "fight_23", Cam(0.5f, 0.62f, 1f), Cam(0.5f, 0.5f, 1.15f), 1500, Move.IN),

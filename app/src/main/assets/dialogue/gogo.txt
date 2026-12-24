@@ -42,10 +42,31 @@
 [The Atelier is dusty and abandoned. The Study woke its magic circle: red crystals sleep in its runes. She asks the player to draw a line through them.]
 # The lesson right after this says "Connect its runes to restore the Atelier. → Tap the glowing circle." Your lines can stay on the feeling; the lesson gives the instruction.
 
-=== tutorial_circle
+=== tutorial_bridge
+# Written by Claude (2026-12-24), change anything. Plays once, the first time the game opens after the ash scene,
+# right after the card "That evening, at the Atelier", before the Atelier's constellation. Gogo is on screen.
+# It says why the circle is asleep again: she used the last of the ley line's energy for the dome in the fight.
+(happy)
+Home at last! Mind the bucket. The roof leaks.
+? So this is where you live?
+- Yes! Me, my books, and a lot of dust.
+? Can we fix the roof?
+- Only if you can fly. I tried. Twice.
 (thinking)
-# Plays once the dust has blown away (the player has just watched the Atelier come back).
-[The Atelier is clean again, and the way to the Glowing Cave is open.]
+Oh no. The circle on the floor... It's asleep again.
+I used everything that was left in the ley line to raise the dome. The circles had nothing left.
+(happy)
+So we wake it again. Properly this time, with its own constellation.
+
+=== tutorial_circle
+# Written by Claude (2026-12-24). Plays once the dust has blown away (the player has just watched the Atelier come back).
+(happy)
+It's awake! And look at the Atelier!
+No dust, no cobwebs. It hasn't been this clean in a year.
+? The bucket is still there.
+- The roof didn't fix itself. Magic has limits.
+? We did it!
+- We did! You drew the stars and I held the ley line. Good team.
 
 # Not used any more (the lantern step was dropped). Kept in case it comes back.
 === tutorial_lantern
@@ -53,81 +74,229 @@
 [She made a little lantern for the Atelier and wants the player to pick its spot.]
 
 === tutorial_end
+# Written by Claude (2026-12-24). Right after tutorial_circle; then the window "Go to the Glowing Cave now?".
+(thinking)
+This circle has a twin, in the Glowing Cave. Now that this one is awake, I can reach it.
 (happy)
-[She wants to see the rest of Kamon with the player, starting with the Glowing Cave.]
+Let's wake that one too. Then the Observatory and the Tea Garden, until every circle around Kamon is awake.
 
 # ---------- CHECK-INS ----------
+# Written by Claude (2026-12-24), change anything. One block is picked at random each time.
 === walk_back
 (happy)
-[Gogo is back from a walk of {steps} steps toward {place}. She tells one thing she saw.]
-[She shows what she found: {finds}.]
+{steps} steps! My boots are full of ash, but I don't care.
+Here's what I brought back: {finds}.
+
+=== walk_back
+(cheeky)
+I walked {steps} steps toward {place}, and I only tripped twice. That's a record.
+In my bag: {finds}.
+
+=== walk_back
+(thinking)
+On the way to {place}, a crow followed me for ages. I think it wanted my cookie.
+It didn't get it. Here's what I found: {finds}.
+
+=== walk_back
+(happy)
+I saw grass growing through the ash today. Real green grass!
+And I found this on the way: {finds}.
+
+=== walk_back
+(cheeky)
+There was a river on the road to {place}, so I took the long way round. Don't laugh.
+Here's what I found on the long way: {finds}.
+
+# Written by Claude (2026-12-24), change anything. One block is picked at random each time.
+=== study_back
+(thinking)
+{minutes} minutes of study! I read a whole chapter about ley lines.
+Then I read it again, because I fell asleep the first time.
+While I was at it, I found {finds}.
+
+=== study_back
+(happy)
+Thank you for being so quiet. I got so much done in {minutes} minutes.
+Look what turned up: {finds}.
+
+=== study_back
+(cheeky)
+I practised my runes for {minutes} minutes. Amasu used to say they looked like a spider fell in the ink.
+They're getting better! And I found {finds}.
+
+=== study_back
+(happy)
+My tea went cold. That's how you know it was a good study.
+{minutes} minutes, and look: {finds}.
 
 === study_back
 (thinking)
-[Gogo studied {minutes} minutes with the player. She tells what she worked on.]
-[She shows what she found: {finds}.]
+I tried a new spell while you rested. Nothing exploded!
+Here's what I found: {finds}.
+
+# Written by Claude (2026-12-24), change anything. One block is picked at random each time.
+=== study_short
+(happy)
+Only {minutes} minutes? That's fine. A short study is still a study.
 
 === study_short
-(sad)
-[The session was stopped early, after {minutes} minutes. She is fine with it, no blame.]
+(cheeky)
+You picked up your phone! Did you miss me already?
 
+=== study_short
+(thinking)
+We stopped after {minutes} minutes. I'll finish this page later. It's not going anywhere.
+
+# Written by Claude (2026-12-24), change anything. One block is picked at random each time.
 === sense
 (surprised)
-[The magic circle in {scene} is awake! She wants to go there and draw its runes.]
+The magic circle in {scene} just woke up! I felt it.
+Let's go there and draw its constellation.
+
+=== sense
+(thinking)
+Something is humming in {scene}. Its magic circle is awake!
+Let's go there and draw its constellation.
+
+# Written by Claude (2026-12-24), change anything. One block is picked at random each time.
+=== arrive
+(surprised)
+Did you feel that? The ley line just reached {location}!
+We can go there now.
 
 === arrive
 (happy)
-[The ley line reached {location}! A new place to explore.]
+{location}! The ley line made it all the way there.
+Let's go and see it soon.
+
+# Written by Claude (2026-12-24), change anything. One block is picked at random each time.
+=== levelup
+(surprised)
+Whoa. My hands are tingling. My Witchcraft just got stronger!
 
 === levelup
 (cheeky)
-[Her Witchcraft got stronger. She learned something new.]
+My Witchcraft went up! Amasu said I'd never pass my teleportation class. Look at me now.
+
+=== levelup
+(happy)
+I'm getting better at this! I can feel it in my fingertips.
+
+# Written by Claude (2026-12-24), change anything. One block is picked at random each time.
+=== made_furniture
+(happy)
+Look! I made the {item}! I'm so proud of it.
+
+=== made_furniture
+(cheeky)
+I made the {item}. It's a bit crooked. That's the handmade charm.
 
 === made_furniture
 (happy)
-[She made the {item} during the session and is proud of it.]
+The {item} is done! Will you help me find the right spot for it?
 
 # Not used any more (the crystal search was replaced by the runes).
 === search_done
 (happy)
 [All the crystals are found. They go on the magic circle.]
 
+# Written by Claude (2026-12-24), simple on purpose: change it as you like.
 === pouic_joins_home
 (surprised)
-[While Gogo studied, an otter wandered into the Atelier and curled up by the fire. She names her Pouic. Pouic is staying, and will join the walks.]
+Um. There's an otter by the fire. When did she get in?
+(cheeky)
+She's dripping all over my rug, and she looks very happy about it.
+(happy)
+I'm calling her Pouic. She's staying, and she's coming with me on my walks.
 
+# Written by Claude (2026-12-24), simple on purpose: change it as you like.
 === pouic_joins
 (surprised)
-[An otter followed Gogo all the way home from the walk! She names her Pouic. Pouic is staying.]
-? [Player answer 1]
-- [Gogo's reaction to answer 1]
-? [Player answer 2]
-- [Gogo's reaction to answer 2]
-[Pouic will come along on every walk now.]
+Don't panic, but an otter followed me all the way home.
+? Can we keep her?
+- I was hoping you'd say that!
+? Is she wet?
+- Soaking. From the river. I'm standing very far away.
+(happy)
+I'm calling her Pouic. She's coming on every walk from now on.
 
 # ---------- LOOP FIXES (2026-12-15) ----------
 # Back after 2 days or more away. No guilt: she is happy to see the player.
+# Written by Claude (2026-12-24), change anything. One block is picked at random each time.
 === welcome_back
 (happy)
-[Gogo is happy the player is back after a few days. She says she kept busy and has things to show.]
+You're back! I was starting to talk to the teapot.
+I kept busy, don't worry. Come on, I have things to show you.
+
+=== welcome_back
+(cheeky)
+There you are! I counted the days, then I lost count. I'm bad at counting.
+Let's see what's new.
+
+=== welcome_back
+(sad)
+It was very quiet here without you.
+(happy)
+But you're here now! Where were we?
 
 # A new critter came to the Critter Pen. {critter} is its name.
+# Written by Claude (2026-12-24), change anything. One block is picked at random each time.
 === critter_joins
 (surprised)
-[A {critter} followed Gogo home! She puts it in the Critter Pen and says one thing about it.]
+Wait, who's this? A {critter} followed me all the way home!
+It can live in my Critter Pen. There's food, water, and no ash.
+
+=== critter_joins
+(happy)
+Look who came back with me: a {critter}!
+I'm putting it in the Pen, where it's safe.
+
+=== critter_joins
+(cheeky)
+A {critter} was hiding in my hat. I have no idea how long it was in there.
+Into the Pen you go. You'll like it.
 
 # Tapping Gogo: one short line, picked at random. Write as many "=== tap" blocks as you like, one line each.
+# Written by Claude (2026-12-24), change anything. One block is picked at random each time.
+=== tap
+(surprised)
+Hey! That tickles.
+
 === tap
 (happy)
-[A short line when the player pokes Gogo.]
+Yes? I'm listening.
+
+=== tap
+(surprised)
+Careful, I'm holding hot tea!
 
 === tap
 (cheeky)
-[Another short line when poked.]
+Boop to you too.
 
 === tap
 (thinking)
-[A short line about what she is thinking right now.]
+Is there something on my face?
+
+=== tap
+(surprised)
+My hat! Don't knock my hat off.
+
+=== tap
+(thinking)
+I was thinking about something important. Now it's gone.
+
+=== tap
+(happy)
+Hi! I'm still here.
+
+=== tap
+(cheeky)
+Do you want tea? I always want tea.
+
+=== tap
+(thinking)
+Sorry, I was counting stars in my head.
 
 # ---------- STUDY BUBBLES (tutorial, second Study) ----------
 # One line per bubble. The game shows them in a random order while Gogo studies, one every 7 seconds.

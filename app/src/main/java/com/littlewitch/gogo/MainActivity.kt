@@ -66,7 +66,8 @@ class MainActivity : ComponentActivity() {
             Dev.Jump.Atelier -> {
                 devFrom.intValue = -1; Prologue.up.value = false
                 Prologue.finish(this)
-                Save(this).apply { ashDone = true; scene = Places.ATELIER.id }
+                // The evening card and Gogo's lines play again (they come once per save).
+                Save(this).apply { ashDone = true; scene = Places.ATELIER.id; p.edit().remove("g_bridge").apply() }
                 gameKey.intValue++
             }
             Dev.Jump.Ash -> { devFrom.intValue = -1; Prologue.up.value = false; Prologue.finish(this); startAsh() }
@@ -83,6 +84,8 @@ class MainActivity : ComponentActivity() {
                     if (points < World.MOUHTSUE.reachAt) points = World.MOUHTSUE.reachAt
                     scene = Places.GROVE.id
                     if (j == Dev.Jump.AllTowns) World.locations.forEach { openScene(it.scenes.first().place.id) }
+                    // As right after Kamon's last circle: the next map asks which town first (transitions review I4).
+                    p.edit().putBoolean("pickTown", true).apply()
                 }
                 gameKey.intValue++
             }
