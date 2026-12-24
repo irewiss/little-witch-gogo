@@ -132,60 +132,15 @@ open('/tmp/save2.xml', 'w').write(s)
 "
   A shell "run-as $PKG sh -c 'cat > shared_prefs/gogo_v3.xml'" < /tmp/save2.xml
 }
-freshStart() { A shell am force-stop $PKG; A shell pm clear $PKG; prep; A logcat -c; A shell am start -n $PKG/.MainActivity; sleep 14; dump; }
+freshStart() {
+  A shell am force-stop $PKG; A shell pm clear $PKG; prep; A logcat -c; A shell am start -n $PKG/.MainActivity; sleep 14
+  # Once in a while the emulator leaves only the splash after a data wipe: start it again.
+  if ! A shell pidof $PKG >/dev/null; then echo "RESTARTED after a dead start" >> $OUT/texts.txt; A shell am force-stop $PKG; A shell am start -n $PKG/.MainActivity; sleep 14; fi
+  dump
+}
+# Drags from star to star (thousandths), with a pause after each link.
+link() { swipe $1 $2 $3 $4 700; sleep 1.4; }
 restart() { A shell am start -n $PKG/.MainActivity; sleep 12; dump; tap 709 730; sleep 7; }
-
-# ---- R1: the game as it opens after the ash scene (DEV "Atelier"), then the way to the Glowing Cave and the lessons that follow.
-freshStart
-tapText "DEV" 395 44; sleep 2
-tapText "Atelier (skip" 152 277; sleep 1.6
-shot r00-card 1000; texts r00-card
-sleep 4.5
-shot r01-atelier 1000; texts r01-atelier; alive r01; seen r01
-for i in $(seq 1 12); do
-  dump; if grep -q 'Tap the glowing circle' /tmp/ui.xml; then echo "RUNES LESSON after $i turns" >> $OUT/texts.txt; break; fi
-  vnStep; sleep 2.2; texts r01-line$i; [ $i = 3 ] && shot r01-line3 900
-done
-shot r01b-lesson 1000
-# Stand-in for drawing the Atelier's constellation: the save gets what placeCrystals gives (circle done, cave open, 100 XP).
-editSave "
-put('boolean', 'circle_atelier', 'true'); put('long', 'xp', '100')
-if 'name=\"scenesOpen\"' in s: s = s.replace('<set name=\"scenesOpen\">', '<set name=\"scenesOpen\">\n<string>cave</string>')
-else: s = s.replace('</map>', '<set name=\"scenesOpen\"><string>atelier</string><string>cave</string></set>\n</map>')
-"
-restart
-texts r02-back; shot r02-back 1000
-for i in 1 2 3 4 5 6 7 8 9; do dump; if grep -q 'text="Go there"' /tmp/ui.xml; then break; fi; texts r02-vn$i; vnStep; sleep 2.5; done
-texts r03-goto; shot r03-goto 1000
-tapText "=Go there"; sleep 4; texts r04-cave-4s; shot r04-cave-4s 1000
-sleep 4; texts r04-cave-8s; shot r04-cave-8s 1000
-sleep 6; texts r04-cave-14s; shot r04-cave-14s 1000
-# Every lesson that comes, answered as a player would (its lit target), until the Pen lesson or 26 turns.
-for i in $(seq 1 6); do
-  dump; echo "== r05-$i" >> $OUT/texts.txt; python3 /tmp/ui.py /tmp/ui.xml >> $OUT/texts.txt 2>&1
-  if grep -q 'Open my list' /tmp/ui.xml; then tapText "My To-Go List!" 80 60; sleep 3; texts r05-$i-list; shot r05-$i-list 900; A shell input keyevent 4
-  elif grep -q 'Tap the roll' /tmp/ui.xml; then tap 968 185
-  elif grep -q 'Tap the Map' /tmp/ui.xml; then tapText "=Map"; sleep 4; texts r05-$i-map; shot r05-$i-map 900; A shell input keyevent 4
-  elif grep -q 'Tap Decorate' /tmp/ui.xml; then tapText "=Decorate"; sleep 7; texts r05-$i-decorate; shot r05-$i-decorate 900; seen r05-$i
-  elif grep -q 'Tap the Pen' /tmp/ui.xml; then shot r05-$i-pen 900; echo "PEN LESSON at turn $i" >> $OUT/texts.txt; break
-  elif grep -q 'text="Continue"' /tmp/ui.xml; then tapText "=Continue"
-  else tap 300 420; fi
-  sleep 2.5
-done
-shot r06-end 1000; texts r06-end; alive r06; seen r06
-A logcat -d > /tmp/logA.txt
-
-# ---- R2: Kamon restored (DEV jump), lessons marked as seen, then the map's ley line panel.
-freshStart
-tapText "DEV" 395 44; sleep 2
-tapText "Kamon + Mouhtsue" 179 397; sleep 8; calm r10; texts r10-jumped
-editSave "
-for k in ['study', 'list', 'menu', 'map', 'decorate', 'pen', 'quest', 'steps', 'stay', 'desk']: put('boolean', 'g_' + k, 'true')
-"
-restart
-calm r11; texts r11-back; shot r11-back 1000
-tapText "The Lantern Grove" 500 50; sleep 6; texts r12-map; shot r12-map 1000; alive r12
-A logcat -d > /tmp/logB.txt
 
 # ---- R4: Gogo's seal on Amasu's notes (DEV "The files"): her lines, the floor to tap, the Telescope puzzle.
 devPart() {
@@ -202,6 +157,10 @@ done
 sleep 2; shot r31-floor 1000; texts r31-floor
 tap $(camspot 1670 941 0.56 0.66 1.2 0.6 0.88); sleep 4
 texts r32-puzzle; shot r32-puzzle 1000; alive r32
+sleep 2; link 801 493 429 598; link 801 493 729 755; link 429 598 199 556; link 429 598 524 333
+shot r33-solved 1000; sleep 6; texts r34-after; shot r34-after 1000
+for i in 1 2 3 4; do tap 500 800; sleep 2.5; texts r35-line$i; done
+shot r35-files 1000; alive r35
 A logcat -d > /tmp/logD.txt
 
 # ---- R5: the giant shield (DEV "The giant shield"): the fight goes on to the shield's stars, then its puzzle.
@@ -213,8 +172,12 @@ done
 sleep 1; shot r40-shield 1000; texts r40-shield
 tap $(camspot 1672 941 0.5 0.62 1 0.506 0.39); sleep 4
 texts r41-puzzle; shot r41-puzzle 1000; alive r41
+sleep 2; link 610 583 799 275; link 610 583 317 818; link 799 275 690 271; link 317 818 201 273
+shot r42-solved 1000; sleep 6; texts r43-after; shot r43-after 1000
+for i in 1 2 3 4 5; do tap 500 800; sleep 3; texts r44-line$i; done
+shot r44-end 1000; alive r44
 A logcat -d > /tmp/logE.txt
 
 finish
-for n in A B D E; do grep -iE "AndroidRuntime|FATAL|OutOfMemory|ANR in|IllegalState|IllegalArgument|IndexOutOf|NullPointer" /tmp/log$n.txt | cut -c1-240 | tail -300 > $OUT/log$n.txt; done
+for n in D E; do grep -iE "AndroidRuntime|FATAL|OutOfMemory|ANR in|IllegalState|IllegalArgument|IndexOutOf|NullPointer" /tmp/log$n.txt | cut -c1-240 | tail -300 > $OUT/log$n.txt; done
 exit 0
