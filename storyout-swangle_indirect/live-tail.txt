@@ -1,0 +1,60 @@
+12-24 18:48:41.434 I/A       ( 1613): on opa visibility changed false
+12-24 18:48:41.434 I/A       ( 1613): on opa visibility changed false
+12-24 18:48:41.435 I/A       ( 1613): State changed: IDLE => IDLE by NGA_STATE_CHANGED and N/A with Optional.empty
+12-24 18:48:41.435 I/A       ( 1613): Recognizer choice: (recognizer_type: 1, recognizer_mode: 1, choice_reason: 4)
+12-24 18:48:41.435 I/A       ( 1613): onActiveStateChangeEvent: IDLE => IDLE
+12-24 18:48:41.435 I/A       ( 1613): #onActiveStateChangeEvent, newState: IDLE, previousState: IDLE.
+12-24 18:48:41.441 I/NgaEntryPointEventSendr( 1613): setupConnection
+12-24 18:48:41.444 I/AiAiEcho( 1610): EchoTargets: 
+12-24 18:48:41.444 I/AiAiEcho( 1610): Filtered by AiAi flag check: 
+12-24 18:48:41.445 I/AiAiEcho( 1610): Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-24 18:48:41.445 I/AiAiEcho( 1610): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-24 18:48:41.445 I/AiAiEcho( 1610): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-24 18:48:41.448 D/BatterySaverPolicy(  522): accessibility changed to false, updating policy.
+12-24 18:48:41.449 D/AndroidRuntime( 8187): Shutting down VM
+12-24 18:48:41.458 W/PageIndicator(  838): Total number of pages invalid: 0. Assuming 1 page.
+12-24 18:48:41.465 I/A       ( 1700): Creating pss binder().
+12-24 18:48:41.467 I/NgaEntryPointEventSendr( 1613): State changed: Disconnected => Connecting
+12-24 18:48:41.469 I/A       ( 1613): stopListening(NGA_PAUSED_UNKNOWN_REASON, NGA_CREATE), idleOverride=NOT_LISTENING
+12-24 18:48:41.470 I/A       ( 1613): Initialize
+12-24 18:48:41.471 I/NgaEntryPointEventSendr( 1613): onServiceConnected
+12-24 18:48:41.471 I/A       ( 1700): Calling beginBinderSession().
+12-24 18:48:41.471 I/A       ( 1700): beginBinderSession(): calling binder
+12-24 18:48:41.473 I/NgaEntryPointEventSendr( 1613): State changed: Connecting => Ready
+12-24 18:48:41.477 W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-24 18:48:41.507 I/A       ( 1613): Successfully initialized all components
+12-24 18:48:41.527 I/NgaEntryPointEventSendr( 1613): State changed: Ready => Disconnected (onOpaDisconnected)
+12-24 18:48:41.532 W/A       ( 1700): UiCallbackStub-onGenericEvent[ServiceEvent = 241] task was not run. Callback from Service received after client was disposed.
+12-24 18:48:41.532 W/A       ( 1700): UiCallbackStub-onGenericEvent[ServiceEvent = 241] task was not run. Callback from Service received after client was disposed.
+12-24 18:48:41.537 I/PBSessionCacheImpl( 1700): Deleted sessionId[7478477206530029] from persistence.
+12-24 18:48:41.537 W/A       ( 1700): UiCallbackStub-onGenericEvent[ServiceEvent = 60] task was not run. Callback from Service received after client was disposed.
+12-24 18:48:41.539 W/SearchServiceCore( 1700): Abort, client detached.
+12-24 18:48:41.625 D/AudioFlinger(  396): mixer(0x73d7b2a4e930) throttle end: throttle time(38)
+12-24 18:48:41.649 D/AudioFlinger(  396): mixer(0x73d7b2a4e930) throttle end: throttle time(10)
+12-24 18:48:41.721 I/ittlewitch.gogo( 8038): Method exceeds compiler instruction limit: 28823 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:48:42.216 D/StatusBarIconController(  838): ignoring old pipeline callback because the new wifi icon is enabled
+12-24 18:48:42.360 D/EGL_emulation( 8038): app_time_stats: avg=41.80ms min=19.77ms max=152.97ms count=8
+12-24 18:48:42.361 I/ittlewitch.gogo( 8038): Method exceeds compiler instruction limit: 28823 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:48:42.468 D/AudioFlinger(  396): mixer(0x73d7b2a4e930) throttle end: throttle time(24)
+12-24 18:48:42.631 W/BpBinder( 8206): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should set
+12-24 18:48:42.632 W/ProcessState( 8206): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-24 18:48:42.695 I/hwservicemanager(  136): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-24 18:48:42.695 I/Gralloc4( 8206): mapper 4.x is not supported
+12-24 18:48:42.985 I/ittlewitch.gogo( 8038): Background young concurrent copying GC freed 148531(4884KB) AllocSpace objects, 4(144KB) LOS objects, 47% free, 5856KB/10MB, paused 24.672ms,15us total 50.048ms
+12-24 18:48:43.093 I/ittlewitch.gogo( 8038): Method exceeds compiler instruction limit: 28823 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:48:43.516 D/EGL_emulation( 8038): app_time_stats: avg=73.28ms min=24.79ms max=161.36ms count=8
+12-24 18:48:43.517 D/StatusBarIconController(  838): ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-24 18:48:43.635 D/EGL_emulation(  838): app_time_stats: avg=13559.00ms min=12.18ms max=27105.82ms count=2
+12-24 18:48:43.754 I/ittlewitch.gogo( 8038): Method exceeds compiler instruction limit: 28823 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:48:44.346 D/BufferPoolAccessor2.0(  469): bufferpool2 0x7881d57736e8 : 8(262144 size) total buffers - 5(163840 size) used buffers - 1156/1164 (recycle/alloc) - 75/2324 (fetch/transfer)
+12-24 18:48:44.430 I/ittlewitch.gogo( 8038): Method exceeds compiler instruction limit: 28823 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:48:44.553 D/EGL_emulation( 8038): app_time_stats: avg=64.39ms min=16.01ms max=129.48ms count=8
+12-24 18:48:44.959 D/AudioFlinger(  396): mixer(0x73d7b2a4e930) throttle end: throttle time(4)
+12-24 18:48:44.997 I/ittlewitch.gogo( 8038): Method exceeds compiler instruction limit: 28823 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:48:45.159 D/BufferPoolAccessor2.0(  476): bufferpool2 0x7c7cac70a038 : 4(131072 size) total buffers - 1(32768 size) used buffers - 1183/1196 (recycle/alloc) - 14/1194 (fetch/transfer)
+12-24 18:48:45.223 D/StatusBarIconController(  838): ignoring old pipeline callback because the new wifi icon is enabled
+12-24 18:48:45.230 D/AudioFlinger(  396): mixer(0x73d7b2a4e930) throttle end: throttle time(4)
+12-24 18:48:45.406 D/OomAdjuster(  522): Not killing cached processes
+12-24 18:48:45.416 D/AudioFlinger(  396): mixer(0x73d7b2a4e930) throttle end: throttle time(8)
+12-24 18:48:45.634 I/ittlewitch.gogo( 8038): Method exceeds compiler instruction limit: 28823 in void com.littlewitch.gogo.GameScreenKt$GameScreen$27$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-24 18:48:45.642 D/EGL_emulation( 8038): app_time_stats: avg=53.49ms min=13.28ms max=116.18ms count=8

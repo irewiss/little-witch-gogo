@@ -1,0 +1,147 @@
+12-24 18:41:14.633  1428  3655 E dlpn    : java.lang.NullPointerException: Attempt to get length of null array
+12-24 18:41:24.139  4224  4224 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 18:41:24.160  4224  4224 I AndroidRuntime: Using default boot image
+12-24 18:41:24.160  4224  4224 I AndroidRuntime: Leaving lock profiling enabled
+12-24 18:41:25.184  4224  4224 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 18:41:28.322  4224  4224 D AndroidRuntime: Shutting down VM
+12-24 18:41:30.761  4326  4326 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 18:41:30.766  4326  4326 I AndroidRuntime: Using default boot image
+12-24 18:41:30.766  4326  4326 I AndroidRuntime: Leaving lock profiling enabled
+12-24 18:41:31.252  4326  4326 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 18:41:33.160  4326  4326 D AndroidRuntime: Shutting down VM
+12-24 18:41:37.808  4499  4499 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 18:41:37.863  4499  4499 I AndroidRuntime: Using default boot image
+12-24 18:41:37.863  4499  4499 I AndroidRuntime: Leaving lock profiling enabled
+12-24 18:41:38.756  4499  4499 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 18:41:41.237  1550  4479 W PeoplePU: java.lang.IllegalArgumentException: Unknown component: ComponentInfo{com.google.android.syncadapters.contacts/com.google.android.syncadapters.contacts.ProxyGalProvider}
+12-24 18:41:41.290  4588  4638 E IndexablesProvider: java.lang.IllegalStateException: We should initialize FormFactorUtils before getting instance.
+12-24 18:41:49.740  4499  4499 D AndroidRuntime: Shutting down VM
+12-24 18:41:54.414  1550  4279 W GmsPipelineLogger: java.lang.NullPointerException
+12-24 18:42:02.999  4895  4908 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.applications.appinfo.ManageAppLocalePreferenceController
+12-24 18:42:03.183  4895  4908 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.applications.credentials.CredentialManagerPreferenceController
+12-24 18:42:03.435  4895  4908 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.development.DevelopmentMemtagFooterPreferenceController
+12-24 18:42:03.868  4895  4908 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.applications.appinfo.ManageAppLocalePreferenceController
+12-24 18:42:04.068  4931  4931 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 18:42:04.091  4931  4931 I AndroidRuntime: Using default boot image
+12-24 18:42:04.091  4931  4931 I AndroidRuntime: Leaving lock profiling enabled
+12-24 18:42:04.635  4895  4908 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.network.telephony.CallsDefaultSubscriptionController
+12-24 18:42:04.794  4895  4908 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.accessibility.VibrationMainSwitchPreferenceController
+12-24 18:42:04.799  4895  4908 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.network.NetworkProviderSimsCategoryController
+12-24 18:42:04.937  4895  4908 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.fuelgauge.batteryusage.BatteryChartPreferenceController
+12-24 18:42:05.174  4895  4908 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.network.telephony.CallsDefaultSubscriptionController
+12-24 18:42:05.188  4931  4931 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 18:42:07.361  4931  4931 D AndroidRuntime: Shutting down VM
+12-24 18:42:12.548  5018  5018 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 18:42:12.657  5018  5018 I AndroidRuntime: Using default boot image
+12-24 18:42:12.657  5018  5018 I AndroidRuntime: Leaving lock profiling enabled
+12-24 18:42:13.271  5018  5018 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 18:42:16.326  5018  5018 D AndroidRuntime: Shutting down VM
+12-24 18:42:20.809  5111  5111 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 18:42:20.846  5111  5111 I AndroidRuntime: Using default boot image
+12-24 18:42:20.846  5111  5111 I AndroidRuntime: Leaving lock profiling enabled
+12-24 18:42:21.759  5111  5111 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 18:42:22.318  1550  3001 W PeoplePU: java.lang.IllegalArgumentException: Unknown component: ComponentInfo{com.google.android.syncadapters.contacts/com.google.android.syncadapters.contacts.ContactsSyncAdapterService}
+12-24 18:42:22.405  1550  3001 W PeoplePU: java.lang.IllegalArgumentException: Unknown component: ComponentInfo{com.google.android.syncadapters.contacts/com.google.android.syncadapters.contacts.ContactsSyncAdapterService}
+12-24 18:42:22.501  1550  3001 W PeoplePU: java.lang.IllegalArgumentException: Unknown component: ComponentInfo{com.google.android.syncadapters.contacts/com.google.android.syncadapters.contacts.ProxyGalProvider}
+12-24 18:42:24.052  1428  4701 W NetworkScheduler: java.lang.IllegalArgumentException: Only the following extra parameter types are supported: Integer, Long, Double, String, Boolean, and nested Bundles with the same restrictions.
+12-24 18:42:24.256  5111  5111 D AndroidRuntime: Shutting down VM
+12-24 18:42:28.766  5184  5184 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 18:42:28.781  5184  5184 I AndroidRuntime: Using default boot image
+12-24 18:42:28.783  5184  5184 I AndroidRuntime: Leaving lock profiling enabled
+12-24 18:42:29.740  5184  5184 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 18:42:31.616  5184  5184 D AndroidRuntime: Shutting down VM
+12-24 18:42:33.331  4564  5231 W RcsClientLib: java.lang.IllegalStateException: JibeService Not Initialized
+12-24 18:42:33.337  4564  4678 W RcsClientLib: java.lang.IllegalStateException: JibeService Not Initialized
+12-24 18:42:33.840  4564  4655 W RcsClientLib: java.lang.IllegalStateException: JibeService Not Initialized
+12-24 18:42:34.886  5232  5232 E BugleRcsEngine: [2] JibeService.onDestroy: JibeService: onDestroy() unregister factory exception: java.lang.IllegalArgumentException: Receiver not registered: com.google.android.ims.receiver.sip.DebugOptions
+12-24 18:42:38.718  1428  5285 W NetworkScheduler: java.lang.IllegalArgumentException: Only the following extra parameter types are supported: Integer, Long, Double, String, Boolean, and nested Bundles with the same restrictions.
+12-24 18:42:40.196  1428  5296 W NetworkScheduler: java.lang.IllegalArgumentException: Only the following extra parameter types are supported: Integer, Long, Double, String, Boolean, and nested Bundles with the same restrictions.
+12-24 18:42:52.171  5489  5489 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 18:42:52.178  5489  5489 I AndroidRuntime: Using default boot image
+12-24 18:42:52.179  5489  5489 I AndroidRuntime: Leaving lock profiling enabled
+12-24 18:42:52.752  5489  5489 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 18:42:54.445  5489  5489 D AndroidRuntime: Shutting down VM
+12-24 18:43:01.172  1700  2562 E d       : java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.ae.b' on a null object reference in method 'void com.google.android.libraries.
+12-24 18:43:03.093  5550  5550 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 18:43:03.108  5550  5550 I AndroidRuntime: Using default boot image
+12-24 18:43:03.108  5550  5550 I AndroidRuntime: Leaving lock profiling enabled
+12-24 18:43:03.579  5550  5550 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 18:43:05.836  5550  5550 D AndroidRuntime: Shutting down VM
+12-24 18:43:09.058  1700  2562 E d       : java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.ae.b' on a null object reference in method 'void com.google.android.libraries.
+12-24 18:43:10.068  4564  4678 W RcsClientLib: java.lang.IllegalStateException: JibeService Not Initialized
+12-24 18:43:10.618  4564  4678 W RcsClientLib: java.lang.IllegalStateException: JibeService Not Initialized
+12-24 18:43:11.637  5232  5232 E BugleRcsEngine: [2] JibeService.onDestroy: JibeService: onDestroy() unregister factory exception: java.lang.IllegalArgumentException: Receiver not registered: com.google.android.ims.receiver.sip.DebugOptions
+12-24 18:43:11.759  5639  5639 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 18:43:11.767  5639  5639 I AndroidRuntime: Using default boot image
+12-24 18:43:11.767  5639  5639 I AndroidRuntime: Leaving lock profiling enabled
+12-24 18:43:12.289  5639  5639 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 18:43:13.612  4564  5231 W RcsClientLib: java.lang.IllegalStateException: JibeService Not Initialized
+12-24 18:43:14.069  5639  5639 D AndroidRuntime: Shutting down VM
+12-24 18:43:14.323  5232  5232 E BugleRcsEngine: [2] JibeService.onDestroy: JibeService: onDestroy() unregister factory exception: java.lang.IllegalArgumentException: Receiver not registered: com.google.android.ims.receiver.sip.DebugOptions
+12-24 18:43:15.711  5690  5690 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 18:43:15.771  5690  5690 I AndroidRuntime: Using default boot image
+12-24 18:43:15.771  5690  5690 I AndroidRuntime: Leaving lock profiling enabled
+12-24 18:43:16.391  5690  5690 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 18:43:18.234  5690  5690 D AndroidRuntime: Shutting down VM
+12-24 18:43:24.883  5806  5806 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 18:43:24.924  5806  5806 I AndroidRuntime: Using default boot image
+12-24 18:43:24.924  5806  5806 I AndroidRuntime: Leaving lock profiling enabled
+12-24 18:43:25.850  5806  5806 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 18:43:27.526  1610  1974 E AmbientMusicServiceMana: Caused by: java.lang.IllegalStateException: No underlying SoundTriggerModule available
+12-24 18:43:28.928  5806  5806 D AndroidRuntime: Shutting down VM
+12-24 18:43:34.899  5915  5915 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 18:43:34.912  5915  5915 I AndroidRuntime: Using default boot image
+12-24 18:43:34.912  5915  5915 I AndroidRuntime: Leaving lock profiling enabled
+12-24 18:43:35.259  5915  5915 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 18:43:36.683  5915  5915 D AndroidRuntime: Shutting down VM
+12-24 18:43:38.519  1550  5598 W PeoplePU: java.lang.IllegalArgumentException: Unknown component: ComponentInfo{com.google.android.syncadapters.contacts/com.google.android.syncadapters.contacts.ContactsSyncAdapterService}
+12-24 18:43:38.528  1550  5598 W PeoplePU: java.lang.IllegalArgumentException: Unknown component: ComponentInfo{com.google.android.syncadapters.contacts/com.google.android.syncadapters.contacts.ContactsSyncAdapterService}
+12-24 18:43:38.529  1550  5598 W PeoplePU: java.lang.IllegalArgumentException: Unknown component: ComponentInfo{com.google.android.syncadapters.contacts/com.google.android.syncadapters.contacts.ProxyGalProvider}
+12-24 18:43:46.750  6069  6069 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 18:43:46.766  6069  6069 I AndroidRuntime: Using default boot image
+12-24 18:43:46.766  6069  6069 I AndroidRuntime: Leaving lock profiling enabled
+12-24 18:43:47.358  6069  6069 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 18:43:49.306  6069  6069 D AndroidRuntime: Shutting down VM
+12-24 18:44:01.994  6149  6149 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 18:44:02.002  6149  6149 I AndroidRuntime: Using default boot image
+12-24 18:44:02.002  6149  6149 I AndroidRuntime: Leaving lock profiling enabled
+12-24 18:44:02.522  6149  6149 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 18:44:04.429  6149  6149 D AndroidRuntime: Shutting down VM
+12-24 18:44:10.503  6225  6225 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 18:44:10.522  6225  6225 I AndroidRuntime: Using default boot image
+12-24 18:44:10.524  6225  6225 I AndroidRuntime: Leaving lock profiling enabled
+12-24 18:44:10.886  6225  6225 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 18:44:12.642  1428  6170 W NetworkScheduler: java.lang.IllegalArgumentException: Only the following extra parameter types are supported: Integer, Long, Double, String, Boolean, and nested Bundles with the same restrictions.
+12-24 18:44:12.722  6225  6225 D AndroidRuntime: Shutting down VM
+12-24 18:44:17.037  6260  6260 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 18:44:17.044  6260  6260 I AndroidRuntime: Using default boot image
+12-24 18:44:17.044  6260  6260 I AndroidRuntime: Leaving lock profiling enabled
+12-24 18:44:17.258  6260  6260 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 18:44:18.143  1428  5637 W TapAndPay: java.lang.NullPointerException: NfcAdapter is null
+12-24 18:44:20.498  6260  6260 D AndroidRuntime: Shutting down VM
+12-24 18:44:25.210  6483  6483 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 18:44:25.240  6483  6483 I AndroidRuntime: Using default boot image
+12-24 18:44:25.242  6483  6483 I AndroidRuntime: Leaving lock profiling enabled
+12-24 18:44:25.751  6483  6483 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 18:44:28.937  6483  6483 D AndroidRuntime: Shutting down VM
+12-24 18:44:33.222  6586  6586 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 18:44:33.247  6586  6586 I AndroidRuntime: Using default boot image
+12-24 18:44:33.255  6586  6586 I AndroidRuntime: Leaving lock profiling enabled
+12-24 18:44:33.530  6586  6586 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 18:44:37.085  6586  6586 D AndroidRuntime: Shutting down VM
+12-24 18:44:41.505  6670  6670 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 18:44:41.533  6670  6670 I AndroidRuntime: Using default boot image
+12-24 18:44:41.534  6670  6670 I AndroidRuntime: Leaving lock profiling enabled
+12-24 18:44:41.836  6670  6670 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 18:44:44.268  6670  6670 D AndroidRuntime: Shutting down VM
+12-24 18:44:48.767  6750  6750 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 18:44:48.783  6750  6750 I AndroidRuntime: Using default boot image
+12-24 18:44:48.787  6750  6750 I AndroidRuntime: Leaving lock profiling enabled
+12-24 18:44:49.053  6750  6750 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 18:44:49.190  6301  6420 W TapAndPay: java.lang.NullPointerException: NfcAdapter is null
+12-24 18:44:50.927  6750  6750 D AndroidRuntime: Shutting down VM
+12-24 18:44:57.289  6780  6780 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 18:44:57.295  6780  6780 I AndroidRuntime: Using default boot image
+12-24 18:44:57.296  6780  6780 I AndroidRuntime: Leaving lock profiling enabled
+12-24 18:44:57.485  6780  6780 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 18:44:59.126  6780  6780 D AndroidRuntime: Shutting down VM
