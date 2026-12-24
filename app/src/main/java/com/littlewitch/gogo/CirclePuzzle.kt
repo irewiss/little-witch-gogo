@@ -99,8 +99,9 @@ import kotlin.random.Random
  * projection, rotated to fit a landscape screen), depth from each star's real distance; every puzzle was checked by a
  * solver, and its difficulty measured by how often random play solves it.
  *
- * This file draws the sky and handles touch. At rest each constellation looks like the sky chart; a slow camera sway shows
- * the depth (near stars are bigger, their lines thicker). Background: small dim blue stars streaming past with trails.
+ * This file draws the sky and handles touch. In every puzzle, dragging the empty sky turns it in 3D (SkyCam, Raphael
+ * 2026-12-24: "a basic mechanic"): near stars swing one way, far ones the other, and a star hidden right behind another
+ * comes into view. At rest each constellation looks like the sky chart. Background: small dim blue stars streaming past.
  * Never draw 4-point white cross sparkles here (Raphael, 2026-12-20): soft round glows and dots only.
  */
 
@@ -119,8 +120,9 @@ typealias SinkTarget = (Float, Float) -> Pair<Offset, Float>
 
 /** A constellation puzzle from the level file: a place's circle, a town's story, a hard sky, the chest's lock. */
 @Composable
-fun StarCircle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget? = null, intro: List<String>? = null, demo: Boolean = false, onSolved: () -> Unit) =
-    StarPuzzle(sky, onClose, sinkTo, intro, onSolved, demo)
+fun StarCircle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget? = null, intro: List<String>? = null, demo: Boolean = false,
+               keep: Boolean = true, onSolved: () -> Unit) =
+    StarPuzzle(sky, onClose, sinkTo, intro, onSolved, demo, keep)
 
 @Composable
 private fun StoryCircle(level: Int, onClose: (() -> Unit)?, sinkTo: SinkTarget?, onSolved: () -> Unit) {
@@ -133,7 +135,7 @@ private fun StoryCircle(level: Int, onClose: (() -> Unit)?, sinkTo: SinkTarget?,
 /** The story circles' own lessons (the first two teach the link and the dots). */
 private fun storyIntro(level: Int): List<String> = when (level) {
     0 -> listOf("Drag from the **bright** star to the **dark** star.")
-    1 -> listOf("Each **dot** under a star is **one link** it can send.")
+    1 -> listOf("Each **dot** under a star is **one link** it can send.", "Stars **without dots** can't send links.")
     2 -> listOf("Stars **without dots** can't send links.", "Light the stars **with dots** first.")
     else -> emptyList()
 }
@@ -144,7 +146,7 @@ object SkyRules {
         Mech.DEAD -> "No dots"; Mech.COLOUR, Mech.WHITE -> "Colours"; Mech.DOUBLE -> "Double ring"; Mech.SOURCES -> "Two sources"
         Mech.TWIN -> "Twins"; Mech.CRYSTAL -> "Red crystal"; Mech.BURST -> "Burst star"; Mech.EMERALD -> "Emerald"
         Mech.GIFT -> "Gift star"; Mech.BLINK -> "Blinking"; Mech.PLANET -> "Planet"; Mech.ORDER -> "Greek order"
-        Mech.NEBULA -> "Nebula"; Mech.COMET -> "Comet"; Mech.ALIGN -> "Alignment"; else -> ""
+        Mech.NEBULA -> "Nebula"; Mech.COMET -> "Comet"; Mech.ALIGN -> "Alignment"; Mech.BEHIND -> "Hidden star"; else -> ""
     }
 
     fun lines(m: Mech): List<String> = when (m) {
@@ -163,7 +165,8 @@ object SkyRules {
         Mech.ORDER -> listOf("Light the **Greek letters** in order:", "**α** first, then **β**, then **γ**...")
         Mech.NEBULA -> listOf("Stars hide in the **cloud**.", "They appear once a star **next to it** shines.")
         Mech.COMET -> listOf("**Comet**: one stroke. Each link starts from the **last star** lit", "and reaches only stars **inside its ring**.")
-        Mech.ALIGN -> listOf("**Drag the empty sky** to turn it.", "When the two **marked stars** meet, the light jumps across.")
+        Mech.ALIGN -> listOf("**Turn the sky** until the two **marked stars** meet.", "The light jumps across, for free.")
+        Mech.BEHIND -> listOf("Some stars hide **behind** others.", "**Drag the empty sky** to turn it.")
         else -> emptyList()
     }
 
@@ -195,7 +198,8 @@ private class Beam(val from: Int, val to: Int, val t0: Long, val col: Color, val
 // ------------------------------------------------------------------------------------------------ Screen
 
 @Composable
-private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, story: List<String>?, onSolved: () -> Unit, demo: Boolean = false) {
+private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, story: List<String>?, onSolved: () -> Unit, demo: Boolean = false,
+                       /** Solving it counts its rules as known (Skies.markSeen); off for the DEV list. */ keep: Boolean = true) {
     val n = sky.n
     val view = LocalView.current
     val scope = rememberCoroutineScope()
@@ -204,9 +208,17 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
     var cur by remember { mutableIntStateOf(-1) }           // star the finger is drawing from
     var finger by remember { mutableStateOf<Offset?>(null) }
     var press by remember { mutableIntStateOf(-1) }         // dark star the finger last touched without linking
-    var turning by remember { mutableStateOf(false) }       // the finger turns the sky (alignment puzzles)
-    var turnYaw by remember { mutableStateOf(0f) }
+    var turning by remember { mutableStateOf(false) }       // the finger turns the sky (a drag that starts on empty sky)
+    var turnYaw by remember { mutableStateOf(0f) }          // how far the player turned the sky (SkyCam)
     var turnPitch by remember { mutableStateOf(0f) }
+    var turnV by remember { mutableStateOf(Offset.Zero) }   // its spin once the finger lets go, rad/s (x = yaw, y = pitch)
+    var turnNs by remember { mutableLongStateOf(0L) }       // when the finger last moved the sky
+    var turnedAt by remember { mutableLongStateOf(-100_000L) } // when the player last turned the sky
+    var edgeTick by remember { mutableStateOf(false) }      // the turn reached its end (one soft tick per drag)
+    var openedAt by remember { mutableLongStateOf(0L) }      // the first frame: the opening swing runs from there
+    var swingOff by remember { mutableStateOf(false) }      // the finger caught the opening swing
+    val firstHint = remember { BooleanArray(1) }            // the first lesson's pointer was shown
+    val swingSide = remember { if (Random.nextBoolean()) 1f else -1f }
     var solved by remember { mutableStateOf(false) }
     var solvedAt by remember { mutableLongStateOf(0L) }
     var hurry by remember { mutableStateOf(false) }
@@ -233,6 +245,12 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
     val starPx = remember { arrayOfNulls<Any>(2) }          // star dust in px for the last canvas size
     val proj = remember { Array(n) { Offset.Zero } }
     val depth = remember { FloatArray(n) { 1f } }           // perspective scale per star: >1 near the camera, <1 far
+    val cover = remember { FloatArray(n) }                  // how much a nearer star covers each star on screen (1 = hidden)
+    val order = remember { IntArray(n) { it } }             // stars from far to near: a near star is drawn over the one behind
+    val coveredOnce = remember { BooleanArray(n) }          // a hidden star has been out of sight since the opening swing
+    val foundAt = remember { LongArray(n) { -100_000L } }   // when a star hidden behind another came into view
+    val spot = remember { arrayOfNulls<Offset>(1) }         // where the turning pointer shows: an empty part of the sky
+    val pj = remember { FloatArray(3) }
     var kPx by remember { mutableStateOf(1f) }              // screen px per sky unit at rest
     var cardBottom by remember { mutableStateOf(0f) }       // where the rule card ends: the sky is fitted below it
     val bg = remember {
@@ -243,12 +261,26 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
     var camT by remember { mutableStateOf(0f) }             // camera sway clock: slows while the finger is down
     val litCount = board.litCount()
     val progress = litCount / n.toFloat()
-    val teach = sky.teach?.takeIf { story == null }
+    val ctx = LocalContext.current
+    // The lesson: the rule this puzzle was made to teach, or a rule this player hasn't had yet (saves from before the
+    // 2026-12-24 curve meet the rules that moved one at a time, see SkyBook.pickFor).
+    val teach = remember { if (story != null) null else sky.teach ?: (sky.mechs - Skies.seen(Save(ctx)) - SkyPlan.BASICS).firstOrNull() }
     val intro = story ?: teach?.let { SkyRules.lines(it) } ?: emptyList()
     val chips = if (story == null) SkyRules.chips(sky) else emptyList()
-    val swayAmp = when { sky.aligns.isNotEmpty() -> 0.25f; sky.comet -> 0.35f; else -> 1f }
-    // Depth only matters for real in alignment skies; elsewhere it is a gentle parallax, so near stars never fly off.
-    val zf = if (sky.aligns.isNotEmpty()) 1f else 0.5f
+    // The opening swing, 1 to 0: the sky opens turned and swings round to the front, so its depth shows at once.
+    fun swingNow(): Float = if (swingOff) 0f else if (openedAt == 0L) 1f else
+        1f - FastOutSlowInEasing.transform(((now - openedAt - 200) / 1700f).coerceIn(0f, 1f))
+    // The prologue's first circle teaches turning the sky, step by step.
+    val turnLesson = story != null && sky.teach == Mech.BEHIND
+    val moves = remember(board) { board.moves() }
+    // Every link the player can see is made and a dark star still hides behind another: show how to turn the sky.
+    val hiddenDark = !solved && (0 until n).any { sky.behind[it] >= 0 && !board.lit(it) && cover[it] > 0.5f }
+    val turnPrompt = hiddenDark && swingNow() == 0f && moves.none { !it.align && cover[it.a] < 0.5f && cover[it.b] < 0.5f }
+    val card = when {
+        turnPrompt -> listOf("One star is hiding **behind** another.", "**Drag the empty sky** to turn it.")
+        turnLesson && board.links.isNotEmpty() && !solved && (0 until n).any { sky.behind[it] >= 0 && !board.lit(it) } -> listOf("Now light the star you found.")
+        else -> intro
+    }
     // Where the stars sit at rest (the sky chart), to fit them into the room left by the card and the buttons.
     val bounds = remember(sky) {
         floatArrayOf(sky.stars.minOf { it.x }, sky.stars.maxOf { it.x }, sky.stars.minOf { it.y }, sky.stars.maxOf { it.y })
@@ -256,7 +288,7 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
     val showGoal = sky.kind == SkyKind.STORY || (sky.kind == SkyKind.MAIN && sky.stage < 4)
     val density = view.resources.displayMetrics.density
     // In a lesson, the stars that carry the new rule pulse for a while, so nobody has to guess where to look.
-    val focus = remember { lessonStars(sky) }
+    val focus = remember { lessonStars(sky, teach) }
 
     LaunchedEffect(Unit) { appear.animateTo(1f, tween(700, easing = FastOutSlowInEasing)) }
     LaunchedEffect(sky.con) {
@@ -297,6 +329,13 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
         hint = null; hintUndo = false
         if (after.solved()) {
             solved = true; cur = -1; finger = null; solvedAt = now; toast = null
+            if (keep) Skies.markSeen(ctx, sky)
+            // The sky turns back to the front, so the figure shows as the chart draws it.
+            turnV = Offset.Zero
+            scope.launch {
+                val y0 = turnYaw; val p0 = turnPitch
+                Animatable(0f).animateTo(1f, tween(800, easing = FastOutSlowInEasing)) { turnYaw = y0 * (1f - value); turnPitch = p0 * (1f - value) }
+            }
             scope.launch {
                 delay(700)         // links flash gold in a wave, the constellation's real lines start to draw in
                 Sfx.play(R.raw.sfx_spell, 0.35f, 0.8f)   // ...and the magic circle draws itself around them
@@ -338,7 +377,11 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
             when (h) {
                 is SkySolver.Hint.Link -> {
                     hint = h.link; hintUndo = false
-                    say(if (h.link.align) "**Turn the sky** until the two **pulsing** stars meet." else "Drag from the **pulsing** star to the one it points at.")
+                    say(when {
+                        h.link.align -> "**Turn the sky** until the two **pulsing** stars meet."
+                        cover[h.link.a] > 0.5f || cover[h.link.b] > 0.5f -> "A star hides **behind** another. **Turn the sky** to see it."
+                        else -> "Drag from the **pulsing** star to the one it points at."
+                    })
                 }
                 SkySolver.Hint.Undo -> { hint = null; hintUndo = true; say("This way can't light every star. Tap **Undo**.") }
                 SkySolver.Hint.Unknown -> { hint = null; hintUndo = board.links.isNotEmpty(); say(if (board.links.isEmpty()) "Start from a **lit** star." else "Try **Undo** and another way.") }
@@ -362,12 +405,42 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
         var last = 0L
         val alignPx = 16f * density
         while (true) withFrameMillis {
-            if (last == 0L) { last = it; lastAct = it }
+            if (last == 0L) { last = it; lastAct = it; openedAt = it }
             val dt = (it - last) / 1000f; last = it; now = it
             camT += dt * (if (dragging) 0.25f else 1f)
             camZ += dt * (0.35f + 0.3f * progress - 9f * pullBack.value)   // the starfield speeds up as stars light
+            if (!turning && !solved && dt > 0f) {
+                // Let go: the sky glides on and slows down; past the end of the turn it springs back.
+                var v = turnV
+                if (abs(v.x) > 0.01f || abs(v.y) > 0.01f) {
+                    turnYaw += v.x * dt; turnPitch += v.y * dt
+                    v *= kotlin.math.exp(-4f * dt)
+                } else v = Offset.Zero
+                val back = 1f - kotlin.math.exp(-14f * dt)
+                if (abs(turnYaw) > SkyCam.YAW) { val lim = if (turnYaw > 0f) SkyCam.YAW else -SkyCam.YAW; turnYaw += (lim - turnYaw) * back; if (v.x * turnYaw > 0f) v = Offset(0f, v.y) }
+                if (abs(turnPitch) > SkyCam.PITCH) { val lim = if (turnPitch > 0f) SkyCam.PITCH else -SkyCam.PITCH; turnPitch += (lim - turnPitch) * back; if (v.y * turnPitch > 0f) v = Offset(v.x, 0f) }
+                turnV = v
+            }
+            // A star hidden behind another comes into view: a soft chime, and in the first lesson the pointer moves to it.
+            // The first circle of the game: once the sky faces front, a pointer from the bright star to the dark one.
+            if (turnLesson && !firstHint[0] && swingNow() == 0f && board.links.isEmpty()) {
+                firstHint[0] = true
+                (SkySolver.hint(sky, emptyList()) as? SkySolver.Hint.Link)?.let { h -> hint = h.link }
+            }
+            if (swingNow() == 0f && !solved) for (i in 0 until n) {
+                if (sky.behind[i] < 0 || board.lit(i)) continue
+                if (cover[i] > 0.6f) coveredOnce[i] = true
+                else if (coveredOnce[i] && cover[i] < 0.3f && now - foundAt[i] > 4000) {
+                    val first = foundAt[i] < 0
+                    foundAt[i] = now
+                    if (first) {
+                        Sfx.play(R.raw.sfx_found, 0.4f, 1.5f); view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                        if (turnLesson) (SkySolver.hint(sky, board.links) as? SkySolver.Hint.Link)?.let { h -> hint = h.link }
+                    }
+                }
+            }
             // Alignments: when a lit marked star covers its dark partner on screen, the light jumps across.
-            if (!solved) for ((p, q) in sky.aligns) {
+            if (!solved && swingNow() == 0f) for ((p, q) in sky.aligns) {
                 val d = hypot(proj[p].x - proj[q].x, proj[p].y - proj[q].y)
                 if (d < alignPx) {
                     val b = board
@@ -391,8 +464,8 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
         var best = -1; var bd = Float.MAX_VALUE
         val b = board
         proj.forEachIndexed { i, s ->
-            if (b.hidden(i)) return@forEachIndexed
-            val r = 6f * density * depth[i].pow(if (zf == 1f) 1.25f else 0.6f)
+            if (b.hidden(i) || cover[i] > 0.5f) return@forEachIndexed
+            val r = 6f * density * depth[i]
             val d = hypot(p.x - s.x, p.y - s.y)
             if (d < extra + r * 1.5f && d < bd) { bd = d; best = i }
         }
@@ -408,10 +481,12 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
                 if (solved) { hurry = true; return@detectTapGestures }
                 // A tap on a star says what to do with it.
                 val s = nearest(p, 36.dp.toPx())
-                if (s < 0) { if (sky.aligns.isNotEmpty()) say("**Drag the empty sky** to turn it."); return@detectTapGestures }
+                if (s < 0) { say("**Drag the empty sky** to turn it."); return@detectTapGestures }
                 val b = board
                 val h = b.head()
                 when {
+                    (0 until n).any { sky.behind[it] == s && !b.lit(it) && cover[it] > 0.5f } ->
+                        say("A star hides **behind** this one. **Turn the sky** to see it.")
                     sky.isCrystal(s) && !b.lit(s) -> say(SkyRules.lines(Mech.CRYSTAL).joinToString(" "))
                     b.lit(s) && h >= 0 && h != s -> say("One stroke: go on from the **comet**.")
                     b.lit(s) -> say(if (b.left(s) > 0) "**Drag** from this star to a dark star." else "This star has **no dots** left to send.")
@@ -432,7 +507,14 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
                         val s = nearest(p, snap)
                         cur = if (canStart(s)) s else -1
                         press = if (s >= 0 && cur < 0) s else -1
-                        turning = s < 0 && sky.aligns.isNotEmpty()
+                        // A drag that starts on empty sky turns it, in every puzzle.
+                        turning = s < 0
+                        if (turning) {
+                            turnV = Offset.Zero; turnNs = System.nanoTime(); edgeTick = false
+                            // Caught during the opening swing: the sky stays where the finger took it.
+                            val sv = swingNow()
+                            if (sv > 0f) { turnYaw += sv * SWING_YAW * swingSide; turnPitch += sv * SWING_PITCH; swingOff = true }
+                        }
                     }
                 },
                 onDragEnd = {
@@ -450,16 +532,27 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
                             }
                         }
                     }
+                    // A finger that stopped before letting go leaves the sky still; a flick sends it gliding.
+                    if (turning) { turnedAt = now; if (System.nanoTime() - turnNs > 70_000_000L) turnV = Offset.Zero }
                     cur = -1; finger = null; press = -1; dragging = false; turning = false
                 },
-                onDragCancel = { cur = -1; finger = null; press = -1; dragging = false; turning = false },
+                onDragCancel = { if (turning) turnV = Offset.Zero; cur = -1; finger = null; press = -1; dragging = false; turning = false },
             ) { ch, delta ->
                 val p = ch.position; lastAct = now
                 if (solved) return@detectDragGestures
                 if (turning) {
-                    // Turning the sky: the stars swing around their depth.
-                    turnYaw = (turnYaw + delta.x / kPx * 0.55f).coerceIn(-0.62f, 0.62f)
-                    turnPitch = (turnPitch - delta.y / kPx * 0.55f).coerceIn(-0.40f, 0.40f)
+                    // Turning the sky: the near stars follow the finger, the far ones go the other way. Past the end of
+                    // the turn the sky resists, and springs back when let go.
+                    val dy = -delta.x / kPx * 0.55f; val dp = delta.y / kPx * 0.55f
+                    val y0 = turnYaw; val p0 = turnPitch
+                    turnYaw = rubber(turnYaw, dy, SkyCam.YAW); turnPitch = rubber(turnPitch, dp, SkyCam.PITCH)
+                    val ns = System.nanoTime(); val sec = ((ns - turnNs) / 1e9f).coerceIn(0.004f, 0.05f); turnNs = ns
+                    val inst = Offset((turnYaw - y0) / sec, (turnPitch - p0) / sec)
+                    turnV = (turnV * 0.6f + inst * 0.4f).let { v -> Offset(v.x.coerceIn(-3f, 3f), v.y.coerceIn(-3f, 3f)) }
+                    turnedAt = now
+                    val atEdge = abs(turnYaw) > SkyCam.YAW || abs(turnPitch) > SkyCam.PITCH
+                    if (atEdge && !edgeTick) view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                    edgeTick = atEdge
                     return@detectDragGestures
                 }
                 finger = p
@@ -493,20 +586,19 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
             val bottom = (size.height - 30.dp.toPx()).coerceAtLeast(top + 120.dp.toPx())
             val left = 118.dp.toPx(); val right = size.width - 118.dp.toPx()
             val c = Offset(size.width / 2f, (top + bottom) / 2f)
-            // Room for the sway on top of the chart itself; a small sky is not blown up past a comfortable size.
-            val bw = (bounds[1] - bounds[0]).coerceAtLeast(0.4f) + 0.24f * swayAmp * zf * 2f
-            val bh = (bounds[3] - bounds[2]).coerceAtLeast(0.3f) + 0.10f * swayAmp * zf * 2f
+            // The chart fills the room (a turned sky pulls back to stay inside, see below); a small sky is not blown up
+            // past a comfortable size.
+            val bw = (bounds[1] - bounds[0]).coerceAtLeast(0.4f) + 0.10f
+            val bh = (bounds[3] - bounds[2]).coerceAtLeast(0.3f) + 0.06f
             val k = min(min((right - left) / bw, (bottom - top) / bh), (bottom - top) * 1.1f)
             kPx = k
-            val o = Offset(c.x - k * (bounds[0] + bounds[1]) / 2f, c.y - k * (bounds[2] + bounds[3]) / 2f)
             val f = min(size.width, size.height) * 0.62f
             val t = now / 1000f
             val since = if (solved) now - solvedAt else 0L
-            // Camera sway (used by the deep sky's parallax and by the puzzle's own stars below).
-            val dist0 = 2.2f
-            val yaw = 0.30f * swayAmp * sin(camT * 0.35f) + turnYaw
-            val pitch = 0.14f * swayAmp * sin(camT * 0.27f + 1f) + turnPitch
-            val dist = dist0 + 0.10f * swayAmp * sin(camT * 0.2f)
+            // The camera: the player's turn, plus the opening swing (used by the deep sky's parallax and by the stars below).
+            val sw = swingNow()
+            val yaw = turnYaw + sw * SWING_YAW * swingSide
+            val pitch = turnPitch + sw * SWING_PITCH
             // The payoff lights the whole sky up: 0 before, 1 at the flash, then it settles at half.
             val payoff = if (!solved) 0f else ((since - 900) / 350f).coerceIn(0f, 1f) * (1f - 0.5f * ((since - 1250) / 1600f).coerceIn(0f, 1f))
             val skyFade = a * (1f - (sink.value * 1.6f).coerceAtMost(1f))
@@ -518,8 +610,9 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
                 val wPx = (size.width * 1.4f).coerceAtLeast(size.height * 1.4f * 2f)   // room for a 0.9 rad turn at the nearest layer
                 val hPx = wPx / 2f
                 fun layer(img: androidx.compose.ui.graphics.ImageBitmap, par: Float, alpha: Float, mode: BlendMode = BlendMode.SrcOver) {
-                    val dx = -(yaw + 0.25f * sin(camT * 0.04f)) * par * size.width   // slow idle drift, bounded
-                    val dy = pitch * par * size.height
+                    // Far layers move the way the far stars do when the sky turns; plus a slow idle drift, bounded.
+                    val dx = (yaw - 0.25f * sin(camT * 0.04f)) * par * size.width
+                    val dy = -pitch * par * size.height
                     drawImage(img, IntOffset.Zero, IntSize(img.width, img.height),
                         IntOffset((size.width / 2f - wPx / 2f + dx).toInt(), (size.height / 2f - hPx / 2f + dy).toInt()),
                         IntSize(wPx.toInt(), hPx.toInt()), alpha = alpha.coerceIn(0f, 1f), blendMode = mode, filterQuality = FilterQuality.Low)
@@ -530,7 +623,7 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
                 @Suppress("UNCHECKED_CAST")
                 val pts = if (cache?.first == size) cache.second as List<List<Offset>> else
                     L.stars.map { g -> g.map { o -> Offset(o.x * wPx, o.y * hPx) } }.also { starPx[0] = size to it }
-                translate(size.width / 2f - wPx / 2f - (yaw + 0.25f * sin(camT * 0.04f)) * 0.06f * size.width, size.height / 2f - hPx / 2f + pitch * 0.06f * size.height) {
+                translate(size.width / 2f - wPx / 2f + (yaw - 0.25f * sin(camT * 0.04f)) * 0.06f * size.width, size.height / 2f - hPx / 2f - pitch * 0.06f * size.height) {
                     pts.forEachIndexed { gi, g ->
                         val tw = 0.65f + 0.35f * sin(t * (0.9f + gi * 0.23f) + gi * 1.7f)
                         drawPoints(g, PointMode.Points, L.starCols[gi].copy(alpha = (0.55f * tw * ai).coerceIn(0f, 1f)),
@@ -565,23 +658,40 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
                 drawLine(col, q, p, (0.6f + 1.4f * near).dp.toPx(), StrokeCap.Round)
             }
 
-            // Puzzle camera. World positions are set so that at rest (no sway) each star sits exactly where the sky
-            // chart puts it; the sway (and, in alignment puzzles, the player's finger) turns it and shows its depth.
+            // Puzzle camera (SkyCam, shared with the level generator): at rest each star sits exactly where the sky chart
+            // puts it; turning swings each star around its real depth.
+            val cb = Offset((bounds[0] + bounds[1]) / 2f, (bounds[2] + bounds[3]) / 2f)
+            var ex = 1f; var ey = 1f
             sky.stars.forEachIndexed { i, s ->
-                val sz = s.z * zf
-                val m = (sz + dist0) / dist0
-                val wx = s.x * m; val wy = s.y * m
-                val x1 = wx * cos(yaw) + sz * sin(yaw); val z1 = -wx * sin(yaw) + sz * cos(yaw)
-                val y2 = wy * cos(pitch) - z1 * sin(pitch); val z2 = wy * sin(pitch) + z1 * cos(pitch)
-                val d = z2 + dist
-                depth[i] = dist0 / d
-                var p = Offset(o.x + x1 / d * k * dist0, o.y + y2 / d * k * dist0)
+                SkyCam.project(s.x, s.y, s.z, yaw, pitch, pj)
+                depth[i] = pj[2].pow(0.8f)
+                val rel = Offset((pj[0] - cb.x) * k, (pj[1] - cb.y) * k)
+                proj[i] = rel
+                ex = maxOf(ex, abs(rel.x)); ey = maxOf(ey, abs(rel.y))
+            }
+            // A turned sky that would spill past the buttons or the card pulls back a little, so every star stays in reach.
+            val fit = minOf(1f, ((right - left) / 2f + 8.dp.toPx()) / ex, ((bottom - top) / 2f + 6.dp.toPx()) / ey)
+            for (i in 0 until n) {
+                var p = c + proj[i] * fit
                 val sk = (now - denyAt[i]) / 400f
                 if (sk in 0f..1f) p += Offset(sin(sk * 40f) * 6.dp.toPx() * (1f - sk), 0f)
                 proj[i] = p
             }
             SkyProbe.proj = proj
-            fun rad(i: Int) = 6.dp.toPx() * depth[i].pow(if (zf == 1f) 1.25f else 0.6f)
+            fun rad(i: Int) = 6.dp.toPx() * depth[i]
+            // A star right behind a nearer one is out of sight (and out of reach) until the sky turns.
+            for (i in 0 until n) {
+                var cv = 0f
+                for (j in 0 until n) {
+                    if (j == i || depth[j] <= depth[i] + 0.02f || b.hidden(j)) continue
+                    val rj = rad(j)
+                    val sep = hypot(proj[i].x - proj[j].x, proj[i].y - proj[j].y)
+                    cv = maxOf(cv, 1f - ((sep - rj * 0.9f) / (rj * 1.6f)).coerceIn(0f, 1f))
+                }
+                cover[i] = cv
+            }
+            // Far stars first.
+            for (q in 1 until n) { val v = order[q]; var w = q - 1; while (w >= 0 && depth[order[w]] > depth[v]) { order[w + 1] = order[w]; w-- }; order[w + 1] = v }
             fun seen(i: Int): Float = if (b.hidden(i)) 0f else ((now - showAt[i]) / 900f).coerceIn(0f, 1f).let { if (showAt[i] < 0) 1f else it }
 
             // A line whose width follows perspective (thick at its near end) and whose colour runs from one star's to the other's.
@@ -623,10 +733,14 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
                 if (sky.comet) {
                     val h = b.head()
                     val heads = if (h >= 0) listOf(h) else (0 until n).filter { b.lit(it) && b.left(it) > 0 }
+                    // The ring is true when the sky faces front; once turned it fades, and each star in reach gets a mark.
+                    val front = (1f - maxOf(abs(yaw) / 0.18f, abs(pitch) / 0.14f)).coerceIn(0f, 1f)
                     heads.forEach { hh ->
                         val pulse = 0.5f + 0.5f * sin(t * 2.4f)
-                        drawCircle(TURQ.copy(alpha = (0.16f + 0.1f * pulse) * a), sky.reach * k, proj[hh],
+                        if (front > 0f) drawCircle(TURQ.copy(alpha = (0.16f + 0.1f * pulse) * a * front), sky.reach * k * fit, proj[hh],
                             style = Stroke(1.4.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 6.dp.toPx()), t * 12f)))
+                        if (front < 1f) for (j in 0 until n) if (j != hh && !b.lit(j) && sky.dist(hh, j) <= sky.reach && cover[j] < 0.5f)
+                            drawCircle(TURQ.copy(alpha = (0.35f + 0.2f * pulse) * a * (1f - front)), rad(j) * 3.1f, proj[j], style = Stroke(1.4.dp.toPx()))
                     }
                 }
                 for ((p, q) in sky.aligns) {
@@ -768,15 +882,19 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
 
             // Stars.
             val sinceMove = ((now - moveAt) / 450f).coerceIn(0f, 1f)
-            sky.stars.forEachIndexed { i, s ->
-                val vis = seen(i)
+            order.forEach starLoop@{ i ->
+                val s = sky.stars[i]
+                val vis = seen(i) * (1f - cover[i])
                 // Nebula: a slow cloud over the stars it hides; it thins out once they show.
                 if (sky.fog[i] != null) {
                     val cloud = if (b.hidden(i)) 1f else 1f - vis
                     if (cloud > 0f) nebulaCloud(proj[i], rad(i) * 7f, cloud * a, t, i)
                 }
-                if (vis <= 0f) return@forEachIndexed
+                if (vis <= 0f) return@starLoop
                 val p = proj[i]; val r = rad(i)
+                // Just found behind another star: a ring of light opens around it.
+                val fu = (now - foundAt[i]) / 700f
+                if (fu in 0f..1f) drawCircle(TURQ.copy(alpha = (1f - fu) * 0.8f * a * vis), r * (2.5f + 5f * FastOutSlowInEasing.transform(fu)), p, style = Stroke(2.5.dp.toPx() * (1f - fu) + 0.5f))
                 val on = b.lit(i) && now >= litAt[i]
                 val crystal = sky.isCrystal(i)
                 val col = if (crystal && !on) RUBY else colourOf(s.col)
@@ -929,6 +1047,14 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
                 val nx = proj[tr[(b.t + 1) % tr.size]]
                 drawCircle(PLANET_A.copy(alpha = 0.35f * a), 4.dp.toPx(), nx, style = Stroke(1.2.dp.toPx()))
             }
+            // How to turn the sky: a finger gliding over an empty part of it, under a curved double arrow (GUIDE RULE).
+            val h0 = hint
+            val showTurn = !solved && sw == 0f && (turnPrompt || (h0 != null && (h0.align || cover[h0.a] > 0.5f || cover[h0.b] > 0.5f)) ||
+                (teach == Mech.ALIGN && b.links.none { it.align } && now - turnedAt > 8000))
+            if (showTurn) {
+                val at = spot[0] ?: emptiest(proj, left + 70.dp.toPx(), right - 70.dp.toPx(), top + 30.dp.toPx(), bottom - 20.dp.toPx()).also { spot[0] = it }
+                turnPointer(at, t, a)
+            } else spot[0] = null
             if (flash.value > 0f) drawRect(GOLD.copy(alpha = 0.22f * flash.value))
         }
 
@@ -937,7 +1063,7 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
             .onGloballyPositioned { cardBottom = it.boundsInParent().bottom }
             .background(KitInk, RoundedCornerShape(10.dp)).padding(horizontal = 14.dp, vertical = 5.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
-            intro.forEach { line ->
+            card.forEach { line ->
                 Text(rich(line), fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 18.sp, textAlign = TextAlign.Center)
             }
             if (showGoal) Text(rich("→ Light every star!"), fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 18.sp, textAlign = TextAlign.Center)
@@ -994,6 +1120,57 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
     }
 }
 
+/** The opening swing: how far turned the sky starts (radians), before it swings round to the front. */
+private const val SWING_YAW = 0.40f
+private const val SWING_PITCH = 0.14f
+
+/** One step of turning toward [lim]: past it the sky resists more and more, up to a little beyond. */
+private fun rubber(v: Float, d: Float, lim: Float): Float {
+    val outward = (v > lim && d > 0f) || (v < -lim && d < 0f)
+    val over = (abs(v) - lim).coerceAtLeast(0f)
+    val k = if (outward) (0.35f * (1f - over / 0.14f)).coerceAtLeast(0f) else 1f
+    return (v + d * k).coerceIn(-lim - 0.14f, lim + 0.14f)
+}
+
+/** The point of the box farthest from every star: where the turning pointer can show without covering one. */
+private fun emptiest(proj: Array<Offset>, l: Float, r: Float, t: Float, b: Float): Offset {
+    var best = Offset((l + r) / 2f, b); var bd = -1f
+    for (gx in 0 until 9) for (gy in 0 until 4) {
+        val p = Offset(l + (r - l) * (gx + 0.5f) / 9f, t + (b - t) * (gy + 0.5f) / 4f)
+        val d = proj.minOfOrNull { hypot(it.x - p.x, it.y - p.y) } ?: 1e6f
+        if (d > bd) { bd = d; best = p }
+    }
+    return best
+}
+
+/** A finger of light gliding across the empty sky, under a curved arrow that points both ways: "drag here to turn". */
+private fun DrawScope.turnPointer(at: Offset, t: Float, a: Float) {
+    val half = 52.dp.toPx()
+    val u = (t % 2.2f) / 2.2f
+    val move = FastOutSlowInEasing.transform((u / 0.7f).coerceIn(0f, 1f))
+    val fade = (if (u < 0.08f) u / 0.08f else if (u > 0.85f) (1f - u) / 0.15f else 1f) * a
+    val start = Offset(at.x - half, at.y)
+    val p = Offset(at.x - half + 2f * half * move, at.y)
+    drawLine(TURQ.copy(alpha = 0.28f * fade), start, p, 7.dp.toPx(), StrokeCap.Round)
+    drawCircle(Brush.radialGradient(listOf(TURQ.copy(alpha = 0.55f * fade), Color.Transparent), p, 22.dp.toPx()), 22.dp.toPx(), p)
+    drawCircle(Color.White.copy(alpha = 0.9f * fade), 6.dp.toPx(), p)
+    drawCircle(TURQ.copy(alpha = 0.9f * fade), 10.dp.toPx(), p, style = Stroke(2.dp.toPx()))
+    // The arc bows upward over the path; an arrowhead at each end.
+    val arcR = half * 1.3f
+    val cen = Offset(at.x, at.y - 16.dp.toPx() + arcR * 0.62f)
+    val w = 2.2.dp.toPx()
+    drawArc(TURQ.copy(alpha = 0.65f * a), 232f, 76f, false, cen - Offset(arcR, arcR), Size(arcR * 2f, arcR * 2f), style = Stroke(w, cap = StrokeCap.Round))
+    for ((ang, dirSign) in listOf(232f to -1f, 308f to 1f)) {
+        val th = Math.toRadians(ang.toDouble()).toFloat()
+        val tip = cen + Offset(cos(th), sin(th)) * arcR
+        val tan = Offset(-sin(th), cos(th)) * dirSign   // along the arc, outward at this end
+        val side = Offset(-tan.y, tan.x)
+        val len = 9.dp.toPx()
+        drawLine(TURQ.copy(alpha = 0.65f * a), tip, tip - tan * len + side * (len * 0.6f), w, StrokeCap.Round)
+        drawLine(TURQ.copy(alpha = 0.65f * a), tip, tip - tan * len - side * (len * 0.6f), w, StrokeCap.Round)
+    }
+}
+
 /** A small purple-and-gold button for the puzzle's corners (the kit's long bars would cover the sky). */
 @Composable
 private fun PillButton(text: String, modifier: Modifier = Modifier, glow: Boolean = false, onClick: () -> Unit) {
@@ -1013,9 +1190,9 @@ private fun PillButton(text: String, modifier: Modifier = Modifier, glow: Boolea
 }
 
 /** The stars a lesson is about (they pulse at the start). */
-private fun lessonStars(sky: Sky): Set<Int> {
+private fun lessonStars(sky: Sky, teach: Mech?): Set<Int> {
     val n = sky.n
-    return when (sky.teach) {
+    return when (teach) {
         Mech.TWIN -> (0 until n).filter { sky.twin[it] >= 0 }
         Mech.CRYSTAL -> (0 until n).filter { sky.isCrystal(it) }
         Mech.BURST -> (0 until n).filter { sky.burst[it] != null }
@@ -1061,6 +1238,7 @@ private fun DrawScope.ruleIcon(m: Mech, c: Offset, r: Float) {
         Mech.NEBULA -> { drawCircle(LILAC.copy(alpha = 0.6f), r * 0.6f, c - Offset(r * 0.3f, 0f)); drawCircle(TURQ.copy(alpha = 0.45f), r * 0.55f, c + Offset(r * 0.3f, r * 0.1f)) }
         Mech.COMET -> { drawCircle(TURQ, r * 0.32f, c + Offset(r * 0.45f, -r * 0.3f)); for (q in 1..3) drawCircle(TURQ.copy(alpha = 0.6f - q * 0.15f), r * (0.32f - q * 0.06f), c + Offset(r * 0.45f - q * r * 0.35f, -r * 0.3f + q * r * 0.25f)) }
         Mech.ALIGN -> { drawCircle(LILAC, r * 0.5f, c, style = Stroke(w)); drawCircle(LILAC, r * 0.9f, c, style = Stroke(w * 0.7f)); drawCircle(CREAM, r * 0.2f, c) }
+        Mech.BEHIND -> { drawCircle(CREAM.copy(alpha = 0.45f), r * 0.38f, c + Offset(r * 0.42f, -r * 0.3f)); drawCircle(CREAM, r * 0.55f, c - Offset(r * 0.2f, -r * 0.12f)) }
         else -> drawCircle(CREAM, r * 0.4f, c)
     }
 }

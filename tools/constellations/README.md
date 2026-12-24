@@ -22,11 +22,15 @@ the same file again.
 
 1. The stars: the constellation's figure (its faintest stars dropped when the puzzle should be smaller), then field
    stars around it, turned so they fill a wide screen.
-2. The plan: which stars are sources, twins, crystals and so on, for the rules of that stage (`SkyPlan.TEACH`), then
+   Most puzzles also take one or two more field stars and hide each right behind a star that stands clear of the others
+   (`hb=h.f`: same place on the chart, farther away), so the player turns the sky to find it. Turning uses `SkyCam` in
+   `Sky.kt`, the camera the game draws with, so hidden stars and alignments are made for exactly what players see.
+2. The plan: which stars are sources, twins, crystals and so on, for the rules of that stage (`SkyPlan.TEACH`: since
+   2026-12-24 the red crystal, the planet, the alignment and the burst star come first, on Kamon's four circles), then
    the links that light everything, then the colours and the timings (blinking, planet, Greek order) that make that plan
-   work.
+   work. Hidden stars stay plain stars: no other rule uses them.
 3. The checks: the solver proves it can be solved, and that each rule it teaches is needed (without it, the puzzle
-   breaks or gets much easier). Difficulty is the chance that random legal play wins; each stage has a target, and the
+   breaks or gets much easier). Each hidden star must show clear of every star after a small turn. Difficulty is the chance that random legal play wins; each stage has a target, and the
    best of up to 18 good candidates is kept.
 
 The file's format is described at the top of `skies.txt` and in `SkyBook`.
