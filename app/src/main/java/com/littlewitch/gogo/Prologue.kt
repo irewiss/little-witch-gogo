@@ -71,7 +71,6 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.drawBehind
@@ -94,6 +93,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -314,14 +314,15 @@ private fun vibrator(ctx: Context): Vibrator = if (Build.VERSION.SDK_INT >= 31) 
     else ctx.getSystemService(Vibrator::class.java)
 
 /** One heartbeat in the hand, in time with kds_heart (the second beat comes 250 ms after the first). [low]: a rumble that fills the
- *  [rest] ms that follow, so that the phone never stops shaking (0 = nothing). */
+ *  [rest] ms that follow, so that the phone never stops shaking (0 = nothing). A stronger beat is also a longer one: some phones can't
+ *  change their strength. */
 private fun buzzHeart(ctx: Context, amp: Int, low: Int = 0, rest: Long = 0) {
     runCatching {
-        val v = vibrator(ctx); val a = amp.coerceIn(1, 255)
-        val ms = longArrayOf(90, 160, 110) + (if (low > 0 && rest > 0) longArrayOf(rest) else longArrayOf())
-        val amps = intArrayOf(a, low, a * 4 / 5) + (if (low > 0 && rest > 0) intArrayOf(low) else intArrayOf())
+        val v = vibrator(ctx); val a = amp.coerceIn(1, 255); val more = (a - 130).coerceAtLeast(0) / 3L
+        val ms = longArrayOf(90 + more, 160 - more, 110 + more) + (if (low > 0 && rest > more) longArrayOf(rest - more) else longArrayOf())
+        val amps = intArrayOf(a, low, a * 4 / 5) + (if (low > 0 && rest > more) intArrayOf(low) else intArrayOf())
         // A phone that can't change its strength keeps the rhythm: on, off, on.
-        v.vibrate(if (v.hasAmplitudeControl()) VibrationEffect.createWaveform(ms, amps, -1) else VibrationEffect.createWaveform(longArrayOf(0, 90, 160, 110), -1))
+        v.vibrate(if (v.hasAmplitudeControl()) VibrationEffect.createWaveform(ms, amps, -1) else VibrationEffect.createWaveform(longArrayOf(0) + ms.copyOf(3), -1))
     }
 }
 
@@ -639,7 +640,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
             lifeLight(held, grip)
             audio.now("hold", 0.5f * held * grip)
             if (!holding) continue
-            if (s.last && !climbing && s.ms - done <= climb) { climbing = true; audio.set("rise", R.raw.pro_sfx_cut, 0.6f, 40, loop = false) }
+            if (s.last && !climbing && s.ms - done <= climb) { climbing = true; audio.set("rise", R.raw.pro_sfx_cut, 0.45f, 40, loop = false) }
             if (p.every0 == 0L) {
                 if (t >= nextTick) { buzz(ctx, 30, (p.amp0 + (p.amp1 - p.amp0) * f).roundToInt()); nextTick = t + 240 }
             } else if (t >= nextBeat) {
@@ -819,6 +820,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
         quake = Ramp.still(0f); red = Ramp.still(0f); shine = Ramp.still(0f); bars = Ramp.still(0f); blaze = Ramp.still(0f); flood = Ramp.still(0f)
         light = null; rings.clear(); starsOpen = false; holding = false; fading?.cancel(); revived = 0f
         var life = 0f
+        var under: PStep.Say? = null  // the line that led to the answers at [start]
         // Rebuild the picture and the sound from every state step before [start] (resume, or a rollback).
         var music: PStep.Music? = null
         val loops = LinkedHashMap<String, PStep.Loop>()
@@ -833,7 +835,8 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                 is PStep.Quake -> quake = Ramp.still(s.to)
                 is PStep.Shine -> shine = Ramp.still(s.to)
                 is PStep.FadeIn -> blk = 0f
-                is PStep.Reel -> for (c in s.cues.sortedBy { it.at }) when (c) {
+                is PStep.Mark -> under = null
+                is PStep.Reel -> { under = null; for (c in s.cues.sortedBy { it.at }) when (c) {
                     is Cue.Shot -> { lastBg = PStep.Bg(c.img, fx = c.fx, cam = c.to); exited = false; cam = c.to }
                     is Cue.Look -> cam = c.to
                     is Cue.Music -> music = PStep.Music(if (c.loop) c.res else null, c.vol)
@@ -844,13 +847,13 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                     is Cue.Shine -> shine = Ramp.still(c.to)
                     is Cue.Black -> blk = c.to
                     else -> {}
-                }
+                } }
                 is PStep.Hold -> if (s.last) { dr = 0f; life = 0f; shine = Ramp.still(1f) } else life = s.to
                 is PStep.Music -> music = s
                 is PStep.Loop -> loops[s.key] = s
                 is PStep.Stage -> { l = s.left; r = s.right }
                 is PStep.Drain -> dr = s.to
-                is PStep.Say -> if (s.face != null) { if (s.who == "Gogo") l = s.face else r = s.face }
+                is PStep.Say -> { under = s; if (s.face != null) { if (s.who == "Gogo") l = s.face else r = s.face } }
                 is PStep.Exit -> { l = null; exited = true }
                 // The eruption ends in silence and black (breakdown()); the cold open's glitch fades its music out.
                 is PStep.Breakdown -> { l = null; r = null; dr = 0f; music = null; loops.clear(); blk = 1f }
@@ -861,6 +864,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
         if (start > 0) {
             drain.snapTo(dr)
             if (life > 0f) lifeLight(life, 0f)
+            lastSay = under
             val lb = lastBg
             if (lb != null) { setBg(lb, true); if (exited) dim.snapTo(0f) }
             cam?.let { look(it, 0, Move.SOFT) }
@@ -1439,8 +1443,8 @@ private fun HoldPoint(prompt: String, now: Long, since: Long, life: Float, beat:
             }
         }
         val pop = 1f + 0.35f * (1f - ((now - since) / 380f).coerceIn(0f, 1f)).let { it * it }
-        // On the right: her eyes stay in sight, they are what changes.
-        Box(Modifier.align(BiasAlignment(0.42f, -1f)).safe().padding(top = 16.dp).graphicsLayer { scaleX = pop; scaleY = pop; alpha = 1f - 0.2f * on.value }
+        // In the corner: her eyes stay in sight on the widest phones, they are what changes.
+        Box(Modifier.align(Alignment.TopEnd).safe().padding(top = 16.dp, end = 18.dp).graphicsLayer { transformOrigin = TransformOrigin(1f, 0f); scaleX = pop; scaleY = pop; alpha = 1f - 0.2f * on.value }
             .clip(RoundedCornerShape(16.dp)).background(KitInk).border(2.dp, color.copy(alpha = 0.35f + 0.65f * blink), RoundedCornerShape(16.dp))
             .padding(horizontal = 22.dp, vertical = 9.dp)) {
             Text(prompt, color = Color.White, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(27), textAlign = TextAlign.Center)

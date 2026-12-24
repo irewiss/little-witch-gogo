@@ -561,11 +561,11 @@ object KamonScript {
         PStep.Hold(PRESS, LIFTED, WOUND_X, WOUND_Y, 4500, press = 1, from = 0f, to = 0.18f),
         PStep.Wait(700),
         PStep.Choice("wake", listOf("WAKE UP! PLEASE! DON'T DIE ON ME!")),
-        PStep.Look(Cam(0.48f, 0.63f, 1.08f), 700),
+        PStep.Look(Cam(0.49f, 0.615f, 1.04f), 700),
         PStep.Hold(PRESS, LIFTED, WOUND_X, WOUND_Y, 5200, press = 2, from = 0.18f, to = 0.45f),
         PStep.Wait(1300),
         PStep.Choice("back", listOf("PLEASE COME BACK!")),
-        PStep.Look(Cam(0.46f, 0.655f, 1.16f), 700),
+        PStep.Look(Cam(0.48f, 0.63f, 1.08f), 700),
         PStep.Hold(PRESS, LIFTED, WOUND_X, WOUND_Y, 4600, press = 3, from = 0.45f, to = 0.72f),
         PStep.Music(R.raw.pro_music_letter, 0.28f, 1500),
         PStep.Hold(PRESS, LIFTED, WOUND_X, WOUND_Y, 5000, press = 4, from = 0.72f, to = 1f),
@@ -586,7 +586,8 @@ object KamonScript {
             Cue.Look(BURST + 3800, Cam(0.5f, 0.42f, 1f), 1300, Move.OUT), Cue.Flash(BURST + 3800, GOLD, 0.4f, 1300), Cue.Jolt(BURST + 3800, 8f, 900, 500, 220),
             Cue.Quake(BURST + 4200, 0f, 1500))
             // Her heart races into the burst, then slows down and stays.
-            + listOf(0, 440, 880, 1320).flatMap { listOf(Cue.Hit(it, R.raw.kds_heart, 1f), Cue.Jolt(it, 6f, 260, 120, 255)) }
+            // The phone never stops shaking until the burst.
+            + listOf(0, 440, 880, 1320).flatMapIndexed { i, t -> listOf(Cue.Hit(t, R.raw.kds_heart, 1f), Cue.Jolt(t, 6f, 260, if (i < 3) 430 else 240, 195 + 20 * i)) }
             + listOf(0, 440, 880).map { Cue.Flash(it, GREEN, 0.45f, 420) }
             + listOf(560, 1120, 1760, 2500, 3340, 4280, 5320).mapIndexed { i, t -> Cue.Hit(BURST + t, R.raw.kds_heart, 0.85f - 0.09f * i) }
             + (0 until 24).map { Cue.Jolt(BURST + 1000 + 112 * it, 0f, 1, 34, 60 + 7 * it) }),
@@ -595,7 +596,7 @@ object KamonScript {
         // The short silence. Then one breath.
         PStep.Reel(3600, listOf(
             Cue.Loop(0, "wind", null, fadeMs = 500), Cue.Look(0, Cam(0.49f, 0.24f, 2.1f), 3400, Move.SOFT),
-            Cue.Sound(2000, R.raw.kds_breath, 0.8f), Cue.Jolt(2050, 0f, 1, 240, 110))),
+            Cue.Sound(2000, R.raw.kds_breath, 0.3f), Cue.Jolt(2050, 0f, 1, 240, 110))),
         n("Gogo breathes in."),
         // The battle song fades back in while the camera goes to her eye.
         PStep.Reel(5200, listOf(
@@ -636,9 +637,10 @@ object KamonScript {
         // "The dragon fires another beam. She makes a giant fucking massive shield."
         PStep.Mark("The giant shield"),
         PStep.Reel(CHARGE + 2500, listOf<Cue>(
-            // The charge climbs to the top and he fires on it: the picture closes in on his hands, and everything shakes harder and harder.
+            // The charge climbs to the top and he fires on it: everything shakes harder and harder, and the camera ends in the eye of his palm.
             Cue.Sound(0, R.raw.kds_charge_fast, 0.9f), Cue.Loop(300, "charge", null, fadeMs = 1500),
-            Cue.Look(0, Cam(0.5f, 0.58f, 1.35f), CHARGE, Move.IN), Cue.Red(0, 0.75f, CHARGE), Cue.Quake(0, 9f, CHARGE),
+            Cue.Look(0, Cam(0.42f, 0.55f, 1.15f), 2700, Move.SOFT), Cue.Look(2700, Cam(0.225f, 0.63f, 2.6f), CHARGE - 2700, Move.IN),
+            Cue.Red(0, 0.75f, CHARGE), Cue.Quake(0, 9f, CHARGE),
             // The second beam, fired like the first one.
             Cue.Shot(CHARGE, "fight_10", Cam(0.17f, 0.22f, 2.6f), Cam(0.52f, 0.5f, 1f), 520, Move.OUT), Cue.Red(CHARGE, 0f),
             Cue.Music(CHARGE, R.raw.kds_mus_battle, 0.85f, 400),
@@ -653,7 +655,7 @@ object KamonScript {
         leySpell("Repel!", "Koraen!"),
         PStep.Reel(CAST + 2300, listOf(
             // She casts: the sparkle whoosh (Raphael) climbs on her face...
-            Cue.Hit(0, R.raw.kds_shield_cast, 0.7f), Cue.Look(0, Cam(0.506f, 0.23f, 3f), CAST, Move.IN), Cue.Jolt(0, 0f, 1, CAST.toLong(), 120),
+            Cue.Hit(0, R.raw.kds_shield_cast, 0.55f), Cue.Look(0, Cam(0.506f, 0.23f, 3f), CAST, Move.IN), Cue.Jolt(0, 0f, 1, CAST.toLong(), 120),
             // ...and the shield is there: from behind her, the beam lands on it.
             Cue.Shot(CAST, "fight_23", Cam(0.51f, 0.45f, 1.7f), Cam(0.5f, 0.62f, 1f), 1300, Move.OUT), Cue.Red(CAST, 0f),
             Cue.Flash(CAST, WHITE, 0.95f, 1000), Cue.Hit(CAST, R.raw.kds_impact, 0.85f, 0.55f), Cue.Hit(CAST + 80, R.raw.kds_roof, 0.4f, 0.7f),
