@@ -56,9 +56,26 @@ object Dialogue {
         return out
     }
 
-    /** A block by id with {tokens} filled in, or a visible placeholder when Raphael hasn't written it yet. */
+    /** A line still in [brackets]: a note for Raphael saying what goes there, never shown to players. */
+    fun placeholder(s: String) = s.trim().let { it.startsWith("[") && it.endsWith("]") }
+
+    /** A block without its [bracket] placeholders. A choice keeps only its written answers; a placeholder reaction is dropped. */
+    private fun written(beats: List<Beat>): List<Beat> = beats.mapNotNull { b ->
+        when (b) {
+            is Beat.Line -> b.takeUnless { placeholder(it.text) }
+            is Beat.Choice -> b.answers.filterNot { placeholder(it.first) }.map { (a, r) -> a to (if (placeholder(r)) "" else r) }
+                .takeIf { it.isNotEmpty() }?.let { b.copy(answers = it) }
+        }
+    }
+
+    /**
+     * A block by id with {tokens} filled in. Lines Raphael hasn't written yet (still in [brackets] in the file) are left
+     * out, so a block made only of placeholders, or a missing one, is empty: the caller then goes straight on
+     * (DialogueScreen closes at once on an empty list). The placeholders stay in the files for him (2026-12-24, bug B2 of
+     * the transitions review: they showed in the game).
+     */
     fun block(ctx: Context, id: String, tokens: Map<String, String> = emptyMap()): List<Beat> {
-        val pick = load(ctx)[id]?.randomOrNull() ?: listOf(Beat.Line("happy", "[Line to write: $id]"))
+        val pick = load(ctx)[id]?.map { written(it) }?.filter { it.isNotEmpty() }?.randomOrNull() ?: return emptyList()
         fun fill(s: String) = tokens.entries.fold(s) { acc, (k, v) -> acc.replace("{$k}", v) }
         return pick.map { b ->
             when (b) {

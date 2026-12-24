@@ -36,10 +36,7 @@ class AshActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         Crash.install(this)
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        WindowInsetsControllerCompat(window, window.decorView).apply {
-            hide(WindowInsetsCompat.Type.systemBars())
-            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        }
+        hideBars()
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         web = WebView(this).apply {
             // In the story it follows a black screen, and the page opens the scene by itself (html.story in assets/ash).
@@ -81,13 +78,33 @@ class AshActivity : ComponentActivity() {
         }, "GogoHaptic")
         setContentView(web, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         web.loadUrl("https://$HOST/index.html?app")
-        // Back in the story counts as done too (the scene can be replayed from the Gogo Ash icon), so nobody is stuck.
+        // Back in the story asks first (2026-12-24, transitions review B1): Back, or an edge swipe while holding the beam,
+        // used to end the scene at once, and it never played again. Leaving still counts as played, so nobody is stuck.
         if (story) onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() = leaveStory()
+            override fun handleOnBackPressed() = askLeave()
         })
     }
 
     private val story get() = intent.getBooleanExtra(EXTRA_STORY, false)
+
+    private fun hideBars() = WindowInsetsControllerCompat(window, window.decorView).run {
+        hide(WindowInsetsCompat.Type.systemBars())
+        systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+    }
+
+    private var asking: android.app.AlertDialog? = null
+
+    /** "Stay" is the main button, and Back or a tap outside also stays. */
+    private fun askLeave() {
+        if (asking?.isShowing == true) return
+        asking = android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            .setTitle("Leave Kamon?")
+            .setMessage("If you leave now, this scene ends and won't play again.")
+            .setPositiveButton("Stay", null)
+            .setNegativeButton("Leave") { _, _ -> leaveStory() }
+            .setOnDismissListener { if (!isFinishing) hideBars() }
+            .show()
+    }
 
     private fun leaveStory() {
         Save(this).ashDone = true
@@ -116,7 +133,7 @@ class AshActivity : ComponentActivity() {
 
     override fun onResume() { super.onResume(); web.onResume() }
 
-    override fun onDestroy() { web.destroy(); super.onDestroy() }
+    override fun onDestroy() { asking?.dismiss(); web.destroy(); super.onDestroy() }
 
     companion object {
         /** Opened by the game as part of the story (Chapter 1), not from the Gogo Ash icon. */

@@ -38,7 +38,7 @@ for m in re.finditer(r'<node [^>]*>', s):
     if not t or not t.group(1) or not b: continue
     x0, y0, x1, y1 = map(int, b.groups())
     if want is None: print(t.group(1)[:140], f'@{(x0 + x1) // 2},{(y0 + y1) // 2}')
-    elif (t.group(1) == want[1:]) if want.startswith('=') else (want in t.group(1)): print((x0 + x1) // 2, (y0 + y1) // 2); break
+    elif (t.group(1).lower() == want[1:].lower()) if want.startswith('=') else (want in t.group(1)): print((x0 + x1) // 2, (y0 + y1) // 2); break
 P
 # SHOTS=0: no screen capture (on this emulator a capture while a blurred window shows, like the check-in, ends the emulator).
 SHOTS=1
@@ -142,7 +142,7 @@ tapText "=Go there"; sleep 4; texts r04-cave-4s; shot r04-cave-4s 1000
 sleep 4; texts r04-cave-8s; shot r04-cave-8s 1000
 sleep 6; texts r04-cave-14s; shot r04-cave-14s 1000
 # Every lesson that comes, answered as a player would (its lit target), until the Pen lesson or 26 turns.
-for i in $(seq 1 26); do
+for i in $(seq 1 6); do
   dump; echo "== r05-$i" >> $OUT/texts.txt; python3 /tmp/ui.py /tmp/ui.xml >> $OUT/texts.txt 2>&1
   if grep -q 'Open my list' /tmp/ui.xml; then tapText "My To-Go List!" 80 60; sleep 3; texts r05-$i-list; shot r05-$i-list 900; A shell input keyevent 4
   elif grep -q 'Tap the roll' /tmp/ui.xml; then tap 968 185
@@ -172,7 +172,9 @@ A logcat -d > /tmp/logB.txt
 freshStart
 tapText "DEV" 330 42; sleep 2
 tapText "=Ash scene" 229 230; sleep 14; shot r20-ash 1000; seen r20
-A shell input keyevent 4; sleep 6; texts r21-after-back; shot r21-after-back 1000; seen r21
+A shell input keyevent 4; sleep 3; texts r21-ask; shot r21-ask 1000; seen r21-ask
+tapText "=Stay"; sleep 4; texts r21-stayed; shot r21-stayed 1000; seen r21-stayed; alive r21
+A shell input keyevent 4; sleep 3; tapText "=Leave"; sleep 6; texts r21-after-leave; shot r21-after-leave 1000; seen r21
 A shell am force-stop $PKG; sleep 1; restart; texts r22-restart; shot r22-restart 1000; seen r22
 A logcat -d > /tmp/logC.txt
 

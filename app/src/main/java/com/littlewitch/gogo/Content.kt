@@ -217,6 +217,8 @@ object World {
         locations.filter { it.id == HOME.id || save.points >= it.reachAt || save.sceneOpen(it.scenes.first().place.id) }
     /** Every circle of the town is awake. */
     fun restored(save: Save, loc: Loc) = loc.scenes.all { save.circleDone(it.place.id) }
+    /** An open town still has circles to wake: its constellations will open more ley lines, so the map is not at its end. */
+    fun townsWaiting(save: Save) = open(save).any { !restored(save, it) }
     /** Towns joined to [loc] by a road (Atlas.ROADS). */
     fun neighbours(loc: Loc): List<Loc> = locations.filter { n -> Atlas.ROADS.any { (a, b) -> (a == loc.id && b == n.id) || (b == loc.id && a == n.id) } }
 
