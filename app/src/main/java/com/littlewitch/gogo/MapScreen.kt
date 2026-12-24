@@ -245,8 +245,9 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
     var t by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) { val s0 = System.nanoTime(); while (true) withFrameNanos { t = (it - s0) / 1e9f } }
     val points = if (live != null) live else if (intro != null) (introFrom + ((save.points - introFrom) * growT).toLong()) else save.points
-    val reached = World.reached(points)
-    val next = World.next(points)
+    // Open towns: the walking line's (by points, animated in the tutorial's views) and those restored neighbours opened.
+    val reached = World.locations.filter { it.id == World.HOME.id || points >= it.reachAt || (live == null && intro == null && save.sceneOpen(it.scenes.first().place.id)) }
+    val next = World.next(points)?.takeIf { it !in reached }
     val hereLoc = World.locOf(here) ?: World.HOME
     var selected by remember { mutableStateOf<Loc?>(focus) }
     var zoom by remember { mutableFloatStateOf(1f) }
@@ -499,7 +500,7 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
                 Text("Ley energy → ${next.name}", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                 Spacer(Modifier.height(4.dp))
                 GoldBar(World.leyFrac(points), BarColor.TEAL, Modifier.width(220.dp), height = 9.dp)
-                val prev = reached.last().reachAt
+                val prev = reached.filter { it.reachAt != World.FAR }.maxOfOrNull { it.reachAt } ?: 0L
                 Text("${"%,d".format(points - prev)} / ${"%,d".format(next.reachAt - prev)} Ley energy", color = HudCream,
                     fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
                 Text("Walk and Study to grow it!", color = Turquoise, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp)
@@ -552,7 +553,12 @@ private fun LocationCard(save: Save, l: Loc, open: Boolean, here: Place, onTelep
             }
         }
         if (!open) {
-            Text(rich("Still in the fog. Your **Ley energy** grows the ley line toward it. **Walk** and **Study** to fill it!"), fontSize = 15.sp)
+            // Which restored town would open it: its neighbours (2026-12-24: restoring a town opens the lines around it).
+            val by = World.neighbours(l).map { "**${it.name}**" }
+            val lines = if (l.reachAt == World.FAR || by.isNotEmpty()) "Still in the fog. Its **ley line** opens when every **magic circle** of " +
+                (if (by.size == 1) by[0] else by.dropLast(1).joinToString(", ") + " or " + by.last()) + " is awake."
+                else "Still in the fog. Your **Ley energy** grows the ley line toward it. **Walk** and **Study** to fill it!"
+            Text(rich(lines), fontSize = 15.sp)
             return@ScrollBody
         }
         Text(rich("Places to visit here. Teleporting is **free**!"), fontSize = 15.sp)

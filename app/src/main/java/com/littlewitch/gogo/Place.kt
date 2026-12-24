@@ -273,7 +273,25 @@ object Places {
         runes = listOf(Pt(1640f, 1016f), Pt(2696f, 1016f), Pt(2956f, 1116f), Pt(2770f, 1252f), Pt(1554f, 1252f), Pt(1356f, 1116f)),
     )
 
-    val OUTDOOR = listOf(TEMPLE, SKY, GROVE, RED_RUINS, SEASIDE, UNNAMED_TEMPLE, TEA_GARDEN)
+    /**
+     * The twenty towns past the first four (2026-12-24): one place each, with a placeholder painting made by code
+     * (tools/placeholders) until Raphael's art. Same framing for all: Gogo on the plaza's circle.
+     */
+    private fun town(id: Int, name: String) = Place(
+        name = name, asset = "places/town_$id.webp", width = 1672, height = 941,
+        gogoFeet = Pt(836f, 745f), gogoScale = 0.88f,
+        circle = Pt(836f, 690f), circleRx = 400f, circleRy = 100f,
+        glows = emptyList(), walkRange = 330f, ambience = R.raw.amb_sky, id = "town_$id",
+    )
+    val TOWN_PLACES: Map<Int, Place> = listOf(
+        1 to "The Camphor Woods", 2 to "The Willow Market", 3 to "The Lantern Bridge", 4 to "The Castle Orchard",
+        5 to "The Petal Steps", 6 to "The Sun Gardens", 7 to "The Smoking Bay", 10 to "The Hot Spring Grove",
+        12 to "The High Snowfield", 13 to "The Frozen Canal", 15 to "The Windy Ridge", 16 to "The Snowy Orchard",
+        17 to "The Ice Lantern Square", 18 to "The Snowy Rice Terraces", 19 to "The Cedar Path", 20 to "The Bamboo Grove",
+        21 to "The Peach Woods", 22 to "The Whale Cove", 23 to "The Cliff Harbour", 24 to "The Pine Islands",
+    ).associate { (id, name) -> id to town(id, name) }
+
+    val OUTDOOR = listOf(TEMPLE, SKY, GROVE, RED_RUINS, SEASIDE, UNNAMED_TEMPLE, TEA_GARDEN) + TOWN_PLACES.values
     val INDOOR = listOf(ATELIER, CAVE, CARAVAN, OBSERVATORY, GALAXY_DOME, GRAND_LIBRARY)
     /** Places with water: she still goes, but she isn't happy about it. */
     val WATERY = setOf(CAVE, SEASIDE, GRAND_LIBRARY)

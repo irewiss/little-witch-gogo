@@ -170,8 +170,21 @@ object World {
         SceneDef(Places.UNNAMED_TEMPLE, 22_000, null),
     ), listOf("cloud_wool", "shard", "star_anise", "pebble"))
 
-    /** In story order: the ley line always grows toward the next one. */
-    val locations = listOf(HOME, MOUHTSUE, FUKUYAMOUH, HIMOUHJI)
+    /** Towns that only a restored neighbour opens (never the old walking line). */
+    const val FAR = Long.MAX_VALUE
+    private val FAR_MATS = mapOf(
+        SkyPlan.Region.FOREST to listOf("twig", "moss", "acorn", "leaf", "feather"),
+        SkyPlan.Region.BLOSSOM to listOf("leaf", "feather", "moonmint", "star_anise"),
+        SkyPlan.Region.COAST to listOf("shell", "sea_glass", "pebble", "feather"),
+        SkyPlan.Region.SNOW to listOf("cloud_wool", "shard", "pebble", "wick"),
+    )
+    /** The twenty towns past the first four (2026-12-24): one place each, its circle drawn with its constellation. */
+    val FAR_TOWNS: List<Loc> = Places.TOWN_PLACES.entries.sortedBy { it.key }.map { (id, place) ->
+        Loc(id, FAR, listOf(SceneDef(place, 0, null)), FAR_MATS[SkyPlan.town(id)?.region] ?: listOf("twig", "leaf", "pebble"))
+    }
+
+    /** The first four in story order (the old walking line grows toward the next of them), then the far towns. */
+    val locations = listOf(HOME, MOUHTSUE, FUKUYAMOUH, HIMOUHJI) + FAR_TOWNS
     fun loc(id: Int) = locations.firstOrNull { it.id == id }
     fun locOf(place: Place) = locations.firstOrNull { l -> l.scenes.any { it.place.id == place.id } }
     fun scene(id: String) = locations.flatMap { it.scenes }.firstOrNull { it.place.id == id }
@@ -191,10 +204,21 @@ object World {
     /** That need in Ley energy (the Study rate without the accessibility option). */
     fun charge(id: String): Long = chargeMin(id) * POINTS_PER_STUDY_MIN
 
-    /** Locations reached with [points]. */
+    /** Locations reached by the old walking line with [points] (the far towns never are). */
     fun reached(points: Long) = locations.filter { points >= it.reachAt }
-    /** The next Location the ley line grows toward, or null at the end of the demo. */
-    fun next(points: Long) = locations.firstOrNull { points < it.reachAt }
+    /** The next Location the walking line grows toward, or null once the first four are reached. */
+    fun next(points: Long) = locations.firstOrNull { it.reachAt != FAR && points < it.reachAt }
+
+    /**
+     * Every town Gogo can go to now (2026-12-24): home, the towns the walking line reached, and every town a restored
+     * neighbour opened (its first place is open). Walking stays a bonus; restoring towns opens the map.
+     */
+    fun open(save: Save): List<Loc> =
+        locations.filter { it.id == HOME.id || save.points >= it.reachAt || save.sceneOpen(it.scenes.first().place.id) }
+    /** Every circle of the town is awake. */
+    fun restored(save: Save, loc: Loc) = loc.scenes.all { save.circleDone(it.place.id) }
+    /** Towns joined to [loc] by a road (Atlas.ROADS). */
+    fun neighbours(loc: Loc): List<Loc> = locations.filter { n -> Atlas.ROADS.any { (a, b) -> (a == loc.id && b == n.id) || (b == loc.id && a == n.id) } }
 
     /** How far along the current ley line, 0..1. */
     fun leyFrac(points: Long): Float {

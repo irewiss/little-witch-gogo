@@ -56,7 +56,7 @@ object Goals {
             when (it) {
                 Kind.SEARCH -> Game.sensable(save).isNotEmpty()
                 Kind.DESK -> false
-                Kind.TELEPORT -> World.reached(save.points).size > 1
+                Kind.TELEPORT -> World.open(save).size > 1
                 Kind.PLACE -> save.made("firefly_lantern") || Recipes.all.any { r -> save.furniture(r.id) > 0 }
                 Kind.STEPS -> save.walkOpen && Steps.today(ctx) < 7_000
                 Kind.STUDY -> save.studyOpen
