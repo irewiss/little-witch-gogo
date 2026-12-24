@@ -508,15 +508,25 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
     val spots = crystalSpots(place)
     val allMask = (1 shl spots.size) - 1
     val foundMask = save.found(place.id)
+    // ---- Cleaning by hand (Clean.kt, 2026-12-24): a place's cover is wiped away and the red crystal on its circle
+    // pulled out before the circle can wake. Not the Atelier (the tutorial's circle cleans it).
+    val cleaning = sceneDef != null && save.tutorial >= Tutorial.DONE && Clean.needed(save, place.id)
+    val wipe = remember(place.id) { Clean.Wipe(place) }
+    val cover = remember(place.id) { Clean.coverOf(place) }
+    var pullT by remember(place.id) { mutableFloatStateOf(-1f) }   // when the crystal was tapped (seconds), -1 = not yet
+    var wipeT by remember(place.id) { mutableFloatStateOf(0f) }    // the last wipe (seconds)
+    var cleanFrac by remember(place.id) { mutableFloatStateOf(0f) }
+    var cleanMark by remember(place.id) { mutableIntStateOf(0) }    // quarters reached, for the little chimes
+    var wipeSnd by remember { mutableFloatStateOf(0f) }
     // A charged circle: its runes glow and wait for the player's line (Raphael, 2026-12-15).
-    val placing = sensedHere
+    val placing = sensedHere && !cleaning
     var chipId by remember { mutableIntStateOf(World.next(save.points)?.id ?: -1) }  // Location the Ley chip shows
     var chipFresh by remember { mutableStateOf(false) }
     var runeGame by remember { mutableStateOf(false) }  // the star circle puzzle (CirclePuzzle.kt) is open
     val view = LocalView.current
     val density = LocalDensity.current
     /** Scenes stay dusty until their circle wakes; then the dust blows away (placeholder until the dusty paintings). */
-    val dustTarget = if (sceneDef != null && !save.circleDone(place.id)) 1f else 0f
+    val dustTarget = if (sceneDef != null && !save.circleDone(place.id) && (place.id == Places.ATELIER.id || Clean.needed(save, place.id))) 1f else 0f
     val dustAnim = remember(place.id) { Animatable(dustTarget) }  // a new place starts as it is, no fade in
     LaunchedEffect(place.id, dustTarget) { dustAnim.animateTo(dustTarget, tween(2400)) }
     val dustA = dustAnim.value
@@ -700,8 +710,26 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         casting = true
     }
 
+    /** The red crystal comes out: it rises, shakes and breaks into light; then the rest of the cover blows away. */
+    fun pullCrystal() {
+        if (pullT >= 0f) return
+        pullT = t
+        Sfx.play(R.raw.kds_crackle, 0.55f); Haptic.tap(hv)
+        play(Anim.PURIFY)
+        scope.launch {
+            delay(950)
+            Sfx.play(R.raw.sfx_found, 0.8f); Haptic.success(hv)
+            Clean.setDone(save, place.id); Clean.setAny(save)
+            save.xp = save.xp + Xp.CLEAN
+            changed()
+            play(Anim.CHEER)
+        }
+    }
+
     fun tapScene(layout: SceneLayout, o: Offset) {
         val ix = layout.ix(o.x); val iy = layout.iy(o.y)
+        // Cleaning: once loose, a tap on the red crystal pulls it out.
+        if (cleaning && wipe.loose && Clean.onCrystal(layout, o)) { pullCrystal(); return }
         // Gogo's study desk: a timed Study (the commitment mode).
         if (!decorate && study.state == Study.State.NONE) place.slots.firstOrNull { save.placed(it.id) == "study_desk" }?.let { s ->
             if (kotlin.math.abs(ix - s.at.x) < s.h * 1.0f && iy in (s.at.y - s.h)..(s.at.y + s.h * 0.1f)) { gMark("desk"); panel = "study"; return }
@@ -763,13 +791,36 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         val gogoLayout = if (standAt != null) SceneLayout(screen, place.copy(gogoFeet = standAt), panX) else layout
         val layoutNow by rememberUpdatedState(layout)
         val tapNow by rememberUpdatedState<(Offset) -> Unit>({ o -> tapScene(layoutNow, o) })
+        val cleanNow by rememberUpdatedState(cleaning && pullT < 0f)
+        /** A wipe under the finger; near a side of the screen the view slides along, so all of a wide place can be cleaned. */
+        fun wipeAt(o: Offset) {
+            val l = layoutNow
+            wipe.at(l.ix(o.x), l.iy(o.y), Clean.brush(l))
+            wipeT = t
+            val edge = l.screen.width * 0.1f
+            if (o.x < edge) panX = (panX - (edge - o.x) / edge * 16f / l.scale).coerceIn(0f, l.maxPan)
+            else if (o.x > l.screen.width - edge) panX = (panX + (o.x - (l.screen.width - edge)) / edge * 16f / l.scale).coerceIn(0f, l.maxPan)
+            // A soft brushing sound while the finger moves, and a chime at each quarter on the way.
+            if (t - wipeSnd > 0.28f) { wipeSnd = t; Sfx.play(R.raw.kds_cloth, 0.22f, 0.9f + 0.25f * kotlin.random.Random.nextFloat()) }
+            val f = Clean.viewClean(l, wipe)
+            cleanFrac = f
+            val q = (f / Clean.LOOSE_AT * 4f).toInt().coerceAtMost(4)
+            if (q > cleanMark && !wipe.loose) { cleanMark = q; if (q < 4) { Sfx.play(R.raw.sfx_tap, 0.4f, 0.9f + 0.15f * q); Haptic.tick(hv) } }
+            if (!wipe.loose && f >= Clean.LOOSE_AT) {
+                wipe.loose = true
+                Sfx.play(R.raw.sfx_wake, 0.45f); Haptic.success(hv)
+            }
+        }
         val tod = remember(resumes) { timeOfDayNow() }
 
         // ---- The Scene.
         val b = bg
         if (b != null) Canvas(Modifier.fillMaxSize()
             .pointerInput(place.id, screen) {
-                detectDragGestures { _, amount -> panX = (panX - amount.x / layoutNow.scale).coerceIn(0f, layoutNow.maxPan) }
+                detectDragGestures(onDragStart = { o -> if (cleanNow) wipeAt(o) }, onDragEnd = { wipe.lift() }, onDragCancel = { wipe.lift() }) { ch, amount ->
+                    if (cleanNow) wipeAt(ch.position)
+                    else panX = (panX - amount.x / layoutNow.scale).coerceIn(0f, layoutNow.maxPan)
+                }
             }
             .pointerInput(place.id, screen) { detectTapGestures(onTap = { tapNow(it) }) }) {
             val sh = shown
@@ -798,6 +849,8 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             val hideGogo = gogoHidden
             drawScene(gogoLayout, b, tod, if (hideGogo) null else frame, sh?.first, t, companion = if (save.pouic && !hideGogo && !basketNap) otterFrame else null,
                 companionAnim = os?.first, companionX = otterX - (gogoLayout.place.gogoFeet.x - place.gogoFeet.x), circleLit = if (placing) 0.5f + 0.5f * sin(t * 3f) else circleFrac * (0.3f + 0.1f * sin(t * 2f)), dusty = bgDusty, dustyA = dustA,
+                cover = if (sceneDef != null && place.id != Places.ATELIER.id) ({ with(Clean) { drawCover(layout, cover, bgDusty != null, t) } }) else null,
+                wipes = if (sceneDef != null && place.id != Places.ATELIER.id) ({ wipe.ver.intValue; with(Clean) { drawWipes(layout, wipe) } }) else null,
                 foreground = {
                     // Gogo and Pouic stand on the floor line: with their feet above the desk's base they are behind it.
                     if (deskSlot != null && feetY < deskSlot.at.y) bigFurniture(deskSlot, shadow = false, body = true)
@@ -831,10 +884,15 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                         drawLine(Color.White, Offset(c.x, c.y - r * 0.5f), Offset(c.x, c.y + r * 0.5f), 4f)
                     }
                 }
-                with(Runes) {
+                if (sceneDef == null) with(Runes) {
                     drawDust(layout, place, dustA, t)
                 }
             })
+            // Cleaning: the red crystal on the circle, and the moving pointer that shows the gesture.
+            if (cleaning || (pullT >= 0f && t - pullT < 1.2f)) with(Clean) {
+                drawCrystal(layout, wipe.loose, if (pullT >= 0f) ((t - pullT) / 1.0f).coerceIn(0f, 1f) else 0f, t)
+                if (cleaning && !wipe.loose && pullT < 0f && ((Clean.firstTime(save) && wipe.dabs.isEmpty()) || t - wipeT > 7f)) drawGuide(layout, t)
+            }
         }
 
         // ---- Faint arrows at the edges of a wide Scene: it can be swiped (Raphael, 2026-12-15).
@@ -976,6 +1034,8 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         // The top-centre band stacks: plaque, then the magic circle chip (or the name card), measured, so none overlaps.
         val belowPlaque = guideSpots["plaque"]?.takeIf { tut > Tutorial.STUDY }?.let { with(LocalDensity.current) { it.bottom.toDp() } + 4.dp } ?: 58.dp
         val chipOn = free && !searching && !runeGame && !decorate && tut >= Tutorial.DONE && !cardOn && !casting && !revealing && (circleWaits || placing)
+        if (cleaning && pullT < 0f && free && !runeGame && !decorate && !cardOn && !casting && !revealing)
+            CleanCard(cover, cleanFrac, wipe.loose, Modifier.align(Alignment.TopCenter).safe().padding(start = 250.dp, end = 50.dp, top = belowPlaque))
         if (chipOn) {
             val mult = if (save.isDayOne()) World.DAY_ONE_MULT else 1L
             val rate = if (save.studyEqual) World.POINTS_PER_STUDY_MIN_EQUAL else World.POINTS_PER_STUDY_MIN
@@ -1577,7 +1637,12 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         }
 
         // ---- The rune mini-game covers everything (HUD included) while it is open; when the line closes, the circle wakes.
-        if (runeGame) CirclePuzzle(place.id, onClose = { runeGame = false }, onSolved = { runeGame = false; placeCrystals() })
+        // The place's own constellation, at the player's stage (Skies); the old shared puzzle only if it has none.
+        if (runeGame) {
+            val sky = remember(place.id) { Skies.forPlace(ctx, place.id, save) }
+            if (sky != null) StarCircle(sky, onClose = { runeGame = false }, onSolved = { runeGame = false; placeCrystals() })
+            else CirclePuzzle(place.id, onClose = { runeGame = false }, onSolved = { runeGame = false; placeCrystals() })
+        }
     }
     }
 }

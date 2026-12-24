@@ -89,14 +89,25 @@ private object ChestArt {
 /** The Pen, opened through the chest. The Pen itself is composed only once the dive starts, so its own moments wait. */
 @Composable
 fun PenThroughChest(save: Save, ver: Int, onChanged: () -> Unit, onClose: () -> Unit) {
+    val ctx = LocalContext.current
     val first = remember { !save.p.getBoolean("g_chestopen", false) }
+    // The first time, its lock comes first: a crown of stars (the Northern Crown) to light. Chests opened by older
+    // builds stay open.
+    val lockSky = remember { if (first && !save.p.getBoolean("g_chestlock", false)) Skies.chest(ctx) else null }
+    var locked by remember { mutableStateOf(lockSky != null) }
     var showPen by remember { mutableStateOf(false) }
     var opening by remember { mutableStateOf(true) }
     Box(Modifier.fillMaxSize()) {
-        if (showPen) PenScreen(save, ver, onChanged, onClose)
-        if (opening) ChestOpening(long = first, onReveal = { showPen = true }) {
-            opening = false
-            if (first) save.p.edit().putBoolean("g_chestopen", true).apply()
+        if (locked && lockSky != null) StarCircle(lockSky, onClose = onClose,
+            intro = listOf("The chest is shut by a **crown of stars**.", "→ Light every star to open it!")) {
+            save.p.edit().putBoolean("g_chestlock", true).apply()
+            locked = false
+        } else {
+            if (showPen) PenScreen(save, ver, onChanged, onClose)
+            if (opening) ChestOpening(long = first, onReveal = { showPen = true }) {
+                opening = false
+                if (first) save.p.edit().putBoolean("g_chestopen", true).apply()
+            }
         }
     }
 }
