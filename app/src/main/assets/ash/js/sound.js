@@ -46,4 +46,5 @@ const Snd = {
   tension(v, base = 0) { if (!this.ctx) return; const t = this.ctx.currentTime, f = this.f(5 + base) * (1 + v * .5); this.h1.frequency.setTargetAtTime(f, t, .04); this.h2.frequency.setTargetAtTime(f * 1.5, t, .04); this.humF.frequency.setTargetAtTime(240 + v * v * 2600, t, .05); this.humG.gain.setTargetAtTime(v <= 0 ? 0 : .03 + v * .08, t, v <= 0 ? .03 : .06); },
   toggle() { this.on = !this.on; if (this.out) this.out.gain.value = this.on ? .85 : 0; return this.on; }
 };
-const buzz = ms => { try { G.touched && navigator.vibrate && navigator.vibrate(ms); } catch (e) { } };
+// In the app, Android's WebView has no vibration: AshActivity gives the page its own (window.GogoHaptic).
+const buzz = ms => { try { if (!G.touched) return; if (window.GogoHaptic) GogoHaptic.buzz(String([].concat(ms))); else if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { } };
