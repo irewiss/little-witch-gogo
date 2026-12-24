@@ -146,6 +146,8 @@ private fun DevPanel(onClose: () -> Unit, onJump: (Dev.Jump) -> Unit) {
                     DevItem("Ash scene") { onJump(Dev.Jump.Ash) },
                     DevItem("Title screen") { onJump(Dev.Jump.Title) },
                 ))
+                DevHeading("Critter rescue (the towns' mini-game, Rescue.kt)")
+                DevGrid(rescueItems(ctx, onClose))
                 DevHeading("Prologue")
                 DevGrid(prologue.mapIndexed { i, (t, step) -> DevItem("${i + 1}. $t", step == current) { onJump(Dev.Jump.Part(step)) } })
                 DevHeading("Chapter 1: Kamon and the dragon")
@@ -154,6 +156,32 @@ private fun DevPanel(onClose: () -> Unit, onJump: (Dev.Jump) -> Unit) {
         }
     }
 }
+
+/**
+ * The critter rescue of a few towns (one of each region), the next town on the twist curve, and a reset. A town's rescue
+ * opens over the game; Back or its close button comes back here.
+ */
+private fun rescueItems(ctx: Context, close: () -> Unit): List<DevItem> {
+    val save = Save(ctx)
+    fun label(town: Int, what: String) = when (Rescue.state(save, town)) {
+        Rescue.State.DONE -> "${Atlas.name(town)} ($what, done)"
+        else -> "${Atlas.name(town)} ($what, ${Rescue.rounds(save, town)}/${Rescue.ROUNDS})"
+    }
+    fun go(town: Int) { close(); Rescue.start(ctx, town) }
+    // The towns in the order the map opens them (rings around Kamon): the first one never played gets the next twists.
+    val next = RESCUE_ORDER.firstOrNull { !save.p.contains("rescue_tier_$it") }
+    return listOfNotNull(
+        DevItem(label(8, "forest, first")) { go(8) },
+        DevItem(label(11, "coast")) { go(11) },
+        DevItem(label(14, "temple")) { go(14) },
+        DevItem(label(12, "snow")) { go(12) },
+        DevItem(label(4, "meadows")) { go(4) },
+        next?.let { t -> DevItem("Next new town: ${Atlas.name(t)}") { go(t) } },
+        DevItem("Reset every rescue") { Rescue.reset(save); close() },
+    )
+}
+
+private val RESCUE_ORDER = listOf(8, 11, 14, 10, 21, 13, 20, 3, 22, 12, 19, 2, 4, 24, 18, 1, 5, 6, 23, 16, 7, 15, 17)
 
 @Composable
 private fun DevHeading(text: String) {
