@@ -24,7 +24,8 @@ sealed class PStep {
     data class Quake(val to: Float, val ms: Int) : PStep()
     /** How strongly the magic in the painting shines (the cave's circle, and Hizan's gold: see [Fx]): 0 barely, 1 full. */
     data class Shine(val to: Float, val ms: Int) : PStep()
-    /** The name of a part of the story (the chapter list of the test icon). */
+    /** The name of a part of the story: the chapter list of the "Gogo Dragon" icon and of the developer menu (DevMenu.kt).
+     *  Never right before a [Choice]: it clears the line that stays under the answers. */
     data class Mark(val title: String) : PStep()
     data class Music(val res: Int?, val vol: Float = 0.6f, val fadeMs: Int = 1500, val loop: Boolean = true) : PStep()
     /** A looping ambience under its own key (null res stops it). */
@@ -161,6 +162,7 @@ object PrologueScript {
     private const val WIND = 0.85f * 0.6f
 
     val steps: List<PStep> = listOf(
+        PStep.Mark("Cold open"),
         // ---------------- P0 Cold open (Raphael's 4 lines). Music: Intro First Encounter.
         PStep.Bg("black", fadeMs = 0),
         // Raphael's remastered "First Encounter (Polished)", played once (49 s, silent ending). The four lines take about half of it;
@@ -182,6 +184,7 @@ object PrologueScript {
 
         // ---------------- P1 The dream day: Gogo runs down to the village (Raphael's narration).
         PStep.Music(null, fadeMs = 60),
+        PStep.Mark("The dream day"),
         PStep.Bg("cg_running", fadeMs = 0),
         PStep.Music(R.raw.pro_music_kamon, 0.55f, 1200),
         PStep.Loop("birds", R.raw.pro_amb_birds, 0.4f, 800),
@@ -192,6 +195,7 @@ object PrologueScript {
         n("Her footsteps awaken the creatures hiding in the tall grass beside the observatory's stone pathway, while her robe flaps wildly behind her in the cold air."),
         n("Her father keeps reminding her that *\"Being late is not a career choice and you cannot do good if you do late!\"*"),
         n("But sometimes you don't get to choose anything."),
+        PStep.Mark("The sputtering circle"),
         PStep.Bg("observatory", fadeMs = 900, smoke = true),
         PStep.Loop("hiss", R.raw.pro_sfx_hiss, 0.45f, 800),
         n("For example, this morning was all good and smooth sailing, until the magic circle at the observatory started sputtering,"),
@@ -203,6 +207,7 @@ object PrologueScript {
         PStep.Bg("observatory", fadeMs = 0, smoke = false),
         PStep.Wait(500),
 
+        PStep.Mark("The bakery"),
         // ---------------- The bakery, shutters still closed.
         PStep.Loop("birds", null, fadeMs = 1500),
         PStep.Bg("bg_bakery", fadeMs = 1000, dim = 0.62f),
@@ -234,6 +239,7 @@ object PrologueScript {
         PStep.Exit,
         PStep.Stage(null, null),
 
+        PStep.Mark("Amasu's visit"),
         // ---------------- Amasu's visit (Doc section 11 + "Amasu scene end", box 9 fixed by Raphael).
         PStep.Wait(400),
         PStep.Stage("gogo_12", null),
@@ -281,6 +287,7 @@ object PrologueScript {
         PStep.Drain(0f, 2000),
         amasu("You look pale. Eat something before we go.", "amasu_02"),
 
+        PStep.Mark("The grey bakery"),
         // ---------------- The dream breaks: the grey bakery, only the player sees it.
         PStep.Wait(500),
         PStep.Music(null, fadeMs = 300),
@@ -300,6 +307,7 @@ object PrologueScript {
         PStep.Give,
         g("Where did you find this? It's Dad's handwriting.", "gogo_25"),
 
+        PStep.Mark("Baku's letter"),
         // ---------------- Baku's letter (Raphael's text, with the fixes recorded in the Doc). Piano "Childhood" loop.
         PStep.Music(R.raw.pro_music_letter, 0.55f, 1800),
         PStep.Loop("fire", R.raw.pro_amb_fire, 0.2f, 1500),
@@ -325,9 +333,11 @@ object PrologueScript {
         g("Dad said he had my back. So I'm going to the ceremony.", "gogo_26"),
         g("I'll see you there, Dad. And... I'll see _you_ too.", "gogo_27"),
 
+        PStep.Mark("The eruption"),
         // ---------------- The dream comes apart.
         PStep.Breakdown,
 
+        PStep.Mark("Waking up in the Atelier"),
         // ---------------- Wake-up in the real, dusty Atelier (Raphael's lines).
         // Hard cut from the eruption to black on the cymbal peak, then the Atelier fades in (Raphael, 2026-12-18).
         PStep.Bg("atelier", fadeMs = 0, dim = 0.35f, ash = true),
@@ -387,6 +397,7 @@ object PrologueScript {
         PStep.Choice("help", listOf("Do I have a choice?", "Of course! We'll fix it in no time, together!")),
         PStep.If("help", 0, g("Not really, no. But I don't think I can send you back to your world, so now that you're here... Please?", "gogo_13")),
         g("Thank you! Let's start with the magic circle on the floor. If we draw its constellation, it will wake up.", "gogo_11"),
+        PStep.Mark("The constellation"),
         // The Atelier's circle: turn the rings until the Ley Line runs straight to the centre.
         PStep.Bg("atelier", fadeMs = 0, dim = 0.25f, ash = true, fx = setOf(Fx.ATELIER_CIRCLE_ASLEEP)),
         PStep.Stars("atelier", "Tap the circle to draw its constellation", 0.536f, 0.818f, signal = 1, sink = true),

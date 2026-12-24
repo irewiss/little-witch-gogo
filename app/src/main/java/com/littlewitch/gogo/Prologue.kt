@@ -760,7 +760,9 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                 is PStep.Drain -> dr = s.to
                 is PStep.Say -> if (s.face != null) { if (s.who == "Gogo") l = s.face else r = s.face }
                 is PStep.Exit -> { l = null; exited = true }
-                is PStep.Breakdown -> { l = null; r = null; dr = 0f }
+                // The eruption ends in silence and black (breakdown()); the cold open's glitch fades its music out.
+                is PStep.Breakdown -> { l = null; r = null; dr = 0f; music = null; loops.clear(); blk = 1f }
+                is PStep.Cinematic -> music = null
                 else -> {}
             }
         }
