@@ -1224,7 +1224,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                     Spacer(Modifier.weight(1f))
                     // Raphael (2026-12-18): one size, grouped. History (Back, Log), then playback (Auto, Skip), then the gear.
                     if (stop !is PStep.Choice) {
-                    val bw = 84.dp
+                    val bw = 80.dp
                     KitImageButton(R.drawable.kit_btn_back, "Back", bw, on = backTarget() >= 0) { back() }
                     Spacer(Modifier.width(4.dp))
                     KitImageButton(R.drawable.kit_btn_log, "Log", bw) { showLog = true }
