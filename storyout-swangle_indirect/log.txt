@@ -1,5 +1,0 @@
-TAP 'DEV' -> 
-TAP '1. No dots' -> 
-TAP '12. Planet' -> 
-TAP '14. Nebula' -> 
-TAP 'Watch it solve itself' -> 

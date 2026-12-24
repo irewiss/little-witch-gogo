@@ -30,8 +30,8 @@ tapText() {
   A shell rm -f /sdcard/ui.xml; timeout 25 adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; A shell cat /sdcard/ui.xml > /tmp/ui.xml
   xy=$(python3 /tmp/ui.py /tmp/ui.xml "$1"); echo "TAP '$1' -> $xy" >> $OUT/log.txt; [ -n "$xy" ] && A shell input tap $xy
 }
-A shell monkey -p $PKG -c android.intent.category.LAUNCHER 1; sleep 14; shot 00-start 640
-tapText "DEV"; sleep 3; shot 01-dev 640
+A shell settings put secure immersive_mode_confirmations confirmed; A shell am start -n $PKG/.MainActivity; sleep 14; shot 00-start 640
+tapText "DEV"; sleep 3; shot 01-dev 640; grep -o "text=\"[^\"]*\"" /tmp/ui.xml > $OUT/ui0.txt
 tapText "1. No dots"; sleep 2.5; shot 10-rule1-a; sleep 3; shot 11-rule1-b
 A shell input keyevent 4; sleep 2
 tapText "12. Planet"; sleep 3; shot 20-planet
