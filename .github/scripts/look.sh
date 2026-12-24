@@ -33,12 +33,13 @@ tapText() {
 A shell settings put secure immersive_mode_confirmations confirmed; A shell am start -n $PKG/.MainActivity; sleep 14; shot 00-start 640
 tapText "DEV"; sleep 3; shot 01-dev 640; grep -o "text=\"[^\"]*\"" /tmp/ui.xml > $OUT/ui0.txt
 tapText "1. No dots"; sleep 2.5; shot 10-rule1-a; sleep 3; shot 11-rule1-b
+SZ=$(A shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); P1=${SZ%x*}; P2=${SZ#*x}
+if [ "$P1" -gt "$P2" ]; then SW=$P1; SH=$P2; else SW=$P2; SH=$P1; fi
+tapAt() { A shell input tap $((SW * $1 / 1000)) $((SH * $2 / 600)); }
+A shell input keyevent 4; sleep 2; shot 19-back 640
+tapAt 500 502; sleep 3; shot 25-crystal
 A shell input keyevent 4; sleep 2
-tapText "12. Planet"; sleep 3; shot 20-planet
-A shell input keyevent 4; sleep 2
-tapText "7. Red crystal"; sleep 3; shot 25-crystal
-A shell input keyevent 4; sleep 2
-tapText "Watch it solve itself"; sleep 1
+tapAt 178 358; sleep 1
 for i in $(seq -w 1 40); do shot 3$i-solve; done
 sleep 1; shot 99-after 640
 grep -iE "littlewitch|AndroidRuntime|FATAL" /tmp/live.txt | tail -80 > $OUT/live.txt
