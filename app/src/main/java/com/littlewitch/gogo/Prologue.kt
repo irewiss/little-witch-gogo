@@ -1130,14 +1130,19 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
             if (bgStyle.ash) drawAsh(now)
             if (bgStyle.sparks) drawSparks(now)
             if (bgStyle.eyeGlow) drawEyeGlow(now)
+            fun atelierCircleAt(imgs: List<ImageBitmap>, cam: CamMove?, t: Long): Pair<Offset, Float> =
+                if (cam != null && imgs.isNotEmpty()) camPointOf(imgs, cam.alive(t), 2330f / 4344f, 1185f / 1448f).let { (p, k) -> p to k }
+                else coverPoint(4344f, 1448f, size.width, size.height, 2330f, 1185f)
             if (Fx.ATELIER_CIRCLE_ASLEEP in bgStyle.fx) {
-                val (c, k) = coverPoint(4344f, 1448f, size.width, size.height, 2330f, 1185f)
+                val (c, k) = atelierCircleAt(bg, cc, now)
                 drawAtelierCircle(c, 690f * k, 140f * k, now, bgIn.value * (0.12f + 0.2f * (0.5f + 0.5f * sin(now / 1300f))))
             }
             if (Fx.ATELIER_CIRCLE in bgStyle.fx) {
-                val (c, k) = coverPoint(4344f, 1448f, size.width, size.height, 2330f, 1185f)
+                val (c, k) = atelierCircleAt(bg, cc, now)
                 drawAtelierCircle(c, 690f * k, 140f * k, now, bgIn.value)
             }
+            // The Atelier's circle follows the painting: under the slow camera moves, and on any screen shape.
+            // (It used to ignore the camera, so a ring stayed behind where the painting had moved away.)
             // The stage: Gogo on the left, the other speaker on the right; whoever is not speaking is a little darker.
             fun slot(name: String?, inA: Float, cx: Float, dimmed: Boolean, dx: Float, trip: Float = 0f) {
                 val f = name?.let { faces[it] } ?: return
@@ -1146,12 +1151,14 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                 // Sitting on the floor (gogo_08, gogo_09): framed from the hat to the waist, the waist on the bottom edge of the screen,
                 // in the left corner (Raphael, build 554: no legs, no faded sides).
                 val sitting = name == "gogo_08" || name == "gogo_09"
-                val hFrac = when (name) { "gogo_24" -> 0.98f; "gogo_08", "gogo_09" -> 0.84f; else -> 1.55f }
+                // The crouch (Raphael 2026-12-24) is shown whole, above the dialogue box, so her hand and knee can be seen.
+                val crouch = name == "gogo_crouch"
+                val hFrac = when (name) { "gogo_24" -> 0.98f; "gogo_08", "gogo_09" -> 0.84f; "gogo_crouch" -> 0.74f; else -> 1.55f }
                 val h = size.height * hFrac
                 val w = f.width * h / f.height
                 val slide = (1f - inA) * 30.dp.toPx() * (if (cx < 0.5f) -1f else 1f)
                 val x = if (sitting) 0.07f * size.width + dx * size.width + slide else cx * size.width - w / 2f + dx * size.width + slide
-                val y = if (sitting) size.height - h else if (whole && name != "gogo_26" && name != "gogo_27") size.height - h * (if (name == "gogo_24") 0.98f else 0.92f) else size.height * 0.04f
+                val y = if (sitting) size.height - h else if (crouch) size.height * 0.0f else if (whole && name != "gogo_26" && name != "gogo_27") size.height - h * (if (name == "gogo_24") 0.98f else 0.92f) else size.height * 0.04f
                 // Living portraits on a few standing Gogo poses only: a slow breath and a faint sway (no blink: that needs
                 // closed-eye art).
                 val alive = name in LIVING
@@ -1208,7 +1215,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                     else camPoint(c.alive(now), img.width.toFloat(), img.height.toFloat(), w, h, t?.x ?: st!!.x, t?.y ?: st!!.y)
                 }) {
                     view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-                    if (st != null) { audio.sfx(R.raw.sfx_found, 0.5f); starsOpen = true } else advance()
+                    if (st != null) { audio.sfx(R.raw.pro_sfx_glow_tap, 0.9f); starsOpen = true } else advance()
                 }
             }
             is PStep.Hold -> {

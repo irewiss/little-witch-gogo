@@ -163,19 +163,21 @@ object KamonScript {
         PStep.Touch("Take her hand", 0.436f, 0.84f),
         // The teleport: the hum climbs, white, black, then the ground.
         PStep.Music(null, fadeMs = 900),
-        PStep.Reel(5600, listOf(
-            Cue.Hit(0, R.raw.sfx_found, 0.6f), Cue.Jolt(0, 0f, 1, 40, 120),
-            Cue.Hit(250, R.raw.kds_teleport, 0.8f),
-            Cue.Look(250, Cam(0.683f, 0.6f, 2.4f), 1650, Move.IN),
-            Cue.Quake(250, 5f, 1500), Cue.Shine(250, 1.6f, 1500),
-            Cue.Flash(1650, WHITE, 1f, 900),
-            Cue.Loop(1750, "cave", null, fadeMs = 60), Cue.Loop(1750, "hum", null, fadeMs = 60),
-            Cue.Quake(1800, 0f, 0), Cue.Black(1800, 1f, 350),
-            Cue.Shot(2700, "kamon_01", Cam(0.44f, 0.56f, 1.55f), Cam(0.47f, 0.54f, 1.12f), 1100),
-            Cue.Black(2700, 0f), Cue.Hit(2700, R.raw.kds_land, 0.9f), Cue.Jolt(2700, 16f, 700, 180, 230),
-            Cue.Loop(2900, "wind", R.raw.pro_amb_wind, WIND, 1500),
+        PStep.Reel(5950, listOf(
+            // Raphael 2026-12-24: the menu blip was silly. Her robe at the touch, his magic glow swelling under it and rising into the teleport
+            // (cloth about -25 LUFS as played, glow about -24, teleport about -14; the teleport comes 600 ms after the touch so the touch is heard).
+            Cue.Hit(0, R.raw.kds_cloth, 0.35f), Cue.Hit(0, R.raw.pro_sfx_glow_swell, 0.8f), Cue.Jolt(0, 0f, 1, 40, 120),
+            Cue.Hit(600, R.raw.kds_teleport, 0.8f),
+            Cue.Look(600, Cam(0.683f, 0.6f, 2.4f), 1650, Move.IN),
+            Cue.Quake(600, 5f, 1500), Cue.Shine(600, 1.6f, 1500),
+            Cue.Flash(2000, WHITE, 1f, 900),
+            Cue.Loop(2100, "cave", null, fadeMs = 60), Cue.Loop(2100, "hum", null, fadeMs = 60),
+            Cue.Quake(2150, 0f, 0), Cue.Black(2150, 1f, 350),
+            Cue.Shot(3050, "kamon_01", Cam(0.44f, 0.56f, 1.55f), Cam(0.47f, 0.54f, 1.12f), 1100),
+            Cue.Black(3050, 0f), Cue.Hit(3050, R.raw.kds_land, 0.9f), Cue.Jolt(3050, 16f, 700, 180, 230),
+            Cue.Loop(3250, "wind", R.raw.pro_amb_wind, WIND, 1500),
             // Raphael: about a second on the picture before the box covers her hand and boot.
-            Cue.Look(3900, Cam(0.5f, 0.52f, 1f), 5000))),
+            Cue.Look(4250, Cam(0.5f, 0.52f, 1f), 5000))),
 
         // ======================================================================== 3. Kamon (uneasy, 3)
         // She wants to show her village to a guest, and she wants to get through it quickly.
