@@ -70,6 +70,21 @@ class MainActivity : ComponentActivity() {
                 gameKey.intValue++
             }
             Dev.Jump.Ash -> { devFrom.intValue = -1; Prologue.up.value = false; Prologue.finish(this); startAsh() }
+            // Kamon and Mouhtsue restored (every circle awake and clean): the towns around them open when the game starts.
+            Dev.Jump.Towns -> {
+                devFrom.intValue = -1; Prologue.up.value = false
+                Prologue.finish(this)
+                Save(this).apply {
+                    ashDone = true
+                    if (tutorial < Tutorial.DONE) tutorial = Tutorial.DONE
+                    studyOpen = true; walkOpen = true
+                    (World.HOME.scenes + World.MOUHTSUE.scenes).forEach { sd -> openScene(sd.place.id); setCircleDone(sd.place.id); Clean.setDone(this, sd.place.id) }
+                    Clean.setAny(this)
+                    if (points < World.MOUHTSUE.reachAt) points = World.MOUHTSUE.reachAt
+                    scene = Places.GROVE.id
+                }
+                gameKey.intValue++
+            }
             // If the story was on screen, it picks up at its save point once the title is gone.
             Dev.Jump.Title -> { devFrom.intValue = -1; title.value = true }
         }

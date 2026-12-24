@@ -65,6 +65,8 @@ object Dev {
         data object Atelier : Jump()
         /** The ash scene, story version: it marks itself as played and goes back to the game. */
         data object Ash : Jump()
+        /** Kamon and Mouhtsue restored, the towns around them open: to try the open map, the far towns and the quests. */
+        data object Towns : Jump()
         data object Title : Jump()
     }
 
@@ -145,6 +147,7 @@ private fun DevPanel(onClose: () -> Unit, onJump: (Dev.Jump) -> Unit) {
                     DevItem("Atelier (skip the story)") { onJump(Dev.Jump.Atelier) },
                     DevItem("Ash scene") { onJump(Dev.Jump.Ash) },
                     DevItem("Title screen") { onJump(Dev.Jump.Title) },
+                    DevItem("Kamon + Mouhtsue restored (new towns)") { onJump(Dev.Jump.Towns) },
                 ))
                 DevHeading("Critter rescue (the towns' mini-game, Rescue.kt)")
                 DevGrid(rescueItems(ctx, onClose))

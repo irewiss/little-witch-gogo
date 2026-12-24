@@ -281,7 +281,7 @@ fun AlbumPanel(save: Save, onClose: () -> Unit) {
             "furniture" to Recipes.all.filter { it.kind == RecipeKind.FURNITURE }.map {
                 Cell(it.icon, it.name, save.made(it.id), "Learned at **Witchcraft level ${it.level}**. Then I build it in **Crafting**.") },
             "stickers" to Stickers.all.map {
-                Cell(it.icon, it.name, save.hasSticker(it.id), "Stickers come from a **Study** with no pause, a **7,000-step** day, three To-Go goals in a day, some **Witchcraft levels**, and **Pouic** when she loves you.") },
+                Cell(it.icon, it.name, save.hasSticker(it.id), "Stickers come from a **Study** with no pause, a **7,000-step** day, three To-Go goals in a day, some **Witchcraft levels**, the **hard constellations** of the town quests, and **Pouic** when she loves you.") },
             "materials" to Materials.all.map { Cell(it.icon, "${it.name} ×${save.count(it.id)}", save.seen(it.id), materialHow(it.id)) },
             // Placeholder icon until the critter art: the Pen shows them moving.
             "critters" to Critters.all.map { Cell(R.drawable.item_snail_shell, it.name, save.hasCritter(it.id), it.where) },

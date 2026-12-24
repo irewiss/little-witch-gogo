@@ -520,9 +520,16 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
     var wipeSnd by remember { mutableFloatStateOf(0f) }
     // A charged circle: its runes glow and wait for the player's line (Raphael, 2026-12-15).
     val placing = sensedHere && !cleaning
+    // Town quests (2026-12-24): a light for each open quest of this place, once its circle is awake (Quests.kt).
+    val rescueTick = Rescue.changes.intValue
+    val questsHere = remember(place.id, ver, rescueTick) { if (sceneDef != null) Quests.here(save, place.id) else emptyList() }
+    val questNews = remember(ver, rescueTick) { Quests.news(save) }
+    var questOn by remember { mutableStateOf<Quests.Quest?>(null) }   // the quest whose constellation is open
     var chipId by remember { mutableIntStateOf(World.next(save.points)?.id ?: -1) }  // Location the Ley chip shows
     var chipFresh by remember { mutableStateOf(false) }
     var runeGame by remember { mutableStateOf(false) }  // the star circle puzzle (CirclePuzzle.kt) is open
+    /** A constellation is on screen: the circle's or a quest's. */
+    val puzzleOn = runeGame || questOn != null
     val view = LocalView.current
     val density = LocalDensity.current
     /** Scenes stay dusty until their circle wakes; then the dust blows away (placeholder until the dusty paintings). */
@@ -733,8 +740,32 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         }
     }
 
+    /** The quest lights show once the place's circle is awake and nothing else is going on there. */
+    val questLights = questsHere.isNotEmpty() && save.tutorial >= Tutorial.DONE && !cleaning && !placing && !runeGame && questOn == null &&
+        !decorate && !revealing && !restoring && !casting
+
+    /** A quest's constellation is drawn (or it had none): Gogo's last lines, then the rewards. */
+    fun finishQuest(q: Quests.Quest) {
+        val r = Quests.complete(ctx, save, q)
+        changed()
+        Sfx.play(R.raw.sfx_make, 0.7f); Haptic.success(hv)
+        val pay: () -> Unit = { r?.let { toast = Quests.rewardText(it) }; play(Anim.CHEER) }
+        val lines = Quests.outro(ctx, q)
+        if (lines.isEmpty()) pay() else { vn = lines; vnThen = pay }
+    }
+
+    /** A tap on a quest light: Gogo tells the story, then the constellation (or the critter rescue) opens. */
+    fun startQuest(q: Quests.Quest) {
+        Quests.tapped(save, q); gMark("quest"); changed()
+        Sfx.play(R.raw.sfx_found, 0.6f); Haptic.tap(hv)
+        vn = Quests.intro(ctx, q)
+        vnThen = if (q.kind == Quests.Kind.RESCUE) ({ Rescue.start(ctx, q.town) }) else ({ questOn = q })
+    }
+
     fun tapScene(layout: SceneLayout, o: Offset) {
         val ix = layout.ix(o.x); val iy = layout.iy(o.y)
+        // A quest light: its story, then its constellation.
+        if (questLights) questsHere.forEachIndexed { i, q -> if (Quests.onLight(layout, i, o)) { startQuest(q); return } }
         // Cleaning: once loose, a tap on the red crystal pulls it out.
         if (cleaning && wipe.loose && Clean.onCrystal(layout, o)) { pullCrystal(); return }
         // Gogo's study desk: a timed Study (the commitment mode).
@@ -900,10 +931,12 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 drawCrystal(layout, wipe.loose, if (pullT >= 0f) ((t - pullT) / 1.0f).coerceIn(0f, 1f) else 0f, t)
                 if (cleaning && !wipe.loose && pullT < 0f && ((Clean.firstTime(save) && wipe.dabs.isEmpty()) || t - wipeT > 7f)) drawGuide(layout, t)
             }
+            // The quest lights, floating beside the circle.
+            if (questLights) with(Quests) { questsHere.forEachIndexed { i, q -> drawLight(layout, q, i, t, fresh(save, q)) } }
         }
 
         // ---- Faint arrows at the edges of a wide Scene: it can be swiped (Raphael, 2026-12-15).
-        if (bg != null && layout.maxPan > 1f && recap == null && vn == null && panel.isEmpty() && !runeGame) {
+        if (bg != null && layout.maxPan > 1f && recap == null && vn == null && panel.isEmpty() && !puzzleOn) {
             val a = 0.12f + 0.22f * (0.5f + 0.5f * sin(t * 1.6f))
             if (panX > 4f) Text("‹", color = HudCream.copy(alpha = a), fontSize = 64.sp, fontWeight = FontWeight.Bold,
                 modifier = Modifier.align(Alignment.CenterStart).safe().padding(start = 6.dp))
@@ -939,6 +972,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                         MenuSheet(Modifier.spot("menusheet")) {
                             val items = listOf<Triple<String, Int, () -> Unit>>(
                                 Triple("Map", 0) { menuOpen = false; gMark("map"); panel = "map" },
+                                Triple("Quests", R.drawable.kit_icon_scroll) { menuOpen = false; panel = "quests" },
                                 Triple("Crafting", R.drawable.ui_ic_craft) { menuOpen = false; panel = "craft" },
                                 Triple("Decorate", R.drawable.furn_study_desk) { menuOpen = false; gMark("decorate"); startDecorate() },
                                 Triple("Album", R.drawable.ui_ic_grimoire) { menuOpen = false; panel = "album" },
@@ -952,7 +986,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                                         row.forEachIndexed { c, (label, icon, go) ->
                                             // The lesson spotlight reads the medallion's place outside the pop-in scale.
                                             PopIn(r * 3 + c, when (label) { "Map" -> Modifier.spot("map"); "Decorate" -> Modifier.spot("decorate"); "Pen" -> Modifier.spot("pen"); else -> Modifier }) {
-                                                Medallion(icon, label, size = 68.dp, compass = label == "Map", dot = label == "Pen" && penNews(), onClick = go)
+                                                Medallion(icon, label, size = 68.dp, compass = label == "Map", dot = (label == "Pen" && penNews()) || (label == "Quests" && questNews), onClick = go)
                                             }
                                         }
                                     }
@@ -960,7 +994,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                             }
                         }
                     }
-                    MenuRollTab(menuOpen, Modifier.spot("menutab"), glow = !save.p.getBoolean("menuSeen", false)) {
+                    MenuRollTab(menuOpen, Modifier.spot("menutab"), glow = !save.p.getBoolean("menuSeen", false), dot = questNews) {
                         if (menuOpen) menuOpen = false
                         else { menuOpen = true; Sfx.play(R.raw.sfx_page2, 0.4f); gMark("menu"); save.p.edit().putBoolean("menuSeen", true).apply() }
                     }
@@ -1040,8 +1074,8 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         // the answer to "what is she doing?", and it says when the circle is awake and what to do then.
         // The top-centre band stacks: plaque, then the magic circle chip (or the name card), measured, so none overlaps.
         val belowPlaque = guideSpots["plaque"]?.takeIf { tut > Tutorial.STUDY }?.let { with(LocalDensity.current) { it.bottom.toDp() } + 4.dp } ?: 58.dp
-        val chipOn = free && !searching && !runeGame && !decorate && tut >= Tutorial.DONE && !cardOn && !casting && !revealing && (circleWaits || placing)
-        if (cleaning && pullT < 0f && free && !runeGame && !decorate && !cardOn && !casting && !revealing)
+        val chipOn = free && !searching && !puzzleOn && !decorate && tut >= Tutorial.DONE && !cardOn && !casting && !revealing && (circleWaits || placing)
+        if (cleaning && pullT < 0f && free && !puzzleOn && !decorate && !cardOn && !casting && !revealing)
             CleanCard(cover, cleanFrac, wipe.loose, Modifier.align(Alignment.TopCenter).safe().padding(start = 250.dp, end = 50.dp, top = belowPlaque))
         if (chipOn) {
             val mult = if (save.isDayOne()) World.DAY_ONE_MULT else 1L
@@ -1085,7 +1119,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         }
 
         // Ley energy, bottom left: always in view (never fades), and it fills live while Gogo studies (Raphael, 2026-12-14).
-        if (tut >= Tutorial.STUDY && recap == null && vn == null && !searching && !decorate && !runeGame && !(tut == Tutorial.RUNES && placing) && !panel.startsWith("map")) {
+        if (tut >= Tutorial.STUDY && recap == null && vn == null && !searching && !decorate && !puzzleOn && !(tut == Tutorial.RUNES && placing) && !panel.startsWith("map")) {
             val rate = if (save.studyEqual) World.POINTS_PER_STUDY_MIN_EQUAL else World.POINTS_PER_STUDY_MIN
             val live = (if (study.state != Study.State.NONE) study.elapsedMs * rate * (if (save.isDayOne()) World.DAY_ONE_MULT else 1L) / 60_000L else 0L) +
                 (if (tut >= Tutorial.DONE && save.walkOpen) Steps.pending(ctx) else 0L)
@@ -1148,7 +1182,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         // During the tutorial Study, the explanation sits inside the Study panel (no window on top of it).
         val tutText = if ((tut == Tutorial.STUDY || tut == Tutorial.STUDY2) && studying) null else Tutorial.text(tut)
         val tutShow = tutText != null && free && !searching && !((tut == Tutorial.STUDY || tut == Tutorial.STUDY2) && study.state != Study.State.NONE && !studying) &&
-            !(tut == Tutorial.RUNES && !placing) && !runeGame && !casting
+            !(tut == Tutorial.RUNES && !placing) && !puzzleOn && !casting
         if (tutShow && tutText != null) {
             // LAYOUT RULE (Raphael, 2026-12-15: windows must never overlap). Tutorial windows sit in a top corner,
             // sized to their text. The bottom of the screen (Search button, magic circle, Study panel, Ley bar,
@@ -1203,7 +1237,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         // ARRIVAL RULE (Raphael, 2026-12-16, Lantern Grove: "a total mess"): no new lesson during the quiet beat after a
         // teleport or after a Study, while the dust of a restored place blows away, while a magic circle here is awake
         // (its runes come first: the top chip says so), or while a snack bubble or the note question is open.
-        if (guideVer >= 0 && tut >= Tutorial.DONE && free && !searching && !runeGame && !teleporting && !revealing && !casting && !restoring && !placing && !notifyAsk) {
+        if (guideVer >= 0 && tut >= Tutorial.DONE && free && !searching && !puzzleOn && !teleporting && !revealing && !casting && !restoring && !placing && !notifyAsk) {
             val waitingWalk = Game.walkWaiting(ctx, save)
             val deskSlot2 = place.slots.firstOrNull { it.id == "desk" && save.placed(it.id) == "study_desk" }
             val deskHole = deskSlot2?.let { s ->
@@ -1294,6 +1328,9 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                     if (!decorate && menuOpen && gSeen("map") && !gSeen("decorate")) pad(guideSpots["decorate"]) else null, Alignment.CenterStart),
                 GL("desk", listOf("My **study desk** lets me start a **Study** for 5 to 60 minutes.", "→ Tap the desk."),
                     if (!decorate && !gSeen("desk") && !menuOpen) deskHole else null, Alignment.TopStart, oval = true),
+                // The first quest light (2026-12-24): what it is, then the tap.
+                GL("quest", listOf("A **quest light**! Something here needs our help.", "Quests tell the **stories** of each town, with their own **constellations**.",
+                    "→ Tap the light."), if (questLights && !gSeen("quest") && !decorate && !menuOpen) Quests.lightRect(layout, 0) else null, Alignment.TopStart, oval = true),
                 // The Critter Pen (starter rush, 2026-12-18): taught once the tour is done, or as soon as a critter waits there.
                 GL("pen0", listOf("I have a surprise for you!", "Little creatures called **critters** have come to live near my Atelier.",
                     "They live in my **Critter Pen**. You can open it with this button any time.", "→ Tap the Pen."),
@@ -1400,6 +1437,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             panel == "album" -> AlbumPanel(save) { panel = "" }
             panel == "pen" -> PenThroughChest(save, ver, onChanged = { changed() }) { panel = "" }
             panel == "journal" -> JournalPanel(save) { panel = "" }
+            panel == "quests" -> QuestPanel(save, place, ver, onGo = { q -> panel = ""; Places.byId(q.place)?.let { teleport(it) } }) { panel = ""; changed() }
             panel == "settings" -> SettingsPanel(save, onChanged = { changed() },
                 onNotify = {
                     if (save.notify == 1) { save.notify = 2; Notify.cancel(ctx) }
@@ -1480,6 +1518,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 // At the end of the tutorial the Cave's opening was announced a minute earlier: ask, don't announce again.
                 Body(if (goToAgain) "Go to the **${p.name.removePrefix("The ")}** now?" else "The **${p.name.removePrefix("The ")}** is open!",
                     center = true, size = 18, modifier = Modifier.fillMaxWidth())
+                if (questsHere.isNotEmpty()) Body("And a **quest** just appeared here!", center = true, size = 16, modifier = Modifier.fillMaxWidth())
             }
         }
 
@@ -1655,6 +1694,12 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             val sky = remember(place.id) { Skies.forPlace(ctx, place.id, save) }
             if (sky != null) StarCircle(sky, onClose = { runeGame = false }, onSolved = { runeGame = false; placeCrystals() })
             else CirclePuzzle(place.id, onClose = { runeGame = false }, onSolved = { runeGame = false; placeCrystals() })
+        }
+        // A quest's constellation (Quests.kt): closing it keeps the quest open for later.
+        questOn?.let { q ->
+            val sky = remember(q.id) { Quests.sky(ctx, save, q) }
+            if (sky != null) StarCircle(sky, onClose = { questOn = null }, onSolved = { questOn = null; finishQuest(q) })
+            else LaunchedEffect(q.id) { questOn = null; finishQuest(q) }
         }
     }
     }
