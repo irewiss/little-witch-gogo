@@ -84,7 +84,9 @@ sealed class PStep {
      *  The vibrations, the heartbeats and the light grow with it ([Fx.WOUND] draws the light). A lifted finger loses nothing but the
      *  last seconds of the last press, and [again] takes the place of [prompt]. */
     data class Hold(val prompt: String, val again: String, val x: Float, val y: Float, val ms: Int,
-                    val press: Int, val from: Float, val to: Float) : PStep() { val last get() = to >= 1f }
+                    val press: Int, val from: Float, val to: Float,
+                    /** Hizan is charging his next spell while the player presses: it is only heard. One ring follows each of these heartbeats
+                     *  (1 = the first), and never comes twice. */ val rings: List<Int> = emptyList()) : PStep() { val last get() = to >= 1f }
     /** A magic circle in the painting: [Touch] it, then the constellation of [place] opens. */
     data class Stars(val place: String, val prompt: String, val x: Float, val y: Float,
                      /** Forces a puzzle level (0-based) instead of the place's own; the prologue's circle is level 1. */ val signal: Int? = null,

@@ -222,7 +222,7 @@ private class ProAudio(private val ctx: Context, private val scope: CoroutineSco
 
     init {
         listOf(R.raw.pro_sfx_stairs, R.raw.pro_sfx_door, R.raw.pro_sfx_shutter, R.raw.pro_sfx_paper_grab,
-            R.raw.pro_sfx_page, R.raw.pro_sfx_glass, R.raw.kds_ice, R.raw.kds_shatter, R.raw.pro_sfx_breath, R.raw.pro_sfx_buzz_a, R.raw.pro_sfx_buzz_b, R.raw.pro_sfx_whoosh,
+            R.raw.pro_sfx_page, R.raw.pro_sfx_glass, R.raw.kds_ice, R.raw.kds_shatter, R.raw.kds_cast, R.raw.kds_clap, R.raw.kds_elem, R.raw.kds_beam_cast, R.raw.pro_sfx_breath, R.raw.pro_sfx_buzz_a, R.raw.pro_sfx_buzz_b, R.raw.pro_sfx_whoosh,
             R.raw.kds_teleport, R.raw.kds_land, R.raw.kds_mat, R.raw.kds_wing, R.raw.kds_scrape, R.raw.kds_eye, R.raw.kds_roar, R.raw.kds_roof,
             R.raw.kds_whip, R.raw.kds_impact, R.raw.kds_ring, R.raw.kds_beam, R.raw.kds_heart, R.raw.kds_shield_cast, R.raw.kds_cloth)
             .forEach { ids[it] = pool.load(ctx.applicationContext, it, 1) }
@@ -612,13 +612,14 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
      * 1. nothing answers: small dry ticks under the finger;
      * 2. her heart starts, and stops when the press ends;
      * 3. it beats faster, with a green light on every beat, and the phone shakes between two beats;
-     * 4. faster still, and the reverse cymbal climbs to the burst of light that follows.
+     * 4. faster still, and the reverse cymbal climbs to the burst of light that follows. Behind it, Hizan's next spell ([PStep.Hold.rings]).
      * A lifted finger stops her heart and dims the light. The time already done is kept, except the climb, which starts again.
      */
     suspend fun hold(s: PStep.Hold) {
         val p = PRESSES[(s.press - 1).coerceIn(PRESSES.indices)]
         val climb = 2150f  // the swell of pro_sfx_cut peaks 3.75 s in: 1.6 s after the press, on the burst
         var done = 0f; var grip = 0f; var last = now; var nextTick = 0L; var nextBeat = 0L; var climbing = false
+        val spell = s.rings.isNotEmpty(); var near = 0f; var beat = 0; var ring = 0; var ringAt = -9_999L; var beatAt = -9_999L
         fading?.cancel()
         heldOnce = false; held = s.from; pressAt = now; rings.clear()
         if (s.press == 1) { revived = 0f; shine = Ramp.still(0f) }
@@ -630,6 +631,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
             if (holding != was) {
                 was = holding
                 if (holding) {
+                    if (spell && !heldOnce) audio.set("dark", R.raw.kds_dark_loop, 0f, 60)
                     heldOnce = true; buzz(ctx, 90, p.amp0.coerceAtLeast(170)); shakeNow(with(density) { p.shake.dp.toPx() }, 260)
                     nextTick = t + 260; nextBeat = t + 420; quake = quake.to(p.quake, t, s.ms)
                 } else {
@@ -641,14 +643,24 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
             grip = (grip + (if (holding) dt / 400f else -dt / 700f)).coerceIn(0f, 1f)
             val f = (done / s.ms).coerceIn(0f, 1f); held = s.from + (s.to - s.from) * f
             lifeLight(held, grip)
-            audio.now("hold", 0.5f * held * grip)
+            audio.now("hold", (if (spell) 0.3f else 0.5f) * held * grip)
+            if (spell && heldOnce) {
+                // His spell goes on when the finger is lifted. It steps back under each heartbeat and each ring. A ring comes just after a
+                // beat (her heart sounds for a third of a second), so neither hides the other.
+                if (ring < s.rings.size && beat >= s.rings[ring] && t - beatAt >= 330) {
+                    audio.sfx(R.raw.kds_ring, 0.4f + 0.045f * ring, 0.8f + 0.115f * ring); ringAt = t; ring++
+                }
+                near = (near + dt / 1200f).coerceAtMost(1f)
+                val under = maxOf(1f - (t - ringAt) / 900f, 1f - (t - beatAt) / 400f).coerceIn(0f, 1f)
+                audio.now("dark", near * (0.4f + 0.25f * f) * (1f - 0.5f * under))
+            }
             if (!holding) continue
             if (s.last && !climbing && s.ms - done <= climb) { climbing = true; audio.set("rise", R.raw.pro_sfx_cut, 0.45f, 40, loop = false) }
             if (p.every0 == 0L) {
                 if (t >= nextTick) { buzz(ctx, 30, (p.amp0 + (p.amp1 - p.amp0) * f).roundToInt()); nextTick = t + 240 }
-            } else if (t >= nextBeat) {
+            } else if (t >= nextBeat && (!s.last || s.ms - done > 250f)) {  // the burst that follows brings its own beat
                 val every = (p.every0 + (p.every1 - p.every0) * f).toLong()
-                nextBeat = t + every
+                nextBeat = t + every; beatAt = t; beat++
                 rings.add(t)
                 audio.sfx(R.raw.kds_heart, p.vol, 1f)
                 buzzHeart(ctx, (p.amp0 + (p.amp1 - p.amp0) * f).roundToInt(), low = p.low, rest = every - 360)
