@@ -344,7 +344,7 @@ object PrologueScript {
         g("Clear as water... Sharp... As a wand...", "gogo_27"),
         g("A part of me wants to stay here forever. The fire, and the smell of fresh bread.", "gogo_29"),
         g("And Dad... Dad is right there. I can just walk over and give him a hug.", "gogo_27"),
-        g("But... I have to go. I have to save them all. Or this will have been for nothing.", "gogo_26"),
+        g("But... I have to go. I have to save them all. Or all of this will have been for nothing.", "gogo_26"),
         PStep.Look(Cam(0.5f, 0.5f, 1.08f), 14000),  // slow move so the picture never sits still (Raphael)
         g("Dad said he had my back. So I'm going to the ceremony.", "gogo_26"),
         g("I'll see you there, Dad. And... I'll see _you_ too.", "gogo_27"),
@@ -367,7 +367,7 @@ object PrologueScript {
         // Still dizzy from the dream (Raphael 2026-12-20): one beat before she gets up.
         PStep.Stage("gogo_31", null),
         n("She presses a hand to her forehead and waits for the room to stop spinning."),
-        g("My name is Kokone, but everyone calls me Gogo.", "gogo_11"),
+        g("My name is Kokone, but everyone calls me Gogo.", "gogo_30"),
         g("What's your name?", "gogo_11"),
         PStep.Name,
         // The name the player typed (Raphael); "Welcome to Nohan!" if there is none.
