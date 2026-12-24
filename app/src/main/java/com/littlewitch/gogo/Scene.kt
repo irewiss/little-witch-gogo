@@ -85,6 +85,10 @@ fun DrawScope.drawScene(
     dustyA: Float = 0f,
     /** Drawn over Gogo and the companion: furniture she stands behind. */
     foreground: (DrawScope.() -> Unit)? = null,
+    /** In the dust layer, over the dusty painting: a cover drawn by code (Clean.drawCover). */
+    cover: (DrawScope.() -> Unit)? = null,
+    /** Cut out of the dust layer: what the finger has cleaned (Clean.drawWipes). */
+    wipes: (DrawScope.() -> Unit)? = null,
 ) {
     val place = layout.place
     val s = layout.scale
@@ -106,16 +110,18 @@ fun DrawScope.drawScene(
         )
         left += img.width * place.height.toFloat() / img.height
     }
-    if (dusty != null && dustyA > 0.001f) {
+    if ((dusty != null || cover != null) && dustyA > 0.001f) {
         val cc0 = layout.pt(place.circle)
         drawContext.canvas.saveLayer(Rect(Offset.Zero, size), Paint())
         var l2 = 0f
-        for (img in dusty) {
+        if (dusty != null) for (img in dusty) {
             val x0 = layout.x(l2); val x1 = layout.x(l2 + img.width * place.height.toFloat() / img.height)
             drawImage(img, IntOffset.Zero, IntSize(img.width, img.height), IntOffset(x0.roundToInt(), layout.dy.roundToInt()),
                 IntSize(x1.roundToInt() - x0.roundToInt(), (place.height * s).roundToInt()), colorFilter = grade, filterQuality = FilterQuality.High)
             l2 += img.width * place.height.toFloat() / img.height
         }
+        cover?.invoke(this)
+        wipes?.invoke(this)
         if (dustyA < 1f) {
             // The dust blows away from the circle: a soft-edged hole that grows until it covers the screen.
             val far = maxOf(size.width, size.height) * 1.5f

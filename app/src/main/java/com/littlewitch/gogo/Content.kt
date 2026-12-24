@@ -235,6 +235,8 @@ object Xp {
     const val STUDY = 50L
     const val FIRST_OF_DAY = 100L
     const val CIRCLE = 100L
+    /** A place cleaned by hand (its cover wiped, its red crystal pulled out). */
+    const val CLEAN = 40L
     const val CRAFT_FURNITURE = 50L
     const val CRAFT_SNACK = 20L
     /** The first time each piece of furniture is placed. */
