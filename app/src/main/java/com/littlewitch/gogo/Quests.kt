@@ -139,23 +139,28 @@ object Quests {
 
     // ---- The light in the place.
 
-    /** Where a quest light floats: left (slot 0) or right (slot 1) of the circle, above the ground. */
-    fun lightAt(place: Place, slot: Int): Pt {
+    /**
+     * Where a quest light floats: left (slot 0) or right (slot 1) of the circle, above the ground. It stays inside the view
+     * the place opens on (centred on Gogo in her circle), so a narrow screen or a wide panorama never leaves it off screen.
+     */
+    fun lightAt(layout: SceneLayout, slot: Int): Pt {
+        val place = layout.place
         val side = if (slot == 0) -1f else 1f
-        val x = (place.circle.x + side * place.circleRx * 1.3f).coerceIn(place.width * 0.07f, place.width * 0.93f)
+        val off = minOf(place.circleRx * 1.3f, layout.screen.width / layout.scale / 2f * 0.72f)
+        val x = (place.circle.x + side * off).coerceIn(place.width * 0.07f, place.width * 0.93f)
         return Pt(x, place.circle.y - place.circleRy - place.height * 0.10f)
     }
 
     fun radius(layout: SceneLayout) = max(layout.screen.height * 0.055f, 44f)
 
     fun onLight(layout: SceneLayout, slot: Int, o: Offset): Boolean {
-        val c = layout.pt(lightAt(layout.place, slot))
+        val c = layout.pt(lightAt(layout, slot))
         return hypot(o.x - c.x, o.y - c.y) < radius(layout) * 1.7f
     }
 
     /** The light's box on screen (for the first lesson's spotlight). */
     fun lightRect(layout: SceneLayout, slot: Int): androidx.compose.ui.geometry.Rect {
-        val c = layout.pt(lightAt(layout.place, slot)); val r = radius(layout) * 1.5f
+        val c = layout.pt(lightAt(layout, slot)); val r = radius(layout) * 1.5f
         return androidx.compose.ui.geometry.Rect(c.x - r, c.y - r, c.x + r, c.y + r)
     }
 
@@ -173,13 +178,13 @@ object Quests {
      * Soft round glows only (BANNED FX: no cross sparkles). [fresh]: never tapped, a small red dot.
      */
     fun DrawScope.drawLight(layout: SceneLayout, q: Quest, slot: Int, t: Float, fresh: Boolean) {
-        val base = layout.pt(lightAt(layout.place, slot))
+        val base = layout.pt(lightAt(layout, slot))
         val r = radius(layout)
         val col = tint(q.kind)
         val pulse = 0.5f + 0.5f * sin(t * 2.6f + slot * 1.3f)
         val c = Offset(base.x, base.y + sin(t * 2.1f + slot * 1.7f) * r * 0.12f)
         // On the ground below: a soft pool of light.
-        val g = layout.pt(Pt(lightAt(layout.place, slot).x, layout.place.circle.y + layout.place.circleRy * 0.15f))
+        val g = layout.pt(Pt(lightAt(layout, slot).x, layout.place.circle.y + layout.place.circleRy * 0.15f))
         val gw = r * 2.4f; val gh = r * 0.55f
         drawOval(Brush.radialGradient(listOf(col.copy(alpha = 0.30f + 0.12f * pulse), col.copy(alpha = 0f)), g, gw),
             Offset(g.x - gw, g.y - gh), Size(gw * 2f, gh * 2f))

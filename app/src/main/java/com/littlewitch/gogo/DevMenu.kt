@@ -67,6 +67,8 @@ object Dev {
         data object Ash : Jump()
         /** Kamon and Mouhtsue restored, the towns around them open: to try the open map, the far towns and the quests. */
         data object Towns : Jump()
+        /** The same, with every town of the map open (its first place): to visit the far towns, their cleaning and quests. */
+        data object AllTowns : Jump()
         data object Title : Jump()
     }
 
@@ -148,6 +150,7 @@ private fun DevPanel(onClose: () -> Unit, onJump: (Dev.Jump) -> Unit) {
                     DevItem("Ash scene") { onJump(Dev.Jump.Ash) },
                     DevItem("Title screen") { onJump(Dev.Jump.Title) },
                     DevItem("Kamon + Mouhtsue restored (new towns)") { onJump(Dev.Jump.Towns) },
+                    DevItem("Same, with every town open on the map") { onJump(Dev.Jump.AllTowns) },
                     DevItem("Lock the magic chest again") { Save(ctx).p.edit().putBoolean("g_chestlock", false).apply(); onClose() },
                 ))
                 DevHeading("Critter rescue (the towns' mini-game, Rescue.kt)")
