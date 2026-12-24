@@ -152,17 +152,49 @@ const A = (() => {
     setTimeout(() => { try { h.o1.stop(); h.o2.stop(); } catch (e) { } }, 300);
   }
 
+  /**
+   * Music and ambience stream from an <audio> element. If the element can't play (an error, or nothing after 4 s), the
+   * file is decoded and looped through WebAudio instead, so the town is never silent.
+   */
   function stream(url, loop, v) {
-    const a = new Audio(); a.src = url; a.loop = loop; a.volume = 0; a.preload = 'auto';
+    const el = {
+      target: v, cur: 0, a: null, g: null, src: null, paused: false,
+      set(x) { if (this.a) this.a.volume = x; if (this.g) this.g.gain.value = x; },
+    };
+    const a = new Audio(); a.loop = loop; a.volume = 0; a.preload = 'auto';
+    let ok = false;
+    a.addEventListener('playing', () => { ok = true; }, { once: true });
+    const fallback = () => {
+      if (ok || el.g || el.a !== a) return;
+      try { a.pause(); a.removeAttribute('src'); a.load(); } catch (e) { /* gone already */ }
+      el.a = null;
+      decodeLoop(url, loop, el);
+    };
+    a.addEventListener('error', fallback, { once: true });
+    setTimeout(fallback, 4000);
+    a.src = url;
     a.play().catch(() => { });
-    const el = { a, target: v, cur: 0 };
+    el.a = a;
     return el;
+  }
+  async function decodeLoop(url, loop, el) {
+    const c = ctx(); if (!c) return;
+    try {
+      const r = await fetch(url);
+      if (!r.ok) return;
+      const data = await r.arrayBuffer();
+      const b = await new Promise((ok, no) => c.decodeAudioData(data, ok, no));
+      const s = c.createBufferSource(); s.buffer = b; s.loop = loop;
+      const g = c.createGain(); g.gain.value = el.cur;
+      s.connect(g); g.connect(master); s.start();
+      el.g = g; el.src = s;
+    } catch (e) { /* a missing sound never stops the game */ }
   }
 
   return {
     init(c) { vol.music = c.music ?? 1; vol.sound = c.sound ?? 1; },
     load,
-    resume() { const c = ctx(); if (c && c.state === 'suspended') c.resume(); for (const s of [music, amb]) if (s && s.a.paused) s.a.play().catch(() => { }); },
+    resume() { const c = ctx(); if (c && c.state === 'suspended') c.resume(); for (const s of [music, amb]) if (s && s.a && s.a.paused) s.a.play().catch(() => { }); },
     play, loop, stopLoop,
     chime(step, v = 0.16) { bell(note(step), v * 1.0, 0, 1.5); },
     chord(base = 0, v = 0.14) { [0, 2, 4, 5].forEach((k, i) => bell(note(base + k), v, i * 0.075, 1.8)); },
@@ -178,12 +210,12 @@ const A = (() => {
       for (const s of [music, amb]) {
         if (!s) continue;
         s.cur += (s.target - s.cur) * Math.min(1, dt * 1.5);
-        s.a.volume = Math.max(0, Math.min(1, s.cur));
+        s.set(Math.max(0, Math.min(1, s.cur)));
       }
     },
     duck(on) { if (music) music.target = (on ? 0.4 : 1) * music.base; },
     fadeAll() { for (const s of [music, amb]) if (s) s.target = 0; },
-    pauseAll() { for (const s of [music, amb]) if (s) s.a.pause(); if (ac) ac.suspend(); },
-    resumeAll() { for (const s of [music, amb]) if (s) s.a.play().catch(() => { }); if (ac) ac.resume(); },
+    pauseAll() { for (const s of [music, amb]) if (s && s.a) s.a.pause(); if (ac) ac.suspend(); },
+    resumeAll() { for (const s of [music, amb]) if (s && s.a) s.a.play().catch(() => { }); if (ac) ac.resume(); },
   };
 })();

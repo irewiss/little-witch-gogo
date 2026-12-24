@@ -2,7 +2,6 @@ package com.littlewitch.gogo
 
 import android.annotation.SuppressLint
 import android.graphics.Color
-import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
@@ -57,7 +56,7 @@ class RescueActivity : ComponentActivity() {
             settings.mediaPlaybackRequiresUserGesture = false
             settings.textZoom = 100 // the page sizes its own text
             webViewClient = object : WebViewClient() {
-                override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest) = serve(request.url)
+                override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest) = serve(request)
 
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) = true
 
@@ -113,11 +112,60 @@ class RescueActivity : ComponentActivity() {
     }
 
     /** Every request is answered from the APK; anything unknown gets an empty 404. */
-    private fun serve(url: Uri): WebResourceResponse {
+    private fun serve(request: WebResourceRequest): WebResourceResponse {
+        val url = request.url
         val path = url.path.orEmpty().removePrefix("/")
-        val file = if (url.host == HOST && !path.contains("..")) open(path) else null
-        return if (file == null) WebResourceResponse("text/plain", "utf-8", 404, "Not found", emptyMap(), ByteArrayInputStream(ByteArray(0)))
-        else WebResourceResponse(MIME[path.substringAfterLast('.')] ?: "application/octet-stream", null, file)
+        if (url.host != HOST || path.contains("..")) return notFound()
+        val mime = MIME[path.substringAfterLast('.')] ?: "application/octet-stream"
+        // Music and ambience play in <audio>, which asks for byte ranges to loop and seek: answer them.
+        if (path.startsWith("raw/")) sound(path, mime, request.requestHeaders)?.let { return it }
+        val file = open(path) ?: return notFound()
+        return WebResourceResponse(mime, null, file)
+    }
+
+    private fun notFound() = WebResourceResponse("text/plain", "utf-8", 404, "Not found", emptyMap(), ByteArrayInputStream(ByteArray(0)))
+
+    @SuppressLint("DiscouragedApi")
+    private fun sound(path: String, mime: String, headers: Map<String, String>?): WebResourceResponse? {
+        val id = resources.getIdentifier(path.removePrefix("raw/").substringBeforeLast('.'), "raw", packageName)
+        if (id == 0) return null
+        val fd = try { resources.openRawResourceFd(id) } catch (_: Exception) { null } ?: return null
+        val total = fd.length
+        if (total <= 0) { fd.close(); return null }
+        val range = headers?.entries?.firstOrNull { it.key.equals("Range", ignoreCase = true) }?.value
+        val m = range?.let { Regex("""bytes=(\d*)-(\d*)""").find(it) }
+        var start = m?.groupValues?.get(1)?.toLongOrNull() ?: 0L
+        var end = m?.groupValues?.get(2)?.toLongOrNull() ?: (total - 1)
+        if (m != null && m.groupValues[1].isEmpty() && m.groupValues[2].isNotEmpty()) { start = (total - end).coerceAtLeast(0); end = total - 1 }
+        end = end.coerceAtMost(total - 1)
+        if (start > end) { fd.close(); return WebResourceResponse(mime, null, 416, "Range Not Satisfiable", mapOf("Content-Range" to "bytes */$total"), ByteArrayInputStream(ByteArray(0))) }
+        val input = fd.createInputStream()
+        var skipped = 0L
+        while (skipped < start) { val k = input.skip(start - skipped); if (k <= 0) break; skipped += k }
+        val len = end - start + 1
+        val out = mutableMapOf("Accept-Ranges" to "bytes", "Content-Length" to len.toString())
+        if (m != null) out["Content-Range"] = "bytes $start-$end/$total"
+        return WebResourceResponse(mime, null, if (m != null) 206 else 200, if (m != null) "Partial Content" else "OK", out, Limited(input, len))
+    }
+
+    /** At most [left] bytes of [inner]. */
+    private class Limited(private val inner: InputStream, private var left: Long) : InputStream() {
+        override fun read(): Int {
+            if (left <= 0) return -1
+            val b = inner.read()
+            if (b >= 0) left--
+            return b
+        }
+
+        override fun read(b: ByteArray, off: Int, len: Int): Int {
+            if (left <= 0) return -1
+            val n = inner.read(b, off, minOf(len.toLong(), left).toInt())
+            if (n > 0) left -= n
+            return n
+        }
+
+        override fun available(): Int = minOf(inner.available().toLong(), left).toInt()
+        override fun close() = inner.close()
     }
 
     @SuppressLint("DiscouragedApi")
