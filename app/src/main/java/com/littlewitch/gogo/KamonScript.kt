@@ -230,7 +230,7 @@ object KamonScript {
         PStep.Bg("kamon_07", fadeMs = 0, ash = true, cam = Cam(0.18f, 0.2f, 2.6f)),
         PStep.Reel(1800, listOf(Cue.Black(0, 0f, 1500)), bars = false),
         PStep.Card(HALFWAY),
-        PStep.Look(Cam(0.5f, 0.43f, 1f), 7000),
+        PStep.Look(Cam(0.5f, 0.48f, 1f), 7000),
         PStep.Wait(6200),
         n("From here, all of Kamon is smaller than Gogo's hat."),
         PStep.Choice("far", listOf("Is it still far?", "Did you walk this every morning?")),
