@@ -1150,7 +1150,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                 val h = size.height * hFrac
                 val w = f.width * h / f.height
                 val slide = (1f - inA) * 30.dp.toPx() * (if (cx < 0.5f) -1f else 1f)
-                val x = if (sitting) -0.02f * w + dx * size.width + slide else cx * size.width - w / 2f + dx * size.width + slide
+                val x = if (sitting) 0.07f * size.width + dx * size.width + slide else cx * size.width - w / 2f + dx * size.width + slide
                 val y = if (sitting) size.height - h else if (whole && name != "gogo_26" && name != "gogo_27") size.height - h * (if (name == "gogo_24") 0.98f else 0.92f) else size.height * 0.04f
                 // Living portraits on a few standing Gogo poses only: a slow breath and a faint sway (no blink: that needs
                 // closed-eye art).
