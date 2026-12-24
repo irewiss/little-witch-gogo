@@ -133,7 +133,7 @@ private fun DevPanel(onClose: () -> Unit, onJump: (Dev.Jump) -> Unit) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text("Developer menu", color = Kit.Gold, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp)
                 Spacer(Modifier.width(14.dp))
-                Text("A story part plays to its end, then the game goes on as usual.", color = Kit.Cream.copy(alpha = 0.75f),
+                Text("A story part plays to its end, then the ash scene, then the game goes on as usual.", color = Kit.Cream.copy(alpha = 0.75f),
                     fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, modifier = Modifier.weight(1f),
                     maxLines = 2, overflow = TextOverflow.Ellipsis)
                 DevButton("Close", Modifier.width(96.dp)) { onClose() }
