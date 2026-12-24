@@ -91,9 +91,9 @@ private object ChestArt {
 fun PenThroughChest(save: Save, ver: Int, onChanged: () -> Unit, onClose: () -> Unit) {
     val ctx = LocalContext.current
     val first = remember { !save.p.getBoolean("g_chestopen", false) }
-    // The first time, its lock comes first: a crown of stars (the Northern Crown) to light. Chests opened by older
-    // builds stay open.
-    val lockSky = remember { if (first && !save.p.getBoolean("g_chestlock", false)) Skies.chest(ctx) else null }
+    // Once, its lock comes first: a crown of stars (the Northern Crown) to light. Saves that opened the chest before the lock
+    // existed meet it once too (Raphael, 2026-12-24: "the chest is now opening thanks to a constellation game").
+    val lockSky = remember { if (!save.p.getBoolean("g_chestlock", false)) Skies.chest(ctx) else null }
     var locked by remember { mutableStateOf(lockSky != null) }
     var showPen by remember { mutableStateOf(false) }
     var opening by remember { mutableStateOf(true) }

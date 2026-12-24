@@ -23,9 +23,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.littlewitch.gogo.stars.Sky
-import com.littlewitch.gogo.stars.SkyKind
-import com.littlewitch.gogo.stars.SkyPlan
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.sin
