@@ -1,0 +1,79 @@
+SCREEN 1280x768
+TAPTEXT 'DEV' at 506 34
+TAPTEXT 'The files' at 939 432
+== r30-line1
+‹ @32,384
+› @1248,384
+Gogo @218,460
+I sealed the hiding place with a constellation. @502,559
+DEV @506,34
+== r30-line2
+‹ @32,384
+› @1248,384
+Gogo @218,460
+The Telescope. I picked it for Amasu. @434,559
+DEV @506,34
+== r30-line3
+‹ @32,384
+› @1248,384
+Gogo @218,460
+Same as at the cave: you draw, and I give it magic. @538,559
+DEV @506,34
+SEAL PROMPT after 4 turns
+== r31-floor
+‹ @32,384
+› @1248,384
+→ Tap the floor to draw the Telescope @640,71
+DEV @506,34
+== r32-puzzle
+‹ @32,384
+› @1248,384
+→ Light every star! @640,54
+★ 1 / 5 @1176,72
+Hint @110,704
+✕ @72,72
+DEV @506,34
+alive at r32
+== r34-after
+‹ @32,384
+› @1248,384
+→ Light every star! @640,54
+★ 1 / 5 @1176,72
+Hint @110,704
+✕ @72,72
+DEV @506,34
+== r35-line1
+‹ @32,384
+› @1248,384
+→ Light every star! @640,54
+★ 1 / 5 @1176,72
+Hint @110,704
+✕ @72,72
+DEV @506,34
+== r35-line2
+‹ @32,384
+› @1248,384
+→ Light every star! @640,54
+★ 1 / 5 @1176,72
+Hint @110,704
+✕ @72,72
+DEV @506,34
+== r35-line3
+‹ @32,384
+› @1248,384
+→ Light every star! @640,54
+★ 1 / 5 @1176,72
+Hint @110,704
+✕ @72,72
+DEV @506,34
+== r35-line4
+‹ @32,384
+› @1248,384
+→ Light every star! @640,54
+★ 1 / 5 @1176,72
+Hint @110,704
+✕ @72,72
+DEV @506,34
+alive at r35
+TAPTEXT 'DEV' at 506 34
+TAPTEXT 'The giant shield' at 169 708

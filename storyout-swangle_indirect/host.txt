@@ -1,0 +1,67 @@
+[    8.661967] systemd[1]: Finished systemd-sysctl.service - Apply Kernel Variables.
+[    8.664267] systemd[1]: Starting cloud-init-main.service - Cloud-init: Single Process...
+[    8.672034] systemd[1]: Starting configure-dm-snapshot-growpart.service - Configure cloud-init partition growth for COW root...
+[    8.674410] systemd[1]: systemd-hwdb-update.service - Rebuild Hardware Database skipped, unmet condition check ConditionNeedsUpdate=/etc
+[    8.674460] systemd[1]: systemd-pstore.service - Platform Persistent Storage Archival skipped, unmet condition check ConditionDirectoryNotEmpty=/sys/fs/pstore
+[    8.675130] systemd[1]: Starting systemd-random-seed.service - Load/Save OS Random Seed...
+[    8.676667] systemd[1]: systemd-tpm2-setup.service - TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-uki
+[    8.676916] systemd[1]: Finished keyboard-setup.service - Set the console keyboard layout.
+[    8.682502] systemd[1]: Finished systemd-random-seed.service - Load/Save OS Random Seed.
+[    8.684337] systemd[1]: configure-dm-snapshot-growpart.service: Deactivated successfully.
+[    8.684443] systemd[1]: Finished configure-dm-snapshot-growpart.service - Configure cloud-init partition growth for COW root.
+[    8.687049] systemd[1]: modprobe@dm_multipath.service: Deactivated successfully.
+[    8.687130] systemd[1]: Finished modprobe@dm_multipath.service - Load Kernel Module dm_multipath.
+[    8.689242] systemd[1]: Starting multipathd.service - Device-Mapper Multipath Device Controller...
+[    8.696894] systemd-journald[613]: Collecting audit messages is disabled.
+[    8.700231] systemd[1]: Started systemd-journald.service - Journal Service.
+[    8.717784] systemd-journald[613]: Received client request to flush runtime journal.
+[    9.179255] vmclock AMZNC10C:00: vmclock0: registered miscdev
+[    9.179516] parport_pc 00:02: reported by Plug and Play ACPI
+[    9.228108] piix4_smbus 0000:00:01.3: SMBus base address uninitialized - upgrade BIOS or use force_addr=0xaddr
+[    9.247934] ppdev: user-space parallel port driver
+[    9.423003] intel_powerclamp: No package C-state available
+[    9.454149] EXT4-fs (nvme0n1p13): Supports (experimental) DIO atomic writes awu_min: 4096, awu_max: 4096
+[    9.454224] loop0: detected capacity change from 0 to 151640
+[    9.457364] loop1: detected capacity change from 0 to 66584
+[    9.476975] EXT4-fs (nvme0n1p13): mounted filesystem 107d57eb-2f54-4918-a454-757d733af39b r/w with ordered data mode. Quota mode: none.
+[    9.707469] audit: type=1400 audit(1798141600.639:2): apparmor="STATUS" operation="profile_load" profile="unconfined" name="Discord" pid=824 comm="apparmor_parser"
+[    9.707478] audit: type=1400 audit(1798141600.639:3): apparmor="STATUS" operation="profile_load" profile="unconfined" name=4D6F6E676F444220436F6D70617373 pid=825 comm="apparmor_parser"
+[    9.707480] audit: type=1400 audit(1798141600.639:4): apparmor="STATUS" operation="profile_load" profile="unconfined" name="1password" pid=823 comm="apparmor_parser"
+[    9.707481] audit: type=1400 audit(1798141600.639:5): apparmor="STATUS" operation="profile_load" profile="unconfined" name="QtWebEngineProcess" pid=826 comm="apparmor_parser"
+[    9.710245] audit: type=1400 audit(1798141600.642:6): apparmor="STATUS" operation="profile_load" profile="unconfined" name="balena-etcher" pid=830 comm="apparmor_parser"
+[    9.745862] audit: type=1400 audit(1798141600.677:7): apparmor="STATUS" operation="profile_load" profile="unconfined" name="bfdd" pid=831 comm="apparmor_parser"
+[    9.746187] audit: type=1400 audit(1798141600.678:8): apparmor="STATUS" operation="profile_load" profile="unconfined" name="alsamixer" pid=828 comm="apparmor_parser"
+[    9.746343] audit: type=1400 audit(1798141600.678:9): apparmor="STATUS" operation="profile_load" profile="unconfined" name="babeld" pid=829 comm="apparmor_parser"
+[    9.747864] audit: type=1400 audit(1798141600.680:10): apparmor="STATUS" operation="profile_load" profile="unconfined" name="brave" pid=834 comm="apparmor_parser"
+[    9.748427] audit: type=1400 audit(1798141600.680:11): apparmor="STATUS" operation="profile_load" profile="unconfined" name="buildah" pid=835 comm="apparmor_parser"
+[   11.057212] 8021q: 802.1Q VLAN Support v1.8
+[   11.096509] cfg80211: Loading compiled-in X.509 certificates for regulatory database
+[   11.097213] Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+[   11.097342] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+[   11.097893] faux_driver regulatory: Direct firmware load for regulatory.db failed with error -2
+[   11.097899] cfg80211: failed to load regulatory.db
+[   12.516904] systemd-fstab-generator[1071]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   12.808799] EXT4-fs (dm-0): resizing filesystem from 19370235 to 39031035 blocks
+[   13.120047] EXT4-fs (dm-0): resized filesystem to 39031035
+[   13.129537] ephemeral0: Can't lookup blockdev
+[   13.177758] systemd-fstab-generator[1150]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   13.539412] ephemeral0: Can't lookup blockdev
+[   13.880991] loop2: detected capacity change from 0 to 8
+[   14.127475] nvme nvme0: using unchecked data buffer
+[   14.409280] NET: Registered PF_QIPCRTR protocol family
+[   18.847216] systemd-fstab-generator[1762]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   19.033406] zram: Added device: zram0
+[   19.050046] zram0: detected capacity change from 0 to 6291456
+[   19.054735] Adding 3145724k swap on /dev/zram0.  Priority:-1 extents:1 across:3145724k SS
+[   20.718377] kauditd_printk_skb: 180 callbacks suppressed
+[   20.718382] audit: type=1400 audit(1798141613.146:192): apparmor="STATUS" operation="profile_load" profile="unconfined" name="docker-default" pid=1889 comm="apparmor_parser"
+[   21.015394] Initializing XFRM netlink socket
+[   21.066336] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
+[  253.948222] /proc/cgroups lists only v1 controllers, use cgroup.controllers of root cgroup for v2 info
+               total        used        free      shared  buff/cache   available
+Mem:           15700        4376        1154          48       10553       11323
+Swap:           3071           0        3071
+-rw-r--r-- 1 runner runner 7494 Dec 24 19:53 /tmp/android-runner/netsimd/netsim_stderr.log
+-rw-r--r-- 1 runner runner 3235 Dec 24 19:56 /tmp/android-runner/netsimd/netsim_session_stats.json
+-rw-r--r-- 1 runner runner 0 Dec 24 19:52 /tmp/android-runner/netsimd/netsim_stdout.log
+-rw------- 1 runner runner 40 Dec 24 19:52 /tmp/android-runner/emu-crash-37.3.10.db/settings.dat
