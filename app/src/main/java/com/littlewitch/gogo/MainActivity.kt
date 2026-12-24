@@ -42,10 +42,11 @@ class MainActivity : ComponentActivity() {
      * The prologue moves the tutorial on to RUNES, so the test is "Atelier circle not done yet", not "tutorial at INTRO".
      */
     private fun startAshIfNeeded() {
-        val s = Save(this)
-        if (s.tutorial >= Tutorial.DONE || s.circleDone(Places.ATELIER.id) || s.ashDone || Prologue.up.value) return
-        startAsh()
+        if (ashNext() && !Prologue.up.value) startAsh()
     }
+
+    /** Whether the ash scene comes right after the opening story. */
+    private fun ashNext() = Save(this).let { it.tutorial < Tutorial.DONE && !it.circleDone(Places.ATELIER.id) && !it.ashDone }
 
     /** The ash scene, story version: it marks itself as played when it closes (see onResume). */
     private fun startAsh() {
@@ -58,7 +59,8 @@ class MainActivity : ComponentActivity() {
         TitleGate.shown = true
         title.value = false
         when (j) {
-            // The opening story from that part, inside the game: when it ends, the game goes on as after a normal play.
+            // The opening story from that part, inside the game: when it ends, the ash scene plays (even if this save has seen it),
+            // then the game goes on as after a normal play.
             is Dev.Jump.Part -> { devFrom.intValue = j.step; storyKey.intValue++; Prologue.up.value = true }
             // The game where it starts after the story (the Atelier's circle on a fresh save); a further save keeps its progress.
             Dev.Jump.Atelier -> {
@@ -124,9 +126,15 @@ class MainActivity : ComponentActivity() {
                     GameScreen(resumes.intValue, resumed.value && !title.value && !prologue && !ash, titleUp = title.value || prologue || ash)
                 }
                 // Under the title's fade-out the prologue starts from black: the game screen never shows first (Raphael).
-                if (prologue && title.value) androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black))
+                // The same black waits under the story's last picture when the ash scene comes next, which opens from black too.
+                val toAsh = androidx.compose.runtime.remember(prologue, storyKey.intValue) { devFrom.intValue >= 0 || ashNext() }
+                if (prologue && (title.value || toAsh)) androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black))
                 if (prologue && !title.value) androidx.compose.runtime.key(storyKey.intValue) {
-                    PrologueScreen(foreground = resumed.value, from = devFrom.intValue) { devFrom.intValue = -1; Prologue.up.value = false; startAshIfNeeded() }
+                    PrologueScreen(foreground = resumed.value, from = devFrom.intValue) {
+                        val jumped = devFrom.intValue >= 0
+                        devFrom.intValue = -1; Prologue.up.value = false
+                        if (jumped) startAsh() else startAshIfNeeded()
+                    }
                 }
                 // Under the ash scene the game screen stays hidden (no Atelier flash before the scene opens or as it closes).
                 if (ash && !prologue) androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black))

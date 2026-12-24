@@ -224,7 +224,7 @@ private class ProAudio(private val ctx: Context, private val scope: CoroutineSco
         listOf(R.raw.pro_sfx_stairs, R.raw.pro_sfx_door, R.raw.pro_sfx_shutter, R.raw.pro_sfx_paper_grab,
             R.raw.pro_sfx_page, R.raw.pro_sfx_glass, R.raw.kds_ice, R.raw.kds_shatter, R.raw.pro_sfx_breath, R.raw.pro_sfx_buzz_a, R.raw.pro_sfx_buzz_b, R.raw.pro_sfx_whoosh,
             R.raw.kds_teleport, R.raw.kds_land, R.raw.kds_mat, R.raw.kds_wing, R.raw.kds_scrape, R.raw.kds_eye, R.raw.kds_roar, R.raw.kds_roof,
-            R.raw.kds_whip, R.raw.kds_impact, R.raw.kds_ring, R.raw.kds_beam, R.raw.kds_heart, R.raw.kds_shield_cast)
+            R.raw.kds_whip, R.raw.kds_impact, R.raw.kds_ring, R.raw.kds_beam, R.raw.kds_heart, R.raw.kds_shield_cast, R.raw.kds_cloth)
             .forEach { ids[it] = pool.load(ctx.applicationContext, it, 1) }
     }
 
@@ -434,6 +434,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
     val leftIn = remember { Animatable(0f) }
     val rightIn = remember { Animatable(0f) }
     val leftX = remember { Animatable(0f) }  // Gogo running off (screen widths)
+    var fell by remember { mutableLongStateOf(-1L) }  // when Gogo tripped ([Cue.Fall]); -1: she stands
     var speaker by remember { mutableStateOf<String?>(null) }
     val shake = remember { Animatable(0f) }
     var flashA by remember { mutableFloatStateOf(0f) }
@@ -542,6 +543,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
         val old = if (isLeft) left else right
         if (isLeft) left = name else right = name
         if (isLeft) scope.launch { leftX.snapTo(0f) }
+        if (isLeft && name != null) fell = -1L
         scope.launch {
             when {
                 instant -> anim.snapTo(if (name != null) 1f else 0f)
@@ -580,6 +582,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
             is Cue.Ring -> if (!instant) rings.add(now)
             is Cue.Blaze -> blaze = ramp(blaze, 1f, c.ms)
             is Cue.Flood -> flood = ramp(flood, 1f, c.ms)
+            is Cue.Fall -> if (instant) setSlot(true, null, true) else fell = now
             is Cue.Silence -> { shake.snapTo(0f); audio.silence() }
         }
     }
@@ -846,6 +849,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                     is Cue.Quake -> quake = Ramp.still(c.to)
                     is Cue.Shine -> shine = Ramp.still(c.to)
                     is Cue.Black -> blk = c.to
+                    is Cue.Fall -> l = null
                     else -> {}
                 } }
                 is PStep.Hold -> if (s.last) { dr = 0f; life = 0f; shine = Ramp.still(1f) } else life = s.to
@@ -1118,7 +1122,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                 drawAtelierCircle(c, 690f * k, 140f * k, now, bgIn.value)
             }
             // The stage: Gogo on the left, the other speaker on the right; whoever is not speaking is a little darker.
-            fun slot(name: String?, inA: Float, cx: Float, dimmed: Boolean, dx: Float) {
+            fun slot(name: String?, inA: Float, cx: Float, dimmed: Boolean, dx: Float, trip: Float = 0f) {
                 val f = name?.let { faces[it] } ?: return
                 if (inA <= 0f) return
                 val whole = name == "gogo_24" || name == "gogo_08" || name == "gogo_09" || name == "gogo_26" || name == "gogo_27"
@@ -1136,7 +1140,10 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                 val alive = name in LIVING
                 val breath = if (alive) 1f + 0.006f * sin(now / 700f) else 1f
                 val sway = if (name == "gogo_31") sin(now / 1100f) * 5.dp.toPx() else if (alive) sin(now / 1900f) * 1.5.dp.toPx() else 0f
-                withTransform({ scale(1f, breath, Offset(x + w / 2f, y + h)); translate(sway, 0f) }) {
+                withTransform({
+                    if (trip > 0f) { translate(0f, trip * trip * size.height * 1.15f); rotate(22f * trip, Offset(x + w / 2f, size.height)) }  // faster and faster
+                    scale(1f, breath, Offset(x + w / 2f, y + h)); translate(sway, 0f)
+                }) {
                     drawImage(f, IntOffset.Zero, IntSize(f.width, f.height), IntOffset(x.roundToInt(), y.roundToInt()), IntSize(w.roundToInt(), h.roundToInt()),
                         alpha = inA.coerceIn(0f, 1f), colorFilter = filterFor(drain.value, if (dimmed) 0.4f else 0f), filterQuality = FilterQuality.Medium)
                 }
@@ -1144,7 +1151,9 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
             val gogoTalks = speaker == "Gogo"
             val otherTalks = speaker != null && speaker != "Gogo"
             slot(right, rightIn.value, 0.76f, gogoTalks, 0f)
-            slot(left, leftIn.value, 0.25f, otherTalks, leftX.value)
+            val down = if (fell < 0) 0f else ((now - fell) / TRIP_MS.toFloat()).coerceIn(0f, 1f)
+            slot(left, leftIn.value, 0.25f, otherTalks, leftX.value, down)
+            if (down == 1f) drawPuff(now - fell - TRIP_MS)
             glass?.let { drawCover(listOf(it)) }
             light?.let { drawLight(it, now) }
             drawFlood(flood.at(now))
@@ -1293,6 +1302,24 @@ private fun DrawScope.drawAsh(now: Long) {
         val x = (s * size.width + sin(now / 1600f + i) * 18f + ph * 60f) % size.width
         val y = ph * size.height
         drawCircle(Color(0xFFCFCAC4).copy(alpha = 0.35f * sin(ph * PI.toFloat())), 1.2f + s * 2.2f, Offset(x, y))
+    }
+}
+
+/** How long Gogo takes to fall out of the picture ([Cue.Fall]). */
+internal const val TRIP_MS = 360
+
+/** The ash that rises where Gogo lands, [t] ms after she hits the ground: it jumps up, spreads and thins out. */
+private fun DrawScope.drawPuff(t: Long) {
+    for (i in 0 until 22) {
+        val s = (i * 7919 % 1000) / 1000f; val s2 = (i * 4271 % 1000) / 1000f
+        val f = t / (1100f + 1100f * s2)
+        if (f !in 0f..1f) continue
+        val out = 1f - (1f - f) * (1f - f)
+        val x = size.width * (0.25f + (s - 0.5f) * (0.16f + 0.40f * out))
+        val y = size.height * (1.04f - (0.12f + 0.46f * s2) * out)
+        val r = size.height * (0.09f + 0.17f * out)
+        val a = 0.5f * (1f - f) * (f * 12f).coerceAtMost(1f)
+        drawCircle(Brush.radialGradient(listOf(Color(0xFFB9B2AB).copy(alpha = a), Color(0xFFB9B2AB).copy(alpha = a * 0.45f), Color.Transparent), Offset(x, y), r), r, Offset(x, y))
     }
 }
 
