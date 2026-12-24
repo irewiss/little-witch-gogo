@@ -61,16 +61,16 @@ object SkyArt {
             val wy = n.fbm(u * 1.6f + oy + 7f, v * 1.6f + ox + 3f, 3) * 1.4f
             val cloud = n.fbm(u * 1.3f + wx, v * 1.3f + wy, 5)
             val band = exp(-((v - (bandY + bandTilt * (u / 2f - 0.5f))) / 0.22f).pow(2))
-            val d = smooth(0.42f, 0.82f, cloud * 0.85f + band * 0.25f)
+            val d = smooth(0.40f, 0.60f, cloud * 0.85f + band * 0.12f + 0.06f)   // value-noise fbm sits in 0.33..0.56
             val hue = n.fbm(u * 0.9f + 11f, v * 0.9f + 5f, 3)
-            far[y * w + x] = argb((d * 0.62f + band * 0.10f).coerceAtMost(0.75f), mix(pal.b, pal.a, smooth(0.35f, 0.75f, hue)))
+            far[y * w + x] = argb((d * 0.55f + band * 0.10f).coerceAtMost(0.7f), mix(pal.b, pal.a, smooth(0.35f, 0.75f, hue)))
             // Dark dust lanes along the band and through the clouds.
-            val lane = smooth(0.55f, 0.78f, n.fbm(u * 2.6f + wx * 0.5f + 31f, v * 2.6f + wy * 0.5f + 17f, 4)) * (0.35f + 0.65f * band)
-            lanes[y * w + x] = argb(lane * 0.55f, Color(0xFF02030A))
+            val lane = smooth(0.47f, 0.60f, n.fbm(u * 2.6f + wx * 0.5f + 31f, v * 2.6f + wy * 0.5f + 17f, 4)) * (0.35f + 0.65f * band)
+            lanes[y * w + x] = argb(lane * 0.6f, Color(0xFF02030A))
             // Bright thin wisps: ridged noise, only where there is cloud.
             val rid = 1f - abs(n.fbm(u * 2.2f + wy + 5f, v * 2.2f + wx + 9f, 4) * 2f - 1f)
-            val wsp = rid.pow(6f) * smooth(0.35f, 0.7f, cloud)
-            wisps[y * w + x] = argb((wsp * 0.85f).coerceAtMost(0.8f), mix(pal.c, pal.a, 0.3f))
+            val wsp = rid.pow(10f) * smooth(0.42f, 0.56f, cloud)
+            wisps[y * w + x] = argb((wsp * 0.9f).coerceAtMost(0.85f), mix(pal.c, pal.a, 0.3f))
         }
         fun bmp(px: IntArray) = Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888).asImageBitmap()
 

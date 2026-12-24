@@ -36,7 +36,7 @@ tapText "1. No dots"; sleep 2.5; shot 10-rule1-a; sleep 3; shot 11-rule1-b
 A shell input keyevent 4; sleep 2
 tapText "12. Planet"; sleep 3; shot 20-planet
 A shell input keyevent 4; sleep 2
-tapText "14. Nebula"; sleep 3; shot 25-nebula
+tapText "7. Red crystal"; sleep 3; shot 25-crystal
 A shell input keyevent 4; sleep 2
 tapText "Watch it solve itself"; sleep 1
 for i in $(seq -w 1 40); do shot 3$i-solve; done

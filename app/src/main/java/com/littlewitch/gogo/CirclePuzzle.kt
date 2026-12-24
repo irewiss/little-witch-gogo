@@ -514,11 +514,11 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
             // Deep sky: far clouds, star dust, dark lanes, bright wisps, each layer moving a little more with the sway.
             art?.let { L ->
                 val ai = artIn.value * skyFade
-                val glow = 0.70f + 0.30f * progress + 0.55f * payoff
-                val wPx = (size.width * 1.3f).coerceAtLeast(size.height * 1.3f * 2f)
+                val glow = 0.55f + 0.35f * progress + 0.5f * payoff
+                val wPx = (size.width * 1.4f).coerceAtLeast(size.height * 1.4f * 2f)   // room for a 0.9 rad turn at the nearest layer
                 val hPx = wPx / 2f
                 fun layer(img: androidx.compose.ui.graphics.ImageBitmap, par: Float, alpha: Float, mode: BlendMode = BlendMode.SrcOver) {
-                    val dx = -yaw * par * size.width - camT * par * 2f
+                    val dx = -(yaw + 0.25f * sin(camT * 0.04f)) * par * size.width   // slow idle drift, bounded
                     val dy = pitch * par * size.height
                     drawImage(img, IntOffset.Zero, IntSize(img.width, img.height),
                         IntOffset((size.width / 2f - wPx / 2f + dx).toInt(), (size.height / 2f - hPx / 2f + dy).toInt()),
@@ -530,7 +530,7 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
                 @Suppress("UNCHECKED_CAST")
                 val pts = if (cache?.first == size) cache.second as List<List<Offset>> else
                     L.stars.map { g -> g.map { o -> Offset(o.x * wPx, o.y * hPx) } }.also { starPx[0] = size to it }
-                translate(size.width / 2f - wPx / 2f - yaw * 0.06f * size.width - camT * 0.12f, size.height / 2f - hPx / 2f + pitch * 0.06f * size.height) {
+                translate(size.width / 2f - wPx / 2f - (yaw + 0.25f * sin(camT * 0.04f)) * 0.06f * size.width, size.height / 2f - hPx / 2f + pitch * 0.06f * size.height) {
                     pts.forEachIndexed { gi, g ->
                         val tw = 0.65f + 0.35f * sin(t * (0.9f + gi * 0.23f) + gi * 1.7f)
                         drawPoints(g, PointMode.Points, L.starCols[gi].copy(alpha = (0.55f * tw * ai).coerceIn(0f, 1f)),

@@ -176,13 +176,13 @@ private fun puzzleItems(ctx: Context, open0: (Sky, Boolean) -> Unit): List<DevIt
     val entries = book.entries()
     fun first(code: String) = entries.firstOrNull { it.line.split('|').getOrNull(4) == code }
     val items = ArrayList<DevItem>()
+    Skies.chest(ctx)?.let { s -> items += DevItem("Watch it solve itself (${s.title})") { open0(s, true) } }
     SkyPlan.TEACH.keys.forEachIndexed { i, m ->
         val e = first(m.code) ?: return@forEachIndexed
         items += DevItem("${i + 1}. ${SkyRules.name(m)}") { book.build(e)?.let(open) }
     }
     Skies.chest(ctx)?.let { s ->
         items += DevItem("Chest lock (${s.title})") { open(s) }
-        items += DevItem("Watch it solve itself (${s.title})") { open0(s, true) }
     }
     entries.firstOrNull { it.kind == SkyKind.CHALLENGE }?.let { e -> items += DevItem("A hard sky") { book.build(e)?.let(open) } }
     return items
