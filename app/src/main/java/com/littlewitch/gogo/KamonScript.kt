@@ -584,12 +584,12 @@ object KamonScript {
         PStep.Reel(3900, listOf(
             // The second beam, fired like the first one.
             Cue.Shot(0, "fight_10", Cam(0.17f, 0.22f, 2.6f), Cam(0.52f, 0.5f, 1f), 520, Move.OUT),
-            Cue.Hit(0, R.raw.kds_beam, 1f), Cue.Flash(0, WHITE, 0.9f, 700), Cue.Jolt(0, 26f, 1700, 1300, 255), Cue.Quake(0, 9f, 100),
-            Cue.Loop(300, "rumble", R.raw.pro_amb_rumble, 0.6f, 600), Cue.Look(600, Cam(0.72f, 0.7f, 1.5f), 1000, Move.IN),
+            Cue.Hit(0, R.raw.kds_beam, 0.85f), Cue.Flash(0, WHITE, 0.9f, 700), Cue.Jolt(0, 26f, 1700, 1300, 255), Cue.Quake(0, 9f, 100),
+            Cue.Loop(300, "rumble", R.raw.pro_amb_rumble, 0.45f, 600), Cue.Look(600, Cam(0.72f, 0.7f, 1.5f), 1000, Move.IN),
             // She puts the shield in place: from behind her, the beam lands on it.
             Cue.Shot(1600, "fight_23", Cam(0.51f, 0.45f, 1.7f), Cam(0.5f, 0.62f, 1f), 1300, Move.OUT),
-            Cue.Flash(1600, WHITE, 0.95f, 1000), Cue.Hit(1600, R.raw.kds_impact, 1f, 0.55f), Cue.Hit(1680, R.raw.kds_roof, 0.9f, 0.7f),
-            Cue.Loop(1600, "shield", R.raw.kds_shield, 0.8f, 200), Cue.Jolt(1600, 32f, 2300, 1900, 255), Cue.Quake(1600, 12f, 60), Cue.Quake(2300, 4f, 1500))),
+            Cue.Flash(1600, WHITE, 0.95f, 1000), Cue.Hit(1600, R.raw.kds_impact, 0.85f, 0.55f), Cue.Hit(1680, R.raw.kds_roof, 0.4f, 0.7f),
+            Cue.Loop(1600, "shield", R.raw.kds_shield, 0.5f, 200), Cue.Jolt(1600, 32f, 2300, 1900, 255), Cue.Quake(1600, 12f, 60), Cue.Quake(2300, 4f, 1500))),
         n("Gogo has raised her right hand."),
         n("A shield of gold light is holding the beam back."),
         // How big it is, seen from the side: down to its foot, where the temple gates are tiny, then back up.
@@ -602,10 +602,10 @@ object KamonScript {
         // Phase two: the same view, and the whole shield lights up.
         PStep.Reel(4700, listOf(
             Cue.Shot(0, "fight_23", Cam(0.5f, 0.62f, 1f), Cam(0.5f, 0.5f, 1.15f), 1500, Move.IN),
-            Cue.Loop(0, "shield", R.raw.kds_shield, 1f, 1200), Cue.Quake(0, 9f, 1500),
+            Cue.Loop(0, "shield", R.raw.kds_shield, 0.75f, 1200), Cue.Quake(0, 9f, 1500),
             Cue.Jolt(0, 3f, 500, 460, 120), Cue.Jolt(500, 4f, 500, 460, 170), Cue.Jolt(1000, 5f, 500, 460, 220),
             Cue.Shot(1500, "fight_24", Cam(0.5f, 0.5f, 1.5f), Cam(0.5f, 0.62f, 1f), 1500, Move.OUT),
-            Cue.Flash(1500, GOLD, 1f, 1600), Cue.Hit(1500, R.raw.kds_impact, 1f, 0.5f), Cue.Hit(1500, R.raw.sfx_spell, 0.9f, 0.7f), Cue.Hit(1560, R.raw.kds_ring, 1f, 0.7f),
+            Cue.Flash(1500, GOLD, 1f, 1600), Cue.Hit(1500, R.raw.kds_impact, 0.85f, 0.5f), Cue.Hit(1500, R.raw.sfx_spell, 0.7f, 0.7f), Cue.Hit(1560, R.raw.kds_ring, 1f, 0.7f),
             Cue.Jolt(1500, 34f, 2600, 2200, 255), Cue.Quake(1500, 13f, 60), Cue.Quake(2400, 2f, 2000), Cue.Loop(1900, "rumble", null, fadeMs = 1500))),
         n("Then the whole shield lights up."),
         n("It throws the beam back at Hizan."),
@@ -613,9 +613,9 @@ object KamonScript {
         // of Hizan hit by his own beam is there (only the second Shot changes).
         PStep.Reel(4600, listOf(
             Cue.Shot(0, "fight_10", Cam(0.72f, 0.7f, 1.5f), Cam(0.16f, 0.20f, 2.6f), 900, Move.IN),
-            Cue.Hit(0, R.raw.kds_beam, 1f, 1.15f), Cue.Quake(0, 8f, 100), Cue.Jolt(0, 8f, 800, 850, 200), Cue.Red(0, 0f), Cue.Red(50, 1f, 850),
+            Cue.Hit(0, R.raw.kds_beam, 0.7f, 1.15f), Cue.Quake(0, 8f, 100), Cue.Jolt(0, 8f, 800, 850, 200), Cue.Red(0, 0f), Cue.Red(50, 1f, 850),
             Cue.Shot(900, "fight_05", Cam(0.585f, 0.35f, 1.9f), Cam(0.5f, 0.54f, 1f), 1500, Move.OUT, fx = setOf(Fx.EMBERS)),
-            Cue.Flash(900, 0xFFFF1420, 1f, 2800), Cue.Red(900, 1f), Cue.Red(1100, 0f, 2600), Cue.Hit(900, R.raw.kds_impact, 1f, 0.5f), Cue.Hit(1050, R.raw.kds_roar, 1f, 0.85f),
+            Cue.Flash(900, 0xFFFF1420, 1f, 2800), Cue.Red(900, 1f), Cue.Red(1100, 0f, 2600), Cue.Hit(900, R.raw.kds_impact, 0.85f, 0.5f), Cue.Hit(1050, R.raw.kds_roar, 0.7f, 0.85f),
             Cue.Jolt(900, 34f, 2600, 2200, 255), Cue.Quake(900, 13f, 60), Cue.Quake(1900, 2f, 2200))),
         n("Hizan is hit by his own beam."),
         // Raphael's script stops here for now.
