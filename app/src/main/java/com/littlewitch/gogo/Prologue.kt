@@ -858,7 +858,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
         val g1 = withContext(Dispatchers.IO) { runCatching { loadAssetBitmap(ctx, "prologue/glass_1.webp") }.getOrNull() }
         val g2 = withContext(Dispatchers.IO) { runCatching { loadAssetBitmap(ctx, "prologue/glass_2.webp") }.getOrNull() }
         val erupt = loadBg(ctx, "cg_eruption")
-        loadFace("gogo_08")  // ready for the hard cut onto her first line
+        loadFace("gogo_crouch")  // ready for the hard cut onto her first line
         speaker = null
         audio.set("music", null, fadeMs = 500)
         listOf("fire", "oven", "wind", "birds").forEach { audio.set(it, null, fadeMs = 500) }
