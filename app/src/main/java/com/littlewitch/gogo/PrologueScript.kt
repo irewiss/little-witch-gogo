@@ -374,7 +374,7 @@ object PrologueScript {
         n("She holds her head for a moment and looks like she's waiting for the room to stop spinning."),  // Raphael's wording, 2026-12-25
         PStep.Stage("gogo_stretch", null),
         PStep.Sfx(R.raw.pro_sfx_breath, 0.6f),
-        n("She feels stiff, as if she had slept for a very long time."),  // the picture shows the rub and the yawn
+        g("Owww, my back... I went really deep this time. And I fell asleep on the floor. Again."),  // replaces the narration (Raphael 2026-12-25); stretch portrait stays
         g("My name is Kokone, but everyone calls me Gogo.", "gogo_30"),
         g("What's your name?", "gogo_11"),
         PStep.Name,
