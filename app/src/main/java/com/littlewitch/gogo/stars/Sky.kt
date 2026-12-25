@@ -46,6 +46,9 @@ class SkyStar(
 )
 
 /** A link from star [a] to star [b]; [align] = light that jumped between two aligned stars (no dot used). */
+/** A star with no dots left tries to draw a line (Raphael 2026-12-25). */
+const val NO_ENERGY = "No energy left."
+
 data class SkyLink(val a: Int, val b: Int, val align: Boolean = false)
 
 /**
@@ -264,6 +267,7 @@ class SkyBoard private constructor(
     }
 
     /** Why a link from [a] to [b] isn't allowed, in the player's words. Empty when it is allowed. */
+    // NO_ENERGY means the fault is the sending star (it has no dots left): the screen shakes that one.
     fun reason(a: Int, b: Int): String {
         if (b !in 0 until n) return ""
         val sb = sky.stars[b]
@@ -276,8 +280,8 @@ class SkyBoard private constructor(
         return when {
             h >= 0 && a != h -> "Keep going from the **comet**."
             eclipsed(a) -> "The **planet** hides this star. It moves after every line."
-            sa.cap == 0 -> "You can't draw a line from a star with **no dots**."
-            sent[a] >= sa.cap -> "This star has **no dots** left."
+            sa.cap == 0 -> NO_ENERGY
+            sent[a] >= sa.cap -> NO_ENERGY
             lit(b) -> "That star is **already lit**."
             sky.isCrystal(b) -> "You can't draw a line to the **red crystal**. Light the stars on its **red dashed lines** to break it."
             hidden(b) -> "Light a star **next to the cloud** first."
