@@ -496,7 +496,7 @@ fun RewardScreen(recap: Recap, save: Save, onSky: ((Sky) -> Unit)? = null, onDon
                 FindsRow(recap, finds)
                 recap.gifts.forEachIndexed { i, g -> Beat(finds, i + 3) { Body("✦ $g", center = true, size = 15) } }
                 recap.critter?.let { c -> Beat(finds, 5) { ItemRow(R.drawable.item_snail_shell, "Yay! ${c.name} joined my Critter Pen!", "You can visit it from **Menu → Pen**.") } }
-                recap.made?.let { r -> Beat(finds, 6) { ItemRow(r.icon, "I made a ${r.name}!", "Place it from **Menu → Decorate**.") } }
+                recap.made?.let { r -> Beat(finds, 6) { ItemRow(r.icon, "I made ${Game.aOrAn(r.name)}!", "Place it from **Menu → Decorate**.") } }
                 recap.sticker?.let { s -> Beat(finds, 7) { ItemRow(s.icon, "New sticker: ${s.name}", if (recap.unbroken) "For a Study session with no pause!" else "For a healthy day!") } }
                 road?.let { sky -> Beat(finds, 8) { Body("✦ " + (if (recap.isWalk) "On the way, I saw **${sky.title}** in the sky." else "When I looked up from my books, I saw **${sky.title}** in the sky.") + " Want to draw it?", center = true, size = 15) } }
             }

@@ -51,10 +51,21 @@ object Game {
     const val CRITTER_WALK_PCT = 35
     const val CRITTER_STUDY_PCT = 50
 
+    /** "a" or "an" before [s] (review 2026-12-25: the found card read "a twig, a acorn and a leaf"). */
+    fun aOrAn(s: String): String = (if (s.firstOrNull()?.lowercaseChar()?.let { it in "aeiou" } == true) "an " else "a ") + s
+    /** Materials counted as a heap, not one by one: "some moss", "3 moss". */
+    private val MASS = setOf("moss", "sea_glass", "cloud_wool", "ink", "notes", "moonmint")
+
     fun findsText(finds: Map<String, Int>): String {
         val parts = finds.entries.sortedByDescending { it.value }.map { (id, n) ->
             val name = Materials.byId(id)?.name?.lowercase() ?: id
-            if (n == 1) "a $name" else "$n ${name}s"
+            when {
+                id in MASS -> if (n == 1) "some $name" else "$n $name"
+                n == 1 -> aOrAn(name)
+                id == "leaf" -> "$n leaves"
+                id == "star_anise" -> "$n $name"
+                else -> "$n ${name}s"
+            }
         }
         return when (parts.size) {
             0 -> "nothing this time"
@@ -271,7 +282,7 @@ object Game {
             if (studyMin > 0) append("Study: $studyMin min")
             else if (studyDone) append("Study: ${studyMs / 1_000L} s")
         }
-        save.addLog(title, (if (World.leyMatters(save)) "+${"%,d".format(points)} Ley energy · " else "+$xp XP · ") + "found ${findsText(finds)}" + (made?.let { " · made a ${it.name}" } ?: ""))
+        save.addLog(title, (if (World.leyMatters(save)) "+${"%,d".format(points)} Ley energy · " else "+$xp XP · ") + "found ${findsText(finds)}" + (made?.let { " · made ${aOrAn(it.name)}" } ?: ""))
 
         val allMs = ms + missed
         val quick = !tutorial && !welcomeBack && steps in WALK_MIN until QUICK_MAX && !studyDone && levelAfter == levelBefore &&
