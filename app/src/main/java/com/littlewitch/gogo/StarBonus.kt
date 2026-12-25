@@ -109,6 +109,9 @@ object StarBonus {
         save.p.edit().putStringSet("atlas", now).apply()
     }
 
+    /** The story's skies that are drawn in the story (story.2, Cassiopeia, never is: the Queen is a bonus sky, [SkyPlan.BONUS]). */
+    private val STORY = listOf(0, 1, 3, 4, 5)
+
     /** The codes drawn so far, in the order of the game. */
     fun atlas(ctx: Context, save: Save): List<String> {
         val book = Skies.book(ctx)
@@ -117,17 +120,17 @@ object StarBonus {
         World.allScenes.filter { save.circleDone(it.place.id) }.mapNotNullTo(got) { Skies.codeOf(it.place.id) }
         Quests.all.filter { it.sky != null && Quests.done(save, it) }.mapNotNullTo(got) { it.sky }
         if (save.p.getBoolean("g_chestlock", false)) got += SkyPlan.CHEST
-        val story = (0..5).mapNotNull { book.byId("story.$it")?.con }
+        val story = STORY.mapNotNull { book.byId("story.$it")?.con }
         if (save.ashDone) got += story else if (save.tutorial > Tutorial.INTRO) got += story.take(2)
-        val order = story + SkyPlan.TOWNS.flatMap { it.mains + it.sides + it.hard } + SkyPlan.CHEST
+        val order = story + SkyPlan.TOWNS.flatMap { it.mains + it.sides + it.hard } + SkyPlan.CHEST + SkyPlan.BONUS
         return order.distinct().filter { it in got && book.con(it) != null }
     }
 
     /** The total the Atlas counts to: the story's skies and every constellation. */
     fun total(ctx: Context): Int {
         val book = Skies.book(ctx)
-        val story = (0..5).mapNotNull { book.byId("story.$it")?.con }
-        return (story + SkyPlan.TOWNS.flatMap { it.mains + it.sides + it.hard } + SkyPlan.CHEST).distinct().count { book.con(it) != null }
+        val story = STORY.mapNotNull { book.byId("story.$it")?.con }
+        return (story + SkyPlan.TOWNS.flatMap { it.mains + it.sides + it.hard } + SkyPlan.CHEST + SkyPlan.BONUS).distinct().count { book.con(it) != null }
     }
 
     /** A puzzle to draw [code] again: the story's own sky, or one made for the player's stage. */
