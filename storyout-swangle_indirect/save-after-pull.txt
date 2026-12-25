@@ -1,0 +1,2 @@
+<string name="log">1798204976764|The Glowing Cave is clean|Found under the dust: a leaf, a wick and a twig
+<boolean name="clean_cave" value="true" />

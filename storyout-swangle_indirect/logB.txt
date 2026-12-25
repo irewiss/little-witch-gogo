@@ -1,0 +1,52 @@
+12-25 13:20:38.680  4227  4347 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-25 13:20:38.684  4227  4347 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-25 13:20:38.684  4227  4347 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-25 13:20:38.685  4227  4347 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-25 13:20:38.685  4227  4347 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-25 13:20:38.685  4227  4347 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-25 13:20:38.685  4227  4347 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-25 13:20:39.371  1759  2553 E d       : java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.ae.b' on a null object reference in method 'void com.google.android.libraries.
+12-25 13:20:47.768  5840  5840 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 13:20:47.787  5840  5840 I AndroidRuntime: Using default boot image
+12-25 13:20:47.787  5840  5840 I AndroidRuntime: Leaving lock profiling enabled
+12-25 13:20:48.520  5840  5840 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 13:20:55.098  5840  5840 D AndroidRuntime: Shutting down VM
+12-25 13:21:02.804  1759  5456 E d       : java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.ae.b' on a null object reference in method 'void com.google.android.libraries.
+12-25 13:21:04.100  5932  5932 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 13:21:04.131  5932  5932 I AndroidRuntime: Using default boot image
+12-25 13:21:04.131  5932  5932 I AndroidRuntime: Leaving lock profiling enabled
+12-25 13:21:04.951  5932  5932 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 13:21:07.291  5932  5932 D AndroidRuntime: Shutting down VM
+12-25 13:21:08.621  5982  5982 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 13:21:08.630  5982  5982 I AndroidRuntime: Using default boot image
+12-25 13:21:08.631  5982  5982 I AndroidRuntime: Leaving lock profiling enabled
+12-25 13:21:09.272  5982  5982 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 13:21:11.780  5982  5982 D AndroidRuntime: Shutting down VM
+12-25 13:21:14.194  1403  1917 W NetworkScheduler: java.lang.IllegalArgumentException: Only the following extra parameter types are supported: Integer, Long, Double, String, Boolean, and nested Bundles with the same restrictions.
+12-25 13:21:16.492  1403  2808 W TapAndPay: java.lang.NullPointerException: NfcAdapter is null
+12-25 13:21:24.972  1759  5456 E d       : java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.ae.b' on a null object reference in method 'void com.google.android.libraries.
+12-25 13:21:41.920  6096  6247 E dlpn    : java.lang.NullPointerException: Attempt to get length of null array
+12-25 13:21:45.993  6141  6452 W PeoplePU: java.lang.IllegalArgumentException: Unknown component: ComponentInfo{com.google.android.syncadapters.contacts/com.google.android.syncadapters.contacts.ProxyGalProvider}
+12-25 13:21:51.932  6096  6327 W TapAndPay: java.lang.NullPointerException: NfcAdapter is null
+12-25 13:22:15.230  6794  6794 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 13:22:15.252  6794  6794 I AndroidRuntime: Using default boot image
+12-25 13:22:15.252  6794  6794 I AndroidRuntime: Leaving lock profiling enabled
+12-25 13:22:15.549  6794  6794 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 13:22:19.055  6794  6794 D AndroidRuntime: Shutting down VM
+12-25 13:22:22.328  6096  6732 W TapAndPay: java.lang.NullPointerException: NfcAdapter is null
+12-25 13:22:43.361  6910  6910 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 13:22:43.373  6910  6910 I AndroidRuntime: Using default boot image
+12-25 13:22:43.373  6910  6910 I AndroidRuntime: Leaving lock profiling enabled
+12-25 13:22:43.511  6910  6910 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 13:22:45.227  6910  6910 D AndroidRuntime: Shutting down VM
+12-25 13:22:46.350  6946  6946 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 13:22:46.355  6946  6946 I AndroidRuntime: Using default boot image
+12-25 13:22:46.355  6946  6946 I AndroidRuntime: Leaving lock profiling enabled
+12-25 13:22:46.494  6946  6946 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 13:22:48.239  6946  6946 D AndroidRuntime: Shutting down VM
+12-25 13:23:26.061  6096  7065 W TapAndPay: java.lang.NullPointerException: NfcAdapter is null
+12-25 13:23:28.653  7091  7091 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 13:23:28.658  7091  7091 I AndroidRuntime: Using default boot image
+12-25 13:23:28.658  7091  7091 I AndroidRuntime: Leaving lock profiling enabled
+12-25 13:23:28.819  7091  7091 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 13:23:32.246  7091  7091 D AndroidRuntime: Shutting down VM
