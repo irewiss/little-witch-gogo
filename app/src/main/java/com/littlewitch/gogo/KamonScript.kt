@@ -567,7 +567,7 @@ object KamonScript {
             Cue.Shot(900, "fight_13", Cam(0.16f, 0.14f, 1.5f), Cam(0.74f, 0.6f, 1.25f), 900, Move.IN),
             Cue.Hit(860, R.raw.kds_beam, 1f, 0.9f), Cue.Flash(900, RED, 0.5f, 600), Cue.Quake(900, 10f, 200),
             // It lands.
-            Cue.Flash(1800, WHITE, 0.85f, 900), Cue.Hit(1780, R.raw.kds_impact, 1f, 0.6f), Cue.Hit(1900, R.raw.kds_roof, 0.9f, 0.7f),
+            Cue.Flash(1800, WHITE, 0.85f, 900), Cue.Hit(1900, R.raw.kds_roof, 0.9f, 0.7f),
             Cue.Jolt(1800, 30f, 2400, 1700, 255), Cue.Quake(1800, 14f, 100),
             Cue.Look(1850, Cam(0.5f, 0.74f, 1f), 2000, Move.OUT),
             // The song goes down under the white, so that the silence that follows is not a cut.
@@ -751,14 +751,14 @@ object KamonScript {
             Cue.Hit(0, R.raw.kds_shield_cast, 0.55f), Cue.Look(0, Cam(0.506f, 0.23f, 3f), CAST, Move.IN), Cue.Jolt(0, 0f, 1, CAST.toLong(), 120),
             // ...and the shield is there: from behind her, the beam lands on it.
             Cue.Shot(CAST, "fight_23", Cam(0.51f, 0.45f, 1.7f), Cam(0.5f, 0.62f, 1f), 1300, Move.OUT), Cue.Red(CAST, 0f),
-            Cue.Flash(CAST, WHITE, 0.95f, 1000), Cue.Hit(CAST, R.raw.kds_impact, 0.85f, 0.55f), Cue.Hit(CAST + 80, R.raw.kds_roof, 0.4f, 0.7f),
+            Cue.Flash(CAST, WHITE, 0.95f, 1000), Cue.Hit(CAST + 80, R.raw.kds_roof, 0.4f, 0.7f),
             Cue.Loop(CAST, "shield", R.raw.kds_shield, 0.5f, 200), Cue.Jolt(CAST, 32f, 2300, 1900, 255), Cue.Quake(CAST, 12f, 60), Cue.Quake(CAST + 700, 4f, 1500))),
         n("Gogo has raised her right hand."),
         n("A shield of gold light is holding the beam back."),
         // How big it is, seen from the side: down to its foot, where the temple gates are tiny, then back up.
         PStep.Reel(5600, listOf(
             Cue.Shot(0, "fight_22", Cam(0.60f, 0.56f, 1.7f), Cam(0.5f, 0.58f, 1f), 1100, Move.OUT),
-            Cue.Hit(0, R.raw.kds_impact, 0.8f, 0.7f), Cue.Flash(0, WHITE, 0.6f, 800), Cue.Jolt(0, 16f, 1200, 900, 230), Cue.Quake(0, 5f, 200),
+            Cue.Flash(0, WHITE, 0.6f, 800), Cue.Jolt(0, 16f, 1200, 900, 230), Cue.Quake(0, 5f, 200),
             Cue.Look(1400, Cam(0.5f, 0.82f, 1f), 2300, Move.SOFT), Cue.Jolt(2000, 4f, 600, 600, 170),
             Cue.Look(3900, Cam(0.5f, 0.66f, 1f), 1700, Move.SOFT), Cue.Jolt(3900, 4f, 600, 600, 190))),
         n("It's so big that it covers the whole valley."),
@@ -767,7 +767,7 @@ object KamonScript {
         // shield light up: why the shield came back stays Raphael's mystery.
         PStep.Reel(900, listOf(
             Cue.Shot(0, "fight_23", Cam(0.5f, 0.62f, 1f), Cam(0.5f, 0.62f, 1f), 1, Move.LINEAR, fadeMs = 300),
-            Cue.Hit(0, R.raw.kds_impact, 0.6f, 0.7f), Cue.Jolt(0, 6f, 600, 500, 180))),
+            Cue.Jolt(0, 6f, 600, 500, 180))),
         PStep.Stars("kamon", "Tap the shield to draw its stars", 0.506f, 0.39f, signal = 4),
         // Phase two: the same view, and the whole shield lights up.
         PStep.Reel(4700, listOf(
@@ -775,7 +775,7 @@ object KamonScript {
             Cue.Loop(0, "shield", R.raw.kds_shield, 0.75f, 1200), Cue.Quake(0, 9f, 1500),
             Cue.Jolt(0, 3f, 500, 460, 120), Cue.Jolt(500, 4f, 500, 460, 170), Cue.Jolt(1000, 5f, 500, 460, 220),
             Cue.Shot(1500, "fight_24", Cam(0.5f, 0.5f, 1.5f), Cam(0.5f, 0.62f, 1f), 1500, Move.OUT),
-            Cue.Flash(1500, GOLD, 1f, 1600), Cue.Hit(1500, R.raw.kds_impact, 0.85f, 0.5f), Cue.Hit(1500, R.raw.sfx_spell, 0.7f, 0.7f), Cue.Hit(1560, R.raw.kds_ring, 1f, 0.7f),
+            Cue.Flash(1500, GOLD, 1f, 1600), Cue.Hit(1500, R.raw.sfx_spell, 0.7f, 0.7f), Cue.Hit(1560, R.raw.kds_ring, 1f, 0.7f),
             Cue.Jolt(1500, 34f, 2600, 2200, 255), Cue.Quake(1500, 13f, 60), Cue.Quake(2400, 2f, 2000), Cue.Loop(1900, "rumble", null, fadeMs = 1500))),
         n("Then the whole shield lights up."),
         n("It throws the beam back at Hizan."),
@@ -784,7 +784,7 @@ object KamonScript {
             Cue.Shot(0, "fight_10", Cam(0.72f, 0.7f, 1.5f), Cam(0.16f, 0.20f, 2.6f), 900, Move.IN),
             Cue.Hit(0, R.raw.kds_beam, 0.7f, 1.15f), Cue.Quake(0, 8f, 100), Cue.Jolt(0, 8f, 800, 850, 200), Cue.Red(0, 0f), Cue.Red(50, 1f, 850),
             Cue.Shot(900, "fight_25", Cam(0.585f, 0.62f, 2f), Cam(0.5f, 0.54f, 1f), 1700, Move.OUT, fx = setOf(Fx.EMBERS)),
-            Cue.Flash(900, 0xFFFF1420, 1f, 2800), Cue.Red(900, 1f), Cue.Red(1100, 0f, 2600), Cue.Hit(900, R.raw.kds_impact, 0.85f, 0.5f), Cue.Hit(1050, R.raw.kds_roar, 0.7f, 0.85f),
+            Cue.Flash(900, 0xFFFF1420, 1f, 2800), Cue.Red(900, 1f), Cue.Red(1100, 0f, 2600), Cue.Hit(1050, R.raw.kds_roar, 0.7f, 0.85f),
             Cue.Jolt(900, 34f, 2600, 2200, 255), Cue.Quake(900, 13f, 60), Cue.Quake(1900, 2f, 2200))),
         n("Hizan is hit by his own beam."),
         // "He's like very slightly damaged." The cracks, close.
@@ -812,7 +812,7 @@ object KamonScript {
         PStep.Reel(5200, listOf(
             Cue.Look(0, Cam(0.585f, 0.26f, 2.5f), 800, Move.IN), Cue.Hit(0, R.raw.pro_sfx_whoosh, 0.8f, 0.8f), Cue.Quake(0, 9f, 800), Cue.Jolt(0, 4f, 800, 780, 190),
             Cue.Shot(800, "fight_27", Cam(0.585f, 0.26f, 2.5f), Cam(0.56f, 0.3f, 2.1f), 1700, Move.LINEAR),
-            Cue.Flash(800, 0xFFFFF0C8, 1f, 2200), Cue.Hit(800, R.raw.kds_impact, 0.9f, 0.6f), Cue.Hit(800, R.raw.kds_teleport, 0.9f, 0.85f),
+            Cue.Flash(800, 0xFFFFF0C8, 1f, 2200), Cue.Hit(800, R.raw.kds_teleport, 0.9f, 0.85f),
             Cue.Jolt(800, 34f, 2000, 1700, 255), Cue.Music(800, null, fadeMs = 700), Cue.Quake(800, 10f, 40), Cue.Quake(1100, 0f, 1800),
             Cue.Loop(800, "shield", R.raw.kds_shield, 0.25f, 900), Cue.Loop(1400, "wind", R.raw.pro_amb_wind, WIND * 0.35f, 2500),
             // All of the sky: his rings are still turning over nothing.
