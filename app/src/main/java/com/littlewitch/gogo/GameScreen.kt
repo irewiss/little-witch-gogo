@@ -913,7 +913,8 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         delay(700L)
         snapshotFlow { t - wipeT > 0.4f && !beam.busy && vn == null && panel.isEmpty() && notice == null }.first { it }
         Sfx.play(R.raw.sfx_make, 0.7f); Haptic.success(hv)
-        val pay: () -> Unit = { foundReward?.let { toast = Quests.rewardText(it) }; play(Anim.CHEER); foundGone = (t - foundAt).coerceAtLeast(0.5f) }
+        val pay: () -> Unit = { foundReward?.let { toast = Quests.rewardText(it) }; play(Anim.CHEER); foundGone = (t - foundAt).coerceAtLeast(0.8f)
+            Sfx.play(R.raw.pro_sfx_glow_tap, 0.5f, 1.88f); Haptic.tap(hv) }
         val lines = Quests.findOutro(ctx, q)
         if (lines.isEmpty()) pay() else { vn = lines; vnThen = pay }
     }
@@ -1219,13 +1220,14 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 drawCrystal(layout, wipe.loose, if (pullT >= 0f) ((t - pullT) / 1.0f).coerceIn(0f, 1f) else 0f, t,
                     tug = if (beamPlace && beam.pulling) Offset(beam.tugX * layout.scale, beam.tugY * layout.scale) else Offset.Zero,
                     ring = !(beamPlace && (beam.pulling || pullT >= 0f)), wob = if (beamPlace) beam.wob else 0f)
-                if (cleaning && !wipe.loose && pullT < 0f && ((Clean.firstTime(save) && wipe.empty) || t - wipeT > 7f)) drawGuide(layout, t)
+                if (cleaning && !wipe.loose && pullT < 0f && ((Clean.firstTime(save) && wipe.empty) || t - wipeT > 7f))
+                    drawGuide(layout, t, findsHere.firstOrNull { it !== foundQ }?.let { Quests.spot(place, it.find!!) })
             }
-            // Find quests: a glint over the cover where the thing lies; once found, it jumps out and floats until its lines are said.
+            // Find quests: a glint over the cover where the thing lies; once found, it jumps out, floats until its lines are said and flies to her hands.
             with(Quests) {
-                if (cleaning && pullT < 0f) findsHere.forEach { q -> if (q !== foundQ) drawFindGlint(layout, q.find!!, t) }
+                if (cleaning && pullT < 0f) findsHere.forEach { q -> if (q !== foundQ) drawFindGlint(layout, q.find!!, t, cleanFrac * 2f) }
                 val fq = foundQ; val fi = foundImg
-                if (fq != null && fi != null && foundAt >= 0f) drawFoundFind(layout, fq.find!!, fi, t - foundAt, foundGone)
+                if (fq != null && fi != null && foundAt >= 0f) drawFoundFind(layout, fq.find!!, fi, t - foundAt, foundGone, beamHand(gogoLayout, sh?.first ?: anim))
             }
             // Gogo's beam over everything in the scene, from her hands; the pull lesson's pointer; the white flash of the pop.
             if (beamPlace) {
@@ -1939,7 +1941,8 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             say("tutorial_bridge") { gMark("bridge"); changed() }
         }
         vn?.let { beats ->
-            DialogueScreen(beats, bg) {
+            // A place still to clean stays covered behind her lines, so they never show it clean before the player has cleaned it.
+            DialogueScreen(beats, if (cleaning) bgDusty ?: bg else bg) {
                 vn = null
                 if (save.tutorial >= Tutorial.DONE) hush(800L)
                 val then = vnThen
@@ -1952,8 +1955,14 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         // ---- A Witchcraft level reached outside a check-in (a goal, a craft, a circle, a gift): its gifts, a cheer, a toast.
         // It waits while a lesson, the arrival beat, a Study, the dust reveal or the "is open!" window is on: one thing
         // at a time (2026-12-16).
-        LaunchedEffect(ver, recap, vn, lessonOn, quiet, studying, revealing, restoring, teleporting, goTo) {
+        LaunchedEffect(ver, recap, vn, lessonOn, quiet, studying, revealing, restoring, teleporting, goTo, foundQ, foundGone) {
             if (recap != null || vn != null || lessonOn != null || quiet || studying || revealing || restoring || teleporting || goTo != null) return@LaunchedEffect
+            // A find has its own moment first: the thing, its lines, its reward; the level it brought comes 2.6 s after them.
+            if (foundQ != null) {
+                if (foundGone < 0f) return@LaunchedEffect
+                val rest = foundAt + foundGone + 2.6f - t
+                if (rest > 0f) delay((rest * 1000f).toLong())
+            }
             val lv = save.level
             if (lv > shownLevel && save.tutorial >= Tutorial.DONE) {
                 val gifts = Game.payLevels(save)

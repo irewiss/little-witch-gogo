@@ -138,24 +138,18 @@ for i in 1 2 3 4 5 6 7 8; do
   xy=$(python3 /tmp/ui.py /tmp/ui.xml "Can a recipe" 2>/dev/null); if [ -n "$xy" ]; then A shell input tap $xy; else tap 500 560; fi
   sleep 1.5; shot "b01-line$i" 700
 done
-texts b02-card; shot b02-card 1200
+texts b02-card; for n in 1 2 3 4; do shot b02-card$n 1200; sleep 0.4; done
 # The recipe card lies at the foot of the tea house's steps.
 S=$(spot 4344 1448 2160 1455 1001); X=$((SW * ${S% *} / 1000)); Y=$((SH * ${S#* } / 1000)); echo "FIND at $S = $X,$Y" >> $OUT/texts.txt
-# Rest the beam on it and stir around it, slowly (the emulator draws few frames a second).
-(A shell "input motionevent DOWN $((X + 40)) $((Y - 30)); sleep 1.5; input motionevent MOVE $((X - 40)) $((Y - 30)); sleep 1.5; input motionevent MOVE $((X - 40)) $((Y - 70)); sleep 1.5; input motionevent MOVE $((X + 40)) $((Y - 70)); sleep 1.5; input motionevent MOVE $X $((Y - 40)); sleep 3; input motionevent UP $X $((Y - 40))" &)
-sleep 2; shot b03a-beam 1200; sleep 3; shot b03b-beam 1200; sleep 3; shot b03c-beam 1200; sleep 3; shot b03d-up 1200; alive b03
-for k in 1 2; do
-  dump; if grep -q 'Found' /tmp/ui.xml; then echo "FOUND after $k extra" >> $OUT/texts.txt; break; fi
-  for dy in 0 60 -60; do swipe $(( ${S% *} - 90 )) $(( ${S#* } - 40 + dy )) $(( ${S% *} + 90 )) $(( ${S#* } - 40 + dy )) 2500; done
-  shot "b03e-extra$k" 900
+(A shell "input motionevent DOWN $((X + 40)) $((Y - 30)); sleep 1.2; input motionevent MOVE $((X - 40)) $((Y - 30)); sleep 1.2; input motionevent MOVE $((X - 40)) $((Y - 70)); sleep 1.2; input motionevent MOVE $((X + 40)) $((Y - 70)); sleep 1.2; input motionevent MOVE $X $((Y - 40)); sleep 2; input motionevent UP $X $((Y - 40))" &)
+for n in 1 2 3 4 5 6 7 8 9 10; do sleep 0.4; shot b03-$n 1000; done; alive b03
+# Her lines, tapped through; then the thing flies to her hands, the reward, and the level.
+for i in 1 2 3 4 5 6 7 8; do
+  dump; echo "-- found $i" >> $OUT/texts.txt; python3 /tmp/ui.py /tmp/ui.xml | head -6 >> $OUT/texts.txt
+  if [ -z "$(python3 /tmp/ui.py /tmp/ui.xml '=Gogo')" ]; then [ $i -gt 2 ] && break; sleep 2; continue; fi
+  shot "b04-line$i" 900; tap 500 560; sleep 0.3; [ $i -gt 1 ] && shot "b04-after$i" 900
 done
-sleep 3; texts b04-found; shot b04-found 1200
-for i in 1 2 3 4 5; do
-  dump; if ! grep -q 'recipe card\|Three spoons' /tmp/ui.xml; then break; fi
-  python3 /tmp/ui.py /tmp/ui.xml | head -3 >> $OUT/texts.txt
-  tap 500 560; sleep 1.5; shot "b04-line$i" 700
-done
-sleep 0.8; shot b05-reward 1200; texts b05-reward; alive b05
+for n in 1 2 3 4 5 6; do shot b05-$n 900; sleep 0.8; done; texts b05-reward; alive b05
 A shell run-as $PKG cat shared_prefs/gogo_v3.xml > /tmp/save3.xml
 grep -oE '<boolean name="(q_done_q9s2|q_found_q9s2|q_tap_q9s2|sticker_tea_recipe|clean_tea_garden)"[^>]*>|<string name="log">[^<]{0,300}' /tmp/save3.xml > $OUT/save-after.txt
 A logcat -d > /tmp/logB.txt

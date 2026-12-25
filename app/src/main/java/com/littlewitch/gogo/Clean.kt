@@ -400,11 +400,12 @@ object Clean {
         }
     }
 
-    /** A moving soft pointer that shows the wiping gesture (first cleaning, or idle for a while). */
-    fun DrawScope.drawGuide(layout: SceneLayout, t: Float) {
+    /** A moving soft pointer that shows the wiping gesture (first cleaning, or idle for a while), over the circle or over [at]
+     *  (painting pixels: a find quest's thing that still lies there). */
+    fun DrawScope.drawGuide(layout: SceneLayout, t: Float, at: Pt? = null) {
         val place = layout.place
-        val c = layout.pt(crystalAt(place))
-        val span = min(size.width * 0.28f, place.circleRx * layout.scale * 1.2f)
+        val c = if (at != null) layout.pt(at) + Offset(0f, size.height * 0.07f) else layout.pt(crystalAt(place))
+        val span = min(size.width * 0.28f, place.circleRx * layout.scale * 1.2f) * (if (at != null) 0.4f else 1f)
         val u = (t % 2.4f) / 2.4f
         val x = c.x - span + 2 * span * u
         val y = c.y - size.height * 0.12f + size.height * 0.05f * sin(u * PI.toFloat() * 3f)

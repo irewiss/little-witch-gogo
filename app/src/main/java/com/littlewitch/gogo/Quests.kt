@@ -205,7 +205,7 @@ object Quests {
         return Reward(xp, finds, sticker)
     }
 
-    fun rewardText(r: Reward) = "✓ **Quest done!** +${r.xp} XP · ${Game.findsText(r.finds)}" + (if (r.sticker != null) " · a **sticker**" else "")
+    fun rewardText(r: Reward) = "✓ **Quest done!** +${r.xp} XP · ${Game.findsText(r.finds)}" + (r.sticker?.let { " · the **${it.name}** sticker" } ?: "")
 
     // ---- A find quest's thing in the place
 
@@ -217,36 +217,62 @@ object Quests {
         drawThing(img, p, w, h, 1f)
     }
 
-    /** Over the cover, where something lies: a soft glint that breathes (GUIDE RULE: nobody has to guess). Round glows only (BANNED FX). */
-    fun DrawScope.drawFindGlint(layout: SceneLayout, f: Find, t: Float) {
+    /**
+     * Over the cover, where something lies: a soft glow that comes and goes every 3 seconds, with a ring that opens (GUIDE
+     * RULE: nobody has to guess). It is easy to miss at first and gets stronger with [near] (0..1, the share already cleaned),
+     * so there is something to look for. Round glows only (BANNED FX).
+     */
+    fun DrawScope.drawFindGlint(layout: SceneLayout, f: Find, t: Float, near: Float) {
         val place = layout.place
         val sp = spot(place, f)
-        val p = layout.pt(Pt(sp.x, sp.y - findSize(place) * 0.5f))
-        val k = 0.5f + 0.5f * sin(t * 2.6f)
-        val r = findSize(place) * layout.scale * (0.6f + 0.15f * k)
-        drawCircle(Brush.radialGradient(listOf(Color(0xFFFFE9A8).copy(alpha = 0.16f + 0.24f * k), Color.Transparent), p, r), r, p,
-            blendMode = androidx.compose.ui.graphics.BlendMode.Screen)
-        drawCircle(Color.White.copy(alpha = 0.3f + 0.5f * k), r * 0.09f, p)
+        val size0 = findSize(place)
+        val p = layout.pt(Pt(sp.x, sp.y - size0 * 0.5f))
+        val u = ((t % 3f) / 3f / 0.55f).coerceIn(0f, 1f)
+        val k = sin(u * kotlin.math.PI.toFloat()) * (0.6f + 0.4f * near.coerceIn(0f, 1f))
+        if (k <= 0.01f) return
+        val r = size0 * layout.scale * 1.15f
+        drawCircle(Brush.radialGradient(0f to Color(0xFFFFE9A8).copy(alpha = 0.85f * k), 0.35f to Color(0xFFFFD98A).copy(alpha = 0.38f * k),
+            1f to Color.Transparent, center = p, radius = r), r, p, blendMode = androidx.compose.ui.graphics.BlendMode.Screen)
+        drawCircle(Color(0xFFFFF3CF).copy(alpha = 0.55f * k), r * (0.25f + 0.65f * u), p, style = Stroke(r * 0.035f))
+        drawCircle(Color.White.copy(alpha = 0.9f * k), r * 0.07f, p)
     }
 
-    /** Just found: it jumps up out of the floor with a bounce and a warm glow, bobs, and fades away from [gone] (seconds of [age]; -1 = not yet). */
-    fun DrawScope.drawFoundFind(layout: SceneLayout, f: Find, img: androidx.compose.ui.graphics.ImageBitmap, age: Float, gone: Float) {
-        val place = layout.place
-        val a = if (gone >= 0f) (1f - (age - gone) / 0.6f).coerceIn(0f, 1f) else 1f
-        if (a <= 0f) return
-        val base = layout.pt(spot(place, f))
-        val h0 = findSize(place) * layout.scale
-        val u = (age / 0.35f).coerceIn(0f, 1f)
-        val back = 1f + 2.7f * (u - 1f) * (u - 1f) * (u - 1f) + 1.7f * (u - 1f) * (u - 1f)   // ease out with a little overshoot
-        val s = 0.55f + 0.45f * back
-        val lift = h0 * (0.45f * back + 0.06f * sin(age * 3.2f))
-        val h = h0 * s; val w = h * img.width / img.height
-        val p = Offset(base.x, base.y - lift)
-        val glow = h * (1.1f + 0.08f * sin(age * 5f))
-        val c = Offset(p.x, p.y - h * 0.5f)
-        drawCircle(Brush.radialGradient(listOf(Color(0xFFFFF0C8).copy(alpha = a * (0.25f + 0.45f * (1f - u))), Color.Transparent), c, glow), glow, c,
-            blendMode = androidx.compose.ui.graphics.BlendMode.Screen)
-        drawThing(img, p, w, h, a)
+    /**
+     * Just found: it bounces out of the floor, rises big in front of everything with a warm glow, and floats there until its
+     * lines are said. From [gone] on (seconds of [age]; -1 = not yet) it flies to Gogo's hands ([hands], screen) and is hers.
+     */
+    fun DrawScope.drawFoundFind(layout: SceneLayout, f: Find, img: androidx.compose.ui.graphics.ImageBitmap, age: Float, gone: Float, hands: Offset) {
+        val small = findSize(layout.place) * layout.scale / img.height          // screen pixels per picture pixel, on the floor
+        val big = size.height * 0.27f / max(img.width, img.height)              // and held up in the air
+        val from = layout.pt(spot(layout.place, f)).let { Offset(it.x, it.y - img.height * small * 0.5f) }
+        val side = size.height * 0.2f
+        val up = Offset(from.x.coerceIn(side, max(side, size.width - side)), size.height * 0.4f)
+        // The bounce (0.3 s), then the rise (0.55 s, soft at both ends).
+        val b = (age / 0.3f).coerceIn(0f, 1f) - 1f
+        val back = 1f + 2.7f * b * b * b + 1.7f * b * b
+        val v = ((age - 0.22f) / 0.55f).coerceIn(0f, 1f); val rise = v * v * (3f - 2f * v)
+        // And home to her hands (0.45 s, faster and faster).
+        val w = if (gone >= 0f) ((age - gone) / 0.45f).coerceIn(0f, 1f) else 0f
+        if (w >= 1f) return
+        val fly = w * w
+        val bob = size.height * 0.008f * sin(age * 2.6f) * rise
+        val held = Offset(from.x + (up.x - from.x) * rise, from.y + (up.y - from.y) * rise + bob)
+        val c = Offset(held.x + (hands.x - held.x) * fly, held.y + (hands.y - held.y) * fly)
+        val k = (small * (0.55f + 0.45f * back) + (big - small) * rise) * (1f - 0.8f * fly)
+        val pw = img.width * k; val ph = img.height * k
+        val glow = max(pw, ph) * (1.05f + 0.05f * sin(age * 3f))
+        val flash = (1f - age / 0.5f).coerceIn(0f, 1f)
+        drawCircle(Brush.radialGradient(0f to Color(0xFFFFF0C8).copy(alpha = 0.6f + 0.35f * flash), 0.45f to Color(0xFFFFD98A).copy(alpha = 0.3f + 0.3f * flash),
+            1f to Color.Transparent, center = c, radius = glow), glow, c, blendMode = androidx.compose.ui.graphics.BlendMode.Screen)
+        // Small dots of light thrown out by the bounce.
+        val d = age / 0.8f
+        if (d < 1f) for (n in 0 until 16) {
+            val a = n * 0.3927f + 0.2f * (n % 3)
+            val far = size.height * (0.06f + (0.14f + 0.05f * (n % 4)) * (1f - (1f - d) * (1f - d)))
+            drawCircle(Color(0xFFFFE9A8).copy(alpha = 1f - d), size.height * (0.004f + 0.002f * (n % 3)) * (1f - 0.5f * d),
+                Offset(from.x + kotlin.math.cos(a) * far, from.y + sin(a) * far))
+        }
+        drawThing(img, Offset(c.x, c.y + ph / 2f), pw, ph, 1f)
     }
 
     private fun DrawScope.drawThing(img: androidx.compose.ui.graphics.ImageBitmap, feet: Offset, w: Float, h: Float, a: Float) {
