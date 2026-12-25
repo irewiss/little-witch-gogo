@@ -12,6 +12,10 @@ package com.littlewitch.gogo
  * PLAYER RULES (Raphael, 2026-12-23): the narration never says "you"; the player only touches, or picks what to say; what
  * they did shows in Gogo's reaction ("I told you to stay inside!").
  *
+ * THE FIGHT (rewritten 2026-12-25): the narration never tells what the picture shows. While Gogo can talk, she carries the scene.
+ * Once she is dead, then in her trance, the player's shouts do, and the pictures run on without a box in between. Only two lines
+ * of narration are left, and both say something no picture can.
+ *
  * Loudness: the kds_ sounds are stand-ins made by code (project files, gogo-demo/audio/kamon-dragon/synth.py). Swapping one for
  * a real recording means replacing its file in res/raw under the same name.
  */
@@ -396,6 +400,7 @@ object KamonScript {
             Cue.Hit(2800, R.raw.kds_wing, 0.8f), Cue.Jolt(3220, 8f, 500, 120, 170),
             Cue.Hit(3850, R.raw.kds_wing, 1f), Cue.Jolt(4270, 12f, 600, 180, 230))),
         g("{name}... don't move."),
+        g("I know those wings."),  // why she runs out: she thinks he has come back
         PStep.Reel(620, listOf(
             Cue.Shot(0, "fight_04", Cam(0.36f, 0.8f, 1.8f), Cam(0.52f, 0.42f, 1.08f), 520, fx = setOf(Fx.EMBERS)),
             Cue.Hit(0, R.raw.kds_whip, 0.8f), Cue.Jolt(60, 7f, 450))),
@@ -406,7 +411,7 @@ object KamonScript {
             Cue.Black(500, 1f, 500), Cue.Loop(500, "rumble", null, fadeMs = 700))),
 
         // ======================================================================== 6. The dragon (first contact, 7 to 9)
-        // She sees a friend she watched die. She wants him to know her.
+        // She sees a friend who died for her. She wants him to be alive, and she wants him to know her.
         PStep.Mark("The dragon"),
         // In pieces first (a wing, the tails, an eye), each between two blacks. Then silence. Then all of him.
         PStep.Reel(13200, listOf(
@@ -433,8 +438,8 @@ object KamonScript {
             Cue.Music(0, R.raw.kds_mus_fight, 0.16f, 900), Cue.Loop(0, "heart", R.raw.kds_heart, 0.9f, 500),
             Cue.Quake(0, 1f, 600))),
         g("Hizan?"),
-        g("But you died. I was there."),
-        g("Hizan, it's me. It's Gogo."),
+        g("You're alive?"),
+        g("It's me! It's Gogo!"),
         // His tail goes through the roof behind her and strikes her shield. It holds. From here on the camera stays outside, on
         // her: the room and her parents are never shown again in the fight (Raphael, build 554).
         // Raphael (2026-12-25): the camera follows Hizan's fly-by from left to right, over the roof he tears apart, then settles on
@@ -462,14 +467,14 @@ object KamonScript {
         // A slow push in on her; the shield shakes with every blow.
         PStep.Reel(4200, listOf(
             Cue.Music(0, R.raw.kds_mus_fight, 0.3f, 900),
-            Cue.Look(0, Cam(0.53f, 0.5f, 1.55f), 4200, Move.SOFT),
+            Cue.Look(0, Cam(0.54f, 0.67f, 1.5f), 4200, Move.SOFT),  // her face stays above the box
             Cue.Hit(1600, R.raw.kds_whip, 0.45f, 0.8f), Cue.Hit(1440, R.raw.kds_whoosh_hit, 0.25f), Cue.Hit(1215, R.raw.kds_elem, 0.25f), Cue.Hit(1940, R.raw.kds_blow, 0.6f, 1.04f), Cue.Flash(2000, BLUE, 0.35f, 500), Cue.Jolt(2000, 10f, 700, 200, 180))),
-        shout("HIZAN, STOP! PLEASE!"),
+        shout("HIZAN, STOP! YOU DIED FOR THIS HOUSE!"),
         // One more blow. She turns, and sees that the player has followed her out: her face, close.
         PStep.Reel(2000, listOf(
             Cue.Hit(400, R.raw.kds_whip, 0.8f, 0.85f), Cue.Hit(240, R.raw.kds_whoosh_hit, 0.45f), Cue.Hit(15, R.raw.kds_elem, 0.45f), Cue.Hit(740, R.raw.kds_blow, 0.95f, 0.9f),
             Cue.Flash(800, BLUE, 0.6f, 600), Cue.Jolt(800, 16f, 800, 300, 230), Cue.Quake(800, 3f, 300),
-            Cue.Quake(1700, 0f), Cue.Shot(1800, "fight_07", Cam(0.53f, 0.52f, 2.5f), Cam(0.53f, 0.51f, 2.25f), 480), Cue.Jolt(1800, 6f, 400))),
+            Cue.Quake(1700, 0f), Cue.Shot(1800, "fight_07", Cam(0.54f, 0.65f, 2.5f), Cam(0.54f, 0.645f, 2.25f), 480), Cue.Jolt(1800, 6f, 400))),
         shout("I TOLD YOU TO STAY INSIDE!"),
         PStep.Choice("inside", listOf("There IS no inside!", "I'm not leaving you out here alone!")),
         // The battle drops out. A heartbeat, and the Red Crystal's influence growing louder over the whole shot (Raphael, build 554:
@@ -485,10 +490,11 @@ object KamonScript {
             Cue.Shot(3000, "fight_08", Cam(0.66f, 0.24f, 1.7f), Cam(0.66f, 0.27f, 1.6f), 2200, Move.LINEAR, fadeMs = 600, fx = setOf(Fx.EMBERS)),
             Cue.Look(5000, Cam(0.5f, 0.62f, 1f), 1300, Move.SOFT),
             Cue.Jolt(5700, 0f, 1, 90, 90), Cue.Jolt(6300, 2f, 500, 150, 130))),
-        g("That isn't Hizan... The crystal took him too."),
+        slow("No... That's not him."),
+        g("The crystal took him too."),  // "The crystal takes everything" (Raphael), at her parents' house
 
         // ======================================================================== 8. The spell (10 out of 10)
-        // She hopes he is leaving.
+        // She hopes he is leaving. The player has to tell her that he isn't.
         PStep.Mark("The spell"),
         PStep.Reel(3600, listOf(
             Cue.Loop(0, "heart", null, fadeMs = 300), Cue.Loop(0, "wind", R.raw.pro_amb_wind, WIND * 0.8f, 600),
@@ -496,7 +502,7 @@ object KamonScript {
             Cue.Hit(1300, R.raw.kds_wing, 0.55f), Cue.Hit(2500, R.raw.kds_wing, 0.3f),
             Cue.Shot(1500, "fight_09", Cam(0.617f, 0.58f, 1.55f), Cam(0.617f, 0.62f, 2.1f), 3400, Move.SOFT, fx = setOf(Fx.TOWER, Fx.EMBERS)),
             Cue.Black(1500, 0f, 700))),
-        g("He's leaving..."),
+        slow("He's leaving... Please tell me he's leaving."),
         PStep.Reel(SPELL_END + 1300, listOf<Cue>(
             Cue.Shot(0, "fight_09", Cam(0.617f, 0.62f, 2.1f), Cam(0.617f, 0.6f, 2.0f), 3000, Move.LINEAR, fx = setOf(Fx.TOWER, Fx.EMBERS)),
             // The ten rings play alone (Raphael: the song under them hides the ring sounds). The battle song enters, with its first hit, once
@@ -528,9 +534,9 @@ object KamonScript {
             + RINGS.mapIndexed { i, t -> Cue.Ring(SPELL_AT + t, i + 1) }
             + RINGS.mapIndexed { i, t -> Cue.Hit(SPELL_AT + t, R.raw.kds_ring, 0.55f + 0.045f * i, 0.8f + 0.09f * i) }
             + RINGS.mapIndexed { i, t -> Cue.Jolt(SPELL_AT + t, 2f + i, 420, 60L + 14 * i, 70 + 18 * i) }),
-        PStep.Choice("run", listOf("Gogo, we have to run!", "This is only a game... right?")),
-        PStep.If("run", 0, g("I can't! Mum and Dad are in there!")),
-        PStep.If("run", 1, g("What game?! Mum and Dad are in there!")),
+        PStep.Choice("run", listOf("He's NOT leaving!", "Gogo, we have to run!")),
+        PStep.If("run", 0, g("Neither am I! Mum and Dad are in there!")),
+        PStep.If("run", 1, g("I can't! Mum and Dad are in there!")),
         shout("GET BEHIND ME!"),
 
         // ======================================================================== 9. The dome (10)
@@ -554,8 +560,9 @@ object KamonScript {
             // The spell gathers in her hand.
             + (0 until 9).map { Cue.Jolt(1600 + 130 * it, 0f, 1, 36, 60 + 14 * it) }),
         // Raphael, 2026-12-24: she announces it, "something like: I can reactivate Hizan's magic! One more time!"
-        g("Hizan's magic is still in the ground..."),
-        g("I can reactivate it!"),
+        // The first line is what she said in the garden. Magic is woken in this story, like the circles.
+        slow("Hizan's magic... It's still in the ground!"),
+        g("I can wake it up!"),
         PStep.Reel(2300, listOf(
             Cue.Look(0, Cam(0.46f, 0.16f, 2f), 480, Move.OUT),
             Cue.Shot(560, "fight_12", Cam(0.46f, 0.86f, 2.6f), Cam(0.46f, 0.84f, 2.3f), 700, Move.OUT, fx = setOf(Fx.GOLD, Fx.PALM)),
@@ -602,12 +609,12 @@ object KamonScript {
             Cue.Sound(1500, R.raw.pro_sfx_breath, 0.9f),
             // Down her sleeve: the pieces of the dome are in her arm.
             Cue.Look(3300, Cam(0.37f, 0.66f, 2.5f), 1900, Move.SOFT), Cue.Shine(3400, 1.3f, 1500))),
-        PStep.Choice("arm", listOf("Gogo, your arm!", "Gogo? Can you hear me?")),
+        PStep.Choice("arm", listOf("You did it! We're alive! ...Gogo?", "Gogo... your arm.")),
         // She looks back at the house (Raphael's order: stunned, she looks back smiling, she turns sad, her arm).
         PStep.Reel(3000, listOf(
             Cue.Shot(0, "fight_16", Cam(0.5f, 0.33f, 2.8f), Cam(0.505f, 0.33f, 2.5f), 9000, Move.LINEAR, fadeMs = 900, fx = setOf(Fx.GOLD, Fx.ARM_BACK)),
             Cue.Music(300, R.raw.pro_music_letter, 0.42f, 2500), Cue.Shine(0, 0.5f, 900))),
-        g("They're all right... Mum and Dad are all right."),
+        slow("They're still there... Mum and Dad are still there."),
         g("Thank you, Hizan."),
         // The camera leaves her smile and finds what she has just seen. Then her face changes.
         PStep.Reel(7600, listOf(
@@ -637,8 +644,8 @@ object KamonScript {
         // Raphael, 2026-12-24: "She's dead. The player puts pressure on her wound. We make the player press on the screen for a long
         // time, lots of haptic feedback." Then his script of the four presses, with the player's two shouts between them. The colours
         // have left the picture. Dad's letter music comes in out of the silence.
-        // From here to the end, his pictures with simple cuts and slow pans, and the narration says what happens (Raphael: "don't go
-        // crazy on the animation [...] we will just try to describe what happens as much as possible").
+        // From here to the end, his pictures with simple cuts and slow pans (Raphael: "don't go crazy on the animation"). She can't speak,
+        // so there is no narration over her: the player is the one who talks (Raphael, 2026-12-23 and 2026-12-25).
         PStep.Mark("Her wound"),
         PStep.Drain(0.8f, 0),
         PStep.Reel(10600, listOf(
@@ -649,11 +656,10 @@ object KamonScript {
             Cue.Shine(1200, 0f), Cue.Black(1200, 0f, 2600),
             Cue.Look(5500, Cam(0.43f, 0.85f, 1.9f), 2400, Move.SOFT),
             Cue.Look(8800, Cam(0.40f, 0.60f, 1.3f), 1800, Move.SOFT))),
-        low("Gogo is lying on her back. Her right arm is gone."),
-        low("She isn't breathing. Her heart has stopped."),
+        PStep.Choice("breath", listOf("Gogo? ...Gogo?", "You're not breathing. Why aren't you breathing?!")),
         PStep.Look(Cam(0.5f, 0.62f, 1f), 1300),
         PStep.Wait(1300),
-        // The presses: see hold() in Prologue.kt. The line above stays under the player's two shouts: her heart has stopped again each time.
+        // The presses: see hold() in Prologue.kt.
         PStep.Hold(PRESS, LIFTED, WOUND_X, WOUND_Y, 4500, press = 1, from = 0f, to = 0.18f),
         PStep.Wait(700),
         PStep.Choice("wake", listOf("WAKE UP! PLEASE! DON'T DIE ON ME!")),
@@ -689,13 +695,10 @@ object KamonScript {
             + listOf(0, 440, 880).map { Cue.Flash(it, GREEN, 0.45f, 420) }
             + listOf(560, 1120, 1760, 2500, 3340, 4280, 5320).mapIndexed { i, t -> Cue.Hit(BURST + t, R.raw.kds_heart, 0.85f - 0.09f * i) }
             + (0 until 24).map { Cue.Jolt(BURST + 1000 + 112 * it, 0f, 1, 34, 60 + 7 * it) }),
-        n("Threads of gold light wind together where her arm used to be."),
-        n("Her arm is back."),
-        // The short silence. Then one breath.
+        // The short silence. Then one breath. No box: she comes back without a word, and the pictures run on until she stands.
         PStep.Reel(3600, listOf(
             Cue.Loop(0, "wind", null, fadeMs = 500), Cue.Look(0, Cam(0.49f, 0.24f, 2.1f), 3400, Move.SOFT),
             Cue.Sound(2000, R.raw.kds_breath, 0.3f), Cue.Jolt(2050, 0f, 1, 240, 110))),
-        n("Gogo breathes in."),
         // The battle song fades back in while the camera goes to her eye.
         PStep.Reel(5200, listOf(
             Cue.Music(0, R.raw.kds_mus_battle, 0.85f, 4500),
@@ -711,8 +714,8 @@ object KamonScript {
             Cue.Flash(0, GREEN, 0.6f, 900), Cue.Hit(0, R.raw.kds_land, 1f, 0.8f), Cue.Jolt(0, 18f, 900, 420, 255), Cue.Quake(0, 1.5f, 600),
             Cue.Look(1100, Cam(0.506f, 0.22f, 2.1f), 4000, Move.SOFT),
             Cue.Hit(5100, R.raw.kds_eye, 0.6f, 1.2f), Cue.Jolt(5100, 6f, 700, 400, 220))),
-        n("Gogo doesn't look afraid any more."),  // the picture shows her standing
-        PStep.Choice("alive", listOf("Gogo! You're alive! We have to run!", "Gogo! He's still up there! RUN!")),
+        n("A minute ago, Gogo was dead."),
+        PStep.Choice("alive", listOf("You're alive! You're ALIVE! We have to run!", "Gogo, he's still up there! RUN!")),
         // The four lines of the trance and the player's two shouts are RAPHAEL's (2026-12-24).
         ley("I'm not running away.", "Osir venath dural."),
         // Behind her second line, Hizan's next attack is charging: red light, and the ground trembles.
@@ -727,7 +730,6 @@ object KamonScript {
             Cue.Music(0, R.raw.kds_mus_battle, 0.45f, 900),  // the song goes down: the charge is what matters
             Cue.Hit(0, R.raw.kds_roar, 0.9f, 0.9f), Cue.Flash(0, RED, 0.6f, 800), Cue.Jolt(0, 10f, 900, 500, 220), Cue.Quake(0, 3f, 200),
             Cue.Look(900, Cam(0.5f, 0.51f, 1f), 900, Move.OUT))),
-        n("Hizan opens his hands again."),
         PStep.Choice("charge", listOf("I CAN'T UNDERSTAND A WORD YOU'RE SAYING! PLEASE RUN!", "IT'S CHARGING ANOTHER ATTACK!!!")),
 
         // ======================================================================== 13. The giant shield (10 out of 10)
@@ -750,7 +752,8 @@ object KamonScript {
             + CHARGE_TICKS.mapIndexed { i, t -> Cue.Jolt(t, 0f, 1, 40, 70 + 185 * i / CHARGE_TICKS.lastIndex) }),
         // "I also want her to say something when she casts the shield." (Raphael)
         leySpell("Repel!", "Koraen!"),
-        PStep.Reel(CAST + 2300, listOf(
+        // 3.6 s on the picture: no box holds it any more.
+        PStep.Reel(CAST + 3600, listOf(
             // She casts: the sparkle whoosh (Raphael) climbs on her face...
             Cue.Hit(0, R.raw.kds_shield_cast, 0.55f), Cue.Look(0, Cam(0.506f, 0.23f, 3f), CAST, Move.IN), Cue.Jolt(0, 0f, 1, CAST.toLong(), 120),
             // ...and the shield is there: from behind her, the beam lands on it.
@@ -759,21 +762,20 @@ object KamonScript {
             // The beam pushes on the shield: his elemental spell and lightning magic 2 at once (Raphael 2026-12-25), both peaks 0.8 s in.
             Cue.Hit(CAST - 300, R.raw.kds_elem, 0.7f), Cue.Hit(CAST - 300, R.raw.kds_lightning, 0.7f),
             Cue.Loop(CAST, "shield", R.raw.kds_shield, 0.5f, 200), Cue.Jolt(CAST, 32f, 2300, 1900, 255), Cue.Quake(CAST, 12f, 60), Cue.Quake(CAST + 700, 4f, 1500))),
-        n("Gogo has raised her right hand."),
-        n("A shield of gold light is holding the beam back."),
         // How big it is, seen from the side: down to its foot, where the temple gates are tiny, then back up.
         PStep.Reel(5600, listOf(
             Cue.Shot(0, "fight_22", Cam(0.60f, 0.56f, 1.7f), Cam(0.5f, 0.58f, 1f), 1100, Move.OUT),
             Cue.Hit(0, R.raw.kds_elem, 0.6f), Cue.Hit(0, R.raw.kds_lightning, 0.6f), Cue.Flash(0, WHITE, 0.6f, 800), Cue.Jolt(0, 16f, 1200, 900, 230), Cue.Quake(0, 5f, 200),
             Cue.Look(1400, Cam(0.5f, 0.82f, 1f), 2300, Move.SOFT), Cue.Jolt(2000, 4f, 600, 600, 170),
             Cue.Look(3900, Cam(0.5f, 0.66f, 1f), 1700, Move.SOFT), Cue.Jolt(3900, 4f, 600, 600, 190))),
-        n("It's so big that it covers the whole valley."),
         // The player draws the shield's stars (2026-12-24). She is in her trance and says nothing; his battle music and the
         // shield's hum go on under the puzzle. Every star can send one link, so it can't go wrong. The drawing only makes the
         // shield light up: why the shield came back stays Raphael's mystery.
         PStep.Reel(900, listOf(
             Cue.Shot(0, "fight_23", Cam(0.5f, 0.62f, 1f), Cam(0.5f, 0.62f, 1f), 1, Move.LINEAR, fadeMs = 300),
             Cue.Hit(0, R.raw.kds_elem, 0.35f), Cue.Hit(0, R.raw.kds_lightning, 0.35f), Cue.Jolt(0, 6f, 600, 500, 180))),
+        // "One of us has to draw, and one of us has to give it magic" (the cave): the player knows what to do.
+        PStep.Choice("stars", listOf("You give it magic, I draw! Like in the cave!", "There are stars in it... I can draw them!")),
         PStep.Stars("kamon", "Tap the shield to draw its stars", 0.506f, 0.39f, signal = 4),
         // Phase two: the same view, and the whole shield lights up.
         PStep.Reel(4700, listOf(
@@ -783,8 +785,6 @@ object KamonScript {
             Cue.Shot(1500, "fight_24", Cam(0.5f, 0.5f, 1.5f), Cam(0.5f, 0.62f, 1f), 1500, Move.OUT),
             Cue.Flash(1500, GOLD, 1f, 1600), Cue.Hit(700, R.raw.kds_lightning, 1f),  // lightning magic 2, strike on the flash; he may pick a cooler one
             Cue.Jolt(1500, 34f, 2600, 2200, 255), Cue.Quake(1500, 13f, 60), Cue.Quake(2400, 2f, 2000), Cue.Loop(1900, "rumble", null, fadeMs = 1500))),
-        n("Then the whole shield lights up."),
-        n("It throws the beam back at Hizan."),
         // The camera runs back along the beam to him, and the red light fills the screen.
         PStep.Reel(4600, listOf(
             Cue.Shot(0, "fight_10", Cam(0.72f, 0.7f, 1.5f), Cam(0.16f, 0.20f, 2.6f), 900, Move.IN),
@@ -792,16 +792,14 @@ object KamonScript {
             Cue.Shot(900, "fight_25", Cam(0.585f, 0.62f, 2f), Cam(0.5f, 0.54f, 1f), 1700, Move.OUT, fx = setOf(Fx.EMBERS)),
             Cue.Flash(900, 0xFFFF1420, 1f, 2800), Cue.Red(900, 1f), Cue.Red(1100, 0f, 2600), Cue.Hit(800, R.raw.kds_roof_collapse, 1f), Cue.Hit(1050, R.raw.kds_roar, 0.7f, 0.85f),
             Cue.Jolt(900, 34f, 2600, 2200, 255), Cue.Quake(900, 13f, 60), Cue.Quake(1900, 2f, 2200))),
-        n("Hizan is hit by his own beam."),
         // "He's like very slightly damaged." The cracks, close.
         PStep.Look(Cam(0.62f, 0.32f, 1.5f), 1500),
         PStep.Wait(1300),
-        n("The beam has only left thin cracks on him. He's hardly hurt."),
+        PStep.Choice("cracks", listOf("His own beam barely scratched him!", "How is he still flying?!")),
         // Her back, under the shield. She doesn't turn round.
         PStep.Reel(1500, listOf(
             Cue.Shot(0, "fight_24", Cam(0.47f, 0.66f, 1.7f), Cam(0.48f, 0.68f, 1.5f), 5000, Move.LINEAR), Cue.Quake(0, 1f, 400),
             Cue.Loop(0, "shield", R.raw.kds_shield, 0.6f, 300))),
-        n("Gogo looks up at him. She can't destroy him."),
         // She casts again, and the shield leaves her hand.
         PStep.Reel(1300, listOf(
             Cue.Look(0, Cam(0.49f, 0.62f, 2f), 1300, Move.IN), Cue.Loop(0, "shield", R.raw.kds_shield, 0.9f, 1200), Cue.Quake(0, 5f, 1300),
@@ -813,7 +811,6 @@ object KamonScript {
             Cue.Flash(0, GOLD, 0.9f, 1000), Cue.Hit(0, R.raw.kds_whip, 0.8f, 0.7f), Cue.Hit(0, R.raw.kds_ring, 0.9f, 0.7f),
             Cue.Jolt(0, 22f, 1500, 1200, 255), Cue.Quake(0, 8f, 60), Cue.Quake(1200, 3f, 1000),
             Cue.Hit(1300, R.raw.kds_roar, 0.6f, 1.05f))),
-        n("Gogo pushes the whole shield into Hizan's face."),
         // "...and it actually teleports him away." The camera goes with the shield. When it touches him, the song stops with him.
         // His cinematic reverse (Raphael 2026-12-25), as if Hizan were sucked into something: it climbs while the shield reaches him
         // and the file stops dead on its loudest point, at VANISH. The teleport sound follows, a little quieter.
@@ -825,12 +822,12 @@ object KamonScript {
             Cue.Loop(VANISH, "shield", R.raw.kds_shield, 0.25f, 900), Cue.Loop(VANISH + 600, "wind", R.raw.pro_amb_wind, WIND * 0.35f, 2500),
             // All of the sky: his rings are still turning over nothing.
             Cue.Look(VANISH + 1700, Cam(0.5f, 0.46f, 1f), 2500, Move.SOFT))),
-        n("Hizan is gone."),
+        // She sucked at teleportation classes (the prologue). She doesn't answer, and the light goes out.
+        PStep.Choice("gone_away", listOf("You said you were BAD at teleportation!", "Is he... gone?")),
         // "And then there's only like a little blip of light left, and everything disappears, and it's quiet again."
         PStep.Reel(5200, listOf(
             Cue.Shot(300, "fight_28", Cam(0.514f, 0.5f, 1f), Cam(0.514f, 0.55f, 1.25f), 9000, Move.LINEAR, fadeMs = 2600),
             Cue.Loop(300, "shield", null, fadeMs = 2600), Cue.Loop(2500, "wind", R.raw.pro_amb_wind, WIND * 0.15f, 2500))),
-        low("There is only a small light left in the sky."),
         PStep.Reel(8200, listOf(
             Cue.Shot(0, "fight_29", Cam(0.514f, 0.55f, 1.25f), Cam(0.512f, 0.53f, 1.7f), 6000, Move.LINEAR, fadeMs = 2800),
             Cue.Loop(2500, "wind", null, fadeMs = 2500),
@@ -838,7 +835,8 @@ object KamonScript {
             // the picture is black.
             Cue.Sound(150, R.raw.kds_dissipate, 1f),
             Cue.Black(4000, 1f, 1500), Cue.Jolt(5300, 0f, 1, 30, 60))),
-        low("It's quiet again."),
+        // Black, and not one sound. The answer is the noise of her fall.
+        PStep.Choice("dark", listOf("...Gogo?")),
 
         // ======================================================================== 14. She wakes up (out of silence)
         // RAPHAEL's scene (2026-12-24): a cut in time, then one conversation that starts when they have already talked for a long time. She
@@ -851,7 +849,7 @@ object KamonScript {
             Cue.Black(0, 1f), Cue.Hit(700, R.raw.kds_land, 0.38f, 0.75f), Cue.Jolt(700, 0f, 1, 260, 200),
             Cue.Shot(2000, "fight_30", Cam(0.24f, 0.67f, 2.3f), Cam(0.32f, 0.565f, 1.7f), 7000, Move.SOFT), Cue.Black(2000, 0f, 2600),
             Cue.Loop(2000, "wind", R.raw.pro_amb_wind, WIND * 0.2f, 3000))),
-        low("Gogo is lying on the ground. She's breathing."),
+        low("The air smells of burnt wood and hot stone. Gogo is breathing."),
         // Her eyes open on what she saw last.
         PStep.Reel(4600, listOf(
             Cue.Black(0, 1f, 450), Cue.Loop(0, "wind", null, fadeMs = 600),
