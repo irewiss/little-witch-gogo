@@ -1307,9 +1307,11 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         // The top-centre band stacks: plaque, then the magic circle chip (or the name card), measured, so none overlaps.
         val belowPlaque = guideSpots["plaque"]?.takeIf { tut > Tutorial.STUDY }?.let { with(LocalDensity.current) { it.bottom.toDp() } + 4.dp } ?: 58.dp
         val chipOn = free && !searching && !puzzleOn && !decorate && tut >= Tutorial.DONE && !cardOn && !casting && !revealing && (circleWaits || placing)
+        // While the finger aims Gogo's beam, the card steps back so the light under it shows (the pull lesson stays clear).
+        val cardA by animateFloatAsState(if (beamPlace && beam.busy && beam.teach.isEmpty()) 0.3f else 1f, tween(250), label = "cleanCardA")
         if (cleaning && pullT < 0f && free && !puzzleOn && !decorate && !cardOn && !casting && !revealing)
-            CleanCard(cover, cleanFrac, wipe.loose, Modifier.align(Alignment.TopCenter).safe().padding(start = 250.dp, end = 50.dp, top = belowPlaque), word = Clean.word(place, cover),
-                beam = beamPlace, teach = beam.teach)
+            CleanCard(cover, cleanFrac, wipe.loose, Modifier.align(Alignment.TopCenter).safe().padding(start = 250.dp, end = 50.dp, top = belowPlaque)
+                .graphicsLayer { alpha = cardA }, word = Clean.word(place, cover), beam = beamPlace, teach = beam.teach)
         if (chipOn) {
             val mult = if (save.isDayOne()) World.DAY_ONE_MULT else 1L
             val rate = if (save.studyEqual) World.POINTS_PER_STUDY_MIN_EQUAL else World.POINTS_PER_STUDY_MIN

@@ -140,6 +140,8 @@ class GogoBeam(val place: Place) {
     private var goal: Float? = null
 
     // ---- The finger and the light
+    /** The finger is down on the scene, aiming (the cleaning card fades so the light can be seen under it). */
+    var busy by mutableStateOf(false)
     private var aimS: Offset? = null
     private var last: Pt? = null
     private var linger = 0f
@@ -206,7 +208,7 @@ class GogoBeam(val place: Place) {
             pulling = true; finger = p; hold = 0f; aimS = null; linger = 0f
             return
         }
-        aimS = o; tip = null; linger = 0f; goal = null; lift = true
+        aimS = o; tip = null; linger = 0f; goal = null; lift = true; busy = true
     }
 
     fun move(o: Offset, l: SceneLayout) {
@@ -216,6 +218,7 @@ class GogoBeam(val place: Place) {
 
     fun up(l: SceneLayout) {
         if (pulling) { pulling = false; finger = null; hold = 0f; tried = true; return }
+        busy = false
         val a = aimS ?: return
         aimS = null
         val p = Pt(l.ix(a.x), l.iy(a.y))

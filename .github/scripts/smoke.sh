@@ -138,8 +138,19 @@ for y in 200 270 340 410 480 550 620 690 760 830 900; do
   if [ $(( (y / 70) % 2 )) = 0 ]; then swipe 160 $y 840 $y 1500; else swipe 840 $y 160 $y 1500; fi
 done
 shot b03a-swept 1000
-for y in 235 375 515 655 795 935; do swipe 840 $y 160 $y 1200; done
+for y in 235 375 515 655 795; do swipe 840 $y 160 $y 1200; done
 sleep 1.5; shot b03b-swept 1200; alive b03
+# Run 1 stopped just short of the crystal coming loose: the strips by the sides and the top were left. Up and down by the
+# sides (just inside the slide zone), and the top rows, until the card says the crystal is loose.
+for k in 1 2 3; do
+  dump; if grep -q 'red crystal' /tmp/ui.xml; then echo "LOOSE after $k extra passes" >> $OUT/texts.txt; break; fi
+  for x in 150 850 300 700; do swipe $x 180 $x 900 1400; swipe $x 900 $x 180 1400; done
+  for y in 170 230; do swipe 160 $y 840 $y 1200; done
+  # Rest the finger on the last bits so the beam's pull toward them can work.
+  swipe 200 600 260 640 2500; swipe 800 600 760 640 2500
+  shot "b03c-extra$k" 900
+done
+texts b03d-card
 # ---- The pull: finger on the crystal, slide up to the gold circle, stay.
 C=$(spot 4344 1448 2172 2607 1031); CX=$((SW * ${C% *} / 1000)); CY=$((SH * ${C#* } / 1000)); echo "CRYSTAL at $C = $CX,$CY" >> $OUT/texts.txt
 K=$(python3 -c "print(max($SW/4344.0, $SH/1448.0))")
