@@ -65,6 +65,27 @@ object Haptic {
     fun success(v: View) {
         v.performHapticFeedback(if (Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.LONG_PRESS)
     }
+    /** A buzz of [ms] milliseconds, or a pattern (on, off, on...), like the ash scene's buzz (GogoHaptic in AshActivity). */
+    fun buzz(ctx: android.content.Context, vararg ms: Long) {
+        val m = ms.map { it.coerceIn(0L, 600L) }.take(12)
+        if (m.isEmpty()) return
+        runCatching {
+            val vib = if (Build.VERSION.SDK_INT >= 31) ctx.getSystemService(android.os.VibratorManager::class.java).defaultVibrator
+                else ctx.getSystemService(android.os.Vibrator::class.java)
+            vib.vibrate(android.os.VibrationEffect.createWaveform(longArrayOf(0L) + m.toLongArray(), -1))
+        }
+    }
+    /** One short tick of [ms] milliseconds at [strength] (0..1) where the phone can set it; elsewhere a weaker tick is shorter. */
+    fun tick(ctx: android.content.Context, ms: Long, strength: Float = 1f) {
+        runCatching {
+            val vib = if (Build.VERSION.SDK_INT >= 31) ctx.getSystemService(android.os.VibratorManager::class.java).defaultVibrator
+                else ctx.getSystemService(android.os.Vibrator::class.java)
+            val s = strength.coerceIn(0.05f, 1f)
+            val e = if (vib.hasAmplitudeControl()) android.os.VibrationEffect.createOneShot(ms.coerceIn(1L, 600L), (255 * s).toInt().coerceIn(1, 255))
+                else android.os.VibrationEffect.createOneShot((ms * (0.4f + 0.6f * s)).toLong().coerceIn(1L, 600L), android.os.VibrationEffect.DEFAULT_AMPLITUDE)
+            vib.vibrate(e)
+        }
+    }
 }
 
 /**
