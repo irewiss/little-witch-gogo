@@ -165,8 +165,8 @@ object SkyRules {
         Mech.ORDER -> listOf("Light the **Greek letters** in order:", "**α** first, then **β**, then **γ**...")
         Mech.NEBULA -> listOf("Stars hide in the **cloud**.", "They appear once a star **next to it** shines.")
         Mech.COMET -> listOf("**Comet**: one stroke. Each link starts from the **last star** lit", "and reaches only stars **inside its ring**.")
-        Mech.ALIGN -> listOf("**Turn the sky** until the two **marked stars** meet.", "The light jumps across, for free.")
-        Mech.BEHIND -> listOf("Some stars hide **behind** others.", "**Drag the empty sky** to turn it.")
+        Mech.ALIGN -> listOf("**Rotate the camera** until the two **marked stars** meet.", "The light jumps across, for free.")
+        Mech.BEHIND -> listOf("Stars are sometimes **hidden**.", "**Swipe** the screen to rotate the camera.")
         else -> emptyList()
     }
 
@@ -278,7 +278,8 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
     val hiddenDark = !solved && (0 until n).any { sky.behind[it] >= 0 && !board.lit(it) && cover[it] > 0.5f }
     val turnPrompt = hiddenDark && swingNow() == 0f && moves.none { !it.align && cover[it.a] < 0.5f && cover[it.b] < 0.5f }
     val card = when {
-        turnPrompt -> listOf("One star is hiding **behind** another.", "**Drag the empty sky** to turn it.")
+        // Raphael 2026-12-25: just say it, nothing more.
+        turnPrompt -> listOf("Stars are sometimes **hidden**.", "→ Swipe the screen to rotate the camera.")
         turnLesson && board.links.isNotEmpty() && !solved && (0 until n).any { sky.behind[it] >= 0 && !board.lit(it) } -> listOf("Now light the star you found.")
         else -> intro
     }
@@ -379,8 +380,8 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
                 is SkySolver.Hint.Link -> {
                     hint = h.link; hintUndo = false
                     say(when {
-                        h.link.align -> "**Turn the sky** until the two **pulsing** stars meet."
-                        cover[h.link.a] > 0.5f || cover[h.link.b] > 0.5f -> "A star hides **behind** another. **Turn the sky** to see it."
+                        h.link.align -> "**Rotate the camera** until the two **pulsing** stars meet."
+                        cover[h.link.a] > 0.5f || cover[h.link.b] > 0.5f -> "A star is **hidden**. **Swipe** the screen to rotate the camera."
                         else -> "Drag from the **pulsing** star to the one it points at."
                     })
                 }
@@ -482,12 +483,12 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
                 if (solved) { hurry = true; return@detectTapGestures }
                 // A tap on a star says what to do with it.
                 val s = nearest(p, 36.dp.toPx())
-                if (s < 0) { say("**Drag the empty sky** to turn it."); return@detectTapGestures }
+                if (s < 0) { say("**Swipe** the screen to rotate the camera."); return@detectTapGestures }
                 val b = board
                 val h = b.head()
                 when {
                     (0 until n).any { sky.behind[it] == s && !b.lit(it) && cover[it] > 0.5f } ->
-                        say("A star hides **behind** this one. **Turn the sky** to see it.")
+                        say("A star is **hidden** behind this one. **Swipe** the screen to rotate the camera.")
                     sky.isCrystal(s) && !b.lit(s) -> say(SkyRules.lines(Mech.CRYSTAL).joinToString(" "))
                     b.lit(s) && h >= 0 && h != s -> say("One stroke: go on from the **comet**.")
                     b.lit(s) -> say(if (b.left(s) > 0) "**Drag** from this star to a dark star." else "This star has **no dots** left to send.")
@@ -1102,7 +1103,7 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
             card.forEach { line ->
                 Text(rich(line), fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 18.sp, textAlign = TextAlign.Center)
             }
-            if (showGoal) Text(rich("→ Light every star!"), fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 18.sp, textAlign = TextAlign.Center)
+            if (showGoal && !turnPrompt) Text(rich("→ Light every star!"), fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 18.sp, textAlign = TextAlign.Center)
             if (chips.isNotEmpty() && teach == null) Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 chips.forEach { m -> RuleChip(m) { say(SkyRules.lines(m).joinToString(" ")); lastAct = now } }
             }
