@@ -72,7 +72,7 @@ class MainActivity : ComponentActivity() {
             }
             Dev.Jump.Ash -> { devFrom.intValue = -1; Prologue.up.value = false; Prologue.finish(this); startAsh() }
             // Kamon and Mouhtsue restored (every circle awake and clean): the towns around them open when the game starts.
-            Dev.Jump.Towns, Dev.Jump.AllTowns -> {
+            Dev.Jump.Towns, Dev.Jump.AllTowns, Dev.Jump.Beam -> {
                 devFrom.intValue = -1; Prologue.up.value = false
                 Prologue.finish(this)
                 Save(this).apply {
@@ -86,6 +86,13 @@ class MainActivity : ComponentActivity() {
                     if (j == Dev.Jump.AllTowns) World.locations.forEach { openScene(it.scenes.first().place.id) }
                     // As right after Kamon's last circle: the next map asks which town first (transitions review I4).
                     p.edit().putBoolean("pickTown", true).apply()
+                    // Kamon's three places under dust again, Gogo in the Glowing Cave.
+                    if (j == Dev.Jump.Beam) {
+                        val e = p.edit().remove("pickTown")
+                        World.HOME.scenes.map { it.place }.filter { Clean.beam(it) }.forEach { e.remove("circle_${it.id}").remove("clean_${it.id}") }
+                        e.apply()
+                        scene = Places.CAVE.id
+                    }
                 }
                 gameKey.intValue++
             }

@@ -69,6 +69,8 @@ object Dev {
         data object Towns : Jump()
         /** The same, with every town of the map open (its first place): to visit the far towns, their cleaning and quests. */
         data object AllTowns : Jump()
+        /** The same as Towns, but the Glowing Cave, the Observatory and the Tea Garden still to clean: to try Gogo's beam (GogoBeam.kt). */
+        data object Beam : Jump()
         data object Title : Jump()
     }
 
@@ -165,6 +167,7 @@ private fun DevPanel(onClose: () -> Unit, onJump: (Dev.Jump) -> Unit) {
                     DevItem("Title screen") { onJump(Dev.Jump.Title) },
                     DevItem("Kamon + Mouhtsue restored (new towns)") { onJump(Dev.Jump.Towns) },
                     DevItem("Same, with every town open on the map") { onJump(Dev.Jump.AllTowns) },
+                    DevItem("Gogo's beam: Kamon's 3 places to clean again") { onJump(Dev.Jump.Beam) },
                     DevItem("Lock the magic chest again") { Save(ctx).p.edit().putBoolean("g_chestlock", false).apply(); onClose() },
                 ))
                 DevHeading("3D tests (web pages, each with its own save)")
