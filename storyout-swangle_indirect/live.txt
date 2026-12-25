@@ -1,0 +1,700 @@
+12-25 16:49:32.657 D/OomAdjuster(  523): Not killing cached processes
+12-25 16:49:32.975 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:33.270 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:33.463 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:33.527 D/EGL_emulation( 6798): app_time_stats: avg=85.05ms min=30.65ms max=161.00ms count=9
+12-25 16:49:33.767 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:33.990 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:34.363 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:34.573 D/EGL_emulation( 6798): app_time_stats: avg=35.53ms min=10.94ms max=108.73ms count=10
+12-25 16:49:34.667 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:34.679 I/Gralloc4( 7432): mapper 4.x is not supported
+12-25 16:49:34.870 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:35.207 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:35.432 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:35.640 D/EGL_emulation( 6798): app_time_stats: avg=52.42ms min=8.35ms max=111.86ms count=10
+12-25 16:49:35.671 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:35.961 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:36.220 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:36.586 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:36.641 D/EGL_emulation( 6798): app_time_stats: avg=61.63ms min=11.94ms max=148.04ms count=9
+12-25 16:49:36.815 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:37.062 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:37.268 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:37.343 I/Gralloc4( 7436): mapper 4.x is not supported
+12-25 16:49:37.649 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:37.678 D/EGL_emulation( 6798): app_time_stats: avg=61.95ms min=29.68ms max=107.31ms count=10
+12-25 16:49:37.913 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:38.222 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:38.499 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:38.699 D/EGL_emulation( 6798): app_time_stats: avg=41.75ms min=9.81ms max=116.80ms count=10
+12-25 16:49:38.723 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:38.999 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:39.159 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:39.236 D/OomAdjuster(  523): Not killing cached processes
+12-25 16:49:39.549 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:39.729 D/EGL_emulation( 6798): app_time_stats: avg=35.05ms min=6.05ms max=107.39ms count=10
+12-25 16:49:39.730 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:39.961 I/Gralloc4( 7440): mapper 4.x is not supported
+12-25 16:49:40.051 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:40.395 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:40.614 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:40.743 D/EGL_emulation( 6798): app_time_stats: avg=62.28ms min=16.53ms max=135.28ms count=9
+12-25 16:49:40.948 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:41.155 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:41.459 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:41.702 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:41.749 D/EGL_emulation( 6798): app_time_stats: avg=40.61ms min=9.98ms max=95.73ms count=10
+12-25 16:49:41.974 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:42.190 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:42.466 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:42.817 D/EGL_emulation( 6798): app_time_stats: avg=57.89ms min=11.73ms max=119.87ms count=10
+12-25 16:49:42.894 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:42.968 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:43.120 I/Gralloc4( 7458): mapper 4.x is not supported
+12-25 16:49:43.421 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:43.686 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:43.894 D/EGL_emulation( 6798): app_time_stats: avg=111.52ms min=32.40ms max=187.67ms count=8
+12-25 16:49:44.135 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:44.278 D/OomAdjuster(  523): Not killing cached processes
+12-25 16:49:44.352 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:44.597 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:44.939 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:44.940 D/EGL_emulation( 6798): app_time_stats: avg=44.78ms min=11.46ms max=122.05ms count=9
+12-25 16:49:45.181 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:45.434 I/Gralloc4( 7469): mapper 4.x is not supported
+12-25 16:49:45.615 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:45.846 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:46.030 D/EGL_emulation( 6798): app_time_stats: avg=89.43ms min=20.80ms max=147.61ms count=9
+12-25 16:49:46.162 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:46.417 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:46.896 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:47.028 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:47.115 D/EGL_emulation( 6798): app_time_stats: avg=73.36ms min=13.53ms max=153.98ms count=9
+12-25 16:49:47.422 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:47.597 I/Gralloc4( 7484): mapper 4.x is not supported
+12-25 16:49:47.612 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:48.034 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:48.123 D/EGL_emulation( 6798): app_time_stats: avg=58.45ms min=13.19ms max=150.97ms count=9
+12-25 16:49:48.260 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:48.537 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:48.784 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:49.234 D/EGL_emulation( 6798): app_time_stats: avg=79.08ms min=23.02ms max=134.29ms count=9
+12-25 16:49:49.241 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:49.534 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:49.809 I/Gralloc4( 7493): mapper 4.x is not supported
+12-25 16:49:49.819 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:50.035 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:50.275 D/EGL_emulation( 6798): app_time_stats: avg=69.35ms min=8.20ms max=139.55ms count=9
+12-25 16:49:51.334 D/EGL_emulation( 6798): app_time_stats: avg=57.47ms min=12.84ms max=151.13ms count=11
+12-25 16:49:51.469 I/ittlewitch.gogo( 6798): Compiler allocated 7406KB to compile void com.littlewitch.gogo.CheckInKt.DialogueScreen(java.util.List, java.util.List, boolean, java.util.Map, kotlin.jvm.functions.Function0, androidx.compose.runtime.Composer, int,
+12-25 16:49:51.478 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:51.925 I/Gralloc4( 7504): mapper 4.x is not supported
+12-25 16:49:52.371 D/EGL_emulation( 6798): app_time_stats: avg=40.01ms min=13.28ms max=95.87ms count=13
+12-25 16:49:53.433 D/EGL_emulation( 6798): app_time_stats: avg=30.71ms min=8.07ms max=70.41ms count=14
+12-25 16:49:54.063 I/Gralloc4( 7508): mapper 4.x is not supported
+12-25 16:49:54.523 D/EGL_emulation( 6798): app_time_stats: avg=31.17ms min=3.98ms max=84.18ms count=14
+12-25 16:49:55.561 D/EGL_emulation( 6798): app_time_stats: avg=31.41ms min=6.80ms max=85.49ms count=14
+12-25 16:49:55.809 I/Gralloc4( 7512): mapper 4.x is not supported
+12-25 16:49:56.617 D/EGL_emulation( 6798): app_time_stats: avg=40.91ms min=10.51ms max=85.14ms count=13
+12-25 16:49:57.660 I/Gralloc4( 7517): mapper 4.x is not supported
+12-25 16:49:57.672 D/EGL_emulation( 6798): app_time_stats: avg=22.10ms min=10.38ms max=80.46ms count=14
+12-25 16:49:58.704 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:49:58.704 D/EGL_emulation( 6798): app_time_stats: avg=32.80ms min=7.21ms max=76.36ms count=13
+12-25 16:49:59.451 I/Gralloc4( 7521): mapper 4.x is not supported
+12-25 16:49:59.744 D/EGL_emulation( 6798): app_time_stats: avg=26.78ms min=6.49ms max=77.08ms count=14
+12-25 16:50:00.106 D/EGL_emulation(  837): app_time_stats: avg=44268.81ms min=44268.81ms max=44268.81ms count=1
+12-25 16:50:00.813 D/EGL_emulation( 6798): app_time_stats: avg=23.48ms min=8.79ms max=80.10ms count=14
+12-25 16:50:01.666 I/Gralloc4( 7526): mapper 4.x is not supported
+12-25 16:50:01.873 D/EGL_emulation( 6798): app_time_stats: avg=31.53ms min=4.30ms max=89.94ms count=14
+12-25 16:50:02.921 D/EGL_emulation( 6798): app_time_stats: avg=26.55ms min=10.00ms max=76.32ms count=14
+12-25 16:50:03.683 D/AndroidRuntime( 7532): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 16:50:03.694 I/AndroidRuntime( 7532): Using default boot image
+12-25 16:50:03.694 I/AndroidRuntime( 7532): Leaving lock profiling enabled
+12-25 16:50:03.736 D/OomAdjuster(  523): Not killing cached processes
+12-25 16:50:03.793 D/nativeloader( 7532): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-25 16:50:03.938 D/EGL_emulation( 6798): app_time_stats: avg=20.66ms min=8.40ms max=64.19ms count=13
+12-25 16:50:03.962 D/AndroidRuntime( 7532): Calling main entry com.android.commands.uiautomator.Launcher
+12-25 16:50:04.969 D/EGL_emulation( 6798): app_time_stats: avg=16.69ms min=7.46ms max=57.77ms count=14
+12-25 16:50:05.244 D/AndroidRuntime( 7532): Shutting down VM
+12-25 16:50:05.993 D/EGL_emulation( 6798): app_time_stats: avg=32.49ms min=11.57ms max=74.28ms count=14
+12-25 16:50:06.457 I/Gralloc4( 7559): mapper 4.x is not supported
+12-25 16:50:07.059 D/EGL_emulation( 6798): app_time_stats: avg=28.60ms min=7.00ms max=78.78ms count=13
+12-25 16:50:08.065 D/EGL_emulation( 6798): app_time_stats: avg=38.56ms min=12.31ms max=79.12ms count=13
+12-25 16:50:08.616 D/AndroidRuntime( 7569): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 16:50:08.620 I/AndroidRuntime( 7569): Using default boot image
+12-25 16:50:08.620 I/AndroidRuntime( 7569): Leaving lock profiling enabled
+12-25 16:50:08.680 D/nativeloader( 7569): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-25 16:50:08.716 D/AndroidRuntime( 7569): Calling main entry com.android.commands.uiautomator.Launcher
+12-25 16:50:09.024 D/OomAdjuster(  523): Not killing cached processes
+12-25 16:50:09.096 D/EGL_emulation( 6798): app_time_stats: avg=29.09ms min=6.98ms max=81.19ms count=13
+12-25 16:50:10.056 D/AndroidRuntime( 7569): Shutting down VM
+12-25 16:50:10.176 D/EGL_emulation( 6798): app_time_stats: avg=25.35ms min=8.64ms max=95.86ms count=14
+12-25 16:50:11.209 D/EGL_emulation( 6798): app_time_stats: avg=26.21ms min=12.21ms max=81.49ms count=13
+12-25 16:50:11.383 I/Gralloc4( 7591): mapper 4.x is not supported
+12-25 16:50:12.232 D/EGL_emulation( 6798): app_time_stats: avg=41.73ms min=12.20ms max=77.97ms count=13
+12-25 16:50:13.278 D/EGL_emulation( 6798): app_time_stats: avg=33.64ms min=11.76ms max=71.34ms count=13
+12-25 16:50:13.394 I/Gralloc4( 7600): mapper 4.x is not supported
+12-25 16:50:14.319 D/EGL_emulation( 6798): app_time_stats: avg=49.77ms min=11.46ms max=87.82ms count=13
+12-25 16:50:14.776 D/OomAdjuster(  523): Not killing cached processes
+12-25 16:50:14.870 D/AndroidRuntime( 7604): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 16:50:14.874 I/AndroidRuntime( 7604): Using default boot image
+12-25 16:50:14.875 I/AndroidRuntime( 7604): Leaving lock profiling enabled
+12-25 16:50:14.898 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:14.952 D/nativeloader( 7604): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-25 16:50:15.019 D/AndroidRuntime( 7604): Calling main entry com.android.commands.uiautomator.Launcher
+12-25 16:50:15.374 D/EGL_emulation( 6798): app_time_stats: avg=27.44ms min=7.87ms max=72.84ms count=13
+12-25 16:50:16.422 D/EGL_emulation( 6798): app_time_stats: avg=34.50ms min=2.88ms max=94.50ms count=14
+12-25 16:50:16.884 D/AndroidRuntime( 7604): Shutting down VM
+12-25 16:50:17.483 D/EGL_emulation( 6798): app_time_stats: avg=16.36ms min=7.79ms max=64.74ms count=14
+12-25 16:50:18.288 I/Gralloc4( 7623): mapper 4.x is not supported
+12-25 16:50:18.533 D/EGL_emulation( 6798): app_time_stats: avg=27.31ms min=11.17ms max=68.96ms count=13
+12-25 16:50:19.602 D/EGL_emulation( 6798): app_time_stats: avg=30.02ms min=10.51ms max=79.65ms count=13
+12-25 16:50:19.782 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:20.031 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:20.197 I/Gralloc4( 7635): mapper 4.x is not supported
+12-25 16:50:20.279 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:20.496 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:20.677 D/EGL_emulation( 6798): app_time_stats: avg=75.87ms min=13.22ms max=206.95ms count=9
+12-25 16:50:20.897 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:21.050 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:21.321 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:21.568 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:21.815 D/EGL_emulation( 6798): app_time_stats: avg=57.69ms min=3.82ms max=122.89ms count=10
+12-25 16:50:21.835 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:21.948 D/OomAdjuster(  523): Not killing cached processes
+12-25 16:50:22.156 D/AndroidRuntime( 7640): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 16:50:22.166 I/AndroidRuntime( 7640): Using default boot image
+12-25 16:50:22.166 I/AndroidRuntime( 7640): Leaving lock profiling enabled
+12-25 16:50:22.240 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:22.306 D/nativeloader( 7640): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-25 16:50:22.392 D/AndroidRuntime( 7640): Calling main entry com.android.commands.uiautomator.Launcher
+12-25 16:50:22.545 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:22.745 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:22.821 D/EGL_emulation( 6798): app_time_stats: avg=60.93ms min=10.05ms max=112.99ms count=9
+12-25 16:50:22.953 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:23.275 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:23.397 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:23.831 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:23.836 D/EGL_emulation( 6798): app_time_stats: avg=38.30ms min=12.87ms max=90.99ms count=9
+12-25 16:50:24.097 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:24.137 I/PackageWatchdog(  523): Syncing state, reason: observing new packages
+12-25 16:50:24.137 D/PackageWatchdog(  523): rescue-party-observer added the following packages to monitor [com.google.android.ext.services, com.google.android.providers.media.module, android]
+12-25 16:50:24.137 I/PackageWatchdog(  523): Syncing state, reason: updated observers
+12-25 16:50:24.137 I/PackageWatchdog(  523): Not pruning observers, elapsed time: 0ms
+12-25 16:50:24.137 I/PackageWatchdog(  523): Saving observer state to file
+12-25 16:50:24.185 I/PackageWatchdog(  523): Syncing health check requests for packages: {com.google.android.ext.services}
+12-25 16:50:24.186 I/PackageWatchdog(  523): Syncing state, reason: observing new packages
+12-25 16:50:24.186 D/PackageWatchdog(  523): rescue-party-observer added the following packages to monitor [android]
+12-25 16:50:24.186 I/PackageWatchdog(  523): Syncing state, reason: updated observers
+12-25 16:50:24.186 I/PackageWatchdog(  523): Not pruning observers, elapsed time: 0ms
+12-25 16:50:24.186 I/PackageWatchdog(  523): Syncing state, reason: observing new packages
+12-25 16:50:24.186 I/PackageWatchdog(  523): Not pruning observers, elapsed time: 0ms
+12-25 16:50:24.186 D/PackageWatchdog(  523): rescue-party-observer added the following packages to monitor [android]
+12-25 16:50:24.186 I/PackageWatchdog(  523): Syncing state, reason: updated observers
+12-25 16:50:24.186 I/PackageWatchdog(  523): Not pruning observers, elapsed time: 0ms
+12-25 16:50:24.187 I/PackageWatchdog(  523): Saving observer state to file
+12-25 16:50:24.314 I/PackageWatchdog(  523): Syncing state, reason: observing new packages
+12-25 16:50:24.314 D/PackageWatchdog(  523): rescue-party-observer added the following packages to monitor [android]
+12-25 16:50:24.314 I/PackageWatchdog(  523): Syncing state, reason: updated observers
+12-25 16:50:24.314 I/PackageWatchdog(  523): Not pruning observers, elapsed time: 0ms
+12-25 16:50:24.314 I/PackageWatchdog(  523): Saving observer state to file
+12-25 16:50:24.336 D/AndroidRuntime( 7640): Shutting down VM
+12-25 16:50:24.437 W/Looper  (  523): Slow dispatch took 135ms main h=android.os.Handler c=com.android.server.PackageWatchdog$$ExternalSyntheticLambda2@7115885 m=0
+12-25 16:50:24.443 I/ExplicitHealthCheckController(  523): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 16:50:24.452 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:24.467 I/PackageWatchdog(  523): Syncing health check requests for packages: {com.google.android.ext.services}
+12-25 16:50:24.468 D/PackageWatchdog(  523): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 16:50:24.468 I/PackageWatchdog(  523): Updated health check state for package com.google.android.ext.services: INACTIVE -> PASSED
+12-25 16:50:24.468 I/PackageWatchdog(  523): Syncing state, reason: updated health check supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 16:50:24.468 I/PackageWatchdog(  523): Saving observer state to file
+12-25 16:50:24.583 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:24.603 W/Looper  (  523): Slow dispatch took 117ms main h=android.os.Handler c=com.android.server.PackageWatchdog$$ExternalSyntheticLambda2@7115885 m=0
+12-25 16:50:24.604 I/ExplicitHealthCheckController(  523): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 16:50:24.605 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:24.606 D/PackageWatchdog(  523): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 16:50:24.619 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:24.641 I/PackageWatchdog(  523): Syncing state, reason: observing new packages
+12-25 16:50:24.641 D/PackageWatchdog(  523): rescue-party-observer added the following packages to monitor [android]
+12-25 16:50:24.641 I/PackageWatchdog(  523): Syncing state, reason: updated observers
+12-25 16:50:24.641 I/PackageWatchdog(  523): Not pruning observers, elapsed time: 0ms
+12-25 16:50:24.641 I/PackageWatchdog(  523): Saving observer state to file
+12-25 16:50:24.655 I/PackageWatchdog(  523): Syncing state, reason: observing new packages
+12-25 16:50:24.656 D/PackageWatchdog(  523): rescue-party-observer added the following packages to monitor [android]
+12-25 16:50:24.656 I/PackageWatchdog(  523): Syncing state, reason: updated observers
+12-25 16:50:24.656 I/PackageWatchdog(  523): Saving observer state to file
+12-25 16:50:24.666 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:24.678 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:24.679 I/ExplicitHealthCheckController(  523): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 16:50:24.680 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:24.681 D/PackageWatchdog(  523): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 16:50:24.709 I/PackageWatchdog(  523): Syncing state, reason: observing new packages
+12-25 16:50:24.709 D/PackageWatchdog(  523): rescue-party-observer added the following packages to monitor [android]
+12-25 16:50:24.709 I/PackageWatchdog(  523): Syncing state, reason: updated observers
+12-25 16:50:24.709 I/PackageWatchdog(  523): Not pruning observers, elapsed time: 0ms
+12-25 16:50:24.709 I/PackageWatchdog(  523): Saving observer state to file
+12-25 16:50:24.716 I/PackageWatchdog(  523): Syncing state, reason: observing new packages
+12-25 16:50:24.717 D/PackageWatchdog(  523): rescue-party-observer added the following packages to monitor [android]
+12-25 16:50:24.717 I/PackageWatchdog(  523): Syncing state, reason: updated observers
+12-25 16:50:24.717 I/PackageWatchdog(  523): Saving observer state to file
+12-25 16:50:24.730 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:24.732 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:24.735 I/ExplicitHealthCheckController(  523): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 16:50:24.738 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:24.739 D/PackageWatchdog(  523): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 16:50:24.864 D/EGL_emulation( 6798): app_time_stats: avg=105.98ms min=28.34ms max=169.01ms count=8
+12-25 16:50:24.871 I/PackageWatchdog(  523): Syncing state, reason: observing new packages
+12-25 16:50:24.871 D/PackageWatchdog(  523): rescue-party-observer added the following packages to monitor [android, com.google.android.networkstack]
+12-25 16:50:24.872 I/PackageWatchdog(  523): Syncing state, reason: updated observers
+12-25 16:50:24.872 I/PackageWatchdog(  523): Not pruning observers, elapsed time: 0ms
+12-25 16:50:24.872 I/PackageWatchdog(  523): Saving observer state to file
+12-25 16:50:24.966 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:24.975 I/PackageWatchdog(  523): Syncing state, reason: observing new packages
+12-25 16:50:24.975 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:24.975 D/PackageWatchdog(  523): rescue-party-observer added the following packages to monitor [com.google.android.permissioncontroller]
+12-25 16:50:24.975 I/PackageWatchdog(  523): Syncing state, reason: updated observers
+12-25 16:50:24.975 I/PackageWatchdog(  523): Not pruning observers, elapsed time: 0ms
+12-25 16:50:24.975 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:24.975 I/PackageWatchdog(  523): Saving observer state to file
+12-25 16:50:24.979 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:24.981 I/ExplicitHealthCheckController(  523): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 16:50:25.062 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:25.063 D/PackageWatchdog(  523): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 16:50:25.076 I/PackageWatchdog(  523): Syncing state, reason: observing new packages
+12-25 16:50:25.077 D/PackageWatchdog(  523): rescue-party-observer added the following packages to monitor [android]
+12-25 16:50:25.082 I/PackageWatchdog(  523): Syncing state, reason: updated observers
+12-25 16:50:25.082 I/PackageWatchdog(  523): Saving observer state to file
+12-25 16:50:25.092 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:25.113 I/ExplicitHealthCheckController(  523): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 16:50:25.113 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:25.114 D/PackageWatchdog(  523): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 16:50:25.136 I/PackageWatchdog(  523): Syncing state, reason: observing new packages
+12-25 16:50:25.137 D/PackageWatchdog(  523): rescue-party-observer added the following packages to monitor [android]
+12-25 16:50:25.137 I/PackageWatchdog(  523): Syncing state, reason: updated observers
+12-25 16:50:25.138 I/PackageWatchdog(  523): Not pruning observers, elapsed time: 0ms
+12-25 16:50:25.138 I/PackageWatchdog(  523): Saving observer state to file
+12-25 16:50:25.138 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:25.147 I/PackageWatchdog(  523): Syncing state, reason: observing new packages
+12-25 16:50:25.147 D/PackageWatchdog(  523): rescue-party-observer added the following packages to monitor [android]
+12-25 16:50:25.147 I/PackageWatchdog(  523): Syncing state, reason: updated observers
+12-25 16:50:25.147 I/PackageWatchdog(  523): Not pruning observers, elapsed time: 0ms
+12-25 16:50:25.147 I/PackageWatchdog(  523): Saving observer state to file
+12-25 16:50:25.163 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:25.163 I/ExplicitHealthCheckController(  523): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 16:50:25.167 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:25.171 D/PackageWatchdog(  523): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 16:50:25.255 I/PackageWatchdog(  523): Syncing state, reason: observing new packages
+12-25 16:50:25.255 D/PackageWatchdog(  523): rescue-party-observer added the following packages to monitor [com.google.android.apps.nexuslauncher, com.android.settings, com.android.systemui]
+12-25 16:50:25.256 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:25.257 I/PackageWatchdog(  523): Syncing state, reason: updated observers
+12-25 16:50:25.257 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:25.257 I/PackageWatchdog(  523): Saving observer state to file
+12-25 16:50:25.261 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:25.267 I/ExplicitHealthCheckController(  523): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 16:50:25.278 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:25.289 D/PackageWatchdog(  523): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 16:50:25.299 I/PackageWatchdog(  523): Syncing state, reason: observing new packages
+12-25 16:50:25.301 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:25.305 D/PackageWatchdog(  523): rescue-party-observer added the following packages to monitor [android]
+12-25 16:50:25.318 I/ExplicitHealthCheckController(  523): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 16:50:25.319 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:25.321 D/PackageWatchdog(  523): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 16:50:25.326 I/PackageWatchdog(  523): Syncing state, reason: updated observers
+12-25 16:50:25.326 I/PackageWatchdog(  523): Saving observer state to file
+12-25 16:50:25.348 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:25.357 I/ExplicitHealthCheckController(  523): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 16:50:25.357 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:25.363 D/PackageWatchdog(  523): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 16:50:25.370 I/PackageWatchdog(  523): Syncing state, reason: observing new packages
+12-25 16:50:25.375 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:25.387 D/PackageWatchdog(  523): rescue-party-observer added the following packages to monitor [android]
+12-25 16:50:25.387 I/PackageWatchdog(  523): Syncing state, reason: updated observers
+12-25 16:50:25.387 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:25.387 I/PackageWatchdog(  523): Saving observer state to file
+12-25 16:50:25.393 I/ExplicitHealthCheckController(  523): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 16:50:25.404 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:25.405 D/PackageWatchdog(  523): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 16:50:25.473 I/PackageWatchdog(  523): Syncing state, reason: observing new packages
+12-25 16:50:25.474 D/PackageWatchdog(  523): rescue-party-observer added the following packages to monitor [android]
+12-25 16:50:25.474 I/PackageWatchdog(  523): Syncing state, reason: updated observers
+12-25 16:50:25.476 I/PackageWatchdog(  523): Saving observer state to file
+12-25 16:50:25.604 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:25.692 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:25.698 W/Looper  (  523): Slow dispatch took 219ms main h=android.os.Handler c=com.android.server.PackageWatchdog$$ExternalSyntheticLambda2@7115885 m=0
+12-25 16:50:25.701 I/ExplicitHealthCheckController(  523): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 16:50:25.701 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:25.702 D/PackageWatchdog(  523): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 16:50:25.724 I/PackageWatchdog(  523): Syncing state, reason: observing new packages
+12-25 16:50:25.724 D/PackageWatchdog(  523): rescue-party-observer added the following packages to monitor [android]
+12-25 16:50:25.724 I/PackageWatchdog(  523): Syncing state, reason: updated observers
+12-25 16:50:25.724 I/PackageWatchdog(  523): Not pruning observers, elapsed time: 0ms
+12-25 16:50:25.724 I/PackageWatchdog(  523): Saving observer state to file
+12-25 16:50:25.729 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:25.736 I/ExplicitHealthCheckController(  523): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 16:50:25.736 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:25.738 D/PackageWatchdog(  523): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 16:50:25.823 I/Gralloc4( 7682): mapper 4.x is not supported
+12-25 16:50:25.840 I/RescueParty(  523): Starting to observe: [android], updated namespace: lmkd_native
+12-25 16:50:25.841 I/PackageWatchdog(  523): Syncing state, reason: observing new packages
+12-25 16:50:25.841 D/PackageWatchdog(  523): rescue-party-observer added the following packages to monitor [android]
+12-25 16:50:25.841 I/PackageWatchdog(  523): Syncing state, reason: updated observers
+12-25 16:50:25.841 I/PackageWatchdog(  523): Not pruning observers, elapsed time: 0ms
+12-25 16:50:25.841 I/PackageWatchdog(  523): Saving observer state to file
+12-25 16:50:25.853 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:25.874 I/ExplicitHealthCheckController(  523): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 16:50:25.875 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:25.876 D/PackageWatchdog(  523): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 16:50:25.884 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:25.909 I/lowmemorykiller(  132): lmkd data connection established
+12-25 16:50:25.934 I/lowmemorykiller(  132): Using psi monitors for memory pressure detection
+12-25 16:50:25.934 I/lowmemorykiller(  132): Properties reinitilized
+12-25 16:50:25.935 I/lowmemorykiller( 7684): lmkd updated properties successfully
+12-25 16:50:25.935 I/lowmemorykiller(  132): lmkd data connection dropped
+12-25 16:50:25.935 I/lowmemorykiller(  132): closing lmkd data connection
+12-25 16:50:25.982 I/PackageWatchdog(  523): Syncing state, reason: observing new packages
+12-25 16:50:25.982 D/PackageWatchdog(  523): rescue-party-observer added the following packages to monitor [android]
+12-25 16:50:25.983 I/PackageWatchdog(  523): Syncing state, reason: updated observers
+12-25 16:50:25.983 I/PackageWatchdog(  523): Saving observer state to file
+12-25 16:50:25.985 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:25.989 I/ExplicitHealthCheckController(  523): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 16:50:25.992 D/EGL_emulation( 6798): app_time_stats: avg=80.55ms min=9.62ms max=148.54ms count=9
+12-25 16:50:25.994 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:25.994 D/PackageWatchdog(  523): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 16:50:26.017 I/PackageWatchdog(  523): Syncing state, reason: observing new packages
+12-25 16:50:26.017 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:26.019 D/PackageWatchdog(  523): rescue-party-observer added the following packages to monitor [android, com.android.settings]
+12-25 16:50:26.019 I/PackageWatchdog(  523): Syncing state, reason: updated observers
+12-25 16:50:26.019 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:26.019 I/PackageWatchdog(  523): Saving observer state to file
+12-25 16:50:26.023 I/ExplicitHealthCheckController(  523): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 16:50:26.024 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:26.024 D/PackageWatchdog(  523): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 16:50:26.085 I/PackageWatchdog(  523): Syncing state, reason: observing new packages
+12-25 16:50:26.085 D/PackageWatchdog(  523): rescue-party-observer added the following packages to monitor [com.google.android.as, com.google.android.as.oss]
+12-25 16:50:26.085 I/PackageWatchdog(  523): Syncing state, reason: updated observers
+12-25 16:50:26.085 I/PackageWatchdog(  523): Not pruning observers, elapsed time: 0ms
+12-25 16:50:26.085 I/PackageWatchdog(  523): Saving observer state to file
+12-25 16:50:26.090 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:26.125 I/ExplicitHealthCheckController(  523): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 16:50:26.126 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:26.149 D/PackageWatchdog(  523): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 16:50:26.262 I/PackageWatchdog(  523): Syncing state, reason: observing new packages
+12-25 16:50:26.263 D/PackageWatchdog(  523): rescue-party-observer added the following packages to monitor [android, com.android.systemui]
+12-25 16:50:26.265 I/PackageWatchdog(  523): Syncing state, reason: updated observers
+12-25 16:50:26.266 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:26.284 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:26.284 I/ExplicitHealthCheckController(  523): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 16:50:26.284 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:26.285 D/PackageWatchdog(  523): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 16:50:26.306 I/PackageWatchdog(  523): Saving observer state to file
+12-25 16:50:26.315 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:26.394 I/PackageWatchdog(  523): Syncing state, reason: observing new packages
+12-25 16:50:26.394 D/PackageWatchdog(  523): rescue-party-observer added the following packages to monitor [android]
+12-25 16:50:26.394 I/PackageWatchdog(  523): Syncing state, reason: updated observers
+12-25 16:50:26.395 I/PackageWatchdog(  523): Not pruning observers, elapsed time: 0ms
+12-25 16:50:26.395 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:26.408 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:26.409 I/ExplicitHealthCheckController(  523): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 16:50:26.409 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:26.410 D/PackageWatchdog(  523): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 16:50:26.416 I/PackageWatchdog(  523): Saving observer state to file
+12-25 16:50:26.519 I/PackageWatchdog(  523): Syncing state, reason: observing new packages
+12-25 16:50:26.519 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:26.523 I/ExplicitHealthCheckController(  523): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 16:50:26.524 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:26.524 D/PackageWatchdog(  523): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 16:50:26.525 D/PackageWatchdog(  523): rescue-party-observer added the following packages to monitor [android]
+12-25 16:50:26.525 I/PackageWatchdog(  523): Syncing state, reason: updated observers
+12-25 16:50:26.525 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:26.535 I/ExplicitHealthCheckController(  523): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 16:50:26.535 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:26.536 D/PackageWatchdog(  523): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 16:50:26.537 I/PackageWatchdog(  523): Syncing state, reason: observing new packages
+12-25 16:50:26.537 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:26.544 I/ExplicitHealthCheckController(  523): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 16:50:26.544 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:26.544 D/PackageWatchdog(  523): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 16:50:26.545 D/PackageWatchdog(  523): rescue-party-observer added the following packages to monitor [android, com.android.phone]
+12-25 16:50:26.546 I/PackageWatchdog(  523): Syncing state, reason: updated observers
+12-25 16:50:26.546 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:26.551 I/ExplicitHealthCheckController(  523): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 16:50:26.552 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:26.552 D/PackageWatchdog(  523): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 16:50:26.582 I/PackageWatchdog(  523): Syncing state, reason: observing new packages
+12-25 16:50:26.593 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:26.597 I/ExplicitHealthCheckController(  523): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 16:50:26.597 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:26.599 D/PackageWatchdog(  523): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 16:50:26.608 D/PackageWatchdog(  523): rescue-party-observer added the following packages to monitor [android]
+12-25 16:50:26.609 I/PackageWatchdog(  523): Syncing state, reason: updated observers
+12-25 16:50:26.609 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:26.611 I/ExplicitHealthCheckController(  523): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 16:50:26.612 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:26.612 D/PackageWatchdog(  523): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 16:50:26.613 I/PackageWatchdog(  523): Saving observer state to file
+12-25 16:50:26.666 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:26.678 I/PackageWatchdog(  523): Syncing state, reason: observing new packages
+12-25 16:50:26.678 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:26.702 I/ExplicitHealthCheckController(  523): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 16:50:26.711 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:26.715 D/PackageWatchdog(  523): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 16:50:26.718 D/PackageWatchdog(  523): rescue-party-observer added the following packages to monitor [android]
+12-25 16:50:26.718 I/PackageWatchdog(  523): Syncing state, reason: updated observers
+12-25 16:50:26.719 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:26.739 I/PackageWatchdog(  523): Saving observer state to file
+12-25 16:50:26.743 I/ExplicitHealthCheckController(  523): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 16:50:26.770 I/PackageWatchdog(  523): Syncing state, reason: observing new packages
+12-25 16:50:26.770 D/PackageWatchdog(  523): rescue-party-observer added the following packages to monitor [android]
+12-25 16:50:26.770 I/PackageWatchdog(  523): Syncing state, reason: updated observers
+12-25 16:50:26.770 I/PackageWatchdog(  523): Not pruning observers, elapsed time: 0ms
+12-25 16:50:26.770 I/PackageWatchdog(  523): Saving observer state to file
+12-25 16:50:26.880 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:26.901 D/PackageWatchdog(  523): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 16:50:26.918 I/PackageWatchdog(  523): Syncing state, reason: observing new packages
+12-25 16:50:26.937 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:26.942 I/ExplicitHealthCheckController(  523): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 16:50:26.942 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:26.948 D/PackageWatchdog(  523): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 16:50:26.948 D/OomAdjuster(  523): Not killing cached processes
+12-25 16:50:26.953 D/PackageWatchdog(  523): rescue-party-observer added the following packages to monitor [com.google.android.apps.nexuslauncher]
+12-25 16:50:26.959 I/PackageWatchdog(  523): Syncing state, reason: updated observers
+12-25 16:50:26.973 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:26.977 I/ExplicitHealthCheckController(  523): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 16:50:26.977 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:26.977 D/PackageWatchdog(  523): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 16:50:26.979 I/PackageWatchdog(  523): Syncing state, reason: observing new packages
+12-25 16:50:27.018 D/EGL_emulation( 6798): app_time_stats: avg=56.20ms min=7.43ms max=127.30ms count=8
+12-25 16:50:27.026 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:27.028 D/PackageWatchdog(  523): rescue-party-observer added the following packages to monitor [android]
+12-25 16:50:27.028 I/PackageWatchdog(  523): Syncing state, reason: updated observers
+12-25 16:50:27.030 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:27.031 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:27.031 I/PackageWatchdog(  523): Syncing state, reason: observing new packages
+12-25 16:50:27.031 I/PackageWatchdog(  523): Not pruning observers, elapsed time: 0ms
+12-25 16:50:27.031 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:27.031 D/PackageWatchdog(  523): rescue-party-observer added the following packages to monitor [android]
+12-25 16:50:27.031 I/PackageWatchdog(  523): Syncing state, reason: updated observers
+12-25 16:50:27.031 I/PackageWatchdog(  523): Not pruning observers, elapsed time: 0ms
+12-25 16:50:27.031 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:27.031 I/PackageWatchdog(  523): Saving observer state to file
+12-25 16:50:27.145 I/ExplicitHealthCheckController(  523): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 16:50:27.147 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:27.156 D/PackageWatchdog(  523): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 16:50:27.191 I/PackageWatchdog(  523): Syncing state, reason: observing new packages
+12-25 16:50:27.196 D/PackageWatchdog(  523): rescue-party-observer added the following packages to monitor [android]
+12-25 16:50:27.207 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:27.234 I/ExplicitHealthCheckController(  523): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 16:50:27.240 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:27.241 D/PackageWatchdog(  523): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 16:50:27.244 I/PackageWatchdog(  523): Syncing state, reason: updated observers
+12-25 16:50:27.244 I/PackageWatchdog(  523): Saving observer state to file
+12-25 16:50:27.245 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:27.258 I/ExplicitHealthCheckController(  523): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 16:50:27.262 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:27.263 D/PackageWatchdog(  523): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 16:50:27.300 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:27.307 I/PackageWatchdog(  523): Syncing state, reason: observing new packages
+12-25 16:50:27.312 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:27.319 D/PackageWatchdog(  523): rescue-party-observer added the following packages to monitor [android, com.google.android.permissioncontroller, com.android.settings, com.android.systemui]
+12-25 16:50:27.319 I/PackageWatchdog(  523): Syncing state, reason: updated observers
+12-25 16:50:27.319 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:27.319 I/PackageWatchdog(  523): Saving observer state to file
+12-25 16:50:27.335 I/ExplicitHealthCheckController(  523): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 16:50:27.410 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:27.437 D/PackageWatchdog(  523): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 16:50:27.543 I/PackageWatchdog(  523): Syncing state, reason: observing new packages
+12-25 16:50:27.544 D/PackageWatchdog(  523): rescue-party-observer added the following packages to monitor [android, com.google.android.as, com.android.systemui]
+12-25 16:50:27.545 I/PackageWatchdog(  523): Syncing state, reason: updated observers
+12-25 16:50:27.545 I/PackageWatchdog(  523): Saving observer state to file
+12-25 16:50:27.545 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:27.563 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:27.597 I/PackageWatchdog(  523): Syncing state, reason: observing new packages
+12-25 16:50:27.597 D/PackageWatchdog(  523): rescue-party-observer added the following packages to monitor [android]
+12-25 16:50:27.621 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:27.621 I/ExplicitHealthCheckController(  523): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 16:50:27.624 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:27.625 D/PackageWatchdog(  523): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 16:50:27.640 I/PackageWatchdog(  523): Syncing state, reason: updated observers
+12-25 16:50:27.642 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:27.644 I/ExplicitHealthCheckController(  523): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 16:50:27.645 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:27.645 D/PackageWatchdog(  523): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 16:50:27.650 I/PackageWatchdog(  523): Saving observer state to file
+12-25 16:50:27.744 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:27.771 I/PackageWatchdog(  523): Syncing state, reason: observing new packages
+12-25 16:50:27.771 D/PackageWatchdog(  523): rescue-party-observer added the following packages to monitor [android]
+12-25 16:50:27.771 I/PackageWatchdog(  523): Syncing state, reason: updated observers
+12-25 16:50:27.771 I/PackageWatchdog(  523): Not pruning observers, elapsed time: 0ms
+12-25 16:50:27.771 I/PackageWatchdog(  523): Saving observer state to file
+12-25 16:50:27.786 I/Choreographer( 1091): Skipped 52 frames!  The application may be doing too much work on its main thread.
+12-25 16:50:27.839 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:27.863 I/ExplicitHealthCheckController(  523): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 16:50:27.863 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:27.863 D/PackageWatchdog(  523): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 16:50:28.068 D/EGL_emulation( 6798): app_time_stats: avg=104.10ms min=15.14ms max=190.82ms count=7
+12-25 16:50:28.080 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:28.212 I/PackageWatchdog(  523): Syncing state, reason: observing new packages
+12-25 16:50:28.212 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:28.219 I/ExplicitHealthCheckController(  523): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 16:50:28.220 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:28.221 D/PackageWatchdog(  523): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 16:50:28.222 D/PackageWatchdog(  523): rescue-party-observer added the following packages to monitor [android, com.android.settings]
+12-25 16:50:28.222 I/PackageWatchdog(  523): Syncing state, reason: updated observers
+12-25 16:50:28.222 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:28.225 I/ExplicitHealthCheckController(  523): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 16:50:28.225 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:28.225 D/PackageWatchdog(  523): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 16:50:28.226 I/PackageWatchdog(  523): Syncing state, reason: observing new packages
+12-25 16:50:28.226 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:28.227 I/ExplicitHealthCheckController(  523): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 16:50:28.227 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:28.228 D/PackageWatchdog(  523): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 16:50:28.229 D/PackageWatchdog(  523): rescue-party-observer added the following packages to monitor [android, com.android.systemui]
+12-25 16:50:28.229 I/PackageWatchdog(  523): Syncing state, reason: updated observers
+12-25 16:50:28.229 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:28.231 I/ExplicitHealthCheckController(  523): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 16:50:28.232 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:28.232 D/PackageWatchdog(  523): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 16:50:28.233 I/PackageWatchdog(  523): Saving observer state to file
+12-25 16:50:28.272 I/PackageWatchdog(  523): Syncing state, reason: observing new packages
+12-25 16:50:28.272 D/PackageWatchdog(  523): rescue-party-observer added the following packages to monitor [android, com.google.android.bluetooth]
+12-25 16:50:28.272 I/PackageWatchdog(  523): Syncing state, reason: updated observers
+12-25 16:50:28.274 I/PackageWatchdog(  523): Saving observer state to file
+12-25 16:50:28.275 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:28.277 I/ExplicitHealthCheckController(  523): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 16:50:28.278 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:28.278 D/PackageWatchdog(  523): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 16:50:28.290 I/PackageWatchdog(  523): Syncing state, reason: observing new packages
+12-25 16:50:28.291 D/PackageWatchdog(  523): rescue-party-observer added the following packages to monitor [android, com.google.android.apps.nexuslauncher, com.android.systemui]
+12-25 16:50:28.291 I/PackageWatchdog(  523): Syncing state, reason: updated observers
+12-25 16:50:28.291 I/PackageWatchdog(  523): Saving observer state to file
+12-25 16:50:28.488 W/system_server(  523): Long monitor contention with owner android.bg (550) at boolean com.android.server.PackageWatchdog.saveToFile()(PackageWatchdog.java:1101) waiters=0 in void com.android.server.PackageWatchdog.syncRequests() for 195ms
+12-25 16:50:28.491 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:28.499 W/Looper  (  523): Slow dispatch took 207ms main h=android.os.Handler c=com.android.server.PackageWatchdog$$ExternalSyntheticLambda2@7115885 m=0
+12-25 16:50:28.500 I/ExplicitHealthCheckController(  523): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 16:50:28.502 I/PackageWatchdog(  523): Syncing state, reason: observing new packages
+12-25 16:50:28.502 D/PackageWatchdog(  523): rescue-party-observer added the following packages to monitor [android]
+12-25 16:50:28.502 I/PackageWatchdog(  523): Syncing state, reason: updated observers
+12-25 16:50:28.502 I/PackageWatchdog(  523): Not pruning observers, elapsed time: 0ms
+12-25 16:50:28.502 I/PackageWatchdog(  523): Saving observer state to file
+12-25 16:50:28.585 I/PackageWatchdog(  523): Syncing state, reason: observing new packages
+12-25 16:50:28.585 D/PackageWatchdog(  523): rescue-party-observer added the following packages to monitor [android]
+12-25 16:50:28.585 I/PackageWatchdog(  523): Syncing state, reason: updated observers
+12-25 16:50:28.585 I/PackageWatchdog(  523): Not pruning observers, elapsed time: 0ms
+12-25 16:50:28.585 I/PackageWatchdog(  523): Syncing state, reason: observing new packages
+12-25 16:50:28.585 I/PackageWatchdog(  523): Not pruning observers, elapsed time: 0ms
+12-25 16:50:28.585 D/PackageWatchdog(  523): rescue-party-observer added the following packages to monitor [android]
+12-25 16:50:28.585 I/PackageWatchdog(  523): Syncing state, reason: updated observers
+12-25 16:50:28.585 I/PackageWatchdog(  523): Not pruning observers, elapsed time: 0ms
+12-25 16:50:28.585 I/PackageWatchdog(  523): Syncing state, reason: observing new packages
+12-25 16:50:28.585 I/PackageWatchdog(  523): Not pruning observers, elapsed time: 0ms
+12-25 16:50:28.585 D/PackageWatchdog(  523): rescue-party-observer added the following packages to monitor [android]
+12-25 16:50:28.585 I/PackageWatchdog(  523): Syncing state, reason: updated observers
+12-25 16:50:28.585 I/PackageWatchdog(  523): Not pruning observers, elapsed time: 0ms
+12-25 16:50:28.585 I/PackageWatchdog(  523): Syncing state, reason: observing new packages
+12-25 16:50:28.585 I/PackageWatchdog(  523): Not pruning observers, elapsed time: 0ms
+12-25 16:50:28.585 D/PackageWatchdog(  523): rescue-party-observer added the following packages to monitor [android, com.google.android.networkstack]
+12-25 16:50:28.585 I/PackageWatchdog(  523): Syncing state, reason: updated observers
+12-25 16:50:28.585 I/PackageWatchdog(  523): Not pruning observers, elapsed time: 0ms
+12-25 16:50:28.585 I/PackageWatchdog(  523): Saving observer state to file
+12-25 16:50:28.598 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:28.600 D/PackageWatchdog(  523): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 16:50:28.625 I/PackageWatchdog(  523): Syncing state, reason: observing new packages
+12-25 16:50:28.625 D/PackageWatchdog(  523): rescue-party-observer added the following packages to monitor [android]
+12-25 16:50:28.625 I/PackageWatchdog(  523): Syncing state, reason: updated observers
+12-25 16:50:28.626 I/PackageWatchdog(  523): Saving observer state to file
+12-25 16:50:28.626 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:28.631 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:28.634 I/ExplicitHealthCheckController(  523): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 16:50:28.687 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:28.705 I/PackageWatchdog(  523): Syncing health check requests for packages: {}
+12-25 16:50:28.706 D/PackageWatchdog(  523): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 16:50:29.092 D/EGL_emulation( 6798): app_time_stats: avg=64.66ms min=12.88ms max=228.80ms count=9
+12-25 16:50:29.100 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:29.208 I/Gralloc4( 7707): mapper 4.x is not supported
+12-25 16:50:29.422 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:29.810 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:30.075 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:30.139 D/EGL_emulation( 6798): app_time_stats: avg=36.39ms min=7.54ms max=147.18ms count=11
+12-25 16:50:30.449 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:30.723 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:31.072 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:31.185 D/EGL_emulation( 6798): app_time_stats: avg=47.24ms min=8.04ms max=130.20ms count=11
+12-25 16:50:31.406 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:31.713 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:32.035 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:32.219 D/EGL_emulation( 6798): app_time_stats: avg=30.57ms min=11.88ms max=100.09ms count=11
+12-25 16:50:32.393 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:32.659 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:32.965 I/Gralloc4( 7711): mapper 4.x is not supported
+12-25 16:50:33.035 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:33.287 D/EGL_emulation( 6798): app_time_stats: avg=49.03ms min=11.46ms max=183.65ms count=11
+12-25 16:50:33.302 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:33.664 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:33.768 D/OomAdjuster(  523): Not killing cached processes
+12-25 16:50:34.019 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:34.294 D/EGL_emulation( 6798): app_time_stats: avg=43.49ms min=9.36ms max=93.86ms count=11
+12-25 16:50:34.306 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:34.649 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:34.986 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:35.311 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:35.314 D/EGL_emulation( 6798): app_time_stats: avg=51.43ms min=9.58ms max=98.59ms count=11
+12-25 16:50:35.702 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:35.894 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:36.104 I/Gralloc4( 7717): mapper 4.x is not supported
+12-25 16:50:36.396 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:36.408 D/EGL_emulation( 6798): app_time_stats: avg=38.74ms min=8.09ms max=86.26ms count=11
+12-25 16:50:36.694 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:37.090 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:37.351 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:37.467 D/EGL_emulation( 6798): app_time_stats: avg=39.16ms min=7.04ms max=98.31ms count=11
+12-25 16:50:37.777 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:37.978 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:38.332 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:38.491 D/EGL_emulation( 6798): app_time_stats: avg=44.39ms min=21.43ms max=80.53ms count=11
+12-25 16:50:38.821 I/Gralloc4( 7721): mapper 4.x is not supported
+12-25 16:50:38.904 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:38.933 D/OomAdjuster(  523): Not killing cached processes
+12-25 16:50:39.101 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:39.455 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:39.543 D/EGL_emulation( 6798): app_time_stats: avg=61.53ms min=8.38ms max=198.82ms count=11
+12-25 16:50:39.733 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:40.046 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:40.316 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:40.608 D/EGL_emulation( 6798): app_time_stats: avg=47.17ms min=17.24ms max=96.78ms count=11
+12-25 16:50:40.789 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:41.053 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:41.326 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:41.582 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:41.699 D/EGL_emulation( 6798): app_time_stats: avg=54.35ms min=9.71ms max=122.99ms count=12
+12-25 16:50:41.832 I/Gralloc4( 7725): mapper 4.x is not supported
+12-25 16:50:42.124 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:42.368 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:42.712 D/EGL_emulation( 6798): app_time_stats: avg=57.49ms min=8.49ms max=100.41ms count=10
+12-25 16:50:42.812 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:43.096 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:43.485 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:43.730 D/EGL_emulation( 6798): app_time_stats: avg=27.41ms min=8.03ms max=89.13ms count=11
+12-25 16:50:43.734 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:44.018 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:44.297 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:44.360 D/OomAdjuster(  523): Not killing cached processes
+12-25 16:50:44.452 D/AndroidRuntime( 7734): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 16:50:44.460 I/AndroidRuntime( 7734): Using default boot image
+12-25 16:50:44.469 I/AndroidRuntime( 7734): Leaving lock profiling enabled
+12-25 16:50:44.544 D/nativeloader( 7734): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-25 16:50:44.579 D/AndroidRuntime( 7734): Calling main entry com.android.commands.uiautomator.Launcher
+12-25 16:50:44.769 D/EGL_emulation( 6798): app_time_stats: avg=52.30ms min=13.13ms max=127.26ms count=11
+12-25 16:50:44.783 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:45.026 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:45.376 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:45.650 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:45.806 D/EGL_emulation( 6798): app_time_stats: avg=31.81ms min=10.36ms max=78.08ms count=12
+12-25 16:50:45.966 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:46.129 D/AndroidRuntime( 7734): Shutting down VM
+12-25 16:50:46.292 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:46.619 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:46.879 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:46.891 D/EGL_emulation( 6798): app_time_stats: avg=28.92ms min=7.12ms max=100.38ms count=12
+12-25 16:50:47.242 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 16:50:47.485 I/ittlewitch.gogo( 6798): Method exceeds compiler instruction limit: 34085 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
