@@ -1,5 +1,0 @@
-<boolean name="sticker_tea_recipe" value="true" />
-<string name="log">1798217382807|The tea house's recipe|Quest done in Kamouhnarimon: +120 XP, a wick and a leaf, and the Tea recipe sticker.
-<boolean name="q_found_q9s2" value="true" />
-<boolean name="q_done_q9s2" value="true" />
-<boolean name="q_tap_q9s2" value="true" />
