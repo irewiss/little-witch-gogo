@@ -63,7 +63,6 @@ object Game {
         }
     }
 
-    /** Where the next Walk goes: the chosen Location, else the next new one, else home. */
     /**
      * Where a Walk finds things: the town Gogo is in (review 2026-12-25). "Send my Walks here" on the map is hidden, since
      * finds now come from the places we clean; an older save's choice (save.destination) is kept but no longer read. To

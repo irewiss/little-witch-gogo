@@ -423,7 +423,7 @@ fun WalkPanel(save: Save, stepsToday: Long, pending: Long, stepSource: String, o
     val noSource = stepSource.startsWith("nothing")
     Modal(onClose, width = 560.dp, height = null, buttons = {
         if (onSeeWalk != null) ScrollButton("See her walk", main = true, onClick = onSeeWalk)
-        ScrollButton("Choose where", main = false, onClick = onMap)
+        // "Choose where" opened the map's "Send my Walks here", hidden since 2026-12-25 (walks find things in Gogo's town).
         if (onConnectHealth != null) ScrollButton("Connect Health Connect", main = noSource && onAllowSensor == null, glow = noSource && onAllowSensor == null, onClick = onConnectHealth)
         if (onAllowSensor != null) ScrollButton("Allow step counter", main = noSource, glow = noSource, onClick = onAllowSensor)
     }) {
@@ -441,7 +441,7 @@ fun WalkPanel(save: Save, stepsToday: Long, pending: Long, stepSource: String, o
         // Steps count once a day (Raphael, 2026-12-22). Missed days wait; nothing is lost.
         Body("I come back from my walk every day at **${Steps.hourText(save)}**. Your steps wait for me until then.", center = true,
             size = 14, modifier = Modifier.fillMaxWidth())
-        Body("Heading to **${Game.walkTarget(save).name}**.", center = true, modifier = Modifier.fillMaxWidth())
+        Body("I look for things around **${Game.walkTarget(save).name}**, where we are.", center = true, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(6.dp))
         val given = save.milestonesGiven(dayKey())
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)) {
