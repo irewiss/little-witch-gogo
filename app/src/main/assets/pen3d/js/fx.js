@@ -85,15 +85,23 @@ export const FX = {
   },
   // text that pops up at a world point (or follows obj.x/y/z); cls picks a style
   text(str, x, y, z, cls = '', dur = 1.1, obj = null) {
-    // Chatter stays readable: one bubble per critter, and at most 2 on a phone (3 on a tablet); the oldest one gives way.
-    const say = /\bsay\b/.test(cls) && obj;
+    // Small talk waits its turn: while a bubble is up (or just went), a new small line is skipped. On a phone one bubble at a
+    // time, two on a small tablet, three on a big screen. Big lines (a shout, a challenge) push the oldest bubble away.
+    const say = /\b(say|cheer)\b/.test(cls) && !!obj;
     if (say) {
-      const chat = this.pops.filter(p => p.say && p.t < p.dur), max = Math.min(innerWidth, innerHeight) < 560 ? 2 : 3;
-      const mine = chat.find(p => p.obj === obj);
+      const m = Math.min(innerWidth, innerHeight), max = m < 430 ? 1 : m < 640 ? 2 : 3, now = performance.now() / 1000;
+      const chat = this.pops.filter(p => p.say && p.t < p.dur), mine = chat.find(p => p.obj === obj), big = /\bbig\b/.test(cls);
+      if (!big && !mine && (chat.length >= max || now - (this.lastSay || 0) < (m < 430 ? 2.2 : 1))) return;
       if (mine) mine.t = mine.dur; else if (chat.length >= max) chat.sort((a, b) => b.t - a.t)[0].t = 1e9;
+      this.lastSay = now;
+    }
+    // Action words (BONK!, BOING!) are capped the same way on small screens; big ones and the match's grades always show.
+    else if (Math.min(innerWidth, innerHeight) < 640 && !/\b(big|grade|move|hype)\b/.test(cls)) {
+      const m = Math.min(innerWidth, innerHeight), act = this.pops.filter(p => !p.say && p.t < p.dur && !p.vip).length;
+      if (act >= (m < 430 ? 2 : 4)) return;
     }
     const el = document.createElement('div'); el.className = 'pop ' + cls; el.textContent = str; el.style.setProperty('--d', dur + 's'); this.layer.appendChild(el);
-    this.pops.push({ el, x, y, z, obj, t: 0, dur, dx: rnd(-.25, .25), say });
+    this.pops.push({ el, x, y, z, obj, t: 0, dur, dx: rnd(-.25, .25), say, vip: /\b(big|grade|move|hype)\b/.test(cls) });
   },
   banner(html, cls = '', dur = 1.6) {
     const el = document.createElement('div'); el.className = 'banner ' + cls; el.innerHTML = html; document.getElementById('banners').appendChild(el);
@@ -119,7 +127,7 @@ export const FX = {
     for (let i = this.pops.length - 1; i >= 0; i--) {
       const p = this.pops[i]; p.t += dt; const o = p.obj;
       const [sx, sy] = toScreen(o ? o.x + p.dx : p.x, (o ? o.y + (o.top || 1.2) : p.y) + p.t * .6, o ? o.z - p.dx : p.z);
-      p.el.style.transform = `translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px) translate(-50%,-100%)`;
+      p.el.style.transform = `translate(${(sx / (E.k || 1)).toFixed(1)}px,${(sy / (E.k || 1)).toFixed(1)}px) translate(-50%,-100%)`; // the layer is zoomed by --k
       if (p.t > p.dur) { p.el.remove(); this.pops.splice(i, 1); }
     }
   },

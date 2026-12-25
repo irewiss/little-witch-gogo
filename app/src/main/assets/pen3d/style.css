@@ -222,3 +222,17 @@ body.cine #fight,body.cine #hud,body.cine #finbtn{opacity:0}
 #mash.hit b{animation:mashhit .12s ease-out}
 #mash.full{box-shadow:0 0 0 3px var(--teal),0 0 24px var(--teal)}
 @keyframes mashhit{50%{transform:scale(1.12)}}
+
+/* Short screens: buttons, windows, bubbles and banners shrink by --k (engine.js: 1 on a tablet, .6 in the Claude app on a phone) */
+#hud,#tray,#bellbtn,#finbtn,#lesson,#info,#fight,#mash,#pops,.banner,.panel .win{zoom:var(--k,1)}
+@media (max-height:440px){#plaque{display:none}}
+/* Wide screens: the pen is a diamond in the middle, so everything goes into the four free corners.
+   Top left: lessons. Bottom left: snacks (4 by 2). Top right: tools, then a critter's card. Bottom right: the bell. */
+body.wide #tray{left:max(10px,env(safe-area-inset-left));transform:none;display:grid;grid-template-columns:repeat(4,58px);max-width:none;overflow:visible}
+body.wide.match #tray{transform:translateY(130%)}
+body.wide #lesson{left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));transform:none;max-width:270px;text-align:left}
+body.wide.match #lesson{top:auto;bottom:max(12px,env(safe-area-inset-bottom))}
+@media (min-height:441px){body.wide #lesson{top:max(68px,calc(env(safe-area-inset-top) + 62px))}}
+body.wide #info{left:auto;right:max(12px,env(safe-area-inset-right));top:max(66px,calc(env(safe-area-inset-top) + 60px))}
+body.wide #lesson{transform-origin:0 0;animation:popw .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes popw{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
