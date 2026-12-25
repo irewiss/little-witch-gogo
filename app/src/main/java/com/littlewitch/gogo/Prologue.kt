@@ -148,7 +148,9 @@ object Prologue {
     fun needed(ctx: Context): Boolean = !prefs(ctx).getBoolean("done", false) && Save(ctx).tutorial == Tutorial.INTRO
 
     fun at(ctx: Context, key: String): Int = prefs(ctx, key).getInt("at", 0)
-    fun saveAt(ctx: Context, key: String, i: Int) = prefs(ctx, key).edit().putInt("at", i).apply()
+    fun saveAt(ctx: Context, key: String, i: Int) = prefs(ctx, key).edit().putInt("at", i).putLong("t", System.currentTimeMillis()).apply()
+    /** When the save point was last written (0: never, or a save from before 2026-12-25). */
+    fun savedTime(ctx: Context, key: String): Long = prefs(ctx, key).getLong("t", 0L)
 
     /** The grey-bakery flash plays once only, even if the prologue resumes before it. */
     fun flashed(ctx: Context) = prefs(ctx).getBoolean("flashed", false)
@@ -573,6 +575,8 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
     var skipping by remember { mutableStateOf(false) }
     var auto by remember { mutableStateOf(false) }
     var showLog by remember { mutableStateOf(false) }
+    // I6 (review 2026-12-24): a player back after 8 hours or more sees the last lines again before the story goes on.
+    var recap by remember { mutableStateOf(false) }
     var hidden by remember { mutableStateOf(false) }
     val log = remember { mutableStateListOf<Pair<Boolean, String>>() }
     var runeGame by remember { mutableStateOf(false) }
@@ -982,6 +986,8 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                 else -> {}
             }
             log.addAll(past.takeLast(80))
+            val t = Prologue.savedTime(ctx, story.key)
+            if (runKey == 0 && from < 0 && t > 0L && System.currentTimeMillis() - t > 8 * 3_600_000L && past.isNotEmpty()) recap = true
         }
         if (start > 0) {
             drain.snapTo(dr)
@@ -1405,6 +1411,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
             }
         }
         if (showLog) DialogueLog(log) { showLog = false }
+        if (recap) DialogueLog(log.takeLast(6), title = "Last time...") { recap = false }
         if (showSettings) VnSettings(speed, audio.musicK, audio.soundK,
             onSpeed = { speed = it; Prologue.setSpeed(ctx, it) },
             onMusic = { audio.musicK = it; audio.refresh(); Music.setMaster(ctx, it) },

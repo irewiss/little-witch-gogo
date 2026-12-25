@@ -308,7 +308,7 @@ private fun KitAnswer(text: String, onClick: () -> Unit) {
 
 /** Log: every line read so far in this talk, the player's answers in gold. The close button sits on the frame. */
 @Composable
-internal fun DialogueLog(log: List<Pair<Boolean, String>>, onClose: () -> Unit) {
+internal fun DialogueLog(log: List<Pair<Boolean, String>>, title: String = "Log", onClose: () -> Unit) {
     val panel = ImageBitmap.imageResource(R.drawable.kit_panel)
     BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f))
         .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClose).safe(),
@@ -318,7 +318,7 @@ internal fun DialogueLog(log: List<Pair<Boolean, String>>, onClose: () -> Unit) 
             Column(Modifier.fillMaxSize().drawBehind {
                 drawSliced(panel, intArrayOf(40, 532), 1, intArrayOf(40, 213), 1, (size.height / panel.height).coerceIn(0.4f, 0.8f))
             }.padding(start = 30.dp, end = 22.dp, top = 22.dp, bottom = 22.dp)) {
-                Text("Log", color = Kit.Gold, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(24),
+                Text(title, color = Kit.Gold, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(24),
                     modifier = Modifier.align(Alignment.CenterHorizontally))
                 Spacer(Modifier.height(6.dp))
                 val st = rememberScrollState()

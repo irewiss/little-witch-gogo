@@ -119,6 +119,22 @@ private const val ARRIVE_MS = 1_200L
 private const val ARRIVE_CARD_MS = 2_400L
 /** The quiet beat after the player picks the phone up and Gogo stops studying. */
 private const val STUDY_STOP_QUIET_MS = 1_500L
+/**
+ * I2 (review 2026-12-24): one goal on screen, from the story, under the place plaque. Kamon's circles first, then the
+ * town Gogo is in, then the choice of the next town. Amasu's notes are Raphael's to decide: they are not a goal yet.
+ */
+internal fun storyGoal(save: Save, place: Place): String? {
+    fun circles(l: Loc, name: String): String {
+        val n = l.scenes.count { save.circleDone(it.place.id) }; val m = l.scenes.size
+        return if (m == 1) "Wake $name's magic circle" else "Wake $name's $m magic circles ($n/$m)"
+    }
+    val home = World.HOME
+    if (!World.restored(save, home)) return circles(home, "Kamon")
+    val here = World.locOf(place)
+    if (here != null && here.id != home.id && World.open(save).any { it.id == here.id } && !World.restored(save, here)) return circles(here, here.name)
+    return if (World.townsWaiting(save)) "Pick the next town on the **map**" else null
+}
+
 /** The dust takes 2.4 s to blow away after the runes; the next window waits for it. */
 private const val REVEAL_MS = 2_600L
 /** After a place's restoration (the window or toast that announces it closed): a breath before anything else. */
@@ -215,6 +231,8 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
     var lessonReading by remember { mutableStateOf(false) }
     /** I1 (2026-12-24, transitions review): the card "That evening, at the Atelier" before Gogo's first lines in the game. */
     var bridgeCard by remember { mutableStateOf(false) }
+    // I14 (review 2026-12-24): the chapter card at the first arrival in a town after Kamon.
+    var chapterCard by remember { mutableStateOf<String?>(null) }
     /** I4: Study was already open when the game opened, so its lesson may come anywhere (otherwise it waits for a new town). */
     val studyOpenAtLaunch = remember { save.studyOpen }
     /** The first-use lesson on screen now, if any: it stays up if a Study starts under it. */
@@ -374,7 +392,9 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             Away.accrue(save)
             tryCheckIn()
             if (welcomePending && recap == null && quickRecap == null && vn == null && save.tutorial >= Tutorial.DONE) {
-                welcomePending = false; play(Anim.WAVE); say("welcome_back")
+                welcomePending = false; play(Anim.WAVE)
+                val beats = Dialogue.block(ctx, "welcome_back") + Game.whereWeWere(ctx, save)
+                if (beats.isNotEmpty()) { vn = beats; vnThen = null }
             }
         }
     }
@@ -662,6 +682,10 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 save.p.edit().putBoolean("visit_${p.id}", true).apply()
                 nameCard = (if (newTown) loc?.name else null) to p.name
                 cardOn = true
+                if (newTown && loc!!.id != World.HOME.id && World.restored(save, World.HOME) && !save.p.getBoolean("chapter2", false)) {
+                    save.p.edit().putBoolean("chapter2", true).apply()
+                    chapterCard = CHAPTER_2
+                }
             } else cardOn = false  // a card from the last arrival goes with it
             hush(1_600L)  // covers her arrival frames
             save.scene = p.id
@@ -984,6 +1008,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 val lv = save.level
                 PlacePlaque(place.name, lv, (save.xp - World.xpFor(lv)).toFloat() / (World.xpFor(lv + 1) - World.xpFor(lv)),
                     next = if (tut >= Tutorial.DONE && lv < Levels.MAX) Levels.text(lv + 1).takeIf { it.isNotEmpty() } else null,
+                    goal = if (tut >= Tutorial.DONE) storyGoal(save, place) else null,
                     onClick = if (tut >= Tutorial.DONE) ({ menuOpen = false; gMark("map"); panel = "map" }) else null)
             }
             if (tut >= Tutorial.DONE) {
@@ -1613,6 +1638,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 }
             }
         }
+        chapterCard?.let { c -> ChapterCard(c) { chapterCard = null } }
         // I1: the evening card; then Gogo's lines (tutorial_bridge), then the circle lesson.
         if (bridgeCard) TimeCard("That evening, at the Atelier") {
             bridgeCard = false
@@ -1801,6 +1827,26 @@ private fun TimeCard(text: String, onDone: () -> Unit) {
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = black.value))
         .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}, contentAlignment = Alignment.Center) {
         Text(text, color = Kit.Cream.copy(alpha = words.value), fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 30.sp)
+    }
+}
+
+/** I14: the chapter names, Raphael's to change. Chapter 1 is in KamonScript. */
+internal const val CHAPTER_2 = "Chapter 2: Beyond Kamon"
+
+/** A chapter's name on a gold band over the scene, like the story's cards: in, held, out. Taps go through. */
+@Composable
+private fun ChapterCard(text: String, onDone: () -> Unit) {
+    val a = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        delay(900)
+        Sfx.play(R.raw.sfx_whoosh, 0.35f)
+        a.animateTo(1f, tween(700)); delay(2200); a.animateTo(0f, tween(700))
+        onDone()
+    }
+    Box(Modifier.fillMaxSize().graphicsLayer { alpha = a.value }, contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxWidth().height(110.dp).background(Brush.horizontalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.62f), Color.Black.copy(alpha = 0.62f), Color.Transparent))))
+        Text(text, style = androidx.compose.ui.text.TextStyle(color = Kit.Gold, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 40.sp, shadow = Kit.Shade),
+            modifier = Modifier.graphicsLayer { translationY = (1f - a.value) * 10.dp.toPx() })
     }
 }
 

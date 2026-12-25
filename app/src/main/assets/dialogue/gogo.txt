@@ -239,6 +239,20 @@ It was very quiet here without you.
 (happy)
 But you're here now! Where were we?
 
+# Right after welcome_back: where the story stands (review I6). {n} {m}: Kamon's circles awake / in all. {town}: a town.
+# Written by Claude (2026-12-25), change anything.
+=== welcome_where_kamon
+(thinking)
+Last time, we were waking Kamon's magic circles. {n} of {m} are awake.
+
+=== welcome_where_town
+(thinking)
+Last time, we were waking the magic circles of {town}.
+
+=== welcome_where_pick
+(thinking)
+Last time, we woke up every circle of a town. Let's pick the next town on the map.
+
 # A new critter came to the Critter Pen. {critter} is its name.
 # Written by Claude (2026-12-24), change anything. One block is picked at random each time.
 === critter_joins
