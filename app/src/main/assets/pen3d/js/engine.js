@@ -26,8 +26,15 @@ export function resize() {
   E.r.setPixelRatio(E.dpr); E.r.setSize(E.W, E.H, false);
   E.r.domElement.style.width = E.W + 'px'; E.r.domElement.style.height = E.H + 'px';
   // the whole pen fits the screen at the start, whatever its shape
-  const a = E.W / E.H; CAM.fit = clamp(Math.max(10.4, 23.5 / a), 8, 30); CAM.maxH = Math.max(16, CAM.fit * 1.25);
-  if (!CAM.init) { CAM.h = CAM.fit; CAM.init = 1; }
+  // (a phone or the Claude app can open the page at one size, then settle at another: the zoom follows, as a share of the fit)
+  const a = E.W / E.H, was = CAM.fit; CAM.fit = clamp(Math.max(10.4, 23.5 / a), 8, 30); CAM.maxH = Math.max(16, CAM.fit * 1.25);
+  if (!CAM.init) { CAM.h = CAM.fit; CAM.init = 1; } else CAM.h = clamp(CAM.h * CAM.fit / was, CAM.minH, CAM.maxH);
+  if (CAM.goal && CAM.goal.h) CAM.goal.h *= CAM.fit / was;
+  // buttons and windows shrink on short screens (the Claude app shows the page about 280 px tall on a phone);
+  // on wide screens the pen is a diamond in the middle, so the snacks and lessons move into the free corners
+  E.k = clamp(Math.min(E.H / 540, E.W / 960), .6, 1);
+  document.documentElement.style.setProperty('--k', E.k.toFixed(3));
+  document.body.classList.toggle('wide', a >= 1.7);
 }
 const T = new THREE.Vector3();
 export function applyCam(dt) {
