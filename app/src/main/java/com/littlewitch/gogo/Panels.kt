@@ -373,8 +373,9 @@ fun ListPanel(goals: List<Goals.Goal>, done: List<Boolean>, progress: List<Long>
             ScrollBody(fill = true) {
                 Text("My To-Go List!", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(28))
                 // The list refills as goals are collected, so "4/3" could show: after the 3rd, the box is simply earned.
+                // No "0/3" here: the list can hold fewer than 3 goals, and "/3" read as a count of the goals shown.
                 Body(if (doneToday >= 3) "**Gift box** earned today! More goals still give **XP** and materials."
-                    else "Done today: **$doneToday/3**. Three in one day give a **gift box**!", size = 18)
+                    else "Finish **3 goals** today for a **gift box**! A new goal comes each time one is done. Done today: **$doneToday**.", size = 18)
                 Spacer(Modifier.height(4.dp))
                 goals.forEachIndexed { i, g ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
