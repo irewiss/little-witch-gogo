@@ -83,12 +83,12 @@ private const val TRAIL_RECAP_S = 10f
  * [bg] is the current Scene's painting, blurred behind the dialogue.
  */
 @Composable
-fun CheckInScreen(recap: Recap, bg: List<ImageBitmap>?, save: Save, onDone: () -> Unit) {
+fun CheckInScreen(recap: Recap, bg: List<ImageBitmap>?, save: Save, onSky: ((Sky) -> Unit)? = null, onDone: () -> Unit) {
     var phase by remember { mutableIntStateOf(if (recap.isWalk) 0 else 1) }
     when (phase) {
         0 -> TrailRecap(recap) { phase = 1 }
         1 -> DialogueScreen(recap.beats, bg) { phase = 2 }
-        else -> RewardScreen(recap, save, onDone)
+        else -> RewardScreen(recap, save, onSky, onDone)
     }
 }
 
@@ -368,7 +368,10 @@ fun DrawScope.drawStrips(bg: List<ImageBitmap>) {
 // ---------------------------------------------------------------- Rewards
 
 @Composable
-fun RewardScreen(recap: Recap, save: Save, onDone: () -> Unit) {
+fun RewardScreen(recap: Recap, save: Save, onSky: ((Sky) -> Unit)? = null, onDone: () -> Unit) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    // C4 (review 2026-12-24): a tiny sky Gogo saw on the way, once a day, never required.
+    val road = remember { if (onSky != null) StarBonus.road(ctx, save) else null }
     val next = World.next(save.points)
     val view = LocalView.current
     // The result plays out in beats (anticipation, then payoff): the window lands, the Ley energy counts up while
@@ -488,8 +491,12 @@ fun RewardScreen(recap: Recap, save: Save, onDone: () -> Unit) {
                 recap.critter?.let { c -> Beat(finds, 5) { ItemRow(R.drawable.item_snail_shell, "Yay! ${c.name} joined my Critter Pen!", "You can visit it from **Menu → Pen**.") } }
                 recap.made?.let { r -> Beat(finds, 6) { ItemRow(r.icon, "I made a ${r.name}!", "Place it from **Menu → Decorate**.") } }
                 recap.sticker?.let { s -> Beat(finds, 7) { ItemRow(s.icon, "New sticker: ${s.name}", if (recap.unbroken) "For a Study session with no pause!" else "For a healthy day!") } }
+                road?.let { sky -> Beat(finds, 8) { Body("✦ " + (if (recap.isWalk) "On the way, I saw **${sky.title}** in the sky." else "When I looked up from my books, I saw **${sky.title}** in the sky.") + " Want to draw it?", center = true, size = 15) } }
             }
-            WindowButtons { ScrollButton("Continue", main = true, onClick = onDone) }
+            WindowButtons {
+                road?.let { sky -> ScrollButton("Draw it", main = false) { onSky?.invoke(sky); onDone() } }
+                ScrollButton("Continue", main = true, onClick = onDone)
+            }
         }
     }
 }

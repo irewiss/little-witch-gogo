@@ -563,8 +563,11 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
     var chipId by remember { mutableIntStateOf(World.next(save.points)?.id ?: -1) }  // Location the Ley chip shows
     var chipFresh by remember { mutableStateOf(false) }
     var runeGame by remember { mutableStateOf(false) }  // the star circle puzzle (CirclePuzzle.kt) is open
-    /** A constellation is on screen: the circle's or a quest's. */
-    val puzzleOn = runeGame || questOn != null
+    // The star bonuses (StarBonus.kt): tonight's sky, a star from the road, the Atlas's "Draw again".
+    var bonusSky by remember { mutableStateOf<Sky?>(null) }
+    var bonusKind by remember { mutableStateOf("") }
+    /** A constellation is on screen: the circle's, a quest's or a bonus sky. */
+    val puzzleOn = runeGame || questOn != null || bonusSky != null
     val view = LocalView.current
     val density = LocalDensity.current
     /** Scenes stay dusty until their circle wakes; then the dust blows away (placeholder until the dusty paintings). */
@@ -1033,6 +1036,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                                 Triple("Journal", R.drawable.ui_ic_quill) { menuOpen = false; panel = "journal" },
                                 Triple("Settings", R.drawable.ui_ic_settings) { menuOpen = false; panel = "settings" },
                                 Triple("Pen", R.drawable.ui_ic_pen) { menuOpen = false; gMark("pen"); panel = "pen" },
+                                Triple("Star Atlas", R.drawable.ui_ic_book_open) { menuOpen = false; panel = "atlas" },
                             )
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 items.chunked(3).forEachIndexed { r, row ->
@@ -1205,6 +1209,11 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             val sparkT by rememberInfiniteTransition(label = "leySpark").animateFloat(0f, 1f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "leySpark")
             // The Critter Pen, always one tap away (Raphael, 2026-12-18): above the Ley chip, bottom left. It glows with a
             // red dot while something waits there (its first visit, a toy to place).
+            // C3: tonight's sky at the Observatory, above the Pen, once a day.
+            if (!decorate && !cleaning && StarBonus.tonightReady(save, place)) TonightButton(Modifier.align(Alignment.BottomStart).safe().padding(start = 30.dp, bottom = 112.dp)) {
+                menuOpen = false; play(Anim.WAVE)
+                say("tonight_sky") { StarBonus.tonight(ctx, save)?.let { bonusSky = it; bonusKind = "tonight" } }
+            }
             if (tut >= Tutorial.DONE && !decorate) Box(Modifier.align(Alignment.BottomStart).safe().padding(start = 8.dp, bottom = 50.dp).spot("penbtn")) {
                 ChestButton(penNews()) { menuOpen = false; gMark("pen"); panel = "pen" }
             }
@@ -1516,6 +1525,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 if (r.kind == RecipeKind.SNACK) { panel = ""; play(Anim.CRAFT) { play(Anim.CRAFT_OK) } }
             }) { panel = "" }
             panel == "album" -> AlbumPanel(save) { panel = "" }
+            panel == "atlas" -> AtlasPanel(save, onDraw = { sky -> panel = ""; bonusSky = sky; bonusKind = "again" }) { panel = "" }
             panel == "pen" -> PenThroughChest(save, ver, onChanged = { changed() }) { panel = "" }
             panel == "journal" -> JournalPanel(save) { panel = "" }
             panel == "quests" -> QuestPanel(save, place, ver, onGo = { q -> panel = ""; Places.byId(q.place)?.let { teleport(it) } }) { panel = ""; changed() }
@@ -1608,7 +1618,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
 
         // ---- Check-in, then dialogue.
         recap?.let { r ->
-            CheckInScreen(r, bg, save) {
+            CheckInScreen(r, bg, save, onSky = { sky -> bonusSky = sky; bonusKind = "road" }) {
                 recap = null
                 changed()
                 // The furniture she built: its own big moment once the recap closes (a craft started earlier pays off now).
@@ -1791,6 +1801,21 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             val sky = remember(q.id) { Quests.sky(ctx, save, q) }
             if (sky != null) StarCircle(sky, onClose = { questOn = null }, onSolved = { questOn = null; finishQuest(q) })
             else LaunchedEffect(q.id) { questOn = null; finishQuest(q) }
+        }
+        // A bonus sky: never required, closing it costs nothing. Tonight's sky can be tried again until it is drawn.
+        bonusSky?.let { sky ->
+            androidx.compose.runtime.key(sky.id, bonusKind) {
+                StarCircle(sky, onClose = { bonusSky = null }, onSolved = {
+                    bonusSky = null
+                    Sfx.play(R.raw.sfx_make, 0.6f); Haptic.success(hv)
+                    when (bonusKind) {
+                        "tonight" -> { toast = StarBonus.tonightDone(ctx, save); say("tonight_done") { play(Anim.CHEER) } }
+                        "road" -> { toast = StarBonus.roadDone(save); play(Anim.CHEER) }
+                        else -> play(Anim.CHEER)
+                    }
+                    changed()
+                })
+            }
         }
     }
     }

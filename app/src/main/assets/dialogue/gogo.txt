@@ -239,6 +239,17 @@ It was very quiet here without you.
 (happy)
 But you're here now! Where were we?
 
+# Tonight's sky at the Observatory (review C3): before the puzzle, then once it is drawn. Once a day, never required.
+# Written by Claude (2026-12-25), change anything.
+=== tonight_sky
+(happy)
+The sky is so clear from up here. Look what's out tonight!
+Do you want to draw it with me?
+
+=== tonight_done
+(happy)
+That's tonight's sky. Tomorrow there will be another one.
+
 # Right after welcome_back: where the story stands (review I6). {n} {m}: Kamon's circles awake / in all. {town}: a town.
 # Written by Claude (2026-12-25), change anything.
 === welcome_where_kamon

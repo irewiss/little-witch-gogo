@@ -62,6 +62,15 @@ class AshActivity : ComponentActivity() {
         if (story) web.addJavascriptInterface(object {
             @android.webkit.JavascriptInterface
             fun done() = runOnUiThread { leaveStory() }
+            /** I7 (review 2026-12-24): what the end card counts reaches the save, once: moonmint in the bag, the dust bunny in the Pen. */
+            @android.webkit.JavascriptInterface
+            fun finds(mint: Int, bunny: Int) = runOnUiThread {
+                val save = Save(this@AshActivity)
+                if (save.p.getBoolean("ashFinds", false)) return@runOnUiThread
+                save.p.edit().putBoolean("ashFinds", true).apply()
+                if (mint > 0) save.add("moonmint", mint.coerceAtMost(3))
+                if (bunny > 0 && !save.hasCritter("dust_bunny")) save.addCritter("dust_bunny")
+            }
         }, "GogoApp")
         // Android's WebView has no navigator.vibrate: the page buzzes through this ("ms" or "on,off,on" like the web API).
         web.addJavascriptInterface(object {
