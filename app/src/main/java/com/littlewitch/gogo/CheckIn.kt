@@ -388,8 +388,11 @@ fun RewardScreen(recap: Recap, save: Save, onSky: ((Sky) -> Unit)? = null, onDon
         appear.animateTo(1f, spring(dampingRatio = 0.7f, stiffness = 520f))
         if (!tutorial) {
             // Soft ticks while the number climbs (a counter you can hear feels like it is being earned).
-            launch { repeat(8) { i -> delay(110); if (ley.value < 1f) { Sfx.play(R.raw.sfx_click, 0.22f); if (i % 2 == 0) Haptic.tick(view) } } }
-            ley.animateTo(1f, tween(950, easing = FastOutSlowInEasing))
+            // No Ley energy to count (World.leyMatters): no second of ticking over nothing (review 2026-12-25).
+            if (World.leyMatters(save)) {
+                launch { repeat(8) { i -> delay(110); if (ley.value < 1f) { Sfx.play(R.raw.sfx_click, 0.22f); if (i % 2 == 0) Haptic.tick(view) } } }
+                ley.animateTo(1f, tween(950, easing = FastOutSlowInEasing))
+            } else ley.snapTo(1f)
             if (save.p.getBoolean("lvHelp", false)) {
                 xpA.animateTo(1f, tween(650, easing = FastOutSlowInEasing))
                 if (levelUp) {
@@ -435,8 +438,11 @@ fun RewardScreen(recap: Recap, save: Save, onSky: ((Sky) -> Unit)? = null, onDon
                 }.joinToString(" · ")
                 val shownPts = (recap.points * ley.value).roundToLong()
                 // One fact per line: what she did and what it gave, then the bonuses on a small line of their own.
-                Body("$how → **+${"%,d".format(shownPts)} Ley energy**", center = true, size = 17)
-                val bonuses = listOfNotNull(if (recap.dayOne) "×3 on your first day!" else null, if (recap.boosted) "+20% from a snack" else null)
+                // Review 2026-12-25: Ley energy opens nothing once Kamon is restored (World.leyMatters), so the line says what
+                // she did and the finds below are the news; the day-one ×3 only ever multiplied Ley energy.
+                val leyOn = World.leyMatters(save)
+                Body(if (leyOn) "$how → **+${"%,d".format(shownPts)} Ley energy**" else how, center = true, size = 17)
+                val bonuses = listOfNotNull(if (recap.dayOne && leyOn) "×3 on your first day!" else null, if (recap.boosted) "+${Game.SNACK_FINDS} finds from a snack" else null)
                 if (bonuses.isNotEmpty()) Text(bonuses.joinToString(" · "), color = Parch.Ink.copy(alpha = 0.7f), fontSize = tsp(14),
                     lineHeight = tsp(17), textAlign = TextAlign.Center)
                 Spacer(Modifier.height(6.dp))
@@ -457,7 +463,8 @@ fun RewardScreen(recap: Recap, save: Save, onSky: ((Sky) -> Unit)? = null, onDon
                     val to = World.leyFrac(save.points)
                     GoldBar(fromFrac + (to - fromFrac).coerceAtLeast(0f) * ley.value, BarColor.TEAL, Modifier.width(300.dp), height = 12.dp)
                 } else if (World.townsWaiting(save)) Body("**New towns are open!** Wake their circles to open more ley lines.", center = true, size = 15)
-                else Body("The ley lines reached the wall of red crystal. More soon!", center = true, size = 15)
+                // Was "the wall of red crystal": nothing in the story says so (review 2026-12-25). Plain words instead.
+                else Body("Every open town is restored. More towns are coming soon!", center = true, size = 15)
                 val lv = save.level
                 // XP and Witchcraft levels are taught at the first level-up (lvHelp): not shown before that lesson.
                 val xpTaught = save.p.getBoolean("lvHelp", false)
@@ -489,7 +496,7 @@ fun RewardScreen(recap: Recap, save: Save, onSky: ((Sky) -> Unit)? = null, onDon
                 FindsRow(recap, finds)
                 recap.gifts.forEachIndexed { i, g -> Beat(finds, i + 3) { Body("✦ $g", center = true, size = 15) } }
                 recap.critter?.let { c -> Beat(finds, 5) { ItemRow(R.drawable.item_snail_shell, "Yay! ${c.name} joined my Critter Pen!", "You can visit it from **Menu → Pen**.") } }
-                recap.made?.let { r -> Beat(finds, 6) { ItemRow(r.icon, "I made a ${r.name}!", "Place it from **Menu → Decorate**.") } }
+                recap.made?.let { r -> Beat(finds, 6) { ItemRow(r.icon, "I made ${Game.aOrAn(r.name)}!", "Place it from **Menu → Decorate**.") } }
                 recap.sticker?.let { s -> Beat(finds, 7) { ItemRow(s.icon, "New sticker: ${s.name}", if (recap.unbroken) "For a Study session with no pause!" else "For a healthy day!") } }
                 road?.let { sky -> Beat(finds, 8) { Body("✦ " + (if (recap.isWalk) "On the way, I saw **${sky.title}** in the sky." else "When I looked up from my books, I saw **${sky.title}** in the sky.") + " Want to draw it?", center = true, size = 15) } }
             }

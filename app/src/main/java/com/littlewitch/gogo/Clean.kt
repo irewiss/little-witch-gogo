@@ -53,6 +53,10 @@ object Clean {
     /** How much of the view must be clean before the crystal comes loose. */
     const val LOOSE_AT = 0.66f
 
+    /** The cover's word in the player's text: indoor places near Kamon hold dust, not ash (Tutorial.damage says the same). */
+    fun word(place: Place, cover: Cover = coverOf(place)): String =
+        if (cover == Cover.ASH && Places.INDOOR.any { it.id == place.id }) "dust" else cover.word
+
     fun coverOf(place: Place): Cover {
         val town = World.locations.firstOrNull { l -> l.scenes.any { it.place.id == place.id } }?.id
         return when (town?.let { SkyPlan.town(it)?.region }) {
@@ -367,14 +371,16 @@ object Clean {
 
 /** The cleaning card under the place plaque: what to do, and how clean the view is (it fills as the finger wipes). */
 @androidx.compose.runtime.Composable
-fun CleanCard(cover: Cover, frac: Float, loose: Boolean, modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier) {
+fun CleanCard(cover: Cover, frac: Float, loose: Boolean, modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier, word: String = cover.word) {
     val shown by androidx.compose.animation.core.animateFloatAsState(frac.coerceIn(0f, 1f), label = "cleanFrac")
     androidx.compose.foundation.layout.Column(modifier
         .background(KitInk, androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
         .border(2.dp, HudGoldLine, androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
         .padding(horizontal = 14.dp, vertical = 6.dp)) {
         if (!loose) {
-            androidx.compose.material3.Text(rich("**Clean** the ${cover.word} away!", Kit.Cream), fontSize = 15.sp)
+            androidx.compose.material3.Text(rich("**Clean** the $word away!", Kit.Cream), fontSize = 15.sp)
+            // Review 2026-12-25: cleaning is where things are found, so the card says so before the first wipe.
+            androidx.compose.material3.Text(rich("Things are hidden under it.", Kit.Cream), fontSize = 15.sp)
             androidx.compose.material3.Text(rich("→ **Drag** over the place.", Kit.Cream), fontSize = 15.sp)
             // The bar fills toward the moment the crystal comes loose.
             androidx.compose.foundation.Canvas(androidx.compose.ui.Modifier.padding(top = 4.dp).width(180.dp).height(7.dp)) {

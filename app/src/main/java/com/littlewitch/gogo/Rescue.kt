@@ -315,6 +315,7 @@ object Rescue {
         if (!visit.replay && !done(save, town) && save.p.getInt("rescue_round_$town", 0) >= ROUNDS) {
             // I13 (review 2026-12-24): back in the game, Gogo's lines for this town (quests.txt q<town>r_done) play once.
             save.p.edit().putBoolean("rescue_done_$town", true).putInt("rescueThanks", town).apply()
+            save.bump("quests")  // a rescue is a town quest too (the To-Go List's "Finish a town quest")
             save.xp = save.xp + FINISH_XP
             xp += FINISH_XP
             for (id in listOf("moonmint_tea", "acorn_cookie")) {

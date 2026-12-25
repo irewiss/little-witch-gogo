@@ -100,9 +100,11 @@ object Tutorial {
      * named: once Kamon is restored, towns open with constellations, not with Study.
      */
     val STUDY_LINES = listOf(
-        "Let's stop for a cup of tea before we explore!",
+        // Review 2026-12-25: it shows in the first new town, after its first place is restored ("before we explore" read odd).
+        "Let's stop for a cup of tea before we go on!",
         "When you rest, I can **Study**! It's a **bonus**: our story never waits for it.",
-        "Put your phone down, and I find **materials** and build **furniture**.",
+        // Furniture is made at once now (review 2026-12-25), and a timed Study only needs the game left open.
+        "Leave the game open while you rest, and I find **materials** for our **crafts**.",
         "→ Tap **Study**.",
     )
 
@@ -132,12 +134,12 @@ object Tutorial {
 
     /** The big walking lesson (Raphael, 2026-12-15), over Gogo and Pouic walking on a Trail. The objective names the
      *  control that is lit (the step counter); it opens the walk window, where step counting is switched on. */
-    fun walkLines(hasPouic: Boolean, studyEqual: Boolean, hour: String) = listOfNotNull(
+    fun walkLines(hasPouic: Boolean, leyLine: Boolean, hour: String) = listOfNotNull(
         "I love going for a **walk** with you! Your **steps** still count when the game is closed.",
         // Steps count once a day (Raphael, 2026-12-22); the hour is in Settings.
         "Every day at **$hour**, I come back from my walk and show you what I found.",
-        // Not true with "Study pays the same as walking" on.
-        if (!studyEqual) "A **walk** gives me **twice** as much **Ley energy** as Study." else null,
+        // Only while Ley energy can still open a town (World.leyMatters), and not with "Study pays the same as walking" on.
+        if (leyLine) "A **walk** gives me **twice** as much **Ley energy** as Study." else null,
         if (!hasPouic) "Our first walk will bring **Pouic** the otter home!" else null,
         "→ Tap your step counter.",
     )

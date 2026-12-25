@@ -50,7 +50,7 @@ import kotlin.math.roundToInt
  * scene, even on a fresh save while the prologue plays. The button can be dragged out of the way; it stays where it was dropped.
  *
  * A story part plays inside the real game, so when it ends the game goes on as usual (the ash scene if not played yet, then
- * the Atelier). The "Gogo Dragon" icon (KamonActivity) still plays Kamon alone, on its own save point.
+ * the Atelier). KamonActivity (once the "Gogo Dragon" icon, hidden on 2026-12-25) still plays Kamon alone, on its own save point.
  *
  * Before a public release: set [Dev.ENABLED] to false.
  */

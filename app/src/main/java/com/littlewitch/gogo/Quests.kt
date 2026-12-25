@@ -121,6 +121,7 @@ object Quests {
     fun complete(ctx: Context, save: Save, q: Quest): Reward? {
         if (q.kind == Kind.RESCUE || done(save, q)) return null
         save.p.edit().putBoolean("q_done_${q.id}", true).apply()
+        save.bump("quests")  // the To-Go List's "Finish a town quest"
         val hard = q.kind == Kind.HARD
         val xp = if (hard) HARD_XP else STORY_XP
         save.xp = save.xp + xp

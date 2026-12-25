@@ -202,6 +202,9 @@ private fun DrawScope.townIcon(img: ImageBitmap, c: Offset, r: Float, dim: Boole
         colorFilter = if (dim) GreyTown else null, filterQuality = FilterQuality.Low)
 }
 
+/** "Send my Walks here" on the town cards, set aside on 2026-12-25 (review): true brings it back. */
+private const val SHOW_WALK_DESTINATION = false
+
 /**
  * The world map: reached Locations, the ley line growing toward the next one, the fog. Tap a Location for its card:
  * its Scenes (teleport is free), and "Walk here" to send the next Walks there.
@@ -392,7 +395,7 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
                                 val icon = towns[l.id]
                                 val ir = if (icon != null) townR(k, zoom) else 27f * k
                                 if (icon != null) townIcon(icon, c, ir) else drawCircle(RingGold, 27f * k, c, style = Stroke(6f * k))
-                                if (save.destination == l.id) drawCircle(RingGold.copy(alpha = 0.4f + 0.6f * pulse), ir + 11f * k, c, style = Stroke(3f * k))
+                                if (SHOW_WALK_DESTINATION && save.destination == l.id) drawCircle(RingGold.copy(alpha = 0.4f + 0.6f * pulse), ir + 11f * k, c, style = Stroke(3f * k))
                                 val label = measurer.measure(l.name, TextStyle(color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp))
                                 val lx = c.x - label.size.width / 2f
                                 val ly = if (l.id == World.HOME.id && !routeDown) c.y + ir + 5f * k else c.y - ir - 5f * k - label.size.height - 4f
@@ -503,7 +506,7 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
                 fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
             else if (next == null && World.townsWaiting(save)) Text(rich("**New towns are open!**\nWake their circles to open more ley lines.", HudCream),
                 fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
-            else if (next == null) Text("The ley lines hit a wall of red crystal. More soon!", color = HudCream, fontFamily = Cormorant,
+            else if (next == null) Text("Every open town is restored. More towns are coming soon!", color = HudCream, fontFamily = Cormorant,
                 fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
             else {
                 Text("Ley energy → ${next.name}", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp)
@@ -594,6 +597,8 @@ private fun LocationCard(save: Save, l: Loc, open: Boolean, here: Place, onTelep
                     when {
                         // "restored", the word the lessons use for a place whose runes are drawn (review 2026-12-16).
                         !isOpen && opener != null -> Text(rich("Opens when " + Tutorial.bold(opener.place).replaceFirst("The ", "the ") + " is restored."), fontSize = 15.sp, lineHeight = 18.sp)
+                        // Still under its cover: it must be cleaned before its circle can wake (review 2026-12-25).
+                        sensed && Clean.needed(save, sd.place.id) -> Text(rich("Covered in **${Clean.word(sd.place)}**. Let's clean it!"), fontSize = 15.sp, lineHeight = 18.sp)
                         sensed -> Text("Its magic circle is awake!", color = CrystalRed, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                         waits -> Text(rich("**Magic circle** ${100 * save.charge(sd.place.id) / World.charge(sd.place.id).coerceAtLeast(1)}%: " +
                             if (isHere) "**Study** or walk here to wake it." else "teleport there, then **Study** or walk."), fontSize = 15.sp, lineHeight = 18.sp)
@@ -604,8 +609,9 @@ private fun LocationCard(save: Save, l: Loc, open: Boolean, here: Place, onTelep
             }
         }
     }
+        // Hidden (review 2026-12-25, set aside): walks find things in the town Gogo is in (Game.walkTarget).
         val isDest = Game.walkTarget(save).id == l.id
-        if (open) WindowButtons(Modifier.padding(top = 0.dp)) {
+        if (SHOW_WALK_DESTINATION && open) WindowButtons(Modifier.padding(top = 0.dp)) {
             ScrollButton(if (isDest) "Your Walks go here ✓" else "Send my Walks here", main = !isDest) { onDestination(l.id) }
         }
     }
