@@ -135,8 +135,8 @@ private fun StoryCircle(level: Int, onClose: (() -> Unit)?, sinkTo: SinkTarget?,
 /** The story circles' own lessons (the first two teach the link and the dots). */
 private fun storyIntro(level: Int): List<String> = when (level) {
     0 -> listOf("Drag from the **bright** star to the **dark** star.")
-    1 -> listOf("Each **dot** under a star is **one link** it can send.", "Stars **without dots** can't send links.")
-    2 -> listOf("Stars **without dots** can't send links.", "Light the stars **with dots** first.")
+    1 -> listOf("This star has **2 dots**, so you can draw **2 lines** from it.", "You can't draw a line from a star with **no dots**.")
+    2 -> listOf("You can't draw a line from a star with **no dots**.", "Light the stars **with dots** first.")
     else -> emptyList()
 }
 
@@ -150,21 +150,21 @@ object SkyRules {
     }
 
     fun lines(m: Mech): List<String> = when (m) {
-        Mech.DEAD -> listOf("Stars **without dots** can't send links.", "Light the stars **with dots** first.")
-        Mech.COLOUR -> listOf("A link joins stars of the **same colour**.", "**White** stars link to **any** colour.")
-        Mech.WHITE -> listOf("**Gold** can't link to **blue**.", "Pass the light through a **white** star.")
-        Mech.DOUBLE -> listOf("Stars with a **double ring** need **two links** to light up.")
+        Mech.DEAD -> listOf("You can't draw a line from a star with **no dots**.", "Light the stars **with dots** first.")
+        Mech.COLOUR -> listOf("A line joins stars of the **same colour**.", "**White** stars join **any** colour.")
+        Mech.WHITE -> listOf("**Gold** and **blue** can't be joined.", "Go through a **white** star.")
+        Mech.DOUBLE -> listOf("A star with a **double ring** needs **two lines** to light up.")
         Mech.SOURCES -> listOf("**Two** stars already shine. Use both of them.")
         Mech.TWIN -> listOf("**Twin stars** light up **together**.", "Light one, and its twin shines too.")
-        Mech.CRYSTAL -> listOf("**Red crystal** takes no link.", "Light every star **tied to it**, and it breaks free.")
+        Mech.CRYSTAL -> listOf("You can't draw a line to the **red crystal**.", "Light the stars on its **red dashed lines**, and it breaks.")
         Mech.BURST -> listOf("A **burst star** lights every star it **points at**.")
-        Mech.EMERALD -> listOf("An **emerald** star needs one **gold** link and one **blue** link.", "Then it links to **any** colour.")
-        Mech.GIFT -> listOf("A link to a **gift star** gives the sender", "its **dot back** right away.")
-        Mech.BLINK -> listOf("**Blinking** stars take a link only while **bright**.", "They change after **every link**.")
-        Mech.PLANET -> listOf("The **planet** hides the star it sits on.", "It moves one step after **every link**.")
+        Mech.EMERALD -> listOf("An **emerald** needs one line from **gold** and one from **blue**.", "Then it can draw lines to **any** colour.")
+        Mech.GIFT -> listOf("A line to a **gift star** is **free**.", "It doesn't use up a dot.")
+        Mech.BLINK -> listOf("**Blinking** stars take a line only while **bright**.", "They change after **every line**.")
+        Mech.PLANET -> listOf("The **planet** hides the star it sits on.", "It moves one step after **every line**.")
         Mech.ORDER -> listOf("Light the **Greek letters** in order:", "**α** first, then **β**, then **γ**...")
         Mech.NEBULA -> listOf("Stars hide in the **cloud**.", "They appear once a star **next to it** shines.")
-        Mech.COMET -> listOf("**Comet**: one stroke. Each link starts from the **last star** lit", "and reaches only stars **inside its ring**.")
+        Mech.COMET -> listOf("**Comet**: each new line starts from the **last star** lit.", "It only reaches stars **inside the ring**.")
         Mech.ALIGN -> listOf("**Rotate the camera** until the two **marked stars** meet.", "The light jumps across, for free.")
         Mech.BEHIND -> listOf("Stars are sometimes **hidden**.", "**Swipe** the screen to rotate the camera.")
         else -> emptyList()
@@ -363,7 +363,7 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
         } else if (after.moves().isEmpty()) {
             scope.launch {
                 delay(500)
-                if (board === after && !solved) { hintUndo = true; say("No links left to send. Tap **Undo**.") }
+                if (board === after && !solved) { hintUndo = true; say("No lines left to draw. Tap **Undo**.") }
             }
         }
     }
@@ -490,9 +490,9 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
                     (0 until n).any { sky.behind[it] == s && !b.lit(it) && cover[it] > 0.5f } ->
                         say("A star is **hidden** behind this one. **Swipe** the screen to rotate the camera.")
                     sky.isCrystal(s) && !b.lit(s) -> say(SkyRules.lines(Mech.CRYSTAL).joinToString(" "))
-                    b.lit(s) && h >= 0 && h != s -> say("One stroke: go on from the **comet**.")
-                    b.lit(s) -> say(if (b.left(s) > 0) "**Drag** from this star to a dark star." else "This star has **no dots** left to send.")
-                    sky.blink[s] >= 0 && !b.awake(s) -> say("That star is **dim** right now. It brightens after your next link.")
+                    b.lit(s) && h >= 0 && h != s -> say("Keep going from the **comet**.")
+                    b.lit(s) -> say(if (b.left(s) > 0) "**Drag** from this star to a dark star." else "This star has **no dots** left.")
+                    sky.blink[s] >= 0 && !b.awake(s) -> say("That star is **dim** right now. It brightens after the next line.")
                     else -> { say("Start from a **lit** star and drag to this one."); denyAt[s] = now }
                 }
             }
