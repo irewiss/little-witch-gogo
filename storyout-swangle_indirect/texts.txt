@@ -1,0 +1,131 @@
+SCREEN 1280x768
+TAPTEXT 'DEV' at 506 34
+TAPTEXT 'Kamon + Mouhtsue restored' at 229 305
+== a0-landed
+Study @1049,700
+Let's stop for a cup of tea before we explore! @301,362
+tap ▾ @404,425
+DEV @506,34
+== a1-goal
+‹ @32,384
+› @1248,384
+The Lantern Grove @906,60
+Witchcraft level 1 @906,105
+Next: Potted moss recipe, Acorn cookie recipe, new spot: Window ledge @862,192
+★ Pick the next town on the map @862,252
+My To-Go List! @251,66
+Study @1049,710
+0 @1220,710
+A magic circle is awake in the Caravan › @312,162
+Pen @134,645
+New towns are open! @166,713
+DEV @506,34
+alive at a1
+TAPTEXT 'Witchcraft level' at 906 105
+== a2-map
+Fukuyamouh, Himouhji and Matsuyamouh are open! @301,124
+tap ▾ @404,225
+DEV @506,34
+== a3-afterback
+‹ @32,384
+› @1248,384
+The Lantern Grove @906,60
+Witchcraft level 1 @906,105
+Next: Potted moss recipe, Acorn cookie recipe, new spot: Window ledge @862,192
+★ Pick the next town on the map @862,252
+My To-Go List! @251,66
+Study @1049,710
+0 @1220,710
+A magic circle is awake in the Caravan › @312,162
+Pen @134,645
+New towns are open! @166,713
+DEV @506,34
+TAPTEXT 'Witchcraft level' at 906 105
+== a4-map2
+Every town has several places for us to restore. @301,105
+tap ▾ @404,187
+DEV @506,34
+TAPTEXT 'My To-Go List' at 251 66
+== a5-list
+My To-Go List! @263,190
+Done today: 0/3. Three in one day give a gift box! @433,246
+Craft me a study desk @288,312
+↳ Open Crafting and tap Craft on the Study desk.&#10;↳ I build it during your next Walk or Study. @359,431
+Go @777,403
+Walk 1,000 steps today @295,566
+↳ Walk with your phone. The game can stay closed. @359,641
+   0 / 1,000 @159,706
+Go @777,634
+DEV @506,34
+MENU opened at 975 70
+== a6-menu
+Map @816,144
+Quests @964,144
+Crafting @1112,144
+Decorate @816,288
+Album @964,288
+Journal @1112,288
+Settings @816,432
+Pen @964,432
+Star Atlas @1112,432
+Study @1049,710
+0 @1220,710
+A magic circle is awake in the Caravan › @312,162
+Pen @134,645
+New towns are open! @166,713
+DEV @506,34
+TAPTEXT 'Star Atlas' at 1112 432
+== a7-atlas
+Star Atlas @628,117
+Constellations drawn: 14/95. Every circle, quest and story sky adds one. @542,218
+The Pointers @190,276
+Dubhe and Merak point to the North Star. @335,316
+Draw again @988,294
+The Summer Triangle @255,372
+Three bright stars of summer nights. @299,412
+Draw again @988,390
+The Queen @178,468
+Cassiopeia on her throne. @240,508
+Draw again @988,486
+The Little Bear @206,564
+Ursa Minor. Its brightest star is the North Star. @357,604
+Draw again @988,582
+The Shield @175,659
+Draw again @988,678
+Draw again @988,727
+DEV @506,34
+TAPTEXT 'Draw again' at 988 294
+== a8-again
+The Lantern Grove @928,60
+Witchcraft level 1 @906,105
+Next: Potted moss recipe, Acorn cookie recipe, new spot: Window ledge @862,192
+★ Pick the next town on the map @862,252
+My To-Go List! @253,66
+Study @1049,710
+0 @1220,710
+A magic circle is awake in the Caravan › @312,162
+Stars are sometimes hidden. @640,54
+Swipe the screen to rotate the camera. @640,94
+→ Light every star! @640,134
+New: Hidden star @640,23
+★ 1 / 3 @1176,72
+Hint @110,704
+✕ @72,72
+DEV @506,34
+alive at a8
+TAPTEXT '=✕' at 72 72
+== a9-closed
+‹ @32,384
+› @1248,384
+The Lantern Grove @906,60
+Witchcraft level 1 @906,105
+Next: Potted moss recipe, Acorn cookie recipe, new spot: Window ledge @862,192
+★ Pick the next town on the map @862,252
+My To-Go List! @251,66
+Study @1049,710
+0 @1220,710
+A magic circle is awake in the Caravan › @312,162
+Pen @134,645
+New towns are open! @166,713
+DEV @506,34
+alive at a9
