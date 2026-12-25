@@ -1,0 +1,700 @@
+12-25 12:52:16.619 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 12:52:16.624 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 12:52:16.625 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 12:52:16.757 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 12:52:16.759 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android]
+12-25 12:52:16.764 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 12:52:16.769 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 12:52:16.806 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 12:52:16.811 I/PackageWatchdog(  521): Saving observer state to file
+12-25 12:52:16.822 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 12:52:16.823 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 12:52:16.825 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 12:52:16.881 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 12:52:16.881 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android, com.google.android.permissioncontroller, com.android.settings, com.android.systemui]
+12-25 12:52:16.881 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 12:52:16.881 I/PackageWatchdog(  521): Not pruning observers, elapsed time: 0ms
+12-25 12:52:16.881 I/PackageWatchdog(  521): Saving observer state to file
+12-25 12:52:16.886 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 12:52:16.899 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 12:52:16.899 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 12:52:16.901 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 12:52:17.027 I/AppsFilter(  521): interaction: PackageSetting{9c78c1b com.littlewitch.gogo/10192} -> PackageSetting{8a32c3b com.google.android.contacts/10156} BLOCKED
+12-25 12:52:17.035 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:17.076 D/EGL_emulation( 5466): app_time_stats: avg=160.94ms min=46.59ms max=261.93ms count=6
+12-25 12:52:17.378 I/OpenGLRenderer( 5466): Davey! duration=832ms; Flags=0, FrameTimelineVsyncId=21598, IntendedVsync=174735999776, Vsync=175052666430, InputEventId=-279399013, HandleInputStart=175072955573, AnimationStart=175073250945, PerformTraversalsStart=
+12-25 12:52:17.622 I/Gralloc4( 6012): mapper 4.x is not supported
+12-25 12:52:17.633 I/OpenGLRenderer( 5466): Davey! duration=766ms; Flags=0, FrameTimelineVsyncId=21630, IntendedVsync=175085999762, Vsync=175219333090, InputEventId=-407270212, HandleInputStart=175220630512, AnimationStart=175225573430, PerformTraversalsStart=
+12-25 12:52:17.757 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:17.915 I/OpenGLRenderer( 5466): Davey! duration=811ms; Flags=0, FrameTimelineVsyncId=21681, IntendedVsync=175235999756, Vsync=175419333082, InputEventId=-797138382, HandleInputStart=175451903265, AnimationStart=175456160073, PerformTraversalsStart=
+12-25 12:52:18.112 D/EGL_emulation( 5466): app_time_stats: avg=259.11ms min=187.25ms max=322.86ms count=4
+12-25 12:52:18.311 I/OpenGLRenderer( 5466): Davey! duration=772ms; Flags=0, FrameTimelineVsyncId=21710, IntendedVsync=175469333080, Vsync=175669333072, InputEventId=-426998959, HandleInputStart=175685636454, AnimationStart=175709849428, PerformTraversalsStart=
+12-25 12:52:18.348 I/OpenGLRenderer( 5466): Davey! duration=811ms; Flags=0, FrameTimelineVsyncId=21762, IntendedVsync=175719333070, Vsync=175935999728, InputEventId=-167581489, HandleInputStart=175952264755, AnimationStart=175957340732, PerformTraversalsStart=
+12-25 12:52:18.429 D/OomAdjuster(  521): Not killing cached processes
+12-25 12:52:18.571 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:18.743 I/OpenGLRenderer( 5466): Davey! duration=769ms; Flags=0, FrameTimelineVsyncId=21825, IntendedVsync=176202666384, Vsync=176585999702, InputEventId=-875799933, HandleInputStart=176598709869, AnimationStart=176608061049, PerformTraversalsStart=
+12-25 12:52:19.134 D/EGL_emulation( 5466): app_time_stats: avg=129.39ms min=26.11ms max=210.12ms count=5
+12-25 12:52:19.204 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:19.950 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:20.283 D/EGL_emulation( 5466): app_time_stats: avg=114.99ms min=22.29ms max=242.78ms count=5
+12-25 12:52:20.699 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:20.702 D/nativeloader( 6033): InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity
+12-25 12:52:20.704 D/nativeloader( 6033): InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.com
+12-25 12:52:21.159 D/nativeloader( 6073): InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity
+12-25 12:52:21.159 D/nativeloader( 6073): InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.com
+12-25 12:52:21.315 D/EGL_emulation( 5466): app_time_stats: avg=81.98ms min=23.48ms max=150.05ms count=5
+12-25 12:52:21.315 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:21.846 I/OpenGLRenderer( 5466): Davey! duration=782ms; Flags=0, FrameTimelineVsyncId=22244, IntendedVsync=179302666260, Vsync=179502666252, InputEventId=0, HandleInputStart=179521680784, AnimationStart=179521683760, PerformTraversalsStart=179576510
+12-25 12:52:21.884 I/Gralloc4( 6114): mapper 4.x is not supported
+12-25 12:52:22.069 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:22.329 I/OpenGLRenderer( 5466): Davey! duration=850ms; Flags=0, FrameTimelineVsyncId=22282, IntendedVsync=179702666244, Vsync=180085999562, InputEventId=0, HandleInputStart=180129024666, AnimationStart=180129029034, PerformTraversalsStart=180180950
+12-25 12:52:22.649 I/OpenGLRenderer( 5466): Davey! duration=712ms; Flags=0, FrameTimelineVsyncId=22306, IntendedVsync=180135999560, Vsync=180202666224, InputEventId=0, HandleInputStart=180204320716, AnimationStart=180204323070, PerformTraversalsStart=180344279
+12-25 12:52:22.655 D/EGL_emulation( 5466): app_time_stats: avg=211.29ms min=39.45ms max=326.06ms count=5
+12-25 12:52:22.708 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:22.939 I/OpenGLRenderer( 5466): Davey! duration=861ms; Flags=0, FrameTimelineVsyncId=22318, IntendedVsync=180285999554, Vsync=180402666202, InputEventId=0, HandleInputStart=180435137566, AnimationStart=180435141663, PerformTraversalsStart=180676638
+12-25 12:52:23.211 I/OpenGLRenderer( 5466): Davey! duration=964ms; Flags=0, FrameTimelineVsyncId=22337, IntendedVsync=180452666214, Vsync=180735999536, InputEventId=0, HandleInputStart=180750491358, AnimationStart=180750495526, PerformTraversalsStart=180829282
+12-25 12:52:23.599 I/OpenGLRenderer( 5466): Davey! duration=783ms; Flags=0, FrameTimelineVsyncId=22369, IntendedVsync=180752666202, Vsync=180919332862, InputEventId=0, HandleInputStart=180943779383, AnimationStart=180943783090, PerformTraversalsStart=181020312
+12-25 12:52:23.599 D/OomAdjuster(  521): Not killing cached processes
+12-25 12:52:23.666 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:23.821 I/OpenGLRenderer( 5466): Davey! duration=867ms; Flags=0, FrameTimelineVsyncId=22392, IntendedVsync=180952666194, Vsync=181219332850, InputEventId=0, HandleInputStart=181246398668, AnimationStart=181246401763, PerformTraversalsStart=181452694
+12-25 12:52:23.853 D/EGL_emulation( 5466): app_time_stats: avg=165.58ms min=31.22ms max=325.86ms count=5
+12-25 12:52:24.351 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:24.980 D/EGL_emulation( 5466): app_time_stats: avg=81.33ms min=26.26ms max=283.10ms count=5
+12-25 12:52:25.084 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:25.093 D/nativeloader( 6211): InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity
+12-25 12:52:25.094 D/nativeloader( 6211): InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.com
+12-25 12:52:25.676 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:26.046 D/EGL_emulation( 5466): app_time_stats: avg=35.38ms min=14.21ms max=72.60ms count=5
+12-25 12:52:26.133 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:26.746 I/Gralloc4( 6287): mapper 4.x is not supported
+12-25 12:52:26.865 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:27.026 I/OpenGLRenderer( 5466): Davey! duration=886ms; Flags=0, FrameTimelineVsyncId=22691, IntendedVsync=184335999392, Vsync=184735999376, InputEventId=0, HandleInputStart=184750475593, AnimationStart=184750479570, PerformTraversalsStart=184801415
+12-25 12:52:27.218 D/EGL_emulation( 5466): app_time_stats: avg=234.41ms min=177.07ms max=316.16ms count=5
+12-25 12:52:27.469 I/OpenGLRenderer( 5466): Davey! duration=800ms; Flags=0, FrameTimelineVsyncId=22732, IntendedVsync=184835999372, Vsync=185052666030, InputEventId=0, HandleInputStart=185068528630, AnimationStart=185068532617, PerformTraversalsStart=185194335
+12-25 12:52:27.541 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:27.916 I/OpenGLRenderer( 5466): Davey! duration=829ms; Flags=0, FrameTimelineVsyncId=22784, IntendedVsync=185319332686, Vsync=185669332672, InputEventId=0, HandleInputStart=185684258541, AnimationStart=185684261496, PerformTraversalsStart=185747439
+12-25 12:52:28.346 D/EGL_emulation( 5466): app_time_stats: avg=143.18ms min=14.47ms max=268.09ms count=5
+12-25 12:52:28.348 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:28.605 D/OomAdjuster(  521): Not killing cached processes
+12-25 12:52:28.972 I/OpenGLRenderer( 5466): Davey! duration=787ms; Flags=0, FrameTimelineVsyncId=22872, IntendedVsync=186202665984, Vsync=186602665968, InputEventId=0, HandleInputStart=186609492099, AnimationStart=186609494454, PerformTraversalsStart=186722416
+12-25 12:52:29.052 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:29.491 D/EGL_emulation( 5466): app_time_stats: avg=45.85ms min=25.36ms max=76.77ms count=5
+12-25 12:52:29.583 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:29.971 I/OpenGLRenderer( 5466): Davey! duration=716ms; Flags=0, FrameTimelineVsyncId=22963, IntendedVsync=187469332600, Vsync=187735999256, InputEventId=0, HandleInputStart=187739211049, AnimationStart=187739214255, PerformTraversalsStart=187757568
+12-25 12:52:30.184 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:30.626 I/OpenGLRenderer( 5466): Davey! duration=835ms; Flags=0, FrameTimelineVsyncId=22989, IntendedVsync=187785999254, Vsync=188169332572, InputEventId=0, HandleInputStart=188199673966, AnimationStart=188199678003, PerformTraversalsStart=188224938
+12-25 12:52:30.696 D/EGL_emulation( 5466): app_time_stats: avg=149.39ms min=62.80ms max=222.90ms count=5
+12-25 12:52:31.106 I/OpenGLRenderer( 5466): Davey! duration=883ms; Flags=0, FrameTimelineVsyncId=23050, IntendedVsync=188452665894, Vsync=188885999210, InputEventId=0, HandleInputStart=188899342176, AnimationStart=188899345011, PerformTraversalsStart=188922066
+12-25 12:52:31.109 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:31.677 I/OpenGLRenderer( 5466): Davey! duration=902ms; Flags=0, FrameTimelineVsyncId=23087, IntendedVsync=188985999206, Vsync=189352665858, InputEventId=-127403153, HandleInputStart=189357466990, AnimationStart=189357470035, PerformTraversalsStart=
+12-25 12:52:31.770 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:31.959 D/EGL_emulation( 5466): app_time_stats: avg=169.16ms min=33.86ms max=277.80ms count=5
+12-25 12:52:31.974 I/Gralloc4( 6378): mapper 4.x is not supported
+12-25 12:52:32.153 I/OpenGLRenderer( 5466): Davey! duration=927ms; Flags=0, FrameTimelineVsyncId=23126, IntendedVsync=189452665854, Vsync=189852665838, InputEventId=0, HandleInputStart=189867519114, AnimationStart=189867523282, PerformTraversalsStart=189921410
+12-25 12:52:32.582 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:32.832 I/OpenGLRenderer( 5466): Davey! duration=866ms; Flags=0, FrameTimelineVsyncId=23171, IntendedVsync=189985999166, Vsync=190252665822, InputEventId=0, HandleInputStart=190395824873, AnimationStart=190395828831, PerformTraversalsStart=190431152
+12-25 12:52:33.074 D/EGL_emulation( 5466): app_time_stats: avg=131.44ms min=37.69ms max=196.46ms count=5
+12-25 12:52:33.125 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:33.476 I/OpenGLRenderer( 5466): Davey! duration=713ms; Flags=0, FrameTimelineVsyncId=23237, IntendedVsync=190835999132, Vsync=191102665788, InputEventId=0, HandleInputStart=191129905527, AnimationStart=191129908492, PerformTraversalsStart=191138243
+12-25 12:52:33.867 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:33.905 D/OomAdjuster(  521): Not killing cached processes
+12-25 12:52:33.991 I/OpenGLRenderer( 5466): Davey! duration=833ms; Flags=0, FrameTimelineVsyncId=23288, IntendedVsync=191369332444, Vsync=191735999096, InputEventId=0, HandleInputStart=191758196355, AnimationStart=191758199350, PerformTraversalsStart=191783094
+12-25 12:52:34.176 D/EGL_emulation( 5466): app_time_stats: avg=182.31ms min=62.87ms max=229.08ms count=5
+12-25 12:52:34.638 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:35.275 I/OpenGLRenderer( 5466): Davey! duration=723ms; Flags=0, FrameTimelineVsyncId=23402, IntendedVsync=192469332400, Vsync=192819332386, InputEventId=0, HandleInputStart=192832060542, AnimationStart=192832062796, PerformTraversalsStart=192888406
+12-25 12:52:35.301 D/EGL_emulation( 5466): app_time_stats: avg=58.72ms min=21.64ms max=182.84ms count=5
+12-25 12:52:35.301 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:35.968 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:36.397 D/EGL_emulation( 5466): app_time_stats: avg=24.84ms min=15.45ms max=30.34ms count=5
+12-25 12:52:36.640 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:36.819 I/Gralloc4( 6382): mapper 4.x is not supported
+12-25 12:52:37.101 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:37.441 D/EGL_emulation( 5466): app_time_stats: avg=98.37ms min=23.37ms max=188.54ms count=5
+12-25 12:52:37.759 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:37.918 I/OpenGLRenderer( 5466): Davey! duration=766ms; Flags=0, FrameTimelineVsyncId=23624, IntendedVsync=195336004494, Vsync=195636004464, InputEventId=0, HandleInputStart=195638072410, AnimationStart=195638075425, PerformTraversalsStart=195653855
+12-25 12:52:38.367 I/OpenGLRenderer( 5466): Davey! duration=723ms; Flags=0, FrameTimelineVsyncId=23656, IntendedVsync=195719332270, Vsync=195952665594, InputEventId=0, HandleInputStart=195972372042, AnimationStart=195972374977, PerformTraversalsStart=196010321
+12-25 12:52:38.447 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:38.598 D/EGL_emulation( 5466): app_time_stats: avg=193.52ms min=48.98ms max=253.99ms count=5
+12-25 12:52:38.822 I/OpenGLRenderer( 5466): Davey! duration=855ms; Flags=0, FrameTimelineVsyncId=23710, IntendedVsync=196202665584, Vsync=196585998902, InputEventId=0, HandleInputStart=196590848718, AnimationStart=196590851143, PerformTraversalsStart=196630633
+12-25 12:52:38.909 D/OomAdjuster(  521): Not killing cached processes
+12-25 12:52:39.267 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:39.676 D/EGL_emulation( 5466): app_time_stats: avg=178.51ms min=67.45ms max=233.77ms count=5
+12-25 12:52:39.866 I/OpenGLRenderer( 5466): Davey! duration=812ms; Flags=0, FrameTimelineVsyncId=23799, IntendedVsync=197102665548, Vsync=197452665534, InputEventId=-75698694, HandleInputStart=197462300837, AnimationStart=197462365067, PerformTraversalsStart=1
+12-25 12:52:39.969 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:40.511 I/OpenGLRenderer( 5466): Davey! duration=830ms; Flags=0, FrameTimelineVsyncId=23891, IntendedVsync=197769332188, Vsync=198152665506, InputEventId=-128303157, HandleInputStart=198160908491, AnimationStart=198179408763, PerformTraversalsStart=
+12-25 12:52:40.585 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:40.763 D/EGL_emulation( 5466): app_time_stats: avg=141.62ms min=54.29ms max=201.76ms count=5
+12-25 12:52:41.008 I/OpenGLRenderer( 5466): Davey! duration=794ms; Flags=0, FrameTimelineVsyncId=24010, IntendedVsync=198435998828, Vsync=198785998814, InputEventId=-209301518, HandleInputStart=198799814626, AnimationStart=198801172559, PerformTraversalsStart=
+12-25 12:52:41.114 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:41.659 I/OpenGLRenderer( 5466): Davey! duration=779ms; Flags=0, FrameTimelineVsyncId=24061, IntendedVsync=198935998808, Vsync=199235998796, InputEventId=-841339042, HandleInputStart=199244349997, AnimationStart=199244412794, PerformTraversalsStart=
+12-25 12:52:41.843 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:41.890 D/EGL_emulation( 5466): app_time_stats: avg=107.32ms min=23.50ms max=223.47ms count=5
+12-25 12:52:42.416 W/ContentProviderHelper(  521): Slow operation: 62ms so far, now at getContentProviderImpl: after updateOomAdj
+12-25 12:52:42.449 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:42.582 D/libEGL  ( 6073): loaded /vendor/lib64/egl/libEGL_emulation.so
+12-25 12:52:42.608 D/libEGL  ( 6073): loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-25 12:52:42.637 D/libEGL  ( 6073): loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-25 12:52:42.904 I/OpenGLRenderer( 5466): Davey! duration=868ms; Flags=0, FrameTimelineVsyncId=24213, IntendedVsync=200035998764, Vsync=200385998750, InputEventId=-437257175, HandleInputStart=200412813575, AnimationStart=200419137946, PerformTraversalsStart=
+12-25 12:52:42.905 D/EGL_emulation( 5466): app_time_stats: avg=202.64ms min=68.59ms max=284.66ms count=4
+12-25 12:52:43.389 I/OpenGLRenderer( 5466): Davey! duration=772ms; Flags=0, FrameTimelineVsyncId=24286, IntendedVsync=200535998744, Vsync=200669332072, InputEventId=-636699891, HandleInputStart=200675782533, AnimationStart=200675810215, PerformTraversalsStart=
+12-25 12:52:43.464 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:43.638 I/OpenGLRenderer( 5466): Davey! duration=975ms; Flags=0, FrameTimelineVsyncId=24309, IntendedVsync=200685998738, Vsync=200969332060, InputEventId=-313200053, HandleInputStart=200993451823, AnimationStart=200997681140, PerformTraversalsStart=
+12-25 12:52:43.918 D/OomAdjuster(  521): Not killing cached processes
+12-25 12:52:43.959 I/OpenGLRenderer( 5466): Davey! duration=805ms; Flags=0, FrameTimelineVsyncId=24411, IntendedVsync=201235998716, Vsync=201652665341, InputEventId=-754103758, HandleInputStart=201663705761, AnimationStart=201665560731, PerformTraversalsStart=
+12-25 12:52:43.969 D/EGL_emulation( 5466): app_time_stats: avg=148.09ms min=22.02ms max=287.52ms count=4
+12-25 12:52:44.227 I/OpenGLRenderer( 5466): Davey! duration=817ms; Flags=0, FrameTimelineVsyncId=24451, IntendedVsync=201669332032, Vsync=201902665356, InputEventId=-148102698, HandleInputStart=201927959457, AnimationStart=201929347466, PerformTraversalsStart=
+12-25 12:52:44.253 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:44.507 I/OpenGLRenderer( 5466): Davey! duration=758ms; Flags=0, FrameTimelineVsyncId=24490, IntendedVsync=201935998688, Vsync=202052665350, InputEventId=-39376755, HandleInputStart=202064315467, AnimationStart=202083057539, PerformTraversalsStart=2
+12-25 12:52:44.795 I/OpenGLRenderer( 5466): Davey! duration=753ms; Flags=0, FrameTimelineVsyncId=24535, IntendedVsync=202102665348, Vsync=202235998676, InputEventId=-360484904, HandleInputStart=202242746230, AnimationStart=202247894872, PerformTraversalsStart=
+12-25 12:52:45.038 I/OpenGLRenderer( 5466): Davey! duration=862ms; Flags=0, FrameTimelineVsyncId=24564, IntendedVsync=202252665342, Vsync=202502665332, InputEventId=-77406196, HandleInputStart=202513097728, AnimationStart=202513128785, PerformTraversalsStart=2
+12-25 12:52:45.054 D/EGL_emulation( 5466): app_time_stats: avg=271.36ms min=251.91ms max=308.45ms count=4
+12-25 12:52:45.176 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:45.578 I/OpenGLRenderer( 5466): Davey! duration=953ms; Flags=0, FrameTimelineVsyncId=24594, IntendedVsync=202519331998, Vsync=202802665320, InputEventId=-762052520, HandleInputStart=202818211334, AnimationStart=202818214249, PerformTraversalsStart=
+12-25 12:52:45.583 I/OpenGLRenderer( 5466): Davey! duration=921ms; Flags=0, FrameTimelineVsyncId=24625, IntendedVsync=202819331986, Vsync=203069331976, InputEventId=-330666312, HandleInputStart=203081282024, AnimationStart=203085621587, PerformTraversalsStart=
+12-25 12:52:45.596 I/Choreographer( 5466): Skipped 30 frames!  The application may be doing too much work on its main thread.
+12-25 12:52:45.684 I/AppsFilter(  521): interaction: PackageSetting{9c78c1b com.littlewitch.gogo/10192} -> PackageSetting{b518473 com.google.android.contacts/10156} BLOCKED
+12-25 12:52:46.172 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:46.193 I/OpenGLRenderer( 5466): Davey! duration=1062ms; Flags=0, FrameTimelineVsyncId=24716, IntendedVsync=203352665298, Vsync=203852665278, InputEventId=-311184570, HandleInputStart=203865783682, AnimationStart=203867402961, PerformTraversalsStart
+12-25 12:52:46.197 D/EGL_emulation( 5466): app_time_stats: avg=216.38ms min=32.30ms max=324.67ms count=4
+12-25 12:52:46.722 I/OpenGLRenderer( 5466): Davey! duration=840ms; Flags=0, FrameTimelineVsyncId=24758, IntendedVsync=203869331944, Vsync=203985998606, InputEventId=-1036566780, HandleInputStart=204009380793, AnimationStart=204014997127, PerformTraversalsStart
+12-25 12:52:46.750 I/Choreographer( 5466): Skipped 30 frames!  The application may be doing too much work on its main thread.
+12-25 12:52:46.804 I/OpenGLRenderer( 5466): Davey! duration=975ms; Flags=0, FrameTimelineVsyncId=24802, IntendedVsync=204019331938, Vsync=204219331930, InputEventId=-986590439, HandleInputStart=204310464864, AnimationStart=204312649548, PerformTraversalsStart=
+12-25 12:52:46.926 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:47.404 D/EGL_emulation( 5466): app_time_stats: avg=164.68ms min=36.35ms max=274.30ms count=4
+12-25 12:52:47.702 I/OpenGLRenderer( 5466): Davey! duration=1166ms; Flags=0, FrameTimelineVsyncId=24868, IntendedVsync=204502665252, Vsync=205002665232, InputEventId=-106931417, HandleInputStart=205021628502, AnimationStart=205021798369, PerformTraversalsStart
+12-25 12:52:47.833 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:48.290 I/OpenGLRenderer( 5466): Davey! duration=906ms; Flags=0, FrameTimelineVsyncId=24940, IntendedVsync=205185998558, Vsync=205652665206, InputEventId=-433560970, HandleInputStart=205660306965, AnimationStart=205667278353, PerformTraversalsStart=
+12-25 12:52:48.347 I/OpenGLRenderer( 5466): Davey! duration=916ms; Flags=0, FrameTimelineVsyncId=24975, IntendedVsync=205669331872, Vsync=206002665192, InputEventId=-837341446, HandleInputStart=206005338361, AnimationStart=206007153386, PerformTraversalsStart=
+12-25 12:52:48.679 D/EGL_emulation( 5466): app_time_stats: avg=180.41ms min=41.80ms max=329.94ms count=4
+12-25 12:52:48.720 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:48.927 D/OomAdjuster(  521): Not killing cached processes
+12-25 12:52:48.976 I/OpenGLRenderer( 5466): Davey! duration=1166ms; Flags=0, FrameTimelineVsyncId=25030, IntendedVsync=206069331856, Vsync=206552665170, InputEventId=-593191508, HandleInputStart=206569926963, AnimationStart=206574813235, PerformTraversalsStart
+12-25 12:52:49.623 I/OpenGLRenderer( 5466): Davey! duration=750ms; Flags=0, FrameTimelineVsyncId=25075, IntendedVsync=206585998502, Vsync=206619331834, InputEventId=-951723984, HandleInputStart=206633773380, AnimationStart=206633797555, PerformTraversalsStart=
+12-25 12:52:49.632 I/Choreographer( 5466): Skipped 36 frames!  The application may be doing too much work on its main thread.
+12-25 12:52:49.705 I/OpenGLRenderer( 5466): Davey! duration=1058ms; Flags=0, FrameTimelineVsyncId=25084, IntendedVsync=206635998500, Vsync=206952665154, InputEventId=-661647500, HandleInputStart=206965469269, AnimationStart=206965683829, PerformTraversalsStart
+12-25 12:52:49.712 D/EGL_emulation( 5466): app_time_stats: avg=242.96ms min=89.15ms max=325.46ms count=3
+12-25 12:52:49.835 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:50.318 I/OpenGLRenderer( 5466): Davey! duration=878ms; Flags=0, FrameTimelineVsyncId=25132, IntendedVsync=206969331820, Vsync=207252665142, InputEventId=-102009239, HandleInputStart=207268078735, AnimationStart=207270643027, PerformTraversalsStart=
+12-25 12:52:50.344 I/OpenGLRenderer( 5466): Davey! duration=1316ms; Flags=0, FrameTimelineVsyncId=25178, IntendedVsync=207285998474, Vsync=207885998450, InputEventId=-478225329, HandleInputStart=207911148184, AnimationStart=207918161012, PerformTraversalsStart
+12-25 12:52:50.347 I/Choreographer( 5466): Skipped 32 frames!  The application may be doing too much work on its main thread.
+12-25 12:52:51.074 I/Choreographer( 5466): Skipped 39 frames!  The application may be doing too much work on its main thread.
+12-25 12:52:51.084 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:51.104 I/OpenGLRenderer( 5466): Davey! duration=1260ms; Flags=0, FrameTimelineVsyncId=25261, IntendedVsync=208069331776, Vsync=208602665088, InputEventId=-113197550, HandleInputStart=208616595581, AnimationStart=208620635195, PerformTraversalsStart
+12-25 12:52:51.110 D/EGL_emulation( 5466): app_time_stats: avg=180.87ms min=32.00ms max=346.27ms count=4
+12-25 12:52:52.142 I/OpenGLRenderer( 5466): Davey! duration=1418ms; Flags=0, FrameTimelineVsyncId=25317, IntendedVsync=208685998418, Vsync=209335998392, InputEventId=-701131573, HandleInputStart=209342584035, AnimationStart=209342586751, PerformTraversalsStart
+12-25 12:52:52.165 I/Choreographer( 5466): Skipped 37 frames!  The application may be doing too much work on its main thread.
+12-25 12:52:52.171 I/OpenGLRenderer( 5466): Davey! duration=740ms; Flags=0, FrameTimelineVsyncId=25356, IntendedVsync=209352665058, Vsync=209385998390, InputEventId=-217136667, HandleInputStart=209387829133, AnimationStart=209389793867, PerformTraversalsStart=
+12-25 12:52:52.173 D/EGL_emulation( 5466): app_time_stats: avg=254.21ms min=30.32ms max=403.77ms count=3
+12-25 12:52:52.177 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:52.573 I/OpenGLRenderer( 5466): Davey! duration=960ms; Flags=0, FrameTimelineVsyncId=25379, IntendedVsync=209402665056, Vsync=209785998374, InputEventId=-973003368, HandleInputStart=209796868928, AnimationStart=209798713267, PerformTraversalsStart=
+12-25 12:52:53.330 I/OpenGLRenderer( 5466): Davey! duration=1391ms; Flags=0, FrameTimelineVsyncId=25430, IntendedVsync=209802665040, Vsync=210419331682, InputEventId=-416569377, HandleInputStart=210432669824, AnimationStart=210434496771, PerformTraversalsStart
+12-25 12:52:53.336 I/Choreographer( 5466): Skipped 43 frames!  The application may be doing too much work on its main thread.
+12-25 12:52:53.351 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:53.388 D/EGL_emulation( 5466): app_time_stats: avg=273.00ms min=57.44ms max=400.51ms count=3
+12-25 12:52:53.390 I/OpenGLRenderer( 5466): Davey! duration=1019ms; Flags=0, FrameTimelineVsyncId=25481, IntendedVsync=210452665014, Vsync=210585998342, InputEventId=-69296522, HandleInputStart=210588878074, AnimationStart=210588911827, PerformTraversalsStart=
+12-25 12:52:54.121 D/OomAdjuster(  521): Not killing cached processes
+12-25 12:52:54.137 I/Choreographer( 5466): Skipped 42 frames!  The application may be doing too much work on its main thread.
+12-25 12:52:54.205 I/OpenGLRenderer( 5466): Davey! duration=1566ms; Flags=0, FrameTimelineVsyncId=25546, IntendedVsync=210869331664, Vsync=211585998302, InputEventId=-134330763, HandleInputStart=211606757307, AnimationStart=211608608290, PerformTraversalsStart
+12-25 12:52:54.253 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:54.596 D/EGL_emulation( 5466): app_time_stats: avg=268.52ms min=76.53ms max=389.02ms count=3
+12-25 12:52:54.977 I/Choreographer( 5466): Skipped 44 frames!  The application may be doing too much work on its main thread.
+12-25 12:52:55.024 I/OpenGLRenderer( 5466): Davey! duration=1531ms; Flags=0, FrameTimelineVsyncId=25621, IntendedVsync=211702664964, Vsync=212402664936, InputEventId=-225341726, HandleInputStart=212404065015, AnimationStart=212406144603, PerformTraversalsStart
+12-25 12:52:55.745 I/Choreographer( 5466): Skipped 40 frames!  The application may be doing too much work on its main thread.
+12-25 12:52:55.763 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:55.785 D/EGL_emulation( 5466): app_time_stats: avg=153.03ms min=40.47ms max=341.93ms count=3
+12-25 12:52:56.191 I/AppsFilter(  521): interaction: PackageSetting{9c78c1b com.littlewitch.gogo/10192} -> PackageSetting{c28c2ae com.google.android.contacts/10156} BLOCKED
+12-25 12:52:56.216 I/OpenGLRenderer( 5466): Davey! duration=1548ms; Flags=0, FrameTimelineVsyncId=25673, IntendedVsync=212502664932, Vsync=213235998236, InputEventId=-669039312, HandleInputStart=213245093808, AnimationStart=213247542995, PerformTraversalsStart
+12-25 12:52:57.091 I/OpenGLRenderer( 5466): Davey! duration=1165ms; Flags=0, FrameTimelineVsyncId=25751, IntendedVsync=213335998232, Vsync=214002664872, InputEventId=-861626131, HandleInputStart=214011653413, AnimationStart=214014100036, PerformTraversalsStart
+12-25 12:52:57.127 I/Choreographer( 5466): Skipped 44 frames!  The application may be doing too much work on its main thread.
+12-25 12:52:57.133 D/EGL_emulation( 5466): app_time_stats: avg=167.38ms min=42.13ms max=410.32ms count=3
+12-25 12:52:57.134 I/OpenGLRenderer( 5466): Davey! duration=1333ms; Flags=0, FrameTimelineVsyncId=25807, IntendedVsync=214035998204, Vsync=214502664852, InputEventId=-380804764, HandleInputStart=214505457805, AnimationStart=214508472517, PerformTraversalsStart
+12-25 12:52:57.147 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:57.952 I/Choreographer( 5466): Skipped 44 frames!  The application may be doing too much work on its main thread.
+12-25 12:52:57.975 I/OpenGLRenderer( 5466): Davey! duration=1566ms; Flags=0, FrameTimelineVsyncId=25853, IntendedVsync=214652664846, Vsync=215385998150, InputEventId=-401399261, HandleInputStart=215394226168, AnimationStart=215395676402, PerformTraversalsStart
+12-25 12:52:58.262 D/EGL_emulation( 5466): app_time_stats: avg=366.29ms min=337.98ms max=394.59ms count=2
+12-25 12:52:58.378 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:58.807 I/Choreographer( 5466): Skipped 31 frames!  The application may be doing too much work on its main thread.
+12-25 12:52:58.853 I/OpenGLRenderer( 5466): Davey! duration=1430ms; Flags=0, FrameTimelineVsyncId=25941, IntendedVsync=215469331480, Vsync=216202664784, InputEventId=-1040261251, HandleInputStart=216225789511, AnimationStart=216227445550, PerformTraversalsStar
+12-25 12:52:59.154 D/OomAdjuster(  521): Not killing cached processes
+12-25 12:52:59.282 D/EGL_emulation( 5466): app_time_stats: avg=206.64ms min=63.46ms max=426.81ms count=3
+12-25 12:52:59.619 I/keystore2(  157): system/security/keystore2/src/watchdog.rs:319 - Watchdog thread idle -> terminating. Have a great day.
+12-25 12:52:59.700 I/OpenGLRenderer( 5466): Davey! duration=885ms; Flags=0, FrameTimelineVsyncId=25985, IntendedVsync=216235998116, Vsync=216535998104, InputEventId=-1035903593, HandleInputStart=216545412916, AnimationStart=216545440527, PerformTraversalsStart
+12-25 12:52:59.718 I/Choreographer( 5466): Skipped 50 frames!  The application may be doing too much work on its main thread.
+12-25 12:52:59.737 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:52:59.752 I/OpenGLRenderer( 5466): Davey! duration=1450ms; Flags=0, FrameTimelineVsyncId=26001, IntendedVsync=216552664770, Vsync=217069331416, InputEventId=-176357916, HandleInputStart=217076718044, AnimationStart=217076784007, PerformTraversalsStart
+12-25 12:52:59.774 D/EGL_emulation(  910): app_time_stats: avg=59552.89ms min=59552.89ms max=59552.89ms count=1
+12-25 12:53:00.615 I/Choreographer( 5466): Skipped 47 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:00.628 D/EGL_emulation( 5466): app_time_stats: avg=168.97ms min=22.59ms max=414.45ms count=3
+12-25 12:53:01.060 I/OpenGLRenderer( 5466): Davey! duration=1758ms; Flags=0, FrameTimelineVsyncId=26061, IntendedVsync=217135998080, Vsync=217969331380, InputEventId=-91334121, HandleInputStart=217985813006, AnimationStart=217990170902, PerformTraversalsStart=
+12-25 12:53:01.211 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:53:01.627 I/OpenGLRenderer( 5466): Davey! duration=1341ms; Flags=0, FrameTimelineVsyncId=26156, IntendedVsync=218085998042, Vsync=218869331344, InputEventId=-493807717, HandleInputStart=218882772023, AnimationStart=218886157125, PerformTraversalsStart
+12-25 12:53:01.628 D/EGL_emulation( 5466): app_time_stats: avg=71.38ms min=35.13ms max=107.62ms count=2
+12-25 12:53:02.104 I/OpenGLRenderer( 5466): Davey! duration=1039ms; Flags=0, FrameTimelineVsyncId=26223, IntendedVsync=218902664676, Vsync=219335997992, InputEventId=-579489213, HandleInputStart=219337865402, AnimationStart=219337896650, PerformTraversalsStart
+12-25 12:53:02.370 I/Choreographer( 5466): Skipped 42 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:02.411 I/Gralloc4( 6711): mapper 4.x is not supported
+12-25 12:53:02.486 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:53:02.856 I/OpenGLRenderer( 5466): Davey! duration=1314ms; Flags=0, FrameTimelineVsyncId=26240, IntendedVsync=219352664658, Vsync=219785997974, InputEventId=0, HandleInputStart=219813827944, AnimationStart=219813832082, PerformTraversalsStart=21985958
+12-25 12:53:02.879 D/EGL_emulation( 5466): app_time_stats: avg=268.01ms min=21.05ms max=735.36ms count=3
+12-25 12:53:03.275 I/OpenGLRenderer( 5466): Davey! duration=745ms; Flags=0, FrameTimelineVsyncId=26259, IntendedVsync=219835997972, Vsync=219919331302, InputEventId=0, HandleInputStart=219921160378, AnimationStart=219921163915, PerformTraversalsStart=220016499
+12-25 12:53:03.345 I/OpenGLRenderer( 5466): Davey! duration=1288ms; Flags=0, FrameTimelineVsyncId=26269, IntendedVsync=219935997968, Vsync=220635997940, InputEventId=0, HandleInputStart=220659246744, AnimationStart=220659250932, PerformTraversalsStart=22074187
+12-25 12:53:03.488 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:53:03.723 I/OpenGLRenderer( 5466): Davey! duration=1004ms; Flags=0, FrameTimelineVsyncId=26307, IntendedVsync=220685997938, Vsync=221135997920, InputEventId=0, HandleInputStart=221144571555, AnimationStart=221144575693, PerformTraversalsStart=22118645
+12-25 12:53:04.182 D/EGL_emulation( 5466): app_time_stats: avg=302.29ms min=61.67ms max=450.50ms count=3
+12-25 12:53:04.608 I/OpenGLRenderer( 5466): Davey! duration=1288ms; Flags=0, FrameTimelineVsyncId=26324, IntendedVsync=221152664586, Vsync=221535997904, InputEventId=0, HandleInputStart=221549774089, AnimationStart=221549777175, PerformTraversalsStart=22162647
+12-25 12:53:04.615 I/Choreographer( 5466): Skipped 51 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:04.662 I/OpenGLRenderer( 5466): Davey! duration=1181ms; Flags=0, FrameTimelineVsyncId=26340, IntendedVsync=221552664570, Vsync=221702664564, InputEventId=0, HandleInputStart=221729138755, AnimationStart=221729144316, PerformTraversalsStart=22177374
+12-25 12:53:04.830 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:53:05.524 I/OpenGLRenderer( 5466): Davey! duration=798ms; Flags=0, FrameTimelineVsyncId=26363, IntendedVsync=221735997896, Vsync=221985997886, InputEventId=0, HandleInputStart=222002820622, AnimationStart=222002823077, PerformTraversalsStart=222039107
+12-25 12:53:05.528 I/Choreographer( 5466): Skipped 45 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:05.560 I/OpenGLRenderer( 5466): Davey! duration=1802ms; Flags=0, FrameTimelineVsyncId=26394, IntendedVsync=222019331218, Vsync=222869331184, InputEventId=0, HandleInputStart=222888309551, AnimationStart=222888312827, PerformTraversalsStart=22293637
+12-25 12:53:05.560 D/EGL_emulation( 5466): app_time_stats: avg=168.25ms min=35.38ms max=415.51ms count=3
+12-25 12:53:05.658 D/OomAdjuster(  521): Not killing cached processes
+12-25 12:53:06.436 I/OpenGLRenderer( 5466): Davey! duration=730ms; Flags=0, FrameTimelineVsyncId=26437, IntendedVsync=222902664516, Vsync=223019331178, InputEventId=0, HandleInputStart=223023759221, AnimationStart=223023762206, PerformTraversalsStart=223046547
+12-25 12:53:06.458 I/Choreographer( 5466): Skipped 49 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:06.482 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:53:06.851 I/OpenGLRenderer( 5466): Davey! duration=1696ms; Flags=0, FrameTimelineVsyncId=26459, IntendedVsync=223035997844, Vsync=223785997814, InputEventId=0, HandleInputStart=223795172325, AnimationStart=223795175581, PerformTraversalsStart=22383587
+12-25 12:53:06.933 D/EGL_emulation( 5466): app_time_stats: avg=193.56ms min=24.58ms max=476.37ms count=3
+12-25 12:53:07.356 I/OpenGLRenderer( 5466): Davey! duration=1335ms; Flags=0, FrameTimelineVsyncId=26507, IntendedVsync=223902664476, Vsync=224719331110, InputEventId=-832299189, HandleInputStart=224724819585, AnimationStart=224724899894, PerformTraversalsStart
+12-25 12:53:07.668 I/Choreographer( 5466): Skipped 42 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:07.689 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:53:07.817 I/OpenGLRenderer( 5466): Davey! duration=1321ms; Flags=0, FrameTimelineVsyncId=26562, IntendedVsync=224735997776, Vsync=225119331094, InputEventId=-1053912430, HandleInputStart=225122951841, AnimationStart=225124574166, PerformTraversalsStar
+12-25 12:53:08.275 D/EGL_emulation( 5466): app_time_stats: avg=447.22ms min=167.79ms max=731.18ms count=3
+12-25 12:53:08.723 I/OpenGLRenderer( 5466): Davey! duration=1614ms; Flags=0, FrameTimelineVsyncId=26617, IntendedVsync=225219331090, Vsync=225919331062, InputEventId=-624141015, HandleInputStart=225935043168, AnimationStart=225939516190, PerformTraversalsStart
+12-25 12:53:08.812 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:53:09.171 I/OpenGLRenderer( 5466): Davey! duration=1164ms; Flags=0, FrameTimelineVsyncId=26664, IntendedVsync=225952664394, Vsync=226102664388, InputEventId=-324464724, HandleInputStart=226107856347, AnimationStart=226107941867, PerformTraversalsStart
+12-25 12:53:09.656 I/OpenGLRenderer( 5466): Davey! duration=1390ms; Flags=0, FrameTimelineVsyncId=26694, IntendedVsync=226119331054, Vsync=226535997704, InputEventId=-581399004, HandleInputStart=226545929338, AnimationStart=226548575493, PerformTraversalsStart
+12-25 12:53:09.656 D/EGL_emulation( 5466): app_time_stats: avg=460.38ms min=444.42ms max=484.38ms count=3
+12-25 12:53:10.484 I/OpenGLRenderer( 5466): Davey! duration=1471ms; Flags=0, FrameTimelineVsyncId=26746, IntendedVsync=226552664370, Vsync=226985997686, InputEventId=-208968481, HandleInputStart=227012502390, AnimationStart=227014171673, PerformTraversalsStart
+12-25 12:53:10.497 I/Choreographer( 5466): Skipped 49 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:10.538 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:53:10.558 I/OpenGLRenderer( 5466): Davey! duration=1337ms; Flags=0, FrameTimelineVsyncId=26793, IntendedVsync=227019331018, Vsync=227435997668, InputEventId=-176410473, HandleInputStart=227447159972, AnimationStart=227448768181, PerformTraversalsStart
+12-25 12:53:10.864 D/OomAdjuster(  521): Not killing cached processes
+12-25 12:53:10.968 D/EGL_emulation( 5466): app_time_stats: avg=315.25ms min=61.35ms max=462.69ms count=3
+12-25 12:53:11.424 I/OpenGLRenderer( 5466): Davey! duration=1052ms; Flags=0, FrameTimelineVsyncId=26847, IntendedVsync=227452664334, Vsync=227919330982, InputEventId=-1009496987, HandleInputStart=227934837571, AnimationStart=227934868648, PerformTraversalsStar
+12-25 12:53:11.432 I/Choreographer( 5466): Skipped 42 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:11.504 D/EGL_emulation(  910): app_time_stats: avg=5647.64ms min=406.94ms max=10888.34ms count=2
+12-25 12:53:11.511 I/OpenGLRenderer( 5466): Davey! duration=1800ms; Flags=0, FrameTimelineVsyncId=26890, IntendedVsync=227935997648, Vsync=228752664282, InputEventId=-844047915, HandleInputStart=228763511069, AnimationStart=228763514075, PerformTraversalsStart
+12-25 12:53:11.690 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:53:11.973 I/OpenGLRenderer( 5466): Davey! duration=826ms; Flags=0, FrameTimelineVsyncId=26933, IntendedVsync=228769330948, Vsync=228952664274, InputEventId=-214127458, HandleInputStart=228969711215, AnimationStart=228973472449, PerformTraversalsStart=
+12-25 12:53:11.995 D/EGL_emulation( 5466): app_time_stats: avg=285.30ms min=81.87ms max=488.72ms count=2
+12-25 12:53:12.546 I/OpenGLRenderer( 5466): Davey! duration=1759ms; Flags=0, FrameTimelineVsyncId=26979, IntendedVsync=228985997606, Vsync=229685997578, InputEventId=-384482558, HandleInputStart=229699254275, AnimationStart=229700828752, PerformTraversalsStart
+12-25 12:53:12.556 I/Choreographer( 5466): Skipped 31 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:13.037 D/EGL_emulation( 5466): app_time_stats: avg=520.98ms min=497.91ms max=544.04ms count=2
+12-25 12:53:13.037 I/OpenGLRenderer( 5466): Davey! duration=1389ms; Flags=0, FrameTimelineVsyncId=27017, IntendedVsync=229702664244, Vsync=229835997572, InputEventId=-5147037, HandleInputStart=229852107634, AnimationStart=229852131518, PerformTraversalsStart=2
+12-25 12:53:13.107 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:53:13.979 I/OpenGLRenderer( 5466): Davey! duration=1609ms; Flags=0, FrameTimelineVsyncId=27049, IntendedVsync=229869330904, Vsync=230269330888, InputEventId=-599293075, HandleInputStart=230291517157, AnimationStart=230291614378, PerformTraversalsStart
+12-25 12:53:13.982 I/Choreographer( 5466): Skipped 54 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:14.488 I/OpenGLRenderer( 5466): Davey! duration=1701ms; Flags=0, FrameTimelineVsyncId=27082, IntendedVsync=230302664220, Vsync=230819330866, InputEventId=-59507612, HandleInputStart=230822102295, AnimationStart=230828777023, PerformTraversalsStart=
+12-25 12:53:14.525 D/EGL_emulation( 5466): app_time_stats: avg=194.29ms min=35.80ms max=510.39ms count=3
+12-25 12:53:14.532 I/OpenGLRenderer( 5466): Davey! duration=1202ms; Flags=0, FrameTimelineVsyncId=27133, IntendedVsync=230835997532, Vsync=231302664180, InputEventId=-365546463, HandleInputStart=231321363656, AnimationStart=231323060600, PerformTraversalsStart
+12-25 12:53:14.664 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:53:15.562 I/OpenGLRenderer( 5466): Davey! duration=1621ms; Flags=0, FrameTimelineVsyncId=27190, IntendedVsync=231335997512, Vsync=232235997476, InputEventId=-96446554, HandleInputStart=232248942423, AnimationStart=232253330587, PerformTraversalsStart=
+12-25 12:53:15.581 I/Choreographer( 5466): Skipped 54 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:15.590 D/EGL_emulation( 5466): app_time_stats: avg=279.74ms min=25.54ms max=533.94ms count=2
+12-25 12:53:15.594 I/OpenGLRenderer( 5466): Davey! duration=1583ms; Flags=0, FrameTimelineVsyncId=27243, IntendedVsync=232269330808, Vsync=232752664122, InputEventId=-74376769, HandleInputStart=232764647391, AnimationStart=232764672257, PerformTraversalsStart=
+12-25 12:53:16.128 D/OomAdjuster(  521): Not killing cached processes
+12-25 12:53:16.141 I/OpenGLRenderer( 5466): Davey! duration=783ms; Flags=0, FrameTimelineVsyncId=27260, IntendedVsync=232769330788, Vsync=232919330782, InputEventId=-347913593, HandleInputStart=232920239925, AnimationStart=232920299235, PerformTraversalsStart=
+12-25 12:53:16.193 I/Choreographer( 5466): Skipped 30 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:16.503 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:53:16.723 D/EGL_emulation( 5466): app_time_stats: avg=564.84ms min=548.02ms max=581.67ms count=2
+12-25 12:53:16.723 I/OpenGLRenderer( 5466): Davey! duration=2050ms; Flags=0, FrameTimelineVsyncId=27298, IntendedVsync=232935997448, Vsync=233835997412, InputEventId=-533824959, HandleInputStart=233848556823, AnimationStart=233850065748, PerformTraversalsStart
+12-25 12:53:16.747 I/Choreographer( 5466): Skipped 31 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:17.265 I/OpenGLRenderer( 5466): Davey! duration=1394ms; Flags=0, FrameTimelineVsyncId=27361, IntendedVsync=233869330744, Vsync=233919330742, InputEventId=-391826663, HandleInputStart=233934770711, AnimationStart=233937501774, PerformTraversalsStart
+12-25 12:53:17.317 I/Choreographer( 5466): Skipped 32 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:17.774 D/EGL_emulation( 5466): app_time_stats: avg=525.48ms min=504.65ms max=546.32ms count=2
+12-25 12:53:17.776 I/OpenGLRenderer( 5466): Davey! duration=1847ms; Flags=0, FrameTimelineVsyncId=27387, IntendedVsync=233952664074, Vsync=234452664054, InputEventId=-193258893, HandleInputStart=234471311417, AnimationStart=234472966844, PerformTraversalsStart
+12-25 12:53:17.837 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:53:18.273 I/OpenGLRenderer( 5466): Davey! duration=1726ms; Flags=0, FrameTimelineVsyncId=27440, IntendedVsync=234485997386, Vsync=235002664032, InputEventId=-692243238, HandleInputStart=235020655385, AnimationStart=235020691582, PerformTraversalsStart
+12-25 12:53:18.818 D/EGL_emulation( 5466): app_time_stats: avg=521.05ms min=520.65ms max=521.46ms count=2
+12-25 12:53:19.282 I/OpenGLRenderer( 5466): Davey! duration=1703ms; Flags=0, FrameTimelineVsyncId=27487, IntendedVsync=235035997364, Vsync=235569330676, InputEventId=-858324126, HandleInputStart=235601870011, AnimationStart=235604512459, PerformTraversalsStart
+12-25 12:53:19.296 I/Choreographer( 5466): Skipped 58 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:19.318 I/OpenGLRenderer( 5466): Davey! duration=1538ms; Flags=0, FrameTimelineVsyncId=27556, IntendedVsync=235619330674, Vsync=236035997324, InputEventId=-344325441, HandleInputStart=236052008624, AnimationStart=236053511696, PerformTraversalsStart
+12-25 12:53:19.501 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:53:19.866 D/EGL_emulation( 5466): app_time_stats: avg=287.18ms min=26.30ms max=548.07ms count=2
+12-25 12:53:20.401 I/OpenGLRenderer( 5466): Davey! duration=1077ms; Flags=0, FrameTimelineVsyncId=27611, IntendedVsync=236069330656, Vsync=236552663970, InputEventId=-800337836, HandleInputStart=236566780713, AnimationStart=236568112578, PerformTraversalsStart
+12-25 12:53:20.401 I/OpenGLRenderer( 5466): Davey! duration=2066ms; Flags=0, FrameTimelineVsyncId=27662, IntendedVsync=236585997302, Vsync=237552663930, InputEventId=-1005990607, HandleInputStart=237565216544, AnimationStart=237565245489, PerformTraversalsStar
+12-25 12:53:20.428 I/Choreographer( 5466): Skipped 32 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:21.002 D/EGL_emulation( 5466): app_time_stats: avg=567.67ms min=558.11ms max=577.22ms count=2
+12-25 12:53:21.572 I/OpenGLRenderer( 5466): Davey! duration=1314ms; Flags=0, FrameTimelineVsyncId=27708, IntendedVsync=237569330596, Vsync=237635997260, InputEventId=0, HandleInputStart=237639847334, AnimationStart=237639849597, PerformTraversalsStart=23770664
+12-25 12:53:21.579 I/Choreographer( 5466): Skipped 67 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:21.583 I/Gralloc4( 6829): mapper 4.x is not supported
+12-25 12:53:21.668 D/EGL_emulation(  910): app_time_stats: avg=10139.01ms min=10139.01ms max=10139.01ms count=1
+12-25 12:53:21.671 D/OomAdjuster(  521): Not killing cached processes
+12-25 12:53:21.699 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:53:21.747 I/OpenGLRenderer( 5466): Davey! duration=1699ms; Flags=0, FrameTimelineVsyncId=27720, IntendedVsync=237652663926, Vsync=238135997240, InputEventId=0, HandleInputStart=238141945896, AnimationStart=238141949673, PerformTraversalsStart=23815875
+12-25 12:53:22.388 I/OpenGLRenderer( 5466): Davey! duration=1446ms; Flags=0, FrameTimelineVsyncId=27762, IntendedVsync=238152663906, Vsync=238685997218, InputEventId=0, HandleInputStart=238709603079, AnimationStart=238709607948, PerformTraversalsStart=23876046
+12-25 12:53:22.395 D/EGL_emulation( 5466): app_time_stats: avg=409.76ms min=173.07ms max=646.45ms count=2
+12-25 12:53:22.399 I/Choreographer( 5466): Skipped 37 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:22.991 I/OpenGLRenderer( 5466): Davey! duration=2488ms; Flags=0, FrameTimelineVsyncId=27808, IntendedVsync=238719330550, Vsync=239835997172, InputEventId=0, HandleInputStart=239850718723, AnimationStart=239850722209, PerformTraversalsStart=23992368
+12-25 12:53:22.994 I/Choreographer( 5466): Skipped 33 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:23.047 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:53:23.610 D/EGL_emulation( 5466): app_time_stats: avg=607.28ms min=595.50ms max=619.05ms count=2
+12-25 12:53:23.615 I/OpenGLRenderer( 5466): Davey! duration=1479ms; Flags=0, FrameTimelineVsyncId=27878, IntendedVsync=239885997170, Vsync=240019330498, InputEventId=0, HandleInputStart=240029251065, AnimationStart=240029254591, PerformTraversalsStart=24007318
+12-25 12:53:23.618 I/Choreographer( 5466): Skipped 33 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:24.197 I/OpenGLRenderer( 5466): Davey! duration=1928ms; Flags=0, FrameTimelineVsyncId=27895, IntendedVsync=240035997164, Vsync=240652663806, InputEventId=0, HandleInputStart=240669306686, AnimationStart=240669310503, PerformTraversalsStart=24071578
+12-25 12:53:24.238 I/Choreographer( 5466): Skipped 36 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:24.778 I/OpenGLRenderer( 5466): Davey! duration=1733ms; Flags=0, FrameTimelineVsyncId=27947, IntendedVsync=240702663804, Vsync=241252663782, InputEventId=0, HandleInputStart=241267105028, AnimationStart=241267108675, PerformTraversalsStart=24128610
+12-25 12:53:24.779 I/Gralloc4( 6855): mapper 4.x is not supported
+12-25 12:53:24.789 D/EGL_emulation( 5466): app_time_stats: avg=586.99ms min=566.75ms max=607.23ms count=2
+12-25 12:53:24.801 I/Choreographer( 5466): Skipped 32 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:25.079 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:53:25.304 I/OpenGLRenderer( 5466): Davey! duration=1659ms; Flags=0, FrameTimelineVsyncId=27997, IntendedVsync=241319330446, Vsync=241869330424, InputEventId=0, HandleInputStart=241885692501, AnimationStart=241885695096, PerformTraversalsStart=24189966
+12-25 12:53:25.859 D/EGL_emulation( 5466): app_time_stats: avg=534.81ms min=516.14ms max=553.47ms count=2
+12-25 12:53:25.865 I/OpenGLRenderer( 5466): Davey! duration=1742ms; Flags=0, FrameTimelineVsyncId=28046, IntendedVsync=241902663756, Vsync=242502663732, InputEventId=-660328065, HandleInputStart=242509341300, AnimationStart=242509344485, PerformTraversalsStart
+12-25 12:53:25.884 I/Choreographer( 5466): Skipped 32 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:26.836 D/OomAdjuster(  521): Not killing cached processes
+12-25 12:53:26.856 I/OpenGLRenderer( 5466): Davey! duration=1890ms; Flags=0, FrameTimelineVsyncId=28095, IntendedVsync=242519330398, Vsync=243052663710, InputEventId=-956209783, HandleInputStart=243090761131, AnimationStart=243121871008, PerformTraversalsStart
+12-25 12:53:26.869 I/Choreographer( 5466): Skipped 57 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:26.884 D/EGL_emulation( 5466): app_time_stats: avg=265.09ms min=24.96ms max=505.21ms count=2
+12-25 12:53:26.950 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:53:27.287 I/keystore2(  157): system/security/keystore2/src/watchdog.rs:319 - Watchdog thread idle -> terminating. Have a great day.
+12-25 12:53:27.397 I/OpenGLRenderer( 5466): Davey! duration=1524ms; Flags=0, FrameTimelineVsyncId=28157, IntendedVsync=243135997040, Vsync=243569330356, InputEventId=-912939142, HandleInputStart=243582932718, AnimationStart=243585956948, PerformTraversalsStart
+12-25 12:53:27.407 I/Choreographer( 5466): Skipped 31 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:27.453 I/OpenGLRenderer( 5466): Davey! duration=1212ms; Flags=0, FrameTimelineVsyncId=28211, IntendedVsync=243602663688, Vsync=244135997000, InputEventId=0, HandleInputStart=244151289386, AnimationStart=244151321826, PerformTraversalsStart=24422072
+12-25 12:53:28.020 I/OpenGLRenderer( 5466): Davey! duration=1745ms; Flags=0, FrameTimelineVsyncId=28259, IntendedVsync=244169330332, Vsync=245119330294, InputEventId=0, HandleInputStart=245149549411, AnimationStart=245149553609, PerformTraversalsStart=24519824
+12-25 12:53:28.021 D/EGL_emulation( 5466): app_time_stats: avg=312.16ms min=59.25ms max=565.08ms count=2
+12-25 12:53:28.071 I/Choreographer( 5466): Skipped 34 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:28.147 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:53:28.246 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 12:53:28.247 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [com.google.android.as, com.google.android.as.oss]
+12-25 12:53:28.248 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 12:53:28.248 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 12:53:28.249 I/PackageWatchdog(  521): Saving observer state to file
+12-25 12:53:28.255 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 12:53:28.258 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 12:53:28.259 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 12:53:28.260 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 12:53:28.352 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 12:53:28.352 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 12:53:28.355 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android]
+12-25 12:53:28.355 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 12:53:28.355 I/PackageWatchdog(  521): Saving observer state to file
+12-25 12:53:28.373 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 12:53:28.380 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 12:53:28.380 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 12:53:28.381 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 12:53:28.408 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 12:53:28.408 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android, com.google.android.permissioncontroller, com.android.settings, com.android.systemui]
+12-25 12:53:28.408 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 12:53:28.408 I/PackageWatchdog(  521): Not pruning observers, elapsed time: 0ms
+12-25 12:53:28.408 I/PackageWatchdog(  521): Saving observer state to file
+12-25 12:53:28.423 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 12:53:28.433 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 12:53:28.434 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 12:53:28.434 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 12:53:28.500 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 12:53:28.501 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android, com.google.android.apps.nexuslauncher, com.android.systemui]
+12-25 12:53:28.501 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 12:53:28.502 I/PackageWatchdog(  521): Saving observer state to file
+12-25 12:53:28.502 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 12:53:28.523 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 12:53:28.523 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 12:53:28.524 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 12:53:28.524 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 12:53:28.592 I/OpenGLRenderer( 5466): Davey! duration=1688ms; Flags=0, FrameTimelineVsyncId=28304, IntendedVsync=245152663626, Vsync=245669330272, InputEventId=0, HandleInputStart=245694111041, AnimationStart=245694115108, PerformTraversalsStart=24571237
+12-25 12:53:28.606 I/Choreographer( 5466): Skipped 30 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:29.207 I/OpenGLRenderer( 5466): Davey! duration=1326ms; Flags=0, FrameTimelineVsyncId=28320, IntendedVsync=245702663604, Vsync=245752663602, InputEventId=0, HandleInputStart=245764659536, AnimationStart=245764661910, PerformTraversalsStart=24580483
+12-25 12:53:29.211 D/EGL_emulation( 5466): app_time_stats: avg=590.25ms min=570.36ms max=610.15ms count=2
+12-25 12:53:29.218 I/Choreographer( 5466): Skipped 34 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:29.770 I/Gralloc4( 6877): mapper 4.x is not supported
+12-25 12:53:29.788 I/OpenGLRenderer( 5466): Davey! duration=1872ms; Flags=0, FrameTimelineVsyncId=28330, IntendedVsync=245769330268, Vsync=246335996912, InputEventId=0, HandleInputStart=246362368615, AnimationStart=246362372352, PerformTraversalsStart=24641734
+12-25 12:53:29.794 I/Choreographer( 5466): Skipped 33 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:29.815 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:53:30.293 D/EGL_emulation(  910): app_time_stats: avg=8624.90ms min=8624.90ms max=8624.90ms count=1
+12-25 12:53:30.335 I/OpenGLRenderer( 5466): Davey! duration=1653ms; Flags=0, FrameTimelineVsyncId=28378, IntendedVsync=246369330244, Vsync=246869330224, InputEventId=-685507208, HandleInputStart=246880511018, AnimationStart=246880514404, PerformTraversalsStart
+12-25 12:53:30.337 D/EGL_emulation( 5466): app_time_stats: avg=563.04ms min=549.69ms max=576.38ms count=2
+12-25 12:53:30.352 I/Choreographer( 5466): Skipped 32 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:30.979 I/OpenGLRenderer( 5466): Davey! duration=1696ms; Flags=0, FrameTimelineVsyncId=28438, IntendedVsync=246902663556, Vsync=247469330200, InputEventId=0, HandleInputStart=247491390817, AnimationStart=247491395014, PerformTraversalsStart=24751253
+12-25 12:53:31.294 I/Choreographer( 5466): Skipped 55 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:31.425 D/EGL_emulation( 5466): app_time_stats: avg=543.70ms min=136.02ms max=951.39ms count=2
+12-25 12:53:31.432 I/OpenGLRenderer( 5466): Davey! duration=1670ms; Flags=0, FrameTimelineVsyncId=28486, IntendedVsync=247502663532, Vsync=248052663510, InputEventId=0, HandleInputStart=248060821717, AnimationStart=248060824422, PerformTraversalsStart=24808129
+12-25 12:53:31.477 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:53:31.853 D/OomAdjuster(  521): Not killing cached processes
+12-25 12:53:31.943 I/OpenGLRenderer( 5466): Davey! duration=1507ms; Flags=0, FrameTimelineVsyncId=28539, IntendedVsync=248069330176, Vsync=248602663488, InputEventId=0, HandleInputStart=248625283119, AnimationStart=248625287458, PerformTraversalsStart=24878834
+12-25 12:53:32.633 D/EGL_emulation( 5466): app_time_stats: avg=596.77ms min=525.84ms max=667.69ms count=2
+12-25 12:53:33.187 I/OpenGLRenderer( 5466): Davey! duration=2187ms; Flags=0, FrameTimelineVsyncId=28585, IntendedVsync=248635996820, Vsync=249552663450, InputEventId=0, HandleInputStart=249563942614, AnimationStart=249563945188, PerformTraversalsStart=24960001
+12-25 12:53:33.191 I/Choreographer( 5466): Skipped 72 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:33.261 I/OpenGLRenderer( 5466): Davey! duration=1575ms; Flags=0, FrameTimelineVsyncId=28629, IntendedVsync=249585996782, Vsync=249702663444, InputEventId=0, HandleInputStart=249718946009, AnimationStart=249718948694, PerformTraversalsStart=24978313
+12-25 12:53:33.385 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:53:33.777 I/Gralloc4( 6882): mapper 4.x is not supported
+12-25 12:53:33.801 I/OpenGLRenderer( 5466): Davey! duration=1144ms; Flags=0, FrameTimelineVsyncId=28652, IntendedVsync=249735996776, Vsync=250219330090, InputEventId=0, HandleInputStart=250236339495, AnimationStart=250236342641, PerformTraversalsStart=25024807
+12-25 12:53:33.803 D/EGL_emulation( 5466): app_time_stats: avg=307.71ms min=74.99ms max=540.42ms count=2
+12-25 12:53:33.810 I/Choreographer( 5466): Skipped 31 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:34.349 I/OpenGLRenderer( 5466): Davey! duration=2295ms; Flags=0, FrameTimelineVsyncId=28696, IntendedVsync=250252663422, Vsync=251452663374, InputEventId=0, HandleInputStart=251460202665, AnimationStart=251460206693, PerformTraversalsStart=25149076
+12-25 12:53:34.718 I/Choreographer( 5466): Skipped 53 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:34.878 I/OpenGLRenderer( 5466): Davey! duration=1265ms; Flags=0, FrameTimelineVsyncId=28751, IntendedVsync=251469330040, Vsync=251535996704, InputEventId=0, HandleInputStart=251542907789, AnimationStart=251542910865, PerformTraversalsStart=25165033
+12-25 12:53:34.884 D/EGL_emulation( 5466): app_time_stats: avg=539.86ms min=170.08ms max=909.63ms count=2
+12-25 12:53:34.919 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:53:35.444 I/OpenGLRenderer( 5466): Davey! duration=1358ms; Flags=0, FrameTimelineVsyncId=28761, IntendedVsync=251552663370, Vsync=252069330016, InputEventId=0, HandleInputStart=252079359748, AnimationStart=252079362834, PerformTraversalsStart=25210870
+12-25 12:53:35.451 I/Choreographer( 5466): Skipped 31 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:36.016 D/EGL_emulation( 5466): app_time_stats: avg=564.48ms min=557.64ms max=571.33ms count=2
+12-25 12:53:36.546 I/OpenGLRenderer( 5466): Davey! duration=2137ms; Flags=0, FrameTimelineVsyncId=28805, IntendedVsync=252085996682, Vsync=252969329980, InputEventId=0, HandleInputStart=252984354072, AnimationStart=252984356477, PerformTraversalsStart=25304107
+12-25 12:53:36.551 I/Choreographer( 5466): Skipped 64 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:36.576 I/OpenGLRenderer( 5466): Davey! duration=1325ms; Flags=0, FrameTimelineVsyncId=28852, IntendedVsync=253019329978, Vsync=253152663306, InputEventId=0, HandleInputStart=253168571408, AnimationStart=253168574785, PerformTraversalsStart=25318806
+12-25 12:53:36.675 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:53:37.205 I/Gralloc4( 6887): mapper 4.x is not supported
+12-25 12:53:37.213 I/OpenGLRenderer( 5466): Davey! duration=1388ms; Flags=0, FrameTimelineVsyncId=28876, IntendedVsync=253185996638, Vsync=253702663284, InputEventId=0, HandleInputStart=253728090916, AnimationStart=253728094753, PerformTraversalsStart=25379625
+12-25 12:53:37.215 D/EGL_emulation( 5466): app_time_stats: avg=333.88ms min=50.90ms max=616.87ms count=2
+12-25 12:53:37.218 I/Choreographer( 5466): Skipped 33 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:37.748 I/OpenGLRenderer( 5466): Davey! duration=2249ms; Flags=0, FrameTimelineVsyncId=28923, IntendedVsync=253735996616, Vsync=254802663240, InputEventId=0, HandleInputStart=254817514189, AnimationStart=254817517805, PerformTraversalsStart=25484992
+12-25 12:53:37.756 I/Choreographer( 5466): Skipped 32 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:38.270 D/EGL_emulation( 5466): app_time_stats: avg=527.18ms min=517.85ms max=536.52ms count=2
+12-25 12:53:38.803 I/OpenGLRenderer( 5466): Davey! duration=1161ms; Flags=0, FrameTimelineVsyncId=28972, IntendedVsync=254819329906, Vsync=254885996570, InputEventId=0, HandleInputStart=254901059299, AnimationStart=254901062004, PerformTraversalsStart=25491767
+12-25 12:53:38.817 I/Choreographer( 5466): Skipped 62 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:38.843 I/OpenGLRenderer( 5466): Davey! duration=1729ms; Flags=0, FrameTimelineVsyncId=28984, IntendedVsync=254919329902, Vsync=255469329880, InputEventId=0, HandleInputStart=255485043382, AnimationStart=255485046067, PerformTraversalsStart=25553908
+12-25 12:53:38.880 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:53:38.923 D/OomAdjuster(  521): Not killing cached processes
+12-25 12:53:39.466 D/EGL_emulation( 5466): app_time_stats: avg=325.53ms min=31.81ms max=619.25ms count=2
+12-25 12:53:39.467 I/OpenGLRenderer( 5466): Davey! duration=1191ms; Flags=0, FrameTimelineVsyncId=29030, IntendedVsync=255485996546, Vsync=256019329858, InputEventId=0, HandleInputStart=256025595667, AnimationStart=256025598202, PerformTraversalsStart=25603607
+12-25 12:53:39.474 I/Choreographer( 5466): Skipped 31 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:39.987 I/OpenGLRenderer( 5466): Davey! duration=2196ms; Flags=0, FrameTimelineVsyncId=29076, IntendedVsync=256035996524, Vsync=257069329816, InputEventId=0, HandleInputStart=257092479016, AnimationStart=257092482492, PerformTraversalsStart=25713414
+12-25 12:53:40.006 I/Choreographer( 5466): Skipped 31 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:40.087 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:53:40.580 D/EGL_emulation( 5466): app_time_stats: avg=556.46ms min=536.03ms max=576.90ms count=2
+12-25 12:53:41.127 I/OpenGLRenderer( 5466): Davey! duration=1313ms; Flags=0, FrameTimelineVsyncId=29123, IntendedVsync=257102663148, Vsync=257202663144, InputEventId=0, HandleInputStart=257217878180, AnimationStart=257217880945, PerformTraversalsStart=25723900
+12-25 12:53:41.133 I/Choreographer( 5466): Skipped 65 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:41.187 I/OpenGLRenderer( 5466): Davey! duration=1748ms; Flags=0, FrameTimelineVsyncId=29144, IntendedVsync=257219329810, Vsync=257735996456, InputEventId=0, HandleInputStart=257740476632, AnimationStart=257740479899, PerformTraversalsStart=25776245
+12-25 12:53:41.773 I/Gralloc4( 6891): mapper 4.x is not supported
+12-25 12:53:41.798 I/OpenGLRenderer( 5466): Davey! duration=1368ms; Flags=0, FrameTimelineVsyncId=29188, IntendedVsync=257752663122, Vsync=258269329768, InputEventId=0, HandleInputStart=258289356040, AnimationStart=258289360077, PerformTraversalsStart=25836182
+12-25 12:53:41.800 D/EGL_emulation( 5466): app_time_stats: avg=336.73ms min=58.42ms max=615.04ms count=2
+12-25 12:53:41.812 I/Choreographer( 5466): Skipped 30 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:41.905 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:53:42.356 I/OpenGLRenderer( 5466): Davey! duration=2304ms; Flags=0, FrameTimelineVsyncId=29233, IntendedVsync=258302663100, Vsync=259385996390, InputEventId=0, HandleInputStart=259418608027, AnimationStart=259418612765, PerformTraversalsStart=25950615
+12-25 12:53:42.362 I/Choreographer( 5466): Skipped 32 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:42.930 I/OpenGLRenderer( 5466): Davey! duration=1347ms; Flags=0, FrameTimelineVsyncId=29283, IntendedVsync=259435996388, Vsync=259535996384, InputEventId=0, HandleInputStart=259555561684, AnimationStart=259555564750, PerformTraversalsStart=25957793
+12-25 12:53:42.969 D/EGL_emulation( 5466): app_time_stats: avg=584.11ms min=555.82ms max=612.40ms count=2
+12-25 12:53:42.973 I/Choreographer( 5466): Skipped 36 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:43.520 I/OpenGLRenderer( 5466): Davey! duration=1764ms; Flags=0, FrameTimelineVsyncId=29305, IntendedVsync=259569329716, Vsync=260069329696, InputEventId=0, HandleInputStart=260078472827, AnimationStart=260078475883, PerformTraversalsStart=26014512
+12-25 12:53:43.528 I/Choreographer( 5466): Skipped 32 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:43.589 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:53:43.931 D/OomAdjuster(  521): Not killing cached processes
+12-25 12:53:44.041 I/OpenGLRenderer( 5466): Davey! duration=1799ms; Flags=0, FrameTimelineVsyncId=29348, IntendedVsync=260085996362, Vsync=260619329674, InputEventId=0, HandleInputStart=260631207102, AnimationStart=260631209948, PerformTraversalsStart=26069919
+12-25 12:53:44.041 D/EGL_emulation( 5466): app_time_stats: avg=536.24ms min=516.53ms max=555.95ms count=2
+12-25 12:53:44.045 I/Choreographer( 5466): Skipped 30 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:44.640 I/OpenGLRenderer( 5466): Davey! duration=1904ms; Flags=0, FrameTimelineVsyncId=29395, IntendedVsync=260635996340, Vsync=261235996316, InputEventId=0, HandleInputStart=261239415489, AnimationStart=261239418535, PerformTraversalsStart=26132728
+12-25 12:53:44.656 I/Choreographer( 5466): Skipped 36 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:45.178 I/OpenGLRenderer( 5466): Davey! duration=1852ms; Flags=0, FrameTimelineVsyncId=29444, IntendedVsync=261252662982, Vsync=261785996294, InputEventId=0, HandleInputStart=261794497150, AnimationStart=261794499825, PerformTraversalsStart=26185336
+12-25 12:53:45.222 D/EGL_emulation( 5466): app_time_stats: avg=590.09ms min=578.54ms max=601.64ms count=2
+12-25 12:53:45.228 I/Choreographer( 5466): Skipped 33 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:45.300 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:53:45.778 I/OpenGLRenderer( 5466): Davey! duration=1769ms; Flags=0, FrameTimelineVsyncId=29489, IntendedVsync=261802662960, Vsync=262302662940, InputEventId=0, HandleInputStart=262316230447, AnimationStart=262316235717, PerformTraversalsStart=26244352
+12-25 12:53:45.804 I/Choreographer( 5466): Skipped 33 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:46.138 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 12:53:46.138 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [com.google.android.as, com.google.android.as.oss]
+12-25 12:53:46.138 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 12:53:46.138 I/PackageWatchdog(  521): Not pruning observers, elapsed time: 0ms
+12-25 12:53:46.138 I/PackageWatchdog(  521): Saving observer state to file
+12-25 12:53:46.145 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 12:53:46.185 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 12:53:46.185 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 12:53:46.186 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 12:53:46.338 I/Gralloc4( 6943): mapper 4.x is not supported
+12-25 12:53:46.351 I/OpenGLRenderer( 5466): Davey! duration=1830ms; Flags=0, FrameTimelineVsyncId=29534, IntendedVsync=262319329606, Vsync=262919329582, InputEventId=0, HandleInputStart=262933198038, AnimationStart=262933202376, PerformTraversalsStart=26300767
+12-25 12:53:46.353 D/EGL_emulation( 5466): app_time_stats: avg=565.41ms min=561.30ms max=569.51ms count=2
+12-25 12:53:46.356 I/Choreographer( 5466): Skipped 30 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:46.579 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 12:53:46.579 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android]
+12-25 12:53:46.579 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 12:53:46.579 I/PackageWatchdog(  521): Not pruning observers, elapsed time: 0ms
+12-25 12:53:46.579 I/PackageWatchdog(  521): Saving observer state to file
+12-25 12:53:46.594 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 12:53:46.618 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 12:53:46.618 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 12:53:46.619 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 12:53:46.872 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 12:53:46.876 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android]
+12-25 12:53:46.876 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 12:53:46.876 I/PackageWatchdog(  521): Saving observer state to file
+12-25 12:53:46.877 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 12:53:46.878 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 12:53:46.880 I/OpenGLRenderer( 5466): Davey! duration=1664ms; Flags=0, FrameTimelineVsyncId=29583, IntendedVsync=262935996248, Vsync=263485996226, InputEventId=0, HandleInputStart=263498650121, AnimationStart=263498653788, PerformTraversalsStart=26352843
+12-25 12:53:46.887 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 12:53:46.888 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 12:53:46.894 I/Choreographer( 5466): Skipped 31 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:46.895 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 12:53:46.969 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:53:47.229 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 12:53:47.229 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android]
+12-25 12:53:47.229 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 12:53:47.229 I/PackageWatchdog(  521): Not pruning observers, elapsed time: 0ms
+12-25 12:53:47.229 I/PackageWatchdog(  521): Saving observer state to file
+12-25 12:53:47.235 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 12:53:47.247 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 12:53:47.247 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 12:53:47.248 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 12:53:47.413 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 12:53:47.413 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android]
+12-25 12:53:47.413 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 12:53:47.413 I/PackageWatchdog(  521): Not pruning observers, elapsed time: 0ms
+12-25 12:53:47.413 I/PackageWatchdog(  521): Saving observer state to file
+12-25 12:53:47.418 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 12:53:47.426 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 12:53:47.426 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 12:53:47.451 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 12:53:47.457 I/OpenGLRenderer( 5466): Davey! duration=1741ms; Flags=0, FrameTimelineVsyncId=29629, IntendedVsync=263519329558, Vsync=264069329536, InputEventId=0, HandleInputStart=264097234650, AnimationStart=264097238697, PerformTraversalsStart=26415347
+12-25 12:53:47.461 D/EGL_emulation( 5466): app_time_stats: avg=554.20ms min=532.21ms max=576.20ms count=2
+12-25 12:53:47.466 I/Choreographer( 5466): Skipped 32 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:48.490 I/OpenGLRenderer( 5466): Davey! duration=1734ms; Flags=0, FrameTimelineVsyncId=29676, IntendedVsync=264119329534, Vsync=264619329514, InputEventId=0, HandleInputStart=264626939726, AnimationStart=264626942501, PerformTraversalsStart=26466151
+12-25 12:53:48.493 I/Choreographer( 5466): Skipped 60 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:48.549 I/OpenGLRenderer( 5466): Davey! duration=1716ms; Flags=0, FrameTimelineVsyncId=29718, IntendedVsync=264635996180, Vsync=265152662826, InputEventId=0, HandleInputStart=265169060814, AnimationStart=265169064792, PerformTraversalsStart=26524738
+12-25 12:53:48.550 D/EGL_emulation( 5466): app_time_stats: avg=307.24ms min=59.15ms max=555.32ms count=2
+12-25 12:53:48.632 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:53:48.743 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 12:53:48.743 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android]
+12-25 12:53:48.743 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 12:53:48.743 I/PackageWatchdog(  521): Not pruning observers, elapsed time: 0ms
+12-25 12:53:48.743 I/PackageWatchdog(  521): Saving observer state to file
+12-25 12:53:48.788 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 12:53:48.808 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 12:53:48.808 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 12:53:48.816 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 12:53:48.894 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 12:53:48.894 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android]
+12-25 12:53:48.894 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 12:53:48.894 I/PackageWatchdog(  521): Not pruning observers, elapsed time: 0ms
+12-25 12:53:48.894 I/PackageWatchdog(  521): Saving observer state to file
+12-25 12:53:48.916 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 12:53:48.928 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 12:53:48.928 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android]
+12-25 12:53:48.928 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 12:53:48.928 I/PackageWatchdog(  521): Not pruning observers, elapsed time: 0ms
+12-25 12:53:48.928 I/PackageWatchdog(  521): Saving observer state to file
+12-25 12:53:48.932 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 12:53:48.932 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 12:53:48.932 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 12:53:48.933 D/OomAdjuster(  521): Not killing cached processes
+12-25 12:53:49.072 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 12:53:49.072 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android]
+12-25 12:53:49.072 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 12:53:49.072 I/PackageWatchdog(  521): Not pruning observers, elapsed time: 0ms
+12-25 12:53:49.072 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 12:53:49.074 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 12:53:49.074 I/PackageWatchdog(  521): Saving observer state to file
+12-25 12:53:49.129 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 12:53:49.510 I/OpenGLRenderer( 5466): Davey! duration=1159ms; Flags=0, FrameTimelineVsyncId=29763, IntendedVsync=265185996158, Vsync=265719329470, InputEventId=0, HandleInputStart=265733596228, AnimationStart=265733599003, PerformTraversalsStart=26576992
+12-25 12:53:49.516 I/Choreographer( 5466): Skipped 54 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:49.532 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 12:53:49.535 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 12:53:50.007 I/OpenGLRenderer( 5466): Davey! duration=2045ms; Flags=0, FrameTimelineVsyncId=29809, IntendedVsync=265752662802, Vsync=266752662762, InputEventId=0, HandleInputStart=266769154325, AnimationStart=266769156570, PerformTraversalsStart=26681543
+12-25 12:53:50.032 D/EGL_emulation( 5466): app_time_stats: avg=180.71ms min=17.56ms max=502.17ms count=3
+12-25 12:53:50.560 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:53:50.576 I/OpenGLRenderer( 5466): Davey! duration=1463ms; Flags=0, FrameTimelineVsyncId=29868, IntendedVsync=266869329424, Vsync=267769329388, InputEventId=0, HandleInputStart=267791542325, AnimationStart=267791546081, PerformTraversalsStart=26780652
+12-25 12:53:50.792 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 12:53:50.792 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android]
+12-25 12:53:50.792 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 12:53:50.792 I/PackageWatchdog(  521): Not pruning observers, elapsed time: 0ms
+12-25 12:53:50.792 I/PackageWatchdog(  521): Saving observer state to file
+12-25 12:53:50.810 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 12:53:50.819 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 12:53:50.819 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 12:53:50.831 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 12:53:51.106 D/EGL_emulation( 5466): app_time_stats: avg=303.26ms min=77.92ms max=528.61ms count=2
+12-25 12:53:51.107 I/OpenGLRenderer( 5466): Davey! duration=1133ms; Flags=0, FrameTimelineVsyncId=29912, IntendedVsync=267802662720, Vsync=268285996034, InputEventId=0, HandleInputStart=268300322627, AnimationStart=268300326425, PerformTraversalsStart=26832032
+12-25 12:53:51.113 I/Choreographer( 5466): Skipped 31 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:51.691 I/keystore2(  157): system/security/keystore2/src/watchdog.rs:319 - Watchdog thread idle -> terminating. Have a great day.
+12-25 12:53:52.085 I/OpenGLRenderer( 5466): Davey! duration=1542ms; Flags=0, FrameTimelineVsyncId=29929, IntendedVsync=268302662700, Vsync=268769329348, InputEventId=0, HandleInputStart=268780029112, AnimationStart=268780032568, PerformTraversalsStart=26879933
+12-25 12:53:52.093 I/Choreographer( 5466): Skipped 58 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:52.152 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:53:52.157 I/OpenGLRenderer( 5466): Davey! duration=1124ms; Flags=0, FrameTimelineVsyncId=29945, IntendedVsync=268785996014, Vsync=268835996012, InputEventId=0, HandleInputStart=268851205728, AnimationStart=268851208193, PerformTraversalsStart=26887709
+12-25 12:53:52.159 D/EGL_emulation( 5466): app_time_stats: avg=286.08ms min=74.69ms max=497.47ms count=2
+12-25 12:53:52.663 I/Gralloc4( 6950): mapper 4.x is not supported
+12-25 12:53:52.695 I/OpenGLRenderer( 5466): Davey! duration=1103ms; Flags=0, FrameTimelineVsyncId=29953, IntendedVsync=268852662678, Vsync=269369329324, InputEventId=0, HandleInputStart=269380019723, AnimationStart=269380022267, PerformTraversalsStart=26939084
+12-25 12:53:52.700 I/Choreographer( 5466): Skipped 31 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:53.181 D/EGL_emulation( 5466): app_time_stats: avg=510.45ms min=483.82ms max=537.09ms count=2
+12-25 12:53:53.641 I/OpenGLRenderer( 5466): Davey! duration=2046ms; Flags=0, FrameTimelineVsyncId=29999, IntendedVsync=269385995990, Vsync=270352662618, InputEventId=0, HandleInputStart=270366330973, AnimationStart=270366334629, PerformTraversalsStart=27039227
+12-25 12:53:53.648 I/Choreographer( 5466): Skipped 52 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:53.668 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:53:54.129 I/OpenGLRenderer( 5466): Davey! duration=1038ms; Flags=0, FrameTimelineVsyncId=30045, IntendedVsync=270385995950, Vsync=270419329282, InputEventId=0, HandleInputStart=270428871454, AnimationStart=270428873769, PerformTraversalsStart=27043902
+12-25 12:53:54.168 D/OomAdjuster(  521): Not killing cached processes
+12-25 12:53:54.186 I/OpenGLRenderer( 5466): Davey! duration=1207ms; Flags=0, FrameTimelineVsyncId=30053, IntendedVsync=270435995948, Vsync=270952662594, InputEventId=0, HandleInputStart=270981496245, AnimationStart=270981513698, PerformTraversalsStart=27108696
+12-25 12:53:54.187 D/EGL_emulation( 5466): app_time_stats: avg=40.33ms min=24.04ms max=56.62ms count=2
+12-25 12:53:54.781 I/OpenGLRenderer( 5466): Davey! duration=1546ms; Flags=0, FrameTimelineVsyncId=30100, IntendedVsync=271035995924, Vsync=271902662556, InputEventId=0, HandleInputStart=271921456135, AnimationStart=271921459000, PerformTraversalsStart=27194204
+12-25 12:53:54.787 I/Choreographer( 5466): Skipped 31 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:55.284 D/EGL_emulation( 5466): app_time_stats: avg=548.29ms min=500.02ms max=596.57ms count=2
+12-25 12:53:55.740 I/OpenGLRenderer( 5466): Davey! duration=1605ms; Flags=0, FrameTimelineVsyncId=30142, IntendedVsync=271935995888, Vsync=272385995870, InputEventId=0, HandleInputStart=272401524724, AnimationStart=272401527258, PerformTraversalsStart=27243074
+12-25 12:53:55.747 I/Choreographer( 5466): Skipped 56 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:55.766 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:53:55.783 I/OpenGLRenderer( 5466): Davey! duration=1131ms; Flags=0, FrameTimelineVsyncId=30159, IntendedVsync=272452662534, Vsync=272519329198, InputEventId=0, HandleInputStart=272535413031, AnimationStart=272535415266, PerformTraversalsStart=27255905
+12-25 12:53:56.364 I/OpenGLRenderer( 5466): Davey! duration=1156ms; Flags=0, FrameTimelineVsyncId=30171, IntendedVsync=272535995864, Vsync=273052662510, InputEventId=0, HandleInputStart=273054214220, AnimationStart=273054217136, PerformTraversalsStart=27306616
+12-25 12:53:56.366 D/EGL_emulation( 5466): app_time_stats: avg=312.68ms min=134.63ms max=490.73ms count=2
+12-25 12:53:57.300 I/OpenGLRenderer( 5466): Davey! duration=1642ms; Flags=0, FrameTimelineVsyncId=30216, IntendedVsync=273069329176, Vsync=274002662472, InputEventId=0, HandleInputStart=274028644443, AnimationStart=274028647559, PerformTraversalsStart=27408199
+12-25 12:53:57.305 I/Choreographer( 5466): Skipped 55 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:57.317 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:53:57.331 I/OpenGLRenderer( 5466): Davey! duration=1504ms; Flags=0, FrameTimelineVsyncId=30262, IntendedVsync=274035995804, Vsync=274485995786, InputEventId=0, HandleInputStart=274499911438, AnimationStart=274499914343, PerformTraversalsStart=27452303
+12-25 12:53:57.845 I/OpenGLRenderer( 5466): Davey! duration=700ms; Flags=0, FrameTimelineVsyncId=30277, IntendedVsync=274502662452, Vsync=274635995780, InputEventId=0, HandleInputStart=274638921768, AnimationStart=274638924614, PerformTraversalsStart=274654591
+12-25 12:53:57.848 D/EGL_emulation( 5466): app_time_stats: avg=336.69ms min=48.41ms max=498.63ms count=3
+12-25 12:53:58.367 I/Gralloc4( 6960): mapper 4.x is not supported
+12-25 12:53:58.395 I/OpenGLRenderer( 5466): Davey! duration=1957ms; Flags=0, FrameTimelineVsyncId=30299, IntendedVsync=274652662446, Vsync=275569329076, InputEventId=0, HandleInputStart=275574981895, AnimationStart=275574984780, PerformTraversalsStart=27560776
+12-25 12:53:58.423 I/Choreographer( 5466): Skipped 33 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:58.466 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:53:58.914 I/OpenGLRenderer( 5466): Davey! duration=1146ms; Flags=0, FrameTimelineVsyncId=30342, IntendedVsync=275585995742, Vsync=275619329074, InputEventId=0, HandleInputStart=275631943956, AnimationStart=275631946721, PerformTraversalsStart=27565534
+12-25 12:53:58.916 D/EGL_emulation( 5466): app_time_stats: avg=533.84ms min=517.84ms max=549.85ms count=2
+12-25 12:53:59.432 D/OomAdjuster(  521): Not killing cached processes
+12-25 12:53:59.932 I/OpenGLRenderer( 5466): Davey! duration=1643ms; Flags=0, FrameTimelineVsyncId=30351, IntendedVsync=275635995740, Vsync=276119329054, InputEventId=0, HandleInputStart=276120931478, AnimationStart=276120934523, PerformTraversalsStart=27617503
+12-25 12:53:59.954 I/Choreographer( 5466): Skipped 61 frames!  The application may be doing too much work on its main thread.
+12-25 12:53:59.984 D/EGL_emulation( 5466): app_time_stats: avg=301.52ms min=52.25ms max=550.79ms count=2
+12-25 12:53:59.989 I/OpenGLRenderer( 5466): Davey! duration=1711ms; Flags=0, FrameTimelineVsyncId=30394, IntendedVsync=276135995720, Vsync=276685995698, InputEventId=0, HandleInputStart=276693325692, AnimationStart=276693329889, PerformTraversalsStart=27672301
+12-25 12:54:00.036 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:54:00.524 D/EGL_emulation(  910): app_time_stats: avg=30231.26ms min=30231.26ms max=30231.26ms count=1
+12-25 12:54:00.936 I/OpenGLRenderer( 5466): Davey! duration=1121ms; Flags=0, FrameTimelineVsyncId=30440, IntendedVsync=276702662364, Vsync=277169329012, InputEventId=0, HandleInputStart=277186346137, AnimationStart=277186349013, PerformTraversalsStart=27720454
+12-25 12:54:00.945 I/Choreographer( 5466): Skipped 54 frames!  The application may be doing too much work on its main thread.
+12-25 12:54:01.069 I/OpenGLRenderer( 5466): Davey! duration=2099ms; Flags=0, FrameTimelineVsyncId=30483, IntendedVsync=277202662344, Vsync=278219328970, InputEventId=0, HandleInputStart=278223822041, AnimationStart=278223825728, PerformTraversalsStart=27825787
+12-25 12:54:01.072 D/EGL_emulation( 5466): app_time_stats: avg=543.82ms min=131.39ms max=956.25ms count=2
+12-25 12:54:01.662 I/OpenGLRenderer( 5466): Davey! duration=780ms; Flags=0, FrameTimelineVsyncId=30532, IntendedVsync=278235995636, Vsync=278269328968, InputEventId=0, HandleInputStart=278285183484, AnimationStart=278285186350, PerformTraversalsStart=278301835
+12-25 12:54:01.670 I/Choreographer( 5466): Skipped 35 frames!  The application may be doing too much work on its main thread.
+12-25 12:54:01.700 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:54:02.143 I/OpenGLRenderer( 5466): Davey! duration=2037ms; Flags=0, FrameTimelineVsyncId=30564, IntendedVsync=278302662300, Vsync=279202662264, InputEventId=0, HandleInputStart=279211887214, AnimationStart=279211890070, PerformTraversalsStart=27923683
+12-25 12:54:02.145 D/EGL_emulation( 5466): app_time_stats: avg=536.44ms min=481.54ms max=591.34ms count=2
+12-25 12:54:02.651 I/OpenGLRenderer( 5466): Davey! duration=1108ms; Flags=0, FrameTimelineVsyncId=30609, IntendedVsync=279219328930, Vsync=279335995592, InputEventId=0, HandleInputStart=279345990804, AnimationStart=279345993569, PerformTraversalsStart=27935777
+12-25 12:54:03.571 I/OpenGLRenderer( 5466): Davey! duration=1564ms; Flags=0, FrameTimelineVsyncId=30629, IntendedVsync=279352662258, Vsync=279935995568, InputEventId=0, HandleInputStart=279937134734, AnimationStart=279937137871, PerformTraversalsStart=27994876
+12-25 12:54:03.585 I/Choreographer( 5466): Skipped 54 frames!  The application may be doing too much work on its main thread.
+12-25 12:54:03.596 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:54:03.626 I/OpenGLRenderer( 5466): Davey! duration=1454ms; Flags=0, FrameTimelineVsyncId=30678, IntendedVsync=279952662234, Vsync=280402662216, InputEventId=0, HandleInputStart=280419203894, AnimationStart=280419206549, PerformTraversalsStart=28045271
+12-25 12:54:03.627 D/EGL_emulation( 5466): app_time_stats: avg=338.06ms min=56.26ms max=507.45ms count=3
+12-25 12:54:04.519 I/OpenGLRenderer( 5466): Davey! duration=1021ms; Flags=0, FrameTimelineVsyncId=30720, IntendedVsync=280435995548, Vsync=280919328862, InputEventId=0, HandleInputStart=280923336362, AnimationStart=280923339057, PerformTraversalsStart=28093600
+12-25 12:54:04.529 I/Choreographer( 5466): Skipped 52 frames!  The application may be doing too much work on its main thread.
+12-25 12:54:04.569 I/OpenGLRenderer( 5466): Davey! duration=1867ms; Flags=0, FrameTimelineVsyncId=30762, IntendedVsync=280935995528, Vsync=281835995492, InputEventId=0, HandleInputStart=281851802585, AnimationStart=281851806031, PerformTraversalsStart=28188355
+12-25 12:54:04.593 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:54:05.096 I/Gralloc4( 6964): mapper 4.x is not supported
+12-25 12:54:05.150 D/EGL_emulation( 5466): app_time_stats: avg=361.64ms min=51.08ms max=577.88ms count=3
+12-25 12:54:05.172 I/Choreographer( 5466): Skipped 35 frames!  The application may be doing too much work on its main thread.
+12-25 12:54:05.682 I/OpenGLRenderer( 5466): Davey! duration=1969ms; Flags=0, FrameTimelineVsyncId=30813, IntendedVsync=281919328822, Vsync=282785995454, InputEventId=0, HandleInputStart=282797717940, AnimationStart=282797720776, PerformTraversalsStart=28280928
+12-25 12:54:05.691 I/Choreographer( 5466): Skipped 30 frames!  The application may be doing too much work on its main thread.
+12-25 12:54:05.967 D/OomAdjuster(  521): Not killing cached processes
+12-25 12:54:06.182 D/EGL_emulation( 5466): app_time_stats: avg=515.80ms min=497.57ms max=534.03ms count=2
+12-25 12:54:06.641 I/OpenGLRenderer( 5466): Davey! duration=1125ms; Flags=0, FrameTimelineVsyncId=30855, IntendedVsync=282802662120, Vsync=282835995452, InputEventId=0, HandleInputStart=282840835974, AnimationStart=282840838498, PerformTraversalsStart=28286526
+12-25 12:54:06.667 I/Choreographer( 5466): Skipped 57 frames!  The application may be doing too much work on its main thread.
+12-25 12:54:06.764 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:54:07.134 I/OpenGLRenderer( 5466): Davey! duration=1654ms; Flags=0, FrameTimelineVsyncId=30863, IntendedVsync=282852662118, Vsync=283435995428, InputEventId=0, HandleInputStart=283438614898, AnimationStart=283438618204, PerformTraversalsStart=28348300
+12-25 12:54:07.645 I/OpenGLRenderer( 5466): Davey! duration=1070ms; Flags=0, FrameTimelineVsyncId=30910, IntendedVsync=283452662094, Vsync=283952662074, InputEventId=0, HandleInputStart=283962574839, AnimationStart=283962579137, PerformTraversalsStart=28398105
+12-25 12:54:07.671 I/Choreographer( 5466): Skipped 31 frames!  The application may be doing too much work on its main thread.
+12-25 12:54:07.700 I/OpenGLRenderer( 5466): Davey! duration=1551ms; Flags=0, FrameTimelineVsyncId=30953, IntendedVsync=283969328740, Vsync=284919328702, InputEventId=0, HandleInputStart=284934577739, AnimationStart=284934633773, PerformTraversalsStart=28496963
+12-25 12:54:07.700 D/EGL_emulation( 5466): app_time_stats: avg=33.73ms min=21.54ms max=52.93ms count=3
+12-25 12:54:07.778 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:54:08.762 I/OpenGLRenderer( 5466): Davey! duration=1102ms; Flags=0, FrameTimelineVsyncId=30999, IntendedVsync=284935995368, Vsync=285402662016, InputEventId=0, HandleInputStart=285411464624, AnimationStart=285411467619, PerformTraversalsStart=28544257
+12-25 12:54:08.770 I/Choreographer( 5466): Skipped 61 frames!  The application may be doing too much work on its main thread.
+12-25 12:54:08.820 D/EGL_emulation( 5466): app_time_stats: avg=295.72ms min=56.83ms max=534.62ms count=2
+12-25 12:54:08.821 I/OpenGLRenderer( 5466): Davey! duration=1633ms; Flags=0, FrameTimelineVsyncId=31016, IntendedVsync=285419328682, Vsync=285935995328, InputEventId=0, HandleInputStart=285941314076, AnimationStart=285941318184, PerformTraversalsStart=28598164
+12-25 12:54:09.085 D/AndroidRuntime( 6970): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 12:54:09.102 I/AndroidRuntime( 6970): Using default boot image
+12-25 12:54:09.103 I/AndroidRuntime( 6970): Leaving lock profiling enabled
+12-25 12:54:09.234 D/nativeloader( 6970): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-25 12:54:09.282 D/AndroidRuntime( 6970): Calling main entry com.android.commands.uiautomator.Launcher
+12-25 12:54:09.451 I/Choreographer( 5466): Skipped 35 frames!  The application may be doing too much work on its main thread.
+12-25 12:54:09.458 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:54:09.963 I/OpenGLRenderer( 5466): Davey! duration=2158ms; Flags=0, FrameTimelineVsyncId=31045, IntendedVsync=286019328658, Vsync=287035995284, InputEventId=0, HandleInputStart=287038921773, AnimationStart=287038925229, PerformTraversalsStart=28706664
+12-25 12:54:09.963 D/EGL_emulation( 5466): app_time_stats: avg=571.84ms min=515.34ms max=628.34ms count=2
+12-25 12:54:10.434 D/AndroidRuntime( 6970): Shutting down VM
+12-25 12:54:10.456 I/OpenGLRenderer( 5466): Davey! duration=1083ms; Flags=0, FrameTimelineVsyncId=31091, IntendedVsync=287052661950, Vsync=287102661948, InputEventId=0, HandleInputStart=287104518506, AnimationStart=287104521071, PerformTraversalsStart=28712466
+12-25 12:54:10.529 I/Choreographer( 5466): Skipped 32 frames!  The application may be doing too much work on its main thread.
+12-25 12:54:10.991 D/OomAdjuster(  521): Not killing cached processes
+12-25 12:54:11.001 D/EGL_emulation( 5466): app_time_stats: avg=518.77ms min=498.86ms max=538.68ms count=2
+12-25 12:54:11.495 I/OpenGLRenderer( 5466): Davey! duration=1774ms; Flags=0, FrameTimelineVsyncId=31101, IntendedVsync=287119328614, Vsync=287702661924, InputEventId=0, HandleInputStart=287717919183, AnimationStart=287717921858, PerformTraversalsStart=28776825
+12-25 12:54:11.506 I/Choreographer( 5466): Skipped 58 frames!  The application may be doing too much work on its main thread.
+12-25 12:54:11.549 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 12:54:11.559 I/OpenGLRenderer( 5466): Davey! duration=1562ms; Flags=0, FrameTimelineVsyncId=31164, IntendedVsync=287735995256, Vsync=288219328570, InputEventId=0, HandleInputStart=288236813010, AnimationStart=288236816056, PerformTraversalsStart=28825086
+12-25 12:54:12.105 D/EGL_emulation( 5466): app_time_stats: avg=302.02ms min=60.93ms max=543.11ms count=2
+12-25 12:54:12.564 I/OpenGLRenderer( 5466): Davey! duration=1179ms; Flags=0, FrameTimelineVsyncId=31182, IntendedVsync=288252661902, Vsync=288785995214, InputEventId=0, HandleInputStart=288795916408, AnimationStart=288795919774, PerformTraversalsStart=28881004
+12-25 12:54:12.624 I/Choreographer( 5466): Skipped 60 frames!  The application may be doing too much work on its main thread.
+12-25 12:54:12.631 I/OpenGLRenderer( 5466): Davey! duration=2051ms; Flags=0, FrameTimelineVsyncId=31240, IntendedVsync=288802661880, Vsync=289769328508, InputEventId=0, HandleInputStart=289777644852, AnimationStart=289777647897, PerformTraversalsStart=28981676
+12-25 12:54:12.681 I/ittlewitch.gogo( 5466): Method exceeds compiler instruction limit: 33376 in void com.littlewitch.gogo.GameScreenKt$GameScreen$33$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)

@@ -1,0 +1,37 @@
+12-25 12:51:35.104  1490  2803 W NetworkScheduler: java.lang.IllegalArgumentException: Only the following extra parameter types are supported: Integer, Long, Double, String, Boolean, and nested Bundles with the same restrictions.
+12-25 12:51:35.283  1774  2364 E AmbientMusicServiceMana: Caused by: java.lang.IllegalStateException: No underlying SoundTriggerModule available
+12-25 12:51:35.798  1124  2234 D SettingsSliceProvider: java.lang.IllegalStateException: Invalid Slices key from path: wifi_calling
+12-25 12:51:35.953  1547  5362 W PeoplePU: java.lang.IllegalArgumentException: Unknown component: ComponentInfo{com.google.android.syncadapters.contacts/com.google.android.syncadapters.contacts.ContactsSyncAdapterService}
+12-25 12:51:35.986  1547  5362 W PeoplePU: java.lang.IllegalArgumentException: Unknown component: ComponentInfo{com.google.android.syncadapters.contacts/com.google.android.syncadapters.contacts.ContactsSyncAdapterService}
+12-25 12:51:35.988  1547  5362 W PeoplePU: java.lang.IllegalArgumentException: Unknown component: ComponentInfo{com.google.android.syncadapters.contacts/com.google.android.syncadapters.contacts.ProxyGalProvider}
+12-25 12:51:44.275  5674  5674 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 12:51:44.294  5674  5674 I AndroidRuntime: Using default boot image
+12-25 12:51:44.294  5674  5674 I AndroidRuntime: Leaving lock profiling enabled
+12-25 12:51:44.841  5674  5674 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 12:51:53.192  5674  5674 D AndroidRuntime: Shutting down VM
+12-25 12:52:02.278  5830  5830 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 12:52:02.303  5830  5830 I AndroidRuntime: Using default boot image
+12-25 12:52:02.304  5830  5830 I AndroidRuntime: Leaving lock profiling enabled
+12-25 12:52:03.072  5830  5830 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 12:52:04.514  1547  5824 W PeoplePU: java.lang.IllegalArgumentException: Unknown component: ComponentInfo{com.google.android.syncadapters.contacts/com.google.android.syncadapters.contacts.ContactsSyncAdapterService}
+12-25 12:52:04.514  1547  5824 W PeoplePU: java.lang.IllegalArgumentException: Unknown component: ComponentInfo{com.google.android.syncadapters.contacts/com.google.android.syncadapters.contacts.ContactsSyncAdapterService}
+12-25 12:52:04.514  1547  5824 W PeoplePU: java.lang.IllegalArgumentException: Unknown component: ComponentInfo{com.google.android.syncadapters.contacts/com.google.android.syncadapters.contacts.ProxyGalProvider}
+12-25 12:52:06.918  5830  5830 D AndroidRuntime: Shutting down VM
+12-25 12:52:08.762  5919  5919 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 12:52:08.787  5919  5919 I AndroidRuntime: Using default boot image
+12-25 12:52:08.787  5919  5919 I AndroidRuntime: Leaving lock profiling enabled
+12-25 12:52:09.534  5919  5919 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 12:52:11.872  5919  5919 D AndroidRuntime: Shutting down VM
+12-25 12:52:14.310  1876  2841 E d       : java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.ae.b' on a null object reference in method 'void com.google.android.libraries.
+12-25 12:52:14.516  1876  2841 E d       : java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.ae.b' on a null object reference in method 'void com.google.android.libraries.
+12-25 12:52:39.361  6033  6415 E dlpn    : java.lang.NullPointerException: Attempt to get length of null array
+12-25 12:52:43.069  6073  6384 W PeoplePU: java.lang.IllegalArgumentException: Unknown component: ComponentInfo{com.google.android.syncadapters.contacts/com.google.android.syncadapters.contacts.ProxyGalProvider}
+12-25 12:53:16.828  6033  6775 W NetworkScheduler: java.lang.IllegalArgumentException: Only the following extra parameter types are supported: Integer, Long, Double, String, Boolean, and nested Bundles with the same restrictions.
+12-25 12:53:17.938  6033  6121 W TapAndPay: java.lang.NullPointerException: NfcAdapter is null
+12-25 12:53:43.638  6033  6901 W NetworkScheduler: java.lang.IllegalArgumentException: Only the following extra parameter types are supported: Integer, Long, Double, String, Boolean, and nested Bundles with the same restrictions.
+12-25 12:53:50.166  6033  6892 W TapAndPay: java.lang.NullPointerException: NfcAdapter is null
+12-25 12:54:09.085  6970  6970 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 12:54:09.102  6970  6970 I AndroidRuntime: Using default boot image
+12-25 12:54:09.103  6970  6970 I AndroidRuntime: Leaving lock profiling enabled
+12-25 12:54:09.282  6970  6970 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 12:54:10.434  6970  6970 D AndroidRuntime: Shutting down VM
