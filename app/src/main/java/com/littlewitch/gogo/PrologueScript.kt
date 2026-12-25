@@ -394,9 +394,9 @@ object PrologueScript {
             "Was any of that real?")),  // was "Where are we?", which the answer below doesn't answer (2026-12-25)
         g("Don't worry, you're safe. It's what we call a memorillusion. To put it simply, you were looking at my memories.", "gogo_12"),
         g("What you saw happened a long time ago... I don't remember exactly when. I've lost count of the days.", "gogo_30"),
-        // Raphael's draft line 2, lost in the PR 110 rewrite: the "danger" answers react to it (restored 2026-12-25).
-        g("And like I said, these memorillusions are a side effect of the Red Crystal.", "gogo_30"),
-        PStep.Choice("danger", listOf("Are we in danger?", "\"Red Crystal\" does sound like a bad thing. Should we run?")),
+        // The answers recall the Red Crystal themselves (Raphael 2026-12-25: its only mention was several boxes back).
+        PStep.Choice("danger", listOf("You said the Red Crystal did this. Is it dangerous?",
+            "A crystal that traps you in your own memories? Shouldn't we be running?")),
         g("It can't really hurt me, but we have to make sure you never come into contact with it!", "gogo_27"),
         g("I'm immune... sort of. When I'm really tired, the curse of the Red Crystal still pulls me into these strange dreams.", "gogo_12"),
         // Close-up of the sea-green crystal eye (Raphael 2026-12-20): soft crossfade in, glint, chime, tiny light motes, crossfade back.
