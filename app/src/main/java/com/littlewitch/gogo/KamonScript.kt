@@ -354,7 +354,7 @@ object KamonScript {
         PStep.Sfx(R.raw.kds_mat, 0.6f),
         PStep.Bg("fight_01", fadeMs = 1100, cam = Cam(0.45f, 0.32f, 1.35f), fx = setOf(Fx.DUST)),
         PStep.Loop("tick", R.raw.kds_crackle_loop, 0.35f, 2000),
-        // The calm song (Raphael's "First Encounter (Polished)"): a small fade in, played once, and an 8 s fade out that starts
+        // The calm song (Raphael's "First Encounter (Polished)"): a small fade in, looping without a gap, and an 8 s fade out that starts
         // when she hands over the book, so it is gone before the book is touched.
         PStep.Music(R.raw.kds_mus_files, 0.5f, 1600),
         PStep.Look(Cam(0.52f, 0.52f, 1f), 7000),
@@ -369,7 +369,7 @@ object KamonScript {
         g("I skipped everything else."),
         slow("So this time... we read everything."),
         slow("Well... except the soup."),
-        PStep.Music(R.raw.kds_mus_files, 0.12f, 8000),  // stays on very softly (it replays by itself if she waits at the book); the touch silences it
+        PStep.Music(R.raw.kds_mus_files, 0.12f, 8000),  // stays on very softly (it keeps looping if the player waits at the book); the touch silences it
         g("Here. You take this one."),
         PStep.Stage(null, null),  // her portrait leaves with the calm: from the dragon on, she is in the paintings
         PStep.Look(Cam(0.55f, 0.66f, 1.15f), 1600),
