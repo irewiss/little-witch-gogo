@@ -21,12 +21,14 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.asImageBitmap
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.random.Random
 
@@ -79,11 +81,26 @@ object Clean {
     fun crystalAt(place: Place): Pt = Pt(place.circle.x + place.circleRx * 0.55f, place.circle.y - place.circleRy * 0.1f)
 
     /** The wiped strokes of one place, in painting pixels, and a coarse grid of what is clean. */
-    class Wipe(val place: Place) {
+    /**
+     * [solid]: share of a wipe's radius cut out fully (it fades out to the edge). [counts]: a grid cell counts as clean when its
+     * middle is this share of the radius from a wipe. Gogo's beam uses a firmer edge and a stricter count, so what counts as
+     * clean also looks clean (BeamTune.WIPE_SOLID, WIPE_COUNTS); the finger wipe of the towns keeps 0.55 and 0.95.
+     */
+    class Wipe(val place: Place, val solid: Float = 0.55f, val counts: Float = 0.95f) {
         val cols = 60; val rows = 20
         val clean = BooleanArray(cols * rows)
-        /** x, y, r triples. */
-        val dabs = ArrayList<Float>()
+        /** Nothing wiped yet (the first cleaning's moving pointer shows until the first wipe). */
+        var empty = true
+            private set
+        /**
+         * What has been wiped, as one picture over the whole painting at MASK of its size: each wipe adds a soft round
+         * stamp, and the scene cuts the cover with it in one draw (research 2026-12-25: the old list of wipes was drawn
+         * again every frame and stopped growing at 2,400, so later wipes counted but did not show).
+         */
+        private var mask: android.graphics.Bitmap? = null
+        private var maskCanvas: android.graphics.Canvas? = null
+        private var maskImg: androidx.compose.ui.graphics.ImageBitmap? = null
+        private val maskPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
         /** Bumped on every change, so the scene redraws. */
         val ver = mutableIntStateOf(0)
         var loose = false
@@ -98,18 +115,49 @@ object Clean {
             for (k in 1..steps) {
                 val px = if (lx.isNaN()) x else lx + (x - lx) * k / steps
                 val py = if (ly.isNaN()) y else ly + (y - ly) * k / steps
-                if (dabs.size < 3 * 2400) { dabs += px; dabs += py; dabs += r }
+                stamp(px, py, r)
                 val cw = place.width / cols.toFloat(); val ch = place.height / rows.toFloat()
                 val c0 = ((px - r) / cw).toInt().coerceAtLeast(0); val c1 = ((px + r) / cw).toInt().coerceAtMost(cols - 1)
                 val r0 = ((py - r) / ch).toInt().coerceAtLeast(0); val r1 = ((py + r) / ch).toInt().coerceAtMost(rows - 1)
                 for (j in r0..r1) for (i in c0..c1) {
-                    if (hypot((i + 0.5f) * cw - px, (j + 0.5f) * ch - py) < r * 0.95f && !clean[j * cols + i]) { clean[j * cols + i] = true; fresh++ }
+                    if (hypot((i + 0.5f) * cw - px, (j + 0.5f) * ch - py) < r * counts && !clean[j * cols + i]) { clean[j * cols + i] = true; fresh++ }
                 }
             }
             lx = x; ly = y
             ver.intValue++
             return fresh
         }
+
+        /**
+         * Clears grid cell [k] (row * cols + column) with one wipe over it, not joined to the last one (a patch's ripple,
+         * GogoBeam). Returns 1 if the cell was still dirty.
+         */
+        fun cell(k: Int): Int {
+            val cw = place.width / cols.toFloat(); val ch = place.height / rows.toFloat()
+            val i = k % cols; val j = k / cols
+            stamp((i + 0.5f) * cw, (j + 0.5f) * ch, max(cw, ch) * 1.1f)
+            ver.intValue++
+            if (clean[k]) return 0
+            clean[k] = true
+            return 1
+        }
+
+        /** One soft round stamp into the mask (painting pixels): solid to [solid] of the radius, then fading out. */
+        private fun stamp(x: Float, y: Float, r: Float) {
+            val c = maskCanvas ?: run {
+                val b = android.graphics.Bitmap.createBitmap(max(1, (place.width * MASK).toInt()), max(1, (place.height * MASK).toInt()), android.graphics.Bitmap.Config.ARGB_8888)
+                mask = b; maskImg = b.asImageBitmap()
+                android.graphics.Canvas(b).also { maskCanvas = it }
+            }
+            val mx = x * MASK; val my = y * MASK; val mr = max(1f, r * MASK)
+            maskPaint.shader = android.graphics.RadialGradient(mx, my, mr, intArrayOf(android.graphics.Color.BLACK, android.graphics.Color.BLACK, android.graphics.Color.TRANSPARENT),
+                floatArrayOf(0f, solid, 1f), android.graphics.Shader.TileMode.CLAMP)
+            c.drawCircle(mx, my, mr, maskPaint)
+            empty = false
+        }
+
+        /** The mask picture, or null before the first wipe. */
+        fun maskImage(): androidx.compose.ui.graphics.ImageBitmap? = maskImg
 
         /** Is the grid cell under painting point (x, y) clean? (Outside the painting counts as clean.) */
         fun cleanAt(x: Float, y: Float): Boolean {
@@ -303,15 +351,16 @@ object Clean {
         }
     }
 
-    /** The wiped strokes: soft holes cut out of the dust layer. */
+    /** Size of the wipe mask as a share of the painting (a 4344-pixel-wide place gets a mask 724 pixels wide). */
+    const val MASK = 1f / 6f
+
+    /** The wiped strokes: soft holes cut out of the dust layer, in one draw of the wipe mask. */
     fun DrawScope.drawWipes(layout: SceneLayout, wipe: Wipe) {
-        val d = wipe.dabs
-        var i = 0
-        while (i + 2 < d.size) {
-            val c = layout.pt(Pt(d[i], d[i + 1])); val r = d[i + 2] * layout.scale
-            drawCircle(Brush.radialGradient(0.55f to Color.Black, 1f to Color.Transparent, center = c, radius = r), r, c, blendMode = BlendMode.DstOut)
-            i += 3
-        }
+        val img = wipe.maskImage() ?: return
+        drawImage(img, srcOffset = androidx.compose.ui.unit.IntOffset.Zero, srcSize = androidx.compose.ui.unit.IntSize(img.width, img.height),
+            dstOffset = androidx.compose.ui.unit.IntOffset(layout.dx.roundToInt(), layout.dy.roundToInt()),
+            dstSize = androidx.compose.ui.unit.IntSize((layout.place.width * layout.scale).roundToInt(), (layout.place.height * layout.scale).roundToInt()),
+            blendMode = BlendMode.DstOut, filterQuality = androidx.compose.ui.graphics.FilterQuality.Low)
     }
 
     /**
@@ -391,7 +440,7 @@ object Clean {
  */
 @androidx.compose.runtime.Composable
 fun CleanCard(cover: Cover, frac: Float, loose: Boolean, modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier, word: String = cover.word,
-              beam: Boolean = false, teach: String = "") {
+              beam: Boolean = false, teach: String = "", looseAt: Float = Clean.LOOSE_AT) {
     val shown by androidx.compose.animation.core.animateFloatAsState(frac.coerceIn(0f, 1f), label = "cleanFrac")
     androidx.compose.foundation.layout.Column(modifier
         .background(KitInk, androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
@@ -404,7 +453,7 @@ fun CleanCard(cover: Cover, frac: Float, loose: Boolean, modifier: androidx.comp
             androidx.compose.material3.Text(rich(if (beam) "→ **Hold** your finger where Gogo's **beam** should go." else "→ **Drag** over the place.", Kit.Cream), fontSize = 15.sp)
             // The bar fills toward the moment the crystal comes loose.
             androidx.compose.foundation.Canvas(androidx.compose.ui.Modifier.padding(top = 4.dp).width(180.dp).height(7.dp)) {
-                val k = (shown / Clean.LOOSE_AT).coerceIn(0f, 1f)
+                val k = (shown / looseAt).coerceIn(0f, 1f)
                 drawRoundRect(Color.Black.copy(alpha = 0.45f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2))
                 drawRoundRect(Brush.horizontalGradient(listOf(Color(0xFF39D6C0), Color(0xFFFFD45A))), size = Size(size.width * k, size.height),
                     cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2))

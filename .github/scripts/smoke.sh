@@ -156,9 +156,10 @@ C=$(spot 4344 1448 2172 2607 1031); CX=$((SW * ${C% *} / 1000)); CY=$((SH * ${C#
 K=$(python3 -c "print(max($SW/4344.0, $SH/1448.0))")
 UP=$(python3 -c "print(int(270*$K))"); MID=$(python3 -c "print(int(120*$K))")
 echo "PULL up ${UP}px" >> $OUT/texts.txt
-(A shell "input motionevent DOWN $CX $CY; sleep 0.4; input motionevent MOVE $CX $((CY - MID)); input motionevent MOVE $((CX + 10)) $((CY - UP)); sleep 2.6; input motionevent UP $((CX + 10)) $((CY - UP))" &)
-sleep 0.5; shot b04a-grab 1200; sleep 0.9; shot b04b-drag 1200; sleep 0.7; shot b04c-stay 1200; sleep 0.6; shot b04d-roots 1200
-sleep 0.5; shot b04e-pop 1200; sleep 0.6; shot b04f-pop 1200; sleep 1.0; shot b04g-found 1200; alive b04
+# The emulator draws only a few frames a second and the game clamps each step to 0.05 s, so its clock runs slow: hold 12 s.
+(A shell "input motionevent DOWN $CX $CY; sleep 0.4; input motionevent MOVE $CX $((CY - MID)); input motionevent MOVE $((CX + 10)) $((CY - UP)); sleep 12; input motionevent UP $((CX + 10)) $((CY - UP))" &)
+sleep 1.0; shot b04a-grab 1200; sleep 1.5; shot b04b-drag 1200; sleep 2.0; shot b04c-stay 1200; sleep 2.0; shot b04d-roots 1200
+sleep 2.0; shot b04e-pop 1200; sleep 2.0; shot b04f-pop 1200; sleep 2.0; shot b04g-found 1200; alive b04
 sleep 2.0; shot b05a-home 1000; sleep 3; shot b05b-later 1000; texts b05-later; alive b05
 A shell run-as $PKG cat shared_prefs/gogo_v3.xml > /tmp/save3.xml
 grep -oE '<boolean name="clean_cave"[^>]*>|<string name="log">[^<]{0,400}' /tmp/save3.xml > $OUT/save-after-pull.txt

@@ -19,7 +19,9 @@ object Sfx {
             R.raw.sfx_wake, R.raw.sfx_make, R.raw.sfx_creak,  // wake: circle awake (also fits a level-up); make: item crafted (Raphael, 2026-12-16)
             // Cleaning (Clean.kt): the wipe, the crystal's crackle, and Gogo's beam pulling it out (his sounds from the ash scene).
             // The first two were played but never loaded, so they were silent until 2026-12-25.
-            R.raw.kds_cloth, R.raw.kds_crackle, R.raw.kds_ice, R.raw.kds_shatter, R.raw.kds_dissipate)
+            R.raw.kds_cloth, R.raw.kds_crackle, R.raw.kds_ice, R.raw.kds_shatter, R.raw.kds_dissipate,
+            // A patch of a Kamon place is clean (GogoBeam): his glow tap from the prologue as a rising chime, and the ash scene's sparkle.
+            R.raw.pro_sfx_glow_tap, R.raw.kds_shield_cast)
             .forEach { ids[it] = p.load(ctx.applicationContext, it, 1) }
         pool = p
     }

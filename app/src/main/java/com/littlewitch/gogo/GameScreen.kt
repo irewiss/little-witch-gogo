@@ -157,6 +157,11 @@ private fun frameAt(anim: Anim, ms: Long): Int? {
 }
 
 /** The frame of a looping animation (Gogo's walk after her beam) at [ms] into it. */
+/** The touch points of one pointer event, oldest first: the ones the phone gathered between frames, then the newest. */
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
+private fun touchPoints(c: androidx.compose.ui.input.pointer.PointerInputChange): List<Offset> =
+    c.historical.map { it.position } + c.position
+
 private fun loopFrame(anim: Anim, ms: Long): Int {
     val total = (0 until anim.frames).sumOf { anim.ms(it) }
     return frameAt(anim, if (total > 0) ms % total else 0L) ?: 0
@@ -570,7 +575,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
     // ---- Cleaning by hand (Clean.kt, 2026-12-24): a place's cover is wiped away and the red crystal on its circle
     // pulled out before the circle can wake. Not the Atelier (the tutorial's circle cleans it).
     val cleaning = sceneDef != null && save.tutorial >= Tutorial.DONE && Clean.needed(save, place.id)
-    val wipe = remember(place.id) { Clean.Wipe(place) }
+    val wipe = remember(place.id) { if (Clean.beam(place)) Clean.Wipe(place, BeamTune.WIPE_SOLID, BeamTune.WIPE_COUNTS) else Clean.Wipe(place) }
     val cover = remember(place.id) { Clean.coverOf(place) }
     var pullT by remember(place.id) { mutableFloatStateOf(-1f) }   // when the crystal was tapped (seconds), -1 = not yet
     var wipeT by remember(place.id) { mutableFloatStateOf(0f) }    // the last wipe (seconds)
@@ -958,7 +963,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                         wipeT = t
                         val f = Clean.viewClean(l, wipe)
                         cleanFrac = f
-                        if (!wipe.loose && f >= Clean.LOOSE_AT) { wipe.loose = true; Sfx.play(R.raw.sfx_wake, 0.45f); Haptic.success(hv) }
+                        if (!wipe.loose && f >= BeamTune.LOOSE_AT) { wipe.loose = true; Sfx.play(R.raw.sfx_wake, 0.45f); Haptic.success(hv) }
                     }
                     GogoBeam.Ev.ROOT -> {}
                     GogoBeam.Ev.POP -> popCrystal()
@@ -1023,7 +1028,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             // The beam's hit (GogoBeam.kt): the camera moves in on the crystal as its roots snap, and shakes on the snaps.
             .graphicsLayer {
                 @Suppress("UNUSED_VARIABLE") val frameTick = t
-                val k = size.height / 860f
+                val k = size.height / 620f   // the shake is in ash-scene pixels (its camera shows 620 of height)
                 val shakePx = if (beamPlace) beam.shake * k else 0f
                 val push = if (beamPlace) beam.push else 0f
                 if (push > 0.001f || shakePx > 0f) {
@@ -1048,7 +1053,8 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                             val c = e.changes.firstOrNull { it.id == down.id }
                             e.changes.forEach { it.consume() }  // a second finger does nothing either
                             if (c == null || !c.pressed) break
-                            beam.move(c.position, layoutNow)
+                            // Every touch point since the last event too (research 2026-12-25: a fast stroke leaves no gaps).
+                            touchPoints(c).forEach { beam.move(it, layoutNow) }
                         }
                     } finally { beam.up(layoutNow) }
                 }
@@ -1140,7 +1146,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 drawCrystal(layout, wipe.loose, if (pullT >= 0f) ((t - pullT) / 1.0f).coerceIn(0f, 1f) else 0f, t,
                     tug = if (beamPlace && beam.pulling) Offset(beam.tugX * layout.scale, beam.tugY * layout.scale) else Offset.Zero,
                     ring = !(beamPlace && (beam.pulling || pullT >= 0f)), wob = if (beamPlace) beam.wob else 0f)
-                if (cleaning && !wipe.loose && pullT < 0f && ((Clean.firstTime(save) && wipe.dabs.isEmpty()) || t - wipeT > 7f)) drawGuide(layout, t)
+                if (cleaning && !wipe.loose && pullT < 0f && ((Clean.firstTime(save) && wipe.empty) || t - wipeT > 7f)) drawGuide(layout, t)
             }
             // Gogo's beam over everything in the scene, from her hands; the pull lesson's pointer; the white flash of the pop.
             if (beamPlace) {
@@ -1311,7 +1317,8 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         val cardA by animateFloatAsState(if (beamPlace && beam.busy && beam.teach.isEmpty()) 0.3f else 1f, tween(250), label = "cleanCardA")
         if (cleaning && pullT < 0f && free && !puzzleOn && !decorate && !cardOn && !casting && !revealing)
             CleanCard(cover, cleanFrac, wipe.loose, Modifier.align(Alignment.TopCenter).safe().padding(start = 250.dp, end = 50.dp, top = belowPlaque)
-                .graphicsLayer { alpha = cardA }, word = Clean.word(place, cover), beam = beamPlace, teach = beam.teach)
+                .graphicsLayer { alpha = cardA }, word = Clean.word(place, cover), beam = beamPlace, teach = beam.teach,
+                looseAt = if (beamPlace) BeamTune.LOOSE_AT else Clean.LOOSE_AT)
         if (chipOn) {
             val mult = if (save.isDayOne()) World.DAY_ONE_MULT else 1L
             val rate = if (save.studyEqual) World.POINTS_PER_STUDY_MIN_EQUAL else World.POINTS_PER_STUDY_MIN

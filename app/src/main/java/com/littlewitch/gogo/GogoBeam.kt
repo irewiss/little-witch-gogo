@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.withTransform
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -34,28 +35,56 @@ import kotlin.random.Random
  *
  * Sizes are shares of the view's height in painting pixels (the painting fills the screen's height), so they hold on
  * any phone. Most values come from the ash scene (Kamon under the ash, assets/ash/js/game.js), which Raphael played and
- * liked; there they are pixels of a view about 860 pixels high, given here in brackets.
+ * liked; its camera shows 620 pixels of height, so an ash size of 80 is 80 / 620 = 0.129 here (walking distances there
+ * are scaled by 620 / 860 first, so those are given as ash / 860). The cleaning research of 2026-12-25 (project files
+ * cleaning-feel/sharp-cleaning-spec.md) set the rest: a bigger beam, the tip on the finger, light on the first frame,
+ * patches that finish with light, a chime and a tap, the crystal loose at 85 %, haptic ticks with a rate cap.
  */
 object BeamTune {
     // ---- The light
-    /** Radius of the cleaning circle where the light lands (ash, first power: 80). */
-    const val RADIUS = 0.10f
-    /** Width of the beam itself (ash: 18). */
-    const val WIDTH = 0.021f
-    /** How much the tip trembles (ash: 5). */
-    const val WOBBLE = 0.006f
-    /** How fast the tip catches up with a moving finger, per second: higher is tighter, lower sweeps more. */
-    const val TIP_FOLLOW = 24f
-    /** Seconds for the light to grow when the finger goes down, and to fade when it is gone (ash: 0.13, 0.09). */
-    const val POWER_UP = 0.13f
+    /** Radius of the cleaning circle where the light lands (ash, first powers: 80 and 125 of 620; research: 0.13 to 0.20). */
+    const val RADIUS = 0.15f
+    /** Width of the beam itself (ash: 18 of 620). */
+    const val WIDTH = 0.029f
+    /** How much the tip trembles (ash: 5 of 620). */
+    const val WOBBLE = 0.008f
+    /** How fast the tip catches up with the finger, per second (research: the tip is the finger; 120 or more). */
+    const val TIP_FOLLOW = 140f
+    /** The light's strength the moment the finger lands (research: 60 % or more on the first frame), then seconds to full. */
+    const val POWER_START = 0.6f
+    const val POWER_UP = 0.08f
+    /** Seconds for the light to fade when the finger is gone (ash: 0.09). */
     const val POWER_DOWN = 0.09f
     /** Seconds the light stays on its spot after the finger lifts (research 2026-12-24, ash: 0.45). */
     const val LINGER = 0.45f
-    /** A new wipe only once the tip has moved this share of the radius (keeps the list of wipes short). */
+    /** A new wipe only once the tip has moved this share of the radius (the wipes in between fill the gap). */
     const val MIN_STEP = 0.25f
-    /** A light buzz each time the beam has cleaned this many cells of the place's 60 x 20 grid (ash: buzz(5) every 170 ash cells). */
+    /** The wipe's edge: cut out fully to this share of the radius; a grid cell counts as clean within WIPE_COUNTS (see Clean.Wipe). */
+    const val WIPE_SOLID = 0.72f
+    const val WIPE_COUNTS = 0.82f
+    /** A haptic tick each time the beam has cleaned this many cells of the place's 60 x 20 grid (ash: one every 170 ash cells, the same area). */
     const val BUZZ_CELLS = 3
-    const val BUZZ_MS = 5L
+    /** Research: ticks of 12 to 20 ms, at most 6 to 8 a second, half as strong after 10 in a row, never a continuous buzz. */
+    const val BUZZ_MS = 14L
+    const val BUZZ_GAP = 0.14f
+    const val BUZZ_SOFT_AFTER = 10
+
+    // ---- Patches (research 2026-12-25: a payoff every few seconds, the way each of the ash scene's 20 spots pays off)
+    /** The place is cut into blocks of this many grid cells (the grid is 60 x 20): 5 x 2 patches, each about a fifth of a screen. */
+    const val PATCH_COLS = 12
+    const val PATCH_ROWS = 10
+    /** A patch is done at this clean share; what is left of it then clears in a ripple from the light. */
+    const val PATCH_DONE = 0.85f
+    /** Seconds of the ripple, of the warm flash, of the band of light that crosses the patch, and of the glow after. */
+    const val RIPPLE_S = 0.35f
+    const val FLASH_S = 0.15f
+    const val BAND_S = 0.5f
+    const val GLOW_S = 0.9f
+    /** The chime climbs one step of the scale for each patch done within CHIME_RESET seconds of the last (E flat, Raphael's bowl key). */
+    const val CHIME = 0.5f
+    const val CHIME_RESET = 6f
+    /** The sparkle under the chime (the ash scene's c_shield_cast at 0.15). */
+    const val SPARKLE = 0.15f
 
     // ---- Gogo follows the light (Raphael's TETHER rule, 2026-12-25)
     /** She starts walking when the spot is this far from her (ash: 290). */
@@ -76,7 +105,9 @@ object BeamTune {
     /** View heights per second at the very edge. */
     const val EDGE_SPEED = 0.9f
 
-    // ---- No hunting for the last bit (research 2026-12-24)
+    // ---- No hunting for the last bit (research 2026-12-24 and 2026-12-25)
+    /** The crystal comes loose once this much of the view is clean (research: 85 %, with the glow and the pull below; the towns keep Clean.LOOSE_AT). */
+    const val LOOSE_AT = 0.85f
     /** Once this much of the view is clean, the cover left glows and the beam leans toward it. */
     const val MAGNET_FROM = 0.45f
     /** How far the beam feels the nearest leftover, in radii, and how hard it leans (ash: 2.4, 0.45). */
@@ -91,8 +122,8 @@ object BeamTune {
     const val ROOT_S = 0.5f
     /** A finger that goes down this close to the crystal grabs it. */
     const val GRAB = 0.12f
-    /** Inner radius of the gold circle (ash: 118). */
-    const val GOLD_R = 0.137f
+    /** Inner radius of the gold circle (ash: 118 of 800). */
+    const val GOLD_R = 0.1475f
     /** The finger's distance as a share of GOLD_R / BAND_IN: the gold band, and where it breaks (ash: 0.74, 1.32, 1.95). */
     const val BAND_IN = 0.74f
     const val BAND_OUT = 1.32f
@@ -152,6 +183,10 @@ class GogoBeam(val place: Place) {
     var r = 0f
     private var clock = 0f
     private var eaten = 0
+    private var tickT = 9f
+    private var streak = 0
+    /** Every touch point since the last frame (screen pixels), so a fast stroke leaves no gaps. */
+    private val trail = ArrayList<Offset>()
     /** Leftover cover that glows once the view is mostly clean. */
     var rests: List<Pt> = emptyList()
     private var restT = 0f
@@ -175,6 +210,17 @@ class GogoBeam(val place: Place) {
     /** The pull lesson's step: "" (still cleaning), hold, again, drag, stay, far. */
     var teach by mutableStateOf("")
     private var teachT = 0f
+
+    // ---- Patches (BeamTune.PATCH_COLS)
+    private var patchDone: BooleanArray? = null
+    private class Ripple(val cells: IntArray, val at: FloatArray) { var t = 0f; var next = 0 }
+    private val ripples = ArrayList<Ripple>()
+    /** Patches just finished, for their light: x0, y0, x1, y1 (painting pixels), age in seconds. */
+    val glows = ArrayList<FloatArray>()
+    private var chimeN = 0
+    private var chimeT = 99f
+    /** How many patches are done (GameScreen can show it). */
+    var patches by mutableIntStateOf(0)
 
     // ---- Screen juice
     /** Shake in ash-scene pixels (GameScreen scales it to the screen). */
@@ -208,12 +254,14 @@ class GogoBeam(val place: Place) {
             pulling = true; finger = p; hold = 0f; aimS = null; linger = 0f
             return
         }
-        aimS = o; tip = null; linger = 0f; goal = null; lift = true; busy = true
+        aimS = o; tip = null; linger = 0f; goal = null; lift = true; busy = true; trail.clear()
+        // The light is there on the first frame (research 2026-12-25), then grows to full in BeamTune.POWER_UP.
+        if (sput <= 0f) power = max(power, BeamTune.POWER_START)
     }
 
     fun move(o: Offset, l: SceneLayout) {
         if (pulling) finger = Pt(l.ix(o.x), l.iy(o.y))
-        else if (aimS != null) aimS = o
+        else if (aimS != null) { aimS = o; if (trail.size < 64) trail += o }
     }
 
     fun up(l: SceneLayout) {
@@ -242,9 +290,11 @@ class GogoBeam(val place: Place) {
         flash *= exp(-5.5f * dt)
         wob *= exp(-6f * dt)
         push += ((if (pulling) progress else 0f) - push) * (1f - exp(-6f * dt))
+        tickT += dt; chimeT += dt
         // The world stops for a beat when a root snaps or the crystal comes out (hit stop); the sound goes on.
         if (freeze > 0f) { freeze -= dt; sound(dt, ctx, soundK, frac, wipe.loose); return }
         stepBits(dt, h)
+        stepPatches(dt, wipe, ev)
         if (sput > 0f) sput -= dt
         if (linger > 0f) linger -= dt
         if (lift) { lift = false; wipe.lift(); lastDab = null }
@@ -284,18 +334,23 @@ class GogoBeam(val place: Place) {
         val tp = tip
         if (on && tp != null && power > 0.5f) {
             val contact = !wipe.cleanAt(tp.x, tp.y)
-            val ld = lastDab
-            if (ld == null || hypot(tp.x - ld.x, tp.y - ld.y) > r * BeamTune.MIN_STEP) {
-                val fresh = wipe.at(tp.x, tp.y, r * (0.75f + 0.25f * power))
-                lastDab = tp
-                if (fresh > 0) {
-                    eaten += fresh
-                    if (eaten >= BeamTune.BUZZ_CELLS) { eaten -= BeamTune.BUZZ_CELLS; Haptic.buzz(ctx, BeamTune.BUZZ_MS) }
-                    ev(Ev.CLEANED)
-                }
+            val rad = r * (0.75f + 0.25f * power)
+            var fresh = 0
+            fun stampTo(p: Pt) {
+                val ld = lastDab
+                if (ld == null || hypot(p.x - ld.x, p.y - ld.y) > r * BeamTune.MIN_STEP) { fresh += wipe.at(p.x, p.y, rad); lastDab = p }
+            }
+            // Every touch point since the last frame (research: read them all, so a fast stroke leaves no gaps), then the light.
+            for (s in trail) stampTo(Pt(l.ix(s.x), l.iy(s.y)))
+            stampTo(tp)
+            if (fresh > 0) {
+                ticks(fresh, ctx)
+                ev(Ev.CLEANED)
+                checkPatches(l, wipe, tp, h, ctx)
             }
             if (contact) spray(tp, h)
         }
+        trail.clear()
 
         if (pulling) tug(dt, h, ctx, ev)
         teachStep(dt, wipe.loose)
@@ -321,6 +376,74 @@ class GogoBeam(val place: Place) {
         x += (if (d < 0f) -1f else 1f) * min(sp * dt, abs(d))
         walk = if (d < 0f) -1 else 1
         walkMs += dt * 1000f * sqrt(sp / (BeamTune.SPEED_MIN * h)).coerceIn(1f, BeamTune.WALK_ANIM_MAX)
+    }
+
+    /** A haptic tick for every few cells cleaned, at most BUZZ_GAP apart, softer after a long run (research 2026-12-25). */
+    private fun ticks(n: Int, ctx: Context) {
+        eaten += n
+        if (eaten < BeamTune.BUZZ_CELLS || tickT < BeamTune.BUZZ_GAP) return
+        eaten = 0
+        streak = if (tickT < 0.5f) streak + 1 else 1
+        tickT = 0f
+        Haptic.tick(ctx, BeamTune.BUZZ_MS, if (streak > BeamTune.BUZZ_SOFT_AFTER) 0.5f else 1f)
+    }
+
+    /**
+     * Each patch of the place that reaches PATCH_DONE finishes: what is left of it clears in a ripple from the light, the
+     * patch flashes warm and a band of light crosses it, a chime one step higher than the last (E flat scale), a sparkle,
+     * a click and two ticks. No shake (research 2026-12-25). Rows under the plaque are not counted, as in Clean.viewClean.
+     */
+    private fun checkPatches(l: SceneLayout, wipe: Clean.Wipe, from: Pt, h: Float, ctx: Context) {
+        val pc = wipe.cols / BeamTune.PATCH_COLS; val pr = wipe.rows / BeamTune.PATCH_ROWS
+        val done = patchDone ?: BooleanArray(pc * pr).also { patchDone = it }
+        val cw = place.width / wipe.cols.toFloat(); val ch = place.height / wipe.rows.toFloat()
+        val top = l.iy(l.screen.height * 0.12f)
+        for (q in 0 until pc * pr) {
+            if (done[q]) continue
+            val i0 = (q % pc) * BeamTune.PATCH_COLS; val j0 = (q / pc) * BeamTune.PATCH_ROWS
+            var n = 0; var c = 0
+            for (j in j0 until j0 + BeamTune.PATCH_ROWS) {
+                if ((j + 0.5f) * ch < top) continue
+                for (i in i0 until i0 + BeamTune.PATCH_COLS) { n++; if (wipe.clean[j * wipe.cols + i]) c++ }
+            }
+            if (n == 0 || c < n * BeamTune.PATCH_DONE) continue
+            done[q] = true
+            patches++
+            // The whole patch gets a last wipe, nearest the light first, so the faint edges of earlier wipes go too.
+            val left = ArrayList<Int>()
+            for (j in j0 until j0 + BeamTune.PATCH_ROWS) for (i in i0 until i0 + BeamTune.PATCH_COLS) left += j * wipe.cols + i
+            if (left.isNotEmpty()) {
+                val d = FloatArray(left.size) { hypot((left[it] % wipe.cols + 0.5f) * cw - from.x, (left[it] / wipe.cols + 0.5f) * ch - from.y) }
+                val order = left.indices.sortedBy { d[it] }
+                val mx = (d.maxOrNull() ?: 1f).coerceAtLeast(1f)
+                ripples += Ripple(IntArray(order.size) { left[order[it]] }, FloatArray(order.size) { d[order[it]] / mx })
+            }
+            glows += floatArrayOf(i0 * cw, j0 * ch, (i0 + BeamTune.PATCH_COLS) * cw, (j0 + BeamTune.PATCH_ROWS) * ch, 0f)
+            if (chimeT > BeamTune.CHIME_RESET) chimeN = 0
+            // His glow tap rings near E: 0.9395 brings it to E flat; then 2, 4, 7, 9, 12 semitones up.
+            val semis = intArrayOf(0, 2, 4, 7, 9, 12)
+            Sfx.play(R.raw.pro_sfx_glow_tap, BeamTune.CHIME, 0.9395f * 2f.pow(semis[min(chimeN, semis.size - 1)] / 12f))
+            Sfx.play(R.raw.kds_shield_cast, BeamTune.SPARKLE, rnd(0.95f, 1.05f))
+            chimeN++; chimeT = 0f
+            Haptic.buzz(ctx, 30, 60, 20, 60, 15)
+            burst(from, 14, 0.45f * h, intArrayOf(1, 2, 3), h, -0.1f * h)
+        }
+    }
+
+    private fun stepPatches(dt: Float, wipe: Clean.Wipe, ev: (Ev) -> Unit) {
+        if (ripples.isNotEmpty()) {
+            var fresh = 0
+            val it = ripples.iterator()
+            while (it.hasNext()) {
+                val rp = it.next()
+                rp.t += dt
+                val u = rp.t / BeamTune.RIPPLE_S
+                while (rp.next < rp.cells.size && rp.at[rp.next] <= u) { fresh += wipe.cell(rp.cells[rp.next]); rp.next++ }
+                if (rp.next >= rp.cells.size) it.remove()
+            }
+            if (fresh > 0) ev(Ev.CLEANED)
+        }
+        if (glows.isNotEmpty()) { glows.forEach { it[4] += dt }; glows.removeAll { it[4] > BeamTune.GLOW_S } }
     }
 
     private fun findRests(l: SceneLayout, wipe: Clean.Wipe): List<Pt> {
@@ -462,7 +585,7 @@ class GogoBeam(val place: Place) {
         val live = (power > 0f || pulling) && !popped
         var u = 0f
         if (pulling) u = 0.55f + 0.45f * progress
-        else if (live && !loose) u = ((frac / Clean.LOOSE_AT - 0.5f) / 0.5f).coerceIn(0f, 1f) * 0.5f
+        else if (live && !loose) u = ((frac / BeamTune.LOOSE_AT - 0.5f) / 0.5f).coerceIn(0f, 1f) * 0.5f
         urg = if (u > urg) u else urg + (u - urg) * min(1f, dt * 3f)
         gain += ((if (live) 1f else 0f) - gain) * (1f - exp(-dt / (if (live) 0.12f else 0.25f)))
         if (!live) wobPh = 0f
@@ -520,13 +643,16 @@ fun DrawScope.drawCrystalRoots(l: SceneLayout, b: GogoBeam, t: Float) {
  * where it lands, and during a pull the gold circle and the threads to the finger. Round glows only (BANNED FX).
  */
 fun DrawScope.drawBeamLayer(l: SceneLayout, b: GogoBeam, hand: Offset, cover: Cover, wipe: Clean.Wipe, t: Float) {
-    val k = l.screen.height / 860f
+    // Ash-scene pixels to screen pixels (its camera shows 620 pixels of height).
+    val k = l.screen.height / 620f
+    // Patches just finished: a warm flash, a band of light across, then a soft glow that fades.
+    for (g in b.glows) drawPatchLight(l, g)
     // The leftovers glow softly.
     if (b.rests.isNotEmpty()) {
         val p = 0.5f + 0.5f * sin(t * 3.2f)
         for (q in b.rests) {
             if (wipe.cleanAt(q.x, q.y)) continue
-            val c = l.pt(q); val rr = (34f + 10f * p) * k * 1.6f
+            val c = l.pt(q); val rr = (34f + 10f * p) * k
             drawCircle(Brush.radialGradient(listOf(BEAM_GOLD.copy(alpha = 0.16f + 0.16f * p), Color.Transparent), c, rr), rr, c, blendMode = BlendMode.Screen)
         }
     }
@@ -554,6 +680,37 @@ fun DrawScope.drawBeamLayer(l: SceneLayout, b: GogoBeam, hand: Offset, cover: Co
         drawGoldCircle(l.pt(b.crystal()), b.goldR(h) * l.scale, b, t, k)
         drawThread(c, l.pt(f), b.v, b.hold, 1f, 1f, t, k)
         drawThread(hand, l.pt(f), b.v, 0f, 0.55f, 0.7f, t, k)
+    }
+}
+
+private val PATCH_WARM = Color(0xFFFFF0D2)
+
+/** One finished patch's light (GogoBeam.glows): soft round glows only, no hard edges (BANNED FX: no cross sparkles). */
+private fun DrawScope.drawPatchLight(l: SceneLayout, g: FloatArray) {
+    val a = g[4]
+    val tl = l.pt(Pt(g[0], g[1])); val br = l.pt(Pt(g[2], g[3]))
+    val cx = (tl.x + br.x) / 2f; val cy = (tl.y + br.y) / 2f
+    val rx = (br.x - tl.x) * 0.62f; val ry = (br.y - tl.y) * 0.62f
+    val flash = if (a < BeamTune.FLASH_S) 1f - a / BeamTune.FLASH_S else 0f
+    val after = (1f - a / BeamTune.GLOW_S).coerceIn(0f, 1f)
+    val al = 0.32f * flash + 0.14f * after * after
+    if (al > 0.005f) withTransform({ scale(rx / ry, 1f, Offset(cx, cy)) }) {
+        drawCircle(Brush.radialGradient(listOf(PATCH_WARM.copy(alpha = al), PATCH_WARM.copy(alpha = al * 0.5f), Color.Transparent), Offset(cx, cy), ry),
+            ry, Offset(cx, cy), blendMode = BlendMode.Screen)
+    }
+    // The band: a slanted row of soft glows that crosses the patch from left to right.
+    if (a < BeamTune.BAND_S) {
+        val u = a / BeamTune.BAND_S
+        val e = u * u * (3f - 2f * u)
+        val bx = tl.x - rx * 0.3f + (br.x - tl.x + rx * 0.6f) * e
+        val fade = sin(u * PI.toFloat())
+        val rr = (br.y - tl.y) * 0.2f
+        for (i in 0 until 7) {
+            val q = (i - 3) / 3f
+            val p = Offset(bx + q * rr * 1.4f, cy + q * (br.y - tl.y) * 0.42f)
+            val w = 0.3f * fade * (1f - abs(q) * 0.6f)
+            drawCircle(Brush.radialGradient(listOf(Color.White.copy(alpha = w), Color.Transparent), p, rr), rr, p, blendMode = BlendMode.Screen)
+        }
     }
 }
 
