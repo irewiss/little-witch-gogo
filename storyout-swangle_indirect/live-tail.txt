@@ -1,0 +1,60 @@
+12-25 07:42:43.522 I/A       ( 1874): Using proto config with mendel
+12-25 07:42:43.529 W/A       ( 1874): UiCallbackStub-onGenericEvent[ServiceEvent = 241] task was not run. Callback from Service received after client was disposed.
+12-25 07:42:43.531 W/A       ( 1874): UiCallbackStub-onGenericEvent[ServiceEvent = 241] task was not run. Callback from Service received after client was disposed.
+12-25 07:42:43.532 I/PBSessionCacheImpl( 1874): Deleted sessionId[8243737346031649] from persistence.
+12-25 07:42:43.534 W/A       ( 1874): UiCallbackStub-onGenericEvent[ServiceEvent = 60] task was not run. Callback from Service received after client was disposed.
+12-25 07:42:43.539 I/NgaEntryPointEventSendr( 1662): State changed: Ready => Disconnected (onOpaDisconnected)
+12-25 07:42:43.554 I/NetworkScheduler.Stats( 5935): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 380 [CONTEXT service_id=218 ]
+12-25 07:42:43.559 I/NetworkScheduler.Stats( 5935): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 40 uptime_millis: 40 exec_start_elapsed_seconds: 380 [CONTEXT service_id=218
+12-25 07:42:43.602 I/NetworkScheduler.Stats( 5935): Task com.google.android.gms/com.google.android.gms.auth.account.be.legacy.AuthCronService started execution. cause:5 exec_start_elapsed_seconds: 380 [CONTEXT service_id=218 ]
+12-25 07:42:43.606 D/ActivityManager(  523): sync unfroze 3211 com.google.android.gms.unstable for 6
+12-25 07:42:43.629 W/libc    ( 3211): Access denied finding property "persist.adb.tls_server.enable"
+12-25 07:42:43.629 W/libc    ( 3211): Access denied finding property "service.adb.tls.port"
+12-25 07:42:43.626 W/binder:3211_A( 3211): type=1400 audit(0.0:134): avc:  denied  { read } for  name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=292 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 ap
+12-25 07:42:43.634 I/resolv  (  336): GetAddrInfoHandler::run: {100 786532 100 983140 10129 0}
+12-25 07:42:43.635 D/TrafficStats( 3211): tagSocket(112) with statsTag=0x1809, statsUid=-1
+12-25 07:42:43.626 W/binder:3211_A( 3211): type=1400 audit(0.0:135): avc:  denied  { read } for  name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=60 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.an
+12-25 07:42:43.653 W/GmsUrlRequestImpl( 5935): Content-Type header is overwritten.
+12-25 07:42:43.655 I/resolv  (  336): GetAddrInfoHandler::run: {100 786532 100 983140 10129 0}
+12-25 07:42:43.655 I/resolv  (  336): res_nmkquery: (QUERY, IN, AAAA)
+12-25 07:42:43.657 I/resolv  (  336): res_nmkquery: (QUERY, IN, A)
+12-25 07:42:43.663 I/resolv  (  336): res_nsend: used send_dg 168 terrno: 0
+12-25 07:42:43.663 I/resolv  (  336): doQuery: rcode=0, ancount=8, return value=168
+12-25 07:42:43.663 I/resolv  (  336): res_nsend: used send_dg 264 terrno: 0
+12-25 07:42:43.663 I/resolv  (  336): doQuery: rcode=0, ancount=8, return value=264
+12-25 07:42:43.664 D/TrafficStats( 5935): tagSocket(130) with statsTag=0x401, statsUid=10129
+12-25 07:42:43.704 W/GLSUser ( 5935): [AppCertManager] Exception while requesting key: 
+12-25 07:42:43.704 W/GLSUser ( 5935): java.util.concurrent.ExecutionException: avvw: Parse Proto Exception.
+12-25 07:42:43.704 W/GLSUser ( 5935): 	at dlnv.s(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-25 07:42:43.704 W/GLSUser ( 5935): 	at dlnv.get(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-25 07:42:43.704 W/GLSUser ( 5935): 	at oub.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):78)
+12-25 07:42:43.704 W/GLSUser ( 5935): 	at otz.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-25 07:42:43.704 W/GLSUser ( 5935): 	at otu.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-25 07:42:43.704 W/GLSUser ( 5935): 	at otx.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-25 07:42:43.704 W/GLSUser ( 5935): 	at lzq.call(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+12-25 07:42:43.704 W/GLSUser ( 5935): 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-25 07:42:43.704 W/GLSUser ( 5935): 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-25 07:42:43.704 W/GLSUser ( 5935): 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-25 07:42:43.704 W/GLSUser ( 5935): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-25 07:42:43.704 W/GLSUser ( 5935): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-25 07:42:43.704 W/GLSUser ( 5935): 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-25 07:42:43.704 W/GLSUser ( 5935): 	at java.lang.Thread.run(Thread.java:1012)
+12-25 07:42:43.704 W/GLSUser ( 5935): Caused by: avvw: Parse Proto Exception.
+12-25 07:42:43.704 W/GLSUser ( 5935): 	at avwn.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):5)
+12-25 07:42:43.704 W/GLSUser ( 5935): 	at avxk.onSucceeded(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-25 07:42:43.704 W/GLSUser ( 5935): 	at jf.onSucceeded(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):0)
+12-25 07:42:43.704 W/GLSUser ( 5935): 	at ie.run(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):4)
+12-25 07:42:43.704 W/GLSUser ( 5935): 	... 6 more
+12-25 07:42:43.704 W/GLSUser ( 5935): Caused by: dzfz: Protocol message contained an invalid tag (zero).
+12-25 07:42:43.704 W/GLSUser ( 5935): 	at dzdb.k(:com.google.android.gms@231818047@23.18.18 (190800-535401451):13)
+12-25 07:42:43.704 W/GLSUser ( 5935): 	at dzha.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):47)
+12-25 07:42:43.704 W/GLSUser ( 5935): 	at dzha.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):45)
+12-25 07:42:43.704 W/GLSUser ( 5935): 	at dzfd.A(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-25 07:42:43.704 W/GLSUser ( 5935): 	at dzex.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-25 07:42:43.704 W/GLSUser ( 5935): 	at dzcx.d(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-25 07:42:43.704 W/GLSUser ( 5935): 	at dzcx.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-25 07:42:43.704 W/GLSUser ( 5935): 	at dzcx.n(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-25 07:42:43.704 W/GLSUser ( 5935): 	at avwn.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-25 07:42:43.704 W/GLSUser ( 5935): 	at avwn.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-25 07:42:43.704 W/GLSUser ( 5935): 	... 9 more
+12-25 07:42:43.706 I/NetworkScheduler.Stats( 5935): Task com.google.android.gms/com.google.android.gms.auth.account.be.legacy.AuthCronService finished executing. cause:5 result: 3 elapsed_millis: 108 uptime_millis: 108 exec_start_elapsed_seconds: 380 [CONTEXT 
