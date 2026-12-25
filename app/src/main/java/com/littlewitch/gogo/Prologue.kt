@@ -1266,14 +1266,16 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                 // Sitting on the floor (gogo_08, gogo_09): framed from the hat to the waist, the waist on the bottom edge of the screen,
                 // in the left corner (Raphael, build 554: no legs, no faded sides).
                 val sitting = name == "gogo_08" || name == "gogo_09"
-                // The crouch (Raphael 2026-12-24) is shown whole, above the dialogue box, so her hand and knee can be seen.
+                // On a tablet the whole pose shows and must be smaller (Raphael 2026-12-25: "way too big"); on a phone the box would then hide her mouth.
+                // The crouch: her head as big as on the standing poses, her boots on the bottom edge of the screen (Raphael 2026-12-25: higher up
+                // she seemed to fly on his tablet, where the dialogue box is a small one in the corner and hides nothing).
                 val crouch = name == "gogo_crouch"
-                val hFrac = when (name) { "gogo_24" -> 0.98f; "gogo_08", "gogo_09" -> 0.84f; "gogo_crouch" -> 0.74f; else -> 1.55f }
+                val hFrac = when (name) { "gogo_24" -> 0.98f; "gogo_08", "gogo_09" -> if (size.width > 1100.dp.toPx()) 0.72f else 0.84f; "gogo_crouch" -> 0.9f; else -> 1.55f }
                 val h = size.height * hFrac
                 val w = f.width * h / f.height
                 val slide = (1f - inA) * 30.dp.toPx() * (if (cx < 0.5f) -1f else 1f)
                 val x = if (sitting) 0.07f * size.width + dx * size.width + slide else cx * size.width - w / 2f + dx * size.width + slide
-                val y = if (sitting) size.height - h else if (crouch) size.height * 0.0f else if (whole && name != "gogo_26" && name != "gogo_27") size.height - h * (if (name == "gogo_24") 0.98f else 0.92f) else size.height * 0.04f
+                val y = if (sitting) size.height - h else if (crouch) size.height - h * 0.98f else if (whole && name != "gogo_26" && name != "gogo_27") size.height - h * (if (name == "gogo_24") 0.98f else 0.92f) else size.height * 0.04f
                 // Living portraits on a few standing Gogo poses only: a slow breath and a faint sway (no blink: that needs
                 // closed-eye art).
                 val alive = name in LIVING
@@ -1297,9 +1299,6 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                         }
                     }
                 }
-                // Lying in the dim Atelier (Raphael: the picture looked pasted on): the lower body sinks into the room's shadow
-                // and a slow, tired breath replaces the stillness, so she belongs to the floor she is on.
-                if (sitting) drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color(0xFF0B0612).copy(alpha = 0.55f * inA.coerceIn(0f, 1f))), startY = size.height - h * 0.45f, endY = size.height), Offset(0f, size.height - h * 0.45f), Size(w + x.coerceAtLeast(0f), h * 0.45f))
             }
             val gogoTalks = speaker == "Gogo"
             val otherTalks = speaker != null && speaker != "Gogo"
