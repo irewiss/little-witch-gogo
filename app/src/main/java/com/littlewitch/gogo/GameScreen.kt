@@ -64,6 +64,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -96,6 +97,7 @@ import androidx.compose.ui.unit.sp
 import androidx.health.connect.client.PermissionController
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
@@ -165,6 +167,8 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
     var vn by remember { mutableStateOf<List<Dialogue.Beat>?>(null) }
     var vnThen by remember { mutableStateOf<(() -> Unit)?>(null) }
     var notice by remember { mutableStateOf<List<String>?>(null) }
+    // B5 (review 2026-12-24): a notice the map opened belongs to the map. It goes when the map closes (Back too).
+    var noticeOnMap by remember { mutableStateOf(false) }
     val hv = LocalView.current
     /** A rare reward's big moment (level-up, gift box, Pouic's 5th heart): title, lines, icon; then [celebrateThen]. */
     var celebrate by remember { mutableStateOf<Triple<String, List<String>, Int?>?>(null) }
@@ -764,6 +768,17 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         val pay: () -> Unit = { r?.let { toast = Quests.rewardText(it) }; play(Anim.CHEER) }
         val lines = Quests.outro(ctx, q)
         if (lines.isEmpty()) pay() else { vn = lines; vnThen = pay }
+    }
+
+    // I13 (review 2026-12-24): a town's rescue used to end in silence. When it is finished for the first time, Gogo's lines
+    // play as soon as the game is back and nothing else is on screen.
+    LaunchedEffect(rescueTick) {
+        val town = save.p.getInt("rescueThanks", 0)
+        if (town <= 0) return@LaunchedEffect
+        snapshotFlow { vn == null && panel.isEmpty() && notice == null }.first { it }
+        save.p.edit().remove("rescueThanks").apply()
+        val lines = if (Dialogue.has(ctx, "q${town}r_done")) Dialogue.block(ctx, "q${town}r_done") else emptyList()
+        if (lines.isNotEmpty()) { vn = lines; vnThen = { play(Anim.CHEER) } }
     }
 
     /** A tap on a quest light: Gogo tells the story, then the constellation (or the critter rescue) opens. */
@@ -1436,8 +1451,8 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                             if (waiting.isEmpty()) null else if (waiting.size == 1) "$names is open!" else "$names are open!",
                             "Each town has **magic circles** to wake with their **constellations**.",
                             "When every circle of a town is awake, new **ley lines** open.",
-                            "→ Which town first? Tap one on the map.",
-                        )
+                            "Which town first? Tap one on the map.",
+                        ); noticeOnMap = true
                     } else if (!save.p.getBoolean("mapHelp", false)) {
                         save.p.edit().putBoolean("mapHelp", true).apply()
                         // The line grows by restoring every place of a town; Study and walks only speed it up (2026-12-22).
@@ -1445,8 +1460,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                             "Every town has **magic circles** to wake with their **constellations**.",
                             "When every circle of a town is awake, **ley lines** open to the towns around it!",
                             if (save.studyOpen || save.walkOpen) "Your **walks** and my **Study** can open the first towns sooner." else null,
-                            "→ Wake every circle of a town to open new lines.",
-                        )
+                        ); noticeOnMap = true
                     } else if (save.tutorial >= Tutorial.DONE && stayId == null && !save.p.getBoolean("locHelp", false)) {
                         // Taught the first time the map opens after the tutorial: one window. Not on the Stay-here path:
                         // there the card is already open with the Cave's Teleport glowing, and this window sent players
@@ -1455,8 +1469,8 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                         notice = listOf(
                             "Every **town** has several **places** for us to restore.",
                             "I can **teleport** to any open place for free!",
-                            "→ Tap a town to see its places.",
-                        )
+                            "Tap a town to see its places.",
+                        ); noticeOnMap = true
                     }
                 }
                 MapScreen(save, place, onTeleport = { teleport(it) }, focus = stayId?.let { Places.byId(it) }?.let { World.locOf(it) }, glowScene = stayId,
@@ -1545,8 +1559,11 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         }
 
         // ---- Notice window.
+        LaunchedEffect(panel) { if (panel != "map" && noticeOnMap) { notice = null; noticeOnMap = false } }
+        BackHandler(enabled = notice != null) { notice = null; noticeOnMap = false }
         notice?.let { lines ->
-            GuideLesson(lines, null, Alignment.TopStart) { notice = null }
+            // Its last line is plain text: the window adds a "Got it!" button (a turquoise line read as an order, B5).
+            GuideLesson(lines, null, Alignment.TopStart) { notice = null; noticeOnMap = false }
         }
 
         // ---- A place just opened: tap to go there.

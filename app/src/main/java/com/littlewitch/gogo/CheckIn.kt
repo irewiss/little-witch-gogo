@@ -453,7 +453,8 @@ fun RewardScreen(recap: Recap, save: Save, onDone: () -> Unit) {
                     Body("Your **Ley energy** grows our ley line toward **${next.name}**", center = true, size = 15)
                     val to = World.leyFrac(save.points)
                     GoldBar(fromFrac + (to - fromFrac).coerceAtLeast(0f) * ley.value, BarColor.TEAL, Modifier.width(300.dp), height = 12.dp)
-                } else Body("The ley lines reached the wall of red crystal. More soon!", center = true, size = 15)
+                } else if (World.townsWaiting(save)) Body("**New towns are open!** Wake their circles to open more ley lines.", center = true, size = 15)
+                else Body("The ley lines reached the wall of red crystal. More soon!", center = true, size = 15)
                 val lv = save.level
                 // XP and Witchcraft levels are taught at the first level-up (lvHelp): not shown before that lesson.
                 val xpTaught = save.p.getBoolean("lvHelp", false)

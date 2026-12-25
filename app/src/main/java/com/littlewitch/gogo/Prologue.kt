@@ -970,6 +970,19 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                 else -> {}
             }
         }
+        // B9 (review 2026-12-24): the Log was empty after a restart. On a resume it is rebuilt from the lines before the
+        // save point (the last 80 entries), with the player's answers, so a player who comes back can reread them.
+        if (!rollback && start > 0 && log.isEmpty()) {
+            val past = ArrayList<Pair<Boolean, String>>()
+            for (j in 0 until start) when (val s = Prologue.resolve(ctx, story.key, script[j])) {
+                is PStep.Say -> past += false to logMarkup(s, withName(s.text))
+                is PStep.Letter -> past += false to (s.text + (s.sign?.let { sg -> "\n\n$sg" } ?: ""))
+                is PStep.Choice -> Prologue.choice(ctx, story.key, s.id).let { k -> s.options.getOrNull(k)?.let { past += true to it } }
+                is PStep.Name -> Save(ctx).playerName.trim().takeIf { it.isNotEmpty() }?.let { past += true to it }
+                else -> {}
+            }
+            log.addAll(past.takeLast(80))
+        }
         if (start > 0) {
             drain.snapTo(dr)
             if (life > 0f) lifeLight(life, 0f)

@@ -48,10 +48,12 @@ object Goals {
         Kind.TELEPORT -> "teleported"; Kind.SEARCH -> "searched"; Kind.STEPS -> ""; Kind.DESK -> ""
     }
 
-    private fun fresh(ctx: Context, save: Save, avoid: Set<Kind>): Goal {
+    /** A new goal of a kind not in [avoid], or null when no such kind is possible yet (B8: the list showed "Craft
+     *  something with me" twice, because the first days only have two kinds of goals). */
+    private fun fresh(ctx: Context, save: Save, avoid: Set<Kind>): Goal? {
         // One of the first goals: the study desk, until she has one.
         // Study and Walk goals only once those are unlocked (Raphael, 2026-12-22: optional bonuses, taught later).
-        if (save.studyOpen && Kind.DESK !in avoid && !save.made("study_desk") && save.crafting != "study_desk") return Goal(Kind.DESK, 1L, 0L)
+        if (save.studyOpen && Kind.DESK !in avoid && Kind.CRAFT !in avoid && !save.made("study_desk") && save.crafting != "study_desk") return Goal(Kind.DESK, 1L, 0L)
         val pool = Kind.entries.filter { it !in avoid }.filter {
             when (it) {
                 Kind.SEARCH -> Game.sensable(save).isNotEmpty()
@@ -62,7 +64,10 @@ object Goals {
                 Kind.STUDY -> save.studyOpen
                 else -> true
             }
-        }.ifEmpty { listOf(Kind.CRAFT) }
+        }
+        // Craft and the study desk both mean "craft something": never both on the list.
+        .filter { !(it == Kind.CRAFT && Kind.DESK in avoid) }
+        if (pool.isEmpty()) return null
         val k = pool[Random.nextInt(pool.size)]
         val target = when (k) {
             Kind.STEPS -> listOf(1_000L, 3_000L, 5_000L, 7_000L).first { it > Steps.today(ctx) }
@@ -73,31 +78,39 @@ object Goals {
         return Goal(k, target, base)
     }
 
-    /** The 3 goals now, filled in when missing. */
-    fun list(ctx: Context, save: Save): List<Goal> {
-        val out = mutableListOf<Goal>()
+    /** The 3 slots, filled in when missing. A slot stays empty while every possible kind is already on the list, and
+     *  a list from an older save that holds the same kind twice drops the copy. */
+    private fun slots(ctx: Context, save: Save): List<Goal?> {
+        val out = mutableListOf<Goal?>()
         for (i in 0 until 3) {
-            val g = decode(save.p.getString("goal_$i", null)) ?: fresh(ctx, save, out.map { it.kind }.toSet()).also {
-                save.p.edit().putString("goal_$i", it.encode()).apply()
-            }
+            val kinds = out.mapNotNull { it?.kind }.toSet()
+            val have = decode(save.p.getString("goal_$i", null))?.takeIf { it.kind !in kinds && !(it.kind == Kind.CRAFT && Kind.DESK in kinds) && !(it.kind == Kind.DESK && Kind.CRAFT in kinds) }
+            val g = have ?: fresh(ctx, save, kinds)
+            if (g != have) save.p.edit().putString("goal_$i", g?.encode() ?: "").apply()
             out += g
         }
         return out
     }
 
+    /** The goals on the list now (up to 3). */
+    fun list(ctx: Context, save: Save): List<Goal> = slots(ctx, save).filterNotNull()
+
     data class Reward(val goal: Goal, val finds: Map<String, Int>, val gift: Pair<Sticker?, Recipe?>?)
 
     /** Collect finished goal [i]: XP and 2 materials, a new goal in its place, and the gift box on the 3rd of the day. */
-    fun collect(ctx: Context, save: Save, i: Int): Reward? {
-        val g = list(ctx, save)[i]
+    fun collect(ctx: Context, save: Save, shown: Int): Reward? {
+        val all = slots(ctx, save)
+        // [shown] counts the goals on screen; empty slots are not drawn.
+        val i = all.indices.filter { all[it] != null }.getOrNull(shown) ?: return null
+        val g = all[i]!!
         if (!g.done(ctx, save)) return null
         save.xp = save.xp + XP
         val pool = Game.walkTarget(save).materials
         val finds = LinkedHashMap<String, Int>()
         repeat(2) { val m = pool[Random.nextInt(pool.size)]; finds[m] = (finds[m] ?: 0) + 1 }
         finds.forEach { (k, v) -> save.add(k, v) }
-        val others = list(ctx, save).filterIndexed { j, _ -> j != i }.map { it.kind }.toSet() + g.kind
-        save.p.edit().putString("goal_$i", fresh(ctx, save, others).encode()).apply()
+        val others = all.filterIndexed { j, _ -> j != i }.mapNotNull { it?.kind }.toSet() + g.kind
+        save.p.edit().putString("goal_$i", fresh(ctx, save, others)?.encode() ?: "").apply()
         val day = dayKey()
         val n = if (save.p.getString("goalsDay", null) == day) save.p.getInt("goalsDone", 0) + 1 else 1
         save.p.edit().putString("goalsDay", day).putInt("goalsDone", n).apply()

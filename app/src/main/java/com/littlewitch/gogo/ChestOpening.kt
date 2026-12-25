@@ -95,16 +95,20 @@ fun PenThroughChest(save: Save, ver: Int, onChanged: () -> Unit, onClose: () -> 
     // existed meet it once too (Raphael, 2026-12-24: "the chest is now opening thanks to a constellation game").
     val lockSky = remember { if (!save.p.getBoolean("g_chestlock", false)) Skies.chest(ctx) else null }
     var locked by remember { mutableStateOf(lockSky != null) }
+    // I11 (review 2026-12-24): on the first visit Gogo says what the chest is before its lock, not after it.
+    val preTalk = remember { if (first && lockSky != null) Dialogue.block(ctx, "chest_before_lock") else emptyList() }
+    var preDone by remember { mutableStateOf(preTalk.isEmpty()) }
     var showPen by remember { mutableStateOf(false) }
     var opening by remember { mutableStateOf(true) }
     Box(Modifier.fillMaxSize()) {
-        if (locked && lockSky != null) StarCircle(lockSky, onClose = onClose,
+        if (!preDone) DialogueScreen(preTalk, null, see = true, vnFaces = CHEST_FACES) { preDone = true }
+        else if (locked && lockSky != null) StarCircle(lockSky, onClose = onClose,
             intro = listOf("The chest is shut by a **crown of stars**.", "→ Light every star to open it!")) {
             save.p.edit().putBoolean("g_chestlock", true).apply()
             locked = false
         } else {
             if (showPen) PenScreen(save, ver, onChanged, onClose)
-            if (opening) ChestOpening(long = first, onReveal = { showPen = true }) {
+            if (opening) ChestOpening(long = first, talkBlock = if (preTalk.isNotEmpty()) "chest_open_first" else "chest_intro", onReveal = { showPen = true }) {
                 opening = false
                 if (first) save.p.edit().putBoolean("g_chestopen", true).apply()
             }
@@ -113,7 +117,7 @@ fun PenThroughChest(save: Save, ver: Int, onChanged: () -> Unit, onClose: () -> 
 }
 
 @Composable
-fun ChestOpening(long: Boolean, onReveal: () -> Unit, onDone: () -> Unit) {
+fun ChestOpening(long: Boolean, talkBlock: String = "chest_intro", onReveal: () -> Unit, onDone: () -> Unit) {
     val ctx = LocalContext.current
     val view = LocalView.current
     val scope = rememberCoroutineScope()
@@ -127,7 +131,7 @@ fun ChestOpening(long: Boolean, onReveal: () -> Unit, onDone: () -> Unit) {
     fun finish() { if (!finished) { finished = true; onDone() } }
 
     // First visit: the chest stays open while Gogo introduces it, then the dive goes on.
-    val talk = remember { if (long) Dialogue.block(ctx, "chest_intro") else emptyList() }
+    val talk = remember { if (long) Dialogue.block(ctx, talkBlock) else emptyList() }
     var talking by remember { mutableStateOf(false) }
     var talked by remember { mutableStateOf(talk.isEmpty()) }
     // While Gogo talks the clock stands still, but the lights keep flickering on this one.
@@ -181,8 +185,10 @@ fun ChestOpening(long: Boolean, onReveal: () -> Unit, onDone: () -> Unit) {
         val a = art ?: run { drawRect(Color(0xFF120A1E)); return@Canvas }
         drawChestScene(a, clock.value, clock.value + idle, total, reveal)
     }
-    if (talking && !talked) DialogueScreen(talk, null, see = true, vnFaces = mapOf("happy" to "gogo_12", "thinking" to "gogo_11")) { talking = false; talked = true }
+    if (talking && !talked) DialogueScreen(talk, null, see = true, vnFaces = CHEST_FACES) { talking = false; talked = true }
 }
+
+private val CHEST_FACES = mapOf("happy" to "gogo_12", "thinking" to "gogo_11")
 
 /** The first visit holds here (chest open, lights settled) while Gogo talks. */
 private const val HOLD = 740f

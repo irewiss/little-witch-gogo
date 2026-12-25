@@ -497,7 +497,11 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
             // Past the walking line's last town. While an open town still has circles to wake, that is where the ley lines go
             // next (2026-12-24, transitions review B7: right after Kamon, with 3 new towns open, the "wall" line read as
             // the end of the game). The wall only shows once every open town is restored.
-            if (next == null && World.townsWaiting(save)) Text(rich("**New towns are open!**\nWake their circles to open more ley lines.", HudCream),
+            // B6 (review 2026-12-24): before Walk and Study unlock nothing fills the energy bar, and the corner said to use
+            // them while Gogo's notice gave the real rule. Then the corner gives that same rule.
+            if (!save.studyOpen && !save.walkOpen) Text(rich("**Ley lines**\nWake every circle of a town to open the roads around it.", HudCream),
+                fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+            else if (next == null && World.townsWaiting(save)) Text(rich("**New towns are open!**\nWake their circles to open more ley lines.", HudCream),
                 fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
             else if (next == null) Text("The ley lines hit a wall of red crystal. More soon!", color = HudCream, fontFamily = Cormorant,
                 fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
@@ -541,6 +545,8 @@ private fun LocationCard(save: Save, l: Loc, open: Boolean, here: Place, onTelep
         .border(2.dp, HudGoldLine, RoundedCornerShape(14.dp)).padding(12.dp)) {
     ScrollBody {
         Text(l.name, color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp)
+        // I9 (review 2026-12-24): the story says Kamon, the map says Kamouhnarimon. Gogo says once that they are the same town.
+        if (l.id == World.HOME.id) Text(rich("My village, **Kamon**. Kamouhnarimon is my nickname for it."), fontSize = 15.sp, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)
         // The home town's view (Raphael's painting, 2026-12-15: Kamouhnarimon with Amasu's observatory on the hill).
         if (l == World.locations.first()) {
             // Under ash until every Scene of the town is restored; then the clean view fades in once (Raphael, 2026-12-15).
