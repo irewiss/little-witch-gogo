@@ -74,6 +74,26 @@ No dust, no cobwebs. It hasn't been this clean in a year.
 (cheeky)
 [She made a little lantern for the Atelier and wants the player to pick its spot.]
 
+# Written by Claude (2026-12-25). Pouic joins through the story: right after the Atelier's circle wakes, before tutorial_end.
+# Block 1 plays with nobody there; then Pouic appears; block 2 follows.
+=== pouic_found
+(surprised)
+Wait. Did you hear that? Something is moving on the roof.
+(surprised)
+It's coming through the hole. It's small, and it's grey with ash.
+
+=== pouic_found2
+(surprised)
+It's an otter! A real, living animal. I haven't seen one since the ash fell.
+(happy)
+She's covered in ash and she keeps sneezing. Look at her tail!
+? Can we keep her?
+- I was hoping you'd say that!
+? She looks hungry.
+- She does. I'll find her something to eat soon. Probably not tea.
+(cheeky)
+I'm calling her Pouic. She lives here now, and she'll come with me when we walk to the other towns.
+
 === tutorial_end
 # Written by Claude (2026-12-24). Right after tutorial_circle; then the window "Go to the Glowing Cave now?".
 (thinking)

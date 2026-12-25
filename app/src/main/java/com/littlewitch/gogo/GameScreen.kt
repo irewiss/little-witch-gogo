@@ -497,9 +497,8 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
     LaunchedEffect(Unit) { while (true) { delay(500); hudOn = Touch.idleMs() < HUD_FADE_MS } }
     val hudAlpha by animateFloatAsState(if (hudOn) 1f else 0f, tween(600), label = "hud")
 
-    fun finishTutorial() {
-        save.tutorial = Tutorial.END
-        say("tutorial_end") {
+    fun tutorialEnded() {
+        run {
             // The tutorial ends with the Glowing Cave open (2026-12-22): Mouhtsue now opens once Kamon is restored.
             save.add("twig", 2)  // a first craft
             save.tutorial = Tutorial.DONE
@@ -508,6 +507,22 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             // teleporting are taught when the player first meets them.
             val cave = World.scene("atelier")?.opens?.let { World.scene(it) }?.place
             if (cave != null && save.sceneOpen(cave.id) && place.id != cave.id) { goToAgain = true; goTo = cave }
+        }
+    }
+
+    fun finishTutorial() {
+        save.tutorial = Tutorial.END
+        // Pouic joins through the story (Raphael, 2026-12-25): the circle has just woken, an ash-grey otter drops in through
+        // the hole in the roof. A save that already has her (an old walk) skips straight to the end.
+        val afterPouic: () -> Unit = { say("tutorial_end") { tutorialEnded() } }
+        if (save.pouic) { afterPouic(); return }
+        play(Anim.THINKING)
+        say("pouic_found") {
+            save.pouic = true
+            otterAnim = Anim.POUIC_SNIFF; otterT0 = t
+            Sfx.play(R.raw.sfx_found, 0.6f); Haptic.success(hv)
+            changed()
+            scope.launch { delay(1_400); say("pouic_found2") { play(Anim.CHEER); afterPouic() } }
         }
     }
 
