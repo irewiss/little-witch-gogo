@@ -158,6 +158,8 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
     val activity = ctx as Activity
     val scope = rememberCoroutineScope()
     val save = remember { Save(ctx).also { it.migrateLoopFixes(); it.migrateCharge(); Game.syncTowns(it) } }
+    // Furniture is made at once now (review 2026-12-25): a piece an older save was still building is finished here.
+    val finishedAtLaunch = remember { Game.finishQueued(save) }
     LaunchedEffect(Unit) { Sfx.init(ctx); if (save.notify == 1) Notify.schedule(ctx) }
     // Bumped after every change to the save, so everything that reads it redraws.
     var ver by remember { mutableIntStateOf(0) }
@@ -287,6 +289,10 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
     }
     // Reading time (Raphael, 2026-12-15: "I couldn't read it"): 1 s per 15 characters, 4 s at least; a tap closes it.
     LaunchedEffect(toast) { toast?.let { delay(readMs(it)); toast = null } }
+    LaunchedEffect(finishedAtLaunch) { finishedAtLaunch?.let { delay(1_500); toast = "The **${it.name}** is ready! Place it with **Decorate**." } }
+    /** What Gogo found under a place's cover when it was cleaned: a card with the items popping in (review 2026-12-25). */
+    var foundCard by remember { mutableStateOf<Pair<String, Map<String, Int>>?>(null) }
+    LaunchedEffect(foundCard) { if (foundCard != null) { delay(5_000); foundCard = null } }
 
     // ---- Gogo's animation: every animation plays once, then the next one is picked.
     var t by remember { mutableFloatStateOf(0f) }
@@ -726,6 +732,8 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             save.setCircleDone(sd.place.id)
             save.setFound(sd.place.id, 0)
             save.xp = save.xp + Xp.CIRCLE
+            // The Journal kept only walks and Study: a player who only follows the story saw "Nothing yet" (review 2026-12-25).
+            save.addLog("${sd.place.name} is restored", "Its magic circle is awake. +${Xp.CIRCLE} XP")
             save.bump("searched")
             val opened = sd.opens?.let { World.scene(it) }
             opened?.let { save.openScene(it.place.id) }
@@ -778,6 +786,10 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             Sfx.play(R.raw.sfx_found, 0.8f); Haptic.success(hv)
             Clean.setDone(save, place.id); Clean.setAny(save)
             save.xp = save.xp + Xp.CLEAN
+            // The finds under the cover (review 2026-12-25): cleaning a place is where things are found now.
+            val word = Clean.word(place)
+            val finds = Game.cleanFinds(save, place, word)
+            foundCard = "Found under the $word!" to finds
             changed()
             play(Anim.CHEER)
         }
@@ -825,7 +837,8 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         // Cleaning: once loose, a tap on the red crystal pulls it out.
         if (cleaning && wipe.loose && Clean.onCrystal(layout, o)) { pullCrystal(); return }
         // Gogo's study desk: a timed Study (the commitment mode).
-        if (!decorate && study.state == Study.State.NONE) place.slots.firstOrNull { save.placed(it.id) == "study_desk" }?.let { s ->
+        // Only once Study is taught (Tea Garden): a desk crafted in Kamon opened Study before its lesson (review 2026-12-25).
+        if (!decorate && study.state == Study.State.NONE && save.studyOpen) place.slots.firstOrNull { save.placed(it.id) == "study_desk" }?.let { s ->
             if (kotlin.math.abs(ix - s.at.x) < s.h * 1.0f && iy in (s.at.y - s.h)..(s.at.y + s.h * 0.1f)) { gMark("desk"); panel = "study"; return }
         }
         // A charged circle: a tap on it opens the rune mini-game.
@@ -1030,7 +1043,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                             val items = listOf<Triple<String, Int, () -> Unit>>(
                                 Triple("Map", 0) { menuOpen = false; gMark("map"); panel = "map" },
                                 Triple("Quests", R.drawable.kit_icon_scroll) { menuOpen = false; panel = "quests" },
-                                Triple("Crafting", R.drawable.ui_ic_craft) { menuOpen = false; panel = "craft" },
+                                Triple("Crafting", R.drawable.ui_ic_craft) { menuOpen = false; gMark("craft"); panel = "craft" },
                                 Triple("Decorate", R.drawable.furn_study_desk) { menuOpen = false; gMark("decorate"); startDecorate() },
                                 Triple("Album", R.drawable.ui_ic_grimoire) { menuOpen = false; panel = "album" },
                                 Triple("Journal", R.drawable.ui_ic_quill) { menuOpen = false; panel = "journal" },
@@ -1043,7 +1056,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                         row.forEachIndexed { c, (label, icon, go) ->
                                             // The lesson spotlight reads the medallion's place outside the pop-in scale.
-                                            PopIn(r * 3 + c, when (label) { "Map" -> Modifier.spot("map"); "Decorate" -> Modifier.spot("decorate"); "Pen" -> Modifier.spot("pen"); else -> Modifier }) {
+                                            PopIn(r * 3 + c, when (label) { "Map" -> Modifier.spot("map"); "Decorate" -> Modifier.spot("decorate"); "Pen" -> Modifier.spot("pen"); "Crafting" -> Modifier.spot("craftbtn"); else -> Modifier }) {
                                                 Medallion(icon, label, size = 68.dp, compass = label == "Map", dot = (label == "Pen" && penNews()) || (label == "Quests" && questNews), onClick = go)
                                             }
                                         }
@@ -1115,15 +1128,24 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             // Crystals Gogo senses: here (search), or elsewhere (go there).
             if (!placing && tut >= Tutorial.DONE) {
                 Game.sensable(save).firstOrNull { it.place.id != place.id }?.let { other ->
-                    HudButton("A magic circle is awake in ${other.place.inText} ›", Modifier.align(Alignment.TopStart).padding(start = 10.dp, top = 66.dp)) { teleport(other.place) }
+                    // A place still under its cover has no awake circle yet: it waits to be cleaned (review 2026-12-25).
+                    val label = if (Clean.needed(save, other.place.id)) "Let's clean ${other.place.inText} ›" else "A magic circle is awake in ${other.place.inText} ›"
+                    HudButton(label, Modifier.align(Alignment.TopStart).padding(start = 10.dp, top = 66.dp)) { teleport(other.place) }
                 }
             }
             if (decorate && tut >= Tutorial.DONE) Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 // What to do in this mode, in one line (review 2026-12-16: it showed only the way out).
-                Text(rich("Tap a glowing **+** to place furniture. Only spots that fit what you own are shown.", Kit.Cream), fontSize = 15.sp,
+                // With nothing in the bag that fits, there is no + at all: say so, and offer Crafting (review 2026-12-25: the
+                // Decorate lesson sent new players into an empty mode that asked them to tap a + that wasn't there).
+                val any = Game.placeable(save, place)
+                Text(rich(if (any) "Tap a glowing **+** to place furniture. Only spots that fit what you own are shown."
+                    else "Nothing to place yet. **Craft** furniture first, then come back here.", Kit.Cream), fontSize = 15.sp,
                     modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(KitInk).padding(horizontal = 10.dp, vertical = 3.dp))
                 Spacer(Modifier.height(6.dp))
-                HudButton("Done decorating") { decorate = false }
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (!any) HudButton("Crafting", glow = true) { decorate = false; panel = "craft" }
+                    HudButton("Done decorating") { decorate = false }
+                }
             }
         }
 
@@ -1134,7 +1156,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         val belowPlaque = guideSpots["plaque"]?.takeIf { tut > Tutorial.STUDY }?.let { with(LocalDensity.current) { it.bottom.toDp() } + 4.dp } ?: 58.dp
         val chipOn = free && !searching && !puzzleOn && !decorate && tut >= Tutorial.DONE && !cardOn && !casting && !revealing && (circleWaits || placing)
         if (cleaning && pullT < 0f && free && !puzzleOn && !decorate && !cardOn && !casting && !revealing)
-            CleanCard(cover, cleanFrac, wipe.loose, Modifier.align(Alignment.TopCenter).safe().padding(start = 250.dp, end = 50.dp, top = belowPlaque))
+            CleanCard(cover, cleanFrac, wipe.loose, Modifier.align(Alignment.TopCenter).safe().padding(start = 250.dp, end = 50.dp, top = belowPlaque), word = Clean.word(place, cover))
         if (chipOn) {
             val mult = if (save.isDayOne()) World.DAY_ONE_MULT else 1L
             val rate = if (save.studyEqual) World.POINTS_PER_STUDY_MIN_EQUAL else World.POINTS_PER_STUDY_MIN
@@ -1207,18 +1229,22 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 else if (quarter == 4) { Sfx.play(R.raw.sfx_wake, 0.5f); leyBurst = true; leyPulse.snapTo(1.6f); leyPulse.animateTo(0f, tween(900)) }
             }
             val sparkT by rememberInfiniteTransition(label = "leySpark").animateFloat(0f, 1f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "leySpark")
+            // Review 2026-12-25: the chip read "Ley energy → Mouhtsue" at 0% through all of Kamon (nothing can fill it before
+            // Study and Walk open) and "New towns are open!" after (restoring Kamon opens all the towns of its line). It shows
+            // only while Ley energy can still open a town; the Pen and tonight's sky move down into its corner.
+            val leyChip = charging || growing || World.leyMatters(save)
             // The Critter Pen, always one tap away (Raphael, 2026-12-18): above the Ley chip, bottom left. It glows with a
             // red dot while something waits there (its first visit, a toy to place).
             // C3: tonight's sky at the Observatory, above the Pen, once a day.
-            if (!decorate && !cleaning && StarBonus.tonightReady(save, place)) TonightButton(Modifier.align(Alignment.BottomStart).safe().padding(start = 30.dp, bottom = 112.dp)) {
+            if (!decorate && !cleaning && StarBonus.tonightReady(save, place)) TonightButton(Modifier.align(Alignment.BottomStart).safe().padding(start = 30.dp, bottom = if (leyChip) 112.dp else 70.dp)) {
                 menuOpen = false; play(Anim.WAVE)
                 say("tonight_sky") { StarBonus.tonight(ctx, save)?.let { bonusSky = it; bonusKind = "tonight" } }
             }
-            if (tut >= Tutorial.DONE && !decorate) Box(Modifier.align(Alignment.BottomStart).safe().padding(start = 8.dp, bottom = 50.dp).spot("penbtn")) {
+            if (tut >= Tutorial.DONE && !decorate) Box(Modifier.align(Alignment.BottomStart).safe().padding(start = 8.dp, bottom = if (leyChip) 50.dp else 8.dp).spot("penbtn")) {
                 ChestButton(penNews()) { menuOpen = false; gMark("pen"); panel = "pen" }
             }
             // Slim corner chip: it must never cover the magic circle's runes (Raphael, 2026-12-15).
-            Column(Modifier.align(Alignment.BottomStart).safe().padding(start = 12.dp, bottom = 8.dp)
+            if (leyChip) Column(Modifier.align(Alignment.BottomStart).safe().padding(start = 12.dp, bottom = 8.dp)
                 .graphicsLayer { val p = 1f + 0.06f * leyPulse.value; scaleX = zoom * p; scaleY = zoom * p; transformOrigin = TransformOrigin(0f, 1f) }.spot("ley")
                 .width(190.dp).clip(RoundedCornerShape(10.dp))
                 .background(KitInk).border(1.5.dp, HudGoldLine, RoundedCornerShape(10.dp))
@@ -1315,6 +1341,9 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 val footer: (@Composable (Boolean) -> Unit)? = null)
             fun pad(r: Rect?) = r?.let { Rect(it.left - 8f, it.top - 6f, it.right + 8f, it.bottom + 6f) }
             val deskReady = place.slots.firstOrNull { it.id == "desk" }?.let { Game.slotOpen(save, it) && save.furniture("study_desk") > 0 && save.placed("desk") == null } == true
+            /** A recipe she knows can be paid now (the Crafting lesson), and something in the bag has a free spot at home (Decorate). */
+            val canCraft = Game.known(save).any { save.canPay(it.cost) }
+            val placeHome = Game.placeable(save, Places.ATELIER)
             val deskAny = place.slots.firstOrNull { it.id == "desk" }
             val deskSlotHole = deskAny?.let { s ->
                 val c = layout.pt(Pt(s.at.x, s.at.y - s.h / 2)); val r = s.h * layout.scale * 0.5f
@@ -1354,7 +1383,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 // once the game has been reopened.
                 GL("study", Tutorial.STUDY_LINES, if (save.studyOpen && !gSeen("study") && !decorate && !menuOpen && (studyOpenAtLaunch || !inKamon)) pad(guideSpots["studybtn"]) else null,
                     Alignment.CenterStart),
-                GL("walk", Tutorial.walkLines(save.pouic, save.studyEqual, Steps.hourText(save)), if (walkLesson) pad(guideSpots["steps"]) else null, Alignment.TopCenter,
+                GL("walk", Tutorial.walkLines(save.pouic, !save.studyEqual && World.leyMatters(save), Steps.hourText(save)), if (walkLesson) pad(guideSpots["steps"]) else null, Alignment.TopCenter,
                     width = (LocalConfiguration.current.screenWidthDp * 0.6f).dp.coerceAtMost(560.dp),
                     footer = { all ->
                         TrailStrip(Modifier.fillMaxWidth().height(96.dp), pouic = true)
@@ -1403,14 +1432,25 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                     if (!decorate && gSeen("list") && !gSeen("menu") && !menuOpen && tourOk("menu")) pad(guideSpots["menutab"]) else null, Alignment.CenterStart),
                 GL("map", listOf("The **Map** shows our **ley lines**, and I can **teleport** from there!", "→ Tap the Map."),
                     if (!decorate && menuOpen && gSeen("menu") && !gSeen("map")) pad(guideSpots["map"]) else null, Alignment.CenterStart),
-                GL("decorate", listOf("I can place furniture in my **Atelier** with **Decorate**.", "→ Tap Decorate."),
-                    if (!decorate && menuOpen && gSeen("map") && !gSeen("decorate") && place.id == Places.ATELIER.id && tourOk("decorate")) pad(guideSpots["decorate"]) else null, Alignment.CenterStart),
+                // Crafting (review 2026-12-25): it was never taught. It comes once there is enough in the bag for a recipe, in two
+                // steps like the desk's (the menu roll, then its medallion).
+                GL("craft", listOf("I have enough to **craft** something!", "**Crafting** turns what we find into **furniture** for my **Atelier**.", "→ Open the menu."),
+                    if (!decorate && !menuOpen && gSeen("map") && !gSeen("craft") && canCraft && tourOk("craft")) pad(guideSpots["menutab"]) else null, Alignment.CenterStart),
+                GL("craft2", listOf("→ Tap **Crafting**."),
+                    if (!decorate && menuOpen && gSeen("map") && !gSeen("craft") && canCraft) pad(guideSpots["craftbtn"]) else null, Alignment.CenterStart),
+                // Decorate (review 2026-12-25): only once a piece in the bag has a free spot in the Atelier (before, it opened an
+                // empty mode with no + to tap). From anywhere: Decorate takes Gogo home first, so the lesson says so.
+                GL("decorate", listOf("Let's put our new furniture in my **Atelier**!", "**Decorate** takes me home and shows where it fits.", "→ Open the menu."),
+                    if (!decorate && !menuOpen && !gSeen("decorate") && placeHome && tourOk("decorate")) pad(guideSpots["menutab"]) else null, Alignment.CenterStart),
+                GL("decorate2", listOf("→ Tap **Decorate**."),
+                    if (!decorate && menuOpen && !gSeen("decorate") && placeHome) pad(guideSpots["decorate"]) else null, Alignment.CenterStart),
                 GL("desk", listOf("My **study desk** lets me start a **Study** for 5 to 60 minutes.", "→ Tap the desk."),
-                    if (!decorate && !gSeen("desk") && !menuOpen) deskHole else null, Alignment.TopStart, oval = true),
+                    if (!decorate && !gSeen("desk") && !menuOpen && save.studyOpen) deskHole else null, Alignment.TopStart, oval = true),
                 // The Critter Pen (starter rush, 2026-12-18): taught once the tour is done, or as soon as a critter waits there.
-                GL("pen0", listOf("I have a surprise for you!", "Little creatures called **critters** have come to live near my Atelier.",
-                    "They live in my **Critter Pen**. You can open it with this button any time.", "→ Tap the Pen."),
-                    if (!decorate && !menuOpen && !gSeen("pen") && (gSeen("decorate") || save.critterCount() > 0) && tourOk("pen0")) pad(guideSpots["penbtn"]) else null, Alignment.TopStart),
+                // Its words follow the chest's (review 2026-12-25): the critters live inside the magic chest, not near the Atelier.
+                GL("pen0", listOf("I have a surprise for you!", "I keep little creatures called **critters** safe inside my **magic chest**.",
+                    "This button opens it, any time.", "→ Tap the chest."),
+                    if (!decorate && !menuOpen && !gSeen("pen") && (gSeen("map") || save.critterCount() > 0) && tourOk("pen0")) pad(guideSpots["penbtn"]) else null, Alignment.TopStart),
             )
             // A NEW lesson waits for: no Study, the end of the quiet beat, no snack bubble. The one already on screen stays.
             lessons.firstOrNull { it.hole != null && ((study.state == Study.State.NONE && !quiet && gift == null) || (it.id == lessonOn && !it.handsOff)) }?.let { l ->
@@ -1521,7 +1561,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 }
             }, onMade = { r ->
                 // After the reveal: a snack closes the window so the player sees Gogo make it at her table.
-                // Furniture keeps the window open (it is built during the next Walk or Study; the reveal said so).
+                // Furniture keeps the window open, so more can be made; once it closes, the Decorate lesson can show (first time).
                 if (r.kind == RecipeKind.SNACK) { panel = ""; play(Anim.CRAFT) { play(Anim.CRAFT_OK) } }
             }) { panel = "" }
             panel == "album" -> AlbumPanel(save) { panel = "" }
@@ -1565,6 +1605,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                         Goals.Go.WALK -> "walk"; Goals.Go.STUDY -> "study"; Goals.Go.CRAFT -> "craft"; Goals.Go.MAP -> "map"
                         Goals.Go.DECORATE -> { startDecorate(); "" }
                         Goals.Go.SEARCH -> { Game.sensable(save).firstOrNull()?.let { if (it.place.id != place.id) teleport(it.place) }; "" }
+                        Goals.Go.QUESTS -> "quests"
                     } }, deskPlaced = Places.ATELIER.slots.any { save.placed(it.id) == "study_desk" }, deskBuilding = save.crafting == "study_desk") { panel = "" }
             }
             panel == "study" -> StudyPick(null, onPick = { m ->
@@ -1730,7 +1771,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         // ---- Toasts, top right beside the menu roll. One column, so the walk card and a toast stack instead of drawing over
         // each other (they shared one spot), and it starts below the plaque and the magic circle chip, and below the open
         // menu sheet (UX rule: a notification never covers a control or another message).
-        if (toast != null || quickRecap != null) {
+        if (toast != null || quickRecap != null || foundCard != null) {
             val dd = LocalDensity.current
             fun bottomOf(k: String) = guideSpots[k]?.let { with(dd) { it.bottom.toDp() } } ?: 0.dp
             val top = maxOf(64.dp, if (tut > Tutorial.STUDY && free) bottomOf("plaque") + 8.dp else 0.dp, if (chipOn) bottomOf("chip") + 8.dp else 0.dp,
@@ -1745,7 +1786,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                     .padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column {
                         Text("A little walk: ${"%,d".format(q.walkSteps)} steps", color = Kit.Cream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp)
-                        Text(rich("**+${"%,d".format(q.points)} Ley energy** · +${q.xp} XP", Kit.Cream), fontSize = 15.sp)
+                        Text(rich(if (World.leyMatters(save)) "**+${"%,d".format(q.points)} Ley energy** · +${q.xp} XP" else "**+${q.xp} XP**", Kit.Cream), fontSize = 15.sp)
                     }
                     Spacer(Modifier.width(8.dp))
                     q.finds.entries.take(5).forEachIndexed { i, (id, n) ->
@@ -1761,6 +1802,31 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 }
             }
 
+                // ---- Finds under a cleaned place's cover (review 2026-12-25): the items pop in one by one, a tick for each.
+                foundCard?.let { (title, finds) ->
+                    Row(Modifier.slideIn(title to finds).clip(RoundedCornerShape(14.dp)).clickable { foundCard = null }
+                        .background(KitInk).border(2.dp, HudGoldLine, RoundedCornerShape(14.dp))
+                        .padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column {
+                            Text(title, color = Kit.Cream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                            Text(rich(Game.findsText(finds).replaceFirstChar { it.uppercase() }, Kit.Cream), fontSize = 15.sp)
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        val items = finds.entries.take(5).mapNotNull { (id, n) -> Materials.byId(id)?.let { it to n } }
+                        var popped by remember(foundCard) { mutableIntStateOf(0) }
+                        LaunchedEffect(foundCard) {
+                            items.indices.forEach { i -> delay(if (i == 0) 260L else 170L); popped = i + 1; Sfx.play(R.raw.sfx_tap, 0.4f, 1f + 0.1f * i); Haptic.tick(hv) }
+                        }
+                        items.forEachIndexed { i, (m, n) ->
+                            if (i < popped) PopIn(0) {
+                                Box(contentAlignment = Alignment.BottomEnd) {
+                                    Image(painterResource(m.icon), m.name, Modifier.size(36.dp))
+                                    if (n > 1) Text("×$n", color = Kit.Cream, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                }
+                            } else Spacer(Modifier.size(36.dp))
+                        }
+                    }
+                }
                 toast?.let {
                     Text(rich(it, Kit.Cream), fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(18), lineHeight = tsp(22),
                         modifier = Modifier.slideIn(it).clip(RoundedCornerShape(14.dp))
@@ -1876,4 +1942,4 @@ private fun ChapterCard(text: String, onDone: () -> Unit) {
 }
 
 /** I3 (2026-12-24): the tour lessons that come one group per place (the Map lesson follows the menu's at the same place). */
-private val TOUR = setOf("quest", "list", "menu", "decorate", "pen0")
+private val TOUR = setOf("quest", "list", "menu", "craft", "decorate", "pen0")

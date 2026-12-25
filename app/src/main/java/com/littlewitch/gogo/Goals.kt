@@ -9,8 +9,10 @@ import kotlin.random.Random
  * a piece of furniture). The story never waits on these.
  */
 object Goals {
-    enum class Go { WALK, STUDY, CRAFT, DECORATE, MAP, SEARCH }
-    enum class Kind(val go: Go) { STEPS(Go.WALK), STUDY(Go.STUDY), CRAFT(Go.CRAFT), PLACE(Go.DECORATE), TELEPORT(Go.MAP), SEARCH(Go.SEARCH), DESK(Go.CRAFT) }
+    enum class Go { WALK, STUDY, CRAFT, DECORATE, MAP, SEARCH, QUESTS }
+    // QUEST (review 2026-12-25): before Kamon is restored a story player only had Craft and "Wake a magic circle" to pick
+    // from, so the list often held two goals. Town quests are there from the Glowing Cave on.
+    enum class Kind(val go: Go) { STEPS(Go.WALK), STUDY(Go.STUDY), CRAFT(Go.CRAFT), PLACE(Go.DECORATE), TELEPORT(Go.MAP), SEARCH(Go.SEARCH), DESK(Go.CRAFT), QUEST(Go.QUESTS) }
 
     data class Goal(val kind: Kind, val target: Long, val base: Long) {
         val text: String get() = when (kind) {
@@ -22,6 +24,7 @@ object Goals {
             Kind.TELEPORT -> "Teleport to another town"
             Kind.SEARCH -> "Wake a magic circle"
             Kind.DESK -> "Craft me a study desk"
+            Kind.QUEST -> "Finish a town quest"
         }
         fun progress(ctx: Context, save: Save): Long = when (kind) {
             Kind.STEPS -> Steps.today(ctx)
@@ -31,6 +34,7 @@ object Goals {
             Kind.TELEPORT -> save.counter("teleported") - base
             Kind.SEARCH -> save.counter("searched") - base
             Kind.DESK -> if (save.made("study_desk")) 1L else 0L
+            Kind.QUEST -> save.counter("quests") - base
         }
         fun done(ctx: Context, save: Save) = progress(ctx, save) >= target
         fun encode() = "${kind.name}:$target:$base"
@@ -45,7 +49,7 @@ object Goals {
 
     private fun counterOf(k: Kind) = when (k) {
         Kind.STUDY -> "studyMin"; Kind.CRAFT -> "crafted"; Kind.PLACE -> "placed"
-        Kind.TELEPORT -> "teleported"; Kind.SEARCH -> "searched"; Kind.STEPS -> ""; Kind.DESK -> ""
+        Kind.TELEPORT -> "teleported"; Kind.SEARCH -> "searched"; Kind.QUEST -> "quests"; Kind.STEPS -> ""; Kind.DESK -> ""
     }
 
     /** A new goal of a kind not in [avoid], or null when no such kind is possible yet (B8: the list showed "Craft
@@ -62,6 +66,7 @@ object Goals {
                 Kind.PLACE -> save.made("firefly_lantern") || Recipes.all.any { r -> save.furniture(r.id) > 0 }
                 Kind.STEPS -> save.walkOpen && Steps.today(ctx) < 7_000
                 Kind.STUDY -> save.studyOpen
+                Kind.QUEST -> Quests.openAll(save).isNotEmpty()
                 else -> true
             }
         }

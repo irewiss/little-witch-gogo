@@ -503,7 +503,7 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
                 fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
             else if (next == null && World.townsWaiting(save)) Text(rich("**New towns are open!**\nWake their circles to open more ley lines.", HudCream),
                 fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
-            else if (next == null) Text("The ley lines hit a wall of red crystal. More soon!", color = HudCream, fontFamily = Cormorant,
+            else if (next == null) Text("Every open town is restored. More towns are coming soon!", color = HudCream, fontFamily = Cormorant,
                 fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
             else {
                 Text("Ley energy → ${next.name}", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp)
@@ -594,6 +594,8 @@ private fun LocationCard(save: Save, l: Loc, open: Boolean, here: Place, onTelep
                     when {
                         // "restored", the word the lessons use for a place whose runes are drawn (review 2026-12-16).
                         !isOpen && opener != null -> Text(rich("Opens when " + Tutorial.bold(opener.place).replaceFirst("The ", "the ") + " is restored."), fontSize = 15.sp, lineHeight = 18.sp)
+                        // Still under its cover: it must be cleaned before its circle can wake (review 2026-12-25).
+                        sensed && Clean.needed(save, sd.place.id) -> Text(rich("Covered in **${Clean.word(sd.place)}**. Let's clean it!"), fontSize = 15.sp, lineHeight = 18.sp)
                         sensed -> Text("Its magic circle is awake!", color = CrystalRed, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                         waits -> Text(rich("**Magic circle** ${100 * save.charge(sd.place.id) / World.charge(sd.place.id).coerceAtLeast(1)}%: " +
                             if (isHere) "**Study** or walk here to wake it." else "teleport there, then **Study** or walk."), fontSize = 15.sp, lineHeight = 18.sp)

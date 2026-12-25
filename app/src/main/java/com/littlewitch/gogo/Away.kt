@@ -138,8 +138,14 @@ fun AwayPotCard(save: Save, onDone: () -> Unit) {
             val h = haul
             if (h == null) {
                 Text(rich("I kept a pot simmering while you were away.", Kit.Cream, Color(0xFFFFD27A)), fontSize = 16.sp, textAlign = TextAlign.Center)
-                Text(rich("It fills **3 times faster** while you **Study**, and **5 times faster** while you **walk**.", Kit.Cream, Color(0xFFFFD27A)),
-                    fontSize = 15.sp, textAlign = TextAlign.Center)
+                // Study and Walk are taught once Kamon is restored: the pot doesn't name them before (review 2026-12-25).
+                val faster = when {
+                    save.studyOpen && save.walkOpen -> "It fills **3 times faster** while you **Study**, and **5 times faster** while you **walk**."
+                    save.studyOpen -> "It fills **3 times faster** while you **Study**."
+                    save.walkOpen -> "It fills **5 times faster** while you **walk**."
+                    else -> null
+                }
+                if (faster != null) Text(rich(faster, Kit.Cream, Color(0xFFFFD27A)), fontSize = 15.sp, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(10.dp))
                 Box { ScrollButton("Open my pot", main = true, glow = true) { haul = Away.open(save) } }
             } else {

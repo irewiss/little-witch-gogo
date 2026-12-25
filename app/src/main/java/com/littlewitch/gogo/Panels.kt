@@ -263,7 +263,10 @@ private fun materialHow(id: String): String {
     val walks = World.locations.filter { id in it.materials }.map { "**${it.name}**" }
     val study = id in Materials.study
     return buildString {
-        if (walks.isNotEmpty()) append("Found on Walks to " + walks.joinToString(" and "))
+        // Cleaning a place finds its town's materials (review 2026-12-25), so that comes first.
+        // Twenty-four towns now: at most three names (the twig hint listed fifteen).
+        val names = if (walks.size > 3) walks.take(3).joinToString(", ") + " and other towns" else walks.joinToString(" and ")
+        if (walks.isNotEmpty()) append("Found when we clean places in $names, and on Walks there")
         if (study) append(if (walks.isNotEmpty()) ", and while you **Study**" else "Found while you **Study**")
         append(".")
     }
@@ -323,7 +326,7 @@ fun JournalPanel(save: Save, onClose: () -> Unit) {
         val dayFmt = remember { java.text.SimpleDateFormat("EEEE d MMMM", java.util.Locale.getDefault()) }
         val timeFmt = remember { java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()) }
         val log = save.log()
-        if (log.isEmpty()) Body("Nothing yet. Walks and Study sessions appear here.", center = true, modifier = Modifier.fillMaxWidth())
+        if (log.isEmpty()) Body("Nothing yet. The places we clean and restore, our quests, walks and Study sessions appear here.", center = true, modifier = Modifier.fillMaxWidth())
         var lastDay = ""
         log.forEach { (t, title, detail) ->
             // One heading per day, like the pages of a diary.
@@ -352,14 +355,16 @@ fun JournalPanel(save: Save, onClose: () -> Unit) {
  *  desk goal is done when she has built it. */
 private fun howTo(k: Goals.Kind, deskPlaced: Boolean, deskBuilding: Boolean) = when (k) {
     Goals.Kind.STEPS -> "↳ Walk with your phone. The game can stay closed."
-    Goals.Kind.STUDY -> "↳ Tap **Study**, pick a time, and put your phone down." +
+    // Study is timed now: touching the game is fine, leaving it pauses (StudyPick says the same).
+    Goals.Kind.STUDY -> "↳ Tap **Study** and pick a time. Keep the game open." +
         (if (deskPlaced) "\n↳ Or tap my **study desk** in the **Atelier**." else "")
     Goals.Kind.DESK -> if (deskBuilding) "↳ I'm building it.\n↳ Walk or **Study**: it is ready when I'm back."
-        else "↳ Open **Crafting** and tap **Craft** on the **Study desk**.\n↳ I build it during your next **Walk** or **Study**."
+        else "↳ Open **Crafting** and tap **Craft** on the **Study desk**."
     Goals.Kind.CRAFT -> "↳ Open **Crafting** and pick a recipe."
     Goals.Kind.PLACE -> "↳ Open **Decorate** and tap a glowing **+**."
     Goals.Kind.TELEPORT -> "↳ Open the **Map**, tap another town, then **Teleport**."
-    Goals.Kind.SEARCH -> "↳ Go there and tap its glowing **magic circle**."
+    Goals.Kind.SEARCH -> "↳ Go there, **clean** it if it needs it, and draw the constellation of its **magic circle**."
+    Goals.Kind.QUEST -> "↳ Open **Quests** in the menu and tap **Go**, or tap a **quest light** in a place."
 }
 
 /** Gogo's list: a parchment that drops down under its button (Raphael, 2026-12-14). Tap outside to close. */
@@ -470,7 +475,8 @@ fun SettingsPanel(save: Save, onChanged: () -> Unit, onNotify: () -> Unit, onTes
                 ParchSwitch(on)
             }
         }
-        toggle("Study pays the same as walking", "For players who can't walk much: a Study minute gives 100 Ley energy.", save.studyEqual) { save.studyEqual = !save.studyEqual }
+        // Only while Ley energy still opens a town (review 2026-12-25): otherwise the switch changes nothing anyone can see.
+        if (World.leyMatters(save)) toggle("Study pays the same as walking", "For players who can't walk much: a Study minute gives 100 Ley energy.", save.studyEqual) { save.studyEqual = !save.studyEqual }
         toggle("Large text", "Bigger text in windows.", save.largeText) { save.largeText = !save.largeText }
         // The same Music slider as the story scenes' settings gear (one saved value).
         val ctx = androidx.compose.ui.platform.LocalContext.current
@@ -495,7 +501,7 @@ fun SettingsPanel(save: Save, onChanged: () -> Unit, onNotify: () -> Unit, onTes
             Spacer(Modifier.width(10.dp))
             Text(Steps.hourText(save), color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(20))
         }
-        toggle("My daily note", "One short note a day at most, when your steps have counted.", save.notify == 1) { onNotify() }
+        if (save.walkOpen) toggle("My daily note", "One short note a day at most, when your steps have counted.", save.notify == 1) { onNotify() }
         Spacer(Modifier.height(10.dp))
         Text("Test tools", color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(18))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

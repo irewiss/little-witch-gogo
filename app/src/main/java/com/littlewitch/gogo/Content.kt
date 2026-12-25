@@ -222,6 +222,14 @@ object World {
     /** Towns joined to [loc] by a road (Atlas.ROADS). */
     fun neighbours(loc: Loc): List<Loc> = locations.filter { n -> Atlas.ROADS.any { (a, b) -> (a == loc.id && b == n.id) || (b == loc.id && a == n.id) } }
 
+    /**
+     * Whether Ley energy can still do anything (whole-game review 2026-12-25). It only grows the old walking line toward
+     * the first four towns; since 2026-12-24 restoring Kamon opens all three of them, so for a new save there is never a
+     * town left on that line. Before Kamon is restored nothing fills it either (Study and Walk are closed). Where this is
+     * false, the screens show finds and XP and leave the Ley energy number out (it still adds up in the save).
+     */
+    fun leyMatters(save: Save) = (save.studyOpen || save.walkOpen) && next(save.points) != null
+
     /** How far along the current ley line, 0..1. */
     fun leyFrac(points: Long): Float {
         val nx = next(points) ?: return 1f

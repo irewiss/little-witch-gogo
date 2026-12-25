@@ -169,6 +169,8 @@ object Game {
             roll(here.materials, n / 2, finds)
         }
         if (tutorial) { finds["twig"] = (finds["twig"] ?: 0) + 2; finds["wick"] = (finds["wick"] ?: 0) + 1 }
+        // A snack given to Gogo (review 2026-12-25): its bonus is now finds, because Ley energy no longer opens anything.
+        if (boosted) roll(if (steps > 0) target.materials else (World.locOf(Places.byId(save.scene) ?: Places.ATELIER) ?: World.HOME).materials, SNACK_FINDS, finds)
 
         // Step milestones of the day.
         val day = dayKey()
@@ -253,7 +255,10 @@ object Game {
         critter?.let { beats += Dialogue.block(ctx, "critter_joins", tokens + ("critter" to it.name)) }
         if (!tutorial) {
             newLocs.forEach { l -> beats += Dialogue.block(ctx, "arrive", tokens + ("location" to l.name)); save.setArrived(l.id) }
-            sensed.forEach { s -> beats += Dialogue.block(ctx, "sense", tokens + ("scene" to s.place.inText)); save.setSensedSeen(s.place.id) }
+            // No "The magic circle in X just woke up!" any more (review 2026-12-25): places open by cleaning and by drawing
+            // constellations, and each opening is announced when it happens. The first Study after Kamon read that line
+            // once for every new town (the Grove, the Caravan, the temple...), about circles that had not woken at all.
+            sensed.forEach { s -> save.setSensedSeen(s.place.id) }
         }
 
         val title = buildString {
@@ -262,7 +267,7 @@ object Game {
             if (studyMin > 0) append("Study: $studyMin min")
             else if (studyDone) append("Study: ${studyMs / 1_000L} s")
         }
-        save.addLog(title, "+${"%,d".format(points)} Ley energy · found ${findsText(finds)}" + (made?.let { " · made a ${it.name}" } ?: ""))
+        save.addLog(title, (if (World.leyMatters(save)) "+${"%,d".format(points)} Ley energy · " else "+$xp XP · ") + "found ${findsText(finds)}" + (made?.let { " · made a ${it.name}" } ?: ""))
 
         val allMs = ms + missed
         val quick = !tutorial && !welcomeBack && steps in WALK_MIN until QUICK_MAX && !studyDone && levelAfter == levelBefore &&
@@ -306,7 +311,7 @@ object Game {
         if (save.giftsToday() < Xp.GIFTS_A_DAY) save.xp = save.xp + Xp.GIFT
         save.bumpGifts()
         return when (to) {
-            "gogo" -> { save.boost = true; "I loved the ${r.name}! Your next Walk or Study gives you **20%** more **Ley energy**." }
+            "gogo" -> { save.boost = true; "I loved the ${r.name}! On our next **Walk** or **Study**, I'll bring back **$SNACK_FINDS more finds**." }
             "pouic" -> {
                 save.pouicHearts = save.pouicHearts + 1
                 if (save.pouicHearts % 5 == 0) {
@@ -315,7 +320,7 @@ object Game {
                     else { save.add("shell", 2); save.add("sea_glass", 1); "Pouic loves you! She brought you **2 snail shells** and **a sea glass**!" }
                 } else "Pouic loved the ${r.name}! ♥ ${save.pouicHearts % 5}/5"
             }
-            else -> { save.penLure = snack; "The ${r.name} is in the pen. A critter will come for it by your next Walk or Study!" }
+            else -> { save.penLure = snack; "The ${r.name} is in the Pen. A critter will come for it by your next Walk or Study!" }
         }
     }
 
@@ -365,19 +370,46 @@ object Game {
     // ---- Crafting.
     fun known(save: Save) = Recipes.all.filter { it.level <= save.level }
 
-    /** Furniture: Gogo makes it during the next Walk or Study. Snacks: made now, the boost waits for the next session. */
+    /**
+     * Furniture and snacks are made at once. Until 2026-12-25 furniture waited for the next Study or for the day's steps
+     * to count (21:00 by default) once Study and Walk were unlocked: the active game has no forced waiting (Raphael,
+     * 2026-12-22), and the Atelier is where finds turn into furniture. Study and walks still bring the materials.
+     */
     fun craft(save: Save, r: Recipe): Boolean {
         if (!save.canPay(r.cost)) return false
-        if (r.kind == RecipeKind.FURNITURE && save.crafting != null) return false
         save.pay(r.cost)
-        // Furniture is built during the next Study or walk; until those are unlocked it is made at once, so it never waits.
-        if (r.kind == RecipeKind.FURNITURE) { if (buildsLater(save)) save.crafting = r.id else save.addFurniture(r.id) } else save.addSnack(r.id)
+        if (r.kind == RecipeKind.FURNITURE) save.addFurniture(r.id) else save.addSnack(r.id)
         save.bump("crafted")
         return true
     }
 
-    /** Furniture waits for a Study or a walk only once one of them is unlocked. */
-    fun buildsLater(save: Save) = save.studyOpen || save.walkOpen
+    /** Furniture never waits any more (see [craft]). Kept so the screens that asked still compile and say "at once". */
+    @Suppress("UNUSED_PARAMETER") fun buildsLater(save: Save) = false
+
+    /** A piece an older save queued before furniture was made at once: it is finished now. Returns it, or null. */
+    fun finishQueued(save: Save): Recipe? {
+        val r = Recipes.byId(save.crafting) ?: return null
+        save.addFurniture(r.id); save.crafting = null
+        return r
+    }
+
+    /** Materials found when a place is cleaned (review 2026-12-25: cleaning is where things are found now). */
+    const val CLEAN_FINDS = 3
+    /** Extra finds on the next Walk or Study after a snack given to Gogo. */
+    const val SNACK_FINDS = 2
+
+    /**
+     * A place is clean (its red crystal pulled out): Gogo finds a few of its town's materials under the cover. They go
+     * in the bag at once and the day is written in the Journal. Returns what she found.
+     */
+    fun cleanFinds(save: Save, place: Place, word: String): Map<String, Int> {
+        val pool = World.locOf(place)?.materials ?: World.HOME.materials
+        val finds = LinkedHashMap<String, Int>()
+        roll(pool, CLEAN_FINDS, finds)
+        finds.forEach { (k, v) -> save.add(k, v) }
+        save.addLog("${place.name} is clean", "Found under the $word: ${findsText(finds)}")
+        return finds
+    }
 
     /**
      * A place's circle is done: when it was the last place of its town, ley lines open to every town joined to it by a
@@ -413,4 +445,9 @@ object Game {
 
     // ---- Decoration spots.
     fun slotOpen(save: Save, slot: Slot) = save.level >= (World.slotLevel[slot.id] ?: 1)
+    /** Something in the bag can go into [s] (the study desk only on the desk spot). */
+    fun fits(save: Save, s: Slot) = Recipes.all.any { it.kind == RecipeKind.FURNITURE && save.furniture(it.id) > 0 &&
+        ((it.id == "study_desk") == (s.id == "desk")) && (s.id == "desk" || Furn.fits(it.id, s.kind)) }
+    /** An open, empty spot of [p] that a piece in the bag fits: Decorate has something to show there. */
+    fun placeable(save: Save, p: Place) = p.slots.any { slotOpen(save, it) && save.placed(it.id) == null && fits(save, it) }
 }
