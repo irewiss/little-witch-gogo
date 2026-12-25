@@ -22,6 +22,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.fadeIn
@@ -83,6 +85,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -100,6 +103,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
@@ -150,6 +154,12 @@ private fun frameAt(anim: Anim, ms: Long): Int? {
     var m = ms
     for (i in 0 until anim.frames) { val d = anim.ms(i); if (m < d) return i; m -= d }
     return null
+}
+
+/** The frame of a looping animation (Gogo's walk after her beam) at [ms] into it. */
+private fun loopFrame(anim: Anim, ms: Long): Int {
+    val total = (0 until anim.frames).sumOf { anim.ms(it) }
+    return frameAt(anim, if (total > 0) ms % total else 0L) ?: 0
 }
 
 @Composable
@@ -308,6 +318,9 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
     /** Gogo's spell on the circle is never cut short: its ending restores the place (anything else waits for it). */
     var casting by remember { mutableStateOf(false) }
     fun play(a: Anim, then: (() -> Unit)? = null) { if (casting) return; anim = a; animT0 = t; after = then }
+    /** Gogo's beam (Beam.kt) holds her animation while she walks after the light or casts it: a walk that loops, or her
+     *  casting pose held on its 4th frame. Null: the usual one-shot animations. */
+    var heldAnim by remember { mutableStateOf<Anim?>(null) }
     // Pouic at home: sits, and now and then eats, dances or looks around. Each animation plays once.
     var otterAnim by remember { mutableStateOf(Anim.POUIC_IDLE) }
     var otterT0 by remember { mutableFloatStateOf(0f) }
@@ -332,6 +345,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
     }
     LaunchedEffect(Unit) {
         val s0 = System.nanoTime()
+        var wasHeld = false
         while (true) withFrameNanos { now ->
             t = (now - s0) / 1e9f
             val a = anim
@@ -340,7 +354,11 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                     else listOf(Anim.POUIC_EAT, Anim.POUIC_DANCE, Anim.POUIC_SWAY, Anim.POUIC_POUNCE, Anim.POUIC_SNIFF, Anim.POUIC_GLANCE).random()
                 otterT0 = t
             }
-            if (frameAt(a, ((t - animT0) * 1000).toLong()) == null) {
+            val held = heldAnim
+            if (held != null) { wasHeld = true; if (a != held) { anim = held; animT0 = t; after = null } }
+            // The beam let her go: no rest of the cast or walk plays out, she goes straight back to her usual poses.
+            else if (wasHeld) { wasHeld = false; if (a.walk || a == Anim.CAST_SPELL) play(nextBase()) }
+            else if (frameAt(a, ((t - animT0) * 1000).toLong()) == null) {
                 val cb = after
                 after = null
                 play(nextBase())
@@ -559,6 +577,14 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
     var cleanFrac by remember(place.id) { mutableFloatStateOf(0f) }
     var cleanMark by remember(place.id) { mutableIntStateOf(0) }    // quarters reached, for the little chimes
     var wipeSnd by remember { mutableFloatStateOf(0f) }
+    // Kamon's places clean with Gogo's beam (Beam.kt, 2026-12-25): the finger aims, she walks there and her light cleans.
+    val beamPlace = sceneDef != null && Clean.beam(place)
+    val beam = remember(place.id) { Beam(place) }
+    val soundK = remember(resumes) { Prologue.sound(ctx) }
+    DisposableEffect(place.id) { onDispose { BeamSound.stop() } }
+    LaunchedEffect(resumed) { if (!resumed) BeamSound.set(ctx, 0f) }
+    // The bowl is opened on arrival, so the first touch does not wait for it.
+    LaunchedEffect(place.id, cleaning) { if (beamPlace && cleaning) BeamSound.prepare(ctx) }
     // A charged circle: its runes glow and wait for the player's line (Raphael, 2026-12-15).
     val placing = sensedHere && !cleaning
     // Town quests (2026-12-24): a light for each open quest of this place, once its circle is awake (Quests.kt).
@@ -795,6 +821,28 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         }
     }
 
+    /** Gogo's beam pulled the crystal out into the gold circle (Beam.kt): it breaks into light after the hit stop, she
+     *  cheers, the finds come, and she walks back to the middle of the circle. */
+    fun popCrystal() {
+        if (pullT >= 0f) return
+        pullT = t + BeamTune.POP_FREEZE
+        heldAnim = null; play(Anim.CHEER)
+        scope.launch {
+            delay((BeamTune.POP_FREEZE * 1000).toLong() + 500L)
+            Sfx.play(R.raw.kds_dissipate, BeamTune.DISSIPATE)
+            delay(450L)
+            Sfx.play(R.raw.sfx_found, 0.8f); Haptic.success(hv)
+            Clean.setDone(save, place.id); Clean.setAny(save)
+            save.xp = save.xp + Xp.CLEAN
+            val word = Clean.word(place)
+            val finds = Game.cleanFinds(save, place, word)
+            foundCard = "Found under the $word!" to finds
+            changed()
+            delay(900L)
+            beam.home = true
+        }
+    }
+
     /** The quest lights show once the place's circle is awake and nothing else is going on there. */
     val questLights = questsHere.isNotEmpty() && save.tutorial >= Tutorial.DONE && !cleaning && !placing && !runeGame && questOn == null &&
         !decorate && !revealing && !restoring && !casting
@@ -835,7 +883,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         // A quest light: its story, then its constellation.
         if (questLights) questsHere.forEachIndexed { i, q -> if (Quests.onLight(layout, i, o)) { startQuest(q); return } }
         // Cleaning: once loose, a tap on the red crystal pulls it out.
-        if (cleaning && wipe.loose && Clean.onCrystal(layout, o)) { pullCrystal(); return }
+        if (cleaning && !beamPlace && wipe.loose && Clean.onCrystal(layout, o)) { pullCrystal(); return }
         // Gogo's study desk: a timed Study (the commitment mode).
         // Only once Study is taught (Tea Garden): a desk crafted in Kamon opened Study before its lesson (review 2026-12-25).
         if (!decorate && study.state == Study.State.NONE && save.studyOpen) place.slots.firstOrNull { save.placed(it.id) == "study_desk" }?.let { s ->
@@ -893,12 +941,61 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         }
         var panX by remember(place.id, screen) { mutableFloatStateOf(start) }
         val layout = SceneLayout(screen, place, panX)
-        val standAt = stand ?: deskStand()
+        // Gogo walks after her beam in Kamon's places (Beam.kt), and back to the circle's middle after the crystal.
+        val standAt = stand ?: deskStand() ?: (if (beamPlace && beam.moved) Pt(beam.x, place.gogoFeet.y) else null)
         // The same view, with Gogo's feet moved: the painting lines up, only she (and Pouic's offset) changes place.
         val gogoLayout = if (standAt != null) SceneLayout(screen, place.copy(gogoFeet = standAt), panX) else layout
         val layoutNow by rememberUpdatedState(layout)
         val tapNow by rememberUpdatedState<(Offset) -> Unit>({ o -> tapScene(layoutNow, o) })
-        val cleanNow by rememberUpdatedState(cleaning && pullT < 0f)
+        val cleanNow by rememberUpdatedState(cleaning && pullT < 0f && !beamPlace)
+        val beamNow by rememberUpdatedState(cleaning && beamPlace && pullT < 0f)
+        /** One frame of Gogo's beam: the light, her walk, the crystal pull, the bowl; then her animation and the view. */
+        val beamStep by rememberUpdatedState<(Float) -> Unit>({ dt ->
+            val l = layoutNow
+            beam.step(dt, l, wipe, cleaning && pullT < 0f, cleanFrac, ctx, soundK) { e ->
+                when (e) {
+                    Beam.Ev.CLEANED -> {
+                        wipeT = t
+                        val f = Clean.viewClean(l, wipe)
+                        cleanFrac = f
+                        if (!wipe.loose && f >= Clean.LOOSE_AT) { wipe.loose = true; Sfx.play(R.raw.sfx_wake, 0.45f); Haptic.success(hv) }
+                    }
+                    Beam.Ev.ROOT -> {}
+                    Beam.Ev.POP -> popCrystal()
+                    Beam.Ev.BROKE -> {
+                        heldAnim = null; play(Anim.TRIP)
+                        val line = "Too hard! It broke."
+                        bubble = line
+                        scope.launch { delay(2_000L); if (bubble == line) bubble = null }
+                    }
+                }
+            }
+            if (beam.panBy != 0f) panX = (panX + beam.panBy).coerceIn(0f, l.maxPan)
+            // Once the crystal is loose, the view brings it in if it is near a side (finger up only: the camera holds still under it).
+            if (cleaning && wipe.loose && pullT < 0f && !beam.fingerDown) {
+                val cx = l.pt(beam.crystal()).x
+                if (cx < l.screen.width * 0.2f || cx > l.screen.width * 0.8f)
+                    panX = (panX + (cx - l.screen.width / 2f) / l.scale * min(1f, dt * 2.5f)).coerceIn(0f, l.maxPan)
+            }
+            heldAnim = when {
+                teleporting || casting || restoring -> null
+                beam.walk < 0 -> Anim.WALK_LEFT
+                beam.walk > 0 -> Anim.WALK_RIGHT
+                beam.sput > 0f || beam.popped -> null
+                beam.power > 0.05f || beam.pulling -> Anim.CAST_SPELL
+                else -> null
+            }
+        })
+        if (beamPlace) LaunchedEffect(place.id) {
+            try {
+                var last = 0L
+                while (true) withFrameNanos { now ->
+                    val dt = if (last == 0L) 0f else ((now - last) / 1e9f).coerceIn(0f, 0.05f)
+                    last = now
+                    beamStep(dt)
+                }
+            } finally { heldAnim = null; BeamSound.set(ctx, 0f) }
+        }
         /** A wipe under the finger; near a side of the screen the view slides along, so all of a wide place can be cleaned. */
         fun wipeAt(o: Offset) {
             val l = layoutNow
@@ -923,6 +1020,39 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         // ---- The Scene.
         val b = bg
         if (b != null) Canvas(Modifier.fillMaxSize()
+            // The beam's hit (Beam.kt): the camera moves in on the crystal as its roots snap, and shakes on the snaps.
+            .graphicsLayer {
+                @Suppress("UNUSED_VARIABLE") val frameTick = t
+                val k = size.height / 860f
+                val shakePx = if (beamPlace) beam.shake * k else 0f
+                val push = if (beamPlace) beam.push else 0f
+                if (push > 0.001f || shakePx > 0f) {
+                    val c = layoutNow.pt(beam.crystal())
+                    val z = 1f / (1f - BeamTune.PUSH_IN * push) + shakePx * 2.2f / size.width
+                    scaleX = z; scaleY = z
+                    transformOrigin = TransformOrigin((c.x / size.width).coerceIn(0f, 1f), (c.y / size.height).coerceIn(0f, 1f))
+                    translationX = (kotlin.random.Random.nextFloat() * 2f - 1f) * shakePx
+                    translationY = (kotlin.random.Random.nextFloat() * 2f - 1f) * shakePx
+                } else { scaleX = 1f; scaleY = 1f; translationX = 0f; translationY = 0f }
+            }
+            // Kamon's places: a finger on the scene aims Gogo's beam (it goes first and takes the touch, so nothing pans or taps).
+            .pointerInput(place.id, screen) {
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                    if (!beamNow) return@awaitEachGesture
+                    down.consume()
+                    beam.down(down.position, layoutNow, wipe.loose)
+                    try {
+                        while (true) {
+                            val e = awaitPointerEvent(PointerEventPass.Initial)
+                            val c = e.changes.firstOrNull { it.id == down.id }
+                            e.changes.forEach { it.consume() }  // a second finger does nothing either
+                            if (c == null || !c.pressed) break
+                            beam.move(c.position, layoutNow)
+                        }
+                    } finally { beam.up(layoutNow) }
+                }
+            }
             .pointerInput(place.id, screen) {
                 detectDragGestures(onDragStart = { o -> if (cleanNow) wipeAt(o) }, onDragEnd = { wipe.lift() }, onDragCancel = { wipe.lift() }) { ch, amount ->
                     if (cleanNow) wipeAt(ch.position)
@@ -931,7 +1061,16 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             }
             .pointerInput(place.id, screen) { detectTapGestures(onTap = { tapNow(it) }) }) {
             val sh = shown
-            val frame = sh?.let { (a, f) -> frameAt(a, ((t - animT0) * 1000).toLong())?.let { f.getOrNull(it) } ?: f.lastOrNull() }
+            val held = heldAnim
+            val frame = sh?.let { (a, f) ->
+                when {
+                    // Casting her beam: the pose with her hands joined, held (frame 4).
+                    held != null && a == held && a == Anim.CAST_SPELL -> f.getOrNull(3) ?: f.lastOrNull()
+                    // Walking after the light: a loop, faster when she hurries.
+                    held != null && a == held && a.walk -> f.getOrNull(loopFrame(a, beam.walkMs.toLong())) ?: f.firstOrNull()
+                    else -> frameAt(a, ((t - animT0) * 1000).toLong())?.let { f.getOrNull(it) } ?: f.lastOrNull()
+                }
+            }
             val os = otterShown
             val otterFrame = os?.let { (a, f) -> frameAt(a, ((t - otterT0) * 1000).toLong())?.let { f.getOrNull(it) } ?: f.lastOrNull() }
             val otterX = (place.homeSpot?.x ?: (place.gogoFeet.x - 330f)) - place.gogoFeet.x
@@ -997,8 +1136,17 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             })
             // Cleaning: the red crystal on the circle, and the moving pointer that shows the gesture.
             if (cleaning || (pullT >= 0f && t - pullT < 1.2f)) with(Clean) {
-                drawCrystal(layout, wipe.loose, if (pullT >= 0f) ((t - pullT) / 1.0f).coerceIn(0f, 1f) else 0f, t)
+                if (beamPlace) drawCrystalRoots(layout, beam, t)
+                drawCrystal(layout, wipe.loose, if (pullT >= 0f) ((t - pullT) / 1.0f).coerceIn(0f, 1f) else 0f, t,
+                    tug = if (beamPlace && beam.pulling) Offset(beam.tugX * layout.scale, beam.tugY * layout.scale) else Offset.Zero,
+                    ring = !(beamPlace && (beam.pulling || pullT >= 0f)), wob = if (beamPlace) beam.wob else 0f)
                 if (cleaning && !wipe.loose && pullT < 0f && ((Clean.firstTime(save) && wipe.dabs.isEmpty()) || t - wipeT > 7f)) drawGuide(layout, t)
+            }
+            // Gogo's beam over everything in the scene, from her hands; the pull lesson's pointer; the white flash of the pop.
+            if (beamPlace) {
+                drawBeamLayer(layout, beam, beamHand(gogoLayout, sh?.first ?: anim), cover, wipe, t)
+                if (cleaning && wipe.loose && pullT < 0f && !beam.popped) drawPullGuide(layout, beam, t)
+                if (beam.flash > 0.01f) drawRect(Color(1f, 0.85f, 0.8f).copy(alpha = beam.flash.coerceAtMost(1f)))
             }
             // The quest lights, floating beside the circle.
             if (questLights) with(Quests) { questsHere.forEachIndexed { i, q -> drawLight(layout, q, i, t, fresh(save, q)) } }
@@ -1160,7 +1308,8 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         val belowPlaque = guideSpots["plaque"]?.takeIf { tut > Tutorial.STUDY }?.let { with(LocalDensity.current) { it.bottom.toDp() } + 4.dp } ?: 58.dp
         val chipOn = free && !searching && !puzzleOn && !decorate && tut >= Tutorial.DONE && !cardOn && !casting && !revealing && (circleWaits || placing)
         if (cleaning && pullT < 0f && free && !puzzleOn && !decorate && !cardOn && !casting && !revealing)
-            CleanCard(cover, cleanFrac, wipe.loose, Modifier.align(Alignment.TopCenter).safe().padding(start = 250.dp, end = 50.dp, top = belowPlaque), word = Clean.word(place, cover))
+            CleanCard(cover, cleanFrac, wipe.loose, Modifier.align(Alignment.TopCenter).safe().padding(start = 250.dp, end = 50.dp, top = belowPlaque), word = Clean.word(place, cover),
+                beam = beamPlace, teach = beam.teach)
         if (chipOn) {
             val mult = if (save.isDayOne()) World.DAY_ONE_MULT else 1L
             val rate = if (save.studyEqual) World.POINTS_PER_STUDY_MIN_EQUAL else World.POINTS_PER_STUDY_MIN
@@ -1318,7 +1467,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         bubble?.let { line ->
             if (free) {
                 val a = shown?.first ?: anim
-                val gr = (deskStand()?.let { layout.withFeet(it) } ?: layout).spriteRect(a)
+                val gr = gogoLayout.spriteRect(a)
                 StudyBubble(line, Offset(gr.center.x, gr.top + gr.height * 0.1f))
             }
         }

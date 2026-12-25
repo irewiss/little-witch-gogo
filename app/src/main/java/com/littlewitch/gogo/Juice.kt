@@ -65,6 +65,16 @@ object Haptic {
     fun success(v: View) {
         v.performHapticFeedback(if (Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.LONG_PRESS)
     }
+    /** A buzz of [ms] milliseconds, or a pattern (on, off, on...), like the ash scene's buzz (GogoHaptic in AshActivity). */
+    fun buzz(ctx: android.content.Context, vararg ms: Long) {
+        val m = ms.map { it.coerceIn(0L, 600L) }.take(12)
+        if (m.isEmpty()) return
+        runCatching {
+            val vib = if (Build.VERSION.SDK_INT >= 31) ctx.getSystemService(android.os.VibratorManager::class.java).defaultVibrator
+                else ctx.getSystemService(android.os.Vibrator::class.java)
+            vib.vibrate(android.os.VibrationEffect.createWaveform(longArrayOf(0L) + m.toLongArray(), -1))
+        }
+    }
 }
 
 /**
