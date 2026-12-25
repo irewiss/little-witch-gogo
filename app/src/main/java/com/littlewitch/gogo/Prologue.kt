@@ -65,6 +65,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.ui.layout.onSizeChanged
 import kotlinx.coroutines.flow.first
 import androidx.compose.ui.draw.drawWithContent
@@ -1174,7 +1177,8 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
     val dSay = curSay ?: (if (stop is PStep.Choice) lastSay else null)
     val dParsed = if (curSay != null) sayParsed else remember(dSay) { dSay?.let { parseItalics(withName(it.text)) } }
     var letterReady by remember(curLetter) { mutableStateOf(false) }
-    fun tapLetter() { if (!letterReady) return; curLetter?.let { log.add(false to (it.text + (it.sign?.let { sg -> "\n\n$sg" } ?: ""))) }; advance() }
+    val letterPager = remember { mutableStateOf<(() -> Unit)?>(null) }
+    fun tapLetter() { if (!letterReady) { letterPager.value?.invoke(); return }; curLetter?.let { log.add(false to (it.text + (it.sign?.let { sg -> "\n\n$sg" } ?: ""))) }; advance() }
     LaunchedEffect(auto, full, curSay, curLetter, showLog, flashing) {
         if (!auto || showLog || flashing) return@LaunchedEffect
         // Long enough to read: 1.6 s + 50 ms a letter; a shout stays at least 3.5 s.
@@ -1190,7 +1194,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
     val rnd = remember { Random(7) }
 
     Box(Modifier.fillMaxSize().graphicsLayer { alpha = 1f - fadeOut }.background(Color.Black)
-        .pointerInput(Unit) { detectTapGestures(onLongPress = { if (stop is PStep.Say || stop is PStep.Letter) hidden = true }, onTap = { tapNow.value() }) }
+        .pointerInput(Unit) { detectTapGestures(onLongPress = { if (stop is PStep.Say) hidden = true }, onTap = { tapNow.value() }) }
         .pointerInput(Unit) {
             // Swipe right: back one line (the VN rollback gesture).
             var dx = 0f
@@ -1349,7 +1353,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
             }
             else -> {}
         }
-        if (curLetter != null && !hidden) LetterPage(curLetter) { letterReady = true }
+        if (curLetter != null && !hidden) LetterPage(curLetter, letterPager) { letterReady = true }
 
         // The VN box: name plate on the top edge, Auto / Skip / Log on the frame.
         if ((textBox || curLetter != null || stop is PStep.Choice) && !hidden) {
@@ -1816,35 +1820,44 @@ private fun GiveLetter(now: Long, onGive: () -> Unit) {
     }
 }
 
-/** Baku's whole letter on one page: the text scrolls up once, credits style, at a reading pace. Holding a finger pauses it. */
+/**
+ * Baku's whole letter on one page. The player scrolls it by hand (Raphael, 2026-12-25: "like a terms and conditions letter").
+ * Until the end is reached: "Swipe up to read the letter.", a bouncing arrow at the bottom, a scrollbar, and a short peek
+ * after 2.5 s untouched to show that it moves. A tap before the end scrolls down by most of a window. Once the signature is
+ * in view: a light buzz and "Tap to continue" ([onEnd]).
+ */
 @Composable
-private fun LetterPage(step: PStep.Letter, onEnd: () -> Unit) {
+private fun LetterPage(step: PStep.Letter, pager: androidx.compose.runtime.MutableState<(() -> Unit)?>, onEnd: () -> Unit) {
     val ctx = LocalContext.current
     val density = LocalDensity.current
+    val scope = rememberCoroutineScope()
     var page by remember { mutableStateOf<ImageBitmap?>(null) }
     LaunchedEffect(Unit) { page = withContext(Dispatchers.IO) { runCatching { loadAssetBitmap(ctx, "prologue/letter_page.webp") }.getOrNull() } }
     val appear = remember(step) { Animatable(0f) }
     LaunchedEffect(step) { appear.animateTo(1f, tween(700)) }
-    var viewH by remember(step) { mutableFloatStateOf(0f) }
-    var contentH by remember(step) { mutableFloatStateOf(0f) }
-    var held by remember(step) { mutableStateOf(false) }
+    val sc = remember(step) { ScrollState(0) }
+    var touched by remember(step) { mutableStateOf(false) }
     var done by remember(step) { mutableStateOf(false) }
-    // Start just below the window, end with the signature resting near the bottom (or centred if it all fits).
-    val startY = viewH
-    val endY = min(0f, viewH * 0.9f - contentH)
-    var pos by remember(step) { mutableFloatStateOf(Float.NaN) }
-    LaunchedEffect(step, viewH > 0f && contentH > 0f) {
-        if (viewH <= 0f || contentH <= 0f) return@LaunchedEffect
-        pos = startY
-        val speed = with(density) { 21.6.dp.toPx() } / 1000f   // px per ms: about 21.6 dp a second (40% slower than 36, Raphael 2026-12-20)
-        var last = withFrameMillis { it }
-        while (pos > endY) {
-            val t = withFrameMillis { it }
-            if (!held) pos = (pos - (t - last) * speed).coerceAtLeast(endY)
-            last = t
-        }
-        done = true; onEnd()
+    fun laidOut() = sc.viewportSize > 0 && sc.maxValue < Int.MAX_VALUE
+    DisposableEffect(step) {
+        pager.value = { if (!done && laidOut()) { touched = true; scope.launch { sc.animateScrollBy(sc.viewportSize * 0.6f, tween(450)) } } }
+        onDispose { pager.value = null }
     }
+    // The end counts once the signature is in view (a few px of slack for rounding).
+    LaunchedEffect(step) {
+        snapshotFlow { laidOut() && sc.value >= sc.maxValue - 4 }.first { it }
+        done = true; buzz(ctx, 25, 70); onEnd()
+    }
+    // Nobody has touched it after 2.5 s: it slides up a little and back, to show that it scrolls.
+    LaunchedEffect(step) {
+        delay(2500)
+        if (!touched && !done && sc.maxValue in 1 until Int.MAX_VALUE) {
+            val peek = min(sc.maxValue, with(density) { 56.dp.toPx() }.roundToInt())
+            sc.animateScrollTo(peek, tween(550, easing = FastOutSlowInEasing))
+            if (!touched) sc.animateScrollTo(0, tween(550, easing = FastOutSlowInEasing))
+        }
+    }
+    val bounce by rememberInfiniteTransition(label = "letterArrow").animateFloat(0f, 1f, infiniteRepeatable(tween(800, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "b")
     val p = page ?: return
     BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f))) {
         // The Back / Log / Auto / Skip row stays on screen (bottom right, about LETTER_CTRL_W wide and LETTER_CTRL_H tall).
@@ -1858,30 +1871,55 @@ private fun LetterPage(step: PStep.Letter, onEnd: () -> Unit) {
         val w = h * ratio
         val left = if (beside) (room - w) / 2 else (maxWidth - w) / 2
         val top = if (beside) (maxHeight - h) / 2 else 4.dp
-        Box(Modifier.offset(x = left, y = top).width(w).height(h)) {
+        val ink = Color(0xFF3B2412)
+        val padL = w * 0.13f; val padR = w * 0.11f; val padT = h * 0.17f; val padB = h * 0.1f
+        Box(Modifier.offset(x = left, y = top).width(w).height(h).graphicsLayer { alpha = appear.value }) {
             Canvas(Modifier.fillMaxSize()) { drawImage(p, IntOffset.Zero, IntSize(p.width, p.height), IntOffset.Zero, IntSize(size.width.roundToInt(), size.height.roundToInt()), filterQuality = FilterQuality.Medium) }
-            // Clear of the wheat emblem at the top and the flour smudge at the bottom; soft fades on both edges.
-            Box(Modifier.fillMaxSize().padding(start = w * 0.13f, end = w * 0.11f, top = h * 0.17f, bottom = h * 0.1f)
-                .onSizeChanged { viewH = it.height.toFloat() }
-                .pointerInput(step) { awaitPointerEventScope { while (true) { val e = awaitPointerEvent(); held = e.changes.any { it.pressed } } } }
+            // Clear of the wheat emblem at the top and the flour smudge at the bottom. A soft fade on an edge only while
+            // there is more text past it, so the first line and the signature are never faded.
+            Box(Modifier.fillMaxSize().padding(start = padL, end = padR, top = padT, bottom = padB)
+                .pointerInput(step) { awaitPointerEventScope { while (true) { val e = awaitPointerEvent(); if (e.changes.any { it.pressed }) touched = true } } }
                 .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
                 .drawWithContent {
                     drawContent()
-                    drawRect(Brush.verticalGradient(0f to Color.Transparent, 0.1f to Color.Black, 0.9f to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
+                    val fTop = if (sc.value > 0) 0.1f else 0f
+                    val fBot = if (laidOut() && sc.value < sc.maxValue) 0.9f else 1f
+                    drawRect(Brush.verticalGradient(0f to (if (fTop > 0f) Color.Transparent else Color.Black), max(fTop, 0.001f) to Color.Black,
+                        min(fBot, 0.999f) to Color.Black, 1f to (if (fBot < 1f) Color.Transparent else Color.Black)), blendMode = BlendMode.DstIn)
                 }) {
-                Column(Modifier.fillMaxWidth().wrapContentHeight(align = Alignment.Top, unbounded = true)
-                    .onSizeChanged { contentH = it.height.toFloat() }
-                    .graphicsLayer { alpha = if (pos.isNaN()) 0f else appear.value; translationY = if (pos.isNaN()) 0f else pos }) {
-                    Text(step.text, color = Color(0xFF3B2412), fontFamily = Hand, fontSize = 17.sp, lineHeight = 23.sp)
+                Column(Modifier.fillMaxSize().verticalScroll(sc)) {
+                    Text(step.text, color = ink, fontFamily = Hand, fontSize = 17.sp, lineHeight = 23.sp)
                     step.sign?.let {
                         Spacer(Modifier.height(14.dp))
-                        Text(it, color = Color(0xFF3B2412), fontFamily = Hand, fontSize = 26.sp, fontWeight = FontWeight.Bold,
+                        Text(it, color = ink, fontFamily = Hand, fontSize = 26.sp, fontWeight = FontWeight.Bold,
                             modifier = Modifier.align(Alignment.End))
                     }
+                    Spacer(Modifier.height(6.dp))
+                }
+            }
+            // Scrollbar on the right margin, and a bouncing arrow under the text while there is more to read.
+            Canvas(Modifier.fillMaxSize()) {
+                if (!laidOut() || sc.maxValue <= 0) return@Canvas
+                val x = size.width - padR.toPx() + 7.dp.toPx()
+                val y0 = padT.toPx(); val y1 = size.height - padB.toPx()
+                val track = y1 - y0
+                val thumb = max(track * sc.viewportSize / (sc.viewportSize + sc.maxValue).toFloat(), 24.dp.toPx())
+                val ty = y0 + (track - thumb) * sc.value / sc.maxValue.toFloat()
+                val bw = 3.dp.toPx()
+                drawLine(ink.copy(alpha = 0.15f), Offset(x, y0), Offset(x, y1), bw, androidx.compose.ui.graphics.StrokeCap.Round)
+                drawLine(ink.copy(alpha = 0.55f), Offset(x, ty), Offset(x, ty + thumb), bw, androidx.compose.ui.graphics.StrokeCap.Round)
+                if (!done) {
+                    val cx = padL.toPx() + (size.width - padL.toPx() - padR.toPx()) / 2
+                    val cy = y1 + padB.toPx() * 0.35f + 4.dp.toPx() * bounce
+                    val a = 9.dp.toPx()
+                    val path = androidx.compose.ui.graphics.Path().apply { moveTo(cx - a, cy - a * 0.45f); lineTo(cx, cy + a * 0.45f); lineTo(cx + a, cy - a * 0.45f) }
+                    drawPath(path, ink.copy(alpha = 0.6f + 0.3f * bounce), style = androidx.compose.ui.graphics.drawscope.Stroke(3.dp.toPx(),
+                        cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
                 }
             }
         }
-        if (done) Prompt("Tap to continue", Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = LETTER_CTRL_H))
+        Prompt(if (done) "Tap to continue" else "Swipe up to read the letter.",
+            Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = LETTER_CTRL_H))
     }
 }
 

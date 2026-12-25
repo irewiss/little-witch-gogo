@@ -303,7 +303,7 @@ object KamonScript {
         PStep.Loop("tick", null, fadeMs = 1200),
         PStep.Look(Cam(0.56f, 0.46f, 1.2f), 14000, Move.LINEAR),
         PStep.Wait(1800),
-        n("Gogo has her hand on the door. She doesn't open it."),
+        n("Gogo doesn't open the door."),  // the picture shows her hand on it (Raphael 2026-12-25)
         PStep.Choice("door", listOf("We don't have to go in.", "Take your time.", "Is somebody in there?")),
         PStep.If("door", 0, g("We do. The notes are in there, and you have to get home.")),
         PStep.If("door", 1, g("Thank you. I've always come here alone.")),
@@ -702,7 +702,7 @@ object KamonScript {
             Cue.Look(0, Cam(0.49f, 0.18f, 2.7f), 2400, Move.IN),
             Cue.Flash(2400, GREEN, 0.95f, 1500), Cue.Hit(2400, R.raw.kds_eye, 0.7f), Cue.Jolt(2400, 18f, 1400, 900, 255), Cue.Quake(2400, 5f, 100),
             Cue.Look(3600, Cam(0.5f, 0.42f, 1f), 900, Move.OUT), Cue.Jolt(3600, 6f, 700, 300, 200), Cue.Quake(3600, 1.5f, 1200))),
-        n("Green light bursts out of her left eye."),
+        // No line: the picture and the flash show the green light (Raphael 2026-12-25).
         // "She gets up."
         PStep.Reel(6400, listOf(
             // From her boots to her face, slowly.
@@ -711,8 +711,7 @@ object KamonScript {
             Cue.Flash(0, GREEN, 0.6f, 900), Cue.Hit(0, R.raw.kds_land, 1f, 0.8f), Cue.Jolt(0, 18f, 900, 420, 255), Cue.Quake(0, 1.5f, 600),
             Cue.Look(1100, Cam(0.506f, 0.22f, 2.1f), 4000, Move.SOFT),
             Cue.Hit(5100, R.raw.kds_eye, 0.6f, 1.2f), Cue.Jolt(5100, 6f, 700, 400, 220))),
-        n("Gogo gets up."),
-        n("She doesn't look afraid any more."),
+        n("Gogo doesn't look afraid any more."),  // the picture shows her standing
         PStep.Choice("alive", listOf("Gogo! You're alive! We have to run!", "Gogo! He's still up there! RUN!")),
         // The four lines of the trance and the player's two shouts are RAPHAEL's (2026-12-24).
         ley("I'm not running away.", "Osir venath dural."),
@@ -936,7 +935,7 @@ object KamonScript {
             Cue.Look(1450, Cam(0.40f, 1f, 3.2f), 330, Move.IN), Cue.Hit(1560, R.raw.kds_cloth, 0.5f, 0.9f), Cue.Music(1600, null, fadeMs = 120),
             Cue.Black(1700, 1f, 80), Cue.Hit(1860, R.raw.kds_land, 0.55f, 0.8f), Cue.Jolt(1860, 16f, 700, 320, 235),
             Cue.Shot(2900, "fight_31", Cam(0.40f, 0.42f, 1.5f), Cam(0.40f, 0.42f, 1.25f), 6000, Move.OUT, fx = AIR), Cue.Black(2900, 0f, 140))),
-        n("Gogo gets up and trips over her own feet."),
+        // No line: the pictures show her standing up and falling (Raphael 2026-12-25).
         // She lays her head back down, in the picture that opened the scene.
         PStep.Reel(1700, listOf(
             Cue.Shot(0, "fight_30", Cam(0.34f, 0.53f, 1.5f), Cam(0.40f, 0.5f, 1.15f), 16000, Move.LINEAR, fadeMs = 700),
@@ -975,7 +974,7 @@ object KamonScript {
             Cue.Fall(0), Cue.Hit(0, R.raw.kds_cloth, 0.42f, 1.1f), Cue.Hit(TRIP_MS - 40, R.raw.kds_land, 0.38f, 1.2f), Cue.Jolt(TRIP_MS, 12f, 700, 200, 210),
             Cue.Music(TRIP_MS, null, fadeMs = 200)), bars = false),
         PStep.Stage(null, null),
-        n("Gogo trips over a roof tile and lands flat in the ash."),
+        n("There's a roof tile hidden under the ash."),  // the fall is shown; only the cause is told
         slow("..."),
         slow("Last night you said \"And then...\" and I didn't let you finish."),
         g("And then what?"),

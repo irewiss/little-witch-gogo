@@ -135,8 +135,8 @@ private fun StoryCircle(level: Int, onClose: (() -> Unit)?, sinkTo: SinkTarget?,
 /** The story circles' own lessons (the first two teach the link and the dots). */
 private fun storyIntro(level: Int): List<String> = when (level) {
     0 -> listOf("Drag from the **bright** star to the **dark** star.")
-    1 -> listOf("Each **dot** under a star is **one link** it can send.", "Stars **without dots** can't send links.")
-    2 -> listOf("Stars **without dots** can't send links.", "Light the stars **with dots** first.")
+    1 -> emptyList()   // Raphael 2026-12-25: only the goal; the finger and the dots show the rest
+    2 -> listOf("Start from the stars **with dots**.")
     else -> emptyList()
 }
 
@@ -150,22 +150,22 @@ object SkyRules {
     }
 
     fun lines(m: Mech): List<String> = when (m) {
-        Mech.DEAD -> listOf("Stars **without dots** can't send links.", "Light the stars **with dots** first.")
-        Mech.COLOUR -> listOf("A link joins stars of the **same colour**.", "**White** stars link to **any** colour.")
-        Mech.WHITE -> listOf("**Gold** can't link to **blue**.", "Pass the light through a **white** star.")
-        Mech.DOUBLE -> listOf("Stars with a **double ring** need **two links** to light up.")
-        Mech.SOURCES -> listOf("**Two** stars already shine. Use both of them.")
-        Mech.TWIN -> listOf("**Twin stars** light up **together**.", "Light one, and its twin shines too.")
-        Mech.CRYSTAL -> listOf("**Red crystal** takes no link.", "Light every star **tied to it**, and it breaks free.")
+        Mech.DEAD -> listOf("Start from the stars **with dots**.")
+        Mech.COLOUR -> listOf("Join stars of the **same colour**. **White** joins any.")
+        Mech.WHITE -> listOf("**Gold** and **blue** meet through **white**.")
+        Mech.DOUBLE -> listOf("A **double ring** needs **two lines**.")
+        Mech.SOURCES -> listOf("**Two** stars shine. Use both.")
+        Mech.TWIN -> listOf("**Twins** light up **together**.")
+        Mech.CRYSTAL -> listOf("Light the stars around the **red crystal** to break it.")
         Mech.BURST -> listOf("A **burst star** lights every star it **points at**.")
-        Mech.EMERALD -> listOf("An **emerald** star needs one **gold** link and one **blue** link.", "Then it links to **any** colour.")
-        Mech.GIFT -> listOf("A link to a **gift star** gives the sender", "its **dot back** right away.")
-        Mech.BLINK -> listOf("**Blinking** stars take a link only while **bright**.", "They change after **every link**.")
-        Mech.PLANET -> listOf("The **planet** hides the star it sits on.", "It moves one step after **every link**.")
-        Mech.ORDER -> listOf("Light the **Greek letters** in order:", "**α** first, then **β**, then **γ**...")
-        Mech.NEBULA -> listOf("Stars hide in the **cloud**.", "They appear once a star **next to it** shines.")
-        Mech.COMET -> listOf("**Comet**: one stroke. Each link starts from the **last star** lit", "and reaches only stars **inside its ring**.")
-        Mech.ALIGN -> listOf("**Rotate the camera** until the two **marked stars** meet.", "The light jumps across, for free.")
+        Mech.EMERALD -> listOf("An **emerald** needs **gold** and **blue**.")
+        Mech.GIFT -> listOf("A line to a **gift star** is **free**.")
+        Mech.BLINK -> listOf("**Blinking** stars take a line only when **bright**.")
+        Mech.PLANET -> listOf("The **planet** hides a star and moves after **every line**.")
+        Mech.ORDER -> listOf("Light **α**, then **β**, then **γ**...")
+        Mech.NEBULA -> listOf("Light a star **next to the cloud** to find what it hides.")
+        Mech.COMET -> listOf("Each line starts from the **comet**, inside its **ring**.")
+        Mech.ALIGN -> listOf("**Rotate the camera** until the **marked stars** meet.")
         Mech.BEHIND -> listOf("Stars are sometimes **hidden**.", "**Swipe** the screen to rotate the camera.")
         else -> emptyList()
     }
@@ -189,7 +189,7 @@ private val PLANET_B = Color(0xFF9A6A48)
 private fun colourOf(c: Int) = when (c) { SkyCol.G -> GOLD; SkyCol.B -> BLUE; SkyCol.E -> EMERALD; else -> CREAM }
 /** Pentatonic steps, so the chime climbs as stars light up. */
 /** How long the light takes to run along a new link, in ms. */
-private const val TRAVEL = 240L
+private const val TRAVEL = 420L   // a dot leaves the star and runs along the new line: slow enough to follow
 private val SCALE = intArrayOf(0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28, 31, 33, 36)
 
 /** A short flash of light running between two stars (twins, bursts, an alignment, a gift's dot coming back). */
@@ -363,7 +363,7 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
         } else if (after.moves().isEmpty()) {
             scope.launch {
                 delay(500)
-                if (board === after && !solved) { hintUndo = true; say("No links left to send. Tap **Undo**.") }
+                if (board === after && !solved) { hintUndo = true; say("No energy left. Tap **Undo**.") }
             }
         }
     }
@@ -425,7 +425,7 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
             }
             // A star hidden behind another comes into view: a soft chime, and in the first lesson the pointer moves to it.
             // The first circle of the game: once the sky faces front, a pointer from the bright star to the dark one.
-            if (turnLesson && !firstHint[0] && swingNow() == 0f && board.links.isEmpty()) {
+            if ((turnLesson || (story != null && sky.stage == 1)) && !firstHint[0] && swingNow() == 0f && board.links.isEmpty()) {
                 firstHint[0] = true
                 (SkySolver.hint(sky, emptyList()) as? SkySolver.Hint.Link)?.let { h -> hint = h.link }
             }
@@ -490,9 +490,9 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
                     (0 until n).any { sky.behind[it] == s && !b.lit(it) && cover[it] > 0.5f } ->
                         say("A star is **hidden** behind this one. **Swipe** the screen to rotate the camera.")
                     sky.isCrystal(s) && !b.lit(s) -> say(SkyRules.lines(Mech.CRYSTAL).joinToString(" "))
-                    b.lit(s) && h >= 0 && h != s -> say("One stroke: go on from the **comet**.")
-                    b.lit(s) -> say(if (b.left(s) > 0) "**Drag** from this star to a dark star." else "This star has **no dots** left to send.")
-                    sky.blink[s] >= 0 && !b.awake(s) -> say("That star is **dim** right now. It brightens after your next link.")
+                    b.lit(s) && h >= 0 && h != s -> say("Keep going from the **comet**.")
+                    b.lit(s) -> if (b.left(s) > 0) say("**Drag** from this star to a dark star.") else { say(NO_ENERGY); denyAt[s] = now; Sfx.play(R.raw.sfx_tap, 0.35f, 0.7f) }
+                    sky.blink[s] >= 0 && !b.awake(s) -> say("That star is **dim** right now. It brightens after the next line.")
                     else -> { say("Start from a **lit** star and drag to this one."); denyAt[s] = now }
                 }
             }
@@ -530,7 +530,7 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
                             cur >= 0 && s >= 0 && s != cur && b.legal(cur, s) -> link(SkyLink(cur, s))
                             t >= 0 && t != cur && !b.lit(t) -> {
                                 val why = b.reason(cur, t)
-                                if (why.isNotEmpty()) { say(why); denyAt[t] = now; Sfx.play(R.raw.sfx_tap, 0.35f, 0.7f) }
+                                if (why.isNotEmpty()) { say(why); denyAt[if (why == NO_ENERGY && cur >= 0) cur else t] = now; Sfx.play(R.raw.sfx_tap, 0.35f, 0.7f) }
                             }
                         }
                     }
@@ -794,9 +794,7 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
                 val pulse = 0.5f + 0.5f * sin(t * 5f)
                 if (!h.align) {
                     taper(i, j, 2.5.dp.toPx(), TURQ, TURQ, (0.25f + 0.35f * pulse) * a)
-                    val u = (t * 0.8f) % 1f
-                    val bp = proj[i] + (proj[j] - proj[i]) * u
-                    drawCircle(Brush.radialGradient(listOf(TURQ.copy(alpha = 0.8f * a), Color.Transparent), bp, 14.dp.toPx()), 14.dp.toPx(), bp)
+                    dragPointer(proj[i], proj[j], t, a)
                 }
                 listOf(i, j).forEach { s -> drawCircle(TURQ.copy(alpha = (0.4f + 0.5f * pulse) * a), rad(s) * (3.0f + 0.6f * pulse), proj[s], style = Stroke(2.5.dp.toPx())) }
             }
@@ -817,9 +815,16 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
                 taper(p, q, 10.dp.toPx(), lerp(c0, GOLD, wave), lerp(c1, GOLD, wave), (0.30f + 0.4f * wave) * a * fade, grow)
                 taper(p, q, 2.6.dp.toPx(), Color.White, Color.White, 0.9f * a * fade, grow)
                 if (grow < 1f) {
-                    val hp = proj[p] + (proj[q] - proj[p]) * grow
-                    val hr = 18.dp.toPx()
-                    drawCircle(Brush.radialGradient(listOf(Color.White.copy(alpha = a), c1.copy(alpha = 0.7f * a), Color.Transparent), hp, hr), hr, hp, blendMode = BlendMode.Plus)
+                    // One dot leaves the sender (its slot turns hollow) and runs along the new line to light the next star.
+                    val sp = sky.stars[p]
+                    val sent = b.links.take(li + 1).count { !it.align && it.a == p }
+                    val slot = (sp.cap - sent).coerceIn(0, (sp.cap - 1).coerceAtLeast(0))
+                    val from = if (sp.cap > 0) Offset(proj[p].x + (slot - (sp.cap - 1) / 2f) * 9.dp.toPx(),
+                        proj[p].y + rad(p) * 2.3f + 9.dp.toPx() + (if (sp.need > 1) 4.dp.toPx() else 0f)) else proj[p]
+                    val hp = from + (proj[q] - from) * grow
+                    val hr = 12.dp.toPx()
+                    drawCircle(Brush.radialGradient(listOf(c0.copy(alpha = 0.8f * a), Color.Transparent), hp, hr), hr, hp, blendMode = BlendMode.Plus)
+                    drawCircle(c0.copy(alpha = a), 3.dp.toPx() * (1f + 0.5f * grow), hp)
                     return@forEachIndexed
                 }
                 for (j in 0 until 3) {
@@ -1103,7 +1108,7 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
             card.forEach { line ->
                 Text(rich(line), fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 18.sp, textAlign = TextAlign.Center)
             }
-            if (showGoal && !turnPrompt) Text(rich("→ Light every star!"), fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 18.sp, textAlign = TextAlign.Center)
+            if (showGoal && !turnPrompt) Text(rich("→ Light up all the stars!"), fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 18.sp, textAlign = TextAlign.Center)
             if (chips.isNotEmpty() && teach == null) Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 chips.forEach { m -> RuleChip(m) { say(SkyRules.lines(m).joinToString(" ")); lastAct = now } }
             }
@@ -1206,6 +1211,20 @@ private fun DrawScope.turnPointer(at: Offset, t: Float, a: Float) {
         drawLine(TURQ.copy(alpha = 0.65f * a), tip, tip - tan * len + side * (len * 0.6f), w, StrokeCap.Round)
         drawLine(TURQ.copy(alpha = 0.65f * a), tip, tip - tan * len - side * (len * 0.6f), w, StrokeCap.Round)
     }
+}
+
+/** The hint's finger: presses on the star to start from, draws the line to the target, lets go (GUIDE RULE). */
+private fun DrawScope.dragPointer(from: Offset, to: Offset, t: Float, a: Float) {
+    val u = (t % 1.8f) / 1.8f
+    val move = FastOutSlowInEasing.transform(((u - 0.15f) / 0.6f).coerceIn(0f, 1f))
+    val fade = (if (u < 0.1f) u / 0.1f else if (u > 0.85f) (1f - u) / 0.15f else 1f) * a
+    val p = from + (to - from) * move
+    drawLine(TURQ.copy(alpha = 0.35f * fade), from, p, 6.dp.toPx(), StrokeCap.Round)
+    drawCircle(Brush.radialGradient(listOf(TURQ.copy(alpha = 0.55f * fade), Color.Transparent), p, 22.dp.toPx()), 22.dp.toPx(), p)
+    drawCircle(Color.White.copy(alpha = 0.9f * fade), 6.dp.toPx(), p)
+    // The press: the ring tightens when the finger goes down, opens when it lets go.
+    val press = if (u < 0.15f) 1f - u / 0.15f else if (u > 0.75f) ((u - 0.75f) / 0.1f).coerceAtMost(1f) else 0f
+    drawCircle(TURQ.copy(alpha = 0.9f * fade), (10f + 6f * press).dp.toPx(), p, style = Stroke(2.dp.toPx()))
 }
 
 /** A small purple-and-gold button for the puzzle's corners (the kit's long bars would cover the sky). */
