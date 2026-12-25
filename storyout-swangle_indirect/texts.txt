@@ -1,0 +1,59 @@
+SCREEN 1280x768
+TAPTEXT 'DEV' at 506 34
+TAPTEXT 'Kamon + Mouhtsue' at 229 305
+== b00-jumped
+Study @1049,700
+Let's stop for a cup of tea before we go on! @301,362
+tap ▾ @404,425
+DEV @506,34
+== b02-town
+‹ @32,384
+› @1248,384
+The Hot Spring Grove @906,62
+Witchcraft level 1 @906,105
+Next: Potted moss recipe, Acorn cookie recipe, new spot: Window ledge @862,192
+★ Wake Matsuyamouh's magic circle @862,268
+My To-Go List! @251,66
+Study @1049,710
+0 @1220,710
+Clean the vines away! @804,342
+Things are hidden under it. @837,377
+→ Drag over the place. @813,415
+Pen @134,729
+DEV @506,34
+alive at b02
+alive at b02-shot
+alive at b03
+CRYSTAL at 640 722
+alive at b04
+CIRCLE at 500 733
+== b05-circle
+The Hot Spring Grove @906,62
+Witchcraft level 1 @906,105
+Next: Potted moss recipe, Acorn cookie recipe, new spot: Window ledge @862,192
+★ Wake Matsuyamouh's magic circle @862,268
+My To-Go List! @253,66
+Study @1049,710
+0 @1220,710
+Each line starts from the comet, inside its ring. @640,54
+New: Comet @640,23
+★ 1 / 9 @1175,72
+Hint @110,704
+✕ @72,72
+DEV @506,34
+PUZZLE after 1 turns (b06-story)
+== b07-puzzle
+The Hot Spring Grove @906,62
+Witchcraft level 1 @906,105
+Next: Potted moss recipe, Acorn cookie recipe, new spot: Window ledge @862,192
+★ Wake Matsuyamouh's magic circle @862,268
+My To-Go List! @253,66
+Study @1049,710
+0 @1220,710
+Each line starts from the comet, inside its ring. @640,54
+New: Comet @640,23
+★ 1 / 9 @1175,72
+Hint @110,704
+✕ @72,72
+DEV @506,34
+alive at b07

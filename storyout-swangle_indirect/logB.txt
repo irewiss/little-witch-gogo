@@ -1,0 +1,45 @@
+12-25 08:11:16.945  1649  2233 E d       : java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.ae.b' on a null object reference in method 'void com.google.android.libraries.
+12-25 08:11:16.946  1649  2006 E d       : java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.ae.b' on a null object reference in method 'void com.google.android.libraries.
+12-25 08:11:16.952  1649  2236 E d       : java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.ae.b' on a null object reference in method 'void com.google.android.libraries.
+12-25 08:11:25.929  6046  6046 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 08:11:25.945  6046  6046 I AndroidRuntime: Using default boot image
+12-25 08:11:25.945  6046  6046 I AndroidRuntime: Leaving lock profiling enabled
+12-25 08:11:26.203  6046  6046 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 08:11:31.152  5583  6103 W PeoplePU: java.lang.IllegalArgumentException: Unknown component: ComponentInfo{com.google.android.syncadapters.contacts/com.google.android.syncadapters.contacts.ContactsSyncAdapterService}
+12-25 08:11:31.199  5583  6103 W PeoplePU: java.lang.IllegalArgumentException: Unknown component: ComponentInfo{com.google.android.syncadapters.contacts/com.google.android.syncadapters.contacts.ContactsSyncAdapterService}
+12-25 08:11:31.301  5583  6103 W PeoplePU: java.lang.IllegalArgumentException: Unknown component: ComponentInfo{com.google.android.syncadapters.contacts/com.google.android.syncadapters.contacts.ProxyGalProvider}
+12-25 08:11:39.124  6046  6046 D AndroidRuntime: Shutting down VM
+12-25 08:11:41.559  5531  5728 W TapAndPay: java.lang.NullPointerException: NfcAdapter is null
+12-25 08:11:47.724  6260  6260 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 08:11:47.734  6260  6260 I AndroidRuntime: Using default boot image
+12-25 08:11:47.734  6260  6260 I AndroidRuntime: Leaving lock profiling enabled
+12-25 08:11:47.945  6260  6260 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 08:11:55.541  6260  6260 D AndroidRuntime: Shutting down VM
+12-25 08:11:56.769  6284  6284 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 08:11:56.774  6284  6284 I AndroidRuntime: Using default boot image
+12-25 08:11:56.774  6284  6284 I AndroidRuntime: Leaving lock profiling enabled
+12-25 08:11:56.913  6284  6284 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 08:11:58.537  1649  5980 E d       : java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.ae.b' on a null object reference in method 'void com.google.android.libraries.
+12-25 08:11:58.576  1649  5980 E d       : java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.ae.b' on a null object reference in method 'void com.google.android.libraries.
+12-25 08:12:02.652  6284  6284 D AndroidRuntime: Shutting down VM
+12-25 08:12:52.466  5531  6448 W TapAndPay: java.lang.NullPointerException: NfcAdapter is null
+12-25 08:13:31.043  6652  6652 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 08:13:31.049  6652  6652 I AndroidRuntime: Using default boot image
+12-25 08:13:31.049  6652  6652 I AndroidRuntime: Leaving lock profiling enabled
+12-25 08:13:31.200  6652  6652 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 08:13:32.310  6652  6652 D AndroidRuntime: Shutting down VM
+12-25 08:13:53.944  6731  6731 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 08:13:53.957  6731  6731 I AndroidRuntime: Using default boot image
+12-25 08:13:53.961  6731  6731 I AndroidRuntime: Leaving lock profiling enabled
+12-25 08:13:54.146  6731  6731 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 08:13:55.564  6731  6731 D AndroidRuntime: Shutting down VM
+12-25 08:13:56.693  6765  6765 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 08:13:56.699  6765  6765 I AndroidRuntime: Using default boot image
+12-25 08:13:56.700  6765  6765 I AndroidRuntime: Leaving lock profiling enabled
+12-25 08:13:56.851  6765  6765 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 08:13:58.301  6765  6765 D AndroidRuntime: Shutting down VM
+12-25 08:14:02.824  6790  6790 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 08:14:02.829  6790  6790 I AndroidRuntime: Using default boot image
+12-25 08:14:02.829  6790  6790 I AndroidRuntime: Leaving lock profiling enabled
+12-25 08:14:02.974  6790  6790 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 08:14:04.987  6790  6790 D AndroidRuntime: Shutting down VM

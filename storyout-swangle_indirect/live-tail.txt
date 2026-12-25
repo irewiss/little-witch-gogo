@@ -1,0 +1,60 @@
+12-25 08:14:05.000 W/A       ( 1570): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 08:14:05.000 W/A       ( 1570): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 08:14:05.000 W/A       ( 1570): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 08:14:05.000 I/A       ( 1570): onOpaVisibilityChanged: false
+12-25 08:14:05.000 W/A       ( 1570): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 08:14:05.000 W/A       ( 1570): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 08:14:05.000 W/A       ( 1570): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 08:14:05.000 W/A       ( 1570): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 08:14:05.000 W/A       ( 1570): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 08:14:05.000 W/A       ( 1570): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 08:14:05.000 I/A       ( 1570): Setting session to type: NO_SESSION
+12-25 08:14:05.000 W/A       ( 1570): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 08:14:05.001 W/A       ( 1570): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 08:14:05.001 W/A       ( 1570): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 08:14:05.001 W/A       ( 1570): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 08:14:05.001 W/A       ( 1570): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 08:14:05.001 W/A       ( 1570): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 08:14:05.001 I/A       ( 1570): Recognizer choice: (recognizer_type: 1, recognizer_mode: 1, choice_reason: 4)
+12-25 08:14:05.001 I/A       ( 1570): onActiveStateChangeEvent: IDLE => IDLE
+12-25 08:14:05.001 I/A       ( 1570): #onActiveStateChangeEvent, newState: IDLE, previousState: IDLE.
+12-25 08:14:05.002 I/AiAiEcho( 1530): Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-25 08:14:05.003 I/AiAiEcho( 1530): Predicting[0]: 
+12-25 08:14:05.003 I/AiAiEcho( 1530): EchoTargets: 
+12-25 08:14:05.003 I/AiAiEcho( 1530): Filtered by AiAi flag check: 
+12-25 08:14:05.003 I/AiAiEcho( 1530): Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-25 08:14:05.003 W/A       ( 1570): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 08:14:05.003 W/A       ( 1570): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 08:14:05.003 I/A       ( 1570): setNavBarVisible: GestureNavBarVisible{navbarVisible=true}
+12-25 08:14:05.004 W/A       ( 1570): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 08:14:05.004 W/A       ( 1570): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 08:14:05.005 W/A       ( 1570): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 08:14:05.005 W/A       ( 1570): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 08:14:05.005 W/A       ( 1570): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 08:14:05.005 W/A       ( 1570): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 08:14:05.006 I/AiAiEcho( 1530): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-25 08:14:05.006 I/A       ( 1570): onDisabled. Registered: false
+12-25 08:14:05.007 I/AiAiEcho( 1530): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-25 08:14:05.009 W/PageIndicator(  829): Total number of pages invalid: 0. Assuming 1 page.
+12-25 08:14:05.010 I/A       ( 1570): on opa visibility changed false
+12-25 08:14:05.010 I/A       ( 1570): on opa visibility changed false
+12-25 08:14:05.010 I/A       ( 1570): stopListening(NGA_PAUSED_UNKNOWN_REASON, NGA_CREATE), idleOverride=NOT_LISTENING
+12-25 08:14:05.011 I/A       ( 1570): Initialize
+12-25 08:14:05.012 I/NgaEntryPointEventSendr( 1570): setupConnection
+12-25 08:14:05.016 I/A       ( 1649): Creating pss binder().
+12-25 08:14:05.018 I/NgaEntryPointEventSendr( 1570): State changed: Disconnected => Connecting
+12-25 08:14:05.018 I/NgaEntryPointEventSendr( 1570): onServiceConnected
+12-25 08:14:05.018 I/A       ( 1649): Calling beginBinderSession().
+12-25 08:14:05.018 I/A       ( 1649): beginBinderSession(): calling binder
+12-25 08:14:05.019 I/NgaEntryPointEventSendr( 1570): State changed: Connecting => Ready
+12-25 08:14:05.029 I/A       ( 1570): Successfully initialized all components
+12-25 08:14:05.032 W/ActivityManager(  520): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-25 08:14:05.047 I/NgaEntryPointEventSendr( 1570): State changed: Ready => Disconnected (onOpaDisconnected)
+12-25 08:14:05.048 W/A       ( 1649): UiCallbackStub-onGenericEvent[ServiceEvent = 60] task was not run. Callback from Service received after client was disposed.
+12-25 08:14:05.050 I/PBSessionCacheImpl( 1649): Deleted sessionId[7254176882991558] from persistence.
+12-25 08:14:05.053 W/SearchServiceCore( 1649): Abort, client detached.
+12-25 08:14:05.194 D/AudioFlinger(  393): mixer(0x72e74f047930) throttle end: throttle time(33)
+12-25 08:14:05.452 D/EGL_emulation( 5903): app_time_stats: avg=118.69ms min=82.36ms max=152.13ms count=8
+12-25 08:14:05.526 D/AudioFlinger(  393): mixer(0x72e74f047930) throttle end: throttle time(55)
+12-25 08:14:05.833 W/ProcessStats(  520): Tracking association SourceState{deea011 com.google.android.gms.persistent/10128 BFgs #10869} whose proc state 4 is better than process ProcessState{e2177a3 com.google.android.gms/10128 pkg=com.google.android.gms} proc
+12-25 08:14:06.083 I/ittlewitch.gogo( 5903): Method exceeds compiler instruction limit: 32705 in void com.littlewitch.gogo.GameScreenKt$GameScreen$30$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)

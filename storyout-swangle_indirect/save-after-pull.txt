@@ -1,0 +1,60 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <boolean name="loopFixes" value="true" />
+    <int name="mat_acorn" value="1" />
+    <boolean name="studyOpen" value="true" />
+    <boolean name="circle_tea_garden" value="true" />
+    <long name="awayAt" value="0" />
+    <string name="log">1798186415599|The Hot Spring Grove is clean|Found under the vines: a twig, a acorn and a leaf</string>
+    <boolean name="circle_atelier" value="true" />
+    <string name="goal_1">TELEPORT:1:0</string>
+    <string name="goal_0">DESK:1:0</string>
+    <boolean name="ashDone" value="true" />
+    <string name="goal_2">SEARCH:1:0</string>
+    <boolean name="bonusMig" value="true" />
+    <boolean name="walkOpen" value="true" />
+    <long name="points" value="16150" />
+    <string name="scene">town_10</string>
+    <boolean name="clean_tea_garden" value="true" />
+    <string name="lessonAt">grove</string>
+    <long name="pot" value="0" />
+    <boolean name="clean_atelier" value="true" />
+    <boolean name="clean_town_10" value="true" />
+    <boolean name="circle_grove" value="true" />
+    <boolean name="clean_grand_library" value="true" />
+    <int name="tutorial" value="7" />
+    <set name="scenesOpen">
+        <string>observatory</string>
+        <string>town_10</string>
+        <string>cave</string>
+        <string>grove</string>
+        <string>grand_library</string>
+        <string>red_ruins</string>
+        <string>caravan</string>
+        <string>temple</string>
+        <string>unnamed_temple</string>
+        <string>atelier</string>
+        <string>tea_garden</string>
+    </set>
+    <boolean name="circle_cave" value="true" />
+    <boolean name="circle_grand_library" value="true" />
+    <int name="mat_twig" value="1" />
+    <int name="mat_leaf" value="1" />
+    <boolean name="seen_acorn" value="true" />
+    <boolean name="chargeMig" value="true" />
+    <boolean name="clean_red_ruins" value="true" />
+    <boolean name="seen_leaf" value="true" />
+    <boolean name="circle_red_ruins" value="true" />
+    <boolean name="clean_cave" value="true" />
+    <boolean name="circle_observatory" value="true" />
+    <boolean name="clean_grove" value="true" />
+    <string name="firstDay">2026-12-25</string>
+    <boolean name="seen_twig" value="true" />
+    <boolean name="clean_temple" value="true" />
+    <long name="xp" value="40" />
+    <boolean name="clean_any" value="true" />
+    <boolean name="clean_observatory" value="true" />
+    <boolean name="circle_temple" value="true" />
+    <boolean name="pickTown" value="true" />
+    <string name="lastOpenDay">2026-12-25</string>
+</map>

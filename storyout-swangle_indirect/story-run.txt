@@ -1,0 +1,599 @@
++ APK=app.apk
++ PKG=com.littlewitch.gogo
++ OUT=storyout
++ mkdir -p storyout
++ timeout 180 adb install -r app.apk
+Performing Streamed Install
+Success
++ prep
++ A shell pm grant com.littlewitch.gogo android.permission.ACTIVITY_RECOGNITION
++ timeout 40 adb shell pm grant com.littlewitch.gogo android.permission.ACTIVITY_RECOGNITION
++ A shell pm grant com.littlewitch.gogo android.permission.POST_NOTIFICATIONS
++ timeout 40 adb shell pm grant com.littlewitch.gogo android.permission.POST_NOTIFICATIONS
++ A shell appops set com.littlewitch.gogo GET_USAGE_STATS allow
++ timeout 40 adb shell appops set com.littlewitch.gogo GET_USAGE_STATS allow
++ adb logcat -b main,system,crash -v time
++ A shell settings put system accelerometer_rotation 0
++ timeout 40 adb shell settings put system accelerometer_rotation 0
++ A shell settings put system user_rotation 1
++ timeout 40 adb shell settings put system user_rotation 1
++ A shell settings put secure immersive_mode_confirmations confirmed
++ timeout 40 adb shell settings put secure immersive_mode_confirmations confirmed
++ cat
++ cat
++ SHOTS=1
+++ A shell wm size
+++ timeout 40 adb shell wm size
+++ grep -oE '[0-9]+x[0-9]+'
+++ tail -1
++ SZ=768x1280
++ P1=768
++ P2=1280
++ '[' 768 -gt 1280 ']'
++ SW=1280
++ SH=768
++ echo 'SCREEN 1280x768'
++ sleep 20
++ A shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS
++ timeout 40 adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS
+Broadcasting: Intent { act=android.intent.action.CLOSE_SYSTEM_DIALOGS flg=0x400000 }
+Broadcast completed: result=0
++ dump
++ local k
++ dump1
++ rm -f /tmp/ui.xml
++ A shell rm -f /sdcard/ui.xml
++ timeout 40 adb shell rm -f /sdcard/ui.xml
++ timeout 25 adb shell uiautomator dump /sdcard/ui.xml
++ A shell cat /sdcard/ui.xml
++ for k in 1 2 3
++ grep -q 'isn'\''t responding\|isn&apos;t responding' /tmp/ui.xml
++ return 0
++ sleep 2
++ dump
++ local k
++ dump1
++ rm -f /tmp/ui.xml
++ A shell rm -f /sdcard/ui.xml
++ timeout 40 adb shell rm -f /sdcard/ui.xml
++ timeout 25 adb shell uiautomator dump /sdcard/ui.xml
++ A shell cat /sdcard/ui.xml
++ for k in 1 2 3
++ grep -q 'isn'\''t responding\|isn&apos;t responding' /tmp/ui.xml
++ return 0
++ A shell am force-stop com.littlewitch.gogo
++ timeout 40 adb shell am force-stop com.littlewitch.gogo
++ A shell pm clear com.littlewitch.gogo
++ timeout 40 adb shell pm clear com.littlewitch.gogo
+Success
++ prep
++ A shell pm grant com.littlewitch.gogo android.permission.ACTIVITY_RECOGNITION
++ timeout 40 adb shell pm grant com.littlewitch.gogo android.permission.ACTIVITY_RECOGNITION
++ A shell pm grant com.littlewitch.gogo android.permission.POST_NOTIFICATIONS
++ timeout 40 adb shell pm grant com.littlewitch.gogo android.permission.POST_NOTIFICATIONS
++ A shell appops set com.littlewitch.gogo GET_USAGE_STATS allow
++ timeout 40 adb shell appops set com.littlewitch.gogo GET_USAGE_STATS allow
++ A shell am start -n com.littlewitch.gogo/.MainActivity
++ timeout 40 adb shell am start -n com.littlewitch.gogo/.MainActivity
+Starting: Intent { cmp=com.littlewitch.gogo/.MainActivity }
++ sleep 14
++ dump
++ local k
++ dump1
++ rm -f /tmp/ui.xml
++ A shell rm -f /sdcard/ui.xml
++ timeout 40 adb shell rm -f /sdcard/ui.xml
++ timeout 25 adb shell uiautomator dump /sdcard/ui.xml
++ A shell cat /sdcard/ui.xml
++ for k in 1 2 3
++ grep -q 'isn'\''t responding\|isn&apos;t responding' /tmp/ui.xml
++ return 0
++ tapText DEV 330 42
++ dump
++ local k
++ dump1
++ rm -f /tmp/ui.xml
++ A shell rm -f /sdcard/ui.xml
++ timeout 40 adb shell rm -f /sdcard/ui.xml
++ timeout 25 adb shell uiautomator dump /sdcard/ui.xml
++ A shell cat /sdcard/ui.xml
++ for k in 1 2 3
++ grep -q 'isn'\''t responding\|isn&apos;t responding' /tmp/ui.xml
++ return 0
++ local xy
+++ python3 /tmp/ui.py /tmp/ui.xml DEV
++ xy='506 34'
++ '[' -n '506 34' ']'
++ echo 'TAPTEXT '\''DEV'\'' at 506 34'
++ A shell input tap 506 34
++ timeout 40 adb shell input tap 506 34
++ sleep 2
++ SHOTS=0
++ tapText 'Kamon + Mouhtsue' 229 305
++ dump
++ local k
++ dump1
++ rm -f /tmp/ui.xml
++ A shell rm -f /sdcard/ui.xml
++ timeout 40 adb shell rm -f /sdcard/ui.xml
++ timeout 25 adb shell uiautomator dump /sdcard/ui.xml
++ A shell cat /sdcard/ui.xml
++ for k in 1 2 3
++ grep -q 'isn'\''t responding\|isn&apos;t responding' /tmp/ui.xml
++ return 0
++ local xy
+++ python3 /tmp/ui.py /tmp/ui.xml 'Kamon + Mouhtsue'
++ xy='229 305'
++ '[' -n '229 305' ']'
++ echo 'TAPTEXT '\''Kamon + Mouhtsue'\'' at 229 305'
++ A shell input tap 229 305
++ timeout 40 adb shell input tap 229 305
++ sleep 8
++ calm b00
++ local k
++ dump
++ local k
++ dump1
++ rm -f /tmp/ui.xml
++ A shell rm -f /sdcard/ui.xml
++ timeout 40 adb shell rm -f /sdcard/ui.xml
++ timeout 25 adb shell uiautomator dump /sdcard/ui.xml
++ A shell cat /sdcard/ui.xml
++ for k in 1 2 3
++ grep -q 'isn'\''t responding\|isn&apos;t responding' /tmp/ui.xml
++ return 0
++ for k in 1 2 3 4
++ grep -q 'text="Continue"' /tmp/ui.xml
++ return 0
++ texts b00-jumped
++ dump
++ local k
++ dump1
++ rm -f /tmp/ui.xml
++ A shell rm -f /sdcard/ui.xml
++ timeout 40 adb shell rm -f /sdcard/ui.xml
++ timeout 25 adb shell uiautomator dump /sdcard/ui.xml
++ A shell cat /sdcard/ui.xml
++ for k in 1 2 3
++ grep -q 'isn'\''t responding\|isn&apos;t responding' /tmp/ui.xml
++ return 0
++ echo '== b00-jumped'
++ python3 /tmp/ui.py /tmp/ui.xml
++ A shell am force-stop com.littlewitch.gogo
++ timeout 40 adb shell am force-stop com.littlewitch.gogo
++ sleep 1
++ A shell run-as com.littlewitch.gogo cat shared_prefs/gogo_v3.xml
++ timeout 40 adb shell run-as com.littlewitch.gogo cat shared_prefs/gogo_v3.xml
++ python3 -
+scenesOpen town_10: True
++ A shell 'run-as com.littlewitch.gogo sh -c '\''cat > shared_prefs/gogo_v3.xml'\'''
++ timeout 40 adb shell 'run-as com.littlewitch.gogo sh -c '\''cat > shared_prefs/gogo_v3.xml'\'''
++ A logcat -c
++ timeout 40 adb logcat -c
++ A shell am start -n com.littlewitch.gogo/.MainActivity
++ timeout 40 adb shell am start -n com.littlewitch.gogo/.MainActivity
+Starting: Intent { cmp=com.littlewitch.gogo/.MainActivity }
++ sleep 12
++ dump
++ local k
++ dump1
++ rm -f /tmp/ui.xml
++ A shell rm -f /sdcard/ui.xml
++ timeout 40 adb shell rm -f /sdcard/ui.xml
++ timeout 25 adb shell uiautomator dump /sdcard/ui.xml
++ A shell cat /sdcard/ui.xml
++ for k in 1 2 3
++ grep -q 'isn'\''t responding\|isn&apos;t responding' /tmp/ui.xml
++ return 0
++ tap 709 730
++ A shell input tap 907 560
++ timeout 40 adb shell input tap 907 560
++ sleep 7
++ calm b02
++ local k
++ dump
++ local k
++ dump1
++ rm -f /tmp/ui.xml
++ A shell rm -f /sdcard/ui.xml
++ timeout 40 adb shell rm -f /sdcard/ui.xml
++ timeout 25 adb shell uiautomator dump /sdcard/ui.xml
++ A shell cat /sdcard/ui.xml
++ for k in 1 2 3
++ grep -q 'isn'\''t responding\|isn&apos;t responding' /tmp/ui.xml
++ return 0
++ for k in 1 2 3 4
++ grep -q 'text="Continue"' /tmp/ui.xml
++ return 0
++ texts b02-town
++ dump
++ local k
++ dump1
++ rm -f /tmp/ui.xml
++ A shell rm -f /sdcard/ui.xml
++ timeout 40 adb shell rm -f /sdcard/ui.xml
++ timeout 25 adb shell uiautomator dump /sdcard/ui.xml
++ A shell cat /sdcard/ui.xml
++ for k in 1 2 3
++ grep -q 'isn'\''t responding\|isn&apos;t responding' /tmp/ui.xml
++ return 0
++ echo '== b02-town'
++ python3 /tmp/ui.py /tmp/ui.xml
++ alive b02
++ A shell pidof com.littlewitch.gogo
++ timeout 40 adb shell pidof com.littlewitch.gogo
++ echo 'alive at b02'
++ return 0
++ SHOTS=1
++ shot b02-town 1200
++ '[' 1 = 1 ']'
++ python3 /tmp/j.py storyout/b02-town.jpg 1200
++ A exec-out screencap -p
++ timeout 40 adb exec-out screencap -p
++ alive b02-shot
++ A shell pidof com.littlewitch.gogo
++ timeout 40 adb shell pidof com.littlewitch.gogo
++ echo 'alive at b02-shot'
++ return 0
++ for pass in 0 35
++ for y in 180 250 320 390 460 530 600 670 740 810 870
++ y2=180
++ swipe 120 180 880 180 1000
++ A shell input swipe 153 138 1126 138 1000
++ timeout 40 adb shell input swipe 153 138 1126 138 1000
++ swipe 880 180 120 180 1000
++ A shell input swipe 1126 138 153 138 1000
++ timeout 40 adb shell input swipe 1126 138 153 138 1000
++ for y in 180 250 320 390 460 530 600 670 740 810 870
++ y2=250
++ swipe 120 250 880 250 1000
++ A shell input swipe 153 192 1126 192 1000
++ timeout 40 adb shell input swipe 153 192 1126 192 1000
++ swipe 880 250 120 250 1000
++ A shell input swipe 1126 192 153 192 1000
++ timeout 40 adb shell input swipe 1126 192 153 192 1000
++ for y in 180 250 320 390 460 530 600 670 740 810 870
++ y2=320
++ swipe 120 320 880 320 1000
++ A shell input swipe 153 245 1126 245 1000
++ timeout 40 adb shell input swipe 153 245 1126 245 1000
++ swipe 880 320 120 320 1000
++ A shell input swipe 1126 245 153 245 1000
++ timeout 40 adb shell input swipe 1126 245 153 245 1000
++ for y in 180 250 320 390 460 530 600 670 740 810 870
++ y2=390
++ swipe 120 390 880 390 1000
++ A shell input swipe 153 299 1126 299 1000
++ timeout 40 adb shell input swipe 153 299 1126 299 1000
++ swipe 880 390 120 390 1000
++ A shell input swipe 1126 299 153 299 1000
++ timeout 40 adb shell input swipe 1126 299 153 299 1000
++ for y in 180 250 320 390 460 530 600 670 740 810 870
++ y2=460
++ swipe 120 460 880 460 1000
++ A shell input swipe 153 353 1126 353 1000
++ timeout 40 adb shell input swipe 153 353 1126 353 1000
++ swipe 880 460 120 460 1000
++ A shell input swipe 1126 353 153 353 1000
++ timeout 40 adb shell input swipe 1126 353 153 353 1000
++ for y in 180 250 320 390 460 530 600 670 740 810 870
++ y2=530
++ swipe 120 530 880 530 1000
++ A shell input swipe 153 407 1126 407 1000
++ timeout 40 adb shell input swipe 153 407 1126 407 1000
++ swipe 880 530 120 530 1000
++ A shell input swipe 1126 407 153 407 1000
++ timeout 40 adb shell input swipe 1126 407 153 407 1000
++ for y in 180 250 320 390 460 530 600 670 740 810 870
++ y2=600
++ swipe 120 600 880 600 1000
++ A shell input swipe 153 460 1126 460 1000
++ timeout 40 adb shell input swipe 153 460 1126 460 1000
++ swipe 880 600 120 600 1000
++ A shell input swipe 1126 460 153 460 1000
++ timeout 40 adb shell input swipe 1126 460 153 460 1000
++ for y in 180 250 320 390 460 530 600 670 740 810 870
++ y2=670
++ swipe 120 670 880 670 1000
++ A shell input swipe 153 514 1126 514 1000
++ timeout 40 adb shell input swipe 153 514 1126 514 1000
++ swipe 880 670 120 670 1000
++ A shell input swipe 1126 514 153 514 1000
++ timeout 40 adb shell input swipe 1126 514 153 514 1000
++ for y in 180 250 320 390 460 530 600 670 740 810 870
++ y2=740
++ swipe 120 740 880 740 1000
++ A shell input swipe 153 568 1126 568 1000
++ timeout 40 adb shell input swipe 153 568 1126 568 1000
++ swipe 880 740 120 740 1000
++ A shell input swipe 1126 568 153 568 1000
++ timeout 40 adb shell input swipe 1126 568 153 568 1000
++ for y in 180 250 320 390 460 530 600 670 740 810 870
++ y2=810
++ swipe 120 810 880 810 1000
++ A shell input swipe 153 622 1126 622 1000
++ timeout 40 adb shell input swipe 153 622 1126 622 1000
++ swipe 880 810 120 810 1000
++ A shell input swipe 1126 622 153 622 1000
++ timeout 40 adb shell input swipe 1126 622 153 622 1000
++ for y in 180 250 320 390 460 530 600 670 740 810 870
++ y2=870
++ swipe 120 870 880 870 1000
++ A shell input swipe 153 668 1126 668 1000
++ timeout 40 adb shell input swipe 153 668 1126 668 1000
++ swipe 880 870 120 870 1000
++ A shell input swipe 1126 668 153 668 1000
++ timeout 40 adb shell input swipe 1126 668 153 668 1000
++ for y in 910 960
++ swipe 300 910 700 910 800
++ A shell input swipe 384 698 896 698 800
++ timeout 40 adb shell input swipe 384 698 896 698 800
++ swipe 700 910 300 910 800
++ A shell input swipe 896 698 384 698 800
++ timeout 40 adb shell input swipe 896 698 384 698 800
++ for y in 910 960
++ swipe 300 960 700 960 800
++ A shell input swipe 384 737 896 737 800
++ timeout 40 adb shell input swipe 384 737 896 737 800
++ swipe 700 960 300 960 800
++ A shell input swipe 896 737 384 737 800
++ timeout 40 adb shell input swipe 896 737 384 737 800
++ shot b03-pass0 800
++ '[' 1 = 1 ']'
++ A exec-out screencap -p
++ timeout 40 adb exec-out screencap -p
++ python3 /tmp/j.py storyout/b03-pass0.jpg 800
++ for pass in 0 35
++ for y in 180 250 320 390 460 530 600 670 740 810 870
++ y2=215
++ swipe 120 215 880 215 1000
++ A shell input swipe 153 165 1126 165 1000
++ timeout 40 adb shell input swipe 153 165 1126 165 1000
++ swipe 880 215 120 215 1000
++ A shell input swipe 1126 165 153 165 1000
++ timeout 40 adb shell input swipe 1126 165 153 165 1000
++ for y in 180 250 320 390 460 530 600 670 740 810 870
++ y2=285
++ swipe 120 285 880 285 1000
++ A shell input swipe 153 218 1126 218 1000
++ timeout 40 adb shell input swipe 153 218 1126 218 1000
++ swipe 880 285 120 285 1000
++ A shell input swipe 1126 218 153 218 1000
++ timeout 40 adb shell input swipe 1126 218 153 218 1000
++ for y in 180 250 320 390 460 530 600 670 740 810 870
++ y2=355
++ swipe 120 355 880 355 1000
++ A shell input swipe 153 272 1126 272 1000
++ timeout 40 adb shell input swipe 153 272 1126 272 1000
++ swipe 880 355 120 355 1000
++ A shell input swipe 1126 272 153 272 1000
++ timeout 40 adb shell input swipe 1126 272 153 272 1000
++ for y in 180 250 320 390 460 530 600 670 740 810 870
++ y2=425
++ swipe 120 425 880 425 1000
++ A shell input swipe 153 326 1126 326 1000
++ timeout 40 adb shell input swipe 153 326 1126 326 1000
++ swipe 880 425 120 425 1000
++ A shell input swipe 1126 326 153 326 1000
++ timeout 40 adb shell input swipe 1126 326 153 326 1000
++ for y in 180 250 320 390 460 530 600 670 740 810 870
++ y2=495
++ swipe 120 495 880 495 1000
++ A shell input swipe 153 380 1126 380 1000
++ timeout 40 adb shell input swipe 153 380 1126 380 1000
++ swipe 880 495 120 495 1000
++ A shell input swipe 1126 380 153 380 1000
++ timeout 40 adb shell input swipe 1126 380 153 380 1000
++ for y in 180 250 320 390 460 530 600 670 740 810 870
++ y2=565
++ swipe 120 565 880 565 1000
++ A shell input swipe 153 433 1126 433 1000
++ timeout 40 adb shell input swipe 153 433 1126 433 1000
++ swipe 880 565 120 565 1000
++ A shell input swipe 1126 433 153 433 1000
++ timeout 40 adb shell input swipe 1126 433 153 433 1000
++ for y in 180 250 320 390 460 530 600 670 740 810 870
++ y2=635
++ swipe 120 635 880 635 1000
++ A shell input swipe 153 487 1126 487 1000
++ timeout 40 adb shell input swipe 153 487 1126 487 1000
++ swipe 880 635 120 635 1000
++ A shell input swipe 1126 487 153 487 1000
++ timeout 40 adb shell input swipe 1126 487 153 487 1000
++ for y in 180 250 320 390 460 530 600 670 740 810 870
++ y2=705
++ swipe 120 705 880 705 1000
++ A shell input swipe 153 541 1126 541 1000
++ timeout 40 adb shell input swipe 153 541 1126 541 1000
++ swipe 880 705 120 705 1000
++ A shell input swipe 1126 541 153 541 1000
++ timeout 40 adb shell input swipe 1126 541 153 541 1000
++ for y in 180 250 320 390 460 530 600 670 740 810 870
++ y2=775
++ swipe 120 775 880 775 1000
++ A shell input swipe 153 595 1126 595 1000
++ timeout 40 adb shell input swipe 153 595 1126 595 1000
++ swipe 880 775 120 775 1000
++ A shell input swipe 1126 595 153 595 1000
++ timeout 40 adb shell input swipe 1126 595 153 595 1000
++ for y in 180 250 320 390 460 530 600 670 740 810 870
++ y2=845
++ swipe 120 845 880 845 1000
++ A shell input swipe 153 648 1126 648 1000
++ timeout 40 adb shell input swipe 153 648 1126 648 1000
++ swipe 880 845 120 845 1000
++ A shell input swipe 1126 648 153 648 1000
++ timeout 40 adb shell input swipe 1126 648 153 648 1000
++ for y in 180 250 320 390 460 530 600 670 740 810 870
++ y2=905
++ swipe 120 905 880 905 1000
++ A shell input swipe 153 695 1126 695 1000
++ timeout 40 adb shell input swipe 153 695 1126 695 1000
++ swipe 880 905 120 905 1000
++ A shell input swipe 1126 695 153 695 1000
++ timeout 40 adb shell input swipe 1126 695 153 695 1000
++ for y in 910 960
++ swipe 300 910 700 910 800
++ A shell input swipe 384 698 896 698 800
++ timeout 40 adb shell input swipe 384 698 896 698 800
++ swipe 700 910 300 910 800
++ A shell input swipe 896 698 384 698 800
++ timeout 40 adb shell input swipe 896 698 384 698 800
++ for y in 910 960
++ swipe 300 960 700 960 800
++ A shell input swipe 384 737 896 737 800
++ timeout 40 adb shell input swipe 384 737 896 737 800
++ swipe 700 960 300 960 800
++ A shell input swipe 896 737 384 737 800
++ timeout 40 adb shell input swipe 896 737 384 737 800
++ shot b03-pass35 800
++ '[' 1 = 1 ']'
++ A exec-out screencap -p
++ timeout 40 adb exec-out screencap -p
++ python3 /tmp/j.py storyout/b03-pass35.jpg 800
++ sleep 2
++ shot b03-wiped 1200
++ '[' 1 = 1 ']'
++ A exec-out screencap -p
++ timeout 40 adb exec-out screencap -p
++ python3 /tmp/j.py storyout/b03-wiped.jpg 1200
++ alive b03
++ A shell pidof com.littlewitch.gogo
++ timeout 40 adb shell pidof com.littlewitch.gogo
++ echo 'alive at b03'
++ return 0
++ dump
++ local k
++ dump1
++ rm -f /tmp/ui.xml
++ A shell rm -f /sdcard/ui.xml
++ timeout 40 adb shell rm -f /sdcard/ui.xml
++ timeout 25 adb shell uiautomator dump /sdcard/ui.xml
++ A shell cat /sdcard/ui.xml
++ for k in 1 2 3
++ grep -q 'isn'\''t responding\|isn&apos;t responding' /tmp/ui.xml
++ return 0
++ grep -q 'Show only the ley lines' /tmp/ui.xml
+++ spot 1672 941 836 1056 680
+++ python3 -c $'\nimport sys\nW,H,F,X,Y=map(float,sys.argv[1:6]); sw,sh=1280.0,768.0\nk=max(sw/W,sh/H); vw=sw/k; mp=max(W-vw,0.0); pan=min(max(F-vw/2,0.0),mp)\ndx=-pan*k if mp>0 else (sw-W*k)/2; dy=(sh-H*k)/2\nprint(int((dx+X*k)*1000/sw), int((dy+Y*k)*1000/sh))' 1672 941 836 1056 680
++ C='640 722'
++ echo 'CRYSTAL at 640 722'
++ tap 640 722
++ A shell input tap 819 554
++ timeout 40 adb shell input tap 819 554
++ sleep 0.8
++ shot b04a-pulled 1200
++ '[' 1 = 1 ']'
++ A exec-out screencap -p
++ timeout 40 adb exec-out screencap -p
++ python3 /tmp/j.py storyout/b04a-pulled.jpg 1200
++ sleep 0.8
++ shot b04b-pulled 1200
++ '[' 1 = 1 ']'
++ python3 /tmp/j.py storyout/b04b-pulled.jpg 1200
++ A exec-out screencap -p
++ timeout 40 adb exec-out screencap -p
++ sleep 1.2
++ shot b04c-pulled 1200
++ '[' 1 = 1 ']'
++ A exec-out screencap -p
++ timeout 40 adb exec-out screencap -p
++ python3 /tmp/j.py storyout/b04c-pulled.jpg 1200
++ alive b04
++ A shell pidof com.littlewitch.gogo
++ timeout 40 adb shell pidof com.littlewitch.gogo
++ echo 'alive at b04'
++ return 0
++ sleep 6
++ shot b04d-later 800
++ '[' 1 = 1 ']'
++ A exec-out screencap -p
++ timeout 40 adb exec-out screencap -p
++ python3 /tmp/j.py storyout/b04d-later.jpg 800
++ A shell run-as com.littlewitch.gogo cat shared_prefs/gogo_v3.xml
++ timeout 40 adb shell run-as com.littlewitch.gogo cat shared_prefs/gogo_v3.xml
++ cut -c1-600 /tmp/save3.xml
+++ spot 1672 941 836 836 690
+++ python3 -c $'\nimport sys\nW,H,F,X,Y=map(float,sys.argv[1:6]); sw,sh=1280.0,768.0\nk=max(sw/W,sh/H); vw=sw/k; mp=max(W-vw,0.0); pan=min(max(F-vw/2,0.0),mp)\ndx=-pan*k if mp>0 else (sw-W*k)/2; dy=(sh-H*k)/2\nprint(int((dx+X*k)*1000/sw), int((dy+Y*k)*1000/sh))' 1672 941 836 836 690
++ O='500 733'
++ echo 'CIRCLE at 500 733'
++ tap 500 733
++ A shell input tap 640 562
++ timeout 40 adb shell input tap 640 562
++ sleep 4
++ shot b05-circle 1000
++ '[' 1 = 1 ']'
++ python3 /tmp/j.py storyout/b05-circle.jpg 1000
++ A exec-out screencap -p
++ timeout 40 adb exec-out screencap -p
++ texts b05-circle
++ dump
++ local k
++ dump1
++ rm -f /tmp/ui.xml
++ A shell rm -f /sdcard/ui.xml
++ timeout 40 adb shell rm -f /sdcard/ui.xml
++ timeout 25 adb shell uiautomator dump /sdcard/ui.xml
++ A shell cat /sdcard/ui.xml
++ for k in 1 2 3
++ grep -q 'isn'\''t responding\|isn&apos;t responding' /tmp/ui.xml
++ return 0
++ echo '== b05-circle'
++ python3 /tmp/ui.py /tmp/ui.xml
++ untilPuzzle b06-story 10
++ local i
+++ seq 1 10
++ for i in $(seq 1 "$2")
++ dump
++ local k
++ dump1
++ rm -f /tmp/ui.xml
++ A shell rm -f /sdcard/ui.xml
++ timeout 40 adb shell rm -f /sdcard/ui.xml
++ timeout 25 adb shell uiautomator dump /sdcard/ui.xml
++ A shell cat /sdcard/ui.xml
++ for k in 1 2 3
++ grep -q 'isn'\''t responding\|isn&apos;t responding' /tmp/ui.xml
++ return 0
++ grep -q 'text="Hint"' /tmp/ui.xml
++ echo 'PUZZLE after 1 turns (b06-story)'
++ return 0
++ sleep 2
++ shot b07-puzzle 1200
++ '[' 1 = 1 ']'
++ A exec-out screencap -p
++ timeout 40 adb exec-out screencap -p
++ python3 /tmp/j.py storyout/b07-puzzle.jpg 1200
++ texts b07-puzzle
++ dump
++ local k
++ dump1
++ rm -f /tmp/ui.xml
++ A shell rm -f /sdcard/ui.xml
++ timeout 40 adb shell rm -f /sdcard/ui.xml
++ timeout 25 adb shell uiautomator dump /sdcard/ui.xml
++ A shell cat /sdcard/ui.xml
++ for k in 1 2 3
++ grep -q 'isn'\''t responding\|isn&apos;t responding' /tmp/ui.xml
++ return 0
++ echo '== b07-puzzle'
++ python3 /tmp/ui.py /tmp/ui.xml
++ alive b07
++ A shell pidof com.littlewitch.gogo
++ timeout 40 adb shell pidof com.littlewitch.gogo
++ echo 'alive at b07'
++ return 0
++ A logcat -d
++ timeout 40 adb logcat -d
++ finish
++ cut -c1-260
++ grep -iE 'littlewitch|AndroidRuntime|FATAL|lowmemory|lmkd|Out of memory|oom|panic|watchdog|OpenGLRenderer|EGL|gralloc|F libc|DEBUG  :|Fatal signal|ActivityManager: (Process|Kill|Start|Low|Force)|Choreographer|ANR' /tmp/live.txt
++ tail -700
++ tail -60 /tmp/live.txt
++ cut -c1-260
++ tail -120 /tmp/emu-rss.txt
++ for n in B
++ grep -iE 'AndroidRuntime|FATAL|OutOfMemory|ANR in|IllegalState|IllegalArgument|IndexOutOf|NullPointer' /tmp/logB.txt
++ cut -c1-240
++ tail -300
++ exit 0
