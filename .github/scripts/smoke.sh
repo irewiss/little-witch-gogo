@@ -128,8 +128,8 @@ i=0; for y in 170 270 370 470 570 670 770 870 960; do
   i=$((i+1)); swipe 500 $y 10 $y; shot "w$(printf %02d $i)a-y$y" 400; swipe 500 $y 990 $y; shot "w$(printf %02d $i)b-y$y" 400
 done
 sleep 2; shot b03-wiped 1200; alive b03
-# Close the map and its notice if a wipe opened it (Back closes both), then the place again.
-A shell input keyevent 4; sleep 2; shot b03b-back 800; A shell input keyevent 4; sleep 2; shot b03c-back 800
+# Run 2: a wipe that began on the plaque opened the map. Fixed; if the map is open anyway, say so and close it.
+dump; if grep -q 'Show only the ley lines' /tmp/ui.xml; then echo "MAP OPENED DURING THE WIPES" >> $OUT/texts.txt; A shell input keyevent 4; sleep 2; shot b03b-back 800; fi
 C=$(spot 1672 941 836 1056 680); echo "CRYSTAL at $C" >> $OUT/texts.txt; tap $C; sleep 0.8; shot b04a-pulled 1200; sleep 0.8; shot b04b-pulled 1200; sleep 1.2; shot b04c-pulled 1200; alive b04; sleep 6; shot b04d-later 800
 O=$(spot 1672 941 836 836 690); echo "CIRCLE at $O" >> $OUT/texts.txt; tap $O; sleep 4; shot b05-circle 1000; texts b05-circle
 untilPuzzle b06-story 10

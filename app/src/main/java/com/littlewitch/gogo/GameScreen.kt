@@ -1025,7 +1025,10 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 PlacePlaque(place.name, lv, (save.xp - World.xpFor(lv)).toFloat() / (World.xpFor(lv + 1) - World.xpFor(lv)),
                     next = if (tut >= Tutorial.DONE && lv < Levels.MAX) Levels.text(lv + 1).takeIf { it.isNotEmpty() } else null,
                     goal = if (tut >= Tutorial.DONE) storyGoal(save, place) else null,
-                    onClick = if (tut >= Tutorial.DONE) ({ menuOpen = false; gMark("map"); panel = "map" }) else null)
+                    // Not while the place is still to clean: a wipe that began on the plaque opened the map in the middle of
+                    // the cleaning (emulator, review 2026-12-25). With no click, the plaque lets the wipe through. The map
+                    // stays in the menu.
+                    onClick = if (tut >= Tutorial.DONE && !cleaning) ({ menuOpen = false; gMark("map"); panel = "map" }) else null)
             }
             if (tut >= Tutorial.DONE) {
                 // Top left: Gogo's To-Go List. Right edge: the menu roll (the beige UI Raphael prefers).
@@ -1125,8 +1128,9 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                     fontSize = 17.sp, modifier = Modifier.clip(RoundedCornerShape(22.dp)).background(KitInk)
                         .border(2.dp, HudGoldLine, RoundedCornerShape(22.dp)).padding(horizontal = 14.dp, vertical = 5.dp))
             }
-            // Crystals Gogo senses: here (search), or elsewhere (go there).
-            if (!placing && tut >= Tutorial.DONE) {
+            // Crystals Gogo senses: here (search), or elsewhere (go there). Not while this place is still to clean: it
+            // asked players to leave in the middle of a wipe (review 2026-12-25).
+            if (!placing && !cleaning && tut >= Tutorial.DONE) {
                 Game.sensable(save).firstOrNull { it.place.id != place.id }?.let { other ->
                     // A place still under its cover has no awake circle yet: it waits to be cleaned (review 2026-12-25).
                     val label = if (Clean.needed(save, other.place.id)) "Let's clean ${other.place.inText} ›" else "A magic circle is awake in ${other.place.inText} ›"
