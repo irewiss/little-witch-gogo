@@ -244,7 +244,7 @@ But you're here now! Where were we?
 === tonight_sky
 (happy)
 The sky is so clear from up here. Look what's out tonight!
-Do you want to draw it with me?
+Let's draw it together!
 
 === tonight_done
 (happy)

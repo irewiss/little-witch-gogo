@@ -126,7 +126,9 @@ s = open('/tmp/save.xml').read()
 def put(kind, name, value):
     global s
     s = re.sub(r'<%s name=\"%s\"[^>]*/>\n?' % (kind, name), '', s)
-    s = s.replace('</map>', '<%s name=\"%s\" value=\"%s\" />\n</map>' % (kind, name, value))
+    s = re.sub(r'<%s name=\"%s\">[^<]*</%s>\n?' % (kind, name, kind), '', s)
+    if kind == 'string': s = s.replace('</map>', '<string name=\"%s\">%s</string>\n</map>' % (name, value))
+    else: s = s.replace('</map>', '<%s name=\"%s\" value=\"%s\" />\n</map>' % (kind, name, value))
 $1
 open('/tmp/save2.xml', 'w').write(s)
 "
@@ -158,40 +160,84 @@ drag() {
   dump; echo "DRAG $* -> $(grep -oE '★ [0-9]+ / [0-9]+' /tmp/ui.xml | head -1)" >> $OUT/texts.txt
 }
 
-# ---- R5: the giant shield (DEV "The giant shield"): wrong taps, a long wait, then the drawing, then the fight goes on.
-devPart "The giant shield"
-for i in $(seq 1 30); do
-  dump; if grep -q 'Tap the shield' /tmp/ui.xml; then echo "SHIELD PROMPT after $i turns" >> $OUT/texts.txt; break; fi
-  tap 500 800; sleep 2
-done
-sleep 1; shot r40-shield 1000; texts r40-shield
-tap 150 500; sleep 2; texts r40-wrongtap; alive r40
-tap $(camspot 1672 941 0.5 0.62 1 0.506 0.39); sleep 5
-texts r41-puzzle; shot r41-puzzle 1000; alive r41
-tap 450 420; sleep 1; texts r41-emptysky
-tap 799 275; sleep 1; texts r41-darkstar
-tap 610 583; sleep 1; texts r41-litstar
-sleep 20; texts r41-waited; shot r41-waited 1000
-drag 610 583 799 275; drag 610 583 317 818; drag 799 275 690 271; drag 317 818 201 273
-shot r42-solved 1000; sleep 7; texts r43-after; shot r43-after 1000
-for i in 1 2 3 4 5 6; do tap 500 800; sleep 3; texts r44-line$i; done
-shot r44-end 1000; alive r44
-A logcat -d > /tmp/logE.txt
+LESSONS="study list menu map decorate pen quest scene stay steps craftwhen desk deskmake deskplace"
+quiet() { editSave "
+for g in '$LESSONS'.split(): put('boolean', 'g_' + g, 'true')
+put('boolean', 'walkReady', 'false')
+$1"; }
+back() { A shell input keyevent 4; sleep 2; }
+menu() { tap 975 70; sleep 2; dump; grep -q 'text="Settings"' /tmp/ui.xml || { tap 985 110; sleep 2; }; }
 
-# ---- R4: Gogo's seal on Amasu's notes (DEV "The files"): the Telescope drawn to the end, then the notes scene.
-devPart "The files"
-for i in $(seq 1 14); do
-  dump; if grep -q 'Tap the floor' /tmp/ui.xml; then echo "SEAL PROMPT after $i turns" >> $OUT/texts.txt; break; fi
-  tap 500 800; sleep 2.2
-done
-sleep 2; tap $(camspot 1670 941 0.56 0.66 1.2 0.6 0.88); sleep 5
-texts r32-puzzle; shot r32-puzzle 1000; alive r32
-drag 801 493 429 598; drag 801 493 729 755; drag 429 598 199 556; drag 429 598 524 333
-shot r33-solved 1000; sleep 7; texts r34-after; shot r34-after 1000
-for i in 1 2 3 4; do tap 500 800; sleep 2.5; texts r35-line$i; done
-shot r35-files 1000; alive r35
-A logcat -d > /tmp/logD.txt
+# ---- A: after Kamon (DEV "Kamon + Mouhtsue restored"): road sky in the recap, goal line, map notice closes with Back,
+# the map corner, the To-Go List, the Star Atlas.
+devPart "Kamon + Mouhtsue restored"
+sleep 4; texts a0-landed; shot a0-landed 1000
+calm a0
+quiet ""
+restart; sleep 4; texts a1-goal; shot a1-goal 1000; alive a1
+tapText "Witchcraft level" 500 60; sleep 12; texts a2-map; shot a2-map 1000
+back; texts a3-afterback; shot a3-afterback 1000
+tapText "Witchcraft level" 500 60; sleep 6; texts a4-map2; shot a4-map2 1000
+back; back
+tapText "My To-Go List" 120 60; sleep 2; texts a5-list; shot a5-list 1000; back
+menu; texts a6-menu; shot a6-menu 1000
+tapText "Star Atlas"; sleep 3; texts a7-atlas; shot a7-atlas 1000
+tapText "Draw again"; sleep 5; texts a8-again; shot a8-again 1000; alive a8
+back; back
+A logcat -d > /tmp/logA.txt
+
+# ---- B: tonight's sky at the Observatory.
+quiet "put('string', 'scene', 'observatory')"
+restart; sleep 4; texts b1-obs; shot b1-obs 1000
+tapText "Tonight's sky"; sleep 3; texts b2-line; shot b2-line 1000
+for i in 1 2 3; do tap 500 800; sleep 2; done
+sleep 3; texts b3-puzzle; shot b3-puzzle 1000; alive b3
+back; back
+A logcat -d > /tmp/logB.txt
+
+# ---- C: a rescue's ending (as if Mouhtsue's rescue had just been finished), then "welcome back" after 3 days away.
+quiet "put('int', 'rescueThanks', '8')"
+restart; sleep 3; texts c1-rescue; shot c1-rescue 1000
+for i in 1 2 3; do tap 500 800; sleep 2; done
+quiet "put('string', 'lastOpenDay', '2026-12-21')"
+restart; sleep 3; texts c2-welcome; shot c2-welcome 1000
+for i in 1 2 3; do tap 500 800; sleep 2; texts c3-line$i; done
+alive c3
+A logcat -d > /tmp/logC.txt
+
+# ---- D: the chest's first opening: Gogo's intro, then the star lock.
+quiet "put('boolean', 'g_chestlock', 'false')
+put('boolean', 'g_chestopen', 'false')"
+restart; sleep 3; menu; tapText "=Pen"; sleep 3; texts d1-chest; shot d1-chest 1000
+for i in 1 2 3; do tap 500 800; sleep 2; done
+sleep 2; texts d2-lock; shot d2-lock 1000; alive d2
+back; back
+A logcat -d > /tmp/logF.txt
+
+# ---- E: the story after 8 hours away ("Last time..."), then the chapter card.
+A shell am force-stop $PKG
+cat > /tmp/kamon.xml <<'X'
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <int name="at" value="40" />
+    <long name="t" value="1766600000000" />
+</map>
+X
+A shell "run-as $PKG sh -c 'cat > shared_prefs/gogo_kamon.xml'" < /tmp/kamon.xml
+A shell am start -n $PKG/.KamonActivity; sleep 10; texts e1-recap; shot e1-recap 1000; alive e1
+tap 30 500; sleep 2; texts e2-after; shot e2-after 1000
+A shell am force-stop $PKG
+devPart "1. The Atelier"
+sleep 1; texts e3-card; shot e3-card 1000; sleep 2; shot e3-card2 1000
+A logcat -d > /tmp/logG.txt
+
+# ---- F: the ash scene's first line, the player's, in a gold answer bar.
+A shell am force-stop $PKG
+A shell am start -n $PKG/.AshActivity; sleep 8; texts f0-title; shot f0-title 1000
+tapText "Play" 500 700; sleep 4; shot f1-line 1000; texts f1-line; sleep 3; shot f2-line 1000
+alive f2
+A logcat -d > /tmp/logH.txt
 
 finish
-for n in D E; do grep -iE "AndroidRuntime|FATAL|OutOfMemory|ANR in|IllegalState|IllegalArgument|IndexOutOf|NullPointer" /tmp/log$n.txt | cut -c1-240 | tail -300 > $OUT/log$n.txt; done
+for n in A B C F G H; do grep -iE "AndroidRuntime|FATAL|OutOfMemory|ANR in|IllegalState|IllegalArgument|IndexOutOf|NullPointer" /tmp/log$n.txt | cut -c1-240 | tail -300 > $OUT/log$n.txt; done
 exit 0

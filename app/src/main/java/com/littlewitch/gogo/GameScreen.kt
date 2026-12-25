@@ -1388,7 +1388,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                     if (deskReady && !gSeen("deskplace") && menuOpen && !decorate) pad(guideSpots["decorate"]) else null, Alignment.CenterStart),
                 GL("deskplace", listOf("Let's put my **study desk** on its spot.", "→ Tap the glowing spot."),
                     if (deskReady && !gSeen("deskplace") && decorate) deskSlotHole else null, Alignment.TopStart, oval = true),
-                // The list always holds three goals (a new one replaces each one collected); the 3rd collected in a day
+                // The list holds up to three goals, never the same kind twice (a new one replaces each one collected); the 3rd collected in a day
                 // gives the gift box (Goals.collect).
                 // I3 (2026-12-24, transitions review): the tour lessons (quest light, To-Go List, menu and Map, Decorate, Pen) come
                 // one group per place, so Kamon's four places share them instead of the cave getting them all at once. The
