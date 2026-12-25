@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Critter Pen 3D</title>
+<meta name="claude:search" content="A playable 3D isometric pet pen at night inside a magic chest, full of small painted critters. Throw critters around, feed them silly snacks, fire them from a cannon, bounce them on a trampoline, and watch them wrestle in a little ring while the others cheer with pom-poms. Cozy creature-collecting toy with show-wrestling mini-game, timing taps, finishers, levels and a champion belt.">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{ "imports": { "three": "./lib/three.module.min.js" } }</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="pops"></div>
+<div id="banners"></div>
+<div id="flash"></div>
+<div id="bars"><i></i><i></i></div>
+
+<header id="hud">
+  <div id="plaque"><img src="img/ui_ic_pen.webp" alt=""><div><b>Critter Pen</b><span>inside Gogo's magic chest</span></div></div>
+  <div id="tools">
+    <button class="ic" id="rosterbtn" aria-label="Roster"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 8h7M8 12h7" stroke="currentColor" stroke-width="2"/></svg></button>
+    <button class="ic" id="mutebtn" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <button class="ic" id="helpbtn" aria-label="How to play">?</button>
+  </div>
+</header>
+
+<div id="fight" hidden>
+  <div class="side red"><img alt=""><div><b></b><small></small><span class="hp"><i></i></span><span class="hype"><i></i></span></div></div>
+  <div class="vs">VS</div>
+  <div class="side blue"><img alt=""><div><b></b><small></small><span class="hp"><i></i></span><span class="hype"><i></i></span></div></div>
+</div>
+
+<button id="bellbtn" aria-label="Start a match"><svg viewBox="0 0 48 48"><path d="M24 6a3 3 0 0 1 3 3v1.3A13 13 0 0 1 37 23v9l4 5H7l4-5v-9a13 13 0 0 1 10-12.7V9a3 3 0 0 1 3-3z" fill="#f3cd6b" stroke="#7a4a0c" stroke-width="2"/><circle cx="24" cy="41" r="4" fill="#f3cd6b" stroke="#7a4a0c" stroke-width="2"/></svg><span>Match!</span></button>
+<button id="finbtn" hidden><span>FINISHER</span><small id="finname"></small></button>
+
+<div id="tray"></div>
+<div id="foodtip"></div>
+<img id="ghost" alt="" hidden>
+<div id="lesson" hidden></div>
+<div id="pointer" hidden><i></i></div>
+<div id="info" hidden></div>
+<div id="mash" hidden><b></b><span><i></i></span><small></small></div>
+
+<section id="roster" class="panel" hidden>
+  <div class="win"><header><h2 id="rtitle">The roster</h2><button class="x" id="rclose" aria-label="Close">×</button></header>
+    <div id="rlist"></div>
+    <footer><div id="rsel"></div><button id="rrand" class="btn alt">Random match</button><button id="rgo" class="btn">Fight!</button></footer></div>
+</section>
+
+<section id="help" class="panel" hidden>
+  <div class="win small"><header><h2>How to play</h2><button class="x" id="helpclose" aria-label="Close">×</button></header>
+    <ul>
+      <li><b>Drag</b> a critter and let go to <b>throw</b> it.</li>
+      <li>Throw it at the others for a <b>strike</b>.</li>
+      <li>Throw it at the <b>trampoline</b>, the <b>pond</b>, or into the <b>cannon</b>. Tap the cannon to fire.</li>
+      <li>Hold a critter over another and let go: a <b>tower</b>!</li>
+      <li>Slam one onto the <b>seesaw</b> to launch whoever sits on the other end.</li>
+      <li>Throw critters at the <b>piñata</b> until it bursts into snacks.</li>
+      <li><b>Tap</b> a critter to pet it and see its card.</li>
+      <li>Drag a <b>snack</b> into the pen. Each one does something different.</li>
+      <li>Tap the <b>bell</b> to start a match, or throw two critters into the ring.</li>
+      <li>In a match, tap your <b>favourite</b>. Tap when the circles meet.</li>
+      <li>Full hype bar: hold <b>FINISHER</b>, let go when it glows.</li>
+      <li>Pinned? <b>Tap tap tap</b> to kick out before 3!</li>
+      <li>Winners level up, learn moves and take the <b>belt</b>.</li>
+      <li>Drag the ground to look around. Pinch to zoom.</li>
+    </ul>
+    <button id="reset" class="btn alt">Start over</button></div>
+</section>
+
+<div id="load"><div class="box"><img src="img/ui_ic_pen.webp" alt=""><h1>Critter Pen</h1><p id="loadtxt">Opening the chest…</p><div class="bar"><i id="loadbar"></i></div></div></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

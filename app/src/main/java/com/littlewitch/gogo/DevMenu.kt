@@ -167,6 +167,8 @@ private fun DevPanel(onClose: () -> Unit, onJump: (Dev.Jump) -> Unit) {
                     DevItem("Same, with every town open on the map") { onJump(Dev.Jump.AllTowns) },
                     DevItem("Lock the magic chest again") { Save(ctx).p.edit().putBoolean("g_chestlock", false).apply(); onClose() },
                 ))
+                DevHeading("3D tests (web pages, each with its own save)")
+                DevGrid(listOf(DevItem("Creature pen, 3D test") { LabActivity.open(ctx, "pen3d", "Creature pen 3D") }))
                 DevHeading("Star puzzles: the first puzzle of each rule (nothing is saved)")
                 DevGrid(listOf(DevItem("0. Turning the sky (the game's first circle)") { firstCircle = true }, DevItem("Tour of skies (for checks)") { tour = true }) + puzzleItems(ctx) { sky, d -> demo = d; puzzle = sky })
                 DevHeading("Critter rescue (the towns' mini-game, Rescue.kt)")
