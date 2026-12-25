@@ -72,7 +72,7 @@ button:focus-visible{outline:3px solid #4fe8d0;outline-offset:3px}
 .barow figure:last-child{animation:baglow 3.6s both}
 @keyframes baglow{0%,30%{box-shadow:0 4px 14px #0008}55%{box-shadow:0 0 18px #7dffb8,0 4px 14px #0008}100%{box-shadow:0 4px 14px #0008}}
 /* I15 (review 2026-12-24): the player's own line is a gold answer bar, the same as every answer in the story (ChoiceBars). */
-#vn.player{inset:0;margin:auto;height:max-content;width:min(86vw,820px);padding:10px 0;justify-content:center;text-align:center;border-radius:0;box-shadow:0 0 0 100vmax rgba(0,0,0,.35);background:none;border-style:solid;border-width:0 clamp(70px,9vw,96px);border-image:url(img/answer_bar.webp) 0 70 fill / 0 clamp(70px,9vw,96px) stretch;color:#ffd27a;font-weight:700;font-size:clamp(19px,2.4vw,26px);min-height:clamp(66px,11vh,92px)}
+#vn.player{inset:0;margin:auto;height:max-content;width:min(86vw,820px);padding:10px 0;justify-content:center;text-align:center;border-radius:0;box-shadow:none;background:none;border-style:solid;border-width:0 clamp(70px,9vw,96px);border-image:url(img/answer_bar.webp) 0 70 fill / 0 clamp(70px,9vw,96px) stretch;color:#ffd27a;font-weight:700;font-size:clamp(19px,2.4vw,26px);min-height:clamp(66px,11vh,92px)}
 #vn.player::after{display:none}
 #vn.player #line{text-wrap:balance}
 

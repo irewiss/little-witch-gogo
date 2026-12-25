@@ -144,11 +144,11 @@ freshStart() {
 link() { swipe $1 $2 $3 $4 700; sleep 1.4; }
 restart() { A shell am start -n $PKG/.MainActivity; sleep 12; dump; tap 709 730; sleep 7; }
 
-devPart() {
+devPart() {  # $1 = entry, $2 = 1 to scroll down first, $3 = seconds to wait after
   freshStart
   tapText "DEV" 395 44; sleep 2
-  for k in 1 2 3 4 5; do swipe 500 880 500 150 350; sleep 0.6; done
-  tapText "$1"; sleep 5
+  if [ "${2:-1}" = 1 ]; then for k in 1 2 3 4 5; do swipe 500 880 500 150 350; sleep 0.6; done; sleep 2; fi
+  tapText "$1"; sleep ${3:-5}
 }
 # A slow drag made of single touch events (thousandths), so the puzzle sees a finger move from star to star.
 drag() {
@@ -166,12 +166,18 @@ for g in '$LESSONS'.split(): put('boolean', 'g_' + g, 'true')
 put('boolean', 'walkReady', 'false')
 $1"; }
 back() { A shell input keyevent 4; sleep 2; }
-menu() { tap 975 70; sleep 2; dump; grep -q 'text="Settings"' /tmp/ui.xml || { tap 985 110; sleep 2; }; }
+menu() {
+  local xy
+  for xy in "975 70" "985 110" "990 160" "960 50"; do
+    tap $xy; sleep 2; dump; if grep -q 'text="Settings"' /tmp/ui.xml; then echo "MENU opened at $xy" >> $OUT/texts.txt; return 0; fi
+  done
+  echo "MENU NOT FOUND" >> $OUT/texts.txt
+}
 
 # ---- A: after Kamon (DEV "Kamon + Mouhtsue restored"): road sky in the recap, goal line, map notice closes with Back,
 # the map corner, the To-Go List, the Star Atlas.
-devPart "Kamon + Mouhtsue restored"
-sleep 4; texts a0-landed; shot a0-landed 1000
+devPart "Kamon + Mouhtsue restored" 0 8
+texts a0-landed; shot a0-landed 1000
 calm a0
 quiet ""
 restart; sleep 4; texts a1-goal; shot a1-goal 1000; alive a1
@@ -214,21 +220,21 @@ sleep 2; texts d2-lock; shot d2-lock 1000; alive d2
 back; back
 A logcat -d > /tmp/logF.txt
 
-# ---- E: the story after 8 hours away ("Last time..."), then the chapter card.
+# ---- E: the opening story after 8 hours away ("Last time..."), then the chapter card.
+freshStart
 A shell am force-stop $PKG
-cat > /tmp/kamon.xml <<'X'
+cat > /tmp/pro.xml <<'X'
 <?xml version='1.0' encoding='utf-8' standalone='yes' ?>
 <map>
-    <int name="at" value="40" />
+    <int name="at" value="60" />
     <long name="t" value="1766600000000" />
 </map>
 X
-A shell "run-as $PKG sh -c 'cat > shared_prefs/gogo_kamon.xml'" < /tmp/kamon.xml
-A shell am start -n $PKG/.KamonActivity; sleep 10; texts e1-recap; shot e1-recap 1000; alive e1
+A shell "run-as $PKG sh -c 'cat > shared_prefs/gogo_prologue.xml'" < /tmp/pro.xml
+A shell am start -n $PKG/.MainActivity; sleep 12; dump; tap 709 730; sleep 8; texts e1-recap; shot e1-recap 1000; alive e1
 tap 30 500; sleep 2; texts e2-after; shot e2-after 1000
-A shell am force-stop $PKG
-devPart "1. The Atelier"
-sleep 1; texts e3-card; shot e3-card 1000; sleep 2; shot e3-card2 1000
+devPart "1. The Atelier" 1 1.5
+shot e3-card 1000; sleep 0.5; shot e3-card2 1000; texts e3-card
 A logcat -d > /tmp/logG.txt
 
 # ---- F: the ash scene's first line, the player's, in a gold answer bar.
