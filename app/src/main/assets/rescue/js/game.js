@@ -92,9 +92,10 @@ const G = (() => {
       for (const f of happyNames) {
         const im = await GFX.img(`critters/${sp}/${f}.webp`);
         if (im) {
-          // Same crop as idle_01 so the frames line up.
-          const c = GFX.canvas(t.w, t.h); c.getContext('2d').drawImage(im, t.box[0], t.box[1], t.w, t.h, 0, 0, t.w, t.h);
-          happy.push(c);
+          // Each frame keeps its own opaque box (a happy pose can reach past idle_01's box: cropping it to that box cut
+          // ears, tails and feet off). The frames share one canvas, so the box's offset from idle_01's box lines them up.
+          const f2 = GFX.trim(im);
+          happy.push({ c: f2.c, dx: f2.box[0] - t.box[0], dy: f2.box[1] - t.box[1], w: f2.w, h: f2.h });
         }
       }
       art.critter[sp] = {
@@ -1272,8 +1273,8 @@ const G = (() => {
   function drawCritter(c) {
     const a = art.critter[c.sp]; if (!a) return;
     const happy = c.state === 'happy' || c.state === 'wait' || c.state === 'jump';
-    let img = a.c;
-    if (happy && a.happy.length) img = a.happy[Math.floor((T - c.st) * 3) % a.happy.length];
+    let img = a.c, hf = null;
+    if (happy && a.happy.length) { hf = a.happy[Math.floor((T - c.st) * 3) % a.happy.length]; img = hf.c; }
     // Trembling: fast and small, less as the critter calms down.
     const hope = c.hope || 0;
     const tr = c.state === 'idle' || c.state === 'flee' ? c.fear * H * 0.004 * (1 + c.alarm * 3) * (1 - 0.6 * hope) : 0;
@@ -1299,7 +1300,8 @@ const G = (() => {
     }
     x.translate(px, py);
     x.scale(c.face < 0 ? -1 : 1, 1);
-    x.drawImage(img, -w / 2, -h, w, h);
+    if (hf) { const fx = w / a.w, fy = h / a.h; x.drawImage(img, -w / 2 + hf.dx * fx, -h + hf.dy * fy, hf.w * fx, hf.h * fy); }
+    else x.drawImage(img, -w / 2, -h, w, h);
     if (!happy && c.fear > 0.02) { x.globalAlpha *= c.fear; x.drawImage(a.fear, -w / 2, -h, w, h); x.globalAlpha = c.shrink ? 1 - c.shrink : 1; }
     if (c.dust && !happy) { x.globalAlpha = 0.55; x.drawImage(a.dust, -w / 2, -h, w, h); x.globalAlpha = 1; }
     if (c.squash > 0.7 && c.calm > 0) { x.globalAlpha = (c.squash - 0.7) * 2; x.drawImage(a.white, -w / 2, -h, w, h); x.globalAlpha = 1; }
