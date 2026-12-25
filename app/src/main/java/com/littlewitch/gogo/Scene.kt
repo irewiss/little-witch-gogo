@@ -89,6 +89,8 @@ fun DrawScope.drawScene(
     cover: (DrawScope.() -> Unit)? = null,
     /** Cut out of the dust layer: what the finger has cleaned (Clean.drawWipes). */
     wipes: (DrawScope.() -> Unit)? = null,
+    /** On the painting, under the dust layer: what lies hidden under the cover (a find quest's thing, Quests.Find). */
+    underDust: (DrawScope.() -> Unit)? = null,
 ) {
     val place = layout.place
     val s = layout.scale
@@ -110,6 +112,7 @@ fun DrawScope.drawScene(
         )
         left += img.width * place.height.toFloat() / img.height
     }
+    underDust?.invoke(this)
     if ((dusty != null || cover != null) && dustyA > 0.001f) {
         val cc0 = layout.pt(place.circle)
         drawContext.canvas.saveLayer(Rect(Offset.Zero, size), Paint())

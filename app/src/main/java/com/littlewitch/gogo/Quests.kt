@@ -42,7 +42,41 @@ object Quests {
     enum class Kind { STORY, RESCUE, HARD }
 
     /** [sky]: the constellation code (none for a rescue). Its light shows in [place] (a place id). */
-    class Quest(val id: String, val town: Int, val kind: Kind, val sky: String?, val place: String)
+    class Quest(val id: String, val town: Int, val kind: Kind, val sky: String?, val place: String) {
+        /** Set for a find quest: what lies hidden under its place's cover (see [Find]). */
+        val find: Find? get() = FINDS[id]
+    }
+
+    /**
+     * FIND QUESTS (Raphael, 2026-12-25, call 3 of the whole-game review: "we can give specific targets for players to find
+     * while they clean"). The thing lies under its place's cover; the cleaning card names it, and the quest is done when
+     * the cleaning uncovers it (or when the place is finished, if it was missed). It gives what it is, as an Album sticker
+     * ([sticker]) or one [material], with the usual XP and town materials.
+     * [what]: its name in the card and in the lines. [fx], [fy]: where it lies, as shares of the painting (null: on the
+     * stones of the circle on the left, inside the view the place opens on and clear of the chest button).
+     * Lines in quests.txt: <quest>_find_title, <quest>_find (when the cleaning starts), <quest>_found (once it is found).
+     * A place cleaned before find quests existed keeps the quest's constellation and its first lines (<quest>_intro, _done).
+     * One per town where the art fits (14 of 78); the others wait for art of their own.
+     */
+    class Find(val what: String, val art: Int, val sticker: String? = null, val material: String? = null, val fx: Float? = null, val fy: Float? = null)
+
+    private val FINDS = mapOf(
+        // At the foot of the tea house's steps, inside the first view and clear of the chest button.
+        "q9s2" to Find("the tea house's recipe card", R.drawable.item_tea_recipe, sticker = "tea_recipe", fx = 0.335f, fy = 0.69f),
+        "q8s1" to Find("the lamplighter's firefly jar", R.drawable.item_firefly_jar, sticker = "firefly"),
+        "q8s2" to Find("the hunter's name stone", R.drawable.item_name_stone, sticker = "name_stone"),
+        "q11s1" to Find("the pony's pink ribbon", R.drawable.item_ribbon, sticker = "ribbon"),
+        "q11s2" to Find("the singing chime", R.drawable.item_singing_shard, sticker = "singing_shard"),
+        "q14s1" to Find("the cats' breakfast bell", R.drawable.item_temple_bell, sticker = "temple_bell"),
+        "q10s1" to Find("the carpenter's spectacles", R.drawable.item_spectacles, sticker = "spectacles"),
+        "q12s1" to Find("the guides' map", R.drawable.item_map_corner, sticker = "map_corner"),
+        "q20s1" to Find("the lost letter", R.drawable.item_letter, sticker = "letter"),
+        "q2s1" to Find("the market ledger", R.drawable.item_trade_ledger, sticker = "ledger"),
+        "q6s1" to Find("the gardener's reading lens", R.drawable.item_reading_lens, sticker = "reading_lens"),
+        "q4s1" to Find("the beekeeper's notes", R.drawable.item_notes, material = "notes"),
+        "q23s1" to Find("the baker's star anise", R.drawable.item_star_anise, material = "star_anise"),
+        "q3s1" to Find("the glassblower's green glass", R.drawable.item_sea_glass, material = "sea_glass"),
+    )
 
     const val STORY_XP = 120L
     const val HARD_XP = 300L
@@ -78,13 +112,37 @@ object Quests {
     /** Its town is open and its place restored. Story quests come one after the other; the rescue and the hard
      *  constellation wait for the town's stories. */
     fun unlocked(save: Save, q: Quest): Boolean {
-        if (save.tutorial < Tutorial.DONE || !save.circleDone(q.place)) return false
+        if (save.tutorial < Tutorial.DONE) return false
         if (World.open(save).none { it.id == q.town }) return false
+        // A find quest is open while its place is still to clean: the cleaning plays it (no light, no waiting for the others).
+        if (finding(save, q)) return true
+        if (!save.circleDone(q.place)) return false
         val stories = ofTown(q.town).filter { it.kind == Kind.STORY }
         return if (q.kind == Kind.STORY) stories.takeWhile { it !== q }.all { done(save, it) } else stories.all { done(save, it) }
     }
 
     fun open(save: Save, q: Quest) = !done(save, q) && unlocked(save, q)
+
+    // ---- Find quests (see Find)
+
+    /** A find quest whose place still has to be cleaned: its town is open and nothing has found it yet. */
+    fun finding(save: Save, q: Quest) = q.find != null && save.tutorial >= Tutorial.DONE && !done(save, q) &&
+        Clean.needed(save, q.place) && World.open(save).any { it.id == q.town }
+    /** The things hidden under this place's cover now. */
+    fun findsHere(save: Save, place: String): List<Quest> = all.filter { it.place == place && finding(save, it) }
+    /** Found by cleaning (its title and lines are the find's from then on). */
+    fun foundByCleaning(save: Save, q: Quest) = save.p.getBoolean("q_found_${q.id}", false)
+    /** Where it lies (painting pixels). */
+    fun spot(place: Place, f: Find): Pt = Pt(f.fx?.let { it * place.width } ?: (place.circle.x - place.circleRx * 0.55f),
+        f.fy?.let { it * place.height } ?: (place.circle.y - place.circleRy * 0.45f))
+    /** Its height in the painting. */
+    fun findSize(place: Place) = place.height * 0.1f
+    /** Uncovered: most of the cleaning grid's cells over it are clean. */
+    fun uncovered(wipe: Clean.Wipe, place: Place, f: Find): Boolean {
+        val p = spot(place, f)
+        val r = max(findSize(place) * 0.5f, max(place.width / wipe.cols.toFloat(), place.height / wipe.rows.toFloat()))
+        return wipe.cleanIn(p.x - r, p.x + r, p.y - r * 1.2f, p.y + r * 0.4f) >= 0.6f
+    }
     fun openAll(save: Save) = all.filter { open(save, it) }
     /** The lights of this place: at most two, one on each side of its circle. */
     fun here(save: Save, place: String): List<Quest> = all.filter { it.place == place && open(save, it) }.take(2)
@@ -98,8 +156,10 @@ object Quests {
 
     // ---- Words (Raphael can change them all in quests.txt).
 
-    fun title(ctx: Context, q: Quest): String =
-        (if (Dialogue.has(ctx, "${q.id}_title")) Dialogue.lines(ctx, "${q.id}_title").firstOrNull() else null) ?: when (q.kind) {
+    fun title(ctx: Context, q: Quest, save: Save? = null): String =
+        (if (save != null && q.find != null && (finding(save, q) || foundByCleaning(save, q)) && Dialogue.has(ctx, "${q.id}_find_title"))
+            Dialogue.lines(ctx, "${q.id}_find_title").firstOrNull() else null)
+        ?: (if (Dialogue.has(ctx, "${q.id}_title")) Dialogue.lines(ctx, "${q.id}_title").firstOrNull() else null) ?: when (q.kind) {
             Kind.RESCUE -> "The critters of ${Atlas.name(q.town)}"
             Kind.HARD -> "The great constellation of ${Atlas.name(q.town)}"
             Kind.STORY -> "A story of ${Atlas.name(q.town)}"
@@ -107,6 +167,9 @@ object Quests {
 
     fun intro(ctx: Context, q: Quest): List<Dialogue.Beat> = Dialogue.block(ctx, "${q.id}_intro")
     fun outro(ctx: Context, q: Quest): List<Dialogue.Beat> = if (Dialogue.has(ctx, "${q.id}_done")) Dialogue.block(ctx, "${q.id}_done") else emptyList()
+    /** A find quest's lines when its cleaning starts, and once the thing is found. */
+    fun findIntro(ctx: Context, q: Quest): List<Dialogue.Beat> = if (Dialogue.has(ctx, "${q.id}_find")) Dialogue.block(ctx, "${q.id}_find") else emptyList()
+    fun findOutro(ctx: Context, q: Quest): List<Dialogue.Beat> = if (Dialogue.has(ctx, "${q.id}_found")) Dialogue.block(ctx, "${q.id}_found") else emptyList()
 
     /** Its constellation at the player's stage (the hard ones mix more rules and more stars). */
     fun sky(ctx: Context, save: Save, q: Quest): Sky? {
@@ -118,9 +181,11 @@ object Quests {
 
     class Reward(val xp: Long, val finds: Map<String, Int>, val sticker: Sticker?)
 
-    fun complete(ctx: Context, save: Save, q: Quest): Reward? {
+    fun complete(ctx: Context, save: Save, q: Quest, byFind: Boolean = false): Reward? {
         if (q.kind == Kind.RESCUE || done(save, q)) return null
-        save.p.edit().putBoolean("q_done_${q.id}", true).apply()
+        val e = save.p.edit().putBoolean("q_done_${q.id}", true)
+        if (byFind) e.putBoolean("q_found_${q.id}", true)
+        e.apply()
         save.bump("quests")  // the To-Go List's "Finish a town quest"
         val hard = q.kind == Kind.HARD
         val xp = if (hard) HARD_XP else STORY_XP
@@ -129,14 +194,92 @@ object Quests {
         val r = Random(System.nanoTime())
         val finds = LinkedHashMap<String, Int>()
         repeat(if (hard) HARD_MATS else STORY_MATS) { val m = pool[r.nextInt(pool.size)]; finds[m] = (finds[m] ?: 0) + 1 }
+        // A find quest also gives the thing that was found: one of it, or its sticker (once).
+        val f = if (byFind) q.find else null
+        f?.material?.let { finds[it] = (finds[it] ?: 0) + 1 }
         finds.forEach { (k, v) -> save.add(k, v) }
-        val sticker = if (hard) save.nextSticker()?.also { save.addSticker(it.id) } else null
-        save.addLog(title(ctx, q), "Quest done in ${Atlas.name(q.town)}: +$xp XP, ${Game.findsText(finds)}" +
+        val sticker = if (hard) save.nextSticker()?.also { save.addSticker(it.id) }
+            else f?.sticker?.let { Stickers.byId(it) }?.takeIf { !save.hasSticker(it.id) }?.also { save.addSticker(it.id) }
+        save.addLog(title(ctx, q, save), "Quest done in ${Atlas.name(q.town)}: +$xp XP, ${Game.findsText(finds)}" +
             (sticker?.let { ", and the ${it.name} sticker" } ?: "") + ".")
         return Reward(xp, finds, sticker)
     }
 
-    fun rewardText(r: Reward) = "✓ **Quest done!** +${r.xp} XP · ${Game.findsText(r.finds)}" + (if (r.sticker != null) " · a **sticker**" else "")
+    fun rewardText(r: Reward) = "✓ **Quest done!** +${r.xp} XP · ${Game.findsText(r.finds)}" + (r.sticker?.let { " · the **${it.name}** sticker" } ?: "")
+
+    // ---- A find quest's thing in the place
+
+    /** Under the cover (drawn under the dust layer, so the cleaning uncovers it): its picture on the floor, with a soft shadow. */
+    fun DrawScope.drawHiddenFind(layout: SceneLayout, f: Find, img: androidx.compose.ui.graphics.ImageBitmap) {
+        val place = layout.place
+        val p = layout.pt(spot(place, f)); val h = findSize(place) * layout.scale; val w = h * img.width / img.height
+        drawOval(Brush.radialGradient(listOf(Color.Black.copy(alpha = 0.45f), Color.Transparent), p, w * 0.55f), Offset(p.x - w * 0.55f, p.y - h * 0.12f), Size(w * 1.1f, h * 0.24f))
+        drawThing(img, p, w, h, 1f)
+    }
+
+    /**
+     * Over the cover, where something lies: a soft glow that comes and goes every 3 seconds, with a ring that opens (GUIDE
+     * RULE: nobody has to guess). It is easy to miss at first and gets stronger with [near] (0..1, the share already cleaned),
+     * so there is something to look for. Round glows only (BANNED FX).
+     */
+    fun DrawScope.drawFindGlint(layout: SceneLayout, f: Find, t: Float, near: Float) {
+        val place = layout.place
+        val sp = spot(place, f)
+        val size0 = findSize(place)
+        val p = layout.pt(Pt(sp.x, sp.y - size0 * 0.5f))
+        val u = ((t % 3f) / 3f / 0.55f).coerceIn(0f, 1f)
+        val k = sin(u * kotlin.math.PI.toFloat()) * (0.6f + 0.4f * near.coerceIn(0f, 1f))
+        if (k <= 0.01f) return
+        val r = size0 * layout.scale * 1.15f
+        drawCircle(Brush.radialGradient(0f to Color(0xFFFFE9A8).copy(alpha = 0.85f * k), 0.35f to Color(0xFFFFD98A).copy(alpha = 0.38f * k),
+            1f to Color.Transparent, center = p, radius = r), r, p, blendMode = androidx.compose.ui.graphics.BlendMode.Screen)
+        drawCircle(Color(0xFFFFF3CF).copy(alpha = 0.55f * k), r * (0.25f + 0.65f * u), p, style = Stroke(r * 0.035f))
+        drawCircle(Color.White.copy(alpha = 0.9f * k), r * 0.07f, p)
+    }
+
+    /**
+     * Just found: it bounces out of the floor, rises big in front of everything with a warm glow, and floats there until its
+     * lines are said. From [gone] on (seconds of [age]; -1 = not yet) it flies to Gogo's hands ([hands], screen) and is hers.
+     */
+    fun DrawScope.drawFoundFind(layout: SceneLayout, f: Find, img: androidx.compose.ui.graphics.ImageBitmap, age: Float, gone: Float, hands: Offset) {
+        val small = findSize(layout.place) * layout.scale / img.height          // screen pixels per picture pixel, on the floor
+        val big = size.height * 0.27f / max(img.width, img.height)              // and held up in the air
+        val from = layout.pt(spot(layout.place, f)).let { Offset(it.x, it.y - img.height * small * 0.5f) }
+        val side = size.height * 0.2f
+        val up = Offset(from.x.coerceIn(side, max(side, size.width - side)), size.height * 0.4f)
+        // The bounce (0.3 s), then the rise (0.55 s, soft at both ends).
+        val b = (age / 0.3f).coerceIn(0f, 1f) - 1f
+        val back = 1f + 2.7f * b * b * b + 1.7f * b * b
+        val v = ((age - 0.22f) / 0.55f).coerceIn(0f, 1f); val rise = v * v * (3f - 2f * v)
+        // And home to her hands (0.45 s, faster and faster).
+        val w = if (gone >= 0f) ((age - gone) / 0.45f).coerceIn(0f, 1f) else 0f
+        if (w >= 1f) return
+        val fly = w * w
+        val bob = size.height * 0.008f * sin(age * 2.6f) * rise
+        val held = Offset(from.x + (up.x - from.x) * rise, from.y + (up.y - from.y) * rise + bob)
+        val c = Offset(held.x + (hands.x - held.x) * fly, held.y + (hands.y - held.y) * fly)
+        val k = (small * (0.55f + 0.45f * back) + (big - small) * rise) * (1f - 0.8f * fly)
+        val pw = img.width * k; val ph = img.height * k
+        val glow = max(pw, ph) * (1.05f + 0.05f * sin(age * 3f))
+        val flash = (1f - age / 0.5f).coerceIn(0f, 1f)
+        drawCircle(Brush.radialGradient(0f to Color(0xFFFFF0C8).copy(alpha = 0.6f + 0.35f * flash), 0.45f to Color(0xFFFFD98A).copy(alpha = 0.3f + 0.3f * flash),
+            1f to Color.Transparent, center = c, radius = glow), glow, c, blendMode = androidx.compose.ui.graphics.BlendMode.Screen)
+        // Small dots of light thrown out by the bounce.
+        val d = age / 0.8f
+        if (d < 1f) for (n in 0 until 16) {
+            val a = n * 0.3927f + 0.2f * (n % 3)
+            val far = size.height * (0.06f + (0.14f + 0.05f * (n % 4)) * (1f - (1f - d) * (1f - d)))
+            drawCircle(Color(0xFFFFE9A8).copy(alpha = 1f - d), size.height * (0.004f + 0.002f * (n % 3)) * (1f - 0.5f * d),
+                Offset(from.x + kotlin.math.cos(a) * far, from.y + sin(a) * far))
+        }
+        drawThing(img, Offset(c.x, c.y + ph / 2f), pw, ph, 1f)
+    }
+
+    private fun DrawScope.drawThing(img: androidx.compose.ui.graphics.ImageBitmap, feet: Offset, w: Float, h: Float, a: Float) {
+        drawImage(img, androidx.compose.ui.unit.IntOffset.Zero, androidx.compose.ui.unit.IntSize(img.width, img.height),
+            androidx.compose.ui.unit.IntOffset((feet.x - w / 2f).toInt(), (feet.y - h).toInt()), androidx.compose.ui.unit.IntSize(w.toInt().coerceAtLeast(1), h.toInt().coerceAtLeast(1)),
+            alpha = a, filterQuality = androidx.compose.ui.graphics.FilterQuality.High)
+    }
 
     // ---- The light in the place.
 
@@ -262,13 +405,16 @@ fun QuestPanel(save: Save, here: Place, ver: Int, onGo: (Quests.Quest) -> Unit, 
                     lockedShown = true
                 }
                 val place = Places.byId(q.place)
-                val kind = when (q.kind) { Quests.Kind.STORY -> "Story"; Quests.Kind.RESCUE -> "Critter rescue"; Quests.Kind.HARD -> "Hard constellation" }
+                val finding = Quests.finding(save, q)
+                val kind = if (finding || Quests.foundByCleaning(save, q)) "Find"
+                    else when (q.kind) { Quests.Kind.STORY -> "Story"; Quests.Kind.RESCUE -> "Critter rescue"; Quests.Kind.HARD -> "Hard constellation" }
                 Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text((if (done) "✓ " else "") + if (open || done) Quests.title(ctx, q) else "A new quest", color = if (done) CallInk else Parch.Ink,
+                        Text((if (done) "✓ " else "") + if (open || done) Quests.title(ctx, q, save) else "A new quest", color = if (done) CallInk else Parch.Ink,
                             fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(18))
                         val detail = when {
                             done -> "$kind · done"
+                            finding -> "Clean **${place?.name ?: Atlas.name(id)}** to find **${q.find?.what}**."
                             open -> "$kind · ${place?.name ?: Atlas.name(id)}" + if (q.kind == Quests.Kind.HARD) " · **bigger rewards**" else ""
                             !save.circleDone(q.place) -> "Wake the magic circle of **${place?.name ?: Atlas.name(id)}** first."
                             else -> "After the quests before it."

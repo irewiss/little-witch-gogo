@@ -90,6 +90,8 @@ class MainActivity : ComponentActivity() {
                     if (j == Dev.Jump.Beam) {
                         val e = p.edit().remove("pickTown")
                         World.HOME.scenes.map { it.place }.filter { Clean.beam(it) }.forEach { e.remove("circle_${it.id}").remove("clean_${it.id}") }
+                        // The Tea Garden's find quest (the recipe card) can be found again.
+                        Quests.all.filter { it.town == World.HOME.id && it.find != null }.forEach { e.remove("q_done_${it.id}").remove("q_found_${it.id}").remove("q_tap_${it.id}") }
                         e.apply()
                         scene = Places.CAVE.id
                     }

@@ -121,6 +121,11 @@ object Stickers {
         Sticker("lost_spell", "Lost spell", R.drawable.item_lost_spell),
         Sticker("sky_sprout", "Sky sprout", R.drawable.item_cutting_sky),
         Sticker("temple_sprout", "Temple sprout", R.drawable.item_cutting_temple),
+        // Found under the covers by the find quests (Quests.Find, 2026-12-25), from art that had no use yet.
+        Sticker("ribbon", "Pony's ribbon", R.drawable.item_ribbon),
+        Sticker("temple_bell", "Breakfast bell", R.drawable.item_temple_bell),
+        Sticker("ledger", "Market ledger", R.drawable.item_trade_ledger),
+        Sticker("reading_lens", "Reading lens", R.drawable.item_reading_lens),
     )
     fun byId(id: String) = all.firstOrNull { it.id == id }
 }
