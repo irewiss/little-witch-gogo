@@ -436,11 +436,12 @@ object Clean {
 
 /**
  * The cleaning card under the place plaque: what to do, and how clean the view is (it fills as the finger wipes).
+ * [find]: the thing a find quest hides under this cover ([found] once uncovered).
  * [beam]: a place cleaned with Gogo's beam (GogoBeam.kt); then [teach] is the step of the crystal pull, worded as in the ash scene.
  */
 @androidx.compose.runtime.Composable
 fun CleanCard(cover: Cover, frac: Float, loose: Boolean, modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier, word: String = cover.word,
-              beam: Boolean = false, teach: String = "", looseAt: Float = Clean.LOOSE_AT) {
+              beam: Boolean = false, teach: String = "", looseAt: Float = Clean.LOOSE_AT, find: String? = null, found: Boolean = false) {
     val shown by androidx.compose.animation.core.animateFloatAsState(frac.coerceIn(0f, 1f), label = "cleanFrac")
     androidx.compose.foundation.layout.Column(modifier
         .background(KitInk, androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
@@ -448,8 +449,13 @@ fun CleanCard(cover: Cover, frac: Float, loose: Boolean, modifier: androidx.comp
         .padding(horizontal = 14.dp, vertical = 6.dp)) {
         if (!loose) {
             androidx.compose.material3.Text(rich("**Clean** the $word away!", Kit.Cream), fontSize = 15.sp)
-            // Review 2026-12-25: cleaning is where things are found, so the card says so before the first wipe.
-            androidx.compose.material3.Text(rich("Things are hidden under it.", Kit.Cream), fontSize = 15.sp)
+            // Review 2026-12-25: cleaning is where things are found, so the card says so before the first wipe. A find quest
+            // names its thing (Quests.Find), then says it was found.
+            androidx.compose.material3.Text(rich(when {
+                find != null && found -> "**Found** $find!"
+                find != null -> "Find **$find** under it!"
+                else -> "Things are hidden under it."
+            }, Kit.Cream), fontSize = 15.sp)
             androidx.compose.material3.Text(rich(if (beam) "→ **Hold** your finger where Gogo's **beam** should go." else "→ **Drag** over the place.", Kit.Cream), fontSize = 15.sp)
             // The bar fills toward the moment the crystal comes loose.
             androidx.compose.foundation.Canvas(androidx.compose.ui.Modifier.padding(top = 4.dp).width(180.dp).height(7.dp)) {

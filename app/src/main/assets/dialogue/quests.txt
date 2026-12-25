@@ -1335,3 +1335,231 @@ But the river is the life of this town. It's a hard one. Let's do it.
 The jar is pouring again, and the river is filling up under the bridge.
 (cheeky)
 I'll admire it from up here, on the bridge. Far from the water.
+
+# ============================================================
+# FIND QUESTS (2026-12-25). Written by Claude; Raphael can change any line.
+# Some story quests are found while a place is cleaned (Quests.kt, FINDS): the thing lies under the cover, the
+# cleaning card names it, and the quest is done when the cleaning uncovers it.
+#   <quest>_find_title  its name in the Quests list
+#   <quest>_find        when the cleaning of its place starts
+#   <quest>_found       once it is found
+# A place that was cleaned before find quests existed keeps the constellation and the lines above (_intro, _done).
+# ============================================================
+
+=== q9s2_find_title
+The tea house's recipe
+=== q9s2_find
+(happy)
+This was the best tea house in Kamon. I used to sweep the garden here, and they paid me in tea.
+(thinking)
+The owner wrote her famous recipe on a little card and pinned it by the counter. The counter is somewhere under all this ash.
+? Can a recipe still be good after all this time?
+- A good recipe never goes bad. Only the tea leaves get old.
+(happy)
+Let's find that card while we clean!
+=== q9s2_found
+(surprised)
+There it is! The recipe card, and the ink is still clear.
+(happy)
+Three spoons of leaves, water just before it boils, and a pinch of dried peach. I'll keep it safe for her until she wakes up.
+
+=== q8s1_find_title
+The lamplighter's fireflies
+=== q8s1_find
+(sad)
+The lanterns of the grove are all dark. They used to glow every night, all the way up the path.
+(thinking)
+The lamplighter carried fireflies in a glass jar. He put one firefly in each lantern, and the whole grove lit up.
+(happy)
+His jar must be somewhere under these vines. Let's look for it while we clean!
+=== q8s1_found
+(surprised)
+The firefly jar! And there are still a few fireflies inside, asleep.
+(happy)
+I opened the lid, and they flew straight to the nearest lantern. The grove remembers how to glow.
+
+=== q8s2_find_title
+The hunter's name
+=== q8s2_find
+(sad)
+Someone lived in these ruins. He's still sitting by the door, all in crystal, with his boots on.
+(thinking)
+Two dogs are sleeping at his feet. They're thin, but they're alive. I think they never left him.
+(thinking)
+Hunters here carved their name on a flat stone by the door. I want to know his name.
+(happy)
+Let's find his stone under the ivy while we clean.
+=== q8s2_found
+(happy)
+Here it is. The name on it is Tetsu. Hello, Tetsu. Your dogs took good care of you.
+(cheeky)
+I'm leaving them some food before we go. They have earned it.
+
+=== q11s1_find_title
+The pony's ribbon
+=== q11s1_find
+(happy)
+This caravan belonged to a family of travelling players. Their posters are still inside, all about a dancing pony.
+(sad)
+The pony is alone in the field behind it. She comes to the window every day, looking for them.
+(thinking)
+On every poster she has a pink ribbon in her mane. I bet it fell somewhere around here.
+(happy)
+Let's find her ribbon while we clean!
+=== q11s1_found
+(surprised)
+The pink ribbon! It's a bit sandy, but it's hers.
+(happy)
+I tied it in her mane, and she held her head up high. Now she looks just like the pony on the posters.
+
+=== q11s2_find_title
+The singing chime
+=== q11s2_find
+(thinking)
+Do you hear that? Nothing. A sky garden should be full of wind chimes, and these have all stopped.
+(thinking)
+The sign says the biggest chime was a blue crystal that sang when the wind touched it. It fell when the ash came.
+(happy)
+Let's find it while we clean. I want to hear it sing.
+=== q11s2_found
+(surprised)
+Found it! Listen, it's humming already, right in my hand.
+(happy)
+I'll hang it back with the others. The whole garden is going to sing again.
+
+=== q14s1_find_title
+The cats' breakfast bell
+=== q14s1_find
+(happy)
+Cats! The temple steps are covered in cats. They're lying in the sun on every stone.
+(thinking)
+The monks rang a little bell every morning, and every cat came running for breakfast.
+(happy)
+The bell must be under here somewhere. Let's find it while we clean, and I'll ring it for them.
+=== q14s1_found
+(surprised)
+The bell! It still has its red cord.
+(happy)
+I rang it once, and look at them all coming!
+(cheeky)
+Now they think I have breakfast for them. Well, I do have some food in my chest. Just this once.
+
+=== q10s1_find_title
+The carpenter's spectacles
+=== q10s1_find
+(happy)
+Steam! Can you smell it? It's the hot spring. Hot water is the only water I like.
+(thinking)
+The carpenter's workshop is right next to it, with every tool in its place. A carpenter can't measure anything without his spectacles, and his are missing.
+(happy)
+He must have dropped them when the ash came. Let's find them while we clean.
+=== q10s1_found
+(surprised)
+Here they are, without a single crack!
+(happy)
+I'll put them on his bench, right where he can find them when he wakes up.
+
+=== q12s1_find_title
+The guides' map
+=== q12s1_find
+(thinking)
+Up here the snow is so deep that only the roofs show. The mountain guides lived in that hut, and they kept a fire going for anyone lost in the snow.
+(thinking)
+They drew every safe path on the mountain on one big map. It used to hang by the door.
+(happy)
+Let's find it under the snow while we clean.
+=== q12s1_found
+(surprised)
+Here's the map! Well, one corner of it. The rest must have blown away.
+(happy)
+This corner shows the path down to the village. That's the path that matters most.
+
+=== q20s1_find_title
+The lost letter
+=== q20s1_find
+(happy)
+Doves! The bamboo is full of them. The post office here sent its letters with doves.
+(thinking)
+There's a basket of letters in the dovecote, with a note on it: one letter is missing. It fell out when the ash came.
+(happy)
+Let's find the lost letter while we clean.
+=== q20s1_found
+(surprised)
+Found it! It's for someone in the next town, and the seal is still closed.
+(happy)
+I'm putting it back in the basket. When the doves fly again, this one goes first.
+
+=== q2s1_find_title
+The market ledger
+=== q2s1_find
+(thinking)
+The willow market has a clock tower in the middle. Both hands stopped at ten past nine. The market was opening when it stopped.
+(thinking)
+The market master wrote every stall and every price in a big ledger. Without it, nobody will remember whose stall is whose.
+(happy)
+Let's find the ledger while we clean.
+=== q2s1_found
+(surprised)
+The ledger! Its clasp is still shut tight.
+(happy)
+Every stall is in here, with the names of the people who ran them. I'll leave it on the step of the clock tower, where they can find it.
+
+=== q6s1_find_title
+The gardener's lens
+=== q6s1_find
+(happy)
+The Sun Gardens are full of palm trees and big red flowers. It's warm here, even in winter.
+(thinking)
+The head gardener checked every leaf with a big reading lens. She said a sick plant tells you early, if you look closely.
+(happy)
+Her lens fell somewhere around here. Let's find it while we clean.
+=== q6s1_found
+(surprised)
+Here it is! There isn't a scratch on the glass.
+(happy)
+Look at this leaf through it. You can see every little vein. The gardens are going to be fine.
+
+=== q4s1_find_title
+The beekeeper's notes
+=== q4s1_find
+(sad)
+The castle orchard is full of blossoms, but it's so quiet. There should be bees everywhere.
+(thinking)
+The beekeeper kept notes on every hive: which flowers the bees liked, and when to take the honey.
+(happy)
+If we find her notes, we can learn how to wake the hives. Let's look for them while we clean.
+=== q4s1_found
+(surprised)
+Her notes! Some pages are smudged, but I can read most of it.
+(happy)
+"In spring, they like the peach blossoms best." Then spring will wake them up. We only have to wait.
+
+=== q23s1_find_title
+The baker's star anise
+=== q23s1_find
+(thinking)
+I can smell old bread. There's a bakery at the top of the cliff steps, with its door wide open.
+(happy)
+My father puts a star anise in his festival bread. He says every good baker does.
+(happy)
+This baker's spice jar must be in here somewhere. Let's find it while we clean.
+=== q23s1_found
+(surprised)
+Star anise! The jar broke, but the little stars are all here.
+(happy)
+They still smell sweet. I'll put one in the next bread I bake.
+
+=== q3s1_find_title
+The glassblower's green glass
+=== q3s1_find
+(thinking)
+Under the lantern bridge there's a glassblower's workshop. Its cellar smells of smoke and wet stone.
+(thinking)
+He made the green glass for every lantern on the bridge, and he kept one perfect piece to match the colour.
+(happy)
+Let's find his green glass while we clean.
+=== q3s1_found
+(surprised)
+Here it is! It's so smooth, like a pebble from the sea.
+(happy)
+Hold it up to the light. That's the exact green of the bridge lanterns.

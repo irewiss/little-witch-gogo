@@ -69,7 +69,8 @@ object Dev {
         data object Towns : Jump()
         /** The same, with every town of the map open (its first place): to visit the far towns, their cleaning and quests. */
         data object AllTowns : Jump()
-        /** The same as Towns, but the Glowing Cave, the Observatory and the Tea Garden still to clean: to try Gogo's beam (GogoBeam.kt). */
+        /** The same as Towns, but the Glowing Cave, the Observatory and the Tea Garden still to clean: to try Gogo's beam (GogoBeam.kt),
+         *  and the Tea Garden's find quest. */
         data object Beam : Jump()
         data object Title : Jump()
     }
