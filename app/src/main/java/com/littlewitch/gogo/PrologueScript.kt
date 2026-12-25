@@ -368,12 +368,13 @@ object PrologueScript {
         // Getting up the way someone does after a long dream (Raphael 2026-12-24): crouched, dizzy, a sleepy stretch, then the name.
         PStep.Stage("gogo_crouch", null),
         PStep.Sfx(R.raw.kds_cloth, 0.5f),
-        n("Slowly, she pushes herself up from the floor. One hand stays flat on the stone, the other grips her knee."),
+        // No line here (Raphael 2026-12-25): the picture already shows her pushing herself up. A held beat instead.
+        PStep.Wait(1800),
         PStep.Stage("gogo_31", null),
-        n("She stands, presses a hand to her forehead and waits for the room to stop spinning."),
+        n("She holds her head for a moment and looks like she's waiting for the room to stop spinning."),  // Raphael's wording, 2026-12-25
         PStep.Stage("gogo_stretch", null),
         PStep.Sfx(R.raw.pro_sfx_breath, 0.6f),
-        n("She rubs her eye and yawns, stiff, as if she had slept for a very long time."),
+        n("She feels stiff, as if she had slept for a very long time."),  // the picture shows the rub and the yawn
         g("My name is Kokone, but everyone calls me Gogo.", "gogo_30"),
         g("What's your name?", "gogo_11"),
         PStep.Name,
