@@ -1,0 +1,60 @@
+12-25 07:54:05.192 W/A       ( 1610): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 07:54:05.192 W/A       ( 1610): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 07:54:05.193 I/A       ( 1610): APA or Classic session decision: SessionDecision(sessionVariance=CLASSIC, platformVariance=CLASSIC, justification=CURRENT_PLATFORM_VARIANCE).
+12-25 07:54:05.193 W/A       ( 1610): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 07:54:05.193 I/A       ( 1610): [Memory] eligibility: StashEligibility{6}
+12-25 07:54:05.194 W/A       ( 1610): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 07:54:05.194 W/A       ( 1610): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 07:54:05.194 W/A       ( 1610): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 07:54:05.194 I/A       ( 1610): onOpaVisibilityChanged: false
+12-25 07:54:05.194 W/A       ( 1610): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 07:54:05.195 W/A       ( 1610): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 07:54:05.195 W/A       ( 1610): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 07:54:05.195 W/A       ( 1610): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 07:54:05.195 W/A       ( 1610): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 07:54:05.195 W/A       ( 1610): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 07:54:05.196 I/A       ( 1610): Setting session to type: NO_SESSION
+12-25 07:54:05.196 W/A       ( 1610): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 07:54:05.196 W/A       ( 1610): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 07:54:05.196 W/A       ( 1610): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 07:54:05.196 W/A       ( 1610): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 07:54:05.196 W/A       ( 1610): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 07:54:05.196 W/A       ( 1610): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 07:54:05.196 I/A       ( 1610): Initialize
+12-25 07:54:05.197 W/A       ( 1610): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 07:54:05.197 W/A       ( 1610): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 07:54:05.197 I/A       ( 1610): State changed: IDLE => IDLE by NGA_STATE_CHANGED and N/A with Optional.empty
+12-25 07:54:05.197 I/A       ( 1610): Recognizer choice: (recognizer_type: 1, recognizer_mode: 1, choice_reason: 4)
+12-25 07:54:05.198 I/A       ( 1610): setNavBarVisible: GestureNavBarVisible{navbarVisible=true}
+12-25 07:54:05.198 W/A       ( 1610): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 07:54:05.198 W/A       ( 1610): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 07:54:05.198 W/A       ( 1610): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 07:54:05.198 W/A       ( 1610): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 07:54:05.198 W/A       ( 1610): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 07:54:05.198 W/A       ( 1610): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 07:54:05.198 I/A       ( 1610): onDisabled. Registered: false
+12-25 07:54:05.199 I/A       ( 1610): stopListening(NGA_PAUSED_UNKNOWN_REASON, NGA_CREATE), idleOverride=NOT_LISTENING
+12-25 07:54:05.199 I/A       ( 1610): on opa visibility changed false
+12-25 07:54:05.199 I/A       ( 1610): on opa visibility changed false
+12-25 07:54:05.207 I/A       ( 1610): onActiveStateChangeEvent: IDLE => IDLE
+12-25 07:54:05.207 I/A       ( 1610): #onActiveStateChangeEvent, newState: IDLE, previousState: IDLE.
+12-25 07:54:05.208 I/NgaEntryPointEventSendr( 1610): setupConnection
+12-25 07:54:05.213 I/NgaEntryPointEventSendr( 1610): State changed: Disconnected => Connecting
+12-25 07:54:05.220 I/A       ( 1610): Successfully initialized all components
+12-25 07:54:05.244 I/A       ( 1749): Creating pss binder().
+12-25 07:54:05.245 I/NgaEntryPointEventSendr( 1610): onServiceConnected
+12-25 07:54:05.246 I/A       ( 1749): Calling beginBinderSession().
+12-25 07:54:05.246 I/A       ( 1749): beginBinderSession(): calling binder
+12-25 07:54:05.247 I/NetworkScheduler.Stats( 5822): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 386 [CONTEXT service_id=218 ]
+12-25 07:54:05.247 I/NgaEntryPointEventSendr( 1610): State changed: Connecting => Ready
+12-25 07:54:05.256 I/NetworkScheduler.Stats( 5822): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 53 uptime_millis: 53 exec_start_elapsed_seconds: 386 [CONTEXT service_id=218
+12-25 07:54:05.257 W/ActivityManager(  517): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-25 07:54:05.258 I/PBSessionCacheImpl( 1749): Deleted sessionId[7693981532813720] from persistence.
+12-25 07:54:05.267 I/A       ( 1749): Using proto config with mendel
+12-25 07:54:05.269 I/A       ( 1749): Using proto config with mendel
+12-25 07:54:05.271 W/A       ( 1749): UiCallbackStub-onGenericEvent[ServiceEvent = 241] task was not run. Callback from Service received after client was disposed.
+12-25 07:54:05.272 I/NgaEntryPointEventSendr( 1610): State changed: Ready => Disconnected (onOpaDisconnected)
+12-25 07:54:05.273 W/A       ( 1749): UiCallbackStub-onGenericEvent[ServiceEvent = 241] task was not run. Callback from Service received after client was disposed.
+12-25 07:54:05.274 I/PBSessionCacheImpl( 1749): Deleted sessionId[7693981532813768] from persistence.
+12-25 07:54:05.274 W/A       ( 1749): UiCallbackStub-onGenericEvent[ServiceEvent = 60] task was not run. Callback from Service received after client was disposed.
+12-25 07:54:05.623 D/StatusBarIconController(  831): ignoring old pipeline callback because the new wifi icon is enabled
