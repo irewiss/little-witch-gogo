@@ -9,7 +9,10 @@ package com.littlewitch.gogo
  * is made for each stage from the earliest possible one to the last.
  *
  * All 88 constellations are used once: town circles (main), town stories (side), one hard optional sky per town (hard),
- * and the magic chest's lock (Corona Borealis).
+ * the magic chest's lock (Corona Borealis), and Cassiopeia, a sky for Tonight's sky and the Star Atlas ([BONUS]).
+ *
+ * The Atelier's circle is the Summer Triangle (Lg1), as in the prologue (2026-12-25, C6 of the transitions review: each
+ * circle has its own constellation). It used to be Cassiopeia. Its puzzle is made by hand in the generator's Main.kt.
  */
 object SkyPlan {
     enum class Region { ASH, FOREST, BLOSSOM, COAST, SNOW }
@@ -18,7 +21,7 @@ object SkyPlan {
 
     /** Town ids are the atlas's (Atlas.NAMES). Mains: one per magic circle, in the order of the town's scenes. */
     val TOWNS: List<Town> = listOf(
-        Town(9, Region.ASH, listOf("Cas", "UMi", "Lyr", "Cyg"), "Dra", listOf("Sge", "Vul")),
+        Town(9, Region.ASH, listOf(ATELIER, "UMi", "Lyr", "Cyg"), "Dra", listOf("Sge", "Vul")),
         Town(8, Region.FOREST, listOf("Ori", "Gem", "BDr", "Leo"), "Hya", listOf("LMi", "CVn")),
         Town(11, Region.COAST, listOf("Aql", "Cru", "Peg", "And"), "Eri", listOf("Equ", "Tri")),
         Town(14, Region.FOREST, listOf("Sco"), "Sgr", listOf("Lib", "Ara")),
@@ -43,6 +46,12 @@ object SkyPlan {
         Town(15, Region.SNOW, listOf("Cam"), "Oct", emptyList()),
         Town(17, Region.SNOW, listOf("UMa"), "TrA", emptyList()),
     )
+
+    /** The Atelier's circle: the Summer Triangle, the prologue's own constellation (a story code, not one of the 88). */
+    const val ATELIER = "Lg1"
+
+    /** Constellations with no circle or quest of their own: drawn as Tonight's sky, a star from the road, in the Atlas. */
+    val BONUS: List<String> = listOf("Cas")
 
     /** The chest's lock. */
     const val CHEST = "CrB"
@@ -81,6 +90,7 @@ object SkyPlan {
     /** Where a constellation is used: (town, kind, index in its list). */
     fun roleOf(code: String): Triple<Int, SkyKind, Int>? {
         if (code == CHEST) return Triple(HOME, SkyKind.CHEST, 0)
+        BONUS.indexOf(code).let { if (it >= 0) return Triple(HOME, SkyKind.SIDE, 2 + it) }
         for (t in TOWNS) {
             t.mains.indexOf(code).let { if (it >= 0) return Triple(t.id, SkyKind.MAIN, it) }
             if (t.hard == code) return Triple(t.id, SkyKind.CHALLENGE, 0)
@@ -104,12 +114,13 @@ object SkyPlan {
 
     /**
      * The rule each main stage teaches (Raphael, 2026-12-24: the coolest rules come first). The prologue's circles teach
-     * the basics ([BASICS]): linking, dots, and turning the sky to find a star hidden behind another. Then Kamon's four
-     * circles bring the red crystal, the planet, the alignment and the burst star; the quieter rules come later, one every
-     * other circle.
+     * the basics ([BASICS]): linking, dots, and turning the sky to find a star hidden behind another. The Atelier's
+     * circle (the Summer Triangle again, 2026-12-25) brings no new rule; the cave, the Observatory and the tea garden
+     * bring the red crystal, the planet and the alignment. The first new town brings the colours, the next circle the
+     * burst star (it was Kamon's fourth lesson until 2026-12-25); the quieter rules come later, one every other circle.
      */
     val TEACH: Map<Mech, Int> = linkedMapOf(
-        Mech.CRYSTAL to 0, Mech.PLANET to 1, Mech.ALIGN to 2, Mech.BURST to 3, Mech.COLOUR to 4, Mech.TWIN to 6,
+        Mech.CRYSTAL to 1, Mech.PLANET to 2, Mech.ALIGN to 3, Mech.COLOUR to 4, Mech.BURST to 5, Mech.TWIN to 6,
         Mech.COMET to 8, Mech.NEBULA to 10, Mech.EMERALD to 12, Mech.BLINK to 14, Mech.WHITE to 16, Mech.DOUBLE to 18,
         Mech.SOURCES to 20, Mech.GIFT to 22, Mech.ORDER to 24,
     )

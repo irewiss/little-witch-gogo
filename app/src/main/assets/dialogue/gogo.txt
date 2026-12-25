@@ -55,8 +55,9 @@ Home at last! Mind the bucket. The roof leaks.
 (thinking)
 Oh no. The circle on the floor... It's asleep again.
 I used everything that was left in the ley line to raise the dome. The circles had nothing left.
+# 2026-12-25: the Atelier's circle is the Summer Triangle in the game too (each circle has its own constellation).
 (happy)
-So we wake it again. Properly this time, with its own constellation.
+So we wake it again. With the same stars as the first time: the Summer Triangle!
 
 === tutorial_circle
 # Written by Claude (2026-12-24). Plays once the dust has blown away (the player has just watched the Atelier come back).
