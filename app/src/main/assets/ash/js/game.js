@@ -106,13 +106,18 @@ const G = {
     if (deep && Math.random() < .5) this.dust(T.x + rnd(-R, R) * .6, T.y, 1, 90, 40); if (m.contact > 2) this.shake(this.level * .5 + .4);
     if (!this.level && this.sputters < 2 && !this.demo) { this.heat += dt; if (this.heat > (this.sputters ? 3.2 : 1.9)) { this.heat = 0; this.sputters++; this.sput = .75; Snd.fizzle(.3); Snd.puff(.4); buzz(40); this.pose('trip', 1); const q = this.hand(); this.dust(q.x, q.y, 7, 120, 34, C.dark); this.burst(q.x, q.y, 10, [C.green, C.gold], 220, 6); this.bark(this.sputters === 1 ? 'Ack! It went out!' : 'Again?!'); } }
   },
-  // the flute under the beam: its pulse comes faster as a crystal comes loose or a connection point appears, and stops on the payoff
+  // the bowl under the beam: its wobble gets faster and deeper as a crystal comes loose or a connection point appears
+  // (2 to 10 wobbles a second; the note never changes, so it stays in the music's key), and it fades out on the payoff.
+  // A light buzz on each wobble while it speeds up.
   beamSnd(dt) {
     const live = !this.busy && ((this.ray && this.sput <= 0 && this.beam > 0) || !!this.pull); let u = 0;
-    if (this.pull) { const o = this.pull.o, all = o.all || 1; u = .55 + .45 * ((all - (o.roots || 0)) + (o.hold || 0) / (o.s ? .5 : .22)) / all; if (!this.wasPull) this.pulseT = 0; }
+    if (this.pull) { const o = this.pull.o, all = o.all || 1; u = .55 + .45 * ((all - (o.roots || 0)) + (o.hold || 0) / (o.s ? .5 : .22)) / all; }
     else if (live && this.tip) for (const k of this.K) if (k.state === 'in' && !k.seen && Math.hypot(k.x - this.tip.x, k.y - this.tip.y) < 260) u = Math.max(u, clamp(k.rev / .62));
-    this.wasPull = !!this.pull; u = clamp(u); this.urg = u > (this.urg || 0) ? u : lerp(this.urg, u, Math.min(1, dt * 3)); Snd.beam(live ? .9 : 0);
-    if (!live) { this.pulseT = .2; return; } const gap = 3.4 * Math.pow(.09, this.urg); this.pulseT = Math.min(gap, (this.pulseT ?? .2) - dt); if (this.pulseT <= 0) { Snd.file('beam_pulse', .22 + .14 * this.urg); buzz(Math.round(10 + 26 * this.urg)); this.pulseT = gap; }
+    u = clamp(u); this.urg = u > (this.urg || 0) ? u : lerp(this.urg, u, Math.min(1, dt * 3)); Snd.beam(live ? 1 : 0);
+    if (!live) { this.wobPh = 0; Snd.wob(1); return; }
+    const rate = 2 + 8 * Math.pow(this.urg, 1.5), depth = .15 + .55 * this.urg, before = this.wobPh || 0; this.wobPh = before + rate * dt;
+    Snd.wob(1 - depth * (.5 + .5 * Math.sin(this.wobPh * TAU)) + .25 * this.urg);
+    if (this.urg > .2 && Math.floor(this.wobPh) > Math.floor(before)) buzz(Math.round(8 + 22 * this.urg));
   },
   // NO HUNTING FOR THE LAST BIT (research 2026-12-24): once a place is mostly clean, its last ash glows softly, and the
   // beam leans toward the nearest of it. Spots are picked again every 0.4 s.
