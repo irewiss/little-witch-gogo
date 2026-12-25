@@ -29,7 +29,7 @@ import java.io.InputStream
  * localStorage. Nothing here can reach the game's save: the page gets no bridge to it, only the vibration one.
  *
  * A folder may hold alias.txt, to serve files the APK already has instead of a second copy. One line per file:
- * `served/path assets:other/path` or `served/path font:cormorant_bold`.
+ * `served/path assets:other/path`, `served/path raw:sound_name` (a sound in res/raw) or `served/path font:cormorant_bold`.
  */
 class LabActivity : ComponentActivity() {
     private lateinit var web: WebView
@@ -109,11 +109,16 @@ class LabActivity : ComponentActivity() {
         when {
             a == null -> assets.open("$folder/$path")
             a.startsWith("assets:") -> assets.open(a.removePrefix("assets:"))
+            a.startsWith("raw:") -> rawId(a.removePrefix("raw:")).takeIf { it != 0 }?.let { resources.openRawResource(it) }
             a == "font:cormorant_bold" -> resources.openRawResource(R.font.cormorant_bold)
             a == "font:cormorant_semibold" -> resources.openRawResource(R.font.cormorant_semibold)
             else -> null
         }
     } catch (_: IOException) { null }
+
+    /** The game's sounds live in res/raw, looked up by file name so a test page can share them without a second copy. */
+    @SuppressLint("DiscouragedApi")
+    private fun rawId(name: String) = if (name.all { it.isLetterOrDigit() || it == '_' }) resources.getIdentifier(name, "raw", packageName) else 0
 
     // The page stops its music and its clock while it is hidden.
     override fun onPause() { if (::web.isInitialized) web.onPause(); super.onPause() }
