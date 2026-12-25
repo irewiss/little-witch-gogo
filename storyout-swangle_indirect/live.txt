@@ -1,0 +1,700 @@
+12-25 07:29:17.936 D/EGL_emulation( 5443): app_time_stats: avg=531.62ms min=531.62ms max=531.62ms count=1
+12-25 07:29:17.942 I/Choreographer( 5443): Skipped 31 frames!  The application may be doing too much work on its main thread.
+12-25 07:29:18.082 D/AndroidRuntime( 7167): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 07:29:18.089 I/AndroidRuntime( 7167): Using default boot image
+12-25 07:29:18.089 I/AndroidRuntime( 7167): Leaving lock profiling enabled
+12-25 07:29:18.167 D/nativeloader( 7167): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-25 07:29:18.220 D/AndroidRuntime( 7167): Calling main entry com.android.commands.uiautomator.Launcher
+12-25 07:29:18.677 I/OpenGLRenderer( 5443): Davey! duration=1799ms; Flags=0, FrameTimelineVsyncId=29696, IntendedVsync=316770200485, Vsync=317836867109, InputEventId=0, HandleInputStart=317845684702, AnimationStart=317845687187, PerformTraversalsStart=31785645
+12-25 07:29:18.678 I/Choreographer( 5443): Skipped 35 frames!  The application may be doing too much work on its main thread.
+12-25 07:29:19.169 I/OpenGLRenderer( 5443): Davey! duration=1676ms; Flags=0, FrameTimelineVsyncId=29746, IntendedVsync=317853533775, Vsync=318370200421, InputEventId=0, HandleInputStart=318382991321, AnimationStart=318382994356, PerformTraversalsStart=31840726
+12-25 07:29:19.277 D/AndroidRuntime( 7167): Shutting down VM
+12-25 07:29:19.306 D/OomAdjuster(  521): Not killing cached processes
+12-25 07:29:19.616 D/EGL_emulation( 5443): app_time_stats: avg=559.24ms min=133.20ms max=939.07ms count=3
+12-25 07:29:19.617 I/Choreographer( 5443): Skipped 56 frames!  The application may be doing too much work on its main thread.
+12-25 07:29:19.718 I/OpenGLRenderer( 5443): Davey! duration=1159ms; Flags=0, FrameTimelineVsyncId=29762, IntendedVsync=318386867087, Vsync=318503533749, InputEventId=0, HandleInputStart=318509522756, AnimationStart=318509525441, PerformTraversalsStart=31851048
+12-25 07:29:20.728 I/OpenGLRenderer( 5443): Davey! duration=1233ms; Flags=0, FrameTimelineVsyncId=29781, IntendedVsync=318520200415, Vsync=319103533725, InputEventId=0, HandleInputStart=319116834820, AnimationStart=319116838337, PerformTraversalsStart=31912204
+12-25 07:29:20.744 I/Choreographer( 5443): Skipped 60 frames!  The application may be doing too much work on its main thread.
+12-25 07:29:20.753 I/OpenGLRenderer( 5443): Davey! duration=2062ms; Flags=0, FrameTimelineVsyncId=29823, IntendedVsync=319120200391, Vsync=320053533687, InputEventId=0, HandleInputStart=320128250045, AnimationStart=320128254203, PerformTraversalsStart=32013184
+12-25 07:29:21.173 D/EGL_emulation( 5443): app_time_stats: avg=353.74ms min=100.87ms max=515.51ms count=3
+12-25 07:29:21.694 I/keystore2(  158): system/security/keystore2/src/watchdog.rs:319 - Watchdog thread idle -> terminating. Have a great day.
+12-25 07:29:21.769 I/Choreographer( 5443): Skipped 34 frames!  The application may be doing too much work on its main thread.
+12-25 07:29:21.792 I/ittlewitch.gogo( 5443): Method exceeds compiler instruction limit: 32727 in void com.littlewitch.gogo.GameScreenKt$GameScreen$30$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 07:29:22.257 I/OpenGLRenderer( 5443): Davey! duration=1683ms; Flags=0, FrameTimelineVsyncId=29912, IntendedVsync=320170200349, Vsync=321170200309, InputEventId=0, HandleInputStart=321182750775, AnimationStart=321182753450, PerformTraversalsStart=32118377
+12-25 07:29:22.279 D/EGL_emulation( 5443): app_time_stats: avg=51.96ms min=22.33ms max=107.21ms count=3
+12-25 07:29:22.741 I/OpenGLRenderer( 5443): Davey! duration=977ms; Flags=0, FrameTimelineVsyncId=29959, IntendedVsync=321186866975, Vsync=321620200291, InputEventId=-824383683, HandleInputStart=321630442934, AnimationStart=321630446430, PerformTraversalsStart=
+12-25 07:29:22.768 I/OpenGLRenderer( 5443): Davey! duration=1111ms; Flags=0, FrameTimelineVsyncId=29975, IntendedVsync=321636866957, Vsync=322203533601, InputEventId=0, HandleInputStart=322213526720, AnimationStart=322213529775, PerformTraversalsStart=32222674
+12-25 07:29:23.315 I/OpenGLRenderer( 5443): Davey! duration=1050ms; Flags=0, FrameTimelineVsyncId=29996, IntendedVsync=322220200267, Vsync=322703533581, InputEventId=0, HandleInputStart=322709515859, AnimationStart=322709518524, PerformTraversalsStart=32271862
+12-25 07:29:23.316 D/EGL_emulation( 5443): app_time_stats: avg=287.53ms min=28.23ms max=546.84ms count=2
+12-25 07:29:23.318 I/Choreographer( 5443): Skipped 32 frames!  The application may be doing too much work on its main thread.
+12-25 07:29:23.372 D/AndroidRuntime( 7196): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 07:29:23.379 I/AndroidRuntime( 7196): Using default boot image
+12-25 07:29:23.380 I/AndroidRuntime( 7196): Leaving lock profiling enabled
+12-25 07:29:23.483 D/nativeloader( 7196): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-25 07:29:23.570 D/AndroidRuntime( 7196): Calling main entry com.android.commands.uiautomator.Launcher
+12-25 07:29:23.904 I/OpenGLRenderer( 5443): Davey! duration=1588ms; Flags=0, FrameTimelineVsyncId=30014, IntendedVsync=322720200247, Vsync=323186866895, InputEventId=0, HandleInputStart=323189892438, AnimationStart=323189895053, PerformTraversalsStart=32319104
+12-25 07:29:23.925 I/Choreographer( 5443): Skipped 35 frames!  The application may be doing too much work on its main thread.
+12-25 07:29:24.414 I/OpenGLRenderer( 5443): Davey! duration=1088ms; Flags=0, FrameTimelineVsyncId=30031, IntendedVsync=323203533561, Vsync=323203533561, InputEventId=0, HandleInputStart=323210296541, AnimationStart=323210298815, PerformTraversalsStart=32321144
+12-25 07:29:24.414 D/EGL_emulation( 5443): app_time_stats: avg=548.71ms min=490.54ms max=606.87ms count=2
+12-25 07:29:24.623 D/AndroidRuntime( 7196): Shutting down VM
+12-25 07:29:24.663 D/OomAdjuster(  521): Not killing cached processes
+12-25 07:29:25.440 I/OpenGLRenderer( 5443): Davey! duration=1562ms; Flags=0, FrameTimelineVsyncId=30039, IntendedVsync=323220200227, Vsync=323753533539, InputEventId=0, HandleInputStart=323757486365, AnimationStart=323757490372, PerformTraversalsStart=32375923
+12-25 07:29:25.479 I/Choreographer( 5443): Skipped 62 frames!  The application may be doing too much work on its main thread.
+12-25 07:29:25.489 D/EGL_emulation( 5443): app_time_stats: avg=302.56ms min=49.00ms max=556.12ms count=2
+12-25 07:29:25.492 I/OpenGLRenderer( 5443): Davey! duration=1664ms; Flags=0, FrameTimelineVsyncId=30084, IntendedVsync=323770200205, Vsync=324353533515, InputEventId=0, HandleInputStart=324364213803, AnimationStart=324364217039, PerformTraversalsStart=32436581
+12-25 07:29:25.701 D/AndroidRuntime( 7216): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 07:29:25.707 I/AndroidRuntime( 7216): Using default boot image
+12-25 07:29:25.708 I/AndroidRuntime( 7216): Leaving lock profiling enabled
+12-25 07:29:25.788 D/nativeloader( 7216): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-25 07:29:25.843 D/AndroidRuntime( 7216): Calling main entry com.android.commands.uiautomator.Launcher
+12-25 07:29:26.072 I/OpenGLRenderer( 5443): Davey! duration=1098ms; Flags=0, FrameTimelineVsyncId=30132, IntendedVsync=324370200181, Vsync=324853533495, InputEventId=0, HandleInputStart=324854822508, AnimationStart=324854826046, PerformTraversalsStart=32485569
+12-25 07:29:26.091 I/Choreographer( 5443): Skipped 34 frames!  The application may be doing too much work on its main thread.
+12-25 07:29:26.673 I/OpenGLRenderer( 5443): Davey! duration=2192ms; Flags=0, FrameTimelineVsyncId=30175, IntendedVsync=324870200161, Vsync=325903533453, InputEventId=0, HandleInputStart=325920289265, AnimationStart=325920292541, PerformTraversalsStart=32592435
+12-25 07:29:26.674 D/EGL_emulation( 5443): app_time_stats: avg=589.60ms min=584.15ms max=595.04ms count=2
+12-25 07:29:26.675 I/Choreographer( 5443): Skipped 34 frames!  The application may be doing too much work on its main thread.
+12-25 07:29:26.878 D/AndroidRuntime( 7216): Shutting down VM
+12-25 07:29:27.238 I/OpenGLRenderer( 5443): Davey! duration=1114ms; Flags=0, FrameTimelineVsyncId=30221, IntendedVsync=325936866785, Vsync=325936866785, InputEventId=0, HandleInputStart=325941913289, AnimationStart=325941914701, PerformTraversalsStart=32594247
+12-25 07:29:27.242 I/Choreographer( 5443): Skipped 33 frames!  The application may be doing too much work on its main thread.
+12-25 07:29:27.828 D/EGL_emulation( 5443): app_time_stats: avg=577.08ms min=564.65ms max=589.52ms count=2
+12-25 07:29:28.311 I/OpenGLRenderer( 5443): Davey! duration=1767ms; Flags=0, FrameTimelineVsyncId=30229, IntendedVsync=325953533451, Vsync=326520200095, InputEventId=0, HandleInputStart=326530330816, AnimationStart=326530332589, PerformTraversalsStart=32653126
+12-25 07:29:28.321 I/Choreographer( 5443): Skipped 64 frames!  The application may be doing too much work on its main thread.
+12-25 07:29:28.364 I/OpenGLRenderer( 5443): Davey! duration=1682ms; Flags=0, FrameTimelineVsyncId=30282, IntendedVsync=326536866761, Vsync=327103533405, InputEventId=0, HandleInputStart=327114591869, AnimationStart=327114593572, PerformTraversalsStart=32711874
+12-25 07:29:28.921 I/OpenGLRenderer( 5443): Davey! duration=1146ms; Flags=0, FrameTimelineVsyncId=30298, IntendedVsync=327120200071, Vsync=327670200049, InputEventId=0, HandleInputStart=327681212561, AnimationStart=327681214645, PerformTraversalsStart=32768632
+12-25 07:29:28.922 D/EGL_emulation( 5443): app_time_stats: avg=305.31ms min=53.55ms max=557.06ms count=2
+12-25 07:29:28.924 I/Choreographer( 5443): Skipped 32 frames!  The application may be doing too much work on its main thread.
+12-25 07:29:29.741 D/OomAdjuster(  521): Not killing cached processes
+12-25 07:29:29.876 I/OpenGLRenderer( 5443): Davey! duration=2142ms; Flags=0, FrameTimelineVsyncId=30341, IntendedVsync=327686866715, Vsync=328753533339, InputEventId=0, HandleInputStart=328760364534, AnimationStart=328760367780, PerformTraversalsStart=32876136
+12-25 07:29:29.878 I/Choreographer( 5443): Skipped 56 frames!  The application may be doing too much work on its main thread.
+12-25 07:29:30.384 I/OpenGLRenderer( 5443): Davey! duration=1042ms; Flags=0, FrameTimelineVsyncId=30361, IntendedVsync=328770200005, Vsync=328803533337, InputEventId=0, HandleInputStart=328807133374, AnimationStart=328807136481, PerformTraversalsStart=32880798
+12-25 07:29:30.432 I/OpenGLRenderer( 5443): Davey! duration=1077ms; Flags=0, FrameTimelineVsyncId=30369, IntendedVsync=328820200003, Vsync=329353533315, InputEventId=0, HandleInputStart=329362687085, AnimationStart=329362689760, PerformTraversalsStart=32936402
+12-25 07:29:30.434 D/EGL_emulation( 5443): app_time_stats: avg=191.34ms min=36.89ms max=487.18ms count=3
+12-25 07:29:31.424 I/OpenGLRenderer( 5443): Davey! duration=1501ms; Flags=0, FrameTimelineVsyncId=30386, IntendedVsync=329370199981, Vsync=330303533277, InputEventId=0, HandleInputStart=330316478796, AnimationStart=330316481621, PerformTraversalsStart=33033862
+12-25 07:29:31.433 I/Choreographer( 5443): Skipped 59 frames!  The application may be doing too much work on its main thread.
+12-25 07:29:31.451 I/OpenGLRenderer( 5443): Davey! duration=1523ms; Flags=0, FrameTimelineVsyncId=30432, IntendedVsync=330336866609, Vsync=330820199923, InputEventId=0, HandleInputStart=330825621699, AnimationStart=330825624154, PerformTraversalsStart=33082970
+12-25 07:29:31.454 D/EGL_emulation( 5443): app_time_stats: avg=252.26ms min=27.31ms max=477.22ms count=2
+12-25 07:29:32.074 I/Gralloc4( 7242): mapper 4.x is not supported
+12-25 07:29:32.080 I/Choreographer( 5443): Skipped 36 frames!  The application may be doing too much work on its main thread.
+12-25 07:29:32.515 I/OpenGLRenderer( 5443): Davey! duration=2014ms; Flags=0, FrameTimelineVsyncId=30457, IntendedVsync=330886866587, Vsync=331870199881, InputEventId=0, HandleInputStart=331871725807, AnimationStart=331871729193, PerformTraversalsStart=33187390
+12-25 07:29:32.687 D/EGL_emulation( 5443): app_time_stats: avg=616.06ms min=607.32ms max=624.80ms count=2
+12-25 07:29:32.690 I/Choreographer( 5443): Skipped 35 frames!  The application may be doing too much work on its main thread.
+12-25 07:29:33.593 D/AndroidRuntime( 7246): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 07:29:33.598 I/AndroidRuntime( 7246): Using default boot image
+12-25 07:29:33.598 I/AndroidRuntime( 7246): Leaving lock profiling enabled
+12-25 07:29:33.663 I/OpenGLRenderer( 5443): Davey! duration=1022ms; Flags=0, FrameTimelineVsyncId=30502, IntendedVsync=331886866547, Vsync=331886866547, InputEventId=0, HandleInputStart=331895386947, AnimationStart=331895389621, PerformTraversalsStart=33189624
+12-25 07:29:33.666 I/Choreographer( 5443): Skipped 58 frames!  The application may be doing too much work on its main thread.
+12-25 07:29:33.696 I/ittlewitch.gogo( 5443): Method exceeds compiler instruction limit: 32727 in void com.littlewitch.gogo.GameScreenKt$GameScreen$30$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 07:29:33.719 I/OpenGLRenderer( 5443): Davey! duration=2031ms; Flags=0, FrameTimelineVsyncId=30510, IntendedVsync=331903533213, Vsync=332503533189, InputEventId=0, HandleInputStart=332519261134, AnimationStart=332519263188, PerformTraversalsStart=33251996
+12-25 07:29:33.727 D/EGL_emulation( 5443): app_time_stats: avg=220.09ms min=63.13ms max=377.05ms count=2
+12-25 07:29:33.734 D/nativeloader( 7246): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-25 07:29:33.836 D/AndroidRuntime( 7246): Calling main entry com.android.commands.uiautomator.Launcher
+12-25 07:29:34.290 I/OpenGLRenderer( 5443): Davey! duration=1302ms; Flags=0, FrameTimelineVsyncId=30561, IntendedVsync=332536866521, Vsync=333120199831, InputEventId=0, HandleInputStart=333129174530, AnimationStart=333129178288, PerformTraversalsStart=33319244
+12-25 07:29:34.292 I/Choreographer( 5443): Skipped 33 frames!  The application may be doing too much work on its main thread.
+12-25 07:29:34.762 D/EGL_emulation( 5443): app_time_stats: avg=517.77ms min=471.32ms max=564.23ms count=2
+12-25 07:29:34.764 I/OpenGLRenderer( 5443): Davey! duration=2044ms; Flags=0, FrameTimelineVsyncId=30577, IntendedVsync=333136872022, Vsync=334103538592, InputEventId=0, HandleInputStart=334108729715, AnimationStart=334108733673, PerformTraversalsStart=33414393
+12-25 07:29:34.895 D/AndroidRuntime( 7246): Shutting down VM
+12-25 07:29:34.923 D/OomAdjuster(  521): Not killing cached processes
+12-25 07:29:35.998 I/OpenGLRenderer( 5443): Davey! duration=1139ms; Flags=0, FrameTimelineVsyncId=30615, IntendedVsync=334120199791, Vsync=334153533123, InputEventId=0, HandleInputStart=334167889366, AnimationStart=334167892422, PerformTraversalsStart=33416890
+12-25 07:29:36.017 I/Choreographer( 5443): Skipped 74 frames!  The application may be doing too much work on its main thread.
+12-25 07:29:36.031 D/EGL_emulation( 5443): app_time_stats: avg=315.99ms min=31.46ms max=600.51ms count=2
+12-25 07:29:36.654 I/OpenGLRenderer( 5443): Davey! duration=1843ms; Flags=0, FrameTimelineVsyncId=30623, IntendedVsync=334170199789, Vsync=334720199767, InputEventId=0, HandleInputStart=334731344495, AnimationStart=334731348883, PerformTraversalsStart=33473240
+12-25 07:29:36.677 I/Choreographer( 5443): Skipped 38 frames!  The application may be doing too much work on its main thread.
+12-25 07:29:36.741 I/OpenGLRenderer( 5443): Davey! duration=1162ms; Flags=0, FrameTimelineVsyncId=30659, IntendedVsync=334736866433, Vsync=335203533081, InputEventId=0, HandleInputStart=335206967351, AnimationStart=335206970046, PerformTraversalsStart=33520792
+12-25 07:29:37.367 D/EGL_emulation( 5443): app_time_stats: avg=356.23ms min=87.46ms max=625.00ms count=2
+12-25 07:29:37.766 I/OpenGLRenderer( 5443): Davey! duration=1942ms; Flags=0, FrameTimelineVsyncId=30702, IntendedVsync=335220199747, Vsync=336453533031, InputEventId=-281072660, HandleInputStart=336456815413, AnimationStart=336456819861, PerformTraversalsStart
+12-25 07:29:37.776 I/Choreographer( 5443): Skipped 59 frames!  The application may be doing too much work on its main thread.
+12-25 07:29:37.800 I/OpenGLRenderer( 5443): Davey! duration=1766ms; Flags=0, FrameTimelineVsyncId=30768, IntendedVsync=336470199697, Vsync=337103533005, InputEventId=-986392890, HandleInputStart=337116349186, AnimationStart=337116352963, PerformTraversalsStart
+12-25 07:29:37.825 I/ittlewitch.gogo( 5443): Method exceeds compiler instruction limit: 32727 in void com.littlewitch.gogo.GameScreenKt$GameScreen$30$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 07:29:38.655 I/OpenGLRenderer( 5443): Davey! duration=975ms; Flags=0, FrameTimelineVsyncId=30785, IntendedVsync=337120199671, Vsync=337203533001, InputEventId=0, HandleInputStart=337205615489, AnimationStart=337205618565, PerformTraversalsStart=337421938
+12-25 07:29:38.679 I/Choreographer( 5443): Skipped 51 frames!  The application may be doing too much work on its main thread.
+12-25 07:29:38.680 D/EGL_emulation( 5443): app_time_stats: avg=172.56ms min=24.84ms max=458.73ms count=3
+12-25 07:29:39.114 I/OpenGLRenderer( 5443): Davey! duration=1897ms; Flags=0, FrameTimelineVsyncId=30795, IntendedVsync=337220199667, Vsync=338203532961, InputEventId=0, HandleInputStart=338214901598, AnimationStart=338214905275, PerformTraversalsStart=33823120
+12-25 07:29:39.343 I/ittlewitch.gogo( 5443): Method exceeds compiler instruction limit: 32727 in void com.littlewitch.gogo.GameScreenKt$GameScreen$30$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 07:29:39.653 I/OpenGLRenderer( 5443): Davey! duration=1419ms; Flags=0, FrameTimelineVsyncId=30822, IntendedVsync=338253532959, Vsync=339103532925, InputEventId=0, HandleInputStart=339119600913, AnimationStart=339119604921, PerformTraversalsStart=33915346
+12-25 07:29:39.754 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 07:29:39.754 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [com.google.android.ext.services, com.google.android.providers.media.module, android]
+12-25 07:29:39.754 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 07:29:39.754 I/PackageWatchdog(  521): Not pruning observers, elapsed time: 0ms
+12-25 07:29:39.754 I/PackageWatchdog(  521): Saving observer state to file
+12-25 07:29:39.781 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:39.798 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:39.799 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:39.801 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:39.815 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 07:29:39.816 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:39.823 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:39.823 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android]
+12-25 07:29:39.823 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:39.824 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:39.826 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 07:29:39.827 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:39.829 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:39.830 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:39.831 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:39.834 I/PackageWatchdog(  521): Saving observer state to file
+12-25 07:29:39.858 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 07:29:39.858 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android]
+12-25 07:29:39.859 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:39.861 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 07:29:39.861 I/PackageWatchdog(  521): Saving observer state to file
+12-25 07:29:39.865 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:39.865 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:39.866 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:39.867 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:39.892 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 07:29:39.892 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android]
+12-25 07:29:39.892 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 07:29:39.892 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:39.897 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:39.897 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:39.897 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:39.898 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:39.901 I/PackageWatchdog(  521): Saving observer state to file
+12-25 07:29:39.980 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 07:29:39.980 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android]
+12-25 07:29:39.980 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 07:29:39.981 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:39.983 D/OomAdjuster(  521): Not killing cached processes
+12-25 07:29:39.985 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:39.986 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:39.986 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:39.987 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:39.988 I/PackageWatchdog(  521): Saving observer state to file
+12-25 07:29:39.996 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 07:29:40.024 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:40.033 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:40.034 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:40.035 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:40.039 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android]
+12-25 07:29:40.040 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 07:29:40.041 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:40.049 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:40.050 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:40.051 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:40.053 I/PackageWatchdog(  521): Saving observer state to file
+12-25 07:29:40.106 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 07:29:40.108 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android]
+12-25 07:29:40.131 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:40.133 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 07:29:40.134 I/PackageWatchdog(  521): Saving observer state to file
+12-25 07:29:40.148 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:40.151 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:40.151 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:40.153 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:40.175 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 07:29:40.175 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android]
+12-25 07:29:40.176 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 07:29:40.177 I/PackageWatchdog(  521): Saving observer state to file
+12-25 07:29:40.177 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:40.183 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:40.183 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:40.184 I/OpenGLRenderer( 5443): Davey! duration=1441ms; Flags=0, FrameTimelineVsyncId=30867, IntendedVsync=339170199589, Vsync=339570199573, InputEventId=-381661742, HandleInputStart=339582078014, AnimationStart=339582081511, PerformTraversalsStart
+12-25 07:29:40.184 D/EGL_emulation( 5443): app_time_stats: avg=356.42ms min=62.30ms max=516.90ms count=3
+12-25 07:29:40.190 I/Choreographer( 5443): Skipped 30 frames!  The application may be doing too much work on its main thread.
+12-25 07:29:40.191 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:40.191 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:40.268 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 07:29:40.272 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android, com.google.android.networkstack]
+12-25 07:29:40.274 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 07:29:40.275 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:40.279 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:40.285 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:40.285 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:40.287 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:40.291 I/PackageWatchdog(  521): Saving observer state to file
+12-25 07:29:40.355 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 07:29:40.356 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [com.google.android.permissioncontroller]
+12-25 07:29:40.356 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 07:29:40.357 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:40.363 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:40.363 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:40.364 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:40.365 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:40.367 I/PackageWatchdog(  521): Saving observer state to file
+12-25 07:29:40.464 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 07:29:40.466 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android]
+12-25 07:29:40.467 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 07:29:40.471 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:40.475 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:40.476 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:40.476 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:40.477 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:40.479 I/PackageWatchdog(  521): Saving observer state to file
+12-25 07:29:40.503 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 07:29:40.504 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android]
+12-25 07:29:40.504 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:40.509 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:40.509 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:40.510 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:40.514 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 07:29:40.514 I/PackageWatchdog(  521): Saving observer state to file
+12-25 07:29:40.514 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:40.516 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:40.522 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:40.522 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:40.527 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 07:29:40.527 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android]
+12-25 07:29:40.527 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 07:29:40.527 I/PackageWatchdog(  521): Not pruning observers, elapsed time: 0ms
+12-25 07:29:40.527 I/PackageWatchdog(  521): Saving observer state to file
+12-25 07:29:40.530 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:40.533 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:40.533 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:40.534 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:40.555 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 07:29:40.556 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [com.google.android.apps.nexuslauncher, com.android.settings, com.android.systemui]
+12-25 07:29:40.560 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 07:29:40.561 I/PackageWatchdog(  521): Saving observer state to file
+12-25 07:29:40.561 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:40.565 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:40.566 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:40.566 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:40.567 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:40.579 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 07:29:40.579 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:40.585 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:40.586 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:40.586 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:40.588 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android]
+12-25 07:29:40.588 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 07:29:40.589 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:40.592 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:40.592 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:40.593 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:40.594 I/PackageWatchdog(  521): Saving observer state to file
+12-25 07:29:40.602 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 07:29:40.603 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:40.606 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:40.607 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:40.607 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:40.608 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android]
+12-25 07:29:40.608 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 07:29:40.609 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:40.611 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:40.611 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:40.612 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:40.614 I/PackageWatchdog(  521): Saving observer state to file
+12-25 07:29:40.734 I/OpenGLRenderer( 5443): Davey! duration=1293ms; Flags=0, FrameTimelineVsyncId=30882, IntendedVsync=339586866239, Vsync=339753532899, InputEventId=0, HandleInputStart=339766367410, AnimationStart=339766371167, PerformTraversalsStart=33978951
+12-25 07:29:40.751 I/Choreographer( 5443): Skipped 32 frames!  The application may be doing too much work on its main thread.
+12-25 07:29:40.753 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 07:29:40.753 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android]
+12-25 07:29:40.754 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:40.757 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 07:29:40.757 I/PackageWatchdog(  521): Saving observer state to file
+12-25 07:29:40.762 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:40.764 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:40.769 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:40.778 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:40.824 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 07:29:40.825 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android]
+12-25 07:29:40.825 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 07:29:40.825 I/PackageWatchdog(  521): Not pruning observers, elapsed time: 0ms
+12-25 07:29:40.826 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:40.833 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:40.836 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:40.836 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:40.836 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:40.838 I/PackageWatchdog(  521): Saving observer state to file
+12-25 07:29:40.888 I/RescueParty(  521): Starting to observe: [android], updated namespace: lmkd_native
+12-25 07:29:40.890 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 07:29:40.890 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android]
+12-25 07:29:40.891 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 07:29:40.891 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:40.906 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:40.906 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:40.907 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:40.911 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:40.913 I/PackageWatchdog(  521): Saving observer state to file
+12-25 07:29:40.932 I/ittlewitch.gogo( 5443): Method exceeds compiler instruction limit: 32727 in void com.littlewitch.gogo.GameScreenKt$GameScreen$30$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 07:29:40.938 I/lowmemorykiller(  134): lmkd data connection established
+12-25 07:29:40.959 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 07:29:40.959 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:40.966 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:40.968 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:40.969 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:40.975 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android]
+12-25 07:29:40.975 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 07:29:40.976 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:40.979 I/lowmemorykiller(  134): Using psi monitors for memory pressure detection
+12-25 07:29:40.979 I/lowmemorykiller(  134): Properties reinitilized
+12-25 07:29:40.980 I/lowmemorykiller( 7296): lmkd updated properties successfully
+12-25 07:29:40.980 I/lowmemorykiller(  134): lmkd data connection dropped
+12-25 07:29:40.980 I/lowmemorykiller(  134): closing lmkd data connection
+12-25 07:29:40.983 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:41.000 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:41.001 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:41.005 I/PackageWatchdog(  521): Saving observer state to file
+12-25 07:29:41.045 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 07:29:41.047 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android, com.android.settings]
+12-25 07:29:41.047 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 07:29:41.048 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:41.051 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:41.052 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:41.052 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:41.052 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:41.054 I/PackageWatchdog(  521): Saving observer state to file
+12-25 07:29:41.170 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 07:29:41.170 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [com.google.android.as, com.google.android.as.oss]
+12-25 07:29:41.170 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:41.170 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 07:29:41.170 I/PackageWatchdog(  521): Not pruning observers, elapsed time: 0ms
+12-25 07:29:41.170 I/PackageWatchdog(  521): Saving observer state to file
+12-25 07:29:41.196 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:41.197 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:41.202 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:41.203 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:41.215 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 07:29:41.215 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:41.229 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:41.230 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:41.230 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:41.233 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android, com.android.systemui]
+12-25 07:29:41.233 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 07:29:41.233 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:41.238 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:41.238 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:41.239 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:41.241 I/PackageWatchdog(  521): Saving observer state to file
+12-25 07:29:41.302 I/OpenGLRenderer( 5443): Davey! duration=1589ms; Flags=0, FrameTimelineVsyncId=30906, IntendedVsync=339770199565, Vsync=340103532885, InputEventId=0, HandleInputStart=340118078728, AnimationStart=340118082194, PerformTraversalsStart=34023586
+12-25 07:29:41.304 D/EGL_emulation( 5443): app_time_stats: avg=559.88ms min=550.89ms max=568.87ms count=2
+12-25 07:29:41.328 I/Choreographer( 5443): Skipped 32 frames!  The application may be doing too much work on its main thread.
+12-25 07:29:41.449 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 07:29:41.452 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android]
+12-25 07:29:41.452 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:41.457 D/AndroidRuntime( 7299): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 07:29:41.459 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:41.462 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:41.463 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:41.469 I/AndroidRuntime( 7299): Using default boot image
+12-25 07:29:41.470 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 07:29:41.470 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:41.473 I/AndroidRuntime( 7299): Leaving lock profiling enabled
+12-25 07:29:41.474 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:41.474 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:41.478 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:41.479 I/PackageWatchdog(  521): Saving observer state to file
+12-25 07:29:41.565 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 07:29:41.566 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android]
+12-25 07:29:41.566 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 07:29:41.566 I/PackageWatchdog(  521): Not pruning observers, elapsed time: 0ms
+12-25 07:29:41.566 I/PackageWatchdog(  521): Saving observer state to file
+12-25 07:29:41.572 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:41.584 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:41.585 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:41.589 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:41.609 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 07:29:41.609 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android, com.android.phone]
+12-25 07:29:41.611 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 07:29:41.612 I/PackageWatchdog(  521): Saving observer state to file
+12-25 07:29:41.612 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:41.614 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:41.616 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:41.617 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:41.619 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:41.622 D/nativeloader( 7299): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-25 07:29:41.670 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 07:29:41.670 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android]
+12-25 07:29:41.670 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 07:29:41.670 I/PackageWatchdog(  521): Not pruning observers, elapsed time: 0ms
+12-25 07:29:41.670 I/PackageWatchdog(  521): Saving observer state to file
+12-25 07:29:41.677 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:41.690 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:41.691 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:41.691 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:41.693 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 07:29:41.694 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:41.699 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:41.700 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:41.701 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:41.702 D/AndroidRuntime( 7299): Calling main entry com.android.commands.uiautomator.Launcher
+12-25 07:29:41.703 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android]
+12-25 07:29:41.703 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 07:29:41.703 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:41.712 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:41.712 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:41.713 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:41.718 I/PackageWatchdog(  521): Saving observer state to file
+12-25 07:29:41.802 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 07:29:41.803 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android]
+12-25 07:29:41.805 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 07:29:41.807 I/PackageWatchdog(  521): Saving observer state to file
+12-25 07:29:41.862 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:41.873 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:41.873 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:41.873 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:41.883 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 07:29:41.883 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [com.google.android.apps.nexuslauncher]
+12-25 07:29:41.883 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 07:29:41.883 I/PackageWatchdog(  521): Not pruning observers, elapsed time: 0ms
+12-25 07:29:41.883 I/PackageWatchdog(  521): Saving observer state to file
+12-25 07:29:41.889 I/OpenGLRenderer( 5443): Davey! duration=1775ms; Flags=0, FrameTimelineVsyncId=30939, IntendedVsync=340120199551, Vsync=340620199531, InputEventId=0, HandleInputStart=340642736249, AnimationStart=340642739996, PerformTraversalsStart=34073124
+12-25 07:29:41.910 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:41.912 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:41.912 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:41.913 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:41.924 I/Choreographer( 5443): Skipped 34 frames!  The application may be doing too much work on its main thread.
+12-25 07:29:42.401 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 07:29:42.401 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android]
+12-25 07:29:42.401 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 07:29:42.401 I/PackageWatchdog(  521): Not pruning observers, elapsed time: 0ms
+12-25 07:29:42.401 I/PackageWatchdog(  521): Saving observer state to file
+12-25 07:29:42.434 I/OpenGLRenderer( 5443): Davey! duration=1803ms; Flags=0, FrameTimelineVsyncId=30985, IntendedVsync=340653532863, Vsync=341186866175, InputEventId=0, HandleInputStart=341203231517, AnimationStart=341203235594, PerformTraversalsStart=34128216
+12-25 07:29:42.438 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:42.444 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:42.446 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:42.448 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:42.453 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 07:29:42.455 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:42.460 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:42.463 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:42.464 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:42.467 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android]
+12-25 07:29:42.471 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 07:29:42.471 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:42.474 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:42.474 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:42.476 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:42.479 I/PackageWatchdog(  521): Saving observer state to file
+12-25 07:29:42.528 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 07:29:42.528 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:42.532 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:42.532 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:42.533 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:42.534 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android]
+12-25 07:29:42.535 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 07:29:42.535 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:42.537 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:42.538 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:42.538 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:42.540 I/PackageWatchdog(  521): Saving observer state to file
+12-25 07:29:42.582 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 07:29:42.583 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:42.587 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:42.587 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:42.588 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:42.592 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android, com.google.android.permissioncontroller, com.android.settings, com.android.systemui]
+12-25 07:29:42.593 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 07:29:42.595 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:42.597 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:42.598 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:42.598 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:42.605 I/PackageWatchdog(  521): Saving observer state to file
+12-25 07:29:42.623 I/Choreographer( 1088): Skipped 43 frames!  The application may be doing too much work on its main thread.
+12-25 07:29:42.745 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 07:29:42.745 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:42.745 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android, com.google.android.as, com.android.systemui]
+12-25 07:29:42.747 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:42.747 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:42.747 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:42.748 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 07:29:42.748 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:42.757 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:42.757 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:42.757 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:42.758 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 07:29:42.758 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:42.761 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:42.761 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:42.761 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:42.768 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android]
+12-25 07:29:42.768 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 07:29:42.768 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:42.775 I/PackageWatchdog(  521): Saving observer state to file
+12-25 07:29:42.775 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:42.787 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:42.787 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:42.825 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 07:29:42.825 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android]
+12-25 07:29:42.825 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 07:29:42.825 I/PackageWatchdog(  521): Not pruning observers, elapsed time: 0ms
+12-25 07:29:42.825 I/PackageWatchdog(  521): Saving observer state to file
+12-25 07:29:42.827 D/AndroidRuntime( 7299): Shutting down VM
+12-25 07:29:42.842 D/EGL_emulation( 5443): app_time_stats: avg=769.37ms min=606.99ms max=931.75ms count=2
+12-25 07:29:42.867 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:42.876 I/Choreographer( 5443): Skipped 55 frames!  The application may be doing too much work on its main thread.
+12-25 07:29:42.951 I/ittlewitch.gogo( 5443): Method exceeds compiler instruction limit: 32727 in void com.littlewitch.gogo.GameScreenKt$GameScreen$30$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 07:29:42.971 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:42.971 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:42.973 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:43.039 I/OpenGLRenderer( 5443): Davey! duration=1642ms; Flags=0, FrameTimelineVsyncId=31033, IntendedVsync=341220199507, Vsync=341753532819, InputEventId=0, HandleInputStart=341774011198, AnimationStart=341774015646, PerformTraversalsStart=34179404
+12-25 07:29:43.045 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 07:29:43.045 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android, com.android.settings]
+12-25 07:29:43.045 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 07:29:43.045 I/PackageWatchdog(  521): Not pruning observers, elapsed time: 0ms
+12-25 07:29:43.045 I/PackageWatchdog(  521): Saving observer state to file
+12-25 07:29:43.050 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:43.060 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:43.061 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:43.061 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:43.121 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 07:29:43.121 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android, com.android.systemui]
+12-25 07:29:43.121 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 07:29:43.121 I/PackageWatchdog(  521): Not pruning observers, elapsed time: 0ms
+12-25 07:29:43.121 I/PackageWatchdog(  521): Saving observer state to file
+12-25 07:29:43.136 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:43.141 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:43.142 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:43.142 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:43.170 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 07:29:43.170 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android, com.google.android.bluetooth]
+12-25 07:29:43.170 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 07:29:43.170 I/PackageWatchdog(  521): Not pruning observers, elapsed time: 0ms
+12-25 07:29:43.170 I/PackageWatchdog(  521): Saving observer state to file
+12-25 07:29:43.173 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:43.178 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:43.179 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:43.181 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:43.190 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 07:29:43.191 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android, com.google.android.apps.nexuslauncher, com.android.systemui]
+12-25 07:29:43.191 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 07:29:43.191 I/PackageWatchdog(  521): Not pruning observers, elapsed time: 0ms
+12-25 07:29:43.191 I/PackageWatchdog(  521): Saving observer state to file
+12-25 07:29:43.193 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:43.197 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:43.198 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:43.199 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:43.203 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 07:29:43.203 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android]
+12-25 07:29:43.203 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 07:29:43.203 I/PackageWatchdog(  521): Not pruning observers, elapsed time: 0ms
+12-25 07:29:43.203 I/PackageWatchdog(  521): Saving observer state to file
+12-25 07:29:43.205 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:43.209 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:43.209 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:43.210 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:43.217 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 07:29:43.217 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android]
+12-25 07:29:43.217 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 07:29:43.217 I/PackageWatchdog(  521): Not pruning observers, elapsed time: 0ms
+12-25 07:29:43.217 I/PackageWatchdog(  521): Saving observer state to file
+12-25 07:29:43.218 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:43.229 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:43.230 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:43.230 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:43.347 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 07:29:43.348 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:43.351 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:43.356 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:43.357 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:43.359 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android]
+12-25 07:29:43.359 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 07:29:43.359 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:43.364 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:43.365 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:43.366 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:43.367 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 07:29:43.367 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:43.382 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:43.382 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:43.386 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:43.388 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android]
+12-25 07:29:43.388 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 07:29:43.388 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:43.391 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:43.391 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:43.428 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:43.430 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 07:29:43.430 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:43.436 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:43.436 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:43.437 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:43.441 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android, com.google.android.networkstack]
+12-25 07:29:43.441 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 07:29:43.441 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:43.446 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:43.447 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:43.447 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:43.448 I/PackageWatchdog(  521): Syncing state, reason: observing new packages
+12-25 07:29:43.448 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:43.453 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:43.454 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:43.454 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:43.459 D/PackageWatchdog(  521): rescue-party-observer added the following packages to monitor [android]
+12-25 07:29:43.459 I/PackageWatchdog(  521): Syncing state, reason: updated observers
+12-25 07:29:43.459 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:43.461 I/ExplicitHealthCheckController(  521): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-25 07:29:43.461 I/PackageWatchdog(  521): Syncing health check requests for packages: {}
+12-25 07:29:43.464 D/PackageWatchdog(  521): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-25 07:29:43.466 I/PackageWatchdog(  521): Saving observer state to file
+12-25 07:29:43.588 I/OpenGLRenderer( 5443): Davey! duration=1344ms; Flags=0, FrameTimelineVsyncId=31078, IntendedVsync=341786866151, Vsync=342353532795, InputEventId=0, HandleInputStart=342371064492, AnimationStart=342371068249, PerformTraversalsStart=34238740
+12-25 07:29:43.934 D/EGL_emulation( 5443): app_time_stats: avg=545.97ms min=405.45ms max=686.49ms count=2
+12-25 07:29:43.939 I/Choreographer( 5443): Skipped 34 frames!  The application may be doing too much work on its main thread.
+12-25 07:29:44.493 I/OpenGLRenderer( 5443): Davey! duration=1797ms; Flags=0, FrameTimelineVsyncId=31158, IntendedVsync=342386866127, Vsync=343303532757, InputEventId=0, HandleInputStart=343323670625, AnimationStart=343323674823, PerformTraversalsStart=34335979
+12-25 07:29:44.500 I/Choreographer( 5443): Skipped 33 frames!  The application may be doing too much work on its main thread.
+12-25 07:29:44.545 I/ittlewitch.gogo( 5443): Method exceeds compiler instruction limit: 32727 in void com.littlewitch.gogo.GameScreenKt$GameScreen$30$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 07:29:44.549 I/OpenGLRenderer( 5443): Davey! duration=1087ms; Flags=0, FrameTimelineVsyncId=31317, IntendedVsync=343353532755, Vsync=343786866071, InputEventId=0, HandleInputStart=343799998979, AnimationStart=343800002916, PerformTraversalsStart=34384262
+12-25 07:29:44.993 I/OpenGLRenderer( 5443): Davey! duration=1080ms; Flags=0, FrameTimelineVsyncId=31391, IntendedVsync=343803532737, Vsync=344370199381, InputEventId=0, HandleInputStart=344379193402, AnimationStart=344379197591, PerformTraversalsStart=34439652
+12-25 07:29:44.994 D/EGL_emulation( 5443): app_time_stats: avg=215.53ms min=60.11ms max=440.27ms count=3
+12-25 07:29:45.850 I/OpenGLRenderer( 5443): Davey! duration=1458ms; Flags=0, FrameTimelineVsyncId=31407, IntendedVsync=344386866047, Vsync=344936866025, InputEventId=0, HandleInputStart=344943362611, AnimationStart=344943366258, PerformTraversalsStart=34496494
+12-25 07:29:45.862 I/Choreographer( 5443): Skipped 50 frames!  The application may be doing too much work on its main thread.
+12-25 07:29:45.903 I/OpenGLRenderer( 5443): Davey! duration=940ms; Flags=0, FrameTimelineVsyncId=31427, IntendedVsync=344953532691, Vsync=344986866023, InputEventId=0, HandleInputStart=344994945929, AnimationStart=344994947832, PerformTraversalsStart=345004265
+12-25 07:29:45.948 I/ittlewitch.gogo( 5443): Method exceeds compiler instruction limit: 32727 in void com.littlewitch.gogo.GameScreenKt$GameScreen$30$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 07:29:46.332 D/EGL_emulation( 5443): app_time_stats: avg=305.16ms min=53.89ms max=433.73ms count=3
+12-25 07:29:46.758 I/OpenGLRenderer( 5443): Davey! duration=949ms; Flags=0, FrameTimelineVsyncId=31435, IntendedVsync=345003532689, Vsync=345436866005, InputEventId=0, HandleInputStart=345438078820, AnimationStart=345438082336, PerformTraversalsStart=345465681
+12-25 07:29:46.763 I/Choreographer( 5443): Skipped 50 frames!  The application may be doing too much work on its main thread.
+12-25 07:29:46.798 I/OpenGLRenderer( 5443): Davey! duration=1758ms; Flags=0, FrameTimelineVsyncId=31475, IntendedVsync=345453532671, Vsync=346286865971, InputEventId=0, HandleInputStart=346301366490, AnimationStart=346301369716, PerformTraversalsStart=34632254
+12-25 07:29:47.727 D/EGL_emulation(  832): app_time_stats: avg=47277.59ms min=47277.59ms max=47277.59ms count=1
+12-25 07:29:47.732 I/Choreographer( 5443): Skipped 54 frames!  The application may be doing too much work on its main thread.
+12-25 07:29:47.760 I/ittlewitch.gogo( 5443): Method exceeds compiler instruction limit: 32727 in void com.littlewitch.gogo.GameScreenKt$GameScreen$30$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 07:29:47.796 I/OpenGLRenderer( 5443): Davey! duration=1846ms; Flags=0, FrameTimelineVsyncId=31524, IntendedVsync=346353532635, Vsync=347186865935, InputEventId=0, HandleInputStart=347206254183, AnimationStart=347206257239, PerformTraversalsStart=34723321
+12-25 07:29:47.797 D/EGL_emulation( 5443): app_time_stats: avg=189.51ms min=53.97ms max=444.77ms count=3
+12-25 07:29:49.135 I/OpenGLRenderer( 5443): Davey! duration=1831ms; Flags=0, FrameTimelineVsyncId=31575, IntendedVsync=347270199265, Vsync=348170199229, InputEventId=0, HandleInputStart=348173558318, AnimationStart=348173561824, PerformTraversalsStart=34818762
+12-25 07:29:49.146 I/Choreographer( 5443): Skipped 51 frames!  The application may be doing too much work on its main thread.
+12-25 07:29:49.162 I/ittlewitch.gogo( 5443): Method exceeds compiler instruction limit: 32727 in void com.littlewitch.gogo.GameScreenKt$GameScreen$30$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 07:29:49.199 I/OpenGLRenderer( 5443): Davey! duration=984ms; Flags=0, FrameTimelineVsyncId=31625, IntendedVsync=348186865895, Vsync=348236865893, InputEventId=0, HandleInputStart=348239724469, AnimationStart=348239726823, PerformTraversalsStart=348264146
+12-25 07:29:49.201 D/EGL_emulation( 5443): app_time_stats: avg=324.69ms min=65.06ms max=463.47ms count=3
+12-25 07:29:50.064 I/OpenGLRenderer( 5443): Davey! duration=963ms; Flags=0, FrameTimelineVsyncId=31634, IntendedVsync=348253532559, Vsync=348686865875, InputEventId=0, HandleInputStart=348703345228, AnimationStart=348703348074, PerformTraversalsStart=348717927
+12-25 07:29:50.071 I/Choreographer( 5443): Skipped 51 frames!  The application may be doing too much work on its main thread.
+12-25 07:29:50.102 I/OpenGLRenderer( 5443): Davey! duration=1796ms; Flags=0, FrameTimelineVsyncId=31675, IntendedVsync=348720199207, Vsync=349570199173, InputEventId=0, HandleInputStart=349585128376, AnimationStart=349585130850, PerformTraversalsStart=34960750
+12-25 07:29:50.130 I/ittlewitch.gogo( 5443): Method exceeds compiler instruction limit: 32727 in void com.littlewitch.gogo.GameScreenKt$GameScreen$30$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 07:29:50.561 D/EGL_emulation( 5443): app_time_stats: avg=308.67ms min=37.89ms max=458.00ms count=3
+12-25 07:29:50.607 D/OomAdjuster(  521): Not killing cached processes
+12-25 07:29:51.016 I/Choreographer( 5443): Skipped 54 frames!  The application may be doing too much work on its main thread.
+12-25 07:29:51.467 I/OpenGLRenderer( 5443): Davey! duration=1806ms; Flags=0, FrameTimelineVsyncId=31725, IntendedVsync=349653532503, Vsync=350503532469, InputEventId=0, HandleInputStart=350509489610, AnimationStart=350509492315, PerformTraversalsStart=35052755
+12-25 07:29:51.555 I/ittlewitch.gogo( 5443): Method exceeds compiler instruction limit: 32727 in void com.littlewitch.gogo.GameScreenKt$GameScreen$30$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 07:29:51.963 D/EGL_emulation( 5443): app_time_stats: avg=174.35ms min=27.24ms max=441.47ms count=3
+12-25 07:29:52.387 I/OpenGLRenderer( 5443): Davey! duration=1417ms; Flags=0, FrameTimelineVsyncId=31775, IntendedVsync=350553532467, Vsync=351453532431, InputEventId=0, HandleInputStart=351454470653, AnimationStart=351454473197, PerformTraversalsStart=35147184
+12-25 07:29:52.395 I/Choreographer( 5443): Skipped 50 frames!  The application may be doing too much work on its main thread.
+12-25 07:29:52.441 I/OpenGLRenderer( 5443): Davey! duration=1375ms; Flags=0, FrameTimelineVsyncId=31819, IntendedVsync=351470199097, Vsync=351903532413, InputEventId=0, HandleInputStart=351923388873, AnimationStart=351923393170, PerformTraversalsStart=35194198
+12-25 07:29:53.417 I/Choreographer( 5443): Skipped 57 frames!  The application may be doing too much work on its main thread.
+12-25 07:29:53.439 I/Gralloc4( 7329): mapper 4.x is not supported
+12-25 07:29:53.454 I/OpenGLRenderer( 5443): Davey! duration=1847ms; Flags=0, FrameTimelineVsyncId=31844, IntendedVsync=351986865743, Vsync=352820199043, InputEventId=0, HandleInputStart=352837113864, AnimationStart=352837116879, PerformTraversalsStart=35286021
+12-25 07:29:53.470 D/EGL_emulation( 5443): app_time_stats: avg=193.19ms min=55.67ms max=455.25ms count=3
+12-25 07:29:53.492 I/ittlewitch.gogo( 5443): Method exceeds compiler instruction limit: 32727 in void com.littlewitch.gogo.GameScreenKt$GameScreen$30$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 07:29:54.006 I/Choreographer( 5443): Skipped 31 frames!  The application may be doing too much work on its main thread.
+12-25 07:29:54.530 I/OpenGLRenderer( 5443): Davey! duration=2016ms; Flags=0, FrameTimelineVsyncId=31895, IntendedVsync=352903532373, Vsync=353853532335, InputEventId=0, HandleInputStart=353860207006, AnimationStart=353860209070, PerformTraversalsStart=35388452
+12-25 07:29:54.531 D/EGL_emulation( 5443): app_time_stats: avg=530.55ms min=530.22ms max=530.88ms count=2
+12-25 07:29:54.537 I/Choreographer( 5443): Skipped 31 frames!  The application may be doing too much work on its main thread.
+12-25 07:29:54.897 D/AndroidRuntime( 7333): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 07:29:54.904 I/AndroidRuntime( 7333): Using default boot image
+12-25 07:29:54.904 I/AndroidRuntime( 7333): Leaving lock profiling enabled
+12-25 07:29:54.980 D/nativeloader( 7333): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-25 07:29:55.041 D/AndroidRuntime( 7333): Calling main entry com.android.commands.uiautomator.Launcher
+12-25 07:29:55.062 I/OpenGLRenderer( 5443): Davey! duration=1091ms; Flags=0, FrameTimelineVsyncId=31936, IntendedVsync=353886865667, Vsync=353903532333, InputEventId=0, HandleInputStart=353917750976, AnimationStart=353917753881, PerformTraversalsStart=35393324
+12-25 07:29:55.074 I/Choreographer( 5443): Skipped 31 frames!  The application may be doing too much work on its main thread.
+12-25 07:29:55.096 I/ittlewitch.gogo( 5443): Method exceeds compiler instruction limit: 32727 in void com.littlewitch.gogo.GameScreenKt$GameScreen$30$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 07:29:55.905 I/OpenGLRenderer( 5443): Davey! duration=1572ms; Flags=0, FrameTimelineVsyncId=31944, IntendedVsync=353920198999, Vsync=354436865645, InputEventId=0, HandleInputStart=354444837228, AnimationStart=354444840595, PerformTraversalsStart=35446051
+12-25 07:29:55.912 I/Choreographer( 5443): Skipped 49 frames!  The application may be doing too much work on its main thread.
+12-25 07:29:55.959 I/OpenGLRenderer( 5443): Davey! duration=1423ms; Flags=0, FrameTimelineVsyncId=31988, IntendedVsync=354453532311, Vsync=354970198957, InputEventId=0, HandleInputStart=354976109687, AnimationStart=354976112822, PerformTraversalsStart=35499776
+12-25 07:29:55.960 D/EGL_emulation( 5443): app_time_stats: avg=344.82ms min=55.07ms max=530.41ms count=3
+12-25 07:29:56.495 I/OpenGLRenderer( 5443): Davey! duration=1100ms; Flags=0, FrameTimelineVsyncId=32033, IntendedVsync=354986865623, Vsync=355503532269, InputEventId=0, HandleInputStart=355514662782, AnimationStart=355514666178, PerformTraversalsStart=35553300
+12-25 07:29:56.516 I/Choreographer( 5443): Skipped 30 frames!  The application may be doing too much work on its main thread.
+12-25 07:29:56.549 I/ittlewitch.gogo( 5443): Method exceeds compiler instruction limit: 32727 in void com.littlewitch.gogo.GameScreenKt$GameScreen$30$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 07:29:56.942 I/OpenGLRenderer( 5443): Davey! duration=1820ms; Flags=0, FrameTimelineVsyncId=32079, IntendedVsync=355520198935, Vsync=356336865569, InputEventId=0, HandleInputStart=356352367039, AnimationStart=356352370705, PerformTraversalsStart=35637664
+12-25 07:29:57.379 D/EGL_emulation( 5443): app_time_stats: avg=472.86ms min=435.94ms max=535.90ms count=3
+12-25 07:29:57.799 I/OpenGLRenderer( 5443): Davey! duration=969ms; Flags=0, FrameTimelineVsyncId=32136, IntendedVsync=356370198901, Vsync=356436865565, InputEventId=0, HandleInputStart=356437200996, AnimationStart=356437205374, PerformTraversalsStart=356454149
+12-25 07:29:57.863 I/Choreographer( 5443): Skipped 53 frames!  The application may be doing too much work on its main thread.
+12-25 07:29:58.206 D/OomAdjuster(  521): Not killing cached processes
+12-25 07:29:58.286 I/OpenGLRenderer( 5443): Davey! duration=1419ms; Flags=0, FrameTimelineVsyncId=32145, IntendedVsync=356453532231, Vsync=356953532211, InputEventId=0, HandleInputStart=356954977181, AnimationStart=356954980196, PerformTraversalsStart=35697418
+12-25 07:29:58.338 I/OpenGLRenderer( 5443): Davey! duration=969ms; Flags=0, FrameTimelineVsyncId=32163, IntendedVsync=356970198877, Vsync=357386865527, InputEventId=0, HandleInputStart=357390365426, AnimationStart=357390369153, PerformTraversalsStart=357411929
+12-25 07:29:58.339 D/AndroidRuntime( 7333): Shutting down VM
+12-25 07:29:58.341 I/ittlewitch.gogo( 5443): Method exceeds compiler instruction limit: 32727 in void com.littlewitch.gogo.GameScreenKt$GameScreen$30$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 07:29:58.865 D/EGL_emulation( 5443): app_time_stats: avg=203.72ms min=32.53ms max=516.84ms count=3
+12-25 07:29:59.305 I/OpenGLRenderer( 5443): Davey! duration=1463ms; Flags=0, FrameTimelineVsyncId=32202, IntendedVsync=357403532193, Vsync=358286865491, InputEventId=0, HandleInputStart=358302209168, AnimationStart=358302211693, PerformTraversalsStart=35831114
+12-25 07:29:59.312 I/Choreographer( 5443): Skipped 53 frames!  The application may be doing too much work on its main thread.
+12-25 07:29:59.366 I/OpenGLRenderer( 5443): Davey! duration=1455ms; Flags=0, FrameTimelineVsyncId=32245, IntendedVsync=358303532157, Vsync=358720198807, InputEventId=0, HandleInputStart=358733633197, AnimationStart=358733636132, PerformTraversalsStart=35876251
+12-25 07:29:59.382 I/ittlewitch.gogo( 5443): Method exceeds compiler instruction limit: 32727 in void com.littlewitch.gogo.GameScreenKt$GameScreen$30$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-25 07:29:59.927 I/OpenGLRenderer( 5443): Davey! duration=749ms; Flags=0, FrameTimelineVsyncId=32260, IntendedVsync=358736865473, Vsync=358786865471, InputEventId=0, HandleInputStart=358796203433, AnimationStart=358796205767, PerformTraversalsStart=358851563
+12-25 07:29:59.929 D/EGL_emulation( 5443): app_time_stats: avg=311.90ms min=59.51ms max=564.28ms count=2
+12-25 07:29:59.933 I/Choreographer( 5443): Skipped 33 frames!  The application may be doing too much work on its main thread.
+12-25 07:30:00.478 D/EGL_emulation(  832): app_time_stats: avg=12751.01ms min=12751.01ms max=12751.01ms count=1
+12-25 07:30:00.520 I/OpenGLRenderer( 5443): Davey! duration=2016ms; Flags=0, FrameTimelineVsyncId=32285, IntendedVsync=358853532135, Vsync=359736865433, InputEventId=0, HandleInputStart=359760163160, AnimationStart=359760166386, PerformTraversalsStart=35977465
