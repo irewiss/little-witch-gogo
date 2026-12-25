@@ -355,16 +355,17 @@ object PrologueScript {
         PStep.Breakdown,
 
         PStep.Mark("Waking up in the Atelier"),
-        // ---------------- Wake-up in the real, dusty Atelier (Raphael's lines).
+        // ---------------- Wake-up in the real, dusty Atelier. Text: the full pass of 2026-12-25, approved by Raphael
+        // ("make sure that the illustration matches the new text too"). The Red Crystal is no longer named in this scene.
         // Hard cut from the eruption to black on the cymbal peak, then the Atelier fades in (Raphael, 2026-12-18).
         PStep.Bg("atelier", fadeMs = 0, dim = 0.35f, ash = true),
-        PStep.Stage("gogo_08", null),
+        PStep.Stage("gogo_09", null),  // still on the floor, eyes wide: she is asking
         PStep.Music(R.raw.pro_music_cold, 0.3f, 4000),
         PStep.Loop("wind", R.raw.pro_amb_wind, WIND * 0.4f, 3000),
         // Raphael (2026-12-18): a full blackout after the cut, then a slow fade in onto her on the floor.
         PStep.Wait(1200),
         PStep.FadeIn(4500),
-        g("I'm sorry you had to see all this. It's the after effects of the Red Crystal.", "gogo_08"),
+        g("You saw all of that too... didn't you?", "gogo_09"),
         // Getting up the way someone does after a long dream (Raphael 2026-12-24): crouched, dizzy, a sleepy stretch, then the name.
         PStep.Stage("gogo_crouch", null),
         PStep.Sfx(R.raw.kds_cloth, 0.5f),
@@ -373,32 +374,32 @@ object PrologueScript {
         PStep.Stage("gogo_31", null),
         n("She holds her head for a moment and looks like she's waiting for the room to stop spinning."),  // Raphael's wording, 2026-12-25
         PStep.Stage("gogo_stretch", null),
-        PStep.Sfx(R.raw.pro_sfx_breath, 0.6f),
-        g("Owww, my back... I went really deep this time. And I fell asleep on the floor. Again."),  // replaces the narration (Raphael 2026-12-25); stretch portrait stays
-        g("My name is Kokone, but everyone calls me Gogo.", "gogo_30"),
+        PStep.Sfx(R.raw.pro_sfx_breath, 0.6f),  // the yawn
+        g("Owww, my back... I went really deep this time. And I fell asleep on the floor. Again."),  // Raphael's idea, 2026-12-25; stretch portrait stays
+        g("Oh! I haven't even told you my name. I'm Kokone, but everyone calls me Gogo.", "gogo_13"),  // she remembers her manners: a sheepish smile
         g("What's your name?", "gogo_11"),
         PStep.Name,
         // The name the player typed (Raphael); "Welcome to Nohan!" if there is none.
         g("Welcome to Nohan, {name}!", "gogo_11"),
+        // Her joy in close-up: a teary smile, then she wipes the tear away and keeps smiling (holding back tears, not crying).
+        // Her portrait leaves first: never her portrait on top of a picture of her face.
         PStep.Stage(null, null),
         PStep.Bg("close_22", fadeMs = 600),
-        g("You have picked a strange time to show up... But I'm so happy you're here."),
-        g("I've been alone for so long."),
+        g("I can't believe you're really here. I'm so happy!"),
         PStep.Bg("close_28", fadeMs = 400),
-        g("I'm so sorry! This must all be very confusing. Don't worry, I'll explain in time."),
-        PStep.Bg("atelier", fadeMs = 600, dim = 0.35f, ash = true),
+        g("I've been alone for so long."),
         // Continuity (Raphael 2026-12-18): once she has stood up, she never sits on the floor again.
         // ---------------- The memorillusion (Raphael's scene, 2026-12-18), then the magic circle puzzle.
-        PStep.Stage("gogo_12", null),
-        PStep.Choice("what", listOf("What just happened? There was a bakery, and a city in flames...",
-            "Was any of that real?")),  // was "Where are we?", which the answer below doesn't answer (2026-12-25)
+        // The player answers over her close-up; the Atelier comes back with her apology.
+        PStep.Choice("what", listOf("What just happened? There was a bakery, and a city in flames...", "Was any of that real?")),
+        PStep.Bg("atelier", fadeMs = 600, dim = 0.35f, ash = true),
+        PStep.Wait(350),  // her portrait comes in once her close-up has mostly faded
+        PStep.Stage("gogo_30", null),
+        g("I'm so sorry! This must be very confusing.", "gogo_30"),
         g("Don't worry, you're safe. It's what we call a memorillusion. To put it simply, you were looking at my memories.", "gogo_12"),
-        g("What you saw happened a long time ago... I don't remember exactly when. I've lost count of the days.", "gogo_30"),
-        // The answers recall the Red Crystal themselves (Raphael 2026-12-25: its only mention was several boxes back).
-        PStep.Choice("danger", listOf("You said the Red Crystal did this. Is it dangerous?",
-            "A crystal that traps you in your own memories? Shouldn't we be running?")),
-        g("It can't really hurt me, but we have to make sure you never come into contact with it!", "gogo_27"),
-        g("I'm immune... sort of. When I'm really tired, the curse of the Red Crystal still pulls me into these strange dreams.", "gogo_12"),
+        g("It all happened a long time ago... I don't remember exactly when. I've lost count of the days.", "gogo_29"),
+        PStep.Choice("often", listOf("Does this happen to you a lot?", "I thought we'd never get out of there.")),
+        g("It only happens when I'm really tired. And I always find my way back.", "gogo_27"),
         // Close-up of the sea-green crystal eye (Raphael 2026-12-20): soft crossfade in, glint, chime, tiny light motes, crossfade back.
         PStep.Stage(null, null),
         PStep.Bg("close_20", fadeMs = 900, eyeGlow = true),
@@ -408,24 +409,27 @@ object PrologueScript {
         g("I think it's because of my eye..."),
         PStep.Loop("glow", null, fadeMs = 900),
         PStep.Bg("atelier", fadeMs = 900, dim = 0.35f, ash = true),
+        PStep.Wait(500),  // her portrait comes in once the eye close-up has mostly faded
+        PStep.Stage("gogo_11", null),
         g("I'll tell you more about that later.", "gogo_11"),
-        PStep.Choice("how", listOf("How did I end up here exactly?")),
-        g("Well, I kinda used a forbidden technique. I'm really sorry, I was trying to call for help and I...", "gogo_23"),
+        PStep.Choice("how", listOf("And how did I end up here?")),
+        g("Well... that was me. I was trying to call for help, and I...", "gogo_13"),
         g("I guess you could say I accidentally summoned you?", "gogo_23"),
-        g("I tried it many times, and it always failed. So... I kinda did something you're not supposed to do...", "gogo_04"),
+        g("I'd tried so many times, and nobody ever came. So this time, I did something you're really not supposed to do...", "gogo_04"),
         g("I tapped directly into the Ley Line. I know, it's crazy, right? Haha...", "gogo_23"),
         PStep.Choice("ley", listOf("What's a... Lee Line?", "Ley what? The only crazy thing here is me talking to a witch...")),
         PStep.If("ley", 0, g("I'm glad you asked! Ley (like \"lay\"!) Lines are the single most important thing in this world.", "gogo_11")),
-        PStep.If("ley", 1, g("That's not crazy. I once saw a guy talk to a squirrel. Now _that_ is crazy! Ley (like \"lay\"!) Lines are the single most important thing in the world.", "gogo_13")),
+        PStep.If("ley", 1, g("That's not crazy. I once saw a guy talk to a squirrel. Now _that_ is crazy! Ley (like \"lay\"!) Lines are the single most important thing in this world.", "gogo_13")),
         PStep.Look(Cam(0.5f, 0.5f, 1.08f), 14000),  // slow move so the picture never sits still (Raphael)
-        g("You see... the Ley Lines are like a tapestry.", "gogo_04"),
-        g("Ley Lines never move. But sometimes the world loses contact with them.", "gogo_12"),
-        g("It's like a branch getting torn off...", "gogo_30"),
-        g("...but I _know_ how to heal the connection!", "gogo_27"),
-        g("Well, at least in theory. In practice, I've always really sucked in teleportation classes...", "gogo_23"),
+        g("They run under the whole world, and every magic circle is connected to them.", "gogo_12"),
+        g("But sometimes a connection breaks, like a branch getting torn off. Then the circle falls asleep.", "gogo_30"),
+        // One box in the text, two here: her face changes halfway (sure of herself, then embarrassed).
+        g("I _know_ how to heal it!", "gogo_27"),
+        g("Well, in theory. In practice, I always sucked at teleportation classes...", "gogo_23"),
         g("Do you want to help me fix the Ley Lines?", "gogo_11"),
         PStep.Choice("help", listOf("Do I have a choice?", "Of course! We'll fix it in no time, together!")),
-        PStep.If("help", 0, g("Not really, no. But I don't think I can send you back to your world, so now that you're here... Please?", "gogo_13")),
+        // "I can't send you back" is gone from here: she admits it in the Atelier after the puzzle (KamonScript, "The Atelier").
+        PStep.If("help", 0, g("Not really, no... Please?", "gogo_13")),
         PStep.Look(Cam(0.46f, 0.52f, 1f), 14000),  // slow move so the picture never sits still (Raphael)
         g("Thank you! Let's start with the magic circle on the floor. If we draw its constellation, it will wake up.", "gogo_11"),
         PStep.Mark("The constellation"),
