@@ -433,16 +433,24 @@ object KamonScript {
         g("Hizan, it's me. It's Gogo."),
         // His tail goes through the roof behind her and strikes her shield. It holds. From here on the camera stays outside, on
         // her: the room and her parents are never shown again in the fight (Raphael, build 554).
-        PStep.Reel(6400, listOf(
+        // Raphael (2026-12-25): the camera follows Hizan's fly-by from left to right, over the roof he tears apart, then settles on
+        // Gogo under the blue shield. Made inside fight_07: the tail's red streaks on the left, the broken timbers on the right.
+        PStep.Reel(8100, listOf(
             Cue.Music(0, R.raw.kds_mus_fight, 0.6f, 500), Cue.Loop(0, "heart", null, fadeMs = 300),
             Cue.Shot(0, "fight_05", Cam(0.62f, 0.8f, 2f), Cam(0.36f, 0.7f, 1.5f), 620, Move.IN), Cue.Hit(120, R.raw.kds_whip, 1f, 0.8f),
-            // Pieces of the roof fly past while the first blow lands on the shield.
-            Cue.Shot(620, "fight_07", Cam(0.5f, 0.3f, 1.7f), Cam(0.52f, 0.48f, 1.04f), 420, fx = setOf(Fx.DEBRIS, Fx.EMBERS)),
-            Cue.Hit(560, R.raw.kds_impact, 1f), Cue.Hit(620, R.raw.kds_roof, 1f),
-            Cue.Flash(620, BLUE, 0.75f, 700), Cue.Jolt(620, 24f, 900, 350, 255), Cue.Quake(620, 4f),
-            Cue.Hit(70, R.raw.kds_shield_cast, 0.5f),  // her raised-hand shield sound (Raphael), peak on the blow; the shield hum is gone here
-            Cue.Hit(2400, R.raw.kds_whip, 0.7f, 0.9f), Cue.Hit(2740, R.raw.kds_impact, 0.9f, 0.85f), Cue.Flash(2800, BLUE, 0.5f, 600), Cue.Jolt(2800, 17f, 800, 250, 220),
-            Cue.Look(3100, Cam(0.53f, 0.54f, 1.3f), 3000), Cue.Quake(3500, 1.5f, 1500))),
+            // His path: close on the top of fight_07, from the tail on the left to the torn house on the right. Pieces of roof fall all the way.
+            Cue.Shot(620, "fight_07", Cam(0.21f, 0.17f, 2.4f), Cam(0.79f, 0.3f, 2.4f), 1700, Move.LINEAR, fx = setOf(Fx.DEBRIS, Fx.EMBERS)),
+            Cue.Hit(600, R.raw.kds_wing, 0.8f, 0.8f), Cue.Hit(700, R.raw.kds_whip, 0.8f, 0.7f),
+            Cue.Jolt(700, 8f, 500, 200, 180), Cue.Quake(700, 2.5f),
+            // The roof gives way as the camera reaches the broken timbers: Raphael's "exploding building" recording (floraphonic, 2026-12-25),
+            // its first blast on 1450. The file is turned down 10 dB after 0.4 s so his shield whoosh and the blow on the shield stay clear.
+            Cue.Hit(1350, R.raw.kds_roof_collapse, 1f), Cue.Jolt(1450, 14f, 700, 250, 220), Cue.Quake(1450, 4f),
+            // Then the camera pulls back to Gogo, and the blow lands on her shield.
+            Cue.Look(2320, Cam(0.52f, 0.48f, 1.04f), 520, Move.OUT),
+            Cue.Hit(1770, R.raw.kds_shield_cast, 0.5f),  // her raised-hand shield sound (Raphael), peak on the blow; the shield hum is gone here
+            Cue.Hit(2260, R.raw.kds_impact, 1f), Cue.Flash(2320, BLUE, 0.75f, 700), Cue.Jolt(2320, 24f, 900, 350, 255), Cue.Quake(2320, 4f),
+            Cue.Hit(4100, R.raw.kds_whip, 0.7f, 0.9f), Cue.Hit(4440, R.raw.kds_impact, 0.9f, 0.85f), Cue.Flash(4500, BLUE, 0.5f, 600), Cue.Jolt(4500, 17f, 800, 250, 220),
+            Cue.Look(4800, Cam(0.53f, 0.54f, 1.3f), 3000), Cue.Quake(5200, 1.5f, 1500))),
 
         // ======================================================================== 7. She begs him, the player is beside her
         // A slow push in on her; the shield shakes with every blow.
