@@ -1,0 +1,202 @@
+SCREEN 1280x768
+TAPTEXT 'DEV' at 506 34
+TAPTEXT 'Kamon + Mouhtsue restored' at 229 305
+== a0-landed
+‹ @22,384
+› @1258,384
+Little Witch @956,103
+DEV @506,22
+Developer menu @218,60
+A story part plays to its end, then the ash scene, then the game goes on as usual. @700,60
+Close @1111,60
+Game @71,140
+Atelier (skip the story) @195,213
+Ash scene @524,213
+Title screen @946,213
+Kamon + Mouhtsue restored (new towns) @229,305
+Same, with every town open on the map @639,305
+Lock the magic chest again @1040,305
+Star puzzles: the first puzzle of each rule (nothing is saved) @420,385
+0. Turning the sky (the game's first circle) @229,458
+Tour of skies (for checks) @620,458
+Watch it solve itself (The Northern Crown) @1050,458
+1. Red crystal @134,550
+2. Planet @515,550
+3. Alignment @955,550
+4. Burst star @128,642
+5. Colours @526,642
+6. Twins @926,642
+8. Nebula @521,731
+9. Emerald @940,731
+A link joins stars of the same colour. @640,54
+White stars link to any colour. @641,94
+New: Colours @640,23
+★ 1 / 8 @1174,72
+Hint @110,704
+✕ @72,72
+== a1-goal
+‹ @32,384
+› @1248,384
+Gogo @218,460
+He-hello? Is someone there?... I think... I can see you. @570,559
+DEV @506,34
+alive at a1
+TAPTEXT 'Witchcraft level' NOT FOUND
+== a2-map
+‹ @32,384
+› @1248,384
+Gogo @218,460
+I've been seeing things for a while now. Are you real? @566,559
+DEV @506,34
+== a3-afterback
+Fri, Dec 25 @400,103
+Phone @102,964
+Messages @243,964
+Little Witch Gogo @384,964
+Chrome @525,964
+Camera @666,964
+TAPTEXT 'Witchcraft level' NOT FOUND
+== a4-map2
+Fri, Dec 25 @400,103
+Phone @102,964
+Messages @243,964
+Little Witch Gogo @384,964
+Chrome @525,964
+Camera @666,964
+TAPTEXT 'My To-Go List' NOT FOUND
+== a5-list
+Fri, Dec 25 @400,103
+Phone @102,964
+Messages @243,964
+Little Witch Gogo @384,964
+Chrome @525,964
+Camera @666,964
+== a6-menu
+Fri, Dec 25 @400,103
+Phone @102,964
+Messages @243,964
+Little Witch Gogo @384,964
+Chrome @525,964
+Camera @666,964
+TAPTEXT 'Star Atlas' NOT FOUND
+== a7-atlas
+Fri, Dec 25 @400,103
+Phone @102,964
+Messages @243,964
+Little Witch Gogo @384,964
+Chrome @525,964
+Camera @666,964
+TAPTEXT 'Draw again' NOT FOUND
+== a8-again
+Fri, Dec 25 @400,103
+Phone @102,964
+Messages @243,964
+Little Witch Gogo @384,964
+Chrome @525,964
+Camera @666,964
+alive at a8
+== b1-obs
+‹ @32,384
+› @1248,384
+Gogo @218,460
+I've been seeing things for a while now. Are you real? @566,559
+DEV @506,34
+TAPTEXT 'Tonight's sky' NOT FOUND
+== b2-line
+‹ @32,384
+› @1248,384
+Gogo @218,460
+I've been seeing things for a while now. Are you real? @566,559
+DEV @506,34
+== b3-puzzle
+‹ @32,384
+› @1248,384
+Gogo @218,460
+Wait... I'll show you around. You'll see! I'm sure you'll want to stick around! @622,586
+DEV @506,34
+alive at b3
+== c1-rescue
+Gogo @218,460
+Wait... I'll show you around. You'll see! I'm sure you'll want to stick around! @622,586
+DEV @506,34
+== c2-welcome
+‹ @32,384
+› @1248,384
+Gogo @218,460
+Wait... I'll show you around. You'll see! I'm sure you'll want to stick around! @622,586
+DEV @506,34
+== c3-line1
+‹ @32,384
+› @1248,384
+DEV @506,34
+== c3-line2
+‹ @32,384
+› @1248,384
+Kamon, morning @640,391
+DEV @506,34
+== c3-line3
+‹ @32,384
+› @1248,384
+It's just another day in Kamon. Gogo is running down the stairs far too fast, as usual. @622,586
+DEV @506,34
+alive at c3
+TAPTEXT '=Pen' NOT FOUND
+== d1-chest
+‹ @32,384
+› @1248,384
+Her footsteps awaken the creatures hiding in the tall grass beside the observatory's stone pathway, while her robe flaps wildly behind her i @622,613
+DEV @506,34
+== d2-lock
+‹ @32,384
+› @1248,384
+But sometimes you don't get to choose anything. @532,559
+DEV @506,34
+alive at d2
+== e1-recap
+Kamon and the dragon @640,51
+Pick where to start. It plays to the end from there. @640,117
+1. The Atelier @365,200
+2. The Glowing Cave @925,200
+3. Kamon @365,310
+4. The long walk @925,310
+5. Gogo's house @365,420
+6. The files @925,420
+7. The dragon @365,530
+8. The spell @925,530
+9. The dome @365,640
+10. Her arm @925,640
+11. Her wound @365,747
+12. She comes back @925,747
+alive at e1
+== e2-after
+Kamon and the dragon @640,51
+Pick where to start. It plays to the end from there. @640,117
+1. The Atelier @365,200
+2. The Glowing Cave @925,200
+3. Kamon @365,310
+4. The long walk @925,310
+5. Gogo's house @365,420
+6. The files @925,420
+7. The dragon @365,530
+8. The spell @925,530
+9. The dome @365,640
+10. Her arm @925,640
+11. Her wound @365,747
+12. She comes back @925,747
+TAPTEXT 'DEV' at 506 34
+TAPTEXT '1. The Atelier' at 135 340
+== e3-card
+‹ @32,384
+› @1248,384
+The magic circle hums, low and steady. @449,559
+DEV @506,34
+== f0-title
+TAPTEXT 'Play' at 221 545
+== f1-line
+Kamon under the ash @640,384
+0% @76,68
+Kamon @211,68
+Restart @972,68
+Sound on @1161,68
+You teleported the dragon away! Your green eye was shining like a laser beam! @640,384
+alive at f2
