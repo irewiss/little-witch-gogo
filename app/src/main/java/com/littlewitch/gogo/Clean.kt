@@ -51,7 +51,7 @@ object Clean {
     fun setAny(save: Save) = save.p.edit().putBoolean("clean_any", true).apply()
 
     /**
-     * Places cleaned with Gogo's beam instead of the finger (Beam.kt; Raphael's rule: her power does the cleaning, the
+     * Places cleaned with Gogo's beam instead of the finger (GogoBeam.kt; Raphael's rule: her power does the cleaning, the
      * finger only aims). Kamon's places first, the Glowing Cave, the Observatory and the Tea Garden (2026-12-25); the
      * towns keep the finger wipe until he has played these.
      */
@@ -325,7 +325,7 @@ object Clean {
         if (pull >= 1f) return
         val rise = if (pull > 0f) s * 3.2f * (pull * pull) else 0f
         val shake = if (pull in 0f..0.35f && pull > 0f) sin(pull * 90f) * s * 0.12f else 0f
-        // [tug]: Gogo's beam pulls it toward the finger (Beam.kt); [wob]: it rattles when a root snaps.
+        // [tug]: Gogo's beam pulls it toward the finger (GogoBeam.kt); [wob]: it rattles when a root snaps.
         val c = Offset(at.x + shake + tug.x + sin(t * 70f) * s * 0.12f * wob, at.y - s * 0.6f - rise + tug.y)
         val fade = if (pull > 0.7f) 1f - (pull - 0.7f) / 0.3f else 1f
         val pulse = if (loose) 0.5f + 0.5f * sin(t * 5f) else 0.5f + 0.5f * sin(t * 1.6f)
@@ -387,7 +387,7 @@ object Clean {
 
 /**
  * The cleaning card under the place plaque: what to do, and how clean the view is (it fills as the finger wipes).
- * [beam]: a place cleaned with Gogo's beam (Beam.kt); then [teach] is the step of the crystal pull, worded as in the ash scene.
+ * [beam]: a place cleaned with Gogo's beam (GogoBeam.kt); then [teach] is the step of the crystal pull, worded as in the ash scene.
  */
 @androidx.compose.runtime.Composable
 fun CleanCard(cover: Cover, frac: Float, loose: Boolean, modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier, word: String = cover.word,

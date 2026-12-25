@@ -318,7 +318,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
     /** Gogo's spell on the circle is never cut short: its ending restores the place (anything else waits for it). */
     var casting by remember { mutableStateOf(false) }
     fun play(a: Anim, then: (() -> Unit)? = null) { if (casting) return; anim = a; animT0 = t; after = then }
-    /** Gogo's beam (Beam.kt) holds her animation while she walks after the light or casts it: a walk that loops, or her
+    /** Gogo's beam (GogoBeam.kt) holds her animation while she walks after the light or casts it: a walk that loops, or her
      *  casting pose held on its 4th frame. Null: the usual one-shot animations. */
     var heldAnim by remember { mutableStateOf<Anim?>(null) }
     // Pouic at home: sits, and now and then eats, dances or looks around. Each animation plays once.
@@ -577,9 +577,9 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
     var cleanFrac by remember(place.id) { mutableFloatStateOf(0f) }
     var cleanMark by remember(place.id) { mutableIntStateOf(0) }    // quarters reached, for the little chimes
     var wipeSnd by remember { mutableFloatStateOf(0f) }
-    // Kamon's places clean with Gogo's beam (Beam.kt, 2026-12-25): the finger aims, she walks there and her light cleans.
+    // Kamon's places clean with Gogo's beam (GogoBeam.kt, 2026-12-25): the finger aims, she walks there and her light cleans.
     val beamPlace = sceneDef != null && Clean.beam(place)
-    val beam = remember(place.id) { Beam(place) }
+    val beam = remember(place.id) { GogoBeam(place) }
     val soundK = remember(resumes) { Prologue.sound(ctx) }
     DisposableEffect(place.id) { onDispose { BeamSound.stop() } }
     LaunchedEffect(resumed) { if (!resumed) BeamSound.set(ctx, 0f) }
@@ -821,7 +821,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         }
     }
 
-    /** Gogo's beam pulled the crystal out into the gold circle (Beam.kt): it breaks into light after the hit stop, she
+    /** Gogo's beam pulled the crystal out into the gold circle (GogoBeam.kt): it breaks into light after the hit stop, she
      *  cheers, the finds come, and she walks back to the middle of the circle. */
     fun popCrystal() {
         if (pullT >= 0f) return
@@ -941,7 +941,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         }
         var panX by remember(place.id, screen) { mutableFloatStateOf(start) }
         val layout = SceneLayout(screen, place, panX)
-        // Gogo walks after her beam in Kamon's places (Beam.kt), and back to the circle's middle after the crystal.
+        // Gogo walks after her beam in Kamon's places (GogoBeam.kt), and back to the circle's middle after the crystal.
         val standAt = stand ?: deskStand() ?: (if (beamPlace && beam.moved) Pt(beam.x, place.gogoFeet.y) else null)
         // The same view, with Gogo's feet moved: the painting lines up, only she (and Pouic's offset) changes place.
         val gogoLayout = if (standAt != null) SceneLayout(screen, place.copy(gogoFeet = standAt), panX) else layout
@@ -954,15 +954,15 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             val l = layoutNow
             beam.step(dt, l, wipe, cleaning && pullT < 0f, cleanFrac, ctx, soundK) { e ->
                 when (e) {
-                    Beam.Ev.CLEANED -> {
+                    GogoBeam.Ev.CLEANED -> {
                         wipeT = t
                         val f = Clean.viewClean(l, wipe)
                         cleanFrac = f
                         if (!wipe.loose && f >= Clean.LOOSE_AT) { wipe.loose = true; Sfx.play(R.raw.sfx_wake, 0.45f); Haptic.success(hv) }
                     }
-                    Beam.Ev.ROOT -> {}
-                    Beam.Ev.POP -> popCrystal()
-                    Beam.Ev.BROKE -> {
+                    GogoBeam.Ev.ROOT -> {}
+                    GogoBeam.Ev.POP -> popCrystal()
+                    GogoBeam.Ev.BROKE -> {
                         heldAnim = null; play(Anim.TRIP)
                         val line = "Too hard! It broke."
                         bubble = line
@@ -1020,7 +1020,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         // ---- The Scene.
         val b = bg
         if (b != null) Canvas(Modifier.fillMaxSize()
-            // The beam's hit (Beam.kt): the camera moves in on the crystal as its roots snap, and shakes on the snaps.
+            // The beam's hit (GogoBeam.kt): the camera moves in on the crystal as its roots snap, and shakes on the snaps.
             .graphicsLayer {
                 @Suppress("UNUSED_VARIABLE") val frameTick = t
                 val k = size.height / 860f

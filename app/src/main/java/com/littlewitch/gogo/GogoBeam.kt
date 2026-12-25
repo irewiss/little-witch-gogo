@@ -122,7 +122,7 @@ object BeamTune {
  * finger lifts; the last bits glow and pull the beam; the red crystal is pulled out into the gold circle, the way the
  * ash scene teaches it. Positions are painting pixels; the finger is kept in screen pixels so an edge slide moves the aim.
  */
-class Beam(val place: Place) {
+class GogoBeam(val place: Place) {
     enum class Ev { CLEANED, ROOT, POP, BROKE }
 
     // ---- Gogo
@@ -494,7 +494,7 @@ fun beamHand(l: SceneLayout, a: Anim): Offset {
 }
 
 /** The red roots that hold the crystal in the floor: one goes with each snap. */
-fun DrawScope.drawCrystalRoots(l: SceneLayout, b: Beam, t: Float) {
+fun DrawScope.drawCrystalRoots(l: SceneLayout, b: GogoBeam, t: Float) {
     if (b.popped || b.roots <= 0) return
     val c = l.pt(Clean.crystalAt(b.place))
     val s = b.place.height * 0.045f * l.scale
@@ -516,7 +516,7 @@ fun DrawScope.drawCrystalRoots(l: SceneLayout, b: Beam, t: Float) {
  * Everything of the beam over the scene: the glowing leftovers, the flakes and sparks, the green beam from her hands to
  * where it lands, and during a pull the gold circle and the threads to the finger. Round glows only (BANNED FX).
  */
-fun DrawScope.drawBeamLayer(l: SceneLayout, b: Beam, hand: Offset, cover: Cover, wipe: Clean.Wipe, t: Float) {
+fun DrawScope.drawBeamLayer(l: SceneLayout, b: GogoBeam, hand: Offset, cover: Cover, wipe: Clean.Wipe, t: Float) {
     val k = l.screen.height / 860f
     // The leftovers glow softly.
     if (b.rests.isNotEmpty()) {
@@ -573,7 +573,7 @@ fun DrawScope.drawGreenBeam(from: Offset, tip: Offset, power: Float, r: Float, w
 }
 
 /** The gold band around the crystal: get the finger there and keep it there. Its ring fills green as the roots snap. */
-private fun DrawScope.drawGoldCircle(c: Offset, inner: Float, b: Beam, t: Float, k: Float) {
+private fun DrawScope.drawGoldCircle(c: Offset, inner: Float, b: GogoBeam, t: Float, k: Float) {
     val outer = inner * BeamTune.BAND_OUT / BeamTune.BAND_IN
     val far = b.v >= BeamTune.BAND_OUT; val ok = b.v >= BeamTune.BAND_IN && !far
     val col = if (far) BEAM_RED else BEAM_GOLD
@@ -622,7 +622,7 @@ private fun DrawScope.drawThread(a: Offset, w: Offset, v: Float, hold: Float, m:
  * The pull lesson's pointer (GUIDE RULE): a pulsing ring on the crystal while the finger should go on it, then a ring that
  * slides up to the gold circle while the finger should slide there.
  */
-fun DrawScope.drawPullGuide(l: SceneLayout, b: Beam, t: Float) {
+fun DrawScope.drawPullGuide(l: SceneLayout, b: GogoBeam, t: Float) {
     val k = l.screen.height / 860f
     val c = l.pt(b.crystal())
     val h = l.screen.height / l.scale
