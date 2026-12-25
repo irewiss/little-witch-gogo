@@ -10,7 +10,8 @@ object Skies {
         cached ?: SkyBook.parse(ctx.applicationContext.assets.open("stars/skies.txt").bufferedReader().use { it.readText() }).also { cached = it }
     }
 
-    /** The prologue's and the Kamon chapter's circles (0 the Pointers, 1 the Summer Triangle, 2 Cassiopeia, 3 the Little Bear). */
+    /** The story's circles (0 the Pointers, 1 the Summer Triangle, 2 Cassiopeia (unused), 3 the Little Bear, 4 the Shield,
+     * 5 the Telescope). The Atelier's circle in the game is the Summer Triangle too ([SkyPlan.ATELIER]). */
     fun story(ctx: Context, level: Int): Sky? = book(ctx).byId("story.$level")
 
     /**

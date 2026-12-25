@@ -77,14 +77,15 @@ class Spec(
 val TEACH_N = mapOf(DEAD to 5, CRYSTAL to 7, PLANET to 7, ALIGN to 8, BURST to 8, COLOUR to 7, TWIN to 8, COMET to 9,
     NEBULA to 9, EMERALD to 8, BLINK to 8, WHITE to 7, DOUBLE to 7, SOURCES to 8, GIFT to 8, ORDER to 9)
 
-/** The mix right after each lesson brings the new rule back with two older ones. */
+/** The mix right after each lesson brings the new rule back with two older ones. (Stage 5 teaches the burst star since
+ * 2026-12-25, so its mix of crystal, burst and colours is gone.) */
 val MIXES = mapOf(
-    5 to listOf(CRYSTAL, BURST, COLOUR), 7 to listOf(TWIN, PLANET, COLOUR), 9 to listOf(COMET, CRYSTAL, TWIN),
+    7 to listOf(TWIN, PLANET, COLOUR), 9 to listOf(COMET, CRYSTAL, TWIN),
     11 to listOf(NEBULA, ALIGN, TWIN), 13 to listOf(EMERALD, BURST, PLANET), 15 to listOf(BLINK, COMET, TWIN),
     17 to listOf(WHITE, NEBULA, CRYSTAL), 19 to listOf(DOUBLE, TWIN, ALIGN), 21 to listOf(SOURCES, BURST, EMERALD),
     23 to listOf(GIFT, CRYSTAL, COLOUR), 25 to listOf(ORDER, PLANET, GIFT),
 )
-val MIX_N = mapOf(5 to 9, 7 to 9, 9 to 10, 11 to 10, 13 to 10, 15 to 10, 17 to 11, 19 to 11, 21 to 11, 23 to 11, 25 to 11)
+val MIX_N = mapOf(7 to 9, 9 to 10, 11 to 10, 13 to 10, 15 to 10, 17 to 11, 19 to 11, 21 to 11, 23 to 11, 25 to 11)
 
 /** Lessons that keep every star in view: their own rule already hides or moves stars. */
 val NO_HIDDEN_LESSON = setOf(ALIGN, COMET, NEBULA, PLANET)
@@ -127,7 +128,7 @@ fun specFor(kind: SkyKind, s: Int, rnd: Random): Spec {
             val teach = SkyPlan.TEACH.entries.firstOrNull { it.value == s }?.key
             if (teach != null) {
                 val ms = support(setOf(teach), known + teach)
-                // Kamon's four lessons keep every star in view; later lessons hide one star behind another.
+                // Kamon's lessons (stages 1 to 3) keep every star in view; later lessons hide one star behind another.
                 val hid = if (s >= 4 && teach !in NO_HIDDEN_LESSON) 1 else 0
                 Spec(kind, s, teach, ms, TEACH_N[teach] ?: 8, if (teach == SOURCES) 2 else 1, 0.40 * 0.955.pow(s), if (s < 4) 1 else 0, hid)
             } else {

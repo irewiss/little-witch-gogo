@@ -113,7 +113,7 @@ fun CirclePuzzle(onSolved: () -> Unit) = StoryCircle(1, null, null, onSolved)
  * Triangle); without one, the place's story level (the cave = the Little Bear). Kept as it was for the story scripts. */
 @Composable
 fun CirclePuzzle(placeId: String, onClose: () -> Unit, signal: Int? = null, sinkTo: SinkTarget? = null, onSolved: () -> Unit) =
-    StoryCircle(signal ?: if (placeId == "atelier") 2 else 3, onClose, sinkTo, onSolved)
+    StoryCircle(signal ?: if (placeId == "atelier") 1 else 3, onClose, sinkTo, onSolved)
 
 /** Where the finished constellation lands on a painted floor circle: given the screen size in px, its centre and half-width. */
 typealias SinkTarget = (Float, Float) -> Pair<Offset, Float>

@@ -11,7 +11,7 @@ import java.util.concurrent.Future
 /** The prologue's and Kamon story's circles (2026-12-22; the shield and the seal 2026-12-24), old level index = story stage. [behind] = the star this one hides
  * right behind (same chart place, farther away): the Pointers teach turning the sky with one (2026-12-24). */
 class OldS(val name: String, val x: Float, val y: Float, val z: Float, val cap: Int, val col: Int, val need: Int, val src: Boolean = false,
-           val behind: Int = -1)
+           val behind: Int = -1, /** Only in the game's Atelier circle ([ATELIER_MAIN]), not in the story's puzzle. */ val gameOnly: Boolean = false)
 class OldLv(val title: String, val about: String, val stars: List<OldS>, val lines: List<Pair<Int, Int>>)
 
 val OLD = listOf(
@@ -20,7 +20,9 @@ val OLD = listOf(
         OldS("Phecda", 0.963f, 0.500f, 0.55f, 0, 0, 1, behind = 1)), listOf(0 to 1)),
     OldLv("The Summer Triangle", "Three bright stars of summer nights.", listOf(
         OldS("Vega", -0.417f, -0.500f, -0.34f, 2, 0, 1, true), OldS("Deneb", -0.893f, 0.500f, 0.80f, 0, 0, 1),
-        OldS("Altair", 0.893f, 0.428f, -0.80f, 0, 0, 1)), listOf(0 to 1, 1 to 2, 2 to 0)),
+        OldS("Altair", 0.893f, 0.428f, -0.80f, 0, 0, 1),
+        // The game's Atelier circle (2026-12-25): Albireo hides right behind Vega, so the sky has to be turned once.
+        OldS("Albireo", -0.417f, -0.500f, 0.70f, 0, 0, 1, gameOnly = true)), listOf(0 to 1, 1 to 2, 2 to 0)),
     OldLv("Cassiopeia", "The Queen on her throne.", listOf(
         OldS("Caph", 1.000f, -0.108f, -0.80f, 0, 0, 1), OldS("Schedar", 0.509f, 0.463f, 0.09f, 2, 0, 1, true),
         OldS("Navi", 0.059f, -0.091f, 0.80f, 1, 0, 1), OldS("Ruchbah", -0.474f, 0.052f, -0.40f, 1, 0, 1),
@@ -51,13 +53,13 @@ fun oldLines(): String = buildString {
         append("C $code|${lv.title}|${lv.about}\n")
         lv.stars.forEach { s -> append("S $code|${s.name}||${f3(s.x)}|${f3(s.y)}|${f2(s.z)}|2.00\n") }
         append("L $code|" + lv.lines.joinToString(" ") { "${it.first}.${it.second}" } + "\n")
-        val stars = lv.stars.withIndex().joinToString(" ") { (i, s) ->
+        val stars = lv.stars.withIndex().filter { !it.value.gameOnly }.joinToString(" ") { (i, s) ->
             "$i.${when (s.col) { 1 -> "g"; 2 -> "b"; else -> "w" }}.${s.cap}.${s.need}.${if (s.src) 1 else 0}"
         }
-        val hides = lv.stars.withIndex().filter { it.value.behind >= 0 }.map { (i, s) -> "hb=$i.${s.behind}" }
+        val hides = lv.stars.withIndex().filter { it.value.behind >= 0 && !it.value.gameOnly }.map { (i, s) -> "hb=$i.${s.behind}" }
         val mechs = buildList {
             add("link"); add("dots")
-            if (lv.stars.any { it.cap == 0 }) add("dead")
+            if (lv.stars.any { it.cap == 0 && !it.gameOnly }) add("dead")
             if (hides.isNotEmpty()) add("behind")
             if (lv.stars.any { it.col != 0 }) add("col")
             if (lv.stars.any { it.need > 1 }) add("dbl")
@@ -67,12 +69,23 @@ fun oldLines(): String = buildString {
         val teach = if (k == 0) "behind" else "-"
         append("P story.$k|$code|story|$k|$teach|$mechs|$stars|${hides.joinToString(" ")}|\n")
     }
+    append(ATELIER_MAIN).append('\n')
 }
+
+/**
+ * The game's Atelier circle (SkyPlan.ATELIER, stage 0), made by hand (2026-12-25): the Summer Triangle again, as in the
+ * prologue, with no new rule. This time Vega lights Deneb and Altair, and Altair lights Albireo, hidden behind Vega.
+ * Stars: i.colour.cap.need.source (indices of the Lg1 stars).
+ */
+const val ATELIER_MAIN = "P Lg1.main.0|Lg1|main|0|-|link,dots,dead,behind|0.w.2.1.1 1.w.0.1.0 2.w.1.1.0 3.w.0.1.0|hb=3.0|0>1 0>2 2>3"
 
 fun main(args: Array<String>) {
     val out = File(args.getOrNull(0) ?: "../../app/src/main/assets/stars/skies.txt")
     val only = args.getOrNull(1)?.split(',')?.toSet()
-    val codes = (SkyPlan.TOWNS.flatMap { it.mains + it.hard + it.sides } + SkyPlan.CHEST).toSet()
+    // Story codes (Lg*) are made by hand above, not from the star charts.
+    val codes = (SkyPlan.TOWNS.flatMap { it.mains + it.hard + it.sides } + SkyPlan.CHEST + SkyPlan.BONUS).filter { !it.startsWith("Lg") }.toSet()
+    // MAXSTAGE=n: only the puzzles of stages 0 to n (to remake the start of the curve without touching the rest).
+    val maxStage = System.getenv("MAXSTAGE")?.toIntOrNull() ?: Int.MAX_VALUE
     val lays = loadLays(System.getenv("LAYOUT") ?: "data/layout.json", codes)
     val missing = codes - lays.keys
     if (missing.isNotEmpty()) println("MISSING layouts: $missing")
@@ -82,6 +95,7 @@ fun main(args: Array<String>) {
         val (_, kind, _) = SkyPlan.roleOf(code) ?: continue
         val range = SkyPlan.stagesOf(code) ?: continue
         for (s in range) {
+            if (s > maxStage) continue
             // Optional skies (stories, hard ones) change every other stage; main circles have one for every stage.
             if (kind != SkyKind.MAIN && kind != SkyKind.CHEST && s != range.first && (s - range.first) % 2 == 1 && s != range.last) continue
             jobs += Triple(code, kind, s)
