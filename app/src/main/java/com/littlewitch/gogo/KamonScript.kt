@@ -445,11 +445,12 @@ object KamonScript {
             // The roof gives way as the camera reaches the broken timbers: Raphael's "exploding building" recording (floraphonic, 2026-12-25),
             // its first blast on 1450. The file is turned down 10 dB after 0.4 s so his shield whoosh and the blow on the shield stay clear.
             Cue.Hit(1350, R.raw.kds_roof_collapse, 1f), Cue.Jolt(1450, 14f, 700, 250, 220), Cue.Quake(1450, 4f),
-            // Then the camera pulls back to Gogo, and the blow lands on her shield.
+            // Then the camera pulls back to Gogo, and the blow lands on her shield. Every blow on the blue shield = kds_blow (the first hit of
+            // Raphael's exploding-building recording) + his shield whoosh. kds_impact rang like a bell here (his verdict, 2026-12-25).
             Cue.Look(2320, Cam(0.52f, 0.48f, 1.04f), 520, Move.OUT),
             Cue.Hit(1770, R.raw.kds_shield_cast, 0.5f),  // her raised-hand shield sound (Raphael), peak on the blow; the shield hum is gone here
-            Cue.Hit(2260, R.raw.kds_impact, 1f), Cue.Flash(2320, BLUE, 0.75f, 700), Cue.Jolt(2320, 24f, 900, 350, 255), Cue.Quake(2320, 4f),
-            Cue.Hit(4100, R.raw.kds_whip, 0.7f, 0.9f), Cue.Hit(4440, R.raw.kds_impact, 0.9f, 0.85f), Cue.Flash(4500, BLUE, 0.5f, 600), Cue.Jolt(4500, 17f, 800, 250, 220),
+            Cue.Hit(2260, R.raw.kds_blow, 1f), Cue.Flash(2320, BLUE, 0.75f, 700), Cue.Jolt(2320, 24f, 900, 350, 255), Cue.Quake(2320, 4f),
+            Cue.Hit(4100, R.raw.kds_whip, 0.7f, 0.9f), Cue.Hit(4000, R.raw.kds_shield_cast, 0.3f, 1.05f), Cue.Hit(4440, R.raw.kds_blow, 0.85f, 0.94f), Cue.Flash(4500, BLUE, 0.5f, 600), Cue.Jolt(4500, 17f, 800, 250, 220),
             Cue.Look(4800, Cam(0.53f, 0.54f, 1.3f), 3000), Cue.Quake(5200, 1.5f, 1500))),
 
         // ======================================================================== 7. She begs him, the player is beside her
@@ -457,11 +458,11 @@ object KamonScript {
         PStep.Reel(4200, listOf(
             Cue.Music(0, R.raw.kds_mus_fight, 0.3f, 900),
             Cue.Look(0, Cam(0.53f, 0.5f, 1.55f), 4200, Move.SOFT),
-            Cue.Hit(1600, R.raw.kds_whip, 0.45f, 0.8f), Cue.Hit(1940, R.raw.kds_impact, 0.55f, 0.8f), Cue.Flash(2000, BLUE, 0.35f, 500), Cue.Jolt(2000, 10f, 700, 200, 180))),
+            Cue.Hit(1600, R.raw.kds_whip, 0.45f, 0.8f), Cue.Hit(1480, R.raw.kds_shield_cast, 0.22f, 0.95f), Cue.Hit(1940, R.raw.kds_blow, 0.6f, 1.04f), Cue.Flash(2000, BLUE, 0.35f, 500), Cue.Jolt(2000, 10f, 700, 200, 180))),
         shout("HIZAN, STOP! PLEASE!"),
         // One more blow. She turns, and sees that the player has followed her out: her face, close.
         PStep.Reel(2000, listOf(
-            Cue.Hit(0, R.raw.kds_whip, 0.8f, 0.85f), Cue.Hit(340, R.raw.kds_impact, 1f, 0.8f),
+            Cue.Hit(0, R.raw.kds_whip, 0.8f, 0.85f), Cue.Hit(0, R.raw.kds_shield_cast, 0.3f, 1.1f), Cue.Hit(340, R.raw.kds_blow, 0.95f, 0.9f),
             Cue.Flash(400, BLUE, 0.6f, 600), Cue.Jolt(400, 16f, 800, 300, 230), Cue.Quake(400, 3f, 300),
             Cue.Quake(1300, 0f), Cue.Shot(1400, "fight_07", Cam(0.53f, 0.52f, 2.5f), Cam(0.53f, 0.51f, 2.25f), 480), Cue.Jolt(1400, 6f, 400))),
         shout("I TOLD YOU TO STAY INSIDE!"),
