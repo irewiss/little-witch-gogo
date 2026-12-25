@@ -184,13 +184,14 @@ restart; sleep 4; texts a1-goal; shot a1-goal 1000; alive a1
 tapText "Witchcraft level" 500 60; sleep 12; texts a2-map; shot a2-map 1000
 back; texts a3-afterback; shot a3-afterback 1000
 tapText "Witchcraft level" 500 60; sleep 6; texts a4-map2; shot a4-map2 1000
-back; back
+back
 tapText "My To-Go List" 120 60; sleep 2; texts a5-list; shot a5-list 1000; back
 menu; texts a6-menu; shot a6-menu 1000
 tapText "Star Atlas"; sleep 3; texts a7-atlas; shot a7-atlas 1000
 tapText "Draw again"; sleep 5; texts a8-again; shot a8-again 1000; alive a8
-back; back
+tapText "=✕" 56 94; sleep 2; texts a9-closed; alive a9
 A logcat -d > /tmp/logA.txt
+if [ "${ONLY_A:-1}" = 1 ]; then finish; grep -iE "AndroidRuntime|FATAL|OutOfMemory|ANR in|IllegalState|IndexOutOf|NullPointer" /tmp/logA.txt | cut -c1-240 | tail -300 > $OUT/logA.txt; exit 0; fi
 
 # ---- B: tonight's sky at the Observatory.
 quiet "put('string', 'scene', 'observatory')"
