@@ -1,5 +1,6 @@
 // The HUD: top buttons, the fight bars, the timing circles, the finisher button, first-time lessons
 // with a pulsing pointer, the roster (pick two fighters), a card when a critter is tapped.
+import { VIEWER } from './camera.js';
 import { E, toScreen, ppm } from './engine.js';
 import { AU } from './audio.js';
 import { CR, DATA, IDS } from './critters.js';
@@ -36,6 +37,7 @@ export const UI = {
     $('rosterbtn').onclick = () => { AU.play('sfx_click', .6); this.openRoster(false); };
     $('mutebtn').onclick = () => { S.mute = !S.mute; AU.setMute(S.mute); $('mutebtn').classList.toggle('off', S.mute); saveSoon(); };
     $('mutebtn').classList.toggle('off', S.mute);
+    $('viewbtn').onclick = () => { AU.play('sfx_click', .6); VIEWER.whole(); };
     $('helpbtn').onclick = () => { AU.play('sfx_click', .6); $('help').hidden = false; };
     $('helpclose').onclick = () => { $('help').hidden = true; };
     $('rclose').onclick = () => { $('roster').hidden = true; };
@@ -126,7 +128,8 @@ export const UI = {
     el.hidden = false; infoT = 3.5;
   },
   update(dt) {
-    if (cur) { const p = cur.L.at && cur.L.at(); if (p) { ptrEl.hidden = false; ptrEl.style.transform = `translate(${p[0]}px,${p[1]}px)`; } else ptrEl.hidden = true; if (cur.L.auto && (cur.t += dt) > cur.L.auto) this.done(cur.key); }
+    const vb = $('viewbtn'), off = !VIEWER.close || document.body.classList.contains('match'); if (vb.hidden !== off) vb.hidden = off; // only when a part of the pen is out of sight
+    if (cur) { const p = cur.L.at && cur.L.at(); if (p) { ptrEl.hidden = false; ptrEl.style.transform = `translate(${clamp(p[0], 20, innerWidth - 20)}px,${clamp(p[1], 20, innerHeight - 20)}px)`; } else ptrEl.hidden = true; if (cur.L.auto && (cur.t += dt) > cur.L.auto) this.done(cur.key); }
     if (timingCur) { const T = timingCur, k = clamp((CLOCK.t - T.t0) / T.s); const [x, y] = toScreen(T.c.x, T.c.y + T.c.size * .5, T.c.z); T.el.style.transform = `translate(${(x / E.pk).toFixed(1)}px,${(y / E.pk).toFixed(1)}px)`; // on the fighter, whatever the zoom of the words layer
       T.el.querySelector('.shr').style.transform = `translate(-50%,-50%) scale(${1 + 2.3 * (1 - k)})`; T.el.classList.toggle('now', k > .93);
       if (CLOCK.t > T.t0 + T.s + .22) this.endTiming(T.kind === 'dodge' ? 'miss' : 'miss'); }

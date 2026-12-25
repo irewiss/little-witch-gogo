@@ -1,6 +1,7 @@
 // Boot and the main loop.
 import * as THREE from 'three';
-import { E, CAM, HOME, initEngine, applyCam, clampCam, toScreen } from './engine.js';
+import { E, CAM, initEngine, applyCam, toScreen } from './engine.js';
+import { VIEWER } from './camera.js';
 import { initTextures, TX } from './tex.js';
 import { FX } from './fx.js';
 import { AU } from './audio.js';
@@ -12,7 +13,7 @@ import * as RINGM from './ring.js';
 import { UI } from './ui.js';
 import { TOYS, buildToys, updateToys } from './toys.js';
 import { WISH } from './wish.js';
-import { initInput } from './input.js';
+import { initInput, updateInput } from './input.js';
 import { S, loadState, saveNow } from './state.js';
 import { CLOCK, tickWaits, tickTweens, rnd, $ } from './util.js';
 
@@ -21,7 +22,7 @@ async function boot() {
   loadState();
   const hot = window.claude?.hot; if (hot && hot.data && hot.data.S) Object.assign(S, hot.data.S);
   try { await document.fonts.load('700 40px Corm'); } catch (e) { }
-  initEngine($('c')); initTextures(); FX.init(); buildWorld(); RINGM.buildRing(); buildBall(); buildCannonMark(); buildToys(); WISH.photos();
+  initEngine($('c')); CAM.onFit = was => { VIEWER.resized(was); if (RINGM.M.f.length) VIEWER.reframe(RINGM.matchZoom()); }; initTextures(); FX.init(); buildWorld(); RINGM.buildRing(); buildBall(); buildCannonMark(); buildToys(); WISH.photos();
   HOOK.ring = RINGM; HOOK.food = FOOD; HOOK.ui = UI; HOOK.toys = TOYS; HOOK.ctx = CTX; HOOK.wish = WISH;
   const ids = (S.owned && S.owned.length ? IDS.filter(i => S.owned.includes(i)) : IDS);
   for (const id of ids) { const [x, z] = freeSpot(); new Critter(id, x, z); }
@@ -41,7 +42,7 @@ async function boot() {
   $('load').addEventListener('pointerdown', async () => {
     await AU.start(); AU.play('sfx_creak', .6); AU.play('kds_shield_cast', .35, .9);
     $('load').classList.add('gone'); FX.flash('#ffd98a', .9, 1.1); setTimeout(() => $('load').remove(), 900);
-    CAM.h = CAM.fit * .7; const intro = CAM.goal = { x: HOME.x, z: HOME.z, h: CAM.fit, k: 1.4 }; setTimeout(() => { if (CAM.goal === intro) CAM.goal = null; }, 3200);
+    VIEWER.open();
     setTimeout(() => UI.hint('throw'), 1800);
     setTimeout(() => UI.hint('tower'), 90000);
   }, { once: true });
@@ -62,10 +63,10 @@ function loop(now) {
   requestAnimationFrame(loop);
   const real = Math.min(.05, (now - last) / 1000); last = now;
   for (let i = 0; i < TURBO; i++) step(real);
-  UI.update(real);
-  if (!CAM.goal) clampCam(); applyCam(real); E.r.render(E.scene, E.cam);
+  updateInput(real); VIEWER.update(real, RINGM.M.f.map(f => f.c)); applyCam(real); UI.update(real);
+  E.r.render(E.scene, E.cam);
   // a slower phone gets fewer pixels
   fpsT += real; frames++; if (fpsT > 2.5) { const fps = frames / fpsT; fpsT = 0; frames = 0; if (fps < 38 && E.q > .6) { E.q = Math.max(.6, E.q - .2); E.r.setPixelRatio(Math.min(devicePixelRatio || 1, 2) * E.q); E.r.setSize(E.W, E.H, false); } }
 }
-window.PEN = { E, CAM, CR, CLOCK, S, RINGM, FOOD, W, UI, TOYS, WISH, CTX, toScreen };
+window.PEN = { E, CAM, CR, CLOCK, S, RINGM, FOOD, W, UI, TOYS, WISH, CTX, VIEWER, toScreen };
 boot().catch(e => { console.error(e); const t = $('loadtxt'); if (t) t.textContent = 'Something went wrong: ' + e.message; });

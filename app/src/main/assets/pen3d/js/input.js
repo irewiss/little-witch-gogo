@@ -1,6 +1,7 @@
 // Touch first: drag a critter (or the ball) and let go to throw it; tap a critter to pet it and see its card;
 // tap the cannon to fire; drag the ground to look around; pinch (or the mouse wheel) to zoom.
-import { E, CAM, RIGHT, AWAY, screenToFloor, toScreen, ppm, clampCam } from './engine.js';
+import { E, CAM, RIGHT, AWAY, screenToFloor, toScreen, ppm } from './engine.js';
+import { VIEWER } from './camera.js';
 import { AU, buzz } from './audio.js';
 import { CR } from './critters.js';
 import { BALL, fireCannon, HOOK } from './pen.js';
@@ -9,10 +10,11 @@ import { M, pickTap, canStart } from './ring.js';
 import { TOYS, logHit } from './toys.js';
 import { UI } from './ui.js';
 import { WISH } from './wish.js';
+import { FOOD } from './food.js';
 import { FX } from './fx.js';
 import { clamp, pick, CLOCK, damp } from './util.js';
 
-const P = new Map(); let g = null, pinch = null;
+const P = new Map(); let g = null, pinch = null, lastTap = null;
 export function pickAt(sx, sy) {
   let best = null, bd = 9; const k = ppm();
   for (const c of CR.list) { if (!c.root.visible) continue; const d = c.screenHit(sx, sy, toScreen, k); if (d !== null) { const score = d - (c.x + c.z + c.y) * .02; if (score < bd) { bd = score; best = c; } } }
@@ -34,7 +36,7 @@ function holdPoint(sx, sy, c) {
 export function initInput(canvas) {
   canvas.addEventListener('pointerdown', e => {
     e.preventDefault(); AU.start(); canvas.setPointerCapture(e.pointerId); P.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (P.size === 2) { if (g && g.c && g.held) drop(); g = null; const [a, b] = [...P.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; return; }
+    if (P.size === 2) { if (g && g.c && g.held) drop(); g = null; const [a, b] = [...P.values()]; pinch = VIEWER.pinchStart((a.x + b.x) / 2, (a.y + b.y) / 2, Math.hypot(a.x - b.x, a.y - b.y)) || 1; lastTap = null; return; }
     if (P.size > 2) return;
     if (UI.mashTap()) return; // tap tap tap during a pin, anywhere
     if (UI.tapTiming()) return; // a timing tap during a match, anywhere
@@ -46,18 +48,18 @@ export function initInput(canvas) {
   });
   canvas.addEventListener('pointermove', e => {
     if (!P.has(e.pointerId)) return; const prev = P.get(e.pointerId); P.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pinch && P.size >= 2) { const [a, b] = [...P.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2; CAM.h = clamp(CAM.h * pinch.d / Math.max(d, 1), CAM.minH, CAM.maxH); pan(mx - pinch.mx, my - pinch.my); pinch.d = d; pinch.mx = mx; pinch.my = my; return; }
-    if (!g) return; const sx = e.clientX, sy = e.clientY;
-    if (!g.moved && Math.hypot(sx - g.x0, sy - g.y0) > 9) { g.moved = true; if (g.c) grab(g.c); else if (g.ball) { BALL.held = true; BALL.hold = holdPoint(sx, sy); } }
+    if (pinch && P.size >= 2) { const [a, b] = [...P.values()]; VIEWER.pinch((a.x + b.x) / 2, (a.y + b.y) / 2, Math.hypot(a.x - b.x, a.y - b.y)); return; }
+    if (!g) return; const sx = g.sx = e.clientX, sy = g.sy = e.clientY;
+    if (!g.moved && Math.hypot(sx - g.x0, sy - g.y0) > 9) { g.moved = true; if (g.c) grab(g.c); else if (g.ball) { BALL.held = true; BALL.hold = holdPoint(sx, sy); } else if (!g.c) { g.pan = VIEWER.panStart(); } }
     if (!g.moved) return;
     if (g.held) { g.c.hold = holdPoint(sx, sy, g.c); g.hist.push({ t: e.timeStamp, x: sx, y: sy }); if (g.hist.length > 8) g.hist.shift(); }
     else if (g.ball) { BALL.hold = holdPoint(sx, sy); g.hist.push({ t: e.timeStamp, x: sx, y: sy }); if (g.hist.length > 8) g.hist.shift(); }
-    else if (!g.c) pan(sx - prev.x, sy - prev.y);
+    else if (g.pan) VIEWER.pan(sx - prev.x, sy - prev.y);
   });
   const up = e => {
     if (!P.has(e.pointerId)) return; P.delete(e.pointerId);
-    if (pinch) { if (P.size < 2) pinch = null; return; }
-    if (!g) return; const G0 = g; g = null;
+    if (pinch) { if (P.size < 2) { pinch = null; VIEWER.end(); const r = [...P.values()][0]; if (r) g = { x0: r.x, y0: r.y, sx: r.x, sy: r.y, moved: true, c: null, ball: false, hist: [], pan: VIEWER.panStart() }; } return; } // the finger that stays goes on sliding the view
+    if (!g) return; const G0 = g; g = null; if (G0.pan) return VIEWER.end();
     G0.now = e.timeStamp; if (G0.held) return release(G0, e);
     if (G0.ball && G0.moved) return releaseBall(G0);
     if (G0.moved) return;
@@ -66,13 +68,20 @@ export function initInput(canvas) {
     if (G0.c) return tapCritter(G0.c);
     if (G0.ball) { BALL.vy = 6; BALL.vx = (Math.random() - .5) * 3; BALL.vz = (Math.random() - .5) * 3; BALL.rest = false; AU.thud(.3); return; }
     if (G0.cannon) { if (CANNON.load) { fireCannon(); UI.done('cannon'); } else FX.text('Throw a critter into the cannon!', CANNON.x, 2, CANNON.z, 'small', 1.6); return; }
-    if (G0.ring) { UI.openRoster(true); }
+    if (G0.ring) { UI.openRoster(true); return; }
+    // a double tap on the grass: closer, or the whole pen again
+    const t = performance.now(); if (lastTap && t - lastTap.t < 340 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 34) { lastTap = null; VIEWER.toggle(e.clientX, e.clientY); } else lastTap = { t, x: e.clientX, y: e.clientY };
   };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
-  canvas.addEventListener('wheel', e => { e.preventDefault(); CAM.h = clamp(CAM.h * Math.exp(e.deltaY * .0012), CAM.minH, CAM.maxH); }, { passive: false });
+  canvas.addEventListener('wheel', e => { e.preventDefault(); VIEWER.zoomAt(e.clientX, e.clientY, Math.exp(clamp(e.deltaY, -240, 240) * .0015)); }, { passive: false });
   HOOK.pickAt = pickAt;
 }
-function pan(dx, dy) { const k = 1 / ppm(); CAM.x -= (RIGHT.x * dx - AWAY.x * dy * 2) * k; CAM.z -= (RIGHT.z * dx - AWAY.z * dy * 2) * k; CAM.goal = null; clampCam(); }
+// every frame: whatever is held stays under the finger while the view moves, and pulls a close view along at the edges
+export function updateInput(dt) {
+  const s = FOOD.held || (g && (g.held || (g.ball && g.moved)) ? g : null); if (!s) return; const x = s.sx, y = s.sy, m = Math.min(70, E.H * .2), near = x < m || y < m || x > E.W - m || y > E.H - m;
+  if (!near) s.free = true; s.edgeT = near && s.free ? (s.edgeT || 0) + dt : 0; if (s.edgeT > .18) VIEWER.edge(x, y, dt, clamp((s.edgeT - .18) * 2.5));
+  if (s !== g) return; const h = holdPoint(x, y, g.held ? g.c : null); if (g.held) g.c.hold = h; else BALL.hold = h;
+}
 function grab(c) {
   // fighters are busy; the crowd and everyone else can be picked up
   if (c.busy && c.mode !== 'cheer' && c.plan !== 'crowd') { if (M.f.some(f => f.c === c)) { if (!pickTap(c)) c.say('I\'m busy!'); } else c.say('Not now!'); g.c = null; g.moved = true; return; }
@@ -92,7 +101,7 @@ function velFrom(G0) {
 }
 function release(G0, e) {
   const c = G0.c, [vx, vy, vz] = velFrom(G0), sp = Math.hypot(vx, vz); c.thrown = 1; c.launch(vx, sp < .5 ? 0 : vy, vz, -(vx * RIGHT.x + vz * RIGHT.z) * (.6 + Math.random() * .6));
-  if (sp > 4) { AU.whoosh(clamp(sp / 20, .2, .6)); if (Math.random() < .6) c.say(pick(['Wheee!', 'WAAAH!', 'Yahoo!', pick(c.word) + '!']), 'say', 1); }
+  if (e) VIEWER.follow(c); if (sp > 4) { AU.whoosh(clamp(sp / 20, .2, .6)); if (Math.random() < .6) c.say(pick(['Wheee!', 'WAAAH!', 'Yahoo!', pick(c.word) + '!']), 'say', 1); }
   UI.done('throw');
 }
 function releaseBall(G0) { const [vx, vy, vz] = velFrom(G0); BALL.held = false; BALL.vx = vx; BALL.vy = vy; BALL.vz = vz; BALL.rest = false; }

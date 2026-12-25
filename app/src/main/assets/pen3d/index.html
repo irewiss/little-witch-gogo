@@ -18,6 +18,7 @@
 <header id="hud">
   <div id="plaque"><img src="img/ui_ic_pen.webp" alt=""><div><b>Critter Pen</b><span>inside Gogo's magic chest</span></div></div>
   <div id="tools">
+    <button class="ic" id="viewbtn" aria-label="Show the whole pen" hidden><svg viewBox="0 0 24 24"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
     <button class="ic" id="rosterbtn" aria-label="Roster"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 8h7M8 12h7" stroke="currentColor" stroke-width="2"/></svg></button>
     <button class="ic" id="mutebtn" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <button class="ic" id="helpbtn" aria-label="How to play">?</button>
@@ -65,7 +66,7 @@
       <li>Full hype bar: hold <b>FINISHER</b>, let go when it glows.</li>
       <li>Pinned? <b>Tap tap tap</b> to kick out before 3!</li>
       <li>Winners level up, learn moves and take the <b>belt</b>.</li>
-      <li>Drag the ground to look around. Pinch to zoom.</li>
+      <li>Drag the ground to look around. Pinch or <b>double tap</b> the grass to zoom.</li>
     </ul>
     <button id="reset" class="btn alt">Start over</button></div>
 </section>
