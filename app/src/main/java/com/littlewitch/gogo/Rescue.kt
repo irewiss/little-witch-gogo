@@ -201,10 +201,11 @@ object Rescue {
             .toString()
     }
 
-    /** The idle frames of a critter's art folder (idle_01, idle_02...). */
+    /** The frames of a critter's art folder: idle_01, idle_02... then silly_01... (the page shows all but idle_01 when it is happy). */
     private fun frames(ctx: Context, id: String): List<String> =
         (try { ctx.assets.list("critters/$id")?.toList() } catch (_: Exception) { null }).orEmpty()
-            .filter { it.startsWith("idle_") && it.endsWith(".webp") }.map { it.removeSuffix(".webp") }.sorted()
+            .filter { (it.startsWith("idle_") || it.startsWith("silly_")) && it.endsWith(".webp") }.map { it.removeSuffix(".webp") }
+            .sortedWith(compareBy({ !it.startsWith("idle_") }, { it }))
             .ifEmpty { listOf("idle_01") }
 
     /** Gogo has explained this twist: she won't explain it again. */
