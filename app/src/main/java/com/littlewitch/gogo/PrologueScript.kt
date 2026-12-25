@@ -391,7 +391,7 @@ object PrologueScript {
         // ---------------- The memorillusion (Raphael's scene, 2026-12-18), then the magic circle puzzle.
         PStep.Stage("gogo_12", null),
         PStep.Choice("what", listOf("What just happened? There was a bakery, and a city in flames...",
-            "Where are we?")),
+            "Was any of that real?")),  // was "Where are we?", which the answer below doesn't answer (2026-12-25)
         g("Don't worry, you're safe. It's what we call a memorillusion. To put it simply, you were looking at my memories.", "gogo_12"),
         g("What you saw happened a long time ago... I don't remember exactly when. I've lost count of the days.", "gogo_30"),
         // Raphael's draft line 2, lost in the PR 110 rewrite: the "danger" answers react to it (restored 2026-12-25).
