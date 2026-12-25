@@ -359,18 +359,15 @@ object PrologueScript {
         // ("make sure that the illustration matches the new text too"). The Red Crystal is no longer named in this scene.
         // Hard cut from the eruption to black on the cymbal peak, then the Atelier fades in (Raphael, 2026-12-18).
         PStep.Bg("atelier", fadeMs = 0, dim = 0.35f, ash = true),
-        PStep.Stage("gogo_09", null),  // still on the floor, eyes wide: she is asking
+        PStep.Stage("gogo_crouch", null),  // on the floor, one hand on the stone (Raphael's pick, 2026-12-25)
         PStep.Music(R.raw.pro_music_cold, 0.3f, 4000),
         PStep.Loop("wind", R.raw.pro_amb_wind, WIND * 0.4f, 3000),
         // Raphael (2026-12-18): a full blackout after the cut, then a slow fade in onto her on the floor.
         PStep.Wait(1200),
         PStep.FadeIn(4500),
-        g("You saw all of that too... didn't you?", "gogo_09"),
-        // Getting up the way someone does after a long dream (Raphael 2026-12-24): crouched, dizzy, a sleepy stretch, then the name.
-        PStep.Stage("gogo_crouch", null),
-        PStep.Sfx(R.raw.kds_cloth, 0.5f),
-        // No line here (Raphael 2026-12-25): the picture already shows her pushing herself up. A held beat instead.
-        PStep.Wait(1800),
+        g("You saw all of that too... didn't you?", "gogo_crouch"),
+        // Getting up the way someone does after a long dream (Raphael 2026-12-24): from the crouch to dizzy, a sleepy stretch, then the name.
+        PStep.Sfx(R.raw.kds_cloth, 0.5f),  // she gets up
         PStep.Stage("gogo_31", null),
         n("She holds her head for a moment and looks like she's waiting for the room to stop spinning."),  // Raphael's wording, 2026-12-25
         PStep.Stage("gogo_stretch", null),
