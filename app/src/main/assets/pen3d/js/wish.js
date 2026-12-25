@@ -1,6 +1,7 @@
 // Wishes: now and then one critter dreams of something and shows it in a bubble, as a picture: a snack, the
 // trampoline, the pond, a pat... Grant three wishes and a present drops into the pen, with a hat inside.
 // Only one wish at a time, no countdown, nothing lost when it goes unanswered.
+import { VIEWER } from './camera.js';
 import * as THREE from 'three';
 import { toonMat, ink } from './look.js';
 import { E, VIEW, toScreen, ppm } from './engine.js';
@@ -54,7 +55,7 @@ export const WISH = {
     if (this.box) return; const p = xz(1.6, 1.9), g = new THREE.Group(), body = new THREE.Mesh(new THREE.BoxGeometry(.9, .7, .9).translate(0, .35, 0), toonMat({ color: '#8f7ff0' })), lid = new THREE.Group(); g.position.set(p.x, 9, p.z);
     lid.add(new THREE.Mesh(new THREE.BoxGeometry(1.02, .2, 1.02), toonMat({ color: '#a597ff' }))); for (const s of [-1, 1]) { const b = new THREE.Mesh(new THREE.TorusGeometry(.17, .065, 8, 18), toonMat({ color: '#ffd873' })); b.position.set(s * .15, .24, -s * .15); b.rotation.y = Math.PI / 4; lid.add(b); } lid.position.y = .76;
     for (const [w, d] of [[.2, .93], [.93, .2]]) g.add(new THREE.Mesh(new THREE.BoxGeometry(w, .7, d).translate(0, .355, 0), toonMat({ color: '#ffd873' }))); for (const [w, d] of [[.2, 1.05], [1.05, .2]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, .22, d), toonMat({ color: '#ffd873' })); lid.add(m); }
-    g.add(body, lid); ink(g); E.scene.add(g); const B = this.box = { g, lid, x: p.x, z: p.z, t: 0, ready: false }; AU.whoosh(.4);
+    g.add(body, lid); ink(g); E.scene.add(g); VIEWER.show(p.x, p.z); const B = this.box = { g, lid, x: p.x, z: p.z, t: 0, ready: false }; AU.whoosh(.4);
     tween(.75, k => { g.position.y = 9 * (1 - k * k); }).then(async () => { FX.dust(p.x, p.z, 12, 0, 1.2); AU.thud(.6); buzz(20); for (const c of CR.list) { const dx = c.x - p.x, dz = c.z - p.z, d = Math.hypot(dx, dz) || 1; if (c.busy || (c.mode !== 'idle' && c.mode !== 'walk')) continue; if (d < 2) c.launch(dx / d * 4.5, 5.5, dz / d * 4.5); else if (d < 5) { c.squash(-5); c.happy = 1.5; } } await tween(.35, k => g.scale.set(1 + .18 * Math.sin(k * Math.PI), 1 - .28 * Math.sin(k * Math.PI), 1 + .18 * Math.sin(k * Math.PI))); B.ready = true; BLOCKS.push(B.block = [p.x, p.z, 1.1]); HOOK.ui.hint('gift'); });
   },
   boxHit(sx, sy) { const B = this.box; if (!B || !B.ready) return false; const [x, y] = toScreen(B.x, .45, B.z); return Math.hypot(sx - x, sy - y) < Math.max(34, ppm() * .8); },
@@ -75,7 +76,7 @@ export const WISH = {
     const w = this.cur, match = HOOK.ring && !HOOK.ring.idle();
     if (!w) { if (!match && !this.box && S.hints.feed && !HOOK.ui.lessonOn() && (this.next -= dt) <= 0) { if (!this.start()) this.next = 2; } }
     else {
-      w.t += dt; const c = w.c, show = !match && c.root.visible; w.el.classList.toggle('hide', !show); if (show) { const [x, y] = toScreen(c.x, c.y + c.size + .12, c.z); w.el.style.transform = `translate(${(x / E.pk).toFixed(1)}px,${(Math.max(y, 62) / E.pk).toFixed(1)}px)`; }
+      w.t += dt; const c = w.c, show = !match && c.root.visible; w.el.classList.toggle('hide', !show); if (show) { const [x0, y] = toScreen(c.x, c.y + c.size + .12, c.z), x = clamp(x0, 34, innerWidth - 34); /* out of sight, it waits at the edge */ w.el.style.transform = `translate(${(x / E.pk).toFixed(1)}px,${(clamp(y, 62, innerHeight - 16) / E.pk).toFixed(1)}px)`; }
       if (w.t > 75 && c.mode !== 'held') this.drop();
     }
     const B = this.box; if (B && B.ready) { B.t += dt; const k = (B.t % 2.2) / 2.2; B.g.rotation.z = k < .25 ? Math.sin(k * 75) * .06 : 0; if (k < .25 && !B.hopped) { B.hopped = 1; } }

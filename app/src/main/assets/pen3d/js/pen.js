@@ -1,5 +1,6 @@
 // What the critters decide to do, and what happens when they hit things: bonks, strikes, splashes,
 // the magic wall, the cannon, the ball, little scuffles in a cloud of dust.
+import { VIEWER } from './camera.js';
 import * as THREE from 'three';
 import { E, VIEW, RIGHT, toScreen } from './engine.js';
 import { TX } from './tex.js';
@@ -139,7 +140,7 @@ export async function fireCannon() {
   for (let i = 0; i < 8; i++) setTimeout(() => FX.p({ x: CANNON.x + rnd(-.1, .1), y: 1.1, z: CANNON.z + .2, vy: 1.5, vx: rnd(-.5, .5), vz: rnd(-.5, .5), add: 1, color: '#ffb04a', size: .12, life: .3 }), i * 90);
   await wait(.8); CANNON.lit = 0; CANNON.load = null;
   const [dx, dz] = cannonDir(), mx = CANNON.x + dx * .8, mz = CANNON.z + dz * .8;
-  c.root.visible = true; c.busy = false; c.x = mx; c.z = mz; c.y = 1.5; c.launch(dx * CANNON_V, 12, dz * CANNON_V, rnd(-1, 1) * 16); c.trail = 1; c.thrown = 1; c.strikeRoot = null; c.chain = 0;
+  c.root.visible = true; c.busy = false; c.x = mx; c.z = mz; c.y = 1.5; c.launch(dx * CANNON_V, 12, dz * CANNON_V, rnd(-1, 1) * 16); c.trail = 1; c.thrown = 1; c.strikeRoot = null; c.chain = 0; VIEWER.follow(c);
   AU.play('kds_blow', 1, .8); AU.play('kds_whoosh_hit', .6, .9); AU.play('kds_roof_collapse', .35, 1.3, 0, .3, 0, .9); CANNON.recoil = 1; FX.shake(.55); buzz(40);
   FX.flare(mx, 1.4, mz, 3.5, '#ffd08a', .35, 1); FX.smoke(mx, 1.2, mz, 14, '#c8c0d0'); FX.burst(mx, 1.3, mz, 24, { add: 1, color: ['#ffb04a', '#ffe27a'], size: [.12, .26], speed: [2, 6], up: [0, 3], drag: 2.5, life: [.3, .6] });
   c.say(pick(['WHEEEEE!', 'AAAAAH!', 'YIPPEEE!', pick(c.word) + '!!!']), 'say big', 1.6);

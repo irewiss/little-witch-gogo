@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { toonMat, ink } from './look.js';
 import { E, CAM, VIEW, RIGHT, AWAY, toScreen } from './engine.js';
+import { VIEWER } from './camera.js';
 import { TX } from './tex.js';
 import { FX } from './fx.js';
 import { AU, buzz } from './audio.js';
@@ -406,7 +407,7 @@ export async function startMatch(a, b) {
   for (const c of CR.list) if (!c.busy && c.root.visible) joinCrowd(c);
   AU.vol('music_witch_lullaby', 0, 1); AU.restart('kds_mus_battle', .32, .8); AU.clap(6);
   FX.banner(title ? '<small>TITLE MATCH</small><b>MOUH-MANIA</b>' : '<small>IT\'S</small><b>MATCH TIME!</b>', 'big', 1.8); HOOK.ui.matchOn(true);
-  tween(.8, k => { W.ringLight = k; M.spots.forEach(s => s.k = k); }); CAM.goal = { x: RX + .1, z: RZ + .1, y: 1.15, h: matchZoom(), k: 2 };
+  tween(.8, k => { W.ringLight = k; M.spots.forEach(s => s.k = k); }); VIEWER.play(RX + .1, RZ + .1, 1.15, matchZoom(), .55);
   await wait(.3);
   // both walk to the outside of their corners at once, then jump in one after the other
   await Promise.all(M.f.map(f => { const c = f.c, [cx, cz] = CORNERS[f.corner], ox = cx + (cx - RX) * .5, oz = cz + (cz - RZ) * .5; if (c.mode === 'fly') return landed(c, 3);
@@ -534,10 +535,10 @@ async function victory(Wf, Lf) {
   FX.hearts((w.x + l.x) / 2, TOP + 1.1, (w.z + l.z) / 2, 6); w.squash(-4); l.squash(-4); AU.play('pro_sfx_glow_tap', .6, 1.2); await wait(1.2);
   // everyone goes back to what they were doing
   M.state = 'outro'; tween(1, k => { W.ringLight = 1 - k; M.spots.forEach(s => s.k = 1 - k); }); AU.vol('kds_mus_battle', 0, 1.2); AU.vol('music_witch_lullaby', .26, 2);
-  releaseCrowd();
+  releaseCrowd(); VIEWER.stop(.6); // back to the view the player had
   const ref = M.ref; M.ref = null; if (ref) { ref.refOn(false); ref.refGoal = null; ref.lookAway = false; ref.orbOn(false); }
   for (const c of ref ? [w, l, ref] : [w, l]) { const a = rnd(TAU), tt = .7, [tx, tz] = outSpot(a); c.launch((tx - c.x) / tt, (0 - c.y + .5 * 22 * tt * tt) / tt, (tz - c.z) / tt, 0); c.busy = false; c.plan = null; c.opp = null; }
-  await wait(1.4); M.f = []; M.state = 'idle'; HOOK.ui.fightHud(null); HOOK.ui.matchOn(false); if (CAM.goal) CAM.goal = null; HOOK.ui.hint('after-match');
+  await wait(1.4); M.f = []; M.state = 'idle'; HOOK.ui.fightHud(null); HOOK.ui.matchOn(false); HOOK.ui.hint('after-match');
 }
 async function beltTo(w, from) {
   const b = new THREE.Mesh(new THREE.PlaneGeometry(1, .25), new THREE.MeshBasicMaterial({ map: TX.belt, transparent: true, alphaTest: .3, toneMapped: false })); b.quaternion.copy(E.cam.quaternion); E.scene.add(b);

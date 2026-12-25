@@ -55,7 +55,7 @@ function makeIcon(id) {
 }
 
 export const FOOD = {
-  live: LIVE,
+  live: LIVE, held: null,
   // toss a snack from the front of the view to a floor point (x, z); onto = a critter that will catch it
   toss(id, x, z, onto = null) {
     const m = model(id); E.scene.add(m); const tt = .6, sx = x + VIEW.x * 5, sz = z + VIEW.z * 5, sy = 4.5;
@@ -134,10 +134,10 @@ export function buildTray() {
   });
   el.addEventListener('pointermove', e => {
     if (!drag || e.pointerId !== drag.pid) return; const d = Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0); if (d > 12) drag.moved = true;
-    if (drag.moved) { ghost.hidden = false; ghost.style.transform = `translate(${e.clientX}px,${e.clientY}px) translate(-50%,-70%) scale(1.25)`; }
+    if (drag.moved) { FOOD.held = FOOD.held || {}; FOOD.held.sx = e.clientX; FOOD.held.sy = e.clientY; ghost.hidden = false; ghost.style.transform = `translate(${e.clientX}px,${e.clientY}px) translate(-50%,-70%) scale(1.25)`; }
   });
   const end = e => {
-    if (!drag || e.pointerId !== drag.pid) return; const d = drag; drag = null; d.b.classList.remove('on'); ghost.hidden = true; $('foodtip').classList.remove('show');
+    if (!drag || e.pointerId !== drag.pid) return; const d = drag; drag = null; FOOD.held = null; d.b.classList.remove('on'); ghost.hidden = true; $('foodtip').classList.remove('show');
     const R = el.getBoundingClientRect(), overTray = d.moved && e.clientY > R.top - 6 && e.clientX > R.left - 6 && e.clientX < R.right + 6; // back in the basket: changed your mind
     if (e.type === 'pointercancel' || overTray) return;
     let x, z, onto = null;
