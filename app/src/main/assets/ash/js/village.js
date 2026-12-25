@@ -2,7 +2,7 @@
 // Everything place-specific lives in this file (plus img/ash.webp and img/clean.webp): to reuse the cleaning in another
 // town, swap the two paintings and this file. game.js only holds the rules and Kamon's story lines.
 // The statue's wheel: where the final wave starts.
-const STATUE = { x: 1054, y: 1306 };
+const STATUE = { x: 1054, y: 1306, tone: 'big' };
 // Where Gogo walks while she follows the beam: spots lower than 'low' pull her down (clamped to top..bottom); the
 // street (x from..to, spots below y) has its own floor line at 'street[3]'; everywhere else she stands on 'front'.
 const WALKF = { low: 1380, top: 1220, bottom: 1575, street: [1380, 2200, 1200, 1330], front: 1530 };
@@ -51,11 +51,12 @@ const LEY = {
   d: { pts: P('1860,1420 1915,1388 1870,1345 1740,1308 1572,1262'), to: 'k3' },
   e: { pts: P('1860,1420 2060,1450 2300,1470 2480,1430 2600,1350 2640,1240 2690,1100 2760,960 2820,860 2800,780 2700,730 2640,690'), to: null }
 };
+// tone: which bowl the beam rings with on this thing ('big' = the deep C bowl; anything else = the E flat bowl).
 const KNOTS = [
   { id: 'k0', x: 1064, y: 1532, s: 118, roots: 2, look: 0 },
   { id: 'k1', x: 418, y: 1512, s: 132, roots: 3, look: 1 },
   { id: 'k2', x: 1862, y: 1424, s: 128, roots: 3, look: 2 },
-  { id: 'k3', x: 1562, y: 1258, s: 190, roots: 4, look: 3, armor: 2 }
+  { id: 'k3', x: 1562, y: 1258, s: 190, roots: 4, look: 3, armor: 2, tone: 'big' }
 ];
 const FINDS = [
   { kind: 'mint', x: 640, y: 1432 }, { kind: 'mint', x: 1652, y: 1392 }, { kind: 'mint', x: 2520, y: 1512 },

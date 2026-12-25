@@ -16,7 +16,7 @@ const Snd = {
       this.lowF = F('lowpass', 420, 1); this.lowG = G(0); NZ().connect(this.lowF); this.lowF.connect(this.lowG); this.lowG.connect(this.out);
       this.humF = F('lowpass', 300, 4); this.humG = G(0); this.h1 = O('sawtooth', 100); this.h2 = O('triangle', 150); this.h1.connect(this.humF); this.h2.connect(this.humF); this.humF.connect(this.humG); this.humG.connect(this.out); this.humG.connect(this.rev);
       this.musF = F('lowpass', 260, .4); this.musG = G(0); this.musF.connect(this.musG); this.musG.connect(this.out); this.windG = G(0); this.windG.connect(this.out); this.birdG = G(0); this.birdG.connect(this.out);
-      for (const [k, to] of [['kamon', this.musF], ['wind', this.windG], ['birds', this.birdG]]) this.load(k).then(b => { if (!b) return; const s = c.createBufferSource(); s.buffer = b; s.loop = true; s.connect(to); s.start(); }); this.beamG = G(0); this.beamG.connect(this.out); const bv = G(.25); this.beamG.connect(bv); bv.connect(this.rev); this.wobG = G(1); this.wobG.connect(this.beamG); this.load('beam_bowl').then(b => { if (!b) return; const s = c.createBufferSource(); s.buffer = b; s.loop = true; s.connect(this.wobG); s.start(); });
+      for (const [k, to] of [['kamon', this.musF], ['wind', this.windG], ['birds', this.birdG]]) this.load(k).then(b => { if (!b) return; const s = c.createBufferSource(); s.buffer = b; s.loop = true; s.connect(to); s.start(); }); this.beamG = G(0); this.beamG.connect(this.out); const bv = G(.25); this.beamG.connect(bv); bv.connect(this.rev); this.wobG = G(1); this.wobG.connect(this.beamG); this.bowlG = {}; for (const [k, v] of [['small', 1], ['big', 0]]) { const g = this.bowlG[k] = G(v); g.connect(this.wobG); this.load(k === 'big' ? 'beam_bowl_c' : 'beam_bowl_eb').then(b => { if (!b) return; const s = c.createBufferSource(); s.buffer = b; s.loop = true; s.connect(g); s.start(); }); }
       for (const k of ['sfx_wake', 'sfx_make', 'sfx_found', 'sfx_spell', 'c_ice', 'c_shatter', 'c_dissipate', 'c_charge', 'c_cast', 'c_elem', 'c_shield_cast']) this.load(k);
       this.mood(0);
     } catch (e) { console.warn(e); this.ctx = null; }
@@ -26,9 +26,11 @@ const Snd = {
   mood(p) { if (!this.ctx) return; const t = this.ctx.currentTime, k = clamp(p); this.musF.frequency.setTargetAtTime(240 * Math.pow(60, k), t, 1.2); this.musG.gain.setTargetAtTime(.16 + .2 * k, t, 1.2); this.windG.gain.setTargetAtTime(.34 * (1 - k * .92), t, 1.5); this.birdG.gain.setTargetAtTime(.32 * smooth(.25, .9, k), t, 1.5); },
   // v = how strong the ray is, c = how much ash it touches, deep = 0..1 deep ash
   ray(v, c, deep, pw) { if (!this.ctx) return; const t = this.ctx.currentTime, T = (p, x, k = .05) => p.setTargetAtTime(x, t, k); T(this.rayG.gain, 0); T(this.tremG.gain, 0); /* no coded tone under the beam (Raphael, 2026-12-25): his flute plays there */ const f = 1 + c * .12 + pw * .0; T(this.o1.frequency, 207.6 * f, .1); T(this.o2.frequency, 311.1 * f, .1); T(this.o3.frequency, 415.3 * f, .1); T(this.trem.frequency, 6 + c * 9); T(this.hissG.gain, v * (.012 + c * .15)); T(this.hissF.frequency, 1700 + c * 2600 - deep * 1100); T(this.lowG.gain, v * deep * c * .3); },
-  // Raphael's Tibetan bowl (2026-12-25; 15-30 s of his recording, tuned down a fifth of a semitone to an exact F, in the
-  // music's key, seamless loop): plays while the beam or a pull is on. wob() is its wobble, sped up from the game.
+  // Raphael's Tibetan bowl (2026-12-25; 15-30 s of his recording, slowed so it lands on notes of the music, seamless loops):
+  // E flat for small things (ash, small crystals, plants, creatures), C for big ones (the gate crystal, the statue), his rule.
+  // bowl() crossfades them in about 0.4 s; wob() is the wobble, sped up from the game.
   beam(v) { if (!this.ctx || !this.beamG) return; this.beamG.gain.setTargetAtTime(v, this.ctx.currentTime, v ? .12 : .25); },
+  bowl(big) { if (!this.ctx || !this.bowlG) return; const t = this.ctx.currentTime; this.bowlG.big.gain.setTargetAtTime(big ? 1 : 0, t, .13); this.bowlG.small.gain.setTargetAtTime(big ? 0 : 1, t, .13); },
   wob(v) { if (this.wobG) this.wobG.gain.setTargetAtTime(v, this.ctx.currentTime, .012); },
   f(i) { return this.scale[((i % 5) + 5) % 5] * Math.pow(2, Math.floor(i / 5) + 1); },
   env(vol, a, d, rev = .4) { const c = this.ctx, g = c.createGain(), t = c.currentTime + this.at; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(vol, .0002), t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); g.connect(this.out); if (rev) { const r = c.createGain(); r.gain.value = rev; g.connect(r); r.connect(this.rev); } return g; },
@@ -45,7 +47,7 @@ const Snd = {
   puff(v = .3) { this.nz('lowpass', 1400, 200, .4, v, .01, .3, .2); },
   glass(v = .3) { this.nz('highpass', 5000, 7000, 1, v * .6, .001, .16, .5); for (let k = 0; k < 5; k++) this.later(k * .035, () => this.osc('sine', rnd(2200, 5200), 0, v * .2, .001, .22, .6)); },
   fizzle(v = .25) { this.osc('sawtooth', 420, 90, v * .4, .01, .35, .2); this.nz('bandpass', 1800, 300, 2, v, .01, .4, .2); },
-  tension(v, base = 0) { if (!this.ctx) return; const t = this.ctx.currentTime, f = this.f(5 + base) * (1 + v * .5); this.h1.frequency.setTargetAtTime(f, t, .04); this.h2.frequency.setTargetAtTime(f * 1.5, t, .04); this.humF.frequency.setTargetAtTime(240 + v * v * 2600, t, .05); this.humG.gain.setTargetAtTime(v <= 0 ? 0 : .03 + v * .08, t, v <= 0 ? .03 : .06); },
+  tension(v, base = 0) { return; if (!this.ctx) return; const t = this.ctx.currentTime, f = this.f(5 + base) * (1 + v * .5); this.h1.frequency.setTargetAtTime(f, t, .04); this.h2.frequency.setTargetAtTime(f * 1.5, t, .04); this.humF.frequency.setTargetAtTime(240 + v * v * 2600, t, .05); this.humG.gain.setTargetAtTime(v <= 0 ? 0 : .03 + v * .08, t, v <= 0 ? .03 : .06); },
   toggle() { this.on = !this.on; if (this.out) this.out.gain.value = this.on ? .85 : 0; return this.on; }
 };
 // In the app, Android's WebView has no vibration: AshActivity gives the page its own (window.GogoHaptic).
