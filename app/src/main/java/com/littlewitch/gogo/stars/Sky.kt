@@ -46,6 +46,9 @@ class SkyStar(
 )
 
 /** A link from star [a] to star [b]; [align] = light that jumped between two aligned stars (no dot used). */
+/** A star with no dots left tries to draw a line (Raphael 2026-12-25). */
+const val NO_ENERGY = "No energy left."
+
 data class SkyLink(val a: Int, val b: Int, val align: Boolean = false)
 
 /**
@@ -264,30 +267,31 @@ class SkyBoard private constructor(
     }
 
     /** Why a link from [a] to [b] isn't allowed, in the player's words. Empty when it is allowed. */
+    // NO_ENERGY means the fault is the sending star (it has no dots left): the screen shakes that one.
     fun reason(a: Int, b: Int): String {
         if (b !in 0 until n) return ""
         val sb = sky.stars[b]
         if (a !in 0 until n || !lit(a)) return when {
-            sky.isCrystal(b) -> "**Red crystal** takes no link. Light every star **tied to it** to break it."
+            sky.isCrystal(b) -> "You can't draw a line to the **red crystal**. Light the stars on its **red dashed lines** to break it."
             else -> "Start from a **lit** star."
         }
         val sa = sky.stars[a]
         val h = head()
         return when {
-            h >= 0 && a != h -> "One stroke: go on from the **comet**."
-            eclipsed(a) -> "The **planet** hides this star. It moves after every link."
-            sa.cap == 0 -> "This star has **no dots**, so it can't send links."
-            sent[a] >= sa.cap -> "This star has **no dots** left to send."
+            h >= 0 && a != h -> "Keep going from the **comet**."
+            eclipsed(a) -> "The **planet** hides this star. It moves after every line."
+            sa.cap == 0 -> NO_ENERGY
+            sent[a] >= sa.cap -> NO_ENERGY
             lit(b) -> "That star is **already lit**."
-            sky.isCrystal(b) -> "**Red crystal** takes no link. Light every star **tied to it** to break it."
+            sky.isCrystal(b) -> "You can't draw a line to the **red crystal**. Light the stars on its **red dashed lines** to break it."
             hidden(b) -> "Light a star **next to the cloud** first."
-            eclipsed(b) -> "The **planet** is in front of that star. It moves after every link."
-            linked(a, b) -> "These two stars are **already linked**."
-            sb.col == SkyCol.E && sa.col != SkyCol.G && sa.col != SkyCol.B -> "An **emerald** star needs one **gold** link and one **blue** link."
-            sb.col == SkyCol.E -> "This **emerald** star already has its ${if (sa.col == SkyCol.G) "**gold**" else "**blue**"} link."
-            !colourOk(a, b) -> "**Gold** and **blue** can't link. Pass through a **white** star."
+            eclipsed(b) -> "The **planet** is in front of that star. It moves after every line."
+            linked(a, b) -> "These two stars are **already joined**."
+            sb.col == SkyCol.E && sa.col != SkyCol.G && sa.col != SkyCol.B -> "An **emerald** needs one line from **gold** and one from **blue**."
+            sb.col == SkyCol.E -> "This **emerald** already has its line from ${if (sa.col == SkyCol.G) "**gold**" else "**blue**"}."
+            !colourOk(a, b) -> "**Gold** and **blue** can't be joined. Go through a **white** star."
             sky.comet && sky.dist(a, b) > sky.reach -> "Too far: the comet reaches only stars **inside its ring**."
-            !awake(b) -> "That star is **dim** right now. It brightens after your next link."
+            !awake(b) -> "That star is **dim** right now. It brightens after the next line."
             !orderOk(b) -> "Greek order: light **${nextGreek()}** first."
             else -> ""
         }
