@@ -178,9 +178,10 @@ object PrologueScript {
         PStep.Mark("Cold open"),
         // ---------------- P0 Cold open (Raphael's 4 lines). Music: Intro First Encounter.
         PStep.Bg("black", fadeMs = 0),
-        // Raphael's remastered "First Encounter (Polished)", played once (49 s, silent ending). The four lines take about half of it;
-        // the glitch build-up after them cuts the music anyway. The old track pro_music_cold stays for the later scenes.
-        PStep.Music(R.raw.kds_mus_files, 0.6f, 2500, loop = false),
+        // Raphael's remastered "First Encounter (Polished)". It loops for as long as the player stays on a line (Raphael,
+        // 2026-12-25: the music must never stop here): before its fade-out it crossfades back to an earlier spot (see ProAudio's
+        // seams). The glitch build-up after the four lines cuts it. The old track pro_music_cold stays for the later scenes.
+        PStep.Music(R.raw.kds_mus_files, 0.6f, 2500),
         PStep.Card("Prologue"),
         PStep.Bg("close_19", fadeMs = 1600),
         PStep.Wait(900),

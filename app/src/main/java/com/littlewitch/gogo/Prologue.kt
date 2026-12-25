@@ -227,7 +227,25 @@ private fun blinkClosed(now: Long, seed: Int): Boolean {
  * Short effects go through a SoundPool.
  */
 private class ProAudio(private val ctx: Context, private val scope: CoroutineScope) {
-    private class Track(val res: Int, val mp: MediaPlayer) { var vol = 0f; var job: Job? = null }
+    /** [old] is the player that fades out while [mp] fades in at a [Seam] ([mix] 0 to 1). */
+    private class Track(val res: Int, var mp: MediaPlayer) {
+        var vol = 0f; var job: Job? = null
+        var seamJob: Job? = null; var old: MediaPlayer? = null; var mix = 1f
+    }
+
+    /**
+     * Songs that fade out at their end, so a plain loop would dip into silence and start over. A looping one plays on to
+     * [jumpMs], then crossfades over [xfMs] to [toMs], an earlier spot where the same music plays (found by comparing the
+     * song with itself), so it never stops while the player stays on a line. Raphael's files are not changed.
+     */
+    private class Seam(val jumpMs: Int, val toMs: Int, val xfMs: Int = 1200)
+    private val seams = mapOf(
+        R.raw.kds_mus_files to Seam(42000, 17130),      // "First Encounter (Polished)", 49.5 s, fades out from 44.5 s
+        R.raw.pro_music_letter to Seam(34000, 14750),   // 45.8 s, fades out from 42 s
+        R.raw.pro_music_kamon to Seam(114400, 900),     // 120.3 s, fades out from 117.5 s
+        R.raw.kds_mus_piano to Seam(153400, 12900),     // 167.2 s, fades out from 163.5 s
+        R.raw.kds_mus_battle to Seam(225400, 101450, 900), // 248.3 s, fades out from 244.5 s
+    )
     private val tracks = HashMap<String, Track>()
     private val all = ArrayList<MediaPlayer>()
     private var paused = false
@@ -242,7 +260,16 @@ private class ProAudio(private val ctx: Context, private val scope: CoroutineSco
     private val keyOf = HashMap<Track, String>()
 
     /** Re-applies the master volumes to everything playing (a settings slider moved). */
-    fun refresh() { tracks.forEach { (key, t) -> runCatching { t.mp.setVolume(t.vol * k(key), t.vol * k(key)) } } }
+    fun refresh() { tracks.values.forEach { apply(it) } }
+
+    /** Puts a track's volume on its player(s): during a seam, an equal-power crossfade between the old and the new one. */
+    private fun apply(t: Track) {
+        val v = t.vol * k(keyOf[t] ?: "")
+        val old = t.old
+        if (old == null) { runCatching { t.mp.setVolume(v, v) }; return }
+        val a = v * sin(t.mix * PI / 2).toFloat(); val b = v * sin((1 - t.mix) * PI / 2).toFloat()
+        runCatching { t.mp.setVolume(a, a) }; runCatching { old.setVolume(b, b) }
+    }
 
     init {
         listOf(R.raw.pro_sfx_stairs, R.raw.pro_sfx_door, R.raw.pro_sfx_shutter, R.raw.pro_sfx_paper_grab,
@@ -275,7 +302,48 @@ private class ProAudio(private val ctx: Context, private val scope: CoroutineSco
         tracks[key] = nt
         keyOf[nt] = key
         if (!loop) mp.setOnCompletionListener { if (tracks[key] === nt) tracks.remove(key); release(mp) }
+        if (loop) seams[res]?.let { seam(nt, it) }
         ramp(nt, vol, fadeMs)
+    }
+
+    /** Keeps a [Seam] song going: each time it reaches the seam, a fresh player, ready at the earlier spot, takes over. */
+    private fun seam(t: Track, s: Seam) {
+        t.seamJob = scope.launch {
+            while (true) {
+                val next = runCatching { MediaPlayer.create(ctx, t.res) }.getOrNull() ?: return@launch
+                all += next
+                var taken = false
+                try {
+                    next.isLooping = true
+                    next.setVolume(0f, 0f)
+                    runCatching { next.seekTo((s.toMs - s.xfMs / 2).toLong(), MediaPlayer.SEEK_CLOSEST) }
+                    val at = s.jumpMs - s.xfMs / 2
+                    while (true) {
+                        val pos = runCatching { t.mp.currentPosition }.getOrDefault(0)
+                        if (!paused && pos >= at) break
+                        delay(if (pos < at - 2000) 250L else 10L)
+                    }
+                    val old = t.mp
+                    t.old = old; t.mp = next; t.mix = 0f; taken = true
+                    runCatching { next.start() }
+                    apply(t)
+                    val steps = max(1, s.xfMs / 20)
+                    var i = 0
+                    while (i < steps) { delay(20); if (paused) continue; i++; t.mix = i.toFloat() / steps; apply(t) }
+                    t.old = null; t.mix = 1f
+                    release(old)
+                    apply(t)
+                } finally {
+                    if (!taken) release(next)
+                }
+            }
+        }
+    }
+
+    /** Stops a track's seam and lets go of the player it was fading out. */
+    private fun endSeam(t: Track) {
+        t.seamJob?.cancel(); t.seamJob = null
+        t.old?.let { release(it) }; t.old = null; t.mix = 1f
     }
 
     /** A long one-shot sound on its own key. */
@@ -288,8 +356,7 @@ private class ProAudio(private val ctx: Context, private val scope: CoroutineSco
     fun now(key: String, vol: Float) {
         val t = tracks[key] ?: return
         t.job?.cancel(); t.vol = vol
-        val kk = k(key)
-        runCatching { t.mp.setVolume(vol * kk, vol * kk) }
+        apply(t)
     }
 
     /** Turns a key down or back up for a moment, without restarting it (the grey flash). */
@@ -303,10 +370,9 @@ private class ProAudio(private val ctx: Context, private val scope: CoroutineSco
             for (i in 1..steps) {
                 delay(30)
                 t.vol = from + (to - from) * i / steps
-                val kk = k(keyOf[t] ?: "")
-                runCatching { t.mp.setVolume(t.vol * kk, t.vol * kk) }
+                apply(t)
             }
-            if (release) { release(t.mp); keyOf.remove(t) }
+            if (release) { endSeam(t); release(t.mp); keyOf.remove(t) }
         }
     }
 
@@ -315,13 +381,14 @@ private class ProAudio(private val ctx: Context, private val scope: CoroutineSco
     /** Everything stops at once (the cut to black). */
     fun silence() {
         tracks.values.forEach { it.job?.cancel() }
+        keyOf.keys.toList().forEach { endSeam(it) }
         tracks.clear()
         all.toList().forEach { release(it) }
         pool.autoPause()
     }
 
     fun pause() { paused = true; all.forEach { runCatching { if (it.isPlaying) it.pause() } }; pool.autoPause() }
-    fun resume() { paused = false; tracks.values.forEach { runCatching { it.mp.start() } }; pool.autoResume() }
+    fun resume() { paused = false; tracks.values.forEach { t -> runCatching { t.mp.start() }; t.old?.let { o -> runCatching { o.start() } } }; pool.autoResume() }
 
     fun release() { silence(); pool.release() }
 }
