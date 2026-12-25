@@ -394,6 +394,8 @@ object PrologueScript {
             "Where are we?")),
         g("Don't worry, you're safe. It's what we call a memorillusion. To put it simply, you were looking at my memories.", "gogo_12"),
         g("What you saw happened a long time ago... I don't remember exactly when. I've lost count of the days.", "gogo_30"),
+        // Raphael's draft line 2, lost in the PR 110 rewrite: the "danger" answers react to it (restored 2026-12-25).
+        g("And like I said, these memorillusions are a side effect of the Red Crystal.", "gogo_30"),
         PStep.Choice("danger", listOf("Are we in danger?", "\"Red Crystal\" does sound like a bad thing. Should we run?")),
         g("It can't really hurt me, but we have to make sure you never come into contact with it!", "gogo_27"),
         g("I'm immune... sort of. When I'm really tired, the curse of the Red Crystal still pulls me into these strange dreams.", "gogo_12"),
