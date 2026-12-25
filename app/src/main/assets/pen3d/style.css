@@ -166,10 +166,10 @@ body.cine #fight,body.cine #hud,body.cine #finbtn{opacity:0}
 
 /* panels */
 .panel{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:#0a0612aa;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
-.win{width:min(860px,100%);max-height:100%;display:flex;flex-direction:column;border-radius:18px;background:linear-gradient(#2c1a3b,#1a1024);box-shadow:0 0 0 2px #d9a64a,0 20px 50px #000c;overflow:hidden}
-.win.small{width:min(460px,100%)}
-.win header{display:flex;align-items:center;padding:10px 12px 6px 18px}
-.win h2{font-size:26px}
+.sheet{width:min(860px,100%);max-height:100%;display:flex;flex-direction:column;border-radius:18px;background:linear-gradient(#2c1a3b,#1a1024);box-shadow:0 0 0 2px #d9a64a,0 20px 50px #000c;overflow:hidden}
+.sheet.small{width:min(460px,100%)}
+.sheet header{display:flex;align-items:center;padding:10px 12px 6px 18px}
+.sheet h2{font-size:26px}
 .x{margin-left:auto;width:40px;height:40px;border-radius:50%;font:700 26px/1 Corm,serif;color:var(--gold);background:#ffffff10}
 #rlist{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;padding:6px 14px 10px}
 .rc{position:relative;display:grid;justify-items:center;gap:1px;padding:8px 6px;border-radius:12px;background:#ffffff0c;box-shadow:inset 0 0 0 1px #d9a64a44;text-align:center}
@@ -183,7 +183,7 @@ body.cine #fight,body.cine #hud,body.cine #finbtn{opacity:0}
 .rc .belt{position:absolute;top:6px;right:6px;font-size:10px;padding:2px 6px;border-radius:8px;background:#e6b64a;color:#4a2a12}
 .rc.sel{box-shadow:inset 0 0 0 2.5px var(--pink),0 0 14px #ff6fa866}
 .rc.sel.s1{box-shadow:inset 0 0 0 2.5px var(--blue),0 0 14px #5f8fff66}
-.win footer{display:flex;align-items:center;gap:8px;padding:8px 14px 12px;border-top:1px solid #d9a64a33}
+.sheet footer{display:flex;align-items:center;gap:8px;padding:8px 14px 12px;border-top:1px solid #d9a64a33}
 #rsel{flex:1;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--dim)}
 #rsel .slot{display:flex;align-items:center;gap:4px;padding:3px 8px;border-radius:10px;background:#ffffff0c}
 #rsel .slot.s0{box-shadow:inset 0 0 0 1.5px var(--pink)}#rsel .slot.s1{box-shadow:inset 0 0 0 1.5px var(--blue)}
@@ -224,15 +224,69 @@ body.cine #fight,body.cine #hud,body.cine #finbtn{opacity:0}
 @keyframes mashhit{50%{transform:scale(1.12)}}
 
 /* Short screens: buttons, windows, bubbles and banners shrink by --k (engine.js: 1 on a tablet, .6 in the Claude app on a phone) */
-#hud,#tray,#bellbtn,#finbtn,#lesson,#info,#fight,#mash,#pops,.banner,.panel .win{zoom:var(--k,1)}
+#hud,#tray,#bellbtn,#fight{zoom:max(var(--k,1),.76)}
+#finbtn,#mash,#info,.banner{zoom:max(var(--k,1),.7)}
+#lesson{zoom:max(var(--k,1),.76)}
+#foodtip,#pops,.panel .sheet{zoom:var(--pk,1)}
 @media (max-height:440px){#plaque{display:none}}
 /* Wide screens: the pen is a diamond in the middle, so everything goes into the four free corners.
    Top left: lessons. Bottom left: snacks (4 by 2). Top right: tools, then a critter's card. Bottom right: the bell. */
 body.wide #tray{left:max(10px,env(safe-area-inset-left));transform:none;display:grid;grid-template-columns:repeat(4,58px);max-width:none;overflow:visible}
 body.wide.match #tray{transform:translateY(130%)}
-body.wide #lesson{left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));transform:none;max-width:270px;text-align:left}
+body.wide #lesson{left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));transform:none;max-width:262px;text-align:left}
 body.wide.match #lesson{top:auto;bottom:max(12px,env(safe-area-inset-bottom))}
-@media (min-height:441px){body.wide #lesson{top:max(68px,calc(env(safe-area-inset-top) + 62px))}}
 body.wide #info{left:auto;right:max(12px,env(safe-area-inset-right));top:max(66px,calc(env(safe-area-inset-top) + 60px))}
 body.wide #lesson{transform-origin:0 0;animation:popw .35s cubic-bezier(.2,1.6,.4,1)}
 @keyframes popw{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
+
+/* Phones: pictures only in the snack basket (the name and effect show while a finger is on one) */
+body.small .food span{display:none}
+body.small .food{width:48px;padding:2px 0}
+body.small .food img{width:42px;height:42px}
+body.small.wide #tray{grid-template-columns:repeat(4,48px);gap:2px;padding:4px 6px}
+body.wide #foodtip{left:max(12px,env(safe-area-inset-left));bottom:calc(max(8px,env(safe-area-inset-bottom)) + 108px);transform:translateY(8px)}
+body.wide #foodtip.show{transform:none}
+/* During a match every title sits low, over the crowd, so the fighters stay in view */
+body.match #banners{place-items:end center;padding-bottom:max(3vh,8px)}
+body.match .banner.intro{align-self:end;margin-bottom:0}
+body.match .banner b{font-size:clamp(30px,6.4vw,64px)}
+body.match .banner.fin b{font-size:clamp(34px,7vw,76px)}
+body.match .banner.count{align-self:center;justify-self:end;margin-right:7vw}
+body.match .banner.count b{font-size:clamp(70px,12vw,120px)}
+.banner small,.banner i{text-shadow:1.5px 0.0px 0 #3a1030,-1.5px 0.0px 0 #3a1030,0.0px 1.5px 0 #3a1030,0.0px -1.5px 0 #3a1030,1.0px 1.0px 0 #3a1030,-1.0px 1.0px 0 #3a1030,1.0px -1.0px 0 #3a1030,-1.0px -1.0px 0 #3a1030!important}
+.banner b,.banner.intro b,.banner.fin b,.banner.lvl b{text-shadow:2.2px 0.0px 0 #5a1a3a,-2.2px 0.0px 0 #5a1a3a,0.0px 2.2px 0 #5a1a3a,0.0px -2.2px 0 #5a1a3a,1.5px 1.5px 0 #5a1a3a,-1.5px 1.5px 0 #5a1a3a,1.5px -1.5px 0 #5a1a3a,-1.5px -1.5px 0 #5a1a3a,0 5px 0 #3a1030,0 0 26px #ff6fa8}
+.banner i{color:#fff}
+/* the two fighters sit in the top corners; the far corner of the ring shows between them */
+body.wide.match #hud{opacity:0;pointer-events:none}
+body.wide.match #tools{pointer-events:none}
+body.wide #fight{left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));max-width:none;justify-content:space-between}
+body.wide #fight .side{flex:0 1 270px}
+body.wide #fight .vs{display:none}
+
+/* wishes: a picture in a round bubble over one critter, and the counter that leads to a present */
+.wish{position:absolute;left:0;top:0;width:0;height:0;transition:opacity .25s}
+.wish img{position:absolute;left:-27px;bottom:12px;width:54px;height:54px;box-sizing:border-box;border-radius:50%;object-fit:cover;background:#fff8ec;border:3.5px solid #5a1a3a;box-shadow:0 0 0 3px #fff8ec,0 4px 0 2px #0003;animation:wishin .4s cubic-bezier(.2,1.8,.4,1),wishbob 2.4s ease-in-out .4s infinite}
+.wish img.cut{object-fit:contain;padding:6px}
+.wish::after{content:'';position:absolute;left:-6px;bottom:-2px;width:10px;height:10px;border-radius:50%;background:#fff8ec;box-shadow:0 0 0 2.5px #5a1a3a}
+.wish.hide{opacity:0}
+.wish.out{opacity:0;transition:opacity .3s}
+@keyframes wishin{from{transform:scale(0)}}
+@keyframes wishbob{50%{transform:translateY(-4px)}}
+.flyheart{position:fixed;left:-17px;top:-17px;width:34px;height:34px;z-index:8;pointer-events:none}
+#wishes{position:fixed;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:5;display:flex;align-items:center;gap:5px;padding:6px 10px;border-radius:20px;background:linear-gradient(#2c1a3bdd,#1a1024dd);box-shadow:0 0 0 1.5px #d9a64a88,0 4px 12px #0006;zoom:var(--pk,1);pointer-events:none;transition:opacity .3s}
+#wishes i{width:22px;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 55C6 38 6 13 20 11c7-1 10 4 12 8 2-4 5-9 12-8 14 2 14 27-12 44z' fill='%23ff6f9f' stroke='%235a1a3a' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;filter:grayscale(1) brightness(.75);opacity:.55}
+#wishes i.on{filter:none;opacity:1}
+#wishes i.pop{animation:heartpop .5s cubic-bezier(.2,1.8,.4,1)}
+#wishes b{width:28px;height:28px;margin-left:4px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg stroke='%232b1426' stroke-width='4' stroke-linejoin='round'%3E%3Cpath d='M12 32h40v24H12z' fill='%238f7ff0'/%3E%3Cpath d='M8 22h48v12H8z' fill='%23a597ff'/%3E%3Cpath d='M27 22h10v34H27z' fill='%23ffd873'/%3E%3Cpath d='M32 22C14 22 14 6 24 8c6 1 8 8 8 14 0-6 2-13 8-14 10-2 10 14-8 14z' fill='%23ffd873'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;opacity:.75}
+#wishes b.full{opacity:1;animation:wishbob .7s ease-in-out infinite}
+@keyframes heartpop{0%{transform:scale(2.2)}}
+body.match #wishes{opacity:0}
+#plaque{display:none}
+body.wide #lesson{top:max(58px,calc(env(safe-area-inset-top) + 50px))}
+#lesson{pointer-events:none}
+.rc img.hat{position:absolute;left:6px;top:4px;width:30px;height:30px}
+.banner.hat{align-self:end;margin-bottom:4vh}
+.wish{z-index:3}
+.timing span,.timing.dodge span{font:800 25px/1 Nun,Nunito,sans-serif;color:#fff0b8;text-shadow:2.2px 0.0px 0 #3a1030,-2.2px 0.0px 0 #3a1030,0.0px 2.2px 0 #3a1030,0.0px -2.2px 0 #3a1030,1.5px 1.5px 0 #3a1030,-1.5px 1.5px 0 #3a1030,1.5px -1.5px 0 #3a1030,-1.5px -1.5px 0 #3a1030}
+.timing.dodge span{color:#c8efff}
+.pop:not(.say){-webkit-text-stroke:0;text-shadow:1.6px 0.0px 0 #5a1a3a,-1.6px 0.0px 0 #5a1a3a,0.0px 1.6px 0 #5a1a3a,0.0px -1.6px 0 #5a1a3a,1.1px 1.1px 0 #5a1a3a,-1.1px 1.1px 0 #5a1a3a,1.1px -1.1px 0 #5a1a3a,-1.1px -1.1px 0 #5a1a3a,0 3px 0 #3a1030}

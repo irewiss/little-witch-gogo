@@ -1,13 +1,14 @@
 // Snacks: drag one from the basket into the pen (or tap it). Critters race for it, catch it in the air,
 // and each snack does something silly. The food in the chest refills itself, so there is no counting.
 import * as THREE from 'three';
+import { toonMat, ink } from './look.js';
 import { E, VIEW, RIGHT, screenToFloor, toScreen, ppm } from './engine.js';
 import { TX } from './tex.js';
 import { FX } from './fx.js';
 import { AU, buzz } from './audio.js';
 import { CR } from './critters.js';
 import { HOOK } from './pen.js';
-import { groundAt, freeSpot, PEN, tex, W } from './world.js';
+import { groundAt, freeSpot, clampPen, tex, W } from './world.js';
 import { rec, saveSoon } from './state.js';
 import { clamp, rnd, pick, chance, TAU, $, CLOCK } from './util.js';
 
@@ -24,31 +25,33 @@ const G = 22, LIVE = [];
 const loaded = {};
 export function model(id) {
   if (id === 'cake') {
-    const g = new THREE.Group(), cream = new THREE.MeshStandardMaterial({ color: '#fff3e6', roughness: .6 }), pink = new THREE.MeshStandardMaterial({ color: '#ff8fbf', roughness: .5 }), choc = new THREE.MeshStandardMaterial({ color: '#7a4a2a', roughness: .7 });
+    const g = new THREE.Group(), cream = toonMat({ color: '#fff3e6', roughness: .6 }), pink = toonMat({ color: '#ff8fbf', roughness: .5 }), choc = toonMat({ color: '#7a4a2a', roughness: .7 });
     const a = new THREE.Mesh(new THREE.CylinderGeometry(.62, .66, .34, 28), choc); a.position.y = .17; const b = new THREE.Mesh(new THREE.CylinderGeometry(.64, .64, .08, 28), cream); b.position.y = .37;
     const c = new THREE.Mesh(new THREE.CylinderGeometry(.44, .48, .3, 28), pink); c.position.y = .56; const d = new THREE.Mesh(new THREE.CylinderGeometry(.46, .46, .06, 28), cream); d.position.y = .73;
-    for (let i = 0; i < 8; i++) { const ch = new THREE.Mesh(new THREE.SphereGeometry(.07, 10, 8), new THREE.MeshStandardMaterial({ color: '#e8243c', roughness: .3 })); const an = i / 8 * TAU; ch.position.set(Math.cos(an) * .36, .8, Math.sin(an) * .36); g.add(ch); }
-    const cd = new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, .26), new THREE.MeshStandardMaterial({ color: '#7fd6f2' })); cd.position.y = .9; const fl = new THREE.Mesh(new THREE.SphereGeometry(.06, 8, 8).scale(1, 1.6, 1), new THREE.MeshBasicMaterial({ color: '#ffd46a', toneMapped: false })); fl.position.y = 1.08; g.add(a, b, c, d, cd, fl);
-    g.traverse(m => m.castShadow = true); return g;
+    for (let i = 0; i < 8; i++) { const ch = new THREE.Mesh(new THREE.SphereGeometry(.07, 10, 8), toonMat({ color: '#e8243c', roughness: .3 })); const an = i / 8 * TAU; ch.position.set(Math.cos(an) * .36, .8, Math.sin(an) * .36); g.add(ch); }
+    const cd = new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, .26), toonMat({ color: '#7fd6f2' })); cd.position.y = .9; const fl = new THREE.Mesh(new THREE.SphereGeometry(.06, 8, 8).scale(1, 1.6, 1), new THREE.MeshBasicMaterial({ color: '#ffd46a', toneMapped: false })); fl.position.y = 1.08; g.add(a, b, c, d, cd, fl);
+    return ink(g, .03);
   }
   if (id === 'shake') {
-    const g = new THREE.Group(), glass = new THREE.MeshStandardMaterial({ color: '#d8f0ff', transparent: true, opacity: .55, roughness: .1 }), milk = new THREE.MeshStandardMaterial({ color: '#ff9a4a', roughness: .4, emissive: '#5a2000' });
+    const g = new THREE.Group(), glass = toonMat({ color: '#d8f0ff', transparent: true, opacity: .55, roughness: .1 }), milk = toonMat({ color: '#ff9a4a', roughness: .4, emissive: '#5a2000' });
     const cup = new THREE.Mesh(new THREE.CylinderGeometry(.22, .17, .55, 20, 1, true), glass); cup.position.y = .28; const m = new THREE.Mesh(new THREE.CylinderGeometry(.2, .16, .46, 20), milk); m.position.y = .24;
-    const top = new THREE.Mesh(new THREE.SphereGeometry(.21, 16, 10, 0, TAU, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#fff6ea' })); top.position.y = .55;
-    const straw = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, .5), new THREE.MeshStandardMaterial({ color: '#ff4f9a' })); straw.position.set(.07, .75, 0); straw.rotation.z = -.3;
-    const band = new THREE.Mesh(new THREE.TorusGeometry(.2, .03, 6, 20), new THREE.MeshStandardMaterial({ color: '#ffd34a', metalness: .7, roughness: .3 })); band.rotation.x = Math.PI / 2; band.position.y = .3; g.add(cup, m, top, straw, band); g.traverse(x => x.castShadow = true); return g;
+    const top = new THREE.Mesh(new THREE.SphereGeometry(.21, 16, 10, 0, TAU, 0, Math.PI / 2), toonMat({ color: '#fff6ea' })); top.position.y = .55;
+    const straw = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, .5), toonMat({ color: '#ff4f9a' })); straw.position.set(.07, .75, 0); straw.rotation.z = -.3;
+    const band = new THREE.Mesh(new THREE.TorusGeometry(.2, .03, 6, 20), toonMat({ color: '#ffd34a', metalness: .7, roughness: .3 })); band.rotation.x = Math.PI / 2; band.position.y = .3; g.add(cup, m, top, straw, band); return ink(g, .03);
   }
   const f = FOODS.find(f => f.id === id), t = loaded[id] || (loaded[id] = tex(f.img)); const geo = new THREE.PlaneGeometry(.62, .62); geo.translate(0, .31, 0);
-  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: .35, toneMapped: false, color: '#e6e8ff' })); m.quaternion.copy(E.cam.quaternion); return m;
+  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: .35, toneMapped: false })); m.quaternion.copy(E.cam.quaternion); return m;
 }
 // pictures for the basket buttons of the two foods drawn in 3D
-export function iconFor(id) {
+const icons = {};
+export function iconFor(id) { return icons[id] || (icons[id] = makeIcon(id)); }
+function makeIcon(id) {
   const f = FOODS.find(f => f.id === id); if (f.img) return f.img;
   const S = 160, sc = new THREE.Scene(), cam = new THREE.OrthographicCamera(-.85, .85, .85, -.85, .1, 20); cam.position.copy(VIEW).multiplyScalar(8); cam.lookAt(0, .5, 0);
-  sc.add(new THREE.HemisphereLight('#ffffff', '#806080', 2.2)); const dl = new THREE.DirectionalLight('#ffffff', 2); dl.position.set(3, 6, 2); sc.add(dl); const m = model(id); if (id === 'shake') m.scale.setScalar(1.3); sc.add(m);
+  sc.add(new THREE.HemisphereLight('#ffffff', '#c8b8e0', 1.5)); const dl = new THREE.DirectionalLight('#ffffff', 1.75); dl.position.set(3, 6, 2); sc.add(dl); const m = model(id); if (id === 'shake') m.scale.setScalar(1.3); sc.add(m);
   const rt = new THREE.WebGLRenderTarget(S, S, { colorSpace: THREE.SRGBColorSpace }); const R = E.r, old = R.getClearAlpha(); R.setClearColor(0x000000, 0); R.setRenderTarget(rt); R.clear(); R.render(sc, cam); R.setRenderTarget(null); R.setClearAlpha(old);
   const px = new Uint8Array(S * S * 4); R.readRenderTargetPixels(rt, 0, 0, S, S, px); const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), im = g.createImageData(S, S);
-  for (let y = 0; y < S; y++) im.data.set(px.subarray((S - 1 - y) * S * 4, (S - y) * S * 4), y * S * 4); g.putImageData(im, 0, 0); rt.dispose(); return c.toDataURL();
+  for (let y = 0; y < S; y++) im.data.set(px.subarray((S - 1 - y) * S * 4, (S - y) * S * 4), y * S * 4); for (let i = 0; i < im.data.length; i += 4) for (let k = 0; k < 3; k++) im.data[i + k] = 255 * Math.pow(im.data[i + k] / 255, 1 / 2.2); g.putImageData(im, 0, 0); rt.dispose(); return c.toDataURL();
 }
 
 export const FOOD = {
@@ -57,6 +60,8 @@ export const FOOD = {
   toss(id, x, z, onto = null) {
     const m = model(id); E.scene.add(m); const tt = .6, sx = x + VIEW.x * 5, sz = z + VIEW.z * 5, sy = 4.5;
     const f = { id, m, x: sx, y: sy, z: sz, vx: (x - sx) / tt, vz: (z - sz) / tt, vy: (0 - sy + .5 * G * tt * tt) / tt, st: 'fly', bites: id === 'cake' ? 6 : 1, eaters: [], t: 0, onto, big: id === 'cake' };
+    // a critter that wished for this snack gets it: its neighbours keep their paws off
+    const w = HOOK.wish && HOOK.wish.cur; if (w && w.what === id && Math.hypot(w.c.x - x, w.c.z - z) < 3.2) f.onto = f.own = w.c;
     LIVE.push(f); AU.whoosh(.35); return f;
   },
   // a snack that flies out of something (the piñata) and lands where it lands
@@ -68,8 +73,8 @@ export const FOOD = {
         f.vy -= G * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.z += f.vz * dt; f.m.rotation.z = f.big || f.id === 'shake' ? 0 : f.t * 8;
         if (f.id !== 'cake' && f.id !== 'shake') { f.m.quaternion.copy(E.cam.quaternion); f.m.rotateZ(f.t * 9); }
         // a critter under it jumps and catches it
-        if (!f.big && f.vy < 0) for (const c of CR.list) { if (c.busy || !c.root.visible || c.mode === 'held' || c.mode === 'fly' || c.mode === 'sleep') continue;
-          if ((f.onto === c || Math.hypot(c.x - f.x, c.z - f.z) < .75) && f.y < c.y + c.size + 1.1 && f.y > c.y + c.size * .3) { this.caught(f, c); break; } }
+        if (!f.big && f.vy < 0) for (const c of CR.list) { if ((f.own && c !== f.own) || c.busy || !c.root.visible || c.mode === 'held' || c.mode === 'fly' || c.mode === 'sleep') continue;
+          if (((f.onto === c && !f.own) || Math.hypot(c.x - f.x, c.z - f.z) < .75) && f.y < c.y + c.size + 1.1 && f.y > c.y + c.size * .3) { this.caught(f, c); break; } }
         if (f.st === 'fly') { const [gy] = groundAt(f.x, f.z); if (f.y <= gy) { f.y = gy; f.st = 'ground'; AU.thud(.25); FX.dust(f.x, f.z, 4, gy, .6); f.m.quaternion.copy(E.cam.quaternion); if (f.id === 'cake' || f.id === 'shake') f.m.rotation.set(0, 0, 0); this.call(f); } }
       } else if (f.st === 'ground') { if (f.t > 25 && !f.eaters.length) { f.st = 'gone'; } }
       if (f.st === 'gone') { E.scene.remove(f.m); LIVE.splice(i, 1); continue; }
@@ -78,7 +83,10 @@ export const FOOD = {
   },
   // critters nearby notice it and race over
   call(f) {
-    const max = f.big ? 7 : 3; const cand = CR.list.filter(c => !c.busy && c.root.visible && (c.mode === 'idle' || c.mode === 'walk' || c.mode === 'dance' || c.mode === 'sit') && Math.hypot(c.x - f.x, c.z - f.z) < (f.big ? 14 : 8))
+    const max = f.big ? 7 : 3, own = f.own && f.own.wish === f.id && !f.own.busy && f.own.mode !== 'held' && f.own.mode !== 'fly' ? f.own : null;
+    if (!own && f.own && f.own.wish === f.id && (f.tries = (f.tries || 0) + 1) < 9) { setTimeout(() => f.st === 'ground' && this.call(f), 700); return; } // the one that wished for it has its paws full: keep it warm
+    if (own && (f.tries = (f.tries || 0) + 1) < 9) setTimeout(() => f.st === 'ground' && !f.eaters.length && this.call(f), 3000); // called again if something got in its way
+    const cand = own ? [own] : CR.list.filter(c => !c.busy && c.root.visible && (c.mode === 'idle' || c.mode === 'walk' || c.mode === 'dance' || c.mode === 'sit') && Math.hypot(c.x - f.x, c.z - f.z) < (f.big ? 14 : 8))
       .sort((a, b) => Math.hypot(a.x - f.x, a.z - f.z) - Math.hypot(b.x - f.x, b.z - f.z)).slice(0, max);
     cand.forEach((c, i) => setTimeout(() => {
       if (f.st === 'gone' || c.busy) return; c.say(f.big ? pick(['CAKE!', 'Cake cake cake!', 'Party!']) : '!', 'say big', .9); c.squash(-4);
@@ -100,6 +108,7 @@ export const FOOD = {
     if (!f) return; const id = f.id;
     if (f.m && !f.big) { f.st = 'gone'; }
     if (f.big) { f.bites--; f.eaters = f.eaters.filter(e => e !== c); if (f.bites <= 0) f.st = 'gone'; }
+    HOOK.wish && HOOK.wish.did(c, id);
     const r = rec(c.id); r.hearts = (r.hearts || 0) + 1; r.fed = Date.now(); saveSoon(); c.pep = 90; HOOK.ui && HOOK.ui.fedOnce();
     const head = () => [c.x, c.y + c.size + .3, c.z];
     if (id === 'acorn') { c.hearts(4); c.say(pick(['Crunchy!', 'Yum!', pick(c.word)])); AU.play('pro_sfx_glow_tap', .5, 1.1); c.squash(-5); }
@@ -129,13 +138,13 @@ export function buildTray() {
   });
   const end = e => {
     if (!drag || e.pointerId !== drag.pid) return; const d = drag; drag = null; d.b.classList.remove('on'); ghost.hidden = true; $('foodtip').classList.remove('show');
-    const overTray = e.clientY > el.getBoundingClientRect().top - 6 && d.moved;
+    const R = el.getBoundingClientRect(), overTray = d.moved && e.clientY > R.top - 6 && e.clientX > R.left - 6 && e.clientX < R.right + 6; // back in the basket: changed your mind
     if (e.type === 'pointercancel' || overTray) return;
     let x, z, onto = null;
-    if (d.moved) { const p = screenToFloor(e.clientX, e.clientY, 0); x = clamp(p.x, .6, PEN - .6); z = clamp(p.z, .6, PEN - .6); onto = HOOK.pickAt ? HOOK.pickAt(e.clientX, e.clientY) : null; if (onto) { x = onto.x; z = onto.z; } }
+    if (d.moved) { const p = screenToFloor(e.clientX, e.clientY, 0); [x, z] = clampPen(p.x, p.z, .6); onto = HOOK.pickAt ? HOOK.pickAt(e.clientX, e.clientY) : null; if (onto) { x = onto.x; z = onto.z; } }
     else { // a tap: toss it near the middle of the view, where critters are
       const p = screenToFloor(innerWidth / 2, innerHeight * .48, 0); const cs = CR.list.filter(c => !c.busy && c.root.visible && Math.hypot(c.x - p.x, c.z - p.z) < 6);
-      const c = cs.length ? pick(cs) : null; x = clamp((c ? c.x : p.x) + rnd(-1.5, 1.5), 1, PEN - 1); z = clamp((c ? c.z : p.z) + rnd(-1.5, 1.5), 1, PEN - 1); }
+      const c = cs.length ? pick(cs) : null; [x, z] = clampPen((c ? c.x : p.x) + rnd(-1.5, 1.5), (c ? c.z : p.z) + rnd(-1.5, 1.5), .9); }
     FOOD.toss(d.id, x, z, onto);
   };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);

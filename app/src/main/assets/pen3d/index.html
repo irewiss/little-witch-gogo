@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Critter Pen 3D</title>
-<meta name="claude:search" content="A playable 3D isometric pet pen at night inside a magic chest, full of small painted critters. Throw critters around, feed them silly snacks, fire them from a cannon, bounce them on a trampoline, and watch them wrestle in a little ring while the others cheer with pom-poms. Cozy creature-collecting toy with show-wrestling mini-game, timing taps, finishers, levels and a champion belt.">
+<meta name="claude:search" content="A playable 3D isometric pet pen at night inside a magic chest, full of small painted critters. Throw critters around, feed them silly snacks, fire them from a cannon, bounce them on a trampoline, grant their picture wishes to win presents with hats they keep on, and watch them wrestle in a little ring while the others cheer with pom-poms. Cozy creature-collecting toy with show-wrestling mini-game, timing taps, finishers, levels and a champion belt.">
 <link rel="stylesheet" href="style.css">
 <script type="importmap">{ "imports": { "three": "./lib/three.module.min.js" } }</script>
 </head>
@@ -33,6 +33,7 @@
 <button id="bellbtn" aria-label="Start a match"><svg viewBox="0 0 48 48"><path d="M24 6a3 3 0 0 1 3 3v1.3A13 13 0 0 1 37 23v9l4 5H7l4-5v-9a13 13 0 0 1 10-12.7V9a3 3 0 0 1 3-3z" fill="#f3cd6b" stroke="#7a4a0c" stroke-width="2"/><circle cx="24" cy="41" r="4" fill="#f3cd6b" stroke="#7a4a0c" stroke-width="2"/></svg><span>Match!</span></button>
 <button id="finbtn" hidden><span>FINISHER</span><small id="finname"></small></button>
 
+<div id="wishes" aria-label="Wishes granted"></div>
 <div id="tray"></div>
 <div id="foodtip"></div>
 <img id="ghost" alt="" hidden>
@@ -42,17 +43,18 @@
 <div id="mash" hidden><b></b><span><i></i></span><small></small></div>
 
 <section id="roster" class="panel" hidden>
-  <div class="win"><header><h2 id="rtitle">The roster</h2><button class="x" id="rclose" aria-label="Close">×</button></header>
+  <div class="sheet"><header><h2 id="rtitle">The roster</h2><button class="x" id="rclose" aria-label="Close">×</button></header>
     <div id="rlist"></div>
     <footer><div id="rsel"></div><button id="rrand" class="btn alt">Random match</button><button id="rgo" class="btn">Fight!</button></footer></div>
 </section>
 
 <section id="help" class="panel" hidden>
-  <div class="win small"><header><h2>How to play</h2><button class="x" id="helpclose" aria-label="Close">×</button></header>
+  <div class="sheet small"><header><h2>How to play</h2><button class="x" id="helpclose" aria-label="Close">×</button></header>
     <ul>
       <li><b>Drag</b> a critter and let go to <b>throw</b> it.</li>
       <li>Throw it at the others for a <b>strike</b>.</li>
       <li>Throw it at the <b>trampoline</b>, the <b>pond</b>, or into the <b>cannon</b>. Tap the cannon to fire.</li>
+      <li>A <b>picture in a bubble</b> is a wish. Three wishes granted bring a <b>present</b> with a hat inside.</li>
       <li>Hold a critter over another and let go: a <b>tower</b>!</li>
       <li>Slam one onto the <b>seesaw</b> to launch whoever sits on the other end.</li>
       <li>Throw critters at the <b>piñata</b> until it bursts into snacks.</li>

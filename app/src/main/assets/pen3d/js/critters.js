@@ -3,10 +3,11 @@
 import * as THREE from 'three';
 import { E, VIEW, RIGHT } from './engine.js';
 import { TX } from './tex.js';
+import { HEAD, hatMesh } from './hats.js';
 import { FX } from './fx.js';
 import { AU, buzz } from './audio.js';
 import { rec } from './state.js';
-import { W, groundAt, blocked, freeSpot, RING, POND, TRAMP, CANNON, DISCO, BEDS, STOOLS, PEN, EDGE, LO, tex } from './world.js';
+import { W, groundAt, blocked, freeSpot, RING, POND, TRAMP, CANNON, DISCO, BEDS, STOOLS, wallBounce, clampPen, tex } from './world.js';
 import { clamp, lerp, damp, rnd, pick, chance, TAU, CLOCK } from './util.js';
 
 // size = body height in metres; word = what it says; el = the colour of its finisher
@@ -48,38 +49,54 @@ export const EL = { // finisher colours and the shape their particles take (atla
   sweet: { c: ['#ff6fa8', '#ffd0e6', '#ffd34a'], shape: 1, name: 'hearts' },
   earth: { c: ['#e6b64a', '#c88a4a', '#fff2c8'], shape: 3, name: 'gold' },
 };
+export const SIZE = 1.16; // every critter a little bigger than its number above, so it reads on a phone
 export const CR = { list: [], byId: {}, strike: null };
 const G = 22; // gravity
 const PLANE = new THREE.PlaneGeometry(1, 1);
-const tintBase = new THREE.Color('#c9cdf0');
-const _c = new THREE.Color(), _w = new THREE.Color('#ffb06a');
+const _c = new THREE.Color();
 // how lit a point is: moonlight plus the warm lanterns, plus the ring and disco lights
 export function tintAt(x, y, z, out) {
-  out.copy(tintBase);
-  for (const L of W.lights) { const d = Math.hypot(L.position.x - x, L.position.z - z); const k = clamp(1 - d / 7.5) * .55; out.r += _w.r * k * .5; out.g += _w.g * k * .42; out.b += _w.b * k * .3; }
-  if (W.ringLight > 0 && Math.abs(x - RING.x) < RING.h + .2 && Math.abs(z - RING.z) < RING.h + .2) out.lerp(_c.set('#ffffff').multiplyScalar(1.12), W.ringLight);
-  if (Math.abs(x - DISCO.x) < DISCO.s / 2 + .3 && Math.abs(z - DISCO.z) < DISCO.s / 2 + .3) out.lerp(DISCO.light.color, .28);
+  out.setRGB(1, 1, 1); // painted colours, as they are
+  if (W.ringLight > 0 && Math.abs(x - RING.x) < RING.h + .2 && Math.abs(z - RING.z) < RING.h + .2) out.setScalar(1 + .06 * W.ringLight);
+  else if (W.ringLight > 0) out.multiplyScalar(1 - W.ringLight * .14);
+  if (DISCO.on > .02 && Math.abs(x - DISCO.x) < DISCO.s / 2 + .3 && Math.abs(z - DISCO.z) < DISCO.s / 2 + .3) out.lerp(DISCO.light.color, .16 * DISCO.on);
   if (W.dim) out.multiplyScalar(1 - W.dim * .55);
   out.r = Math.min(out.r, 1.08); out.g = Math.min(out.g, 1.06); out.b = Math.min(out.b, 1.06); return out;
 }
 
+// Each critter is a paper cut-out: a cream edge around the painting keeps it readable on any background.
+// The card is drawn a little larger than the picture, so the edge has room where the art touches its frame.
+const PAD = 1.12;
+function paperMat(map, w, h) {
+  const m = new THREE.MeshBasicMaterial({ map, transparent: true, alphaTest: .4, toneMapped: false, side: THREE.DoubleSide });
+  m.userData.edge = { value: new THREE.Color('#fff6e2') }; const px = { value: new THREE.Vector2(EDGE_W / w, EDGE_W / h) };
+  m.onBeforeCompile = s => { s.uniforms.uEdge = m.userData.edge; s.uniforms.uPx = px;
+    s.fragmentShader = s.fragmentShader.replace('#include <map_pars_fragment>', `#include <map_pars_fragment>
+uniform vec3 uEdge; uniform vec2 uPx; vec4 pic(vec2 p){ if(p.x<0.||p.y<0.||p.x>1.||p.y>1.) return vec4(0.); return texture2D(map,p); }`)
+      .replace('#include <map_fragment>', `vec2 q=(vMapUv-.5)*${PAD.toFixed(2)}+.5; vec4 t=pic(q); float e=0.; for(int i=0;i<10;i++){ float a=float(i)*.62832; e=max(e,pic(q+vec2(cos(a),sin(a))*uPx).a); }
+        float inside=smoothstep(.35,.65,t.a); diffuseColor.rgb=mix(uEdge*diffuse,t.rgb/max(t.a,.001)*step(.001,t.a)*diffuse,inside); diffuseColor.a=max(t.a,smoothstep(.3,.6,e));`); };
+  m.customProgramCacheKey = () => 'paper'; return m;
+}
+const EDGE_W = .045; // metres
+
 export class Critter {
   constructor(id, x, z) {
-    const d = this.d = DATA[id], m = META[id]; this.id = id; this.name = d.name; this.size = d.size; this.word = d.word;
+    const d = this.d = DATA[id], m = META[id]; this.id = id; this.name = d.name; this.size = d.size * SIZE; this.word = d.word;
     const [w, h, top, bot, l, r, ni, ns] = m; const bodyFrac = (bot - top) / h;
-    this.cardH = d.size / bodyFrac; this.cardW = this.cardH * w / h; this.bodyW = this.cardW * (r - l) / w; this.r = Math.max(.32, Math.min(this.bodyW, d.size) * .42);
+    this.cardH = this.size / bodyFrac; this.cardW = this.cardH * w / h; this.bodyW = this.cardW * (r - l) / w; this.r = Math.max(.32, Math.min(this.bodyW, this.size) * .42);
     this.mass = d.size * d.size;
     this.frames = []; for (let i = 1; i <= ni; i++) this.frames.push(tex(`img/critters/${id}/idle_0${i}.webp`));
     this.silly = ns ? tex(`img/critters/${id}/silly_01.webp`) : null;
-    this.mat = new THREE.MeshBasicMaterial({ map: this.frames[0], transparent: true, alphaTest: .4, toneMapped: false, side: THREE.DoubleSide });
+    this.mat = paperMat(this.frames[0], this.cardW, this.cardH);
     // root (feet) > bb (faces the camera) > sq (squash from the feet) > spin (turns around the body's centre) > card
-    this.root = new THREE.Group(); this.bb = new THREE.Group(); this.bb.quaternion.copy(E.cam.quaternion); this.sq = new THREE.Group(); this.spin = new THREE.Group(); this.spin.position.y = d.size / 2;
-    const cy = (top + bot) / 2 / h; this.card = new THREE.Mesh(PLANE, this.mat); this.card.scale.set(this.cardW, this.cardH, 1); this.card.position.y = -this.cardH * (.5 - cy);
+    this.root = new THREE.Group(); this.bb = new THREE.Group(); this.bb.quaternion.copy(E.cam.quaternion); this.sq = new THREE.Group(); this.spin = new THREE.Group(); this.spin.position.y = this.size / 2;
+    const cy = (top + bot) / 2 / h; this.card = new THREE.Mesh(PLANE, this.mat); this.card.scale.set(this.cardW * PAD, this.cardH * PAD, 1); this.card.position.y = -this.cardH * (.5 - cy);
     // the card leans back with the camera, so lift the feet a little to stand on the floor
-    this.root.add(this.bb); this.bb.add(this.sq); this.sq.add(this.spin); this.spin.add(this.card); E.scene.add(this.root);
+    this.deco = new THREE.Group(); this.deco.position.y = -this.size / 2; // what it wears: turns and tumbles with it
+    this.root.add(this.bb); this.bb.add(this.sq); this.sq.add(this.spin); this.spin.add(this.card, this.deco); E.scene.add(this.root);
     this.shadow = new THREE.Mesh(PLANE, new THREE.MeshBasicMaterial({ map: TX.blob, transparent: true, depthWrite: false, opacity: .8 })); this.shadow.rotation.x = -Math.PI / 2; this.shadow.renderOrder = 1; E.scene.add(this.shadow);
     this.x = x; this.z = z; this.y = 0; this.vx = this.vy = this.vz = 0; this.face = chance(.5) ? 1 : -1; this.mode = 'idle'; this.mt = rnd(.5, 3); this.t = rnd(10);
-    this.sqv = 1; this.sqvv = 0; this.spinA = 0; this.spinV = 0; this.lean = 0; this.hop = 0; this.happy = 0; this.frameT = rnd(2); this.fi = 0; this.top = d.size + .25;
+    this.sqv = 1; this.sqvv = 0; this.spinA = 0; this.spinV = 0; this.lean = 0; this.hop = 0; this.happy = 0; this.frameT = rnd(2); this.fi = 0; this.top = this.size + .2;
     this.buff = 0; this.spicy = 0; this.pep = 0; this.dizzy = 0; this.hatT = 0; this.busy = false; this.speed = rnd(1.4, 2.1); this.chain = 0;
     CR.list.push(this); CR.byId[id] = this;
   }
@@ -89,7 +106,7 @@ export class Critter {
   squash(v) { this.sqvv -= v; }
   set(mode, t = 0) { this.mode = mode; this.mt = t; this.sub = 0; }
   // walk to a point, then call done
-  goTo(x, z, done, fast = 1) { this.tx = x; this.tz = z; this.done = done || null; this.fast = fast; this.set('walk'); }
+  goTo(x, z, done, fast = 1) { this.tx = x; this.tz = z; this.done = done || null; this.fast = fast; this.way = 0; this.set('walk'); }
   launch(vx, vy, vz, spin = rnd(-1, 1) * 10) {
     if (this.mode === 'sleep') this.say('!?', 'say big');
     if (this.on) { this.on.carry = null; this.on = null; }
@@ -111,7 +128,9 @@ export class Critter {
     const s = this.sqv, buff = this.buff > 0 ? 1.22 + Math.sin(this.t * 9) * .03 : 1, bal = this.balloon ? 1 + this.balloon * .55 : 1;
     this.sq.scale.set((1 / Math.sqrt(s)) * buff * bal, s * (this.balloon ? 1 + this.balloon * .35 : 1), 1);
     if (this.flat) this.sq.scale.set(1.9, .2, 1); // flat as a pancake
-    this.spin.rotation.z = this.spinA + this.lean; this.card.scale.x = this.cardW * this.face;
+    this.spin.rotation.z = this.spinA + this.lean; 
+    // turning round is a flip of the paper, not a sudden mirror image
+    this.turn = this.turn === undefined ? this.face : damp(this.turn, this.face, 20, dt); const tn = Math.abs(this.turn) < .25 ? .25 * this.face : this.turn; this.card.scale.x = this.cardW * PAD * tn; this.deco.scale.x = tn;
     this.root.position.set(this.x, this.y, this.z);
     const [gy] = groundAt(this.x, this.z), hgt = Math.max(0, this.y - gy), k = clamp(1 - hgt / 6);
     this.shadow.position.set(this.x, Math.max(gy, -.05) + .015, this.z); const sw = this.bodyW * .95 * (.5 + .5 * k) * this.root.scale.x; this.shadow.scale.set(sw, sw * .55, 1); this.shadow.material.opacity = .75 * k;
@@ -123,7 +142,7 @@ export class Critter {
     if (this.mat.map !== map) this.mat.map = map;
     tintAt(this.x, this.y, this.z, this.mat.color); if (this.spicy > 0) this.mat.color.lerp(_c.set('#ff5a4a'), .35 + .25 * Math.sin(this.t * 14));
     if (this.flash > 0) { this.flash -= dt; this.mat.color.setRGB(1.4, 1.4, 1.4); }
-    if (this.pom) this.drawPoms(); if (this.orb) this.drawOrbs(dt); if (this.hat) this.hat.visible = this.hatT > 0;
+    if (this.pom) this.drawPoms(); if (this.orb) this.drawOrbs(dt); if (this.hat) this.hat.visible = this.hatT > 0; if (this.worn) { this.worn.visible = !(this.hatT > 0); this.worn.material.color.copy(this.mat.color); }
     if (this.cream) { this.creamT -= dt; this.cream.visible = this.creamT > 0; this.cream.material.opacity = clamp(this.creamT / .5); }
   }
   // ---------- on its own ----------
@@ -137,7 +156,9 @@ export class Critter {
     if (d < .12) { this.y = groundAt(this.x, this.z)[0]; const f = this.done; this.done = null; this.set('idle', rnd(1, 3.5)); this.squash(2); if (f) f(this); return; }
     const st = Math.min(d, sp * dt), nx = this.x + dx / d * st, nz = this.z + dz / d * st;
     if (!this.through && blocked(nx, nz, .1) && !blocked(this.x, this.z, .1)) { // go around: slide sideways
-      const sx = this.x - dz / d * st, sz = this.z + dx / d * st; if (!blocked(sx, sz, .1)) { this.x = sx; this.z = sz; } else { this.set('idle', .4); this.done = null; } }
+      const side = w => [this.x - dz / d * st * w, this.z + dx / d * st * w]; // it keeps to the side it chose, so it never dithers in front of a rock
+      if (!this.way) this.way = chance(.5) ? 1 : -1; let [sx, sz] = side(this.way); if (blocked(sx, sz, .1)) [sx, sz] = side(this.way *= -1);
+      if (!blocked(sx, sz, .1)) { this.x = sx; this.z = sz; } else { this.set('idle', .4); this.done = null; } }
     else { this.x = nx; this.z = nz; }
     if (Math.abs(dx - dz) > .05) this.face = dx - dz > 0 ? 1 : -1;
     // hops: a small arc each step, squash on each landing
@@ -156,7 +177,7 @@ export class Critter {
     this.airT += dt; this.vy -= G * dt * (this.balloon ? .15 : 1);
     const ox = this.x, oz = this.z; this.x += this.vx * dt; this.y += this.vy * dt; this.z += this.vz * dt; this.spinA += this.spinV * dt;
     // the magic wall around the terrace
-    for (const ax of ['x', 'z']) { if (this[ax] < LO) { this[ax] = LO; this['v' + ax] = Math.abs(this['v' + ax]) * .6; ctx.wallHit(this); } if (this[ax] > EDGE) { this[ax] = EDGE; this['v' + ax] = -Math.abs(this['v' + ax]) * .6; ctx.wallHit(this); } }
+    if (wallBounce(this)) ctx.wallHit(this);
     ctx.ropes(this, ox, oz);
     if (this.vy < 0 && this.airT > .08) { const o = ctx.headBelow(this); if (o) { this.stackOn(o, ctx); return; } }
     if (this.y < 3 && this.vy < 0) ctx.hitOthers(this);
@@ -165,7 +186,7 @@ export class Critter {
     if (kind === 'cannon' && this.y < 1.2 && this.vy < 0 && !CANNON.load && ctx.cannonLoad(this)) return;
     if (this.y <= gy) {
       this.y = gy; const iv = -this.vy;
-      if (kind === 'tramp') { this.vy = Math.max(10, iv * .92); TRAMP.sv -= 6; FX.ring(TRAMP.x, TRAMP.y + .02, TRAMP.z, 1.4, '#ffd34a', .4, .7); AU.play('kds_shield_cast', .2, 1.5, 0, .2, 0, .6); this.squash(5); this.spinV = rnd(-1, 1) * 9; if (chance(.4)) FX.text(pick(['BOING!', 'Boiing!', 'Wheee!']), this.x, this.y + 1.4, this.z, 'boing', .9); return; }
+      if (kind === 'tramp') { if (this.thrown) ctx.did(this, 'tramp'); this.vy = Math.max(10, iv * .92); TRAMP.sv -= 6; FX.ring(TRAMP.x, TRAMP.y + .02, TRAMP.z, 1.4, '#ffd34a', .4, .7); AU.play('kds_shield_cast', .2, 1.5, 0, .2, 0, .6); this.squash(5); this.spinV = rnd(-1, 1) * 9; if (chance(.4)) FX.text(pick(['BOING!', 'Boiing!', 'Wheee!']), this.x, this.y + 1.4, this.z, 'boing', .9); return; }
       if (kind === 'water') { ctx.splash(this, iv); return; }
       if (kind === 'seesaw') { ctx.seesaw(this, iv); return; }
       if (iv > 3) { this.squash(Math.min(9, iv * .55)); FX.dust(this.x, this.z, Math.min(14, 3 + iv), gy); AU.thud(clamp(iv / 14, .15, .7)); if (iv > 9) buzz(15); }
@@ -231,7 +252,7 @@ export class Critter {
   m_deflate(dt, ctx) {
     this.balloon = Math.max(0, (this.balloon || 0) - dt * .62); this.spinA += dt * 18; const a = this.t * 9;
     this.x += Math.cos(a) * dt * 7; this.z += Math.sin(a * 1.3) * dt * 7; this.y += Math.sin(a * .7) * dt * 3 - dt * 1.2;
-    this.x = clamp(this.x, .5, PEN - .5); this.z = clamp(this.z, .5, PEN - .5);
+    [this.x, this.z] = clampPen(this.x, this.z, .5);
     if (Math.random() < dt * 20) FX.p({ x: this.x, y: this.y + this.size * .3, z: this.z, shape: 7, color: '#f0eaff', size: .25, life: .5, a: .55, grow: 1.4 });
     if (this.mt <= 0) { this.balloon = 0; this.launch(0, -1, 0, 4); }
   }
@@ -297,19 +318,24 @@ export class Critter {
   }
   drawOrbs() { if (!this.orb[0].visible) return; this.orb.forEach((o, i) => { const a = this.t * 5 + i * TAU / 3; o.position.set(Math.cos(a) * this.bodyW * .45, this.size * 1.02 + Math.sin(a) * .08, Math.sin(a) * .3); }); }
   hatOn(t = 30) {
-    if (!this.hat) { const g = new THREE.ConeGeometry(.17, .42, 14); g.translate(0, .21, 0); this.hat = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: TX.hat, toneMapped: false })); this.hat.position.set(this.bodyW * .12, this.size * .93, .04); this.hat.rotation.z = -.25; this.sq.add(this.hat); }
+    if (!this.hat) { const g = new THREE.ConeGeometry(.17, .42, 14); g.translate(0, .21, 0); this.hat = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: TX.hat, toneMapped: false })); const [hx, hy] = HEAD[this.id]; this.hat.position.set((hx - .5) * this.bodyW, this.size * (1 - hy) - .04, .04); this.hat.rotation.z = -.15; this.deco.add(this.hat); }
     this.hatT = t;
   }
+  // a hat won from a present: it stays on
+  wear(id) {
+    if (this.worn) { this.deco.remove(this.worn); this.worn = null; } if (!id) return; const [hx, hy, hw, tilt] = HEAD[this.id]; const m = this.worn = hatMesh(id, Math.max(.52, this.bodyW * hw * 1.3));
+    m.position.set((hx - .5) * this.bodyW, this.size * (1 - hy) - .05, .045); m.rotation.z = -tilt; this.deco.add(m);
+  }
   creamOn(t = 5) {
-    if (!this.cream) { const w = Math.max(this.bodyW * .7, .5); this.cream = new THREE.Mesh(PLANE, new THREE.MeshBasicMaterial({ map: TX.cream, transparent: true, alphaTest: .05, toneMapped: false, depthWrite: false })); this.cream.scale.set(w, w * .85, 1); this.cream.position.set(0, this.size * .6, .06); this.cream.renderOrder = 2; this.sq.add(this.cream); }
+    if (!this.cream) { const w = Math.max(this.bodyW * .7, .5); this.cream = new THREE.Mesh(PLANE, new THREE.MeshBasicMaterial({ map: TX.cream, transparent: true, alphaTest: .05, toneMapped: false, depthWrite: false })); this.cream.scale.set(w, w * .85, 1); this.cream.position.set(0, this.size * .6, .06); this.cream.renderOrder = 2; this.deco.add(this.cream); }
     this.creamT = t;
   }
   refOn(on) {
-    if (on && !this.refBand) { const w = Math.min(this.bodyW * .8, .9); this.refBand = new THREE.Mesh(PLANE, new THREE.MeshBasicMaterial({ map: TX.ref, transparent: true, alphaTest: .3, toneMapped: false })); this.refBand.scale.set(w, w * .3, 1); this.refBand.position.set(0, this.size * .28, .05); this.sq.add(this.refBand); }
+    if (on && !this.refBand) { const w = Math.min(this.bodyW * .8, .9); this.refBand = new THREE.Mesh(PLANE, new THREE.MeshBasicMaterial({ map: TX.ref, transparent: true, alphaTest: .3, toneMapped: false })); this.refBand.scale.set(w, w * .3, 1); this.refBand.position.set(0, this.size * .28, .05); this.deco.add(this.refBand); }
     if (this.refBand) this.refBand.visible = on;
   }
   beltOn(on) {
-    if (on && !this.belt) { const w = Math.max(this.bodyW * .95, .7); this.belt = new THREE.Mesh(PLANE, new THREE.MeshBasicMaterial({ map: TX.belt, transparent: true, alphaTest: .3, toneMapped: false })); this.belt.scale.set(w, w * .25, 1); this.belt.position.set(0, this.size * .36, .05); this.sq.add(this.belt); }
+    if (on && !this.belt) { const w = Math.max(this.bodyW * .95, .7); this.belt = new THREE.Mesh(PLANE, new THREE.MeshBasicMaterial({ map: TX.belt, transparent: true, alphaTest: .3, toneMapped: false })); this.belt.scale.set(w, w * .25, 1); this.belt.position.set(0, this.size * .36, .05); this.deco.add(this.belt); }
     if (this.belt) this.belt.visible = on;
   }
   // screen-space test: is this point on the critter?

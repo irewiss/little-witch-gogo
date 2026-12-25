@@ -1,0 +1,34 @@
+// Hats: painted in code with the same ink line as the critters, and where each critter's head is.
+import * as THREE from 'three';
+import { TAU } from './util.js';
+
+// where a hat sits on each picture: across and down (0..1 of the body), hat width (share of the body width), tilt
+export const HEAD = {
+  acorn_imp: [.57, .13, .44, .02], avocado: [.55, .15, .40, .05], bell_beetle: [.45, .21, .44, -.05], black_bunny: [.65, .39, .42, .05], button_owl: [.55, .15, .46, .05], candle_moth: [.65, .31, .34, .02], cloud_lamb: [.62, .09, .42, .06],
+  cookie_hog: [.62, .11, .36, .1], dust_bunny: [.74, .43, .38, .08], foam_pup: [.66, .2, .38, .1], ink_blob: [.5, .46, .46, 0], kite_ray: [.79, .22, .28, .25], lantern_newt: [.67, .05, .36, .05], lime_blob: [.68, .12, .26, .02], mint_hopper: [.72, .45, .34, .1],
+  moss_puff: [.55, .28, .46, .02], pebble_crab: [.54, .06, .4, .06], pink_bunny: [.62, .37, .42, .05], puddle_frog: [.42, .08, .4, -.05], shell_snail: [.8, .24, .28, .05], shiba_pup: [.67, .18, .38, .04], star_mouse: [.72, .24, .34, .15], sun_chick: [.62, .24, .42, .02], teacup_mole: [.47, .05, .38, 0], twig_sprite: [.66, .28, .62, .05],
+};
+const INK = '#3a1a2a';
+const shape = (g, fill, f, w = 6) => { g.beginPath(); f(); g.fillStyle = fill; g.fill(); if (w) { g.lineWidth = w; g.strokeStyle = INK; g.lineJoin = g.lineCap = 'round'; g.stroke(); } };
+const dot = (g, x, y, r, c, w = 4) => shape(g, c, () => g.arc(x, y, r, 0, TAU), w);
+// every hat fills a 128 x 128 square and rests on the line y = 112
+export const HATS = {
+  crown: { name: 'Little crown', draw(g) { shape(g, '#ffd257', () => { g.moveTo(22, 110); g.lineTo(14, 52); g.lineTo(42, 76); g.lineTo(64, 36); g.lineTo(86, 76); g.lineTo(114, 52); g.lineTo(106, 110); g.closePath(); }); shape(g, '#f0a83a', () => g.rect(22, 96, 84, 14)); for (const [x, y, c] of [[14, 48, '#ff7fa6'], [64, 32, '#7fe0cc'], [114, 48, '#ff7fa6']]) dot(g, x, y, 8, c); dot(g, 64, 92, 9, '#e8587a'); } },
+  witch: { name: 'Witch hat', draw(g) { shape(g, '#7a56b0', () => g.ellipse(64, 104, 58, 13, 0, 0, TAU)); shape(g, '#7a56b0', () => { g.moveTo(32, 100); g.quadraticCurveTo(50, 60, 58, 18); g.quadraticCurveTo(84, 6, 104, 26); g.quadraticCurveTo(80, 26, 80, 42); g.quadraticCurveTo(86, 76, 96, 100); g.quadraticCurveTo(64, 112, 32, 100); }); shape(g, '#7fe0cc', () => { g.moveTo(37, 84); g.quadraticCurveTo(64, 98, 92, 84); g.lineTo(96, 100); g.quadraticCurveTo(64, 112, 32, 100); g.closePath(); }, 4); } },
+  tophat: { name: 'Top hat', draw(g) { shape(g, '#4a4468', () => g.ellipse(64, 104, 52, 11, 0, 0, TAU)); shape(g, '#5a5480', () => { g.moveTo(34, 102); g.lineTo(30, 30); g.quadraticCurveTo(64, 18, 98, 30); g.lineTo(94, 102); g.quadraticCurveTo(64, 114, 34, 102); }); shape(g, '#e8587a', () => { g.moveTo(33, 78); g.quadraticCurveTo(64, 90, 95, 78); g.lineTo(94, 98); g.quadraticCurveTo(64, 110, 34, 98); g.closePath(); }, 4); } },
+  flower: { name: 'Big daisy', draw(g) { for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; g.save(); g.translate(64 + Math.cos(a) * 28, 74 + Math.sin(a) * 28); g.rotate(a); shape(g, '#ffffff', () => g.ellipse(0, 0, 19, 13, 0, 0, TAU), 5); g.restore(); } dot(g, 64, 74, 18, '#ffc94a', 5); } },
+  bow: { name: 'Ribbon', draw(g) { for (const s of [-1, 1]) shape(g, '#ff7fb2', () => { g.moveTo(64, 82); g.bezierCurveTo(64 + s * 20, 40, 64 + s * 62, 44, 64 + s * 54, 82); g.bezierCurveTo(64 + s * 62, 116, 64 + s * 20, 120, 64, 82); }); dot(g, 64, 82, 13, '#ff9fc6', 5); } },
+  chef: { name: 'Chef hat', draw(g) { shape(g, '#ffffff', () => { g.moveTo(34, 84); g.bezierCurveTo(2, 78, 8, 34, 38, 40); g.bezierCurveTo(46, 10, 84, 10, 90, 40); g.bezierCurveTo(120, 34, 126, 78, 94, 84); g.closePath(); }); shape(g, '#efe6f6', () => { g.moveTo(34, 80); g.lineTo(37, 108); g.quadraticCurveTo(64, 116, 91, 108); g.lineTo(94, 80); g.quadraticCurveTo(64, 90, 34, 80); }); } },
+  straw: { name: 'Straw hat', draw(g) { shape(g, '#f0cf86', () => g.ellipse(64, 100, 60, 14, 0, 0, TAU)); shape(g, '#f7dc9c', () => { g.moveTo(32, 98); g.bezierCurveTo(30, 44, 98, 44, 96, 98); g.quadraticCurveTo(64, 108, 32, 98); }); shape(g, '#5fb8e0', () => { g.moveTo(32, 86); g.quadraticCurveTo(64, 98, 96, 86); g.lineTo(96, 98); g.quadraticCurveTo(64, 109, 32, 98); g.closePath(); }, 4); } },
+  propeller: { name: 'Propeller cap', draw(g) { const cs = ['#ff7fa6', '#ffd257', '#7fe0cc', '#8fb4ff']; g.save(); g.beginPath(); g.moveTo(24, 106); g.bezierCurveTo(20, 40, 108, 40, 104, 106); g.closePath(); g.clip(); cs.forEach((c, i) => { g.fillStyle = c; g.fillRect(20 + i * 22, 30, 24, 90); }); g.restore(); g.beginPath(); g.moveTo(24, 106); g.bezierCurveTo(20, 40, 108, 40, 104, 106); g.closePath(); g.lineWidth = 6; g.strokeStyle = INK; g.stroke(); shape(g, '#e6dcf2', () => g.rect(60, 38, 8, 20), 4); for (const s of [-1, 1]) shape(g, '#ffd257', () => g.ellipse(64 + s * 22, 36, 22, 8, s * .12, 0, TAU), 5); dot(g, 64, 36, 6, '#e8587a'); } },
+  mushroom: { name: 'Mushroom cap', draw(g) { shape(g, '#e8505a', () => { g.moveTo(8, 96); g.bezierCurveTo(8, 20, 120, 20, 120, 96); g.quadraticCurveTo(64, 120, 8, 96); }); for (const [x, y, r] of [[40, 66, 11], [74, 48, 9], [92, 78, 11], [62, 88, 8]]) dot(g, x, y, r, '#fff4e2', 0); } },
+  cake: { name: 'Cupcake', draw(g) { shape(g, '#c98a50', () => { g.moveTo(28, 78); g.lineTo(38, 110); g.lineTo(90, 110); g.lineTo(100, 78); g.closePath(); }); shape(g, '#ffd0e6', () => { g.moveTo(20, 82); g.bezierCurveTo(8, 60, 36, 50, 40, 56); g.bezierCurveTo(40, 28, 88, 28, 88, 56); g.bezierCurveTo(96, 50, 120, 62, 108, 82); g.quadraticCurveTo(64, 94, 20, 82); }); dot(g, 64, 32, 10, '#e8243c', 5); } },
+  halo: { name: 'Halo', draw(g) { for (const [w, c] of [[22, INK], [12, '#ffe27a']]) { g.beginPath(); g.ellipse(64, 62, 44, 14, 0, 0, TAU); g.lineWidth = w; g.strokeStyle = c; g.stroke(); } } },
+  pirate: { name: 'Pirate hat', draw(g) { shape(g, '#4a4468', () => { g.moveTo(6, 102); g.quadraticCurveTo(20, 48, 64, 34); g.quadraticCurveTo(108, 48, 122, 102); g.quadraticCurveTo(64, 78, 6, 102); }); g.lineWidth = 5; g.strokeStyle = '#ffd257'; g.beginPath(); g.moveTo(16, 92); g.quadraticCurveTo(64, 70, 112, 92); g.stroke(); shape(g, '#ffffff', () => { g.moveTo(64, 74); g.bezierCurveTo(40, 58, 52, 40, 64, 52); g.bezierCurveTo(76, 40, 88, 58, 64, 74); }, 3); } },
+};
+const cache = {};
+export function hatPic(id) { // { tex, url }
+  if (cache[id]) return cache[id]; const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.scale(2, 2); HATS[id].draw(g);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return cache[id] = { tex: t, url: c.toDataURL() };
+}
+export function hatMesh(id, w) { const g = new THREE.PlaneGeometry(w, w); g.translate(0, w * (.5 - 16 / 128), 0); return new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: hatPic(id).tex, transparent: true, alphaTest: .3, toneMapped: false })); }

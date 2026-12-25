@@ -1,16 +1,17 @@
 // Boot and the main loop.
 import * as THREE from 'three';
-import { E, CAM, initEngine, applyCam, clampCam, toScreen } from './engine.js';
+import { E, CAM, HOME, initEngine, applyCam, clampCam, toScreen } from './engine.js';
 import { initTextures, TX } from './tex.js';
 import { FX } from './fx.js';
 import { AU } from './audio.js';
-import { buildWorld, updateWorld, freeSpot, PEN, W } from './world.js';
+import { buildWorld, updateWorld, freeSpot, xz, PU, PV, W } from './world.js';
 import { Critter, CR, IDS } from './critters.js';
 import { CTX, HOOK, updatePen, buildBall, updateBall, buildCannonMark } from './pen.js';
 import { FOOD, buildTray } from './food.js';
 import * as RINGM from './ring.js';
 import { UI } from './ui.js';
 import { TOYS, buildToys, updateToys } from './toys.js';
+import { WISH } from './wish.js';
 import { initInput } from './input.js';
 import { S, loadState, saveNow } from './state.js';
 import { CLOCK, tickWaits, tickTweens, rnd, $ } from './util.js';
@@ -20,8 +21,8 @@ async function boot() {
   loadState();
   const hot = window.claude?.hot; if (hot && hot.data && hot.data.S) Object.assign(S, hot.data.S);
   try { await document.fonts.load('700 40px Corm'); } catch (e) { }
-  initEngine($('c')); initTextures(); FX.init(); buildWorld(); RINGM.buildRing(); buildBall(); buildCannonMark(); buildToys();
-  HOOK.ring = RINGM; HOOK.food = FOOD; HOOK.ui = UI; HOOK.toys = TOYS; HOOK.ctx = CTX;
+  initEngine($('c')); initTextures(); FX.init(); buildWorld(); RINGM.buildRing(); buildBall(); buildCannonMark(); buildToys(); WISH.photos();
+  HOOK.ring = RINGM; HOOK.food = FOOD; HOOK.ui = UI; HOOK.toys = TOYS; HOOK.ctx = CTX; HOOK.wish = WISH;
   const ids = (S.owned && S.owned.length ? IDS.filter(i => S.owned.includes(i)) : IDS);
   for (const id of ids) { const [x, z] = freeSpot(); new Critter(id, x, z); }
   for (const c of CR.list) c.beltOn(c.id === S.champ);
@@ -30,17 +31,17 @@ async function boot() {
   THREE.DefaultLoadingManager.onProgress = (u, a, b) => { pics = a / b; upd(); };
   const picsDone = new Promise(r => { THREE.DefaultLoadingManager.onLoad = r; setTimeout(r, 15000); });
   const soundsDone = AU.preload(k => { sounds = k; upd(); });
-  UI.init(); buildTray(); initInput($('c'));
+  UI.init(); buildTray(); initInput($('c')); WISH.init();
   await Promise.all([picsDone, soundsDone]); setP(1);
   AU.mute = S.mute;
   $('load').classList.add('ready'); $('loadtxt').textContent = 'Tap to open the chest';
-  window.claude?.hot?.snapshot?.(() => ({ S: { crit: S.crit, champ: S.champ, matches: S.matches, hints: S.hints, mute: S.mute } }));
+  window.claude?.hot?.snapshot?.(() => ({ S: { crit: S.crit, champ: S.champ, matches: S.matches, hints: S.hints, mute: S.mute, wishes: S.wishes, present: S.present, hats: S.hats } }));
   addEventListener('pagehide', saveNow); document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); AU.pause(document.hidden); });
   requestAnimationFrame(loop);
   $('load').addEventListener('pointerdown', async () => {
     await AU.start(); AU.play('sfx_creak', .6); AU.play('kds_shield_cast', .35, .9);
     $('load').classList.add('gone'); FX.flash('#ffd98a', .9, 1.1); setTimeout(() => $('load').remove(), 900);
-    CAM.h = CAM.fit * .7; const intro = CAM.goal = { x: 7.4, z: 7.4, h: CAM.fit, k: 1.4 }; setTimeout(() => { if (CAM.goal === intro) CAM.goal = null; }, 3200);
+    CAM.h = CAM.fit * .7; const intro = CAM.goal = { x: HOME.x, z: HOME.z, h: CAM.fit, k: 1.4 }; setTimeout(() => { if (CAM.goal === intro) CAM.goal = null; }, 3200);
     setTimeout(() => UI.hint('throw'), 1800);
     setTimeout(() => UI.hint('tower'), 90000);
   }, { once: true });
@@ -52,9 +53,9 @@ function step(real) {
   const dt = real * CLOCK.scale; CLOCK.t += dt;
   tickWaits(); tickTweens();
   for (const c of CR.list) c.update(dt, CTX);
-  updatePen(dt); FOOD.update(dt); updateBall(dt); RINGM.updateRing(dt); updateToys(dt); updateWorld(dt, CLOCK.t);
-  // fireflies drifting over the pen
-  if ((fireT -= dt) <= 0) { fireT = .25; FX.p({ x: rnd(-1, PEN + 1), y: rnd(.4, 2.6), z: rnd(-1, PEN + 1), add: 1, color: '#d8ff9a', size: rnd(.08, .14), life: rnd(4, 7), hold: .7, fadeIn: 1, wob: 1.4, vy: rnd(-.05, .1) }); }
+  updatePen(dt); FOOD.update(dt); updateBall(dt); RINGM.updateRing(dt); updateToys(dt); WISH.update(dt); updateWorld(dt, CLOCK.t, CR.list.reduce((n, c) => n + (c.mode === 'dance'), 0));
+  // a few fireflies along the far fence
+  if ((fireT -= dt) <= 0) { fireT = .7; const f = xz(rnd(-PU, PU), rnd(-PV - .6, -PV + 1.6)); FX.p({ x: f.x, y: rnd(.8, 2.6), z: f.z, add: 1, color: '#e6ffa8', size: rnd(.1, .16), life: rnd(4, 7), hold: .7, fadeIn: 1, wob: 1.4, vy: rnd(-.05, .1) }); }
   FX.update(dt);
 }
 function loop(now) {
@@ -62,11 +63,9 @@ function loop(now) {
   const real = Math.min(.05, (now - last) / 1000); last = now;
   for (let i = 0; i < TURBO; i++) step(real);
   UI.update(real);
-  // light dims a little during a match outside the ring
-  W.hemi.intensity = 1.25 * (1 - (W.dim || 0) * .6) * (1 - W.ringLight * .25); W.moon.intensity = 1.6 * (1 - (W.dim || 0) * .7) * (1 - W.ringLight * .3);
   if (!CAM.goal) clampCam(); applyCam(real); E.r.render(E.scene, E.cam);
   // a slower phone gets fewer pixels
   fpsT += real; frames++; if (fpsT > 2.5) { const fps = frames / fpsT; fpsT = 0; frames = 0; if (fps < 38 && E.q > .6) { E.q = Math.max(.6, E.q - .2); E.r.setPixelRatio(Math.min(devicePixelRatio || 1, 2) * E.q); E.r.setSize(E.W, E.H, false); } }
 }
-window.PEN = { E, CAM, CR, CLOCK, S, RINGM, FOOD, W, UI, TOYS, CTX, toScreen };
+window.PEN = { E, CAM, CR, CLOCK, S, RINGM, FOOD, W, UI, TOYS, WISH, CTX, toScreen };
 boot().catch(e => { console.error(e); const t = $('loadtxt'); if (t) t.textContent = 'Something went wrong: ' + e.message; });

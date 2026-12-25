@@ -63,7 +63,7 @@ export const AU = {
     else s.start(now + delay, from);
     return { s, g };
   },
-  // a sound that fades in (Raphael: never start a sound hard after silence)
+  // a sound that fades in (never start a sound hard after silence)
   swell(k, v, s = .4, rate = 1) { const h = this.play(k, 0, rate, 0, .05); if (h) { h.g.gain.setValueAtTime(0, this.ctx.currentTime); h.g.gain.linearRampToValueAtTime(v * norm(k), this.ctx.currentTime + s); } return h; },
   stop(h, s = .2) { if (!h || !this.ctx) return; try { h.g.gain.setTargetAtTime(0, this.ctx.currentTime, s / 3); h.s.stop(this.ctx.currentTime + s + .1); } catch (e) { } },
   // the app pauses the page when it goes to the background: the sound stops with it
