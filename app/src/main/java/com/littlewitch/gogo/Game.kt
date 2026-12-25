@@ -64,9 +64,14 @@ object Game {
     }
 
     /** Where the next Walk goes: the chosen Location, else the next new one, else home. */
+    /**
+     * Where a Walk finds things: the town Gogo is in (review 2026-12-25). "Send my Walks here" on the map is hidden, since
+     * finds now come from the places we clean; an older save's choice (save.destination) is kept but no longer read. To
+     * bring the choice back: show the button in MapScreen.LocationCard and read save.destination here first.
+     */
     fun walkTarget(save: Save): Loc {
         val reached = World.open(save)
-        return World.loc(save.destination)?.takeIf { it in reached } ?: World.next(save.points)?.takeIf { it !in reached } ?: reached.last()
+        return World.locOf(Places.byId(save.scene) ?: Places.ATELIER)?.takeIf { it in reached } ?: reached.last()
     }
 
     /** Steps are counted once a day, at the player's hour (Steps.due). */

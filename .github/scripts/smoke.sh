@@ -122,25 +122,26 @@ P
 A shell "run-as $PKG sh -c 'cat > shared_prefs/gogo_v3.xml'" < /tmp/save2.xml
 A logcat -c
 A shell am start -n $PKG/.MainActivity; sleep 12
-dump; tap 709 730; sleep 7; calm b02; texts b02-town; tapText "=Study"; sleep 4; texts b02-study; alive b02; SHOTS=1; shot b02-town 1200; alive b02-shot
-# Which wipe opens the map? (run 1: the map opened during these wipes). One small picture after each.
-i=0; for y in 170 270 370 470 570 670 770 870 960; do
-  i=$((i+1)); swipe 500 $y 10 $y; shot "w$(printf %02d $i)a-y$y" 400; swipe 500 $y 990 $y; shot "w$(printf %02d $i)b-y$y" 400
+dump; tap 709 730; sleep 7; calm b02; texts b02-town; alive b02; SHOTS=1; shot b02-town 1200; alive b02-shot
+# Run 3: no map any more, but the wipes stopped short of the crystal's 66%. Two passes, away from the screen edges (they
+# slide the view) and from the buttons; slower strokes give the wipe more points.
+for pass in 0 35; do
+  for y in 180 250 320 390 460 530 600 670 740 810 870; do y2=$((y + pass)); swipe 120 $y2 880 $y2 1000; swipe 880 $y2 120 $y2 1000; done
+  for y in 910 960; do swipe 300 $y 700 $y 800; swipe 700 $y 300 $y 800; done
+  shot "b03-pass$pass" 800
 done
 sleep 2; shot b03-wiped 1200; alive b03
-# Run 2: a wipe that began on the plaque opened the map. Fixed; if the map is open anyway, say so and close it.
 dump; if grep -q 'Show only the ley lines' /tmp/ui.xml; then echo "MAP OPENED DURING THE WIPES" >> $OUT/texts.txt; A shell input keyevent 4; sleep 2; shot b03b-back 800; fi
 C=$(spot 1672 941 836 1056 680); echo "CRYSTAL at $C" >> $OUT/texts.txt; tap $C; sleep 0.8; shot b04a-pulled 1200; sleep 0.8; shot b04b-pulled 1200; sleep 1.2; shot b04c-pulled 1200; alive b04; sleep 6; shot b04d-later 800
+# The Journal lines and the finds, straight from the save.
+A shell run-as $PKG cat shared_prefs/gogo_v3.xml > /tmp/save3.xml; cut -c1-600 /tmp/save3.xml > $OUT/save-after-pull.txt
+
 O=$(spot 1672 941 836 836 690); echo "CIRCLE at $O" >> $OUT/texts.txt; tap $O; sleep 4; shot b05-circle 1000; texts b05-circle
 untilPuzzle b06-story 10
 sleep 2; shot b07-puzzle 1200; texts b07-puzzle; alive b07
 A logcat -d > /tmp/logB.txt
 
 
-# ---- D (review 2026-12-25): Decorate with an empty bag says so; the Journal lists the cleaned place.
-tap 968 185; sleep 2; texts d01-menu; tapText "=Journal"; sleep 3; shot d02-journal 1000; texts d02-journal; A shell input keyevent 4; sleep 2
-tap 968 185; sleep 2; tapText "=Decorate"; sleep 9; shot d03-decorate 1200; texts d03-decorate; alive d03
-A logcat -d > /tmp/logD.txt
 finish
-for n in B D; do grep -iE "AndroidRuntime|FATAL|OutOfMemory|ANR in|IllegalState|IllegalArgument|IndexOutOf|NullPointer" /tmp/log$n.txt | cut -c1-240 | tail -300 > $OUT/log$n.txt; done
+for n in B; do grep -iE "AndroidRuntime|FATAL|OutOfMemory|ANR in|IllegalState|IllegalArgument|IndexOutOf|NullPointer" /tmp/log$n.txt | cut -c1-240 | tail -300 > $OUT/log$n.txt; done
 exit 0
