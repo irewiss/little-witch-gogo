@@ -1533,7 +1533,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                         notice = listOfNotNull(
                             "Every town has **magic circles** to wake with their **constellations**.",
                             "When every circle of a town is awake, **ley lines** open to the towns around it!",
-                            if (save.studyOpen || save.walkOpen) "Your **walks** and my **Study** can open the first towns sooner." else null,
+                            if (World.leyMatters(save)) "Your **walks** and my **Study** can open the first towns sooner." else null,
                         ); noticeOnMap = true
                     } else if (save.tutorial >= Tutorial.DONE && stayId == null && !save.p.getBoolean("locHelp", false)) {
                         // Taught the first time the map opens after the tutorial: one window. Not on the Stay-here path:

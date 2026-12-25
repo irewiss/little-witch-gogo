@@ -123,9 +123,14 @@ A shell "run-as $PKG sh -c 'cat > shared_prefs/gogo_v3.xml'" < /tmp/save2.xml
 A logcat -c
 A shell am start -n $PKG/.MainActivity; sleep 12
 dump; tap 709 730; sleep 7; calm b02; texts b02-town; tapText "=Study"; sleep 4; texts b02-study; alive b02; SHOTS=1; shot b02-town 1200; alive b02-shot
-for y in 170 270 370 470 570 670 770 870 960; do swipe 500 $y 10 $y; swipe 500 $y 990 $y; done
-sleep 2; shot b03-wiped 1200; texts b03-wiped; alive b03
-C=$(spot 1672 941 836 1056 680); echo "CRYSTAL at $C" >> $OUT/texts.txt; tap $C; sleep 2.2; shot b04-pulled 1200; texts b04-pulled; alive b04; sleep 3; texts b04b-after
+# Which wipe opens the map? (run 1: the map opened during these wipes). One small picture after each.
+i=0; for y in 170 270 370 470 570 670 770 870 960; do
+  i=$((i+1)); swipe 500 $y 10 $y; shot "w$(printf %02d $i)a-y$y" 400; swipe 500 $y 990 $y; shot "w$(printf %02d $i)b-y$y" 400
+done
+sleep 2; shot b03-wiped 1200; alive b03
+# Close the map and its notice if a wipe opened it (Back closes both), then the place again.
+A shell input keyevent 4; sleep 2; shot b03b-back 800; A shell input keyevent 4; sleep 2; shot b03c-back 800
+C=$(spot 1672 941 836 1056 680); echo "CRYSTAL at $C" >> $OUT/texts.txt; tap $C; sleep 0.8; shot b04a-pulled 1200; sleep 0.8; shot b04b-pulled 1200; sleep 1.2; shot b04c-pulled 1200; alive b04; sleep 6; shot b04d-later 800
 O=$(spot 1672 941 836 836 690); echo "CIRCLE at $O" >> $OUT/texts.txt; tap $O; sleep 4; shot b05-circle 1000; texts b05-circle
 untilPuzzle b06-story 10
 sleep 2; shot b07-puzzle 1200; texts b07-puzzle; alive b07
