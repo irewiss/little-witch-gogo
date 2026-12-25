@@ -1,0 +1,60 @@
+12-25 06:27:27.161 W/A       ( 1581): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 06:27:27.161 I/A       ( 1581): Setting session to type: NO_SESSION
+12-25 06:27:27.161 W/A       ( 1581): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 06:27:27.161 W/A       ( 1581): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 06:27:27.161 W/A       ( 1581): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 06:27:27.161 W/A       ( 1581): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 06:27:27.161 W/A       ( 1581): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 06:27:27.161 W/A       ( 1581): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 06:27:27.161 W/A       ( 1581): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 06:27:27.161 W/A       ( 1581): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 06:27:27.161 I/A       ( 1581): setNavBarVisible: GestureNavBarVisible{navbarVisible=true}
+12-25 06:27:27.161 W/A       ( 1581): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 06:27:27.161 W/A       ( 1581): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 06:27:27.162 W/A       ( 1581): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 06:27:27.162 W/A       ( 1581): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 06:27:27.162 W/A       ( 1581): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 06:27:27.162 W/A       ( 1581): Disposing empty manager. Did you forgot to subscribe observables?
+12-25 06:27:27.162 I/A       ( 1581): onDisabled. Registered: false
+12-25 06:27:27.166 I/A       ( 1581): State changed: IDLE => IDLE by NGA_STATE_CHANGED and N/A with Optional.empty
+12-25 06:27:27.167 I/A       ( 1581): Recognizer choice: (recognizer_type: 1, recognizer_mode: 1, choice_reason: 4)
+12-25 06:27:27.167 I/A       ( 1581): onActiveStateChangeEvent: IDLE => IDLE
+12-25 06:27:27.167 I/A       ( 1581): #onActiveStateChangeEvent, newState: IDLE, previousState: IDLE.
+12-25 06:27:27.167 I/A       ( 1581): Initialize
+12-25 06:27:27.170 I/A       ( 1581): on opa visibility changed false
+12-25 06:27:27.171 I/A       ( 1581): stopListening(NGA_PAUSED_UNKNOWN_REASON, NGA_CREATE), idleOverride=NOT_LISTENING
+12-25 06:27:27.171 I/A       ( 1581): on opa visibility changed false
+12-25 06:27:27.173 I/NgaEntryPointEventSendr( 1581): setupConnection
+12-25 06:27:27.180 W/Looper  (  831): Slow dispatch took 33ms wmshell.main h=android.view.ViewRootImpl$ViewRootHandler c=android.view.accessibility.AccessibilityManager$$ExternalSyntheticLambda1@ede169d m=0
+12-25 06:27:27.220 I/A       ( 1595): Creating pss binder().
+12-25 06:27:27.231 I/NgaEntryPointEventSendr( 1581): State changed: Disconnected => Connecting
+12-25 06:27:27.237 I/NgaEntryPointEventSendr( 1581): onServiceConnected
+12-25 06:27:27.247 I/A       ( 1595): Calling beginBinderSession().
+12-25 06:27:27.247 I/A       ( 1595): beginBinderSession(): calling binder
+12-25 06:27:27.248 I/A       ( 1581): Successfully initialized all components
+12-25 06:27:27.262 I/NetworkScheduler.Stats( 5798): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 643 [CONTEXT service_id=218 ]
+12-25 06:27:27.264 I/NgaEntryPointEventSendr( 1581): State changed: Connecting => Ready
+12-25 06:27:27.265 I/NetworkScheduler.Stats( 5798): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 18 uptime_millis: 18 exec_start_elapsed_seconds: 643 [CONTEXT service_id=218
+12-25 06:27:27.284 W/ActivityManager(  519): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-25 06:27:27.302 I/PBSessionCacheImpl( 1595): Deleted sessionId[7016682364648581] from persistence.
+12-25 06:27:27.303 W/A       ( 1595): UiCallbackStub-onGenericEvent[ServiceEvent = 60] task was not run. Callback from Service received after client was disposed.
+12-25 06:27:27.305 W/SearchServiceCore( 1595): Abort, client detached.
+12-25 06:27:27.306 I/NgaEntryPointEventSendr( 1581): State changed: Ready => Disconnected (onOpaDisconnected)
+12-25 06:27:27.318 D/EGL_emulation( 9195): app_time_stats: avg=48.26ms min=13.57ms max=100.70ms count=18
+12-25 06:27:28.320 D/EGL_emulation( 9195): app_time_stats: avg=40.41ms min=3.95ms max=68.71ms count=20
+12-25 06:27:28.549 D/AudioFlinger(  398): mixer(0x73e064768930) throttle end: throttle time(5)
+12-25 06:27:29.331 D/EGL_emulation( 9195): app_time_stats: avg=38.11ms min=7.94ms max=73.92ms count=20
+12-25 06:27:29.413 D/AudioFlinger(  398): mixer(0x73e064768930) throttle end: throttle time(1)
+12-25 06:27:29.684 D/AudioFlinger(  398): mixer(0x73e064768930) throttle end: throttle time(32)
+12-25 06:27:29.888 D/AudioFlinger(  398): mixer(0x73e064768930) throttle end: throttle time(20)
+12-25 06:27:30.140 I/GmscoreIpa( 5872): Starting mediastore instant index [CONTEXT service_id=255 ]
+12-25 06:27:30.373 D/EGL_emulation( 9195): app_time_stats: avg=43.37ms min=11.38ms max=76.72ms count=20
+12-25 06:27:30.862 D/AudioFlinger(  398): mixer(0x73e064768930) throttle end: throttle time(5)
+12-25 06:27:30.906 D/AudioFlinger(  398): mixer(0x73e064768930) throttle end: throttle time(13)
+12-25 06:27:31.280 W/BpBinder( 9415): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should set
+12-25 06:27:31.280 W/ProcessState( 9415): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-25 06:27:31.328 I/hwservicemanager(  135): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-25 06:27:31.331 I/Gralloc4( 9415): mapper 4.x is not supported
+12-25 06:27:31.408 D/EGL_emulation( 9195): app_time_stats: avg=40.30ms min=12.85ms max=79.23ms count=20
+12-25 06:27:32.239 D/StatusBarIconController(  831): ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-25 06:27:32.448 D/EGL_emulation( 9195): app_time_stats: avg=48.99ms min=10.15ms max=98.21ms count=18

@@ -1,0 +1,120 @@
+++ pgrep -f qemu-system
+++ head -1
++ q=2906
++ '[' -n 2906 ']'
+++ date +%T.%N
+++ cut -c1-12
+++ ps -o rss= -p 2906
+++ free -m
+++ awk '/Mem:/{print $7}'
++ echo '06:27:27.272 rss_kb=3685052 host_avail_mb=11343'
+06:27:27.272 rss_kb=3685052 host_avail_mb=11343
++ sleep 0.5
+++ head -1
+++ pgrep -f qemu-system
++ q=2906
++ '[' -n 2906 ']'
+++ date +%T.%N
+++ cut -c1-12
+++ ps -o rss= -p 2906
+++ awk '/Mem:/{print $7}'
+++ free -m
++ echo '06:27:27.813 rss_kb=3685052 host_avail_mb=11345'
+06:27:27.813 rss_kb=3685052 host_avail_mb=11345
++ sleep 0.5
+++ pgrep -f qemu-system
+++ head -1
++ q=2906
++ '[' -n 2906 ']'
+++ date +%T.%N
+++ cut -c1-12
+++ ps -o rss= -p 2906
+++ free -m
+++ awk '/Mem:/{print $7}'
++ echo '06:27:28.356 rss_kb=3685052 host_avail_mb=11347'
+06:27:28.356 rss_kb=3685052 host_avail_mb=11347
++ sleep 0.5
+++ pgrep -f qemu-system
+++ head -1
++ q=2906
++ '[' -n 2906 ']'
+++ cut -c1-12
+++ date +%T.%N
+++ ps -o rss= -p 2906
+++ awk '/Mem:/{print $7}'
+++ free -m
++ echo '06:27:28.898 rss_kb=3685052 host_avail_mb=11351'
+06:27:28.898 rss_kb=3685052 host_avail_mb=11351
++ sleep 0.5
+++ head -1
+++ pgrep -f qemu-system
++ q=2906
++ '[' -n 2906 ']'
+++ date +%T.%N
+++ cut -c1-12
+++ ps -o rss= -p 2906
+++ free -m
+++ awk '/Mem:/{print $7}'
++ echo '06:27:29.447 rss_kb=3685052 host_avail_mb=11351'
+06:27:29.447 rss_kb=3685052 host_avail_mb=11351
++ sleep 0.5
+++ pgrep -f qemu-system
+++ head -1
++ q=2906
++ '[' -n 2906 ']'
+++ cut -c1-12
+++ date +%T.%N
+++ ps -o rss= -p 2906
+++ free -m
+++ awk '/Mem:/{print $7}'
++ echo '06:27:29.985 rss_kb=3685052 host_avail_mb=11354'
+06:27:29.985 rss_kb=3685052 host_avail_mb=11354
++ sleep 0.5
+++ head -1
+++ pgrep -f qemu-system
++ q=2906
++ '[' -n 2906 ']'
+++ date +%T.%N
+++ cut -c1-12
+++ ps -o rss= -p 2906
+++ awk '/Mem:/{print $7}'
+++ free -m
++ echo '06:27:30.533 rss_kb=3685052 host_avail_mb=11354'
+06:27:30.533 rss_kb=3685052 host_avail_mb=11354
++ sleep 0.5
+++ pgrep -f qemu-system
+++ head -1
++ q=2906
++ '[' -n 2906 ']'
+++ date +%T.%N
+++ cut -c1-12
+++ ps -o rss= -p 2906
+++ awk '/Mem:/{print $7}'
+++ free -m
++ echo '06:27:31.070 rss_kb=3685052 host_avail_mb=11354'
+06:27:31.070 rss_kb=3685052 host_avail_mb=11354
++ sleep 0.5
+++ pgrep -f qemu-system
+++ head -1
++ q=2906
++ '[' -n 2906 ']'
+++ date +%T.%N
+++ cut -c1-12
+++ ps -o rss= -p 2906
+++ free -m
+++ awk '/Mem:/{print $7}'
++ echo '06:27:31.608 rss_kb=3685052 host_avail_mb=11355'
+06:27:31.608 rss_kb=3685052 host_avail_mb=11355
++ sleep 0.5
+++ pgrep -f qemu-system
+++ head -1
++ q=2906
++ '[' -n 2906 ']'
+++ date +%T.%N
+++ cut -c1-12
+++ ps -o rss= -p 2906
+++ awk '/Mem:/{print $7}'
+++ free -m
++ echo '06:27:32.159 rss_kb=3685052 host_avail_mb=11355'
+06:27:32.159 rss_kb=3685052 host_avail_mb=11355
++ sleep 0.5

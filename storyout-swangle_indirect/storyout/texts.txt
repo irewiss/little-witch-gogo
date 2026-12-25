@@ -1,0 +1,205 @@
+SCREEN 1280x768
+TAPTEXT 'DEV' at 506 34
+TAPTEXT 'Kamon + Mouhtsue restored' at 229 305
+== a0-landed
+Study @1049,700
+Let's stop for a cup of tea before we explore! @301,362
+tap ▾ @404,425
+DEV @506,34
+== a1-goal
+‹ @32,384
+› @1248,384
+The Lantern Grove @906,60
+Witchcraft level 1 @906,105
+Next: Potted moss recipe, Acorn cookie recipe, new spot: Window ledge @862,192
+★ Pick the next town on the map @862,252
+My To-Go List! @251,66
+Study @1049,710
+0 @1220,710
+A magic circle is awake in the Caravan › @312,162
+Pen @134,645
+New towns are open! @166,713
+DEV @506,34
+alive at a1
+TAPTEXT 'Witchcraft level' at 906 105
+== a2-map
+Fukuyamouh, Himouhji and Matsuyamouh are open! @301,124
+tap ▾ @404,225
+DEV @506,34
+== a3-afterback
+‹ @32,384
+› @1248,384
+The Lantern Grove @906,60
+Witchcraft level 1 @906,105
+Next: Potted moss recipe, Acorn cookie recipe, new spot: Window ledge @862,192
+★ Pick the next town on the map @862,252
+My To-Go List! @251,66
+Study @1049,710
+0 @1220,710
+A magic circle is awake in the Caravan › @312,162
+Pen @134,645
+New towns are open! @166,713
+DEV @506,34
+TAPTEXT 'Witchcraft level' at 906 105
+== a4-map2
+Every town has several places for us to restore. @301,105
+tap ▾ @404,187
+DEV @506,34
+TAPTEXT 'My To-Go List' NOT FOUND
+== a5-list
+Fri, Dec 25 @400,103
+Phone @102,964
+Messages @243,964
+Little Witch Gogo @384,964
+Chrome @525,964
+Camera @666,964
+MENU NOT FOUND
+== a6-menu
+Fri, Dec 25 @400,103
+Phone @102,964
+Messages @243,964
+Little Witch Gogo @384,964
+Chrome @525,964
+Camera @666,964
+TAPTEXT 'Star Atlas' NOT FOUND
+== a7-atlas
+Fri, Dec 25 @400,103
+Phone @102,964
+Messages @243,964
+Little Witch Gogo @384,964
+Chrome @525,964
+Camera @666,964
+TAPTEXT 'Draw again' NOT FOUND
+== a8-again
+Fri, Dec 25 @400,103
+Phone @102,964
+Messages @243,964
+Little Witch Gogo @384,964
+Chrome @525,964
+Camera @666,964
+alive at a8
+== b1-obs
+‹ @32,384
+› @1248,384
+The Observatory @906,59
+Witchcraft level 1 @906,105
+Next: Potted moss recipe, Acorn cookie recipe, new spot: Window ledge @862,192
+★ Pick the next town on the map @862,252
+My To-Go List! @251,66
+Study @1049,710
+0 @1220,710
+A magic circle is awake in the Caravan › @312,162
+★ @144,452
+Tonight's sky @143,520
+Pen @134,645
+New towns are open! @166,713
+DEV @506,34
+TAPTEXT 'Tonight's sky' at 143 520
+== b2-line
+Gogo @218,460
+The sky is so clear from up here. Look what's out tonight! @604,559
+DEV @506,34
+== b3-puzzle
+The Observatory @925,59
+Witchcraft level 1 @906,105
+Next: Potted moss recipe, Acorn cookie recipe, new spot: Window ledge @862,192
+★ Pick the next town on the map @862,252
+My To-Go List! @253,66
+Study @1049,710
+0 @1220,710
+A magic circle is awake in the Caravan › @312,162
+Colours @556,61
+Double ring @740,61
+★ 1 / 7 @1176,72
+Hint @110,704
+✕ @72,72
+DEV @506,34
+alive at b3
+== c1-rescue
+Gogo @218,460
+The bushes are quiet now. Nobody is shaking any more. @588,559
+DEV @506,34
+== c2-welcome
+Gogo @218,460
+There you are! I counted the days, then I lost count. I'm bad at counting. @622,586
+DEV @506,34
+== c3-line1
+Gogo @218,460
+Let's see what's new. @286,559
+DEV @506,34
+== c3-line2
+Gogo @218,460
+Last time, we woke up every circle of a town. Let's pick the next town on the map. @622,586
+DEV @506,34
+== c3-line3
+‹ @32,384
+› @1248,384
+The Observatory @906,59
+Witchcraft level 1 @906,105
+Next: Potted moss recipe, Acorn cookie recipe, new spot: Window ledge @862,192
+★ Pick the next town on the map @862,252
+My To-Go List! @251,66
+Study @1049,710
+0 @1220,710
+A magic circle is awake in the Caravan › @312,162
+★ @144,452
+Tonight's sky @143,520
+Pen @134,645
+New towns are open! @166,713
+DEV @506,34
+alive at c3
+MENU opened at 975 70
+TAPTEXT '=Pen' at 964 432
+== d1-chest
+★ @144,452
+Tonight's sky @143,520
+Pen @134,645
+New towns are open! @166,713
+Gogo @218,460
+This is my magic chest. It belonged to my master, Amasu. @607,559
+DEV @506,34
+== d2-lock
+★ @144,452
+Tonight's sky @143,520
+Pen @134,642
+New towns are open! @244,713
+The chest is shut by a crown of stars. @640,54
+→ Light every star to open it! @641,94
+★ 1 / 8 @1174,72
+Hint @110,704
+✕ @72,72
+DEV @506,34
+alive at d2
+== e1-recap
+Last time... @648,142
+Yes, yes! YES! You can't do good if you do late! @463,205
+That's not what I was going to say. @376,265
+Isn't it though? @244,325
+No. I was going to say that I've always been okay with you becoming an apprentice, @636,407
+but until you become a real apprentice, we still need you at the bakery! @636,511
+Now, please go and open the shop before I change my mind! @560,593
+DEV @506,34
+alive at e1
+== e2-after
+‹ @32,384
+› @1248,384
+Gogo @218,460
+I'm going, I'm going, I'm goooone!... @423,559
+DEV @506,34
+TAPTEXT 'DEV' at 506 34
+TAPTEXT '1. The Atelier' at 135 340
+== e3-card
+‹ @32,384
+› @1248,384
+The magic circle hums, low and steady. @449,559
+DEV @506,34
+== f0-title
+TAPTEXT 'Play' at 221 545
+== f1-line
+Kamon under the ash @640,384
+0% @76,68
+Kamon @211,68
+Restart @972,68
+Sound on @1161,68
+You teleported the dragon away! Your green eye was shining like a laser beam! @640,384
+alive at f2
