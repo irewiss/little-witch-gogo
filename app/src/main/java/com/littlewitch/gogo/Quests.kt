@@ -53,7 +53,7 @@ object Quests {
      * the cleaning uncovers it (or when the place is finished, if it was missed). It gives what it is, as an Album sticker
      * ([sticker]) or one [material], with the usual XP and town materials.
      * [what]: its name in the card and in the lines. [fx], [fy]: where it lies, as shares of the painting (null: on the
-     * floor just behind the circle on the left, inside the view the place opens on and clear of the chest button).
+     * stones of the circle on the left, inside the view the place opens on and clear of the chest button).
      * Lines in quests.txt: <quest>_find_title, <quest>_find (when the cleaning starts), <quest>_found (once it is found).
      * A place cleaned before find quests existed keeps the quest's constellation and its first lines (<quest>_intro, _done).
      * One per town where the art fits (14 of 78); the others wait for art of their own.
@@ -133,8 +133,8 @@ object Quests {
     /** Found by cleaning (its title and lines are the find's from then on). */
     fun foundByCleaning(save: Save, q: Quest) = save.p.getBoolean("q_found_${q.id}", false)
     /** Where it lies (painting pixels). */
-    fun spot(place: Place, f: Find): Pt = Pt(f.fx?.let { it * place.width } ?: (place.circle.x - place.circleRx * 0.5f),
-        f.fy?.let { it * place.height } ?: (place.circle.y - place.circleRy * 1.15f))
+    fun spot(place: Place, f: Find): Pt = Pt(f.fx?.let { it * place.width } ?: (place.circle.x - place.circleRx * 0.55f),
+        f.fy?.let { it * place.height } ?: (place.circle.y - place.circleRy * 0.45f))
     /** Its height in the painting. */
     fun findSize(place: Place) = place.height * 0.1f
     /** Uncovered: most of the cleaning grid's cells over it are clean. */
