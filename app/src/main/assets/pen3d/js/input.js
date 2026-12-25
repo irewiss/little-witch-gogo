@@ -8,6 +8,7 @@ import { CANNON, RING, groundAt } from './world.js';
 import { M, pickTap, canStart } from './ring.js';
 import { TOYS, logHit } from './toys.js';
 import { UI } from './ui.js';
+import { WISH } from './wish.js';
 import { FX } from './fx.js';
 import { clamp, pick, CLOCK, damp } from './util.js';
 
@@ -39,6 +40,7 @@ export function initInput(canvas) {
     if (UI.tapTiming()) return; // a timing tap during a match, anywhere
     const sx = e.clientX, sy = e.clientY, c = pickAt(sx, sy);
     g = { x0: sx, y0: sy, t0: performance.now(), moved: false, c: null, ball: false, hist: [] };
+    if (WISH.boxHit(sx, sy)) { WISH.open(); g = null; return; }
     if (logHit(sx, sy, toScreen, ppm())) { TOYS.logTap(); g = null; return; }
     if (c) g.c = c; else if (ballHit(sx, sy)) g.ball = true; else if (cannonHit(sx, sy)) g.cannon = true; else if (canStart() && ringHit(sx, sy)) g.ring = true;
   });
@@ -60,6 +62,7 @@ export function initInput(canvas) {
     if (G0.ball && G0.moved) return releaseBall(G0);
     if (G0.moved) return;
     // a tap
+    if (CANNON.load && cannonHit(e.clientX, e.clientY)) { fireCannon(); UI.done('cannon'); return; } // a loaded cannon goes first, whoever stands in front of it
     if (G0.c) return tapCritter(G0.c);
     if (G0.ball) { BALL.vy = 6; BALL.vx = (Math.random() - .5) * 3; BALL.vz = (Math.random() - .5) * 3; BALL.rest = false; AU.thud(.3); return; }
     if (G0.cannon) { if (CANNON.load) { fireCannon(); UI.done('cannon'); } else FX.text('Throw a critter into the cannon!', CANNON.x, 2, CANNON.z, 'small', 1.6); return; }
@@ -96,7 +99,7 @@ function releaseBall(G0) { const [vx, vy, vz] = velFrom(G0); BALL.held = false; 
 function drop() { if (g && g.c) release({ c: g.c, hist: [] }); }
 function tapCritter(c) {
   if (M.f.some(f => f.c === c)) { if (pickTap(c)) return; }
-  UI.info(c);
+  UI.info(c); if (c.wish === 'pet') { WISH.did(c, 'pet'); c.launch(0, 5, 0, 0); return; }
   if (c.busy && c.mode !== 'cheer') { c.say(); return; }
   // a pet: a happy hop and its own word
   c.say(); c.hearts(2); c.squash(-5); AU.play('pro_sfx_glow_tap', .45, 1.1 + Math.random() * .3, 0, .1);

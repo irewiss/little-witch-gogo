@@ -3,13 +3,14 @@
 // a full bar unlocks the critter's finisher, with far too many lights. Critters level up and learn moves;
 // the winner takes the belt and wears it around the pen.
 import * as THREE from 'three';
+import { toonMat, ink } from './look.js';
 import { E, CAM, VIEW, RIGHT, AWAY, toScreen } from './engine.js';
 import { TX } from './tex.js';
 import { FX } from './fx.js';
 import { AU, buzz } from './audio.js';
 import { CR, Critter, DATA, EL, tintAt } from './critters.js';
 import { CTX, HOOK } from './pen.js';
-import { W, RING, PEDESTAL, groundAt, PEN } from './world.js';
+import { W, RING, PEDESTAL, groundAt, inPen, clampPen, xz, uv } from './world.js';
 import { S, rec, xpNeed, saveSoon } from './state.js';
 import { clamp, lerp, damp, rnd, pick, chance, TAU, CLOCK, wait, tween, ease, easeIO, back, shuffle, $ } from './util.js';
 import { model as foodModel } from './food.js';
@@ -32,33 +33,37 @@ export const M = { state: 'idle', f: [], pick: null, req: null, t: 0, ringers: [
 // ---------------- the ring itself ----------------
 export function buildRing() {
   const g = new THREE.Group(); E.scene.add(g);
-  const box = new THREE.Mesh(new THREE.BoxGeometry(H * 2 + .7, TOP, H * 2 + .7), [0, 1, 2, 3, 4, 5].map(i => i === 2 ? new THREE.MeshStandardMaterial({ map: TX.mat, roughness: .8 }) : i === 3 ? new THREE.MeshStandardMaterial({ color: '#22102f' }) : new THREE.MeshStandardMaterial({ map: TX.apron, roughness: .7 })));
+  const box = new THREE.Mesh(new THREE.BoxGeometry(H * 2 + .7, TOP, H * 2 + .7), [0, 1, 2, 3, 4, 5].map(i => i === 2 ? toonMat({ map: TX.mat, roughness: .8 }) : i === 3 ? toonMat({ color: '#22102f' }) : toonMat({ map: TX.apron, roughness: .7 })));
   box.position.set(RX, TOP / 2, RZ); box.castShadow = box.receiveShadow = true; g.add(box);
-  const postCol = ['#d83a5a', '#ece4f4', '#3a6ad8', '#ece4f4'];
+  const postCol = ['#ff6f94', '#fff4e2', '#6f9cf2', '#fff4e2'];
   M.posts = CORNERS.map(([x, z], i) => {
-    const p = new THREE.Mesh(new THREE.CylinderGeometry(.09, .11, 1.95, 12).translate(0, .975, 0), new THREE.MeshStandardMaterial({ color: '#c8c0d8', metalness: .7, roughness: .3 })); p.position.set(x, TOP, z); p.castShadow = true; g.add(p);
-    for (const y of RING.rope) { const pad = new THREE.Mesh(new THREE.BoxGeometry(.24, .26, .24), new THREE.MeshStandardMaterial({ color: postCol[i], roughness: .5 })); pad.position.set(x, y, z); pad.rotation.y = Math.PI / 4; g.add(pad); }
+    const p = new THREE.Mesh(new THREE.CylinderGeometry(.09, .11, RING.post, 12).translate(0, RING.post / 2, 0), toonMat({ color: '#e6dcf2', metalness: .7, roughness: .3 })); p.position.set(x, TOP, z); p.castShadow = true; g.add(p);
+    for (const y of RING.rope) { const pad = new THREE.Mesh(new THREE.BoxGeometry(.25, .22, .25), toonMat({ color: postCol[i], roughness: .5 })); pad.position.set(x, y, z); pad.rotation.y = Math.PI / 4; g.add(pad); }
     return p;
   });
   // steps at the front corner
-  for (let k = 0; k < 3; k++) { const s = new THREE.Mesh(new THREE.BoxGeometry(.9, .24 * (k + 1), .4), new THREE.MeshStandardMaterial({ color: '#4a2a66' })); s.position.set(RX + H + .35 + .45, .12 * (k + 1), RZ + H + .35 + .2 + (2 - k) * .4); s.castShadow = true; g.add(s); }
+  for (let k = 0; k < 3; k++) { const s = new THREE.Mesh(new THREE.BoxGeometry(.3, .2 * (k + 1), .9), toonMat({ color: '#c99ae0' })); s.position.set(RX + H + .35 + .2 + (2 - k) * .3, .1 * (k + 1), RZ + H + .35 - .5); s.castShadow = true; g.add(s); }
   // ropes: 3 per side, rebuilt when they wobble
-  M.ropeMat = [new THREE.MeshStandardMaterial({ color: '#ff5f8f', roughness: .45 }), new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .45 }), new THREE.MeshStandardMaterial({ color: '#4f8fff', roughness: .45 })];
-  M.ropes = SIDES.map((s, i) => ({ s, w: 0, wv: 0, at: .5, meshes: RING.rope.map((y, k) => { const m = new THREE.Mesh(ropeGeo(i, k, 0, .5), M.ropeMat[k]); m.castShadow = true; g.add(m); return m; }) }));
+  M.ropeMat = [toonMat({ color: '#ff7fa6', transparent: true }), toonMat({ color: '#ffffff', transparent: true }), toonMat({ color: '#7fb0ff', transparent: true })];
+  M.ropeFront = M.ropeMat.map(m => { const f = m.clone(); f.opacity = .5; f.depthWrite = false; return f; }); // the near ropes are see-through, so they never cross out a fighter
+  M.ropes = SIDES.map((s, i) => ({ s, w: 0, wv: 0, at: .5, meshes: RING.rope.map((y, k) => { const m = new THREE.Mesh(ropeGeo(i, k, 0, .5), (i === 1 || i === 2 ? M.ropeFront : M.ropeMat)[k]); m.castShadow = true; g.add(m); return m; }) }));
   // two spotlights high above, with visible cones
   M.spots = [0, 1].map(i => {
-    const L = new THREE.SpotLight(i ? '#9fc4ff' : '#ffd6e6', 0, 22, .32, .55, 1.2); L.position.set(RX + (i ? 4 : -4) + 2, 10, RZ + (i ? -4 : 4) + 2); L.target.position.set(RX, TOP, RZ); E.scene.add(L, L.target);
+    const L = new THREE.SpotLight(i ? '#9fc4ff' : '#ffd6e6', 0, 22, .32, .55, 1.2); L.position.set(RX + (i ? 4 : -4) + 2, 10, RZ + (i ? -4 : 4) + 2); L.target.position.set(RX, TOP, RZ); // only its place and colour are used: the cone below is what you see
     const cg = new THREE.CylinderGeometry(.08, 1.3, 1, 32, 1, true); cg.translate(0, -.5, 0);
     const cm = new THREE.MeshBasicMaterial({ color: i ? '#9fc4ff' : '#ffd6e6', map: coneTex(), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, side: THREE.DoubleSide });
     const cone = new THREE.Mesh(cg, cm); cone.renderOrder = 19; E.scene.add(cone); return { L, cone, tx: RX, tz: RZ, k: 0 };
   });
-  W.ringLight = 0;
+  W.ringLight = 0; ink(g);
   // the belt on its pedestal while nobody holds it
   M.beltShow = new THREE.Mesh(new THREE.PlaneGeometry(.9, .23), new THREE.MeshBasicMaterial({ map: TX.belt, transparent: true, alphaTest: .3, toneMapped: false })); M.beltShow.quaternion.copy(E.cam.quaternion); M.beltShow.position.set(PEDESTAL.x, 1.15, PEDESTAL.z); E.scene.add(M.beltShow);
-  // seats for the crowd, all around the ring
-  for (let i = 0; i < 4; i++) { const s = SIDES[i], [ax, az] = CORNERS[s.a], [bx, bz] = CORNERS[s.b], d = i === 1 || i === 2 ? 1.75 : 1.2;
-    for (let k = 0; k < 7; k++) { const t = .14 + k / 6 * .72, x = lerp(ax, bx, t) + s.n[0] * d, z = lerp(az, bz, t) + s.n[1] * d; if (x > .5 && z > .5 && x < PEN - .5 && z < PEN - .5) M.seats.push({ x, z, side: i, c: null }); } }
+  // seats for the crowd: two rows along the near sides, and a few at each end. Nobody sits behind the ring, out of sight.
+  const seat = (u, v) => { const [cu, cv] = uv(RX, RZ), p = xz(cu + u, cv + v); if (inPen(p.x, p.z, .5)) M.seats.push({ x: p.x, z: p.z, c: null }); };
+  const d = (H + .35) * Math.SQRT2;
+  for (const s of [-1, 1]) { for (let k = 0; k < 5; k++) { const t = .06 + k * .2; seat(s * (d * (1 - t) + .55 + t * .5), d * t + .35 + t * .55); } for (let k = 0; k < 4; k++) { const t = .1 + k * .24; seat(s * (d * (1 - t) + 1.45 + t * .2), d * t + 1.15 + t * .5); } seat(s * (d + 1.2), -.55); seat(s * (d + 1.9), .3); }
 }
+// close enough to see the fighters' faces, wide enough for the crowd in front
+export const matchZoom = () => clamp(9.6 / (E.W / E.H), 5.3, 11);
 function coneTex() { if (M._ct) return M._ct; const c = document.createElement('canvas'); c.width = 4; c.height = 128; const g = c.getContext('2d'); const gr = g.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 4, 128); return M._ct = new THREE.CanvasTexture(c); }
 function ropeGeo(side, k, w, at) {
   const s = SIDES[side], [ax, az] = CORNERS[s.a], [bx, bz] = CORNERS[s.b], y = RING.rope[k];
@@ -69,7 +74,7 @@ function ropeGeo(side, k, w, at) {
 export function wobble(side, at, amount) { const r = M.ropes[side]; r.wv += amount; r.at = clamp(at, .15, .85); }
 // keep things inside the ropes (and outside, when they come at them low)
 export function ropes(o, ox, oz) {
-  const y = o.y, low = y > TOP - .2 && y < TOP + 1.75; if (!low) return;
+  const y = o.y, low = y > TOP - .2 && y < TOP + 1.3; if (!low) return;
   const insideOld = Math.abs(ox - RX) < H && Math.abs(oz - RZ) < H, insideNew = Math.abs(o.x - RX) < H && Math.abs(o.z - RZ) < H;
   if (insideOld === insideNew) return;
   // which side was crossed
@@ -191,7 +196,7 @@ const MOVE = {
     const a = A.c, d = D.c; // up onto the nearest corner post
     let ci = 0, bd = 1e9; CORNERS.forEach(([x, z], i) => { const dd = Math.hypot(x - a.x, z - a.z); if (dd < bd) { bd = dd; ci = i; } }); const [px, pz] = CORNERS[ci];
     const sx = px + (RX - px) * .08, sz = pz + (RZ - pz) * .08; await moveTo(a, sx, sz, .3); a.set('wait');
-    await tween(.45, k => { a.y = TOP + Math.sin(k * Math.PI / 2) * 1.95; }); a.squash(-4); FX.flare(a.x, a.y + a.size * .5, a.z, 3, '#ffd34a', .6, .8); a.say(pick(['FROM THE TOP ROPE!', 'Look at me!', 'Bombs away!']), 'say big', 1.4); excite(1.2); AU.clap(5);
+    await tween(.45, k => { a.y = TOP + Math.sin(k * Math.PI / 2) * RING.post; }); a.squash(-4); FX.flare(a.x, a.y + a.size * .5, a.z, 3, '#ffd34a', .6, .8); a.say(pick(['FROM THE TOP ROPE!', 'Look at me!', 'Bombs away!']), 'say big', 1.4); excite(1.2); AU.clap(5);
     const g = await timing(A, D, .9), dg = M.pick === D ? g : 'none', ag = M.pick === A ? g : 'none'; gradeFx(g, M.pick ? M.pick.c : a);
     const x0 = a.x, z0 = a.z, y0 = a.y, tx = dg === 'perfect' ? d.x + rnd(-1.2, 1.2) : d.x, tz = dg === 'perfect' ? d.z + rnd(-1.2, 1.2) : d.z; if (dg === 'perfect') d.launch(-RIGHT.x * 3, 5, -RIGHT.z * 3, 0);
     AU.whoosh(.5); await tween(.55, k => { a.x = lerp(x0, tx, k); a.z = lerp(z0, tz, k); a.y = lerp(y0, TOP, k) + Math.sin(k * Math.PI) * 1.6; a.spinA = a.face * k * Math.PI * .5; });
@@ -260,16 +265,16 @@ const MOVE = {
   },
 };
 function pieModel() {
-  const g = new THREE.Group(), tin = new THREE.Mesh(new THREE.CylinderGeometry(.24, .2, .08, 20), new THREE.MeshStandardMaterial({ color: '#c8c0d8', metalness: .7, roughness: .3 }));
-  const top = new THREE.Mesh(new THREE.SphereGeometry(.23, 18, 8, 0, TAU, 0, Math.PI / 2.4), new THREE.MeshStandardMaterial({ color: '#fffaf2', roughness: .5 })); top.position.y = .02;
-  const ch = new THREE.Mesh(new THREE.SphereGeometry(.05, 10, 8), new THREE.MeshStandardMaterial({ color: '#e8243c', roughness: .3 })); ch.position.y = .18; g.add(tin, top, ch); return g;
+  const g = new THREE.Group(), tin = new THREE.Mesh(new THREE.CylinderGeometry(.24, .2, .08, 20), toonMat({ color: '#c8c0d8', metalness: .7, roughness: .3 }));
+  const top = new THREE.Mesh(new THREE.SphereGeometry(.23, 18, 8, 0, TAU, 0, Math.PI / 2.4), toonMat({ color: '#fffaf2', roughness: .5 })); top.position.y = .02;
+  const ch = new THREE.Mesh(new THREE.SphereGeometry(.05, 10, 8), toonMat({ color: '#e8243c', roughness: .3 })); ch.position.y = .18; g.add(tin, top, ch); return ink(g, .025);
 }
 function chairModel() {
-  const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: '#a8a8b8', metalness: .8, roughness: .35 }), seat = new THREE.MeshStandardMaterial({ color: '#5a5a6a', metalness: .5, roughness: .5 });
+  const g = new THREE.Group(), m = toonMat({ color: '#a8a8b8', metalness: .8, roughness: .35 }), seat = toonMat({ color: '#5a5a6a', metalness: .5, roughness: .5 });
   const s = new THREE.Mesh(new THREE.BoxGeometry(.5, .05, .44), seat); const back = new THREE.Mesh(new THREE.BoxGeometry(.5, .32, .04), seat); back.position.set(0, .3, -.22); back.rotation.x = -.15;
   for (const x of [-.22, .22]) for (const z of [-.2, .2]) { const l = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, .5), m); l.position.set(x, -.25, z); l.rotation.x = z > 0 ? .25 : -.25; g.add(l); }
   for (const x of [-.22, .22]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, .5), m); r.position.set(x, .25, -.23); g.add(r); }
-  g.add(s, back); g.traverse(o => o.castShadow = true); return g;
+  g.add(s, back); return ink(g, .025);
 }
 
 // ---------------- finishers ----------------
@@ -378,15 +383,18 @@ const AFTER = {
 };
 // big sweeping beams of coloured light from the corner posts
 function beams(col, dur) {
-  const list = CORNERS.map(([x, z], i) => { const g = new THREE.CylinderGeometry(.05, .9, 14, 20, 1, true); g.translate(0, 7, 0); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: col[i % 3], map: coneTex(), transparent: true, opacity: .0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, side: THREE.DoubleSide })); m.position.set(x, TOP + 1.95, z); m.renderOrder = 19; E.scene.add(m); return m; });
+  const list = CORNERS.map(([x, z], i) => { const g = new THREE.CylinderGeometry(.05, .9, 14, 20, 1, true); g.translate(0, 7, 0); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: col[i % 3], map: coneTex(), transparent: true, opacity: .0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, side: THREE.DoubleSide })); m.position.set(x, TOP + RING.post, z); m.renderOrder = 19; E.scene.add(m); return m; });
   tween(dur, k => list.forEach((m, i) => { m.material.opacity = Math.sin(k * Math.PI) * .7; m.rotation.x = Math.sin(k * 9 + i) * .6; m.rotation.z = Math.cos(k * 7 + i * 2) * .6; })).then(() => list.forEach(m => { E.scene.remove(m); m.material.dispose(); m.geometry.dispose(); }));
 }
+
+// a landing place outside the ring, on the near side where everyone can see it
+function outSpot() { const p = xz(rnd(-4.6, 4.6), rnd(1, 2.2)); return clampPen(p.x, p.z, 1); }
 
 // ---------------- a whole match ----------------
 export function canStart() { return M.state === 'idle'; }
 export async function startMatch(a, b) {
   if (M.state !== 'idle' || !a || !b || a === b) return; M.state = 'intro'; M.t = 0; M.pick = null; M.req = null; M.next = rnd(80, 140);
-  for (const r of M.ringers) if (r !== a && r !== b) { r.busy = false; const tt = .7, an = rnd(TAU), tx = clamp(RX + Math.cos(an) * (H + 1.5), 1, PEN - 1), tz = clamp(RZ + Math.sin(an) * (H + 1.5), 1, PEN - 1); r.launch((tx - r.x) / tt, (0 - r.y + .5 * 22 * tt * tt) / tt, (tz - r.z) / tt, 0); }
+  for (const r of M.ringers) if (r !== a && r !== b) { r.busy = false; const tt = .7, an = rnd(TAU), [tx, tz] = outSpot(an); r.launch((tx - r.x) / tt, (0 - r.y + .5 * 22 * tt * tt) / tt, (tz - r.z) / tt, 0); }
   M.ringers = [];
   HOOK.toys && HOOK.toys.endConga(false);
   for (const c of [a, b]) { HOOK.toys && HOOK.toys.release(c); if (c.seat) { c.seat.c = null; c.seat = null; } c.pomOn(false); c.food = null; c.busy = true; c.plan = 'fight'; if (c.mode !== 'fly') { c.set('wait'); c.y = groundAt(c.x, c.z)[0]; } c.balloon = 0; c.root.visible = true; c.orbOn(false); }
@@ -398,7 +406,7 @@ export async function startMatch(a, b) {
   for (const c of CR.list) if (!c.busy && c.root.visible) joinCrowd(c);
   AU.vol('music_witch_lullaby', 0, 1); AU.restart('kds_mus_battle', .32, .8); AU.clap(6);
   FX.banner(title ? '<small>TITLE MATCH</small><b>MOUH-MANIA</b>' : '<small>IT\'S</small><b>MATCH TIME!</b>', 'big', 1.8); HOOK.ui.matchOn(true);
-  tween(.8, k => { W.ringLight = k; M.spots.forEach(s => s.k = k); }); CAM.goal = { x: RX + .1, z: RZ + .1, y: .9, h: Math.min(CAM.h, 8.4), k: 2 };
+  tween(.8, k => { W.ringLight = k; M.spots.forEach(s => s.k = k); }); CAM.goal = { x: RX + .1, z: RZ + .1, y: 1.15, h: matchZoom(), k: 2 };
   await wait(.3);
   // both walk to the outside of their corners at once, then jump in one after the other
   await Promise.all(M.f.map(f => { const c = f.c, [cx, cz] = CORNERS[f.corner], ox = cx + (cx - RX) * .5, oz = cz + (cz - RZ) * .5; if (c.mode === 'fly') return landed(c, 3);
@@ -410,7 +418,7 @@ export async function startMatch(a, b) {
     AU.play('kds_shield_cast', .35, 1); AU.clap(4); excite(.8);
     const tt = .7; c.launch((inX - c.x) / tt, (TOP + .3 - c.y + .5 * 22 * tt * tt) / tt, (inZ - c.z) / tt, 0); await landed(c, 3); c.x = inX; c.z = inZ; c.set('fight');
     // pyro on the post
-    for (let i = 0; i < 6; i++) setTimeout(() => FX.burst(cx, TOP + 1.95, cz, 14, { add: 1, color: ['#ffd34a', '#ff9a4a', '#ffffff'], size: [.1, .22], speed: [.3, 1.2], up: [5, 9], grav: 12, life: [.6, 1] }), i * 110);
+    for (let i = 0; i < 6; i++) setTimeout(() => FX.burst(cx, TOP + RING.post, cz, 14, { add: 1, color: ['#ffd34a', '#ff9a4a', '#ffffff'], size: [.1, .22], speed: [.3, 1.2], up: [5, 9], grav: 12, life: [.6, 1] }), i * 110);
     AU.play('kds_elem', .25, 1.3); FX.flare(c.x, TOP + c.size * .5, c.z, 3, '#ffd34a', .5, .8); c.squash(-5); c.say(pick([pick(c.word) + '!', 'Let\'s go!', 'Ready!', 'Bring it!']), 'say big');
     if (S.champ === c.id) { FX.text('The champion!', c.x, TOP + c.size + 1, c.z, 'hype', 1.3); }
     await wait(.9);
@@ -509,7 +517,7 @@ async function victory(Wf, Lf) {
   CORNERS.forEach(([x, z], i) => setTimeout(() => FX.confetti(x, TOP + 2, z, 50, 1), i * 160));
   for (let i = 0; i < 5; i++) setTimeout(() => { const x = RX + rnd(-3, 3), z = RZ + rnd(-3, 3), y = rnd(5, 8); FX.burst(x, y, z, 60, { add: 1, color: pick([['#ff6fa8', '#ffd0e6'], ['#ffd34a', '#fff2c8'], ['#5ee0c0', '#bfffe6'], ['#a98bff', '#e6dcff']]), size: [.12, .22], speed: [3, 5], up: [-1, 1], grav: 2.5, drag: 1.8, life: [1, 1.6] }); FX.flare(x, y, z, 4, '#ffffff', .4, .6); AU.play('kds_blow', .25, 1.7, 0, .05); }, 500 + i * 380);
   // the winner climbs a post and poses, with its happy face
-  const [px, pz] = CORNERS[Wf.corner]; await moveTo(w, px + (RX - px) * .1, pz + (RZ - pz) * .1, .4); w.set('wait'); await tween(.4, k => { w.y = TOP + Math.sin(k * Math.PI / 2) * 1.95; });
+  const [px, pz] = CORNERS[Wf.corner]; await moveTo(w, px + (RX - px) * .1, pz + (RZ - pz) * .1, .4); w.set('wait'); await tween(.4, k => { w.y = TOP + Math.sin(k * Math.PI / 2) * RING.post; });
   w.happy = 4; for (let i = 0; i < 3; i++) { w.squash(-6); FX.flare(w.x, w.y + w.size * .5, w.z, 3, '#ffd34a', .5, .7); await wait(.5); }
   // xp and levels
   const rw = rec(w.id), rl = rec(l.id); rw.w++; rl.l++; S.matches++;
@@ -518,7 +526,7 @@ async function victory(Wf, Lf) {
   // the belt changes hands
   const newChamp = !S.champ || S.champ === l.id; if (newChamp) { const from = S.champ === l.id ? l : null; S.champ = w.id; await beltTo(w, from); }
   saveSoon(); HOOK.ui.refreshRoster();
-  await tween(.4, k => { w.y = TOP + 1.95 * (1 - k); }); w.set('fight');
+  await tween(.4, k => { w.y = TOP + RING.post * (1 - k); }); w.set('fight');
   for (const [c, ups] of [[w, upW], [l, upL]]) for (const lv of ups) await levelUp(c, lv);
   // good sports: the loser gets up, laughs it off, they hug
   l.restA = 0; l.sqv = 1.3; l.set('fight'); l.say(pick(['I let you win.', 'Rematch!', 'That was fun!', 'Ow... again!', 'Next time!']), 'say big', 1.8); await wait(.7);
@@ -528,7 +536,7 @@ async function victory(Wf, Lf) {
   M.state = 'outro'; tween(1, k => { W.ringLight = 1 - k; M.spots.forEach(s => s.k = 1 - k); }); AU.vol('kds_mus_battle', 0, 1.2); AU.vol('music_witch_lullaby', .26, 2);
   releaseCrowd();
   const ref = M.ref; M.ref = null; if (ref) { ref.refOn(false); ref.refGoal = null; ref.lookAway = false; ref.orbOn(false); }
-  for (const c of ref ? [w, l, ref] : [w, l]) { const a = rnd(TAU), x = RX + Math.cos(a) * (H + 1.6), z = RZ + Math.sin(a) * (H + 1.6), tt = .7; const tx = clamp(x, 1, PEN - 1), tz = clamp(z, 1, PEN - 1); c.launch((tx - c.x) / tt, (0 - c.y + .5 * 22 * tt * tt) / tt, (tz - c.z) / tt, 0); c.busy = false; c.plan = null; c.opp = null; }
+  for (const c of ref ? [w, l, ref] : [w, l]) { const a = rnd(TAU), tt = .7, [tx, tz] = outSpot(a); c.launch((tx - c.x) / tt, (0 - c.y + .5 * 22 * tt * tt) / tt, (tz - c.z) / tt, 0); c.busy = false; c.plan = null; c.opp = null; }
   await wait(1.4); M.f = []; M.state = 'idle'; HOOK.ui.fightHud(null); HOOK.ui.matchOn(false); if (CAM.goal) CAM.goal = null; HOOK.ui.hint('after-match');
 }
 async function beltTo(w, from) {
@@ -563,7 +571,7 @@ export function onLand(c, kind, big) {
     M.ringers.push(c); c.set('wait'); c.busy = true; c.squash(-4);
     if (M.ringers.length >= 2) { const [a, b] = M.ringers; M.ringers = []; a.busy = b.busy = false; FX.text('A challenger!', b.x, TOP + b.size + 1, b.z, 'hype', 1.2); startMatch(a, b); }
     else { c.say(pick(['Who wants to fight?', 'Come at me!', 'Anyone?']), 'say big', 1.6); HOOK.ui.hint('ring-one');
-      setTimeout(() => { if (M.ringers.includes(c) && M.state === 'idle') { M.ringers = M.ringers.filter(r => r !== c); c.busy = false; c.say(pick(['Nobody? Fine.', 'Scared, huh?'])); const tt = .7, a = rnd(TAU), tx = clamp(RX + Math.cos(a) * (H + 1.5), 1, PEN - 1), tz = clamp(RZ + Math.sin(a) * (H + 1.5), 1, PEN - 1); c.launch((tx - c.x) / tt, (0 - c.y + .5 * 22 * tt * tt) / tt, (tz - c.z) / tt, 0); } }, 11000); }
+      setTimeout(() => { if (M.ringers.includes(c) && M.state === 'idle') { M.ringers = M.ringers.filter(r => r !== c); c.busy = false; c.say(pick(['Nobody? Fine.', 'Scared, huh?'])); const tt = .7, a = rnd(TAU), [tx, tz] = outSpot(a); c.launch((tx - c.x) / tt, (0 - c.y + .5 * 22 * tt * tt) / tt, (tz - c.z) / tt, 0); } }, 11000); }
     return true;
   }
   return false;

@@ -2,17 +2,18 @@
 // conga lines that start on the disco floor, sneezes, and sneaking up behind a friend to say BOO.
 // (Critter towers live in critters.js and pen.js.)
 import * as THREE from 'three';
+import { toonMat, ink } from './look.js';
 import { E, RIGHT } from './engine.js';
 import { TX } from './tex.js';
 import { FX } from './fx.js';
 import { AU, buzz } from './audio.js';
 import { CR, Critter } from './critters.js';
 import { HOOK } from './pen.js';
-import { W, SEESAW, PINATA, LOG, DISCO, PEN, seeY, groundAt, freeSpot, blocked } from './world.js';
+import { W, SEESAW, PINATA, LOG, DISCO, seeY, groundAt, freeSpot, blocked } from './world.js';
 import { clamp, lerp, damp, rnd, pick, chance, TAU, CLOCK, wait, tween, ease } from './util.js';
 
-const free = c => !c.busy && (c.mode === 'idle' || c.mode === 'walk') && c.root.visible && !c.carry && !c.on;
-const toon = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: .8, ...o });
+const free = c => !c.busy && (c.mode === 'idle' || c.mode === 'walk') && c.root.visible && !c.carry && !c.on && !c.wish; // one that waits for its wish is left alone
+const toon = (color, o = {}) => toonMat({ color, roughness: .8, ...o });
 const SEAT_U = 1.25; // where a critter sits on the seesaw, metres from the middle
 const atU = u => [SEESAW.x + RIGHT.x * u, SEESAW.z + RIGHT.z * u];
 const uOf = c => (c.x - SEESAW.x) * RIGHT.x + (c.z - SEESAW.z) * RIGHT.z;
@@ -20,7 +21,7 @@ const uOf = c => (c.x - SEESAW.x) * RIGHT.x + (c.z - SEESAW.z) * RIGHT.z;
 export function buildToys() {
   // ---------- the seesaw ----------
   const S = SEESAW, g = new THREE.Group(); g.position.set(S.x, 0, S.z); g.rotation.y = Math.PI / 4; E.scene.add(g);
-  const wood = toon('#c08850', { map: TX.wood }), pink = toon('#ff6fa8', { roughness: .5 }), teal = toon('#3fd0b0', { roughness: .5 }), dark = toon('#5a3a6a');
+  const wood = toon('#d59a5c'), pink = toon('#ff6fa8', { roughness: .5 }), teal = toon('#3fd0b0', { roughness: .5 }), dark = toon('#8a6aa0');
   const ful = new THREE.Mesh(new THREE.CylinderGeometry(.07, .32, .37, 4), dark); ful.rotation.y = Math.PI / 4; ful.position.y = .185; ful.castShadow = true; g.add(ful);
   const P = S.pivot = new THREE.Group(); P.position.y = .37; g.add(P);
   const plank = new THREE.Mesh(new THREE.BoxGeometry(2.9, .13, .52), wood); plank.position.y = .02; plank.castShadow = plank.receiveShadow = true; P.add(plank);
@@ -30,21 +31,21 @@ export function buildToys() {
     const bar = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .34), m); bar.rotation.x = Math.PI / 2; bar.position.set(sd * .82, .42, 0); P.add(bar);
   }
   // ---------- the piñata, hanging from a post ----------
-  const Pn = PINATA, px = Pn.x - .75, pz = Pn.z - .75;
-  const post = new THREE.Mesh(new THREE.CylinderGeometry(.07, .09, Pn.hy + .25, 8).translate(0, (Pn.hy + .25) / 2, 0), toon('#8a5a32', { map: TX.wood })); post.position.set(px, 0, pz); post.castShadow = true; E.scene.add(post);
-  const arm = new THREE.Mesh(new THREE.BoxGeometry(.08, .08, 1.06 * 1.414), toon('#8a5a32', { map: TX.wood })); arm.position.set((px + Pn.x) / 2, Pn.hy + .1, (pz + Pn.z) / 2); arm.rotation.y = Math.PI / 4; arm.castShadow = true; E.scene.add(arm);
+  const Pn = PINATA, px = Pn.x - .75, pz = Pn.z - .75; // the post stands behind it
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(.07, .09, Pn.hy + .25, 8).translate(0, (Pn.hy + .25) / 2, 0), toon('#b97f4c')); post.position.set(px, 0, pz); post.castShadow = true; E.scene.add(post);
+  const arm = new THREE.Mesh(new THREE.BoxGeometry(.08, .08, 1.06 * 1.414), toon('#b97f4c')); arm.position.set((px + Pn.x) / 2, Pn.hy + .1, (pz + Pn.z) / 2); arm.rotation.y = Math.PI / 4; arm.castShadow = true; E.scene.add(arm);
   Pn.rope = new THREE.Mesh(new THREE.CylinderGeometry(.015, .015, 1).translate(0, -.5, 0), toon('#e9d3a8')); Pn.rope.position.set(Pn.x, Pn.hy + .06, Pn.z); E.scene.add(Pn.rope);
   const body = Pn.body = new THREE.Group(); E.scene.add(body);
-  const pm = new THREE.MeshStandardMaterial({ map: TX.paper, roughness: .9, emissive: '#ffffff', emissiveMap: TX.paper, emissiveIntensity: .45 });
+  const pm = toonMat({ map: TX.paper, roughness: .9, emissive: '#ffffff', emissiveMap: TX.paper, emissiveIntensity: .45 });
   const ball = new THREE.Mesh(new THREE.SphereGeometry(.36, 20, 14), pm); ball.castShadow = true; body.add(ball);
   const cols = ['#ff6fa8', '#ffd34a', '#5ee0c0', '#a98bff', '#ff9a4a', '#ff6fa8'];
   [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [0, -1, 0], [0, 1, 0]].forEach(([x, y, z], i) => { // six paper cones
-    const c = new THREE.Mesh(new THREE.ConeGeometry(.16, .4, 12).translate(0, .45, 0), new THREE.MeshStandardMaterial({ color: cols[i], roughness: .9, emissive: cols[i], emissiveIntensity: .45 })); c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(x, y, z)); c.castShadow = true; body.add(c);
+    const c = new THREE.Mesh(new THREE.ConeGeometry(.16, .4, 12).translate(0, .45, 0), toonMat({ color: cols[i], roughness: .9, emissive: cols[i], emissiveIntensity: .45 })); c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(x, y, z)); c.castShadow = true; body.add(c);
     const tas = new THREE.Mesh(new THREE.CylinderGeometry(.012, .03, .22, 6).translate(0, -.11, 0), toon(cols[(i + 2) % 6])); tas.position.set(x * .86, y * .86 - .02, z * .86); body.add(tas);
   });
   // ---------- tap the log when someone is stuck in it ----------
   Pn.shadow = new THREE.Mesh(new THREE.PlaneGeometry(.8, .5), new THREE.MeshBasicMaterial({ map: TX.blob, transparent: true, depthWrite: false, opacity: .5 })); Pn.shadow.rotation.x = -Math.PI / 2; Pn.shadow.position.set(Pn.x, .016, Pn.z); Pn.shadow.renderOrder = 1; E.scene.add(Pn.shadow);
-  placePinata();
+  placePinata(); ink(g); for (const o of [post, arm, body]) ink(o, .03);
 }
 function placePinata() { const P = PINATA; P.by = P.hy - P.L; P.bx = P.x + P.dx; P.bz = P.z + P.dz; }
 
@@ -177,11 +178,11 @@ TOYS.sneeze = async function (c) {
 };
 TOYS.boo = function (c) {
   const o = pick(CR.list.filter(o => o !== c && free(o) && Math.hypot(o.x - c.x, o.z - c.z) < 8)); if (!o) return HOOK.ctx.do_wander(c);
-  o.set('wait'); o.busy = true; const behind = -o.face, x = o.x + RIGHT.x * behind * (o.r + c.r + .2), z = o.z + RIGHT.z * behind * (o.r + c.r + .2);
+  o.set('wait'); o.busy = true; o.waitFor = c; const behind = -o.face, x = o.x + RIGHT.x * behind * (o.r + c.r + .2), z = o.z + RIGHT.z * behind * (o.r + c.r + .2);
   const rel = setTimeout(() => { if (o.mode === 'wait' && o.booBy === c) { o.busy = false; o.booBy = null; o.set('idle', .5); } }, 9000); o.booBy = c;
   c.sneak = 1; if (chance(.5)) c.say('shhh...', 'small', 1);
   c.goTo(x, z, async c2 => {
-    c2.sneak = 0; clearTimeout(rel); if (o.booBy !== c2 || o.mode !== 'wait') { o.booBy = null; return; } o.booBy = null;
+    c2.sneak = 0; clearTimeout(rel); if (o.booBy !== c2 || o.mode !== 'wait') { o.booBy = null; return; } o.booBy = null; o.waitFor = null;
     c2.face = -behind; c2.set('wait'); c2.busy = true; await wait(.4);
     const reverse = chance(.22), [s, t] = reverse ? [o, c2] : [c2, o];
     if (reverse) { o.face = behind; await wait(.25); }
@@ -212,7 +213,7 @@ Critter.prototype.m_conga = function (dt) {
   const L = this.conga; if (!L) { this.set('idle', .3); return; }
   const i = L.m.indexOf(this), beat = W.t * 112 / 60;
   if (i === 0) { // the leader picks a path around the pen
-    if (!L.wp || Math.hypot(L.wp.x - this.x, L.wp.z - this.z) < .3) { for (let k = 0; k < 25; k++) { const [x, z] = freeSpot(5, (x, z) => Math.hypot(x - this.x, z - this.z) > 3 && Math.hypot(x - this.x, z - this.z) < 7); let ok = true; for (let s = 1; s < 10; s++) if (blocked(lerp(this.x, x, s / 10), lerp(this.z, z, s / 10), .2)) { ok = false; break; } if (ok) { L.wp = { x, z }; break; } } if (!L.wp) L.wp = { x: 8.5, z: 10.5 }; }
+    if (!L.wp || Math.hypot(L.wp.x - this.x, L.wp.z - this.z) < .3) { for (let k = 0; k < 25; k++) { const [x, z] = freeSpot(5, (x, z) => Math.hypot(x - this.x, z - this.z) > 3 && Math.hypot(x - this.x, z - this.z) < 7); let ok = true; for (let s = 1; s < 10; s++) if (blocked(lerp(this.x, x, s / 10), lerp(this.z, z, s / 10), .2)) { ok = false; break; } if (ok) { L.wp = { x, z }; break; } } if (!L.wp) L.wp = { x: 9.6, z: 9.6 }; }
     const dx = L.wp.x - this.x, dz = L.wp.z - this.z, d = Math.hypot(dx, dz) || 1, st = Math.min(d, 1.35 * dt); this.x += dx / d * st; this.z += dz / d * st; if (Math.abs(dx - dz) > .05) this.face = dx - dz > 0 ? 1 : -1;
     if (Math.hypot(this.x - L.last.x, this.z - L.last.z) > .08) { L.trail.push({ x: this.x, z: this.z }); L.last = { x: this.x, z: this.z }; if (L.trail.length > 400) L.trail.shift(); }
     L.t += dt; if (L.t > 24) return endConga(true);

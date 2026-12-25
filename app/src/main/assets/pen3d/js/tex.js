@@ -35,28 +35,21 @@ function wood() {
   return tex(c);
 }
 function mat() {
-  const [c, g] = cv(1024); g.fillStyle = '#efe2c4'; g.fillRect(0, 0, 1024, 1024);
-  g.strokeStyle = '#7a2b4a'; g.lineWidth = 34; g.strokeRect(17, 17, 990, 990);
-  g.strokeStyle = '#e6b64a'; g.lineWidth = 10; g.strokeRect(46, 46, 932, 932);
-  for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(120,90,60,${rnd(.02, .06)})`; g.fillRect(rnd(1024), rnd(1024), rnd(2, 6), rnd(2, 6)); }
-  // the logo: a witch hat inside a gold ring, the show's name around it
-  g.save(); g.translate(512, 512);
-  g.fillStyle = 'rgba(122,43,74,.16)'; g.beginPath(); g.arc(0, 0, 300, 0, TAU); g.fill();
-  g.strokeStyle = '#d8a440'; g.lineWidth = 16; g.beginPath(); g.arc(0, 0, 300, 0, TAU); g.stroke();
-  g.lineWidth = 5; g.beginPath(); g.arc(0, 0, 268, 0, TAU); g.stroke();
-  g.fillStyle = '#4a2a66'; g.beginPath(); g.moveTo(-150, 70); g.quadraticCurveTo(-10, 40, 150, 70); g.lineTo(150, 95); g.quadraticCurveTo(0, 70, -150, 95); g.fill();
-  g.beginPath(); g.moveTo(-85, 62); g.quadraticCurveTo(-40, -60, 10, -170); g.quadraticCurveTo(70, -190, 100, -150); g.quadraticCurveTo(40, -150, 35, -100); g.quadraticCurveTo(60, -20, 85, 62); g.fill();
-  g.fillStyle = '#3fd9a8'; g.fillRect(-80, 32, 165, 24);
-  g.fillStyle = '#7a2b4a'; g.font = `700 92px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('MOUH-MANIA', 0, 185);
-  g.restore();
-  return tex(c);
+  const [c, g] = cv(1024); g.fillStyle = '#fbf0d9'; g.fillRect(0, 0, 1024, 1024);
+  g.strokeStyle = '#e8587a'; g.lineWidth = 60; g.strokeRect(80, 80, 864, 864); g.strokeStyle = '#f3c65a'; g.lineWidth = 14; g.strokeRect(118, 118, 788, 788);
+  g.fillStyle = '#c94a72'; g.fillRect(0, 0, 1024, 58); g.fillRect(0, 966, 1024, 58); g.fillRect(0, 0, 58, 1024); g.fillRect(966, 0, 58, 1024); // the apron's lip
+  // the logo is drawn upright for the camera: turned 45 degrees, and twice as tall because the view flattens the floor by half
+  const k = Math.SQRT1_2; g.save(); g.transform(k, -k, k * 2, k * 2, 512, 512);
+  g.fillStyle = '#f7dfae'; g.beginPath(); g.arc(0, 0, 176, 0, TAU); g.fill(); g.strokeStyle = '#eab84e'; g.lineWidth = 9; g.beginPath(); g.arc(0, 0, 176, 0, TAU); g.stroke();
+  g.fillStyle = '#d79ac4'; g.beginPath(); g.ellipse(0, 72, 132, 26, 0, 0, TAU); g.fill();
+  g.beginPath(); g.moveTo(-78, 66); g.quadraticCurveTo(-36, -20, -4, -112); g.quadraticCurveTo(46, -136, 78, -100); g.quadraticCurveTo(34, -98, 34, -62); g.quadraticCurveTo(52, 8, 78, 66); g.quadraticCurveTo(0, 88, -78, 66); g.fill();
+  g.fillStyle = '#7fd9c4'; g.beginPath(); g.moveTo(-73, 44); g.quadraticCurveTo(0, 66, 73, 44); g.lineTo(78, 66); g.quadraticCurveTo(0, 88, -78, 66); g.fill();
+  g.restore(); return tex(c);
 }
 function apron() {
-  const [c, g] = cv(1024, 128); const gr = g.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, '#3b1d52'); gr.addColorStop(1, '#22102f'); g.fillStyle = gr; g.fillRect(0, 0, 1024, 128);
-  g.fillStyle = '#e6b64a'; g.fillRect(0, 0, 1024, 8); g.fillRect(0, 118, 1024, 4);
-  g.font = `700 70px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#f3cd6b'; g.shadowColor = '#ff9ad0'; g.shadowBlur = 14; g.fillText('MOUH-MANIA', 512, 68);
-  g.shadowBlur = 0; g.fillStyle = '#ff7fb5'; for (const x of [150, 874]) { g.beginPath(); g.arc(x, 66, 12, 0, TAU); g.fill(); }
-  return tex(c);
+  const [c, g] = cv(1024, 128); g.fillStyle = '#c94a72'; g.fillRect(0, 0, 1024, 128); g.fillStyle = '#dd6288'; for (let x = 0; x < 1024; x += 128) g.fillRect(x, 0, 64, 128); // striped cloth
+  g.fillStyle = '#f3c65a'; g.fillRect(0, 0, 1024, 12); g.fillRect(0, 116, 1024, 12);
+  g.font = `700 92px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.strokeStyle = '#5a1a3a'; g.lineWidth = 14; g.strokeText('MOUH-MANIA', 512, 68); g.fillStyle = '#fff0c0'; g.fillText('MOUH-MANIA', 512, 68); return tex(c);
 }
 function glow() {
   const [c, g] = cv(128); const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.25, 'rgba(255,255,255,.55)'); gr.addColorStop(.6, 'rgba(255,255,255,.12)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return tex(c, 0, false);
@@ -75,7 +68,8 @@ function atlas() {
   cell(4, () => { g.lineWidth = 9; g.beginPath(); g.arc(0, 0, 46, 0, TAU); g.stroke(); g.globalAlpha = .25; g.fill(); g.globalAlpha = 1; g.beginPath(); g.arc(-16, -18, 10, 0, TAU); g.fill(); });
   cell(5, () => { g.beginPath(); g.moveTo(0, -54); g.quadraticCurveTo(44, 0, 0, 54); g.quadraticCurveTo(-44, 0, 0, -54); g.fill(); });
   cell(6, () => { g.beginPath(); g.moveTo(0, -56); g.quadraticCurveTo(40, 10, 30, 28); g.arc(0, 26, 32, 0, Math.PI); g.quadraticCurveTo(-40, 10, 0, -56); g.fill(); });
-  cell(7, () => { for (const [x, y, r] of [[-22, 8, 32], [20, 10, 30], [0, -16, 34], [-4, 18, 30]]) { const gr = g.createRadialGradient(x - r * .3, y - r * .3, 0, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.8, 'rgba(225,225,235,.95)'); gr.addColorStop(1, 'rgba(210,210,225,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); } });
+  cell(7, () => { const B = [[-24, 8, 28], [22, 10, 28], [0, -18, 30], [-2, 16, 32]]; // a drawn cloud: white, a lilac underside, a thin line
+    for (const [f, d, o] of [['#8f83b8', 4, 0], ['#d9d0ec', 0, 0], ['#ffffff', -3, -5]]) { g.fillStyle = f; for (const [x, y, r] of B) { g.beginPath(); g.arc(x, y + o, r + d, 0, TAU); g.fill(); } } });
   const t = tex(c, 0, false); t.generateMipmaps = true; return t;
 }
 function belt() {

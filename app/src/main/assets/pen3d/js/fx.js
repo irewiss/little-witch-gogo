@@ -64,7 +64,7 @@ export const FX = {
         color: pick(cols), size: rnd(o.size?.[0] ?? .15, o.size?.[1] ?? .3), life: rnd(o.life?.[0] ?? .6, o.life?.[1] ?? 1.2), vr: rnd(-1, 1) * (o.spin ?? 4) });
     }
   },
-  dust(x, z, n = 8, y = .05, s = 1) { this.burst(x, y + .1, z, n, { shape: 7, color: ['#e9e2f0', '#cfc4d8'], size: [.35 * s, .7 * s], speed: [1 * s, 2.6 * s], up: [.2, .9], grav: -.4, drag: 3, life: [.5, .9], a: .75, grow: 1.2, spin: 1 }); },
+  dust(x, z, n = 8, y = .05, s = 1) { this.burst(x, y + .1, z, n, { shape: 7, color: ['#ffffff', '#fff3dc'], size: [.22 * s, .46 * s], speed: [1 * s, 2.6 * s], up: [.2, .9], grav: -.4, drag: 3, life: [.5, .9], a: .75, grow: 1.2, spin: 1 }); },
   hearts(x, y, z, n = 3) { for (let i = 0; i < n; i++) this.p({ x: x + rnd(-.3, .3), y: y + rnd(0, .3), z: z + rnd(-.3, .3), vx: rnd(-.4, .4), vy: rnd(1.2, 2), vz: rnd(-.4, .4), shape: 1, color: pick(['#ff5f9e', '#ff8fbf', '#ff3f7f']), size: rnd(.28, .42), life: rnd(1, 1.5), drag: 1.2, rot: 0, wob: 1.2, pop: 1 }); },
   confetti(x, y, z, n = 60, power = 1) { this.burst(x, y, z, n, { shape: 2, color: ['#ff6fa8', '#ffd34a', '#5ee0c0', '#a98bff', '#ff9a4a', '#ffffff'], size: [.12, .22], speed: [1.5 * power, 5 * power], up: [4 * power, 9 * power], grav: 9, drag: 1.6, life: [1.6, 2.8], spin: 12, hold: .7 }); },
   splash(x, y, z, n = 26) { this.burst(x, y, z, n, { shape: 6, color: ['#bff0ff', '#7fd6f2', '#ffffff'], size: [.12, .26], speed: [1, 3.2], up: [3, 7], grav: 16, life: [.6, 1.1], spin: 0, rot: 0 }); this.ring(x, y + .02, z, 1.6, '#bff0ff', .7, .5); },
@@ -91,6 +91,7 @@ export const FX = {
     if (say) {
       const m = Math.min(innerWidth, innerHeight), max = m < 430 ? 1 : m < 640 ? 2 : 3, now = performance.now() / 1000;
       const chat = this.pops.filter(p => p.say && p.t < p.dur), mine = chat.find(p => p.obj === obj), big = /\bbig\b/.test(cls);
+      if (!big && obj.wish) return;                        // its wish bubble is already up there
       if (!big && !mine && (chat.length >= max || now - (this.lastSay || 0) < (m < 430 ? 2.2 : 1))) return;
       if (mine) mine.t = mine.dur; else if (chat.length >= max) chat.sort((a, b) => b.t - a.t)[0].t = 1e9;
       this.lastSay = now;
@@ -104,6 +105,8 @@ export const FX = {
     this.pops.push({ el, x, y, z, obj, t: 0, dur, dx: rnd(-.25, .25), say, vip: /\b(big|grade|move|hype)\b/.test(cls) });
   },
   banner(html, cls = '', dur = 1.6) {
+    // one title at a time: a new one takes the old one's place
+    for (const o of document.querySelectorAll('.banner')) o.remove();
     const el = document.createElement('div'); el.className = 'banner ' + cls; el.innerHTML = html; document.getElementById('banners').appendChild(el);
     setTimeout(() => el.classList.add('out'), dur * 1000); setTimeout(() => el.remove(), dur * 1000 + 600); return el;
   },
@@ -127,7 +130,7 @@ export const FX = {
     for (let i = this.pops.length - 1; i >= 0; i--) {
       const p = this.pops[i]; p.t += dt; const o = p.obj;
       const [sx, sy] = toScreen(o ? o.x + p.dx : p.x, (o ? o.y + (o.top || 1.2) : p.y) + p.t * .6, o ? o.z - p.dx : p.z);
-      p.el.style.transform = `translate(${(sx / (E.k || 1)).toFixed(1)}px,${(sy / (E.k || 1)).toFixed(1)}px) translate(-50%,-100%)`; // the layer is zoomed by --k
+      p.el.style.transform = `translate(${(sx / E.pk).toFixed(1)}px,${(sy / E.pk).toFixed(1)}px) translate(-50%,-100%)`; // the layer is zoomed by --pk
       if (p.t > p.dur) { p.el.remove(); this.pops.splice(i, 1); }
     }
   },

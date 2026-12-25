@@ -7,6 +7,8 @@ import { S, rec, xpNeed, saveSoon, resetState } from './state.js';
 import { M, MOVES, startMatch, canStart, requestFinisher, tierOf } from './ring.js';
 import { CANNON, RING, LOG } from './world.js';
 import { FX } from './fx.js';
+import { HOOK } from './pen.js';
+import { HATS, hatPic } from './hats.js';
 import { clamp, $, esc, CLOCK, pick, shuffle } from './util.js';
 
 const portrait = c => `img/critters/${c.id}/idle_01.webp`;
@@ -18,6 +20,8 @@ const LESSONS = {
   cannon: { text: 'A critter is in the cannon!', cta: 'Tap the <b>cannon</b> to fire it!', at: () => worldAt(CANNON.x, 1, CANNON.z) },
   'ring-one': { text: 'It wants a fight.', cta: 'Throw a <b>second critter</b> into the ring!', at: () => worldAt(RING.x, 1.2, RING.z) },
   log: { text: 'Someone is stuck in the log!', cta: 'Tap the <b>log</b> to pop it out!', at: () => worldAt(LOG.x, .6, LOG.z), auto: 7 },
+  wish: { text: 'It is dreaming of something.', cta: 'Give it <b>what the bubble shows</b>!', at: () => HOOK.wish.cur ? toScreen(HOOK.wish.cur.c.x, HOOK.wish.cur.c.y + HOOK.wish.cur.c.size * .5, HOOK.wish.cur.c.z) : null },
+  gift: { text: 'Three wishes came true!', cta: 'Tap the <b>present</b>!', at: () => HOOK.wish.box ? worldAt(HOOK.wish.box.x, .4, HOOK.wish.box.z) : null },
   tower: { text: 'Critters can stand on each other.', cta: 'Hold a critter over another, then <b>let go</b>!', at: () => nearestCritter() },
   'after-match': { text: 'Fed critters hit harder in the ring.', cta: 'Feed your fighter before the next match!', at: () => elAt('#tray .food'), auto: 6 },
 };
@@ -55,6 +59,7 @@ export const UI = {
     if (key === 'throw') setTimeout(() => this.hint('feed'), 1600);
   },
   fedOnce() { if (!S.hints.feed) { this.done('feed'); setTimeout(() => this.hint('match'), 2500); } },
+  lessonOn() { return !!cur; },
   busy() { return !$('roster').hidden || !!timingCur || !!mashCur; },
   // ---------- tap tap tap: kick out of a pin, or hold one ----------
   mash(kind, per) {
@@ -110,7 +115,7 @@ export const UI = {
     const list = CR.list.slice().sort((a, b) => (rec(b.id).lvl - rec(a.id).lvl) || (rec(b.id).w - rec(a.id).w));
     $('rlist').innerHTML = list.map(c => { const r = rec(c.id), i = rosterSel.indexOf(c.id), moves = MOVES.filter(m => m.lvl <= r.lvl).length;
       return `<button class="rc${i >= 0 ? ' sel s' + i : ''}${S.champ === c.id ? ' champ' : ''}" data-id="${c.id}"><img alt="" src="${portrait(c)}"><b>${esc(c.name)}</b><small>${esc(c.d.ring)}</small>
-        <em>Lv ${r.lvl}</em><span class="xp"><i style="width:${Math.round(r.xp / xpNeed(r.lvl) * 100)}%"></i></span><span class="wl">${r.w}–${r.l} · ${moves} moves</span><span class="fin">${esc(c.d.fin)}</span>${S.champ === c.id ? '<span class="belt">Champion</span>' : ''}</button>`; }).join('');
+        <em>Lv ${r.lvl}</em><span class="xp"><i style="width:${Math.round(r.xp / xpNeed(r.lvl) * 100)}%"></i></span><span class="wl">${r.w}–${r.l} · ${moves} moves</span><span class="fin">${esc(c.d.fin)}</span>${S.champ === c.id ? '<span class="belt">Champion</span>' : ''}${(S.hats || {})[c.id] ? `<img class="hat" alt="${HATS[S.hats[c.id]].name}" src="${hatPic(S.hats[c.id]).url}">` : ''}</button>`; }).join('');
     $('rlist').querySelectorAll('.rc').forEach(b => b.onclick = () => { if (!can) return; const id = b.dataset.id, i = rosterSel.indexOf(id); if (i >= 0) rosterSel.splice(i, 1); else { if (rosterSel.length >= 2) rosterSel.shift(); rosterSel.push(id); } AU.play('sfx_tap', .6); this.refreshRoster(); });
     $('rgo').disabled = !(can && rosterSel.length === 2); $('rrand').disabled = !canStart(); $('rgo').hidden = $('rrand').hidden = !can;
     $('rsel').innerHTML = can ? [0, 1].map(i => { const c = CR.byId[rosterSel[i]]; return `<span class="slot s${i}">${c ? `<img alt="" src="${portrait(c)}">${esc(c.name)}` : (i ? 'Blue corner' : 'Red corner')}</span>`; }).join('<b>VS</b>') : '';
@@ -122,7 +127,8 @@ export const UI = {
   },
   update(dt) {
     if (cur) { const p = cur.L.at && cur.L.at(); if (p) { ptrEl.hidden = false; ptrEl.style.transform = `translate(${p[0]}px,${p[1]}px)`; } else ptrEl.hidden = true; if (cur.L.auto && (cur.t += dt) > cur.L.auto) this.done(cur.key); }
-    if (timingCur) { const T = timingCur, k = clamp((CLOCK.t - T.t0) / T.s); const [x, y] = toScreen(T.c.x, T.c.y + T.c.size * .5, T.c.z); T.el.style.transform = `translate(${x}px,${y}px)`; T.el.querySelector('.shr').style.transform = `translate(-50%,-50%) scale(${1 + 2.3 * (1 - k)})`; T.el.classList.toggle('now', k > .93);
+    if (timingCur) { const T = timingCur, k = clamp((CLOCK.t - T.t0) / T.s); const [x, y] = toScreen(T.c.x, T.c.y + T.c.size * .5, T.c.z); T.el.style.transform = `translate(${(x / E.pk).toFixed(1)}px,${(y / E.pk).toFixed(1)}px)`; // on the fighter, whatever the zoom of the words layer
+      T.el.querySelector('.shr').style.transform = `translate(-50%,-50%) scale(${1 + 2.3 * (1 - k)})`; T.el.classList.toggle('now', k > .93);
       if (CLOCK.t > T.t0 + T.s + .22) this.endTiming(T.kind === 'dodge' ? 'miss' : 'miss'); }
     if (charge) { charge.k = Math.min(1, charge.k + dt / 1.25); $('finbtn').style.setProperty('--k', charge.k); $('finbtn').classList.toggle('max', charge.k >= 1); if (charge.k >= 1 && !charge.full) { charge.full = 1; AU.play('pro_sfx_glow_tap', .8, 1.6); } }
     if (infoT > 0 && (infoT -= dt) <= 0) $('info').hidden = true;
