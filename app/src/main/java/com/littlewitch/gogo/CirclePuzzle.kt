@@ -331,7 +331,7 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
         hint = null; hintUndo = false
         if (after.solved()) {
             solved = true; cur = -1; finger = null; solvedAt = now; toast = null
-            if (keep) Skies.markSeen(ctx, sky)
+            if (keep) { Skies.markSeen(ctx, sky); StarBonus.record(Save(ctx), sky) }
             // The sky turns back to the front, so the figure shows as the chart draws it.
             turnV = Offset.Zero
             scope.launch {

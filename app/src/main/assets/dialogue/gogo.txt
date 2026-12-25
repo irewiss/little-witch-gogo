@@ -239,6 +239,31 @@ It was very quiet here without you.
 (happy)
 But you're here now! Where were we?
 
+# Tonight's sky at the Observatory (review C3): before the puzzle, then once it is drawn. Once a day, never required.
+# Written by Claude (2026-12-25), change anything.
+=== tonight_sky
+(happy)
+The sky is so clear from up here. Look what's out tonight!
+Let's draw it together!
+
+=== tonight_done
+(happy)
+That's tonight's sky. Tomorrow there will be another one.
+
+# Right after welcome_back: where the story stands (review I6). {n} {m}: Kamon's circles awake / in all. {town}: a town.
+# Written by Claude (2026-12-25), change anything.
+=== welcome_where_kamon
+(thinking)
+Last time, we were waking Kamon's magic circles. {n} of {m} are awake.
+
+=== welcome_where_town
+(thinking)
+Last time, we were waking the magic circles of {town}.
+
+=== welcome_where_pick
+(thinking)
+Last time, we woke up every circle of a town. Let's pick the next town on the map.
+
 # A new critter came to the Critter Pen. {critter} is its name.
 # Written by Claude (2026-12-24), change anything. One block is picked at random each time.
 === critter_joins
@@ -342,6 +367,23 @@ Whoa! My ink spilled. Please put the phone down.
 Hey, the whole room is wobbling! Let me study in peace.
 
 # ---------- THE MAGIC CHEST (first visit to the Critter Pen; the chest stays open behind her) ----------
+# Written by Claude (2026-12-25), Raphael may rewrite. The first time, Gogo shows the chest before its star lock (review I11),
+# then the chest opens and chest_open_first plays instead of chest_intro.
+=== chest_before_lock
+(happy)
+This is my magic chest. It belonged to my master, Amasu.
+(thinking)
+There's a whole tiny city inside, with a safe home for the creatures we find.
+
+=== chest_open_first
+(happy)
+Look! That's the city.
+(thinking)
+Kamon and all the places around it are covered in ash. Many creatures have nowhere safe to live.
+So I keep them here, in my Critter Pen, next to the castle. They have food and water, and the ash can't reach them.
+(happy)
+When the land outside heals, I will let them go free. Until then, they are safe with me.
+
 === chest_intro
 (happy)
 Look! This is my magic chest. There is a whole tiny city inside it.

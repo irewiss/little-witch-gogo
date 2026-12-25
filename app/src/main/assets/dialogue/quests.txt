@@ -61,7 +61,8 @@ The Dragon on the ceiling
 (thinking)
 The Observatory's ceiling had a map of the whole sky. Half of it fell in the eruption, but the Dragon is still up there.
 (sad)
-After what happened with that dragon, I didn't want to see another one for a very long time.
+# C7 (review 2026-12-24): names Hizan. Changed by Claude 2026-12-25, Raphael may rewrite.
+After Hizan, I didn't want to see another dragon for a very long time.
 (happy)
 But this one is made of stars, and it's one of the hardest in the sky. Do you want to try it?
 === q9h_done
@@ -120,6 +121,11 @@ The critters of the grove
 Shh. Listen. Something is shaking in the bushes, all around the grove.
 (thinking)
 The critters here are so scared of the red crystal that they hide from everything. Let's calm them with my ley light.
+=== q8r_done
+# Written by Claude (2026-12-25), Raphael may rewrite: plays back in the game after the town's first full rescue.
+(happy)
+The bushes are quiet now. Nobody is shaking any more.
+They all jumped into my chest. They'll be safe in the Pen.
 
 === q8h_title
 The Water Snake of the library
@@ -186,6 +192,11 @@ The critters under the pavilion
 Look under the pavilion. Little eyes, everywhere, watching us.
 (thinking)
 They're hiding in the sand because they're scared of the red crystal. Let's calm them with my ley light.
+=== q11r_done
+# Written by Claude (2026-12-25), Raphael may rewrite: plays back in the game after the town's first full rescue.
+(happy)
+They came out of the sand, one after the other.
+There's room for all of them in my Pen. Welcome home, little ones.
 
 === q11h_title
 The River in the dome
@@ -252,6 +263,12 @@ The critters under the temple
 Something just ran under the temple floor. Then another one, and another one!
 (thinking)
 The critters of Himouhji are hiding from the red crystal. Let's calm them with my ley light.
+=== q14r_done
+# Written by Claude (2026-12-25), Raphael may rewrite: plays back in the game after the town's first full rescue.
+(happy)
+No more running under the floor. They're calm.
+(cheeky)
+One of them sat on my hat before it jumped into the chest. Rude, but cute.
 
 === q14h_title
 The teapot in the sky
@@ -318,6 +335,11 @@ The critters of the hot spring
 Something is splashing in the warm stream, and it runs away every time we look.
 (thinking)
 The critters of the grove are scared of the red crystal around the spring. Let's calm them with my ley light.
+=== q10r_done
+# Written by Claude (2026-12-25), Raphael may rewrite: plays back in the game after the town's first full rescue.
+(happy)
+The stream is quiet. They're not scared of us any more.
+They're in my Pen now. I'll make them a little pond there. A warm one.
 
 === q10h_title
 The Centaur's stable
@@ -382,6 +404,11 @@ The peach thieves
 There are bite marks in all the fallen peaches. Somebody small is having a feast and hiding from us.
 (thinking)
 They're scared of the red crystal in the woods. Let's calm them with my ley light.
+=== q21r_done
+# Written by Claude (2026-12-25), Raphael may rewrite: plays back in the game after the town's first full rescue.
+(happy)
+There they are, the peach thieves! Full bellies, and calm at last.
+I'll bring some peaches to the Pen for them.
 
 === q21h_title
 The doctor's notes
@@ -427,6 +454,11 @@ The critters of the canal
 There are tiny footprints in the snow, going round and round the boats.
 (thinking)
 The critters of the canal are frozen with fear of the red crystal. Let's calm them with my ley light.
+=== q13r_done
+# Written by Claude (2026-12-25), Raphael may rewrite: plays back in the game after the town's first full rescue.
+(happy)
+They stopped running round the boats. They're safe.
+It's warm in my Pen. No snow in there.
 
 === q13h_title
 The Great Dog's bell
@@ -472,6 +504,11 @@ The critters in the snow
 The snow is moving. Something white is hiding in the white, and it's shaking.
 (thinking)
 The critters up here are scared of the red crystal under the snow. Let's calm them with my ley light.
+=== q12r_done
+# Written by Claude (2026-12-25), Raphael may rewrite: plays back in the game after the town's first full rescue.
+(happy)
+Now I can see them. White fur, white ears, and they're not shaking any more.
+Into the chest you go. It's warm in the Pen.
 
 === q12h_title
 The lynx on the rock
@@ -496,6 +533,12 @@ The critters of the ridge
 The wind up here is so strong that I have to hold my hat with both hands.
 (thinking)
 Critters are crying between the rocks. They're scared of the red crystal, and of the wind. Let's calm them with my ley light.
+=== q15r_done
+# Written by Claude (2026-12-25), Raphael may rewrite: plays back in the game after the town's first full rescue.
+(happy)
+They're calm. And the wind can't reach them in the Pen.
+(cheeky)
+I'd hide in there too, if my hat could come with me.
 
 === q15h_title
 The windmill on the ridge
@@ -539,6 +582,11 @@ The critters of the orchard
 There are little holes dug under every tree, and something keeps peeking out of them.
 (thinking)
 The critters of the orchard are hiding from the red crystal. Let's calm them with my ley light.
+=== q16r_done
+# Written by Claude (2026-12-25), Raphael may rewrite: plays back in the game after the town's first full rescue.
+(happy)
+Nobody's peeking out of the holes any more. They all came with us.
+They can dig all they want in the Pen.
 
 === q16h_title
 The lizard in the snow
@@ -563,6 +611,11 @@ The critters in the ice lanterns
 The square is full of ice lanterns, and something small is hiding in every one of them.
 (thinking)
 The critters of Mouhporo are scared of the red crystal. Let's calm them with my ley light.
+=== q17r_done
+# Written by Claude (2026-12-25), Raphael may rewrite: plays back in the game after the town's first full rescue.
+(happy)
+The lanterns are empty. Every critter jumped into my chest.
+They're safe in the Pen now.
 
 === q17h_title
 The winter festival
@@ -608,6 +661,11 @@ The critters of the terraces
 Something is hopping from terrace to terrace, and it hides every time we look.
 (thinking)
 The critters here are scared of the red crystal under the snow. Let's calm them with my ley light.
+=== q18r_done
+# Written by Claude (2026-12-25), Raphael may rewrite: plays back in the game after the town's first full rescue.
+(happy)
+No more hopping away. They hopped right into my chest instead.
+They'll be safe in the Pen.
 
 === q18h_title
 The sheep's barn
@@ -653,6 +711,11 @@ The critters in the roots
 Little eyes in the roots of the cedars. They blink and disappear.
 (thinking)
 The critters of the cedar path are hiding from the red crystal. Let's calm them with my ley light.
+=== q19r_done
+# Written by Claude (2026-12-25), Raphael may rewrite: plays back in the game after the town's first full rescue.
+(happy)
+The little eyes in the roots are gone. They all came with us.
+They're safe in the Pen now.
 
 === q19h_title
 The Sea Goat
@@ -719,6 +782,11 @@ The critters of the bamboo
 The bamboo keeps rustling, but there's no wind. Something is hiding between the stems.
 (thinking)
 The critters of the grove are scared of the red crystal. Let's calm them with my ley light.
+=== q20r_done
+# Written by Claude (2026-12-25), Raphael may rewrite: plays back in the game after the town's first full rescue.
+(happy)
+The bamboo is quiet. They're not hiding any more.
+They're safe in the Pen now.
 
 === q20h_title
 The dry well
@@ -785,6 +853,12 @@ The critters in the sand
 Look at the sand by the rocks. It's moving, and there are tiny claws sticking out.
 (thinking)
 The critters of the cove are hiding from the red crystal in the sand. Let's calm them with my ley light.
+=== q22r_done
+# Written by Claude (2026-12-25), Raphael may rewrite: plays back in the game after the town's first full rescue.
+(happy)
+The little claws came out of the sand, and they're calm.
+(cheeky)
+There's no sea in my Pen. They'll have to get used to that. I won't miss it.
 
 === q22h_title
 The lighthouse
@@ -828,6 +902,11 @@ The critters of the harbour wall
 Something is squeaking in the cliff, all along the harbour wall.
 (thinking)
 The critters of the harbour are hiding from the red crystal in the rocks. Let's calm them with my ley light.
+=== q23r_done
+# Written by Claude (2026-12-25), Raphael may rewrite: plays back in the game after the town's first full rescue.
+(happy)
+The cliff stopped squeaking. Everybody's calm.
+They're in the Pen now, far from the red crystal.
 
 === q23h_title
 The harbour wall
@@ -894,6 +973,11 @@ The critters of the islands
 There's something hiding under every pine root, and the islands are full of little cries.
 (thinking)
 The critters of the islands are scared of the red crystal. Let's calm them with my ley light.
+=== q24r_done
+# Written by Claude (2026-12-25), Raphael may rewrite: plays back in the game after the town's first full rescue.
+(happy)
+No more cries on the islands. They're all safe.
+My Pen is getting full. I love it.
 
 === q24h_title
 The great ship
@@ -916,6 +1000,11 @@ The critters of the bay
 The volcano across the bay is smoking, like Kamon-dake. The critters here are used to it, but they're hiding anyway.
 (thinking)
 It's the red crystal they're scared of. Let's calm them with my ley light.
+=== q7r_done
+# Written by Claude (2026-12-25), Raphael may rewrite: plays back in the game after the town's first full rescue.
+(happy)
+They're calm now, even with the volcano smoking across the bay.
+They're safe in the Pen. No smoke in there.
 
 === q7h_title
 The golden Swordfish
@@ -959,6 +1048,11 @@ The critters under the petals
 The petals on the steps keep jumping, as if something small were breathing under them.
 (thinking)
 The critters of the steps are scared of the red crystal. Let's calm them with my ley light.
+=== q5r_done
+# Written by Claude (2026-12-25), Raphael may rewrite: plays back in the game after the town's first full rescue.
+(happy)
+The petals stopped jumping. They're calm.
+They're safe in the Pen now.
 
 === q5h_title
 The traveller
@@ -1004,6 +1098,11 @@ The critters of the orchard
 Something is hiding in the fallen blossoms under every tree.
 (thinking)
 The critters of the orchard are scared of the red crystal. Let's calm them with my ley light.
+=== q4r_done
+# Written by Claude (2026-12-25), Raphael may rewrite: plays back in the game after the town's first full rescue.
+(happy)
+They came out of the blossoms. They're all calm now.
+They're safe in the Pen.
 
 === q4h_title
 The toucan
@@ -1049,6 +1148,11 @@ The critters in the flowers
 The big flowers keep shaking. There's something small hiding in every one of them.
 (thinking)
 The critters of the gardens are scared of the red crystal. Let's calm them with my ley light.
+=== q6r_done
+# Written by Claude (2026-12-25), Raphael may rewrite: plays back in the game after the town's first full rescue.
+(happy)
+The flowers stopped shaking. Every critter is calm.
+They're in the Pen now. I'll plant some flowers there for them.
 
 === q6h_title
 The singing fountain
@@ -1092,6 +1196,11 @@ The critters of the market
 Something is hiding under every market stall. I can see little tails sticking out.
 (thinking)
 The critters of the market are scared of the red crystal. Let's calm them with my ley light.
+=== q2r_done
+# Written by Claude (2026-12-25), Raphael may rewrite: plays back in the game after the town's first full rescue.
+(happy)
+No more tails under the stalls. They're all safe.
+They won't have to hide from anything in the Pen.
 
 === q2h_title
 The market crown
@@ -1135,6 +1244,11 @@ The critters of the camphor woods
 Everything in these woods hides so well. Even the critters are the colour of bark.
 (thinking)
 They're scared of the red crystal. Let's calm them with my ley light.
+=== q1r_done
+# Written by Claude (2026-12-25), Raphael may rewrite: plays back in the game after the town's first full rescue.
+(happy)
+Now that they're calm, I can see them. They really are the colour of bark!
+They're safe in the Pen now.
 
 === q1h_title
 The crab on the bridge
@@ -1201,6 +1315,11 @@ The critters of the bridge
 The lanterns on the bridge are swinging, and there's no wind. Something is hiding in each one.
 (thinking)
 The critters of the bridge are scared of the red crystal. Let's calm them with my ley light.
+=== q3r_done
+# Written by Claude (2026-12-25), Raphael may rewrite: plays back in the game after the town's first full rescue.
+(happy)
+The lanterns stopped swinging. They're all calm.
+They're safe in the Pen now.
 
 === q3h_title
 The Water Bearer

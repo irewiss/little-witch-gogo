@@ -312,7 +312,8 @@ object Rescue {
             mats.put(JSONObject().put("id", k).put("name", m?.name ?: k).put("n", v).put("icon", m?.let { entry(it.icon) } ?: ""))
         }
         if (!visit.replay && !done(save, town) && save.p.getInt("rescue_round_$town", 0) >= ROUNDS) {
-            save.p.edit().putBoolean("rescue_done_$town", true).apply()
+            // I13 (review 2026-12-24): back in the game, Gogo's lines for this town (quests.txt q<town>r_done) play once.
+            save.p.edit().putBoolean("rescue_done_$town", true).putInt("rescueThanks", town).apply()
             save.xp = save.xp + FINISH_XP
             xp += FINISH_XP
             for (id in listOf("moonmint_tea", "acorn_cookie")) {

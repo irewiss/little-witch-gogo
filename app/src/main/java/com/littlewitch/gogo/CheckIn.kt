@@ -83,12 +83,12 @@ private const val TRAIL_RECAP_S = 10f
  * [bg] is the current Scene's painting, blurred behind the dialogue.
  */
 @Composable
-fun CheckInScreen(recap: Recap, bg: List<ImageBitmap>?, save: Save, onDone: () -> Unit) {
+fun CheckInScreen(recap: Recap, bg: List<ImageBitmap>?, save: Save, onSky: ((Sky) -> Unit)? = null, onDone: () -> Unit) {
     var phase by remember { mutableIntStateOf(if (recap.isWalk) 0 else 1) }
     when (phase) {
         0 -> TrailRecap(recap) { phase = 1 }
         1 -> DialogueScreen(recap.beats, bg) { phase = 2 }
-        else -> RewardScreen(recap, save, onDone)
+        else -> RewardScreen(recap, save, onSky, onDone)
     }
 }
 
@@ -308,7 +308,7 @@ private fun KitAnswer(text: String, onClick: () -> Unit) {
 
 /** Log: every line read so far in this talk, the player's answers in gold. The close button sits on the frame. */
 @Composable
-internal fun DialogueLog(log: List<Pair<Boolean, String>>, onClose: () -> Unit) {
+internal fun DialogueLog(log: List<Pair<Boolean, String>>, title: String = "Log", onClose: () -> Unit) {
     val panel = ImageBitmap.imageResource(R.drawable.kit_panel)
     BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f))
         .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClose).safe(),
@@ -318,7 +318,7 @@ internal fun DialogueLog(log: List<Pair<Boolean, String>>, onClose: () -> Unit) 
             Column(Modifier.fillMaxSize().drawBehind {
                 drawSliced(panel, intArrayOf(40, 532), 1, intArrayOf(40, 213), 1, (size.height / panel.height).coerceIn(0.4f, 0.8f))
             }.padding(start = 30.dp, end = 22.dp, top = 22.dp, bottom = 22.dp)) {
-                Text("Log", color = Kit.Gold, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(24),
+                Text(title, color = Kit.Gold, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(24),
                     modifier = Modifier.align(Alignment.CenterHorizontally))
                 Spacer(Modifier.height(6.dp))
                 val st = rememberScrollState()
@@ -368,7 +368,10 @@ fun DrawScope.drawStrips(bg: List<ImageBitmap>) {
 // ---------------------------------------------------------------- Rewards
 
 @Composable
-fun RewardScreen(recap: Recap, save: Save, onDone: () -> Unit) {
+fun RewardScreen(recap: Recap, save: Save, onSky: ((Sky) -> Unit)? = null, onDone: () -> Unit) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    // C4 (review 2026-12-24): a tiny sky Gogo saw on the way, once a day, never required.
+    val road = remember { if (onSky != null) StarBonus.road(ctx, save) else null }
     val next = World.next(save.points)
     val view = LocalView.current
     // The result plays out in beats (anticipation, then payoff): the window lands, the Ley energy counts up while
@@ -453,7 +456,8 @@ fun RewardScreen(recap: Recap, save: Save, onDone: () -> Unit) {
                     Body("Your **Ley energy** grows our ley line toward **${next.name}**", center = true, size = 15)
                     val to = World.leyFrac(save.points)
                     GoldBar(fromFrac + (to - fromFrac).coerceAtLeast(0f) * ley.value, BarColor.TEAL, Modifier.width(300.dp), height = 12.dp)
-                } else Body("The ley lines reached the wall of red crystal. More soon!", center = true, size = 15)
+                } else if (World.townsWaiting(save)) Body("**New towns are open!** Wake their circles to open more ley lines.", center = true, size = 15)
+                else Body("The ley lines reached the wall of red crystal. More soon!", center = true, size = 15)
                 val lv = save.level
                 // XP and Witchcraft levels are taught at the first level-up (lvHelp): not shown before that lesson.
                 val xpTaught = save.p.getBoolean("lvHelp", false)
@@ -487,8 +491,12 @@ fun RewardScreen(recap: Recap, save: Save, onDone: () -> Unit) {
                 recap.critter?.let { c -> Beat(finds, 5) { ItemRow(R.drawable.item_snail_shell, "Yay! ${c.name} joined my Critter Pen!", "You can visit it from **Menu → Pen**.") } }
                 recap.made?.let { r -> Beat(finds, 6) { ItemRow(r.icon, "I made a ${r.name}!", "Place it from **Menu → Decorate**.") } }
                 recap.sticker?.let { s -> Beat(finds, 7) { ItemRow(s.icon, "New sticker: ${s.name}", if (recap.unbroken) "For a Study session with no pause!" else "For a healthy day!") } }
+                road?.let { sky -> Beat(finds, 8) { Body("✦ " + (if (recap.isWalk) "On the way, I saw **${sky.title}** in the sky." else "When I looked up from my books, I saw **${sky.title}** in the sky.") + " Want to draw it?", center = true, size = 15) } }
             }
-            WindowButtons { ScrollButton("Continue", main = true, onClick = onDone) }
+            WindowButtons {
+                road?.let { sky -> ScrollButton("Draw it", main = false) { onSky?.invoke(sky); onDone() } }
+                ScrollButton("Continue", main = true, onClick = onDone)
+            }
         }
     }
 }

@@ -89,7 +89,9 @@ object KamonScript {
         PStep.Bg("atelier", fadeMs = 0, dim = 0.25f, ash = true, fx = setOf(Fx.ATELIER_CIRCLE)),  // no fade: the prologue has just lit this circle
         PStep.Loop("wind", R.raw.pro_amb_wind, WIND * 0.5f, 1500),
         PStep.Loop("hum", R.raw.kds_hum, 0.4f, 300),
-        PStep.Wait(2800),  // time to see the circle on the floor before the box covers it
+        // I14 (review 2026-12-24): the prologue is over, the chapter starts. The name is Raphael's to change.
+        PStep.Card("Chapter 1: Kamon"),
+        PStep.Wait(1200),  // time to see the circle on the floor before the box covers it
         PStep.Loop("hum", R.raw.kds_hum, 0.06f, 3500),
         n("The magic circle hums, low and steady."),
         PStep.Stage("gogo_11", null),

@@ -64,6 +64,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -96,6 +97,7 @@ import androidx.compose.ui.unit.sp
 import androidx.health.connect.client.PermissionController
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
@@ -117,6 +119,22 @@ private const val ARRIVE_MS = 1_200L
 private const val ARRIVE_CARD_MS = 2_400L
 /** The quiet beat after the player picks the phone up and Gogo stops studying. */
 private const val STUDY_STOP_QUIET_MS = 1_500L
+/**
+ * I2 (review 2026-12-24): one goal on screen, from the story, under the place plaque. Kamon's circles first, then the
+ * town Gogo is in, then the choice of the next town. Amasu's notes are Raphael's to decide: they are not a goal yet.
+ */
+internal fun storyGoal(save: Save, place: Place): String? {
+    fun circles(l: Loc, name: String): String {
+        val n = l.scenes.count { save.circleDone(it.place.id) }; val m = l.scenes.size
+        return if (m == 1) "Wake $name's magic circle" else "Wake $name's $m magic circles ($n/$m)"
+    }
+    val home = World.HOME
+    if (!World.restored(save, home)) return circles(home, "Kamon")
+    val here = World.locOf(place)
+    if (here != null && here.id != home.id && World.open(save).any { it.id == here.id } && !World.restored(save, here)) return circles(here, here.name)
+    return if (World.townsWaiting(save)) "Pick the next town on the **map**" else null
+}
+
 /** The dust takes 2.4 s to blow away after the runes; the next window waits for it. */
 private const val REVEAL_MS = 2_600L
 /** After a place's restoration (the window or toast that announces it closed): a breath before anything else. */
@@ -165,6 +183,8 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
     var vn by remember { mutableStateOf<List<Dialogue.Beat>?>(null) }
     var vnThen by remember { mutableStateOf<(() -> Unit)?>(null) }
     var notice by remember { mutableStateOf<List<String>?>(null) }
+    // B5 (review 2026-12-24): a notice the map opened belongs to the map. It goes when the map closes (Back too).
+    var noticeOnMap by remember { mutableStateOf(false) }
     val hv = LocalView.current
     /** A rare reward's big moment (level-up, gift box, Pouic's 5th heart): title, lines, icon; then [celebrateThen]. */
     var celebrate by remember { mutableStateOf<Triple<String, List<String>, Int?>?>(null) }
@@ -211,6 +231,8 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
     var lessonReading by remember { mutableStateOf(false) }
     /** I1 (2026-12-24, transitions review): the card "That evening, at the Atelier" before Gogo's first lines in the game. */
     var bridgeCard by remember { mutableStateOf(false) }
+    // I14 (review 2026-12-24): the chapter card at the first arrival in a town after Kamon.
+    var chapterCard by remember { mutableStateOf<String?>(null) }
     /** I4: Study was already open when the game opened, so its lesson may come anywhere (otherwise it waits for a new town). */
     val studyOpenAtLaunch = remember { save.studyOpen }
     /** The first-use lesson on screen now, if any: it stays up if a Study starts under it. */
@@ -370,7 +392,9 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             Away.accrue(save)
             tryCheckIn()
             if (welcomePending && recap == null && quickRecap == null && vn == null && save.tutorial >= Tutorial.DONE) {
-                welcomePending = false; play(Anim.WAVE); say("welcome_back")
+                welcomePending = false; play(Anim.WAVE)
+                val beats = Dialogue.block(ctx, "welcome_back") + Game.whereWeWere(ctx, save)
+                if (beats.isNotEmpty()) { vn = beats; vnThen = null }
             }
         }
     }
@@ -539,8 +563,11 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
     var chipId by remember { mutableIntStateOf(World.next(save.points)?.id ?: -1) }  // Location the Ley chip shows
     var chipFresh by remember { mutableStateOf(false) }
     var runeGame by remember { mutableStateOf(false) }  // the star circle puzzle (CirclePuzzle.kt) is open
-    /** A constellation is on screen: the circle's or a quest's. */
-    val puzzleOn = runeGame || questOn != null
+    // The star bonuses (StarBonus.kt): tonight's sky, a star from the road, the Atlas's "Draw again".
+    var bonusSky by remember { mutableStateOf<Sky?>(null) }
+    var bonusKind by remember { mutableStateOf("") }
+    /** A constellation is on screen: the circle's, a quest's or a bonus sky. */
+    val puzzleOn = runeGame || questOn != null || bonusSky != null
     val view = LocalView.current
     val density = LocalDensity.current
     /** Scenes stay dusty until their circle wakes; then the dust blows away (placeholder until the dusty paintings). */
@@ -658,6 +685,10 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 save.p.edit().putBoolean("visit_${p.id}", true).apply()
                 nameCard = (if (newTown) loc?.name else null) to p.name
                 cardOn = true
+                if (newTown && loc!!.id != World.HOME.id && World.restored(save, World.HOME) && !save.p.getBoolean("chapter2", false)) {
+                    save.p.edit().putBoolean("chapter2", true).apply()
+                    chapterCard = CHAPTER_2
+                }
             } else cardOn = false  // a card from the last arrival goes with it
             hush(1_600L)  // covers her arrival frames
             save.scene = p.id
@@ -764,6 +795,17 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         val pay: () -> Unit = { r?.let { toast = Quests.rewardText(it) }; play(Anim.CHEER) }
         val lines = Quests.outro(ctx, q)
         if (lines.isEmpty()) pay() else { vn = lines; vnThen = pay }
+    }
+
+    // I13 (review 2026-12-24): a town's rescue used to end in silence. When it is finished for the first time, Gogo's lines
+    // play as soon as the game is back and nothing else is on screen.
+    LaunchedEffect(rescueTick) {
+        val town = save.p.getInt("rescueThanks", 0)
+        if (town <= 0) return@LaunchedEffect
+        snapshotFlow { vn == null && panel.isEmpty() && notice == null }.first { it }
+        save.p.edit().remove("rescueThanks").apply()
+        val lines = if (Dialogue.has(ctx, "q${town}r_done")) Dialogue.block(ctx, "q${town}r_done") else emptyList()
+        if (lines.isNotEmpty()) { vn = lines; vnThen = { play(Anim.CHEER) } }
     }
 
     /** A tap on a quest light: Gogo tells the story, then the constellation (or the critter rescue) opens. */
@@ -969,6 +1011,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 val lv = save.level
                 PlacePlaque(place.name, lv, (save.xp - World.xpFor(lv)).toFloat() / (World.xpFor(lv + 1) - World.xpFor(lv)),
                     next = if (tut >= Tutorial.DONE && lv < Levels.MAX) Levels.text(lv + 1).takeIf { it.isNotEmpty() } else null,
+                    goal = if (tut >= Tutorial.DONE) storyGoal(save, place) else null,
                     onClick = if (tut >= Tutorial.DONE) ({ menuOpen = false; gMark("map"); panel = "map" }) else null)
             }
             if (tut >= Tutorial.DONE) {
@@ -993,6 +1036,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                                 Triple("Journal", R.drawable.ui_ic_quill) { menuOpen = false; panel = "journal" },
                                 Triple("Settings", R.drawable.ui_ic_settings) { menuOpen = false; panel = "settings" },
                                 Triple("Pen", R.drawable.ui_ic_pen) { menuOpen = false; gMark("pen"); panel = "pen" },
+                                Triple("Star Atlas", R.drawable.ui_ic_book_open) { menuOpen = false; panel = "atlas" },
                             )
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 items.chunked(3).forEachIndexed { r, row ->
@@ -1165,6 +1209,11 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             val sparkT by rememberInfiniteTransition(label = "leySpark").animateFloat(0f, 1f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "leySpark")
             // The Critter Pen, always one tap away (Raphael, 2026-12-18): above the Ley chip, bottom left. It glows with a
             // red dot while something waits there (its first visit, a toy to place).
+            // C3: tonight's sky at the Observatory, above the Pen, once a day.
+            if (!decorate && !cleaning && StarBonus.tonightReady(save, place)) TonightButton(Modifier.align(Alignment.BottomStart).safe().padding(start = 30.dp, bottom = 112.dp)) {
+                menuOpen = false; play(Anim.WAVE)
+                say("tonight_sky") { StarBonus.tonight(ctx, save)?.let { bonusSky = it; bonusKind = "tonight" } }
+            }
             if (tut >= Tutorial.DONE && !decorate) Box(Modifier.align(Alignment.BottomStart).safe().padding(start = 8.dp, bottom = 50.dp).spot("penbtn")) {
                 ChestButton(penNews()) { menuOpen = false; gMark("pen"); panel = "pen" }
             }
@@ -1339,7 +1388,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                     if (deskReady && !gSeen("deskplace") && menuOpen && !decorate) pad(guideSpots["decorate"]) else null, Alignment.CenterStart),
                 GL("deskplace", listOf("Let's put my **study desk** on its spot.", "→ Tap the glowing spot."),
                     if (deskReady && !gSeen("deskplace") && decorate) deskSlotHole else null, Alignment.TopStart, oval = true),
-                // The list always holds three goals (a new one replaces each one collected); the 3rd collected in a day
+                // The list holds up to three goals, never the same kind twice (a new one replaces each one collected); the 3rd collected in a day
                 // gives the gift box (Goals.collect).
                 // I3 (2026-12-24, transitions review): the tour lessons (quest light, To-Go List, menu and Map, Decorate, Pen) come
                 // one group per place, so Kamon's four places share them instead of the cave getting them all at once. The
@@ -1436,8 +1485,8 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                             if (waiting.isEmpty()) null else if (waiting.size == 1) "$names is open!" else "$names are open!",
                             "Each town has **magic circles** to wake with their **constellations**.",
                             "When every circle of a town is awake, new **ley lines** open.",
-                            "→ Which town first? Tap one on the map.",
-                        )
+                            "Which town first? Tap one on the map.",
+                        ); noticeOnMap = true
                     } else if (!save.p.getBoolean("mapHelp", false)) {
                         save.p.edit().putBoolean("mapHelp", true).apply()
                         // The line grows by restoring every place of a town; Study and walks only speed it up (2026-12-22).
@@ -1445,8 +1494,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                             "Every town has **magic circles** to wake with their **constellations**.",
                             "When every circle of a town is awake, **ley lines** open to the towns around it!",
                             if (save.studyOpen || save.walkOpen) "Your **walks** and my **Study** can open the first towns sooner." else null,
-                            "→ Wake every circle of a town to open new lines.",
-                        )
+                        ); noticeOnMap = true
                     } else if (save.tutorial >= Tutorial.DONE && stayId == null && !save.p.getBoolean("locHelp", false)) {
                         // Taught the first time the map opens after the tutorial: one window. Not on the Stay-here path:
                         // there the card is already open with the Cave's Teleport glowing, and this window sent players
@@ -1455,8 +1503,8 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                         notice = listOf(
                             "Every **town** has several **places** for us to restore.",
                             "I can **teleport** to any open place for free!",
-                            "→ Tap a town to see its places.",
-                        )
+                            "Tap a town to see its places.",
+                        ); noticeOnMap = true
                     }
                 }
                 MapScreen(save, place, onTeleport = { teleport(it) }, focus = stayId?.let { Places.byId(it) }?.let { World.locOf(it) }, glowScene = stayId,
@@ -1477,6 +1525,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 if (r.kind == RecipeKind.SNACK) { panel = ""; play(Anim.CRAFT) { play(Anim.CRAFT_OK) } }
             }) { panel = "" }
             panel == "album" -> AlbumPanel(save) { panel = "" }
+            panel == "atlas" -> AtlasPanel(save, onDraw = { sky -> panel = ""; bonusSky = sky; bonusKind = "again" }) { panel = "" }
             panel == "pen" -> PenThroughChest(save, ver, onChanged = { changed() }) { panel = "" }
             panel == "journal" -> JournalPanel(save) { panel = "" }
             panel == "quests" -> QuestPanel(save, place, ver, onGo = { q -> panel = ""; Places.byId(q.place)?.let { teleport(it) } }) { panel = ""; changed() }
@@ -1545,8 +1594,11 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         }
 
         // ---- Notice window.
+        LaunchedEffect(panel) { if (panel != "map" && noticeOnMap) { notice = null; noticeOnMap = false } }
+        BackHandler(enabled = notice != null) { notice = null; noticeOnMap = false }
         notice?.let { lines ->
-            GuideLesson(lines, null, Alignment.TopStart) { notice = null }
+            // Its last line is plain text: the window adds a "Got it!" button (a turquoise line read as an order, B5).
+            GuideLesson(lines, null, Alignment.TopStart) { notice = null; noticeOnMap = false }
         }
 
         // ---- A place just opened: tap to go there.
@@ -1566,7 +1618,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
 
         // ---- Check-in, then dialogue.
         recap?.let { r ->
-            CheckInScreen(r, bg, save) {
+            CheckInScreen(r, bg, save, onSky = { sky -> bonusSky = sky; bonusKind = "road" }) {
                 recap = null
                 changed()
                 // The furniture she built: its own big moment once the recap closes (a craft started earlier pays off now).
@@ -1596,6 +1648,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 }
             }
         }
+        chapterCard?.let { c -> ChapterCard(c) { chapterCard = null } }
         // I1: the evening card; then Gogo's lines (tutorial_bridge), then the circle lesson.
         if (bridgeCard) TimeCard("That evening, at the Atelier") {
             bridgeCard = false
@@ -1749,6 +1802,21 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             if (sky != null) StarCircle(sky, onClose = { questOn = null }, onSolved = { questOn = null; finishQuest(q) })
             else LaunchedEffect(q.id) { questOn = null; finishQuest(q) }
         }
+        // A bonus sky: never required, closing it costs nothing. Tonight's sky can be tried again until it is drawn.
+        bonusSky?.let { sky ->
+            androidx.compose.runtime.key(sky.id, bonusKind) {
+                StarCircle(sky, onClose = { bonusSky = null }, onSolved = {
+                    bonusSky = null
+                    Sfx.play(R.raw.sfx_make, 0.6f); Haptic.success(hv)
+                    when (bonusKind) {
+                        "tonight" -> { toast = StarBonus.tonightDone(ctx, save); say("tonight_done") { play(Anim.CHEER) } }
+                        "road" -> { toast = StarBonus.roadDone(save); play(Anim.CHEER) }
+                        else -> play(Anim.CHEER)
+                    }
+                    changed()
+                })
+            }
+        }
     }
     }
 }
@@ -1784,6 +1852,26 @@ private fun TimeCard(text: String, onDone: () -> Unit) {
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = black.value))
         .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}, contentAlignment = Alignment.Center) {
         Text(text, color = Kit.Cream.copy(alpha = words.value), fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 30.sp)
+    }
+}
+
+/** I14: the chapter names, Raphael's to change. Chapter 1 is in KamonScript. */
+internal const val CHAPTER_2 = "Chapter 2: Beyond Kamon"
+
+/** A chapter's name on a gold band over the scene, like the story's cards: in, held, out. Taps go through. */
+@Composable
+private fun ChapterCard(text: String, onDone: () -> Unit) {
+    val a = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        delay(900)
+        Sfx.play(R.raw.sfx_whoosh, 0.35f)
+        a.animateTo(1f, tween(700)); delay(2200); a.animateTo(0f, tween(700))
+        onDone()
+    }
+    Box(Modifier.fillMaxSize().graphicsLayer { alpha = a.value }, contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxWidth().height(110.dp).background(Brush.horizontalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.62f), Color.Black.copy(alpha = 0.62f), Color.Transparent))))
+        Text(text, style = androidx.compose.ui.text.TextStyle(color = Kit.Gold, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 40.sp, shadow = Kit.Shade),
+            modifier = Modifier.graphicsLayer { translationY = (1f - a.value) * 10.dp.toPx() })
     }
 }
 

@@ -250,7 +250,7 @@ fun ListScrollIcon(modifier: Modifier = Modifier) {
  * progress. Tapping it opens the map, when [onClick] is given.
  */
 @Composable
-fun PlacePlaque(title: String, level: Int, levelFrac: Float, modifier: Modifier = Modifier, next: String? = null, onClick: (() -> Unit)? = null) {
+fun PlacePlaque(title: String, level: Int, levelFrac: Float, modifier: Modifier = Modifier, next: String? = null, goal: String? = null, onClick: (() -> Unit)? = null) {
     val src = remember { MutableInteractionSource() }
     val pressed by src.collectIsPressedAsState()
     val press by animateFloatAsState(if (pressed) 0.95f else 1f, label = "plaquePress")
@@ -290,6 +290,11 @@ fun PlacePlaque(title: String, level: Int, levelFrac: Float, modifier: Modifier 
             maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 16.sp,
             modifier = Modifier.offset(x = 11.dp).width(214.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xCC4A3024))
                 .padding(horizontal = 8.dp, vertical = 1.dp))
+        // I2 (review 2026-12-24): the one goal of the moment, from the story (Kamon's circles, then the next town).
+        if (goal != null) Text(rich("★ $goal", HudCream), fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 14.sp,
+            maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 16.sp, textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 2.dp).offset(x = 11.dp).width(214.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xCC0F3B39))
+                .border(1.dp, Turquoise.copy(alpha = 0.55f), RoundedCornerShape(8.dp)).padding(horizontal = 8.dp, vertical = 1.dp))
     }
 }
 

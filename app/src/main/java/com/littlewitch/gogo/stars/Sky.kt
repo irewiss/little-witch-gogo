@@ -399,6 +399,22 @@ object SkySolver {
 }
 
 /**
+ * I9 (review 2026-12-24): Gogo says "the Little Bear", so the big name on a solved puzzle is the English one and
+ * the Latin name moves to the small line. "Ursa Minor" + "The Little Bear. Its brightest star..." becomes
+ * "The Little Bear" + "Ursa Minor. Its brightest star...". Names already in English ("The Pointers") and lines
+ * that don't start with an English name ("The strong hero...", "A traveller...") stay as they are.
+ */
+internal fun skyEnglishName(name: String, about: String): Pair<String, String> {
+    if (name.startsWith("The ") || !about.startsWith("The ")) return name to about
+    if (about.length < 5 || !about[4].isUpperCase()) return name to about
+    val cut = listOf(". ", ", ", " and its ", " on her ", " with the ").mapNotNull { about.indexOf(it).takeIf { i -> i > 0 } }.minOrNull()
+        ?: about.length - (if (about.endsWith(".")) 1 else 0)
+    val title = about.substring(0, cut)
+    val rest = about.substring(cut).trimEnd()
+    return title to (name + (if (rest.isEmpty() || rest == ".") "" else rest))
+}
+
+/**
  * The level file (assets/stars/skies.txt), written by the generator:
  *  C code|title|about                        a constellation (or asterism)
  *  S code|name|greek|x|y|z|mag               its stars, in order (index = order of the S lines of that code)
@@ -534,7 +550,7 @@ class SkyBook private constructor(
                 val body = line.substring(2)
                 try {
                     when (line[0]) {
-                        'C' -> { val f = body.split('|'); cons[f[0]] = Con(f[0], f[1], f.getOrElse(2) { "" }) }
+                        'C' -> { val f = body.split('|'); val (t, a) = skyEnglishName(f[1], f.getOrElse(2) { "" }); cons[f[0]] = Con(f[0], t, a) }
                         'S' -> { val f = body.split('|'); cons[f[0]]?.stars?.add(Star0(f[1], f[2], f[3].toFloat(), f[4].toFloat(), f[5].toFloat(), f[6].toFloat())) }
                         'L' -> { val f = body.split('|'); cons[f[0]]?.lines?.addAll(f[1].trim().split(' ').filter { '.' in it }.map { it.substringBefore('.').toInt() to it.substringAfter('.').toInt() }) }
                         'P' -> { val f = body.split('|'); puzzles += Entry(f[0], f[1], SkyKind.of(f[2]), f[3].toInt(), body) }

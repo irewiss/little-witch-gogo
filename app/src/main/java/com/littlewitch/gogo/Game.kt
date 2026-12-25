@@ -76,6 +76,22 @@ object Game {
         Study.get(ctx).state == Study.State.DONE || (walkWaiting(ctx, save) && Study.get(ctx).state != Study.State.RUNNING)
 
     /** Scenes whose crystals Gogo can sense now (open, circle not done, threshold reached). */
+    /**
+     * I6 (review 2026-12-24): after "welcome back", one line from Gogo that says where the story stands: Kamon's circles,
+     * a town begun, or the choice of the next town (gogo.txt welcome_where_*).
+     */
+    fun whereWeWere(ctx: Context, save: Save): List<Dialogue.Beat> {
+        val home = World.HOME
+        if (!World.restored(save, home)) {
+            val n = home.scenes.count { save.circleDone(it.place.id) }
+            return if (n == 0) Dialogue.block(ctx, "welcome_where_town", mapOf("town" to "Kamon"))
+                else Dialogue.block(ctx, "welcome_where_kamon", mapOf("n" to n.toString(), "m" to home.scenes.size.toString()))
+        }
+        World.open(save).firstOrNull { l -> l.id != home.id && !World.restored(save, l) && l.scenes.any { save.circleDone(it.place.id) } }
+            ?.let { return Dialogue.block(ctx, "welcome_where_town", mapOf("town" to it.name)) }
+        return if (World.townsWaiting(save)) Dialogue.block(ctx, "welcome_where_pick") else emptyList()
+    }
+
     fun sensable(save: Save): List<SceneDef> = World.open(save).flatMap { it.scenes }
         // Every open circle is awake (Raphael, 2026-12-22: no Study minutes needed). The Atelier's waits for the tutorial.
         .filter { save.sceneOpen(it.place.id) && !save.circleDone(it.place.id) && (it.place.id != "atelier" || save.tutorial >= Tutorial.RUNES) }
@@ -224,7 +240,7 @@ object Game {
         val tokens = mapOf("steps" to "%,d".format(steps), "minutes" to studyMin.toString(), "place" to target.name,
             "finds" to findsText(finds))
         val beats = mutableListOf<Dialogue.Beat>()
-        if (welcomeBack) beats += Dialogue.block(ctx, "welcome_back", tokens)
+        if (welcomeBack) beats += Dialogue.block(ctx, "welcome_back", tokens) + whereWeWere(ctx, save)
         when {
             tutorial -> beats += Dialogue.block(ctx, "tutorial_study_back", tokens)
             steps > 0 -> beats += Dialogue.block(ctx, "walk_back", tokens)
