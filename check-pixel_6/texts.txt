@@ -26,7 +26,7 @@ Mounhdai (coast) @341,845
 Mouhgata (snow) @1077,845
 3D tests (web pages, each with its own save) @547,952
 Creature pen, 3D test @371,1038
-FOUND 'Baku's letter' at 314 1035 after 6
+FOUND 'Baku's letter' at 314 703 after 8
 == l1
 ‹ [144,442][196,639] 
 › [2333,442][2384,639] 
@@ -59,7 +59,17 @@ DEV [761,25][824,65]
 ‹ [144,442][196,639] 
 › [2333,442][2384,639] 
 [scrollable] [337,198][924,955]
-My little ladybug, / I know I don't say it nearly enough,  [337,198][924,955] 
+My little ladybug, / I know I don't say it nearly enough,  [337,198][924,874] 
+Love, Dad. [617,911][924,955] 
 → Swipe up to read the letter. [1679,837][2316,904] 
 DEV [761,25][824,65] 
+== l6
+‹ [144,442][196,639] 
+› [2333,442][2384,639] 
+[scrollable] [337,198][924,955]
+My little ladybug, / I know I don't say it nearly enough,  [337,198][924,793] 
+Love, Dad. [617,830][924,939] 
+→ Tap to continue [1923,837][2316,904] 
+DEV [761,25][824,65] 
+END REACHED after 5 swipes
 alive at end

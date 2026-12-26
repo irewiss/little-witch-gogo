@@ -1,60 +1,60 @@
-12-26 16:53:12.873 W/A       ( 1605): Disposing empty manager. Did you forgot to subscribe observables?
-12-26 16:53:12.873 W/A       ( 1605): Disposing empty manager. Did you forgot to subscribe observables?
-12-26 16:53:12.873 W/A       ( 1605): Disposing empty manager. Did you forgot to subscribe observables?
-12-26 16:53:12.873 I/A       ( 1605): onOpaVisibilityChanged: false
-12-26 16:53:12.873 W/A       ( 1605): Disposing empty manager. Did you forgot to subscribe observables?
-12-26 16:53:12.873 W/A       ( 1605): Disposing empty manager. Did you forgot to subscribe observables?
-12-26 16:53:12.873 W/A       ( 1605): Disposing empty manager. Did you forgot to subscribe observables?
-12-26 16:53:12.873 W/A       ( 1605): Disposing empty manager. Did you forgot to subscribe observables?
-12-26 16:53:12.873 W/A       ( 1605): Disposing empty manager. Did you forgot to subscribe observables?
-12-26 16:53:12.873 W/A       ( 1605): Disposing empty manager. Did you forgot to subscribe observables?
-12-26 16:53:12.874 I/A       ( 1605): Setting session to type: NO_SESSION
-12-26 16:53:12.874 W/A       ( 1605): Disposing empty manager. Did you forgot to subscribe observables?
-12-26 16:53:12.874 W/A       ( 1605): Disposing empty manager. Did you forgot to subscribe observables?
-12-26 16:53:12.874 W/A       ( 1605): Disposing empty manager. Did you forgot to subscribe observables?
-12-26 16:53:12.879 W/A       ( 1605): Disposing empty manager. Did you forgot to subscribe observables?
-12-26 16:53:12.879 W/A       ( 1605): Disposing empty manager. Did you forgot to subscribe observables?
-12-26 16:53:12.879 W/A       ( 1605): Disposing empty manager. Did you forgot to subscribe observables?
-12-26 16:53:12.879 W/A       ( 1605): Disposing empty manager. Did you forgot to subscribe observables?
-12-26 16:53:12.879 W/A       ( 1605): Disposing empty manager. Did you forgot to subscribe observables?
-12-26 16:53:12.879 I/A       ( 1605): setNavBarVisible: GestureNavBarVisible{navbarVisible=true}
-12-26 16:53:12.880 W/A       ( 1605): Disposing empty manager. Did you forgot to subscribe observables?
-12-26 16:53:12.880 W/A       ( 1605): Disposing empty manager. Did you forgot to subscribe observables?
-12-26 16:53:12.880 W/A       ( 1605): Disposing empty manager. Did you forgot to subscribe observables?
-12-26 16:53:12.880 W/A       ( 1605): Disposing empty manager. Did you forgot to subscribe observables?
-12-26 16:53:12.880 W/A       ( 1605): Disposing empty manager. Did you forgot to subscribe observables?
-12-26 16:53:12.880 W/A       ( 1605): Disposing empty manager. Did you forgot to subscribe observables?
-12-26 16:53:12.880 I/A       ( 1605): onDisabled. Registered: false
-12-26 16:53:12.881 I/A       ( 1605): State changed: IDLE => IDLE by NGA_STATE_CHANGED and N/A with Optional.empty
-12-26 16:53:12.881 I/A       ( 1605): Recognizer choice: (recognizer_type: 1, recognizer_mode: 1, choice_reason: 4)
-12-26 16:53:12.882 I/A       ( 1605): onActiveStateChangeEvent: IDLE => IDLE
-12-26 16:53:12.885 I/A       ( 1605): #onActiveStateChangeEvent, newState: IDLE, previousState: IDLE.
-12-26 16:53:12.899 I/A       ( 1605): Initialize
-12-26 16:53:12.903 I/A       ( 1605): stopListening(NGA_PAUSED_UNKNOWN_REASON, NGA_CREATE), idleOverride=NOT_LISTENING
-12-26 16:53:12.906 I/NgaEntryPointEventSendr( 1605): setupConnection
-12-26 16:53:12.912 I/NgaEntryPointEventSendr( 1605): State changed: Disconnected => Connecting
-12-26 16:53:12.914 I/A       ( 1605): Successfully initialized all components
-12-26 16:53:12.918 I/A       ( 1712): Creating pss binder().
-12-26 16:53:12.920 I/NgaEntryPointEventSendr( 1605): onServiceConnected
-12-26 16:53:12.920 I/A       ( 1712): Calling beginBinderSession().
-12-26 16:53:12.920 I/A       ( 1712): beginBinderSession(): calling binder
-12-26 16:53:12.920 I/NgaEntryPointEventSendr( 1605): State changed: Connecting => Ready
-12-26 16:53:12.924 W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
-12-26 16:53:12.930 I/NgaEntryPointEventSendr( 1605): State changed: Ready => Disconnected (onOpaDisconnected)
-12-26 16:53:12.930 W/A       ( 1712): UiCallbackStub-onGenericEvent[ServiceEvent = 60] task was not run. Callback from Service received after client was disposed.
-12-26 16:53:12.932 W/SearchServiceCore( 1712): Abort, client detached.
-12-26 16:53:12.935 I/A       ( 1605): on opa visibility changed false
-12-26 16:53:12.935 I/A       ( 1605): on opa visibility changed false
-12-26 16:53:12.949 I/NetworkScheduler.Stats( 5651): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 216 [CONTEXT service_id=218 ]
-12-26 16:53:12.950 I/NetworkScheduler.Stats( 5651): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 7 uptime_millis: 7 exec_start_elapsed_seconds: 216 [CONTEXT service_id=218 ]
-12-26 16:53:12.951 D/AudioFlinger(  398): mixer(0x7cef33b37930) throttle end: throttle time(11)
-12-26 16:53:13.000 I/PBSessionCacheImpl( 1712): Deleted sessionId[7531253930815758] from persistence.
-12-26 16:53:13.018 D/AudioFlinger(  398): mixer(0x7cef33b37930) throttle end: throttle time(21)
-12-26 16:53:13.044 I/hbox:interactor( 1605): Background concurrent copying GC freed 91447(3257KB) AllocSpace objects, 12(832KB) LOS objects, 49% free, 7448KB/14MB, paused 23us,9us total 169.899ms
-12-26 16:53:13.079 D/AudioFlinger(  398): mixer(0x7cef33b37930) throttle end: throttle time(11)
-12-26 16:53:13.135 D/AudioFlinger(  398): mixer(0x7cef33b37930) throttle end: throttle time(26)
-12-26 16:53:13.246 D/AudioFlinger(  398): mixer(0x7cef33b37930) throttle end: throttle time(19)
-12-26 16:53:13.390 I/ittlewitch.gogo( 3246): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
-12-26 16:53:13.416 D/EGL_emulation( 3246): app_time_stats: avg=47.20ms min=29.02ms max=146.29ms count=8
-12-26 16:53:13.492 D/BufferPoolAccessor2.0(  467): bufferpool2 0x715f9c7deff8 : 9(294912 size) total buffers - 5(163840 size) used buffers - 2683/2692 (recycle/alloc) - 11/5370 (fetch/transfer)
-12-26 16:53:13.493 D/BufferPoolAccessor2.0(  474): bufferpool2 0x76c499aa70b8 : 4(131072 size) total buffers - 1(32768 size) used buffers - 2680/2684 (recycle/alloc) - 4/2676 (fetch/transfer)
+12-26 17:05:31.926 I/A       ( 1813): Using proto config with mendel
+12-26 17:05:31.927 I/A       ( 1813): Using proto config with mendel
+12-26 17:05:31.928 I/A       ( 1813): Using proto config with mendel
+12-26 17:05:31.928 I/MicroDetectionState( 1813): Should stop hotword detection immediately - true
+12-26 17:05:31.934 W/CorpusConfigHelper( 1813): Invalid input from icing corpus JSON flag.
+12-26 17:05:31.934 W/CorpusConfigHelper( 1813): android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-26 17:05:31.934 W/CorpusConfigHelper( 1813): 	at android.util.JsonReader.syntaxError(JsonReader.java:1162)
+12-26 17:05:31.934 W/CorpusConfigHelper( 1813): 	at android.util.JsonReader.checkLenient(JsonReader.java:840)
+12-26 17:05:31.934 W/CorpusConfigHelper( 1813): 	at android.util.JsonReader.nextInArray(JsonReader.java:615)
+12-26 17:05:31.934 W/CorpusConfigHelper( 1813): 	at android.util.JsonReader.peek(JsonReader.java:345)
+12-26 17:05:31.934 W/CorpusConfigHelper( 1813): 	at android.util.JsonReader.hasNext(JsonReader.java:321)
+12-26 17:05:31.934 W/CorpusConfigHelper( 1813): 	at com.google.android.apps.gsa.searchbox.c.b.b.k.c(PG:7)
+12-26 17:05:31.934 W/CorpusConfigHelper( 1813): 	at com.google.android.apps.gsa.searchbox.c.b.b.k.<init>(PG:5)
+12-26 17:05:31.934 W/CorpusConfigHelper( 1813): 	at com.google.android.apps.gsa.staticplugins.searchboxroot.features.n.a.c.<init>(PG:16)
+12-26 17:05:31.934 W/CorpusConfigHelper( 1813): 	at com.google.android.apps.gsa.staticplugins.searchboxroot.b.a(PG:14)
+12-26 17:05:31.934 W/CorpusConfigHelper( 1813): 	at com.google.android.apps.gsa.staticplugins.searchboxroot.x.<init>(PG:7)
+12-26 17:05:31.934 W/CorpusConfigHelper( 1813): 	at com.google.android.apps.gsa.binaries.velvet.app.akd.b(PG:15)
+12-26 17:05:31.934 W/CorpusConfigHelper( 1813): 	at dagger.a.e.b(PG:1)
+12-26 17:05:31.934 W/CorpusConfigHelper( 1813): 	at com.google.android.apps.gsa.staticplugins.searchboxroot.a.a.a(PG:3)
+12-26 17:05:31.934 W/CorpusConfigHelper( 1813): 	at com.google.android.apps.gsa.binaries.velvet.app.ok.f(Unknown Source:2541)
+12-26 17:05:31.934 W/CorpusConfigHelper( 1813): 	at com.google.android.apps.gsa.binaries.velvet.app.ok.b(PG:1)
+12-26 17:05:31.934 W/CorpusConfigHelper( 1813): 	at com.google.android.apps.gsa.search.core.service.g.a.c.a(PG:2)
+12-26 17:05:31.934 W/CorpusConfigHelper( 1813): 	at com.google.android.libraries.gsa.k.a.f.a(PG:2)
+12-26 17:05:31.934 W/CorpusConfigHelper( 1813): 	at com.google.common.util.concurrent.dx.a(PG:1)
+12-26 17:05:31.934 W/CorpusConfigHelper( 1813): 	at com.google.common.util.concurrent.cv.run(PG:4)
+12-26 17:05:31.934 W/CorpusConfigHelper( 1813): 	at com.google.common.util.concurrent.dz.run(PG:1)
+12-26 17:05:31.934 W/CorpusConfigHelper( 1813): 	at com.google.android.libraries.i.ae.run(PG:1)
+12-26 17:05:31.934 W/CorpusConfigHelper( 1813): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 17:05:31.934 W/CorpusConfigHelper( 1813): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 17:05:31.934 W/CorpusConfigHelper( 1813): 	at com.google.android.libraries.i.k.run(PG:2)
+12-26 17:05:31.934 W/CorpusConfigHelper( 1813): 	at com.google.android.libraries.i.p.run(PG:4)
+12-26 17:05:31.934 W/CorpusConfigHelper( 1813): 	at java.lang.Thread.run(Thread.java:1012)
+12-26 17:05:31.941 I/NetworkScheduler.Stats( 5908): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 138 uptime_millis: 138 exec_start_elapsed_seconds: 300 [CONTEXT service_id=2
+12-26 17:05:31.944 D/AudioFlinger(  398): mixer(0x74aa8e3e9930) throttle end: throttle time(33)
+12-26 17:05:31.945 I/A       ( 1572): Successfully initialized all components
+12-26 17:05:31.949 I/NgaEntryPointEventSendr( 1572): State changed: Ready => Disconnected (onOpaDisconnected)
+12-26 17:05:31.950 W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-26 17:05:31.951 W/A       ( 1813): UiCallbackStub-onGenericEvent[ServiceEvent = 60] task was not run. Callback from Service received after client was disposed.
+12-26 17:05:31.951 W/A       ( 1813): UiCallbackStub-onGenericEvent[ServiceEvent = 60] task was not run. Callback from Service received after client was disposed.
+12-26 17:05:31.951 W/A       ( 1813): UiCallbackStub-onGenericEvent[ServiceEvent = 241] task was not run. Callback from Service received after client was disposed.
+12-26 17:05:31.951 W/A       ( 1813): UiCallbackStub-onGenericEvent[ServiceEvent = 241] task was not run. Callback from Service received after client was disposed.
+12-26 17:05:31.957 I/PBSessionCacheImpl( 1813): Deleted sessionId[7975456629098050] from persistence.
+12-26 17:05:31.957 W/A       ( 1813): UiCallbackStub-onGenericEvent[ServiceEvent = 42] task was not run. Callback from Service received after client was disposed.
+12-26 17:05:31.958 W/A       ( 1813): UiCallbackStub-onGenericEvent[ServiceEvent = 67] task was not run. Callback from Service received after client was disposed.
+12-26 17:05:31.958 W/A       ( 1813): UiCallbackStub-onGenericEvent[ServiceEvent = 60] task was not run. Callback from Service received after client was disposed.
+12-26 17:05:31.961 W/SearchServiceCore( 1813): Abort, client detached.
+12-26 17:05:31.963 I/MicroDetectionState( 1813): Should stop hotword detection immediately - true
+12-26 17:05:31.963 I/A       ( 1813): Using proto config with mendel
+12-26 17:05:31.963 I/A       ( 1813): Using proto config with mendel
+12-26 17:05:31.964 I/A       ( 1572): on opa visibility changed false
+12-26 17:05:31.967 D/StatusBarIconController(  832): ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-26 17:05:32.001 I/Icing   ( 5933): IndexChimeraService.getServiceInterface callingPackage=com.google.android.googlequicksearchbox componentName=null serviceId=36
+12-26 17:05:32.008 D/BoundBrokerSvc( 5933): onBind: Intent { act=com.google.android.gms.feedback.internal.IFeedbackService dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-26 17:05:32.008 D/BoundBrokerSvc( 5933): Loading bound service for intent: Intent { act=com.google.android.gms.feedback.internal.IFeedbackService dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-26 17:05:32.062 I/GmscoreIpa( 5933): Starting mediastore instant index [CONTEXT service_id=255 ]
+12-26 17:05:32.070 I/Icing   ( 5933): Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+12-26 17:05:32.081 I/Icing   ( 5933): IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=null serviceId=30
+12-26 17:05:32.098 D/EGL_emulation( 3021): app_time_stats: avg=61.74ms min=33.00ms max=131.25ms count=6
+12-26 17:05:32.102 I/Icing   ( 5933): Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+12-26 17:05:32.587 I/ittlewitch.gogo( 3021): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
