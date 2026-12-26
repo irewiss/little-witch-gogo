@@ -1,0 +1,60 @@
+12-26 16:46:43.530 I/AiAiEcho( 1584): Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-26 16:46:43.530 I/AiAiEcho( 1584): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-26 16:46:43.530 I/AiAiEcho( 1584): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-26 16:46:43.534 W/PageIndicator(  836): Total number of pages invalid: 0. Assuming 1 page.
+12-26 16:46:43.534 W/PageIndicator(  836): Total number of pages invalid: 0. Assuming 1 page.
+12-26 16:46:43.694 D/AudioTrack(  466): stop(19): called with 1096767 frames delivered
+12-26 16:46:43.721 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:46:43.753 D/EGL_emulation( 3982): app_time_stats: avg=102.25ms min=52.67ms max=290.93ms count=5
+12-26 16:46:44.108 W/AudioTrack(  466): pauseAndWait: timeout expired state:7 still pausing:7 after 41 ms
+12-26 16:46:44.116 D/MediaCodec(  466): keep callback message for reclaim
+12-26 16:46:44.119 I/CCodecConfig(  466): query failed after returning 7 values (BAD_INDEX)
+12-26 16:46:44.123 W/Codec2Client(  466): query -- param skipped: index = 1342179345.
+12-26 16:46:44.123 W/Codec2Client(  466): query -- param skipped: index = 2415921170.
+12-26 16:46:44.127 D/C2SoftVorbisDec(  472): vorbis_dsp_synthesis returned -135; ignored
+12-26 16:46:44.127 D/C2SoftVorbisDec(  472): vorbis_dsp_synthesis returned -135; ignored
+12-26 16:46:44.140 D/AudioTrack(  466): getTimestamp_l(19): device stall time corrected using current time 542536911648
+12-26 16:46:44.314 I/OpenGLRenderer( 3982): Davey! duration=875ms; Flags=0, FrameTimelineVsyncId=69202, IntendedVsync=541644451008, Vsync=542094450990, InputEventId=0, HandleInputStart=542100451558, AnimationStart=542100453701, PerformTraversalsStart=542112869
+12-26 16:46:44.381 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:46:44.790 D/EGL_emulation( 3982): app_time_stats: avg=115.47ms min=50.00ms max=213.93ms count=5
+12-26 16:46:45.215 D/CoreBackPreview(  516): Window{5fb8cf8 u0 Application Not Responding: com.google.android.apps.nexuslauncher}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.WindowOnBackInvokedDispatcher$OnBackInvokedCallbackWrapp
+12-26 16:46:45.288 D/AudioFlinger(  394): mixer(0x731c1dabc930) throttle end: throttle time(17)
+12-26 16:46:45.460 E/OpenGLRenderer(  516): Unable to match the desired swap behavior.
+12-26 16:46:45.483 W/MediaProvider( 1607): isAppCloneUserPair for user 0: false
+12-26 16:46:45.487 I/AccessibilityNodeInfoDumper( 8311): Null child 0/1, parent: android.view.accessibility.AccessibilityNodeInfo@80006fc8; boundsInParent: Rect(0, 0 - 2048, 1536); boundsInScreen: Rect(0, 0 - 2048, 1536); boundsInWindow: Rect(0, 0 - 2048, 1536
+12-26 16:46:45.487 W/AccessibilityNodeInfoDumper( 8311): Fetch time: 13ms
+12-26 16:46:45.492 W/WindowMagnificationMgr(  516): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-26 16:46:45.492 D/AccessibilityManagerService(  516): restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
+12-26 16:46:45.493 I/AiAiEcho( 1584): Settings changed for uri: content://settings/secure/accessibility_enabled
+12-26 16:46:45.495 D/AndroidRuntime( 8311): Shutting down VM
+12-26 16:46:45.496 I/AiAiEcho( 1584): Predicting[0]: 
+12-26 16:46:45.496 I/AiAiEcho( 1584): EchoTargets: 
+12-26 16:46:45.496 I/AiAiEcho( 1584): Filtered by AiAi flag check: 
+12-26 16:46:45.496 I/AiAiEcho( 1584): Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-26 16:46:45.496 I/AiAiEcho( 1584): Predicting[0]: 
+12-26 16:46:45.496 I/AiAiEcho( 1584): EchoTargets: 
+12-26 16:46:45.496 I/AiAiEcho( 1584): Filtered by AiAi flag check: 
+12-26 16:46:45.496 I/AiAiEcho( 1584): Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-26 16:46:45.496 I/AiAiEcho( 1584): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-26 16:46:45.496 I/AiAiEcho( 1584): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-26 16:46:45.503 W/PageIndicator(  836): Total number of pages invalid: 0. Assuming 1 page.
+12-26 16:46:45.504 I/A       ( 1712): NGA disabled due to not being eligible.
+12-26 16:46:45.505 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:46:45.506 D/BatterySaverPolicy(  516): accessibility changed to false, updating policy.
+12-26 16:46:45.573 D/AudioFlinger(  394): mixer(0x731c1dabc930) throttle end: throttle time(4)
+12-26 16:46:45.582 W/ProcessStats(  516): Tracking association SourceState{312b5a9 com.google.android.gms.persistent/10128 ImpBg #13260} whose proc state 6 is better than process ProcessState{2450759 com.google.android.gms/10128 pkg=com.google.android.gms} pro
+12-26 16:46:45.603 D/AudioFlinger(  394): mixer(0x731c1dabc930) throttle end: throttle time(4)
+12-26 16:46:45.605 I/NetworkScheduler.Stats( 6777): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 543 [CONTEXT service_id=218 ]
+12-26 16:46:45.606 I/NetworkScheduler.Stats( 6777): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 55 uptime_millis: 55 exec_start_elapsed_seconds: 543 [CONTEXT service_id=218
+12-26 16:46:45.821 D/EGL_emulation( 3982): app_time_stats: avg=112.78ms min=48.07ms max=233.81ms count=4
+12-26 16:46:46.033 W/Looper  (  516): Slow dispatch took 819ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:46:46.039 W/Looper  (  516): Slow delivery took 826ms android.ui h=com.android.server.wm.DisplayPolicy$PolicyHandler c=com.android.server.wm.DisplayPolicy$$ExternalSyntheticLambda8@c95e996 m=0
+12-26 16:46:46.039 I/Choreographer(  516): Skipped 48 frames!  The application may be doing too much work on its main thread.
+12-26 16:46:46.042 I/OpenGLRenderer( 3982): Davey! duration=777ms; Flags=0, FrameTimelineVsyncId=69390, IntendedVsync=543577784264, Vsync=543894450918, InputEventId=0, HandleInputStart=543900588335, AnimationStart=543900591950, PerformTraversalsStart=543903638
+12-26 16:46:46.105 W/Looper  (  516): Drained
+12-26 16:46:46.395 D/AudioFlinger(  394): mixer(0x731c1dabc930) throttle end: throttle time(49)
+12-26 16:46:46.430 I/OpenGLRenderer(  516): Davey! duration=776ms; Flags=1, FrameTimelineVsyncId=69406, IntendedVsync=543611117596, Vsync=543611117596, InputEventId=0, HandleInputStart=543611952034, AnimationStart=543611952264, PerformTraversalsStart=543611952
+12-26 16:46:46.453 I/OpenGLRenderer(  516): Davey! duration=1198ms; Flags=0, FrameTimelineVsyncId=69421, IntendedVsync=543627784262, Vsync=544427784230, InputEventId=0, HandleInputStart=544439244772, AnimationStart=544439245363, PerformTraversalsStart=54443940
+12-26 16:46:46.453 W/Looper  (  516): Slow dispatch took 348ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:46:46.454 W/Looper  (  516): Slow delivery took 254ms android.ui h=com.android.server.am.BaseErrorDialog$2 c=null m=0
+12-26 16:46:46.569 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)

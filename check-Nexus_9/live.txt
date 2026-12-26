@@ -1,0 +1,700 @@
+12-26 16:44:29.187 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:44:29.432 D/EGL_emulation( 3982): app_time_stats: avg=96.96ms min=46.76ms max=278.08ms count=5
+12-26 16:44:29.575 I/OpenGLRenderer( 3982): Davey! duration=713ms; Flags=0, FrameTimelineVsyncId=53055, IntendedVsync=406944456396, Vsync=407377789712, InputEventId=0, HandleInputStart=407391282756, AnimationStart=407391286431, PerformTraversalsStart=407400747
+12-26 16:44:29.804 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:44:30.455 D/EGL_emulation( 3982): app_time_stats: avg=52.48ms min=50.12ms max=56.98ms count=5
+12-26 16:44:30.672 E/OpenGLRenderer(  516): Unable to match the desired swap behavior.
+12-26 16:44:30.703 W/Looper  (  516): Slow dispatch took 113ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:44:30.726 I/AccessibilityNodeInfoDumper( 7856): Null child 0/1, parent: android.view.accessibility.AccessibilityNodeInfo@80006f14; boundsInParent: Rect(0, 0 - 2048, 1536); boundsInScreen: Rect(0, 0 - 2048, 1536); boundsInWindow: Rect(0, 0 - 2048, 1536
+12-26 16:44:30.736 D/AndroidRuntime( 7856): Shutting down VM
+12-26 16:44:30.764 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:44:30.978 W/Looper  (  516): Slow dispatch took 258ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:44:31.274 W/Looper  (  516): Slow delivery took 248ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:44:31.276 I/OpenGLRenderer( 3982): Davey! duration=847ms; Flags=0, FrameTimelineVsyncId=53233, IntendedVsync=408811122988, Vsync=409144456308, InputEventId=0, HandleInputStart=409155442975, AnimationStart=409155446510, PerformTraversalsStart=409162130
+12-26 16:44:31.276 W/Looper  (  516): Slow dispatch took 295ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:44:31.557 D/EGL_emulation( 3982): app_time_stats: avg=219.90ms min=71.15ms max=278.92ms count=4
+12-26 16:44:31.812 W/Looper  (  516): Slow dispatch took 509ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:44:31.815 I/Choreographer(  516): Skipped 30 frames!  The application may be doing too much work on its main thread.
+12-26 16:44:31.837 I/Choreographer( 3982): Skipped 33 frames!  The application may be doing too much work on its main thread.
+12-26 16:44:31.842 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:44:32.078 I/OpenGLRenderer( 3982): Davey! duration=885ms; Flags=0, FrameTimelineVsyncId=53377, IntendedVsync=409194456306, Vsync=409394456298, InputEventId=0, HandleInputStart=409407843892, AnimationStart=409407847548, PerformTraversalsStart=409416438
+12-26 16:44:32.078 I/OpenGLRenderer(  516): Davey! duration=809ms; Flags=0, FrameTimelineVsyncId=53298, IntendedVsync=409127789642, Vsync=409361122966, InputEventId=0, HandleInputStart=409375756839, AnimationStart=409375757210, PerformTraversalsStart=409376012
+12-26 16:44:32.082 W/Looper  (  516): Slow delivery took 501ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:44:32.082 W/Looper  (  516): Slow dispatch took 267ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:44:32.187 D/EGL_emulation(  516): app_time_stats: avg=249.89ms min=23.50ms max=537.70ms count=5
+12-26 16:44:32.354 W/Looper  (  516): Slow dispatch took 272ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:44:32.630 I/OpenGLRenderer(  516): Davey! duration=886ms; Flags=0, FrameTimelineVsyncId=53561, IntendedVsync=409711122952, Vsync=410211122932, InputEventId=-380002553, HandleInputStart=410212445728, AnimationStart=410212479438, PerformTraversalsStart=
+12-26 16:44:32.630 I/OpenGLRenderer( 3982): Davey! duration=940ms; Flags=0, FrameTimelineVsyncId=53545, IntendedVsync=409677789620, Vsync=410227789598, InputEventId=0, HandleInputStart=410235160853, AnimationStart=410235164197, PerformTraversalsStart=410240291
+12-26 16:44:32.855 D/EGL_emulation( 3982): app_time_stats: avg=131.61ms min=95.71ms max=224.49ms count=4
+12-26 16:44:32.862 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:44:33.534 I/OpenGLRenderer( 3982): Davey! duration=820ms; Flags=0, FrameTimelineVsyncId=53722, IntendedVsync=410761122910, Vsync=411027789566, InputEventId=0, HandleInputStart=411029529938, AnimationStart=411029533343, PerformTraversalsStart=411040205
+12-26 16:44:33.679 D/OomAdjuster(  516): Not killing cached processes
+12-26 16:44:33.753 D/AndroidRuntime( 7883): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 16:44:33.758 I/AndroidRuntime( 7883): Using default boot image
+12-26 16:44:33.760 I/AndroidRuntime( 7883): Leaving lock profiling enabled
+12-26 16:44:33.913 D/nativeloader( 7883): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-26 16:44:33.944 D/EGL_emulation( 3982): app_time_stats: avg=149.05ms min=102.06ms max=268.09ms count=4
+12-26 16:44:34.021 D/AndroidRuntime( 7883): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 16:44:34.110 I/OpenGLRenderer( 3982): Davey! duration=839ms; Flags=0, FrameTimelineVsyncId=53772, IntendedVsync=411261122890, Vsync=411677789540, InputEventId=0, HandleInputStart=411683666496, AnimationStart=411683668829, PerformTraversalsStart=411687931
+12-26 16:44:34.117 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:44:34.953 D/EGL_emulation( 3982): app_time_stats: avg=95.19ms min=86.47ms max=99.06ms count=4
+12-26 16:44:34.978 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:44:35.105 D/AndroidRuntime( 7883): Shutting down VM
+12-26 16:44:35.738 I/OpenGLRenderer( 3982): Davey! duration=805ms; Flags=0, FrameTimelineVsyncId=53921, IntendedVsync=413011122820, Vsync=413244456144, InputEventId=0, HandleInputStart=413257486234, AnimationStart=413257488808, PerformTraversalsStart=413262261
+12-26 16:44:36.113 D/EGL_emulation( 3982): app_time_stats: avg=194.37ms min=108.23ms max=369.85ms count=4
+12-26 16:44:36.392 I/OpenGLRenderer( 3982): Davey! duration=739ms; Flags=0, FrameTimelineVsyncId=53955, IntendedVsync=413361122806, Vsync=413711122792, InputEventId=0, HandleInputStart=413724058861, AnimationStart=413724060714, PerformTraversalsStart=413727602
+12-26 16:44:36.403 I/OpenGLRenderer( 3982): Davey! duration=824ms; Flags=0, FrameTimelineVsyncId=54005, IntendedVsync=413727789458, Vsync=414127789442, InputEventId=0, HandleInputStart=414142163502, AnimationStart=414142166586, PerformTraversalsStart=414149585
+12-26 16:44:36.404 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:44:36.667 D/EGL_emulation(  516): app_time_stats: avg=2159.68ms min=301.36ms max=4017.99ms count=2
+12-26 16:44:36.670 W/Looper  (  516): Slow dispatch took 487ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:44:37.135 I/OpenGLRenderer( 3982): Davey! duration=951ms; Flags=0, FrameTimelineVsyncId=54050, IntendedVsync=414411122764, Vsync=414794456082, InputEventId=0, HandleInputStart=414794837659, AnimationStart=414794840573, PerformTraversalsStart=414798743
+12-26 16:44:37.136 I/OpenGLRenderer(  516): Davey! duration=790ms; Flags=0, FrameTimelineVsyncId=54064, IntendedVsync=414561122758, Vsync=414561122758, InputEventId=-961607273, HandleInputStart=414561278094, AnimationStart=414561278805, PerformTraversalsStart=
+12-26 16:44:37.143 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:44:37.243 D/OpenGLRenderer(  516): endAllActiveAnimators on 0x7eaa08ad68e0 (RippleDrawable) with handle 0x7eaab89ec0c0
+12-26 16:44:37.244 D/EGL_emulation( 3982): app_time_stats: avg=170.24ms min=13.78ms max=298.27ms count=4
+12-26 16:44:37.425 I/Choreographer(  516): Skipped 73 frames!  The application may be doing too much work on its main thread.
+12-26 16:44:37.925 I/OpenGLRenderer( 3982): Davey! duration=823ms; Flags=0, FrameTimelineVsyncId=54137, IntendedVsync=415077789404, Vsync=415527789386, InputEventId=0, HandleInputStart=415534101702, AnimationStart=415534103935, PerformTraversalsStart=415538997
+12-26 16:44:37.929 I/ImeTracker(  516): com.littlewitch.gogo:190aff03: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_SAME_WINDOW_FOCUSED_WITHOUT_EDITOR
+12-26 16:44:37.929 I/ImeTracker(  516): com.littlewitch.gogo:190aff03: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 16:44:37.936 I/GoogleInputMethodService( 1521): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSe
+12-26 16:44:38.139 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:44:38.374 D/EGL_emulation( 3982): app_time_stats: avg=98.21ms min=47.03ms max=161.49ms count=5
+12-26 16:44:38.973 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:44:39.280 D/OomAdjuster(  516): Not killing cached processes
+12-26 16:44:39.371 D/AndroidRuntime( 7908): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 16:44:39.376 I/AndroidRuntime( 7908): Using default boot image
+12-26 16:44:39.377 I/AndroidRuntime( 7908): Leaving lock profiling enabled
+12-26 16:44:39.441 D/nativeloader( 7908): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-26 16:44:39.461 D/EGL_emulation( 3982): app_time_stats: avg=81.66ms min=4.09ms max=239.23ms count=5
+12-26 16:44:39.500 D/AndroidRuntime( 7908): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 16:44:39.857 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:44:40.505 D/EGL_emulation( 3982): app_time_stats: avg=81.76ms min=44.62ms max=157.87ms count=5
+12-26 16:44:40.668 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:44:41.396 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:44:41.547 D/EGL_emulation( 3982): app_time_stats: avg=84.47ms min=47.57ms max=161.11ms count=5
+12-26 16:44:41.763 E/OpenGLRenderer(  516): Unable to match the desired swap behavior.
+12-26 16:44:41.782 I/AccessibilityNodeInfoDumper( 7908): Null child 2/10, parent: android.view.accessibility.AccessibilityNodeInfo@85b2; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(0, 0 - 2048, 1536); boundsInWindow: Rect(0, 0 - 2048, 1536); packag
+12-26 16:44:41.786 I/AccessibilityNodeInfoDumper( 7908): Null child 3/10, parent: android.view.accessibility.AccessibilityNodeInfo@85b2; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(0, 0 - 2048, 1536); boundsInWindow: Rect(0, 0 - 2048, 1536); packag
+12-26 16:44:41.786 I/AccessibilityNodeInfoDumper( 7908): Null child 4/10, parent: android.view.accessibility.AccessibilityNodeInfo@85b2; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(0, 0 - 2048, 1536); boundsInWindow: Rect(0, 0 - 2048, 1536); packag
+12-26 16:44:41.787 I/AccessibilityNodeInfoDumper( 7908): Null child 5/10, parent: android.view.accessibility.AccessibilityNodeInfo@85b2; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(0, 0 - 2048, 1536); boundsInWindow: Rect(0, 0 - 2048, 1536); packag
+12-26 16:44:41.787 I/AccessibilityNodeInfoDumper( 7908): Null child 6/10, parent: android.view.accessibility.AccessibilityNodeInfo@85b2; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(0, 0 - 2048, 1536); boundsInWindow: Rect(0, 0 - 2048, 1536); packag
+12-26 16:44:41.787 I/AccessibilityNodeInfoDumper( 7908): Null child 7/10, parent: android.view.accessibility.AccessibilityNodeInfo@85b2; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(0, 0 - 2048, 1536); boundsInWindow: Rect(0, 0 - 2048, 1536); packag
+12-26 16:44:41.787 I/AccessibilityNodeInfoDumper( 7908): Null child 8/10, parent: android.view.accessibility.AccessibilityNodeInfo@85b2; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(0, 0 - 2048, 1536); boundsInWindow: Rect(0, 0 - 2048, 1536); packag
+12-26 16:44:41.787 I/AccessibilityNodeInfoDumper( 7908): Null child 9/10, parent: android.view.accessibility.AccessibilityNodeInfo@85b2; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(0, 0 - 2048, 1536); boundsInWindow: Rect(0, 0 - 2048, 1536); packag
+12-26 16:44:41.809 D/AndroidRuntime( 7908): Shutting down VM
+12-26 16:44:42.271 W/Looper  (  516): Slow dispatch took 574ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:44:42.271 I/Choreographer(  516): Skipped 33 frames!  The application may be doing too much work on its main thread.
+12-26 16:44:42.511 I/OpenGLRenderer( 3982): Davey! duration=877ms; Flags=0, FrameTimelineVsyncId=54740, IntendedVsync=419794455882, Vsync=420161122534, InputEventId=0, HandleInputStart=420177430315, AnimationStart=420177433089, PerformTraversalsStart=420212431
+12-26 16:44:42.564 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:44:42.633 W/Looper  (  516): Slow dispatch took 280ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:44:42.633 W/Looper  (  516): Slow delivery took 269ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:44:42.750 D/EGL_emulation( 3982): app_time_stats: avg=147.31ms min=59.81ms max=237.17ms count=4
+12-26 16:44:42.935 I/OpenGLRenderer(  516): Davey! duration=918ms; Flags=0, FrameTimelineVsyncId=54786, IntendedVsync=420111122536, Vsync=420661122514, InputEventId=0, HandleInputStart=420668328822, AnimationStart=420668329232, PerformTraversalsStart=420668377
+12-26 16:44:42.939 W/Looper  (  516): Slow dispatch took 286ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:44:43.217 I/OpenGLRenderer( 3982): Davey! duration=846ms; Flags=0, FrameTimelineVsyncId=54823, IntendedVsync=420227789198, Vsync=420627789182, InputEventId=0, HandleInputStart=420633391844, AnimationStart=420633394749, PerformTraversalsStart=420639528
+12-26 16:44:43.220 W/Looper  (  516): Slow delivery took 275ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:44:43.221 W/Looper  (  516): Slow dispatch took 281ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:44:43.333 I/OpenGLRenderer( 3982): Davey! duration=895ms; Flags=0, FrameTimelineVsyncId=54852, IntendedVsync=420644455848, Vsync=420911122504, InputEventId=0, HandleInputStart=420915102260, AnimationStart=420915104293, PerformTraversalsStart=420969761
+12-26 16:44:43.339 W/Looper  (  516): Slow dispatch took 118ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:44:43.444 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:44:43.817 I/OpenGLRenderer(  516): Davey! duration=748ms; Flags=0, FrameTimelineVsyncId=55099, IntendedVsync=421361122486, Vsync=421611122476, InputEventId=-52584507, HandleInputStart=421634370137, AnimationStart=421634370648, PerformTraversalsStart=4
+12-26 16:44:43.818 I/OpenGLRenderer( 3982): Davey! duration=797ms; Flags=0, FrameTimelineVsyncId=54992, IntendedVsync=420944455836, Vsync=421327789154, InputEventId=0, HandleInputStart=421340905365, AnimationStart=421340908690, PerformTraversalsStart=421347841
+12-26 16:44:43.920 D/EGL_emulation( 3982): app_time_stats: avg=170.46ms min=101.69ms max=213.34ms count=4
+12-26 16:44:44.590 I/OpenGLRenderer( 3982): Davey! duration=743ms; Flags=0, FrameTimelineVsyncId=55275, IntendedVsync=421844455800, Vsync=422211122452, InputEventId=0, HandleInputStart=422218044420, AnimationStart=422218047264, PerformTraversalsStart=422226221
+12-26 16:44:44.613 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:44:44.961 D/EGL_emulation( 3982): app_time_stats: avg=104.93ms min=101.65ms max=108.21ms count=4
+12-26 16:44:45.640 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:44:45.988 D/EGL_emulation( 3982): app_time_stats: avg=139.93ms min=89.69ms max=218.37ms count=4
+12-26 16:44:46.646 I/OpenGLRenderer( 3982): Davey! duration=772ms; Flags=0, FrameTimelineVsyncId=55472, IntendedVsync=424027789046, Vsync=424277789036, InputEventId=0, HandleInputStart=424287268272, AnimationStart=424287270446, PerformTraversalsStart=424289934
+12-26 16:44:46.670 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:44:47.020 D/EGL_emulation( 3982): app_time_stats: avg=138.51ms min=96.28ms max=247.29ms count=4
+12-26 16:44:47.165 I/OpenGLRenderer( 3982): Davey! duration=789ms; Flags=0, FrameTimelineVsyncId=55506, IntendedVsync=424394455698, Vsync=424794455682, InputEventId=0, HandleInputStart=424798418500, AnimationStart=424798420613, PerformTraversalsStart=424806654
+12-26 16:44:47.691 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:44:48.271 D/EGL_emulation( 3982): app_time_stats: avg=97.94ms min=90.14ms max=104.22ms count=5
+12-26 16:44:48.690 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:44:49.331 D/EGL_emulation( 3982): app_time_stats: avg=101.69ms min=81.37ms max=127.36ms count=4
+12-26 16:44:49.745 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:44:50.337 D/EGL_emulation( 3982): app_time_stats: avg=102.84ms min=99.94ms max=105.33ms count=4
+12-26 16:44:50.503 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:44:51.312 I/Gralloc4( 7934): mapper 4.x is not supported
+12-26 16:44:51.455 D/EGL_emulation( 3982): app_time_stats: avg=117.38ms min=95.80ms max=159.36ms count=4
+12-26 16:44:51.674 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:44:51.902 I/OpenGLRenderer( 3982): Davey! duration=856ms; Flags=0, FrameTimelineVsyncId=55908, IntendedVsync=429177788840, Vsync=429577788824, InputEventId=0, HandleInputStart=429583407090, AnimationStart=429583409403, PerformTraversalsStart=429589986
+12-26 16:44:52.432 I/OpenGLRenderer( 3982): Davey! duration=713ms; Flags=0, FrameTimelineVsyncId=55944, IntendedVsync=429711122152, Vsync=430027788806, InputEventId=0, HandleInputStart=430042677997, AnimationStart=430042680991, PerformTraversalsStart=430055534
+12-26 16:44:52.527 D/EGL_emulation( 3982): app_time_stats: avg=139.29ms min=95.05ms max=265.97ms count=4
+12-26 16:44:52.688 I/OpenGLRenderer( 3982): Davey! duration=805ms; Flags=0, FrameTimelineVsyncId=55963, IntendedVsync=430061122138, Vsync=430294455462, InputEventId=0, HandleInputStart=430303401979, AnimationStart=430303404242, PerformTraversalsStart=430306012
+12-26 16:44:52.711 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:44:53.206 I/OpenGLRenderer( 3982): Davey! duration=778ms; Flags=0, FrameTimelineVsyncId=55997, IntendedVsync=430411122124, Vsync=430827788774, InputEventId=0, HandleInputStart=430830813216, AnimationStart=430830815439, PerformTraversalsStart=430836746
+12-26 16:44:53.559 D/EGL_emulation( 3982): app_time_stats: avg=99.92ms min=95.67ms max=107.88ms count=4
+12-26 16:44:53.734 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:44:54.609 D/EGL_emulation( 3982): app_time_stats: avg=111.95ms min=100.23ms max=121.07ms count=4
+12-26 16:44:54.784 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:44:55.668 D/EGL_emulation( 3982): app_time_stats: avg=101.97ms min=98.73ms max=109.05ms count=4
+12-26 16:44:55.688 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:44:56.376 I/OpenGLRenderer( 3982): Davey! duration=837ms; Flags=0, FrameTimelineVsyncId=56270, IntendedVsync=433694455326, Vsync=433961121982, InputEventId=0, HandleInputStart=433974602668, AnimationStart=433974605722, PerformTraversalsStart=433980917
+12-26 16:44:56.762 I/OpenGLRenderer( 3982): Davey! duration=828ms; Flags=0, FrameTimelineVsyncId=56305, IntendedVsync=434077788644, Vsync=434511121960, InputEventId=0, HandleInputStart=434520071357, AnimationStart=434520074192, PerformTraversalsStart=434529872
+12-26 16:44:56.866 D/EGL_emulation( 3982): app_time_stats: avg=173.66ms min=99.01ms max=270.22ms count=4
+12-26 16:44:56.878 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:44:57.313 D/OomAdjuster(  516): Not killing cached processes
+12-26 16:44:57.380 D/AndroidRuntime( 7939): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 16:44:57.384 I/AndroidRuntime( 7939): Using default boot image
+12-26 16:44:57.384 I/AndroidRuntime( 7939): Leaving lock profiling enabled
+12-26 16:44:57.486 I/OpenGLRenderer( 3982): Davey! duration=720ms; Flags=0, FrameTimelineVsyncId=56360, IntendedVsync=434794455282, Vsync=435044455272, InputEventId=0, HandleInputStart=435053847873, AnimationStart=435053850937, PerformTraversalsStart=435060008
+12-26 16:44:57.540 D/nativeloader( 7939): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-26 16:44:57.594 D/AndroidRuntime( 7939): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 16:44:57.755 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:44:58.007 I/OpenGLRenderer( 3982): Davey! duration=714ms; Flags=0, FrameTimelineVsyncId=56402, IntendedVsync=435277788596, Vsync=435611121916, InputEventId=0, HandleInputStart=435620039444, AnimationStart=435620042148, PerformTraversalsStart=435628180
+12-26 16:44:58.111 D/EGL_emulation( 3982): app_time_stats: avg=122.34ms min=99.83ms max=201.48ms count=5
+12-26 16:44:58.654 D/AndroidRuntime( 7939): Shutting down VM
+12-26 16:44:58.822 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:44:59.161 D/EGL_emulation( 3982): app_time_stats: avg=105.16ms min=98.28ms max=114.38ms count=4
+12-26 16:44:59.871 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:44:59.919 D/EGL_emulation(  516): app_time_stats: avg=2904.20ms min=99.71ms max=16311.54ms count=6
+12-26 16:45:00.233 D/EGL_emulation(  836): app_time_stats: avg=60012.77ms min=60012.77ms max=60012.77ms count=1
+12-26 16:45:00.250 D/EGL_emulation( 3982): app_time_stats: avg=106.80ms min=93.71ms max=122.17ms count=4
+12-26 16:45:00.509 D/OpenGLRenderer(  516): endAllActiveAnimators on 0x7eaa08b2f120 (RippleDrawable) with handle 0x7eaab8a87bb0
+12-26 16:45:00.514 I/Choreographer(  516): Skipped 34 frames!  The application may be doing too much work on its main thread.
+12-26 16:45:00.931 I/OpenGLRenderer( 3982): Davey! duration=725ms; Flags=0, FrameTimelineVsyncId=56676, IntendedVsync=438227788478, Vsync=438527788466, InputEventId=0, HandleInputStart=438543701413, AnimationStart=438543705589, PerformTraversalsStart=438586860
+12-26 16:45:00.941 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:01.137 I/ImeTracker(  516): com.littlewitch.gogo:30f108e4: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_SAME_WINDOW_FOCUSED_WITHOUT_EDITOR
+12-26 16:45:01.137 I/ImeTracker(  516): com.littlewitch.gogo:30f108e4: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 16:45:01.147 I/GoogleInputMethodService( 1521): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSe
+12-26 16:45:01.396 D/EGL_emulation( 3982): app_time_stats: avg=101.95ms min=45.71ms max=153.38ms count=5
+12-26 16:45:01.746 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:02.406 D/EGL_emulation( 3982): app_time_stats: avg=51.30ms min=49.80ms max=54.38ms count=5
+12-26 16:45:02.566 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:03.038 D/OomAdjuster(  516): Not killing cached processes
+12-26 16:45:03.189 D/AndroidRuntime( 7967): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 16:45:03.199 I/AndroidRuntime( 7967): Using default boot image
+12-26 16:45:03.199 I/AndroidRuntime( 7967): Leaving lock profiling enabled
+12-26 16:45:03.291 D/nativeloader( 7967): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-26 16:45:03.334 D/AndroidRuntime( 7967): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 16:45:03.452 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:03.496 D/EGL_emulation( 3982): app_time_stats: avg=54.87ms min=49.94ms max=65.04ms count=5
+12-26 16:45:04.053 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:04.513 D/EGL_emulation( 3982): app_time_stats: avg=49.40ms min=41.91ms max=53.60ms count=5
+12-26 16:45:04.896 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:05.145 E/OpenGLRenderer(  516): Unable to match the desired swap behavior.
+12-26 16:45:05.163 I/AccessibilityNodeInfoDumper( 7967): Null child 0/1, parent: android.view.accessibility.AccessibilityNodeInfo@80006f44; boundsInParent: Rect(0, 0 - 2048, 1536); boundsInScreen: Rect(0, 0 - 2048, 1536); boundsInWindow: Rect(0, 0 - 2048, 1536
+12-26 16:45:05.200 D/AndroidRuntime( 7967): Shutting down VM
+12-26 16:45:05.286 W/Looper  (  516): Slow dispatch took 334ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:45:05.527 W/Looper  (  516): Slow dispatch took 182ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:45:05.741 D/EGL_emulation( 3982): app_time_stats: avg=173.68ms min=49.40ms max=455.30ms count=4
+12-26 16:45:05.879 I/OpenGLRenderer( 3982): Davey! duration=892ms; Flags=0, FrameTimelineVsyncId=57363, IntendedVsync=443294454942, Vsync=443594454930, InputEventId=0, HandleInputStart=443609914380, AnimationStart=443609917905, PerformTraversalsStart=443693996
+12-26 16:45:05.887 I/OpenGLRenderer(  516): Davey! duration=773ms; Flags=0, FrameTimelineVsyncId=57394, IntendedVsync=443361121606, Vsync=443677788260, InputEventId=0, HandleInputStart=443683951616, AnimationStart=443683952176, PerformTraversalsStart=443684006
+12-26 16:45:05.895 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:05.916 W/Looper  (  516): Slow dispatch took 388ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:45:06.400 W/Looper  (  516): Slow dispatch took 453ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:45:06.518 I/Choreographer( 3982): Skipped 37 frames!  The application may be doing too much work on its main thread.
+12-26 16:45:06.768 I/OpenGLRenderer( 3982): Davey! duration=1095ms; Flags=0, FrameTimelineVsyncId=57521, IntendedVsync=443794454922, Vsync=444144454908, InputEventId=0, HandleInputStart=444149495678, AnimationStart=444149498803, PerformTraversalsStart=44415544
+12-26 16:45:06.769 I/OpenGLRenderer(  516): Davey! duration=755ms; Flags=0, FrameTimelineVsyncId=57486, IntendedVsync=443744454924, Vsync=443911121584, InputEventId=0, HandleInputStart=443927934929, AnimationStart=443927935500, PerformTraversalsStart=443928025
+12-26 16:45:06.783 W/Looper  (  516): Slow delivery took 437ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:45:06.783 W/Looper  (  516): Slow dispatch took 381ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:45:06.862 D/EGL_emulation( 3982): app_time_stats: avg=191.69ms min=93.73ms max=425.57ms count=4
+12-26 16:45:07.030 D/EGL_emulation(  516): app_time_stats: avg=301.12ms min=184.96ms max=398.94ms count=5
+12-26 16:45:07.064 W/Looper  (  516): Slow dispatch took 278ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:45:07.314 I/OpenGLRenderer( 3982): Davey! duration=1028ms; Flags=0, FrameTimelineVsyncId=57670, IntendedVsync=444294454902, Vsync=444911121544, InputEventId=0, HandleInputStart=444918629561, AnimationStart=444918633347, PerformTraversalsStart=44492526
+12-26 16:45:07.314 I/OpenGLRenderer(  516): Davey! duration=822ms; Flags=0, FrameTimelineVsyncId=57695, IntendedVsync=444361121566, Vsync=444794454882, InputEventId=0, HandleInputStart=444798328337, AnimationStart=444798328837, PerformTraversalsStart=444798474
+12-26 16:45:07.330 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:07.584 I/OpenGLRenderer(  516): Davey! duration=725ms; Flags=0, FrameTimelineVsyncId=57719, IntendedVsync=444811121548, Vsync=445177788200, InputEventId=-916342524, HandleInputStart=445183162233, AnimationStart=445183216534, PerformTraversalsStart=
+12-26 16:45:07.936 D/EGL_emulation( 3982): app_time_stats: avg=137.10ms min=99.44ms max=248.18ms count=4
+12-26 16:45:08.322 I/OpenGLRenderer( 3982): Davey! duration=760ms; Flags=0, FrameTimelineVsyncId=58060, IntendedVsync=445727788178, Vsync=445977788168, InputEventId=0, HandleInputStart=445984254634, AnimationStart=445984256877, PerformTraversalsStart=445990118
+12-26 16:45:08.330 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:08.841 I/OpenGLRenderer( 3982): Davey! duration=738ms; Flags=0, FrameTimelineVsyncId=58123, IntendedVsync=446111121496, Vsync=446477788148, InputEventId=0, HandleInputStart=446488814219, AnimationStart=446488816462, PerformTraversalsStart=446493186
+12-26 16:45:08.947 D/EGL_emulation( 3982): app_time_stats: avg=98.83ms min=90.77ms max=107.45ms count=4
+12-26 16:45:09.210 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:09.814 I/Choreographer( 3982): Skipped 35 frames!  The application may be doing too much work on its main thread.
+12-26 16:45:10.081 D/EGL_emulation( 3982): app_time_stats: avg=173.94ms min=93.43ms max=273.88ms count=4
+12-26 16:45:10.088 I/Gralloc4( 8003): mapper 4.x is not supported
+12-26 16:45:10.320 I/OpenGLRenderer( 3982): Davey! duration=1071ms; Flags=0, FrameTimelineVsyncId=58252, IntendedVsync=447611121436, Vsync=448194454746, InputEventId=0, HandleInputStart=448216112723, AnimationStart=448216116949, PerformTraversalsStart=44823185
+12-26 16:45:10.478 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:10.868 D/OomAdjuster(  516): Not killing cached processes
+12-26 16:45:11.062 I/OpenGLRenderer( 3982): Davey! duration=796ms; Flags=0, FrameTimelineVsyncId=58292, IntendedVsync=448277788076, Vsync=448594454692, InputEventId=0, HandleInputStart=448607109996, AnimationStart=448607112049, PerformTraversalsStart=448617090
+12-26 16:45:11.160 D/EGL_emulation( 3982): app_time_stats: avg=158.46ms min=97.46ms max=234.42ms count=4
+12-26 16:45:11.337 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:11.591 I/OpenGLRenderer( 3982): Davey! duration=700ms; Flags=0, FrameTimelineVsyncId=58341, IntendedVsync=448861121386, Vsync=449194454706, InputEventId=0, HandleInputStart=449199994488, AnimationStart=449199997412, PerformTraversalsStart=449206169
+12-26 16:45:12.256 D/EGL_emulation( 3982): app_time_stats: avg=108.68ms min=95.05ms max=131.48ms count=4
+12-26 16:45:12.424 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:13.312 D/EGL_emulation( 3982): app_time_stats: avg=105.10ms min=89.81ms max=114.66ms count=4
+12-26 16:45:13.488 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:14.370 D/EGL_emulation( 3982): app_time_stats: avg=100.87ms min=93.52ms max=109.97ms count=4
+12-26 16:45:14.545 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:15.424 D/EGL_emulation( 3982): app_time_stats: avg=100.59ms min=91.50ms max=105.22ms count=4
+12-26 16:45:15.431 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:16.169 I/OpenGLRenderer( 3982): Davey! duration=838ms; Flags=0, FrameTimelineVsyncId=58718, IntendedVsync=453477787868, Vsync=453727787858, InputEventId=0, HandleInputStart=453749311982, AnimationStart=453749316158, PerformTraversalsStart=453755311
+12-26 16:45:16.293 D/OomAdjuster(  516): Not killing cached processes
+12-26 16:45:16.336 D/AndroidRuntime( 8007): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 16:45:16.342 I/AndroidRuntime( 8007): Using default boot image
+12-26 16:45:16.342 I/AndroidRuntime( 8007): Leaving lock profiling enabled
+12-26 16:45:16.439 D/nativeloader( 8007): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-26 16:45:16.527 D/AndroidRuntime( 8007): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 16:45:16.548 D/EGL_emulation( 3982): app_time_stats: avg=194.07ms min=100.89ms max=296.61ms count=4
+12-26 16:45:16.714 I/OpenGLRenderer( 3982): Davey! duration=852ms; Flags=0, FrameTimelineVsyncId=58751, IntendedVsync=453827787854, Vsync=454277787836, InputEventId=0, HandleInputStart=454289032077, AnimationStart=454289034361, PerformTraversalsStart=454294859
+12-26 16:45:16.722 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:17.501 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:17.570 D/EGL_emulation( 3982): app_time_stats: avg=96.38ms min=95.35ms max=97.71ms count=4
+12-26 16:45:17.579 D/AndroidRuntime( 8007): Shutting down VM
+12-26 16:45:18.519 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:18.610 D/EGL_emulation( 3982): app_time_stats: avg=102.64ms min=97.45ms max=112.47ms count=4
+12-26 16:45:18.878 D/EGL_emulation(  516): app_time_stats: avg=5889.93ms min=237.73ms max=11542.13ms count=2
+12-26 16:45:19.404 D/OpenGLRenderer(  516): endAllActiveAnimators on 0x7eaa08badcf0 (RippleDrawable) with handle 0x7eaab8a8c980
+12-26 16:45:19.596 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:19.598 I/Choreographer(  516): Skipped 38 frames!  The application may be doing too much work on its main thread.
+12-26 16:45:19.851 D/EGL_emulation( 3982): app_time_stats: avg=193.71ms min=103.68ms max=297.72ms count=4
+12-26 16:45:19.852 I/OpenGLRenderer( 3982): Davey! duration=957ms; Flags=0, FrameTimelineVsyncId=59055, IntendedVsync=457194454386, Vsync=457577787704, InputEventId=0, HandleInputStart=457582730604, AnimationStart=457582733559, PerformTraversalsStart=457586174
+12-26 16:45:20.245 I/ImeTracker(  516): com.littlewitch.gogo:bebf5c7a: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_SAME_WINDOW_FOCUSED_WITHOUT_EDITOR
+12-26 16:45:20.245 I/ImeTracker(  516): com.littlewitch.gogo:bebf5c7a: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 16:45:20.247 I/GoogleInputMethodService( 1521): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSe
+12-26 16:45:20.658 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:20.946 D/EGL_emulation( 3982): app_time_stats: avg=92.17ms min=50.19ms max=212.35ms count=5
+12-26 16:45:21.509 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:21.964 D/EGL_emulation( 3982): app_time_stats: avg=74.03ms min=48.08ms max=163.55ms count=5
+12-26 16:45:22.161 D/OomAdjuster(  516): Not killing cached processes
+12-26 16:45:22.242 D/AndroidRuntime( 8035): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 16:45:22.247 I/AndroidRuntime( 8035): Using default boot image
+12-26 16:45:22.247 I/AndroidRuntime( 8035): Leaving lock profiling enabled
+12-26 16:45:22.319 D/nativeloader( 8035): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-26 16:45:22.360 D/AndroidRuntime( 8035): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 16:45:22.443 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:23.039 D/EGL_emulation( 3982): app_time_stats: avg=71.33ms min=42.36ms max=144.88ms count=5
+12-26 16:45:23.192 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:23.837 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:24.095 E/OpenGLRenderer(  516): Unable to match the desired swap behavior.
+12-26 16:45:24.124 I/AccessibilityNodeInfoDumper( 8035): Null child 0/1, parent: android.view.accessibility.AccessibilityNodeInfo@80006f5c; boundsInParent: Rect(0, 0 - 2048, 1536); boundsInScreen: Rect(0, 0 - 2048, 1536); boundsInWindow: Rect(0, 0 - 2048, 1536
+12-26 16:45:24.142 D/AndroidRuntime( 8035): Shutting down VM
+12-26 16:45:24.159 D/EGL_emulation( 3982): app_time_stats: avg=54.49ms min=51.24ms max=58.69ms count=5
+12-26 16:45:24.342 W/Looper  (  516): Slow dispatch took 440ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:45:24.874 I/OpenGLRenderer(  516): Davey! duration=761ms; Flags=0, FrameTimelineVsyncId=59732, IntendedVsync=462311120848, Vsync=462727787498, InputEventId=0, HandleInputStart=462742056845, AnimationStart=462742057235, PerformTraversalsStart=462742131
+12-26 16:45:24.875 W/Looper  (  516): Slow dispatch took 473ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:45:24.876 I/OpenGLRenderer( 3982): Davey! duration=829ms; Flags=0, FrameTimelineVsyncId=59700, IntendedVsync=462227787518, Vsync=462544454172, InputEventId=0, HandleInputStart=462565220249, AnimationStart=462565225997, PerformTraversalsStart=462570473
+12-26 16:45:24.885 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:25.147 W/Looper  (  516): Slow dispatch took 269ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:45:25.295 W/Looper  (  516): Slow dispatch took 147ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:45:25.412 D/EGL_emulation(  516): app_time_stats: avg=204.26ms min=116.49ms max=273.41ms count=5
+12-26 16:45:25.414 D/EGL_emulation( 3982): app_time_stats: avg=219.66ms min=99.81ms max=269.13ms count=4
+12-26 16:45:25.603 I/OpenGLRenderer(  516): Davey! duration=729ms; Flags=0, FrameTimelineVsyncId=59866, IntendedVsync=462811120828, Vsync=463261120756, InputEventId=0, HandleInputStart=463275838552, AnimationStart=463275839303, PerformTraversalsStart=463275910
+12-26 16:45:25.606 W/Looper  (  516): Slow dispatch took 309ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:45:25.893 I/OpenGLRenderer( 3982): Davey! duration=904ms; Flags=0, FrameTimelineVsyncId=59874, IntendedVsync=462827798593, Vsync=463261131857, InputEventId=0, HandleInputStart=463276196018, AnimationStart=463276198883, PerformTraversalsStart=463279277
+12-26 16:45:25.895 W/Looper  (  516): Slow dispatch took 286ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:45:26.162 I/OpenGLRenderer( 3982): Davey! duration=865ms; Flags=0, FrameTimelineVsyncId=60016, IntendedVsync=463277787476, Vsync=463544454132, InputEventId=0, HandleInputStart=463560961412, AnimationStart=463560965078, PerformTraversalsStart=463564195
+12-26 16:45:26.173 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:26.660 D/EGL_emulation( 3982): app_time_stats: avg=222.21ms min=97.43ms max=293.84ms count=4
+12-26 16:45:26.802 I/OpenGLRenderer( 3982): Davey! duration=884ms; Flags=0, FrameTimelineVsyncId=60097, IntendedVsync=463827787454, Vsync=464294454102, InputEventId=0, HandleInputStart=464300342209, AnimationStart=464300345363, PerformTraversalsStart=464313411
+12-26 16:45:26.900 I/OpenGLRenderer( 3982): Davey! duration=763ms; Flags=0, FrameTimelineVsyncId=60135, IntendedVsync=464311120768, Vsync=464561120758, InputEventId=0, HandleInputStart=464562566307, AnimationStart=464562570092, PerformTraversalsStart=464567651
+12-26 16:45:27.324 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:27.577 I/OpenGLRenderer( 3982): Davey! duration=917ms; Flags=0, FrameTimelineVsyncId=60192, IntendedVsync=464811120748, Vsync=465194454066, InputEventId=0, HandleInputStart=465204722701, AnimationStart=465204726006, PerformTraversalsStart=465218828
+12-26 16:45:27.688 D/EGL_emulation( 3982): app_time_stats: avg=140.74ms min=94.95ms max=259.41ms count=4
+12-26 16:45:28.112 I/OpenGLRenderer( 3982): Davey! duration=818ms; Flags=0, FrameTimelineVsyncId=60228, IntendedVsync=465311120728, Vsync=465711120712, InputEventId=0, HandleInputStart=465712889120, AnimationStart=465712891374, PerformTraversalsStart=465725788
+12-26 16:45:28.171 I/Gralloc4( 8061): mapper 4.x is not supported
+12-26 16:45:28.436 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:28.517 D/OomAdjuster(  516): Not killing cached processes
+12-26 16:45:28.740 I/OpenGLRenderer( 3982): Davey! duration=943ms; Flags=0, FrameTimelineVsyncId=60281, IntendedVsync=465977787368, Vsync=466377787352, InputEventId=0, HandleInputStart=466510516313, AnimationStart=466510520329, PerformTraversalsStart=466514558
+12-26 16:45:28.863 D/EGL_emulation( 3982): app_time_stats: avg=175.68ms min=122.10ms max=240.48ms count=4
+12-26 16:45:29.557 I/OpenGLRenderer( 3982): Davey! duration=700ms; Flags=0, FrameTimelineVsyncId=60328, IntendedVsync=466811120668, Vsync=467127787322, InputEventId=0, HandleInputStart=467142088409, AnimationStart=467142092365, PerformTraversalsStart=467146039
+12-26 16:45:29.597 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:29.920 D/EGL_emulation( 3982): app_time_stats: avg=102.25ms min=96.00ms max=109.14ms count=4
+12-26 16:45:30.186 D/EGL_emulation(  836): app_time_stats: avg=29953.10ms min=29953.10ms max=29953.10ms count=1
+12-26 16:45:30.604 I/OpenGLRenderer( 3982): Davey! duration=805ms; Flags=0, FrameTimelineVsyncId=60420, IntendedVsync=467961120622, Vsync=468211120612, InputEventId=0, HandleInputStart=468217835176, AnimationStart=468217838571, PerformTraversalsStart=468230176
+12-26 16:45:30.623 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:30.985 I/OpenGLRenderer( 3982): Davey! duration=818ms; Flags=0, FrameTimelineVsyncId=60456, IntendedVsync=468327787274, Vsync=468744453924, InputEventId=0, HandleInputStart=468755024296, AnimationStart=468755027701, PerformTraversalsStart=468764518
+12-26 16:45:31.086 D/EGL_emulation( 3982): app_time_stats: avg=210.56ms min=98.97ms max=377.42ms count=4
+12-26 16:45:31.425 I/OpenGLRenderer( 3982): Davey! duration=792ms; Flags=0, FrameTimelineVsyncId=60496, IntendedVsync=468777787256, Vsync=468994453914, InputEventId=0, HandleInputStart=469003455515, AnimationStart=469003458138, PerformTraversalsStart=469011989
+12-26 16:45:31.437 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:31.940 I/OpenGLRenderer( 3982): Davey! duration=745ms; Flags=0, FrameTimelineVsyncId=60529, IntendedVsync=469111120576, Vsync=469477787228, InputEventId=0, HandleInputStart=469486947195, AnimationStart=469486950390, PerformTraversalsStart=469491190
+12-26 16:45:32.233 I/OpenGLRenderer( 3982): Davey! duration=711ms; Flags=0, FrameTimelineVsyncId=60560, IntendedVsync=469494453894, Vsync=469811120548, InputEventId=0, HandleInputStart=469824086305, AnimationStart=469824088769, PerformTraversalsStart=469830327
+12-26 16:45:32.329 D/EGL_emulation( 3982): app_time_stats: avg=118.77ms min=93.85ms max=174.06ms count=5
+12-26 16:45:32.499 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:33.378 D/EGL_emulation( 3982): app_time_stats: avg=98.34ms min=90.92ms max=106.91ms count=4
+12-26 16:45:33.549 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:34.514 D/OomAdjuster(  516): Not killing cached processes
+12-26 16:45:34.566 D/EGL_emulation( 3982): app_time_stats: avg=132.90ms min=98.60ms max=201.21ms count=4
+12-26 16:45:34.617 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:34.691 D/AndroidRuntime( 8067): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 16:45:34.698 I/AndroidRuntime( 8067): Using default boot image
+12-26 16:45:34.698 I/AndroidRuntime( 8067): Leaving lock profiling enabled
+12-26 16:45:34.778 D/nativeloader( 8067): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-26 16:45:34.821 D/AndroidRuntime( 8067): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 16:45:35.138 I/OpenGLRenderer( 3982): Davey! duration=762ms; Flags=0, FrameTimelineVsyncId=60804, IntendedVsync=472494453774, Vsync=472761120430, InputEventId=0, HandleInputStart=472766985581, AnimationStart=472766989106, PerformTraversalsStart=472773117
+12-26 16:45:35.737 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:35.808 D/EGL_emulation( 3982): app_time_stats: avg=145.21ms min=98.84ms max=185.89ms count=5
+12-26 16:45:35.898 D/AndroidRuntime( 8067): Shutting down VM
+12-26 16:45:36.239 I/OpenGLRenderer( 3982): Davey! duration=711ms; Flags=0, FrameTimelineVsyncId=60909, IntendedVsync=473544453732, Vsync=473861120386, InputEventId=0, HandleInputStart=473866226771, AnimationStart=473866229896, PerformTraversalsStart=473883351
+12-26 16:45:36.760 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:36.861 D/EGL_emulation( 3982): app_time_stats: avg=98.49ms min=84.49ms max=109.95ms count=4
+12-26 16:45:37.125 D/EGL_emulation(  516): app_time_stats: avg=3830.63ms min=263.29ms max=10953.10ms count=3
+12-26 16:45:37.696 D/OpenGLRenderer(  516): endAllActiveAnimators on 0x7eaa08ae3d50 (RippleDrawable) with handle 0x7eaab8ac7600
+12-26 16:45:37.706 I/Choreographer(  516): Skipped 34 frames!  The application may be doing too much work on its main thread.
+12-26 16:45:37.815 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:38.081 D/EGL_emulation( 3982): app_time_stats: avg=212.45ms min=96.74ms max=364.62ms count=4
+12-26 16:45:38.242 I/OpenGLRenderer( 3982): Davey! duration=829ms; Flags=0, FrameTimelineVsyncId=61076, IntendedVsync=475444453656, Vsync=475727786978, InputEventId=0, HandleInputStart=475729293734, AnimationStart=475729296799, PerformTraversalsStart=475735129
+12-26 16:45:38.457 I/ImeTracker(  516): com.littlewitch.gogo:b0baffdc: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_SAME_WINDOW_FOCUSED_WITHOUT_EDITOR
+12-26 16:45:38.457 I/ImeTracker(  516): com.littlewitch.gogo:b0baffdc: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 16:45:38.482 I/GoogleInputMethodService( 1521): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSe
+12-26 16:45:38.684 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:39.130 D/EGL_emulation( 3982): app_time_stats: avg=85.90ms min=44.31ms max=159.82ms count=5
+12-26 16:45:39.509 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:40.173 D/EGL_emulation( 3982): app_time_stats: avg=50.60ms min=43.81ms max=62.59ms count=5
+12-26 16:45:40.338 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:40.373 D/OomAdjuster(  516): Not killing cached processes
+12-26 16:45:40.487 D/AndroidRuntime( 8097): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 16:45:40.494 I/AndroidRuntime( 8097): Using default boot image
+12-26 16:45:40.494 I/AndroidRuntime( 8097): Leaving lock profiling enabled
+12-26 16:45:40.634 D/nativeloader( 8097): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-26 16:45:40.708 D/AndroidRuntime( 8097): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 16:45:41.229 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:41.323 D/EGL_emulation( 3982): app_time_stats: avg=67.86ms min=53.60ms max=112.18ms count=5
+12-26 16:45:41.904 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:42.328 E/OpenGLRenderer(  516): Unable to match the desired swap behavior.
+12-26 16:45:42.389 D/EGL_emulation( 3982): app_time_stats: avg=105.95ms min=48.75ms max=210.92ms count=5
+12-26 16:45:42.773 I/OpenGLRenderer( 3982): Davey! duration=836ms; Flags=0, FrameTimelineVsyncId=61725, IntendedVsync=480311120128, Vsync=480744453444, InputEventId=0, HandleInputStart=480753124075, AnimationStart=480753127821, PerformTraversalsStart=480770119
+12-26 16:45:42.783 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:42.994 W/Looper  (  516): Slow dispatch took 840ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:45:42.995 I/Choreographer(  516): Skipped 49 frames!  The application may be doing too much work on its main thread.
+12-26 16:45:43.543 I/OpenGLRenderer( 3982): Davey! duration=797ms; Flags=0, FrameTimelineVsyncId=61796, IntendedVsync=480794453442, Vsync=481111120096, InputEventId=0, HandleInputStart=481116937187, AnimationStart=481116941213, PerformTraversalsStart=481120209
+12-26 16:45:43.552 W/Looper  (  516): Slow dispatch took 548ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:45:43.552 I/OpenGLRenderer(  516): Davey! duration=781ms; Flags=1, FrameTimelineVsyncId=61753, IntendedVsync=480544453452, Vsync=480544453452, InputEventId=0, HandleInputStart=480551685154, AnimationStart=480551685694, PerformTraversalsStart=480551685
+12-26 16:45:43.552 I/OpenGLRenderer(  516): Davey! duration=1387ms; Flags=0, FrameTimelineVsyncId=61767, IntendedVsync=480561120118, Vsync=481377786752, InputEventId=0, HandleInputStart=481392768108, AnimationStart=481392768799, PerformTraversalsStart=48139290
+12-26 16:45:43.553 I/Choreographer(  516): Skipped 32 frames!  The application may be doing too much work on its main thread.
+12-26 16:45:43.646 W/Looper  (  516): Slow delivery took 538ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:45:43.660 D/EGL_emulation( 3982): app_time_stats: avg=159.41ms min=49.80ms max=285.84ms count=5
+12-26 16:45:43.705 D/AndroidRuntime( 8097): Shutting down VM
+12-26 16:45:44.103 I/OpenGLRenderer( 3982): Davey! duration=720ms; Flags=0, FrameTimelineVsyncId=61833, IntendedVsync=481194453426, Vsync=481444453416, InputEventId=0, HandleInputStart=481521691431, AnimationStart=481521698682, PerformTraversalsStart=481525408
+12-26 16:45:44.114 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:44.124 W/Looper  (  516): Slow dispatch took 450ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:45:44.370 I/OpenGLRenderer( 3982): Davey! duration=958ms; Flags=0, FrameTimelineVsyncId=61934, IntendedVsync=481527786746, Vsync=481927786730, InputEventId=0, HandleInputStart=481941666353, AnimationStart=481941668486, PerformTraversalsStart=481944425
+12-26 16:45:44.373 I/OpenGLRenderer(  516): Davey! duration=1095ms; Flags=0, FrameTimelineVsyncId=61867, IntendedVsync=481411120084, Vsync=481944453396, InputEventId=0, HandleInputStart=481951622932, AnimationStart=481951623232, PerformTraversalsStart=48195167
+12-26 16:45:44.385 W/Looper  (  516): Slow dispatch took 260ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:45:44.749 D/EGL_emulation(  516): app_time_stats: avg=276.29ms min=78.82ms max=560.72ms count=5
+12-26 16:45:44.767 W/Looper  (  516): Slow dispatch took 381ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:45:44.871 I/OpenGLRenderer( 3982): Davey! duration=837ms; Flags=0, FrameTimelineVsyncId=62068, IntendedVsync=482061120058, Vsync=482494453374, InputEventId=0, HandleInputStart=482505603376, AnimationStart=482505605820, PerformTraversalsStart=482516515
+12-26 16:45:44.888 D/EGL_emulation( 3982): app_time_stats: avg=150.77ms min=97.27ms max=269.88ms count=4
+12-26 16:45:44.948 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:45.056 I/OpenGLRenderer(  516): Davey! duration=794ms; Flags=0, FrameTimelineVsyncId=62092, IntendedVsync=482111120056, Vsync=482511120040, InputEventId=0, HandleInputStart=482522900973, AnimationStart=482522901614, PerformTraversalsStart=482522976
+12-26 16:45:45.368 W/Looper  (  516): Slow dispatch took 238ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:45:45.619 I/OpenGLRenderer( 3982): Davey! duration=941ms; Flags=0, FrameTimelineVsyncId=62164, IntendedVsync=482777786696, Vsync=483144453348, InputEventId=0, HandleInputStart=483151338147, AnimationStart=483151340931, PerformTraversalsStart=483158991
+12-26 16:45:45.720 D/OpenGLRenderer(  516): endAllActiveAnimators on 0x7eaa08af9280 (RippleDrawable) with handle 0x7eaab89f1070
+12-26 16:45:45.731 I/Choreographer(  516): Skipped 34 frames!  The application may be doing too much work on its main thread.
+12-26 16:45:46.002 D/EGL_emulation( 3982): app_time_stats: avg=141.27ms min=83.66ms max=274.74ms count=4
+12-26 16:45:46.146 I/OpenGLRenderer( 3982): Davey! duration=862ms; Flags=0, FrameTimelineVsyncId=62228, IntendedVsync=483294453342, Vsync=483744453324, InputEventId=0, HandleInputStart=483757232669, AnimationStart=483757236594, PerformTraversalsStart=483766677
+12-26 16:45:46.153 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:46.371 I/ImeTracker(  516): com.littlewitch.gogo:f83f0458: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_SAME_WINDOW_FOCUSED_WITHOUT_EDITOR
+12-26 16:45:46.372 I/ImeTracker(  516): com.littlewitch.gogo:f83f0458: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 16:45:46.377 I/GoogleInputMethodService( 1521): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSe
+12-26 16:45:46.976 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:47.037 D/EGL_emulation( 3982): app_time_stats: avg=52.11ms min=42.56ms max=66.40ms count=5
+12-26 16:45:47.823 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:48.046 D/EGL_emulation( 3982): app_time_stats: avg=80.19ms min=42.34ms max=209.87ms count=5
+12-26 16:45:48.511 D/OomAdjuster(  516): Not killing cached processes
+12-26 16:45:48.721 D/AndroidRuntime( 8123): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 16:45:48.727 I/AndroidRuntime( 8123): Using default boot image
+12-26 16:45:48.728 I/AndroidRuntime( 8123): Leaving lock profiling enabled
+12-26 16:45:48.776 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:48.867 D/nativeloader( 8123): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-26 16:45:48.960 D/AndroidRuntime( 8123): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 16:45:49.089 D/EGL_emulation( 3982): app_time_stats: avg=118.46ms min=48.82ms max=233.29ms count=4
+12-26 16:45:49.463 I/OpenGLRenderer( 3982): Davey! duration=754ms; Flags=0, FrameTimelineVsyncId=62727, IntendedVsync=486861119866, Vsync=487127786522, InputEventId=0, HandleInputStart=487143610253, AnimationStart=487143613919, PerformTraversalsStart=487169621
+12-26 16:45:49.531 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:50.132 D/EGL_emulation( 3982): app_time_stats: avg=81.99ms min=54.74ms max=183.21ms count=5
+12-26 16:45:50.588 E/OpenGLRenderer(  516): Unable to match the desired swap behavior.
+12-26 16:45:50.598 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:50.975 W/Looper  (  516): Slow dispatch took 590ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:45:50.982 I/Choreographer(  516): Skipped 35 frames!  The application may be doing too much work on its main thread.
+12-26 16:45:51.224 W/Looper  (  516): Slow dispatch took 220ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:45:51.232 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:51.319 D/EGL_emulation( 3982): app_time_stats: avg=86.30ms min=50.94ms max=160.08ms count=5
+12-26 16:45:51.484 I/OpenGLRenderer(  516): Davey! duration=921ms; Flags=0, FrameTimelineVsyncId=62923, IntendedVsync=488794453122, Vsync=489377786432, InputEventId=0, HandleInputStart=489380278272, AnimationStart=489380278883, PerformTraversalsStart=489380922
+12-26 16:45:51.486 W/Looper  (  516): Slow delivery took 210ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:45:51.486 W/Looper  (  516): Slow dispatch took 261ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:45:51.769 W/Looper  (  516): Slow dispatch took 274ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:45:51.804 D/AndroidRuntime( 8123): Shutting down VM
+12-26 16:45:52.025 W/Looper  (  516): Slow dispatch took 251ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:45:52.317 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:52.414 D/EGL_emulation(  516): app_time_stats: avg=220.06ms min=68.45ms max=388.97ms count=5
+12-26 16:45:52.417 W/Looper  (  516): Slow dispatch took 390ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:45:52.428 D/EGL_emulation( 3982): app_time_stats: avg=111.24ms min=93.73ms max=118.61ms count=4
+12-26 16:45:52.704 I/OpenGLRenderer(  516): Davey! duration=997ms; Flags=0, FrameTimelineVsyncId=63146, IntendedVsync=489894453078, Vsync=490161119734, InputEventId=0, HandleInputStart=490218195497, AnimationStart=490218196298, PerformTraversalsStart=490219261
+12-26 16:45:53.285 W/Looper  (  516): Slow dispatch took 305ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:45:53.306 I/OpenGLRenderer( 3982): Davey! duration=853ms; Flags=0, FrameTimelineVsyncId=63240, IntendedVsync=490444453056, Vsync=490694453046, InputEventId=0, HandleInputStart=490709904189, AnimationStart=490709906352, PerformTraversalsStart=490712429
+12-26 16:45:53.428 I/OpenGLRenderer( 3982): Davey! duration=702ms; Flags=0, FrameTimelineVsyncId=63263, IntendedVsync=490727786378, Vsync=490811119708, InputEventId=0, HandleInputStart=490827306032, AnimationStart=490827307935, PerformTraversalsStart=490829972
+12-26 16:45:53.537 D/EGL_emulation( 3982): app_time_stats: avg=271.78ms min=196.51ms max=387.75ms count=3
+12-26 16:45:53.546 D/OpenGLRenderer(  516): endAllActiveAnimators on 0x7eaa08b0e140 (RippleDrawable) with handle 0x7eaab89f5db0
+12-26 16:45:53.570 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:53.826 I/Choreographer(  516): Skipped 49 frames!  The application may be doing too much work on its main thread.
+12-26 16:45:54.001 I/OpenGLRenderer( 3982): Davey! duration=805ms; Flags=0, FrameTimelineVsyncId=63283, IntendedVsync=490827786374, Vsync=491211119692, InputEventId=0, HandleInputStart=491216264088, AnimationStart=491216266782, PerformTraversalsStart=491222980
+12-26 16:45:54.241 I/OpenGLRenderer( 3982): Davey! duration=1040ms; Flags=0, FrameTimelineVsyncId=63314, IntendedVsync=491227786358, Vsync=491694453006, InputEventId=0, HandleInputStart=491710369939, AnimationStart=491710373124, PerformTraversalsStart=49171456
+12-26 16:45:54.454 I/ImeTracker(  516): com.littlewitch.gogo:e3c70c02: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_SAME_WINDOW_FOCUSED_WITHOUT_EDITOR
+12-26 16:45:54.454 I/ImeTracker(  516): com.littlewitch.gogo:e3c70c02: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 16:45:54.459 I/GoogleInputMethodService( 1521): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSe
+12-26 16:45:54.510 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:54.722 D/EGL_emulation( 3982): app_time_stats: avg=137.64ms min=43.69ms max=283.86ms count=5
+12-26 16:45:55.502 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:55.756 D/EGL_emulation( 3982): app_time_stats: avg=54.59ms min=49.21ms max=59.87ms count=5
+12-26 16:45:56.219 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:56.264 D/OomAdjuster(  516): Not killing cached processes
+12-26 16:45:56.331 D/AndroidRuntime( 8148): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 16:45:56.336 I/AndroidRuntime( 8148): Using default boot image
+12-26 16:45:56.336 I/AndroidRuntime( 8148): Leaving lock profiling enabled
+12-26 16:45:56.408 D/nativeloader( 8148): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-26 16:45:56.450 D/AndroidRuntime( 8148): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 16:45:56.876 D/EGL_emulation( 3982): app_time_stats: avg=91.54ms min=43.84ms max=252.20ms count=5
+12-26 16:45:57.039 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:57.861 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:57.897 D/EGL_emulation( 3982): app_time_stats: avg=53.29ms min=49.40ms max=59.42ms count=5
+12-26 16:45:58.541 E/OpenGLRenderer(  516): Unable to match the desired swap behavior.
+12-26 16:45:58.553 I/AccessibilityNodeInfoDumper( 8148): Null child 2/10, parent: android.view.accessibility.AccessibilityNodeInfo@8612; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(0, 0 - 2048, 1536); boundsInWindow: Rect(0, 0 - 2048, 1536); packag
+12-26 16:45:58.554 I/AccessibilityNodeInfoDumper( 8148): Null child 3/10, parent: android.view.accessibility.AccessibilityNodeInfo@8612; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(0, 0 - 2048, 1536); boundsInWindow: Rect(0, 0 - 2048, 1536); packag
+12-26 16:45:58.554 I/AccessibilityNodeInfoDumper( 8148): Null child 4/10, parent: android.view.accessibility.AccessibilityNodeInfo@8612; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(0, 0 - 2048, 1536); boundsInWindow: Rect(0, 0 - 2048, 1536); packag
+12-26 16:45:58.554 I/AccessibilityNodeInfoDumper( 8148): Null child 5/10, parent: android.view.accessibility.AccessibilityNodeInfo@8612; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(0, 0 - 2048, 1536); boundsInWindow: Rect(0, 0 - 2048, 1536); packag
+12-26 16:45:58.554 I/AccessibilityNodeInfoDumper( 8148): Null child 6/10, parent: android.view.accessibility.AccessibilityNodeInfo@8612; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(0, 0 - 2048, 1536); boundsInWindow: Rect(0, 0 - 2048, 1536); packag
+12-26 16:45:58.555 I/AccessibilityNodeInfoDumper( 8148): Null child 7/10, parent: android.view.accessibility.AccessibilityNodeInfo@8612; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(0, 0 - 2048, 1536); boundsInWindow: Rect(0, 0 - 2048, 1536); packag
+12-26 16:45:58.555 I/AccessibilityNodeInfoDumper( 8148): Null child 8/10, parent: android.view.accessibility.AccessibilityNodeInfo@8612; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(0, 0 - 2048, 1536); boundsInWindow: Rect(0, 0 - 2048, 1536); packag
+12-26 16:45:58.555 I/AccessibilityNodeInfoDumper( 8148): Null child 9/10, parent: android.view.accessibility.AccessibilityNodeInfo@8612; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(0, 0 - 2048, 1536); boundsInWindow: Rect(0, 0 - 2048, 1536); packag
+12-26 16:45:58.571 D/AndroidRuntime( 8148): Shutting down VM
+12-26 16:45:58.611 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:59.059 D/EGL_emulation( 3982): app_time_stats: avg=85.46ms min=41.56ms max=224.33ms count=5
+12-26 16:45:59.242 W/Looper  (  516): Slow dispatch took 908ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:45:59.248 I/OpenGLRenderer( 3982): Davey! duration=724ms; Flags=0, FrameTimelineVsyncId=63990, IntendedVsync=496711119472, Vsync=496961119462, InputEventId=0, HandleInputStart=496966224101, AnimationStart=496966228518, PerformTraversalsStart=496975879
+12-26 16:45:59.261 I/Choreographer(  516): Skipped 54 frames!  The application may be doing too much work on its main thread.
+12-26 16:45:59.307 I/OpenGLRenderer(  516): Davey! duration=911ms; Flags=1, FrameTimelineVsyncId=64005, IntendedVsync=496727786138, Vsync=496727786138, InputEventId=0, HandleInputStart=496731118777, AnimationStart=496731119007, PerformTraversalsStart=496731119
+12-26 16:45:59.784 I/OpenGLRenderer( 3982): Davey! duration=783ms; Flags=0, FrameTimelineVsyncId=64065, IntendedVsync=497011119460, Vsync=497394452778, InputEventId=0, HandleInputStart=497408960116, AnimationStart=497408963481, PerformTraversalsStart=497426655
+12-26 16:45:59.795 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:45:59.798 I/OpenGLRenderer(  516): Davey! duration=1242ms; Flags=0, FrameTimelineVsyncId=64019, IntendedVsync=496744452804, Vsync=497644452768, InputEventId=0, HandleInputStart=497658846684, AnimationStart=497658847335, PerformTraversalsStart=49765896
+12-26 16:45:59.800 W/Looper  (  516): Slow dispatch took 487ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:46:00.090 I/OpenGLRenderer( 3982): Davey! duration=832ms; Flags=0, FrameTimelineVsyncId=64086, IntendedVsync=497411119444, Vsync=497644452768, InputEventId=0, HandleInputStart=497648601776, AnimationStart=497648604290, PerformTraversalsStart=497652748
+12-26 16:46:00.117 W/Looper  (  516): Slow dispatch took 316ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:46:00.213 D/EGL_emulation(  836): app_time_stats: avg=30025.02ms min=30025.02ms max=30025.02ms count=1
+12-26 16:46:00.218 D/EGL_emulation( 3982): app_time_stats: avg=149.64ms min=64.52ms max=297.26ms count=4
+12-26 16:46:00.541 D/EGL_emulation(  516): app_time_stats: avg=222.45ms min=52.61ms max=426.20ms count=4
+12-26 16:46:00.542 W/Looper  (  516): Slow dispatch took 425ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:46:00.723 I/OpenGLRenderer( 3982): Davey! duration=931ms; Flags=0, FrameTimelineVsyncId=64194, IntendedVsync=497727786098, Vsync=498177786080, InputEventId=0, HandleInputStart=498189163238, AnimationStart=498189165972, PerformTraversalsStart=498203435
+12-26 16:46:00.991 I/OpenGLRenderer(  516): Davey! duration=1101ms; Flags=0, FrameTimelineVsyncId=64173, IntendedVsync=497711119432, Vsync=498194452746, InputEventId=0, HandleInputStart=498206109352, AnimationStart=498206110023, PerformTraversalsStart=49820611
+12-26 16:46:00.992 I/OpenGLRenderer( 3982): Davey! duration=942ms; Flags=0, FrameTimelineVsyncId=64325, IntendedVsync=498194452746, Vsync=498477786068, InputEventId=0, HandleInputStart=498502162444, AnimationStart=498502166650, PerformTraversalsStart=498510087
+12-26 16:46:00.992 W/Looper  (  516): Slow dispatch took 449ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:46:01.005 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:46:01.265 I/OpenGLRenderer(  516): Davey! duration=877ms; Flags=0, FrameTimelineVsyncId=64340, IntendedVsync=498211119412, Vsync=498511119400, InputEventId=-391150, HandleInputStart=498527278068, AnimationStart=498527279110, PerformTraversalsStart=498
+12-26 16:46:01.374 D/EGL_emulation( 3982): app_time_stats: avg=163.54ms min=106.08ms max=323.18ms count=4
+12-26 16:46:01.532 I/OpenGLRenderer( 3982): Davey! duration=885ms; Flags=0, FrameTimelineVsyncId=64425, IntendedVsync=498627786062, Vsync=499111119376, InputEventId=0, HandleInputStart=499128234320, AnimationStart=499128237685, PerformTraversalsStart=499132531
+12-26 16:46:01.534 I/OpenGLRenderer(  516): Davey! duration=785ms; Flags=0, FrameTimelineVsyncId=64406, IntendedVsync=498544452732, Vsync=498927786050, InputEventId=-630596762, HandleInputStart=498940741996, AnimationStart=498940742798, PerformTraversalsStart=
+12-26 16:46:02.058 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:46:02.378 D/EGL_emulation( 3982): app_time_stats: avg=98.76ms min=90.86ms max=113.93ms count=4
+12-26 16:46:03.045 I/Gralloc4( 8174): mapper 4.x is not supported
+12-26 16:46:03.107 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:46:03.508 D/EGL_emulation( 3982): app_time_stats: avg=131.54ms min=101.74ms max=168.17ms count=4
+12-26 16:46:03.686 I/OpenGLRenderer( 3982): Davey! duration=831ms; Flags=0, FrameTimelineVsyncId=64637, IntendedVsync=500944452636, Vsync=501311119288, InputEventId=0, HandleInputStart=501328061615, AnimationStart=501328064149, PerformTraversalsStart=501343122
+12-26 16:46:03.956 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:46:04.030 D/OomAdjuster(  516): Not killing cached processes
+12-26 16:46:04.622 D/EGL_emulation( 3982): app_time_stats: avg=104.43ms min=99.98ms max=110.06ms count=4
+12-26 16:46:05.106 I/OpenGLRenderer( 3982): Davey! duration=702ms; Flags=0, FrameTimelineVsyncId=64743, IntendedVsync=502361119246, Vsync=502627785902, InputEventId=0, HandleInputStart=502634687419, AnimationStart=502634690704, PerformTraversalsStart=502653117
+12-26 16:46:05.126 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:46:05.372 I/OpenGLRenderer( 3982): Davey! duration=712ms; Flags=0, FrameTimelineVsyncId=64764, IntendedVsync=502644452568, Vsync=502911119224, InputEventId=0, HandleInputStart=502927449937, AnimationStart=502927454113, PerformTraversalsStart=502949836
+12-26 16:46:05.722 D/EGL_emulation( 3982): app_time_stats: avg=97.02ms min=95.16ms max=100.60ms count=4
+12-26 16:46:06.243 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:46:06.761 D/EGL_emulation( 3982): app_time_stats: avg=117.35ms min=106.48ms max=125.21ms count=3
+12-26 16:46:07.388 I/OpenGLRenderer( 3982): Davey! duration=862ms; Flags=0, FrameTimelineVsyncId=64919, IntendedVsync=504644452488, Vsync=505027785806, InputEventId=0, HandleInputStart=505034613527, AnimationStart=505034616752, PerformTraversalsStart=505038122
+12-26 16:46:07.397 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:46:07.999 D/EGL_emulation( 3982): app_time_stats: avg=117.64ms min=97.21ms max=184.05ms count=5
+12-26 16:46:08.399 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:46:08.707 I/OpenGLRenderer( 3982): Davey! duration=781ms; Flags=0, FrameTimelineVsyncId=65027, IntendedVsync=506061119098, Vsync=506277785756, InputEventId=0, HandleInputStart=506290745457, AnimationStart=506290748332, PerformTraversalsStart=506297074
+12-26 16:46:09.075 D/EGL_emulation( 3982): app_time_stats: avg=189.29ms min=96.34ms max=378.99ms count=4
+12-26 16:46:09.218 I/OpenGLRenderer( 3982): Davey! duration=753ms; Flags=0, FrameTimelineVsyncId=65069, IntendedVsync=506411119084, Vsync=506777785736, InputEventId=0, HandleInputStart=506780367581, AnimationStart=506780369624, PerformTraversalsStart=506789498
+12-26 16:46:09.325 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:46:10.042 I/OpenGLRenderer( 3982): Davey! duration=790ms; Flags=0, FrameTimelineVsyncId=65148, IntendedVsync=507394452378, Vsync=507611119036, InputEventId=0, HandleInputStart=507620086396, AnimationStart=507620090182, PerformTraversalsStart=507626541
+12-26 16:46:10.129 D/OomAdjuster(  516): Not killing cached processes
+12-26 16:46:10.138 D/EGL_emulation( 3982): app_time_stats: avg=148.90ms min=94.72ms max=303.89ms count=4
+12-26 16:46:10.241 D/AndroidRuntime( 8206): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 16:46:10.251 I/AndroidRuntime( 8206): Using default boot image
+12-26 16:46:10.252 I/AndroidRuntime( 8206): Leaving lock profiling enabled
+12-26 16:46:10.388 D/nativeloader( 8206): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-26 16:46:10.509 D/AndroidRuntime( 8206): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 16:46:10.615 I/OpenGLRenderer( 3982): Davey! duration=858ms; Flags=0, FrameTimelineVsyncId=65182, IntendedVsync=507727785698, Vsync=508177785680, InputEventId=0, HandleInputStart=508187641099, AnimationStart=508187644204, PerformTraversalsStart=508206141
+12-26 16:46:10.638 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:46:11.223 D/EGL_emulation( 3982): app_time_stats: avg=137.61ms min=99.36ms max=249.50ms count=4
+12-26 16:46:11.373 I/OpenGLRenderer( 3982): Davey! duration=809ms; Flags=0, FrameTimelineVsyncId=65259, IntendedVsync=508727785658, Vsync=509011118980, InputEventId=0, HandleInputStart=509018613796, AnimationStart=509018617231, PerformTraversalsStart=509024911
+12-26 16:46:11.388 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:46:11.608 D/AndroidRuntime( 8206): Shutting down VM
+12-26 16:46:11.915 I/OpenGLRenderer( 3982): Davey! duration=794ms; Flags=0, FrameTimelineVsyncId=65309, IntendedVsync=509127785642, Vsync=509511118960, InputEventId=0, HandleInputStart=509530213127, AnimationStart=509530217163, PerformTraversalsStart=509533651
+12-26 16:46:12.261 D/EGL_emulation( 3982): app_time_stats: avg=101.36ms min=91.47ms max=105.54ms count=4
+12-26 16:46:12.431 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:46:13.073 D/EGL_emulation(  516): app_time_stats: avg=4033.04ms min=111.15ms max=11807.27ms count=3
+12-26 16:46:13.074 W/Looper  (  516): Slow dispatch took 273ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:46:13.479 D/OpenGLRenderer(  516): endAllActiveAnimators on 0x7eaa08b1c900 (RippleDrawable) with handle 0x7eaab8a04270
+12-26 16:46:13.480 D/EGL_emulation( 3982): app_time_stats: avg=176.61ms min=97.15ms max=289.14ms count=4
+12-26 16:46:13.761 I/Choreographer( 3982): Skipped 33 frames!  The application may be doing too much work on its main thread.
+12-26 16:46:13.778 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:46:13.784 I/Choreographer(  516): Skipped 58 frames!  The application may be doing too much work on its main thread.
+12-26 16:46:14.415 I/OpenGLRenderer( 3982): Davey! duration=1079ms; Flags=0, FrameTimelineVsyncId=65574, IntendedVsync=511594452210, Vsync=512144452188, InputEventId=0, HandleInputStart=512163373015, AnimationStart=512163377412, PerformTraversalsStart=51217094
+12-26 16:46:14.424 I/ImeTracker(  516): com.littlewitch.gogo:96c08783: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_SAME_WINDOW_FOCUSED_WITHOUT_EDITOR
+12-26 16:46:14.425 I/ImeTracker(  516): com.littlewitch.gogo:96c08783: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 16:46:14.434 I/GoogleInputMethodService( 1521): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSe
+12-26 16:46:14.579 D/EGL_emulation( 3982): app_time_stats: avg=154.49ms min=63.99ms max=293.61ms count=4
+12-26 16:46:14.846 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:46:14.870 I/OpenGLRenderer( 3982): Davey! duration=922ms; Flags=0, FrameTimelineVsyncId=65724, IntendedVsync=512261118850, Vsync=512744452164, InputEventId=0, HandleInputStart=512760383874, AnimationStart=512760387750, PerformTraversalsStart=512763469
+12-26 16:46:15.431 I/OpenGLRenderer( 3982): Davey! duration=800ms; Flags=0, FrameTimelineVsyncId=65804, IntendedVsync=512844452160, Vsync=513227785478, InputEventId=0, HandleInputStart=513236480997, AnimationStart=513236483761, PerformTraversalsStart=513240676
+12-26 16:46:15.648 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:46:15.692 D/EGL_emulation( 3982): app_time_stats: avg=72.17ms min=38.43ms max=162.03ms count=5
+12-26 16:46:15.916 D/OomAdjuster(  516): Not killing cached processes
+12-26 16:46:16.018 D/AndroidRuntime( 8231): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 16:46:16.029 I/AndroidRuntime( 8231): Using default boot image
+12-26 16:46:16.029 I/AndroidRuntime( 8231): Leaving lock profiling enabled
+12-26 16:46:16.123 D/nativeloader( 8231): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-26 16:46:16.183 D/AndroidRuntime( 8231): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 16:46:16.641 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:46:16.885 D/EGL_emulation( 3982): app_time_stats: avg=94.11ms min=48.25ms max=174.53ms count=5
+12-26 16:46:17.297 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:46:17.920 D/EGL_emulation( 3982): app_time_stats: avg=51.70ms min=44.24ms max=59.27ms count=5
+12-26 16:46:18.128 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:46:18.161 I/AccessibilityNodeInfoDumper( 8231): Null child 1/10, parent: android.view.accessibility.AccessibilityNodeInfo@862a; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(0, 0 - 2048, 1536); boundsInWindow: Rect(0, 0 - 2048, 1536); packag
+12-26 16:46:18.162 I/AccessibilityNodeInfoDumper( 8231): Null child 2/10, parent: android.view.accessibility.AccessibilityNodeInfo@862a; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(0, 0 - 2048, 1536); boundsInWindow: Rect(0, 0 - 2048, 1536); packag
+12-26 16:46:18.165 I/AccessibilityNodeInfoDumper( 8231): Null child 3/10, parent: android.view.accessibility.AccessibilityNodeInfo@862a; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(0, 0 - 2048, 1536); boundsInWindow: Rect(0, 0 - 2048, 1536); packag
+12-26 16:46:18.166 I/AccessibilityNodeInfoDumper( 8231): Null child 4/10, parent: android.view.accessibility.AccessibilityNodeInfo@862a; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(0, 0 - 2048, 1536); boundsInWindow: Rect(0, 0 - 2048, 1536); packag
+12-26 16:46:18.166 I/AccessibilityNodeInfoDumper( 8231): Null child 5/10, parent: android.view.accessibility.AccessibilityNodeInfo@862a; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(0, 0 - 2048, 1536); boundsInWindow: Rect(0, 0 - 2048, 1536); packag
+12-26 16:46:18.166 I/AccessibilityNodeInfoDumper( 8231): Null child 6/10, parent: android.view.accessibility.AccessibilityNodeInfo@862a; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(0, 0 - 2048, 1536); boundsInWindow: Rect(0, 0 - 2048, 1536); packag
+12-26 16:46:18.166 I/AccessibilityNodeInfoDumper( 8231): Null child 7/10, parent: android.view.accessibility.AccessibilityNodeInfo@862a; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(0, 0 - 2048, 1536); boundsInWindow: Rect(0, 0 - 2048, 1536); packag
+12-26 16:46:18.166 I/AccessibilityNodeInfoDumper( 8231): Null child 8/10, parent: android.view.accessibility.AccessibilityNodeInfo@862a; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(0, 0 - 2048, 1536); boundsInWindow: Rect(0, 0 - 2048, 1536); packag
+12-26 16:46:18.167 I/AccessibilityNodeInfoDumper( 8231): Null child 9/10, parent: android.view.accessibility.AccessibilityNodeInfo@862a; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(0, 0 - 2048, 1536); boundsInWindow: Rect(0, 0 - 2048, 1536); packag
+12-26 16:46:18.172 D/AndroidRuntime( 8231): Shutting down VM
+12-26 16:46:18.356 E/OpenGLRenderer(  516): Unable to match the desired swap behavior.
+12-26 16:46:18.798 I/OpenGLRenderer( 3982): Davey! duration=749ms; Flags=0, FrameTimelineVsyncId=66110, IntendedVsync=516261118690, Vsync=516511118680, InputEventId=0, HandleInputStart=516519825715, AnimationStart=516519829962, PerformTraversalsStart=516522643
+12-26 16:46:18.851 W/Looper  (  516): Slow dispatch took 723ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:46:18.852 I/Choreographer(  516): Skipped 43 frames!  The application may be doing too much work on its main thread.
+12-26 16:46:19.126 I/OpenGLRenderer(  516): Davey! duration=718ms; Flags=1, FrameTimelineVsyncId=66123, IntendedVsync=516494452014, Vsync=516511118680, InputEventId=0, HandleInputStart=516524357095, AnimationStart=516524357716, PerformTraversalsStart=516524357
+12-26 16:46:19.141 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:46:19.236 W/Looper  (  516): Slow dispatch took 352ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:46:19.255 W/Looper  (  516): Slow delivery took 338ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:46:19.378 D/EGL_emulation( 3982): app_time_stats: avg=141.78ms min=48.82ms max=262.50ms count=5
+12-26 16:46:19.547 W/Looper  (  516): Slow dispatch took 290ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:46:19.806 W/Looper  (  516): Slow delivery took 283ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:46:19.806 W/Looper  (  516): Slow dispatch took 259ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:46:19.904 D/EGL_emulation(  516): app_time_stats: avg=120.08ms min=12.95ms max=371.90ms count=6
+12-26 16:46:20.089 W/Looper  (  516): Slow dispatch took 283ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:46:20.091 I/OpenGLRenderer( 3982): Davey! duration=914ms; Flags=0, FrameTimelineVsyncId=66237, IntendedVsync=517211118652, Vsync=517511118640, InputEventId=0, HandleInputStart=517527064684, AnimationStart=517527070272, PerformTraversalsStart=517586748
+12-26 16:46:20.367 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:46:20.445 D/EGL_emulation( 3982): app_time_stats: avg=140.87ms min=86.20ms max=272.62ms count=4
+12-26 16:46:20.606 I/OpenGLRenderer( 3982): Davey! duration=785ms; Flags=0, FrameTimelineVsyncId=66475, IntendedVsync=517794451962, Vsync=518194451946, InputEventId=0, HandleInputStart=518203016192, AnimationStart=518203018936, PerformTraversalsStart=518222782
+12-26 16:46:21.150 D/OomAdjuster(  516): Not killing cached processes
+12-26 16:46:21.364 I/OpenGLRenderer( 3982): Davey! duration=760ms; Flags=0, FrameTimelineVsyncId=66577, IntendedVsync=518761118590, Vsync=518994451914, InputEventId=0, HandleInputStart=519011869411, AnimationStart=519011873797, PerformTraversalsStart=519018018
+12-26 16:46:21.381 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:46:21.468 D/EGL_emulation( 3982): app_time_stats: avg=138.68ms min=99.25ms max=242.89ms count=4
+12-26 16:46:21.861 I/OpenGLRenderer( 3982): Davey! duration=755ms; Flags=0, FrameTimelineVsyncId=66611, IntendedVsync=519111118576, Vsync=519494451894, InputEventId=0, HandleInputStart=519499251643, AnimationStart=519499254597, PerformTraversalsStart=519508782
+12-26 16:46:22.113 I/OpenGLRenderer( 3982): Davey! duration=760ms; Flags=0, FrameTimelineVsyncId=66642, IntendedVsync=519511118560, Vsync=519761118550, InputEventId=0, HandleInputStart=519768687186, AnimationStart=519768689580, PerformTraversalsStart=519778544
+12-26 16:46:22.393 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:46:22.612 I/OpenGLRenderer( 3982): Davey! duration=743ms; Flags=0, FrameTimelineVsyncId=66677, IntendedVsync=519877785212, Vsync=520261118530, InputEventId=0, HandleInputStart=520265566288, AnimationStart=520265569843, PerformTraversalsStart=520271909
+12-26 16:46:22.705 D/EGL_emulation( 3982): app_time_stats: avg=125.34ms min=88.09ms max=249.16ms count=5
+12-26 16:46:23.390 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:46:23.907 D/EGL_emulation( 3982): app_time_stats: avg=113.01ms min=96.77ms max=140.38ms count=4
+12-26 16:46:23.916 I/Gralloc4( 8253): mapper 4.x is not supported
+12-26 16:46:24.229 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:46:24.474 I/OpenGLRenderer( 3982): Davey! duration=797ms; Flags=0, FrameTimelineVsyncId=66838, IntendedVsync=521794451802, Vsync=522161118454, InputEventId=0, HandleInputStart=522183566364, AnimationStart=522183570410, PerformTraversalsStart=522189527
+12-26 16:46:25.135 D/EGL_emulation( 3982): app_time_stats: avg=110.36ms min=103.14ms max=127.22ms count=5
+12-26 16:46:25.329 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:46:26.174 D/EGL_emulation( 3982): app_time_stats: avg=98.18ms min=91.32ms max=108.11ms count=4
+12-26 16:46:26.189 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:46:26.905 I/OpenGLRenderer( 3982): Davey! duration=802ms; Flags=0, FrameTimelineVsyncId=67018, IntendedVsync=524244451704, Vsync=524461118362, InputEventId=0, HandleInputStart=524466911701, AnimationStart=524466915226, PerformTraversalsStart=524473662
+12-26 16:46:27.271 D/EGL_emulation( 3982): app_time_stats: avg=153.33ms min=96.52ms max=302.06ms count=4
+12-26 16:46:27.278 I/OpenGLRenderer( 3982): Davey! duration=826ms; Flags=0, FrameTimelineVsyncId=67059, IntendedVsync=524594451690, Vsync=525027785006, InputEventId=0, HandleInputStart=525053404441, AnimationStart=525053409699, PerformTraversalsStart=525056214
+12-26 16:46:27.291 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:46:27.965 I/OpenGLRenderer( 3982): Davey! duration=782ms; Flags=0, FrameTimelineVsyncId=67115, IntendedVsync=525327784994, Vsync=525544451652, InputEventId=0, HandleInputStart=525565049009, AnimationStart=525565052935, PerformTraversalsStart=525571335
+12-26 16:46:28.336 D/EGL_emulation( 3982): app_time_stats: avg=145.90ms min=98.66ms max=269.71ms count=4
+12-26 16:46:28.504 I/OpenGLRenderer( 3982): Davey! duration=795ms; Flags=0, FrameTimelineVsyncId=67158, IntendedVsync=525694451646, Vsync=526094451630, InputEventId=0, HandleInputStart=526105048905, AnimationStart=526105051428, PerformTraversalsStart=526117328
+12-26 16:46:28.511 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:46:29.416 D/EGL_emulation( 3982): app_time_stats: avg=102.29ms min=96.74ms max=115.69ms count=4
+12-26 16:46:29.424 D/OomAdjuster(  516): Not killing cached processes
+12-26 16:46:29.522 D/AndroidRuntime( 8257): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 16:46:29.534 I/AndroidRuntime( 8257): Using default boot image
+12-26 16:46:29.534 I/AndroidRuntime( 8257): Leaving lock profiling enabled
+12-26 16:46:29.620 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:46:29.660 D/nativeloader( 8257): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-26 16:46:29.739 D/AndroidRuntime( 8257): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 16:46:29.901 I/OpenGLRenderer( 3982): Davey! duration=730ms; Flags=0, FrameTimelineVsyncId=67277, IntendedVsync=527161118254, Vsync=527411118244, InputEventId=0, HandleInputStart=527428056103, AnimationStart=527428059298, PerformTraversalsStart=527450169
+12-26 16:46:30.494 D/EGL_emulation( 3982): app_time_stats: avg=97.92ms min=87.51ms max=112.67ms count=4
+12-26 16:46:30.680 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:46:30.788 D/AndroidRuntime( 8257): Shutting down VM
+12-26 16:46:31.475 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:46:31.554 D/EGL_emulation( 3982): app_time_stats: avg=102.52ms min=99.13ms max=106.32ms count=4
+12-26 16:46:32.109 D/EGL_emulation(  516): app_time_stats: avg=5921.51ms min=94.91ms max=11748.11ms count=2
+12-26 16:46:32.591 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:46:32.666 D/OpenGLRenderer(  516): endAllActiveAnimators on 0x7eaa08b25d10 (RippleDrawable) with handle 0x7eaab8962e10
+12-26 16:46:32.777 D/EGL_emulation( 3982): app_time_stats: avg=135.91ms min=100.89ms max=207.98ms count=4
+12-26 16:46:32.954 I/Choreographer(  516): Skipped 51 frames!  The application may be doing too much work on its main thread.
+12-26 16:46:32.955 W/Looper  (  516): Slow delivery took 856ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:46:33.569 I/ImeTracker(  516): com.littlewitch.gogo:28d0aedd: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_SAME_WINDOW_FOCUSED_WITHOUT_EDITOR
+12-26 16:46:33.569 I/ImeTracker(  516): com.littlewitch.gogo:28d0aedd: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 16:46:33.578 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:46:33.581 I/GoogleInputMethodService( 1521): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSe
+12-26 16:46:33.841 D/EGL_emulation( 3982): app_time_stats: avg=83.03ms min=46.47ms max=173.68ms count=5
+12-26 16:46:34.288 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:46:34.899 D/EGL_emulation( 3982): app_time_stats: avg=117.70ms min=51.40ms max=219.12ms count=5
+12-26 16:46:35.269 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:46:35.505 D/OomAdjuster(  516): Not killing cached processes
+12-26 16:46:35.616 D/AndroidRuntime( 8284): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 16:46:35.622 I/AndroidRuntime( 8284): Using default boot image
+12-26 16:46:35.622 I/AndroidRuntime( 8284): Leaving lock profiling enabled
+12-26 16:46:35.720 D/nativeloader( 8284): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-26 16:46:35.773 D/AndroidRuntime( 8284): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 16:46:36.011 D/EGL_emulation( 3982): app_time_stats: avg=53.44ms min=48.40ms max=62.41ms count=5
+12-26 16:46:36.185 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:46:36.788 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:46:37.056 D/EGL_emulation( 3982): app_time_stats: avg=82.63ms min=49.30ms max=203.74ms count=5
+12-26 16:46:37.264 E/OpenGLRenderer(  516): Unable to match the desired swap behavior.
+12-26 16:46:37.519 W/Looper  (  516): Slow dispatch took 388ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:46:37.588 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:46:37.768 W/Looper  (  516): Slow dispatch took 231ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:46:38.147 W/Looper  (  516): Slow delivery took 222ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:46:38.147 W/Looper  (  516): Slow dispatch took 378ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:46:38.170 I/OpenGLRenderer( 3982): Davey! duration=816ms; Flags=0, FrameTimelineVsyncId=68289, IntendedVsync=535677784580, Vsync=535894451238, InputEventId=0, HandleInputStart=535900056443, AnimationStart=535900059638, PerformTraversalsStart=535921930
+12-26 16:46:38.171 D/EGL_emulation( 3982): app_time_stats: avg=181.00ms min=4.65ms max=304.55ms count=4
+12-26 16:46:38.703 I/Choreographer( 3982): Skipped 31 frames!  The application may be doing too much work on its main thread.
+12-26 16:46:38.728 W/Looper  (  516): Slow dispatch took 556ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:46:38.743 I/Choreographer(  516): Skipped 33 frames!  The application may be doing too much work on its main thread.
+12-26 16:46:38.825 D/EGL_emulation(  516): app_time_stats: avg=329.73ms min=97.30ms max=580.22ms count=4
+12-26 16:46:38.829 I/OpenGLRenderer( 3982): Davey! duration=803ms; Flags=0, FrameTimelineVsyncId=68390, IntendedVsync=535994451234, Vsync=536261117890, InputEventId=0, HandleInputStart=536264766985, AnimationStart=536264769489, PerformTraversalsStart=536267546
+12-26 16:46:38.847 I/OpenGLRenderer(  516): Davey! duration=814ms; Flags=0, FrameTimelineVsyncId=68345, IntendedVsync=535944451236, Vsync=536161117894, InputEventId=0, HandleInputStart=536177080759, AnimationStart=536177081440, PerformTraversalsStart=536177145
+12-26 16:46:38.854 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:46:38.858 W/Looper  (  516): Slow dispatch took 116ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:46:38.871 D/AndroidRuntime( 8284): Shutting down VM
+12-26 16:46:39.299 I/OpenGLRenderer(  516): Davey! duration=775ms; Flags=0, FrameTimelineVsyncId=68434, IntendedVsync=536194451226, Vsync=536561117878, InputEventId=0, HandleInputStart=536572109353, AnimationStart=536572110354, PerformTraversalsStart=536572110
+12-26 16:46:39.300 I/OpenGLRenderer( 3982): Davey! duration=730ms; Flags=0, FrameTimelineVsyncId=68460, IntendedVsync=536277784556, Vsync=536561117878, InputEventId=0, HandleInputStart=536569705032, AnimationStart=536569708758, PerformTraversalsStart=536577459
+12-26 16:46:39.301 W/Looper  (  516): Slow dispatch took 433ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:46:39.401 D/EGL_emulation( 3982): app_time_stats: avg=195.71ms min=94.49ms max=286.78ms count=4
+12-26 16:46:39.558 I/OpenGLRenderer( 3982): Davey! duration=1099ms; Flags=0, FrameTimelineVsyncId=68506, IntendedVsync=536577784544, Vsync=537094451190, InputEventId=0, HandleInputStart=537100345252, AnimationStart=537100348547, PerformTraversalsStart=53711137
+12-26 16:46:39.558 I/OpenGLRenderer(  516): Davey! duration=1130ms; Flags=0, FrameTimelineVsyncId=68499, IntendedVsync=536577784544, Vsync=537127784522, InputEventId=0, HandleInputStart=537161805432, AnimationStart=537161806423, PerformTraversalsStart=53716198
+12-26 16:46:40.089 I/OpenGLRenderer( 3982): Davey! duration=853ms; Flags=0, FrameTimelineVsyncId=68573, IntendedVsync=537244451184, Vsync=537694451166, InputEventId=0, HandleInputStart=537709576837, AnimationStart=537709580161, PerformTraversalsStart=537715409
+12-26 16:46:40.104 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:46:40.194 D/EGL_emulation(  516): app_time_stats: avg=338.78ms min=103.46ms max=635.09ms count=3
+12-26 16:46:40.194 W/Looper  (  516): Slow dispatch took 197ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:46:40.503 D/EGL_emulation( 3982): app_time_stats: avg=104.51ms min=87.09ms max=122.20ms count=4
+12-26 16:46:40.762 D/OpenGLRenderer(  516): endAllActiveAnimators on 0x7eaa08b39210 (RippleDrawable) with handle 0x7eaab891df30
+12-26 16:46:40.952 I/Choreographer(  516): Skipped 56 frames!  The application may be doing too much work on its main thread.
+12-26 16:46:41.204 I/OpenGLRenderer( 3982): Davey! duration=903ms; Flags=0, FrameTimelineVsyncId=68721, IntendedVsync=538494451134, Vsync=538794451122, InputEventId=0, HandleInputStart=538798213965, AnimationStart=538798216939, PerformTraversalsStart=538824400
+12-26 16:46:41.220 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:46:41.353 I/ImeTracker(  516): com.littlewitch.gogo:6be1e23a: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_SAME_WINDOW_FOCUSED_WITHOUT_EDITOR
+12-26 16:46:41.357 I/ImeTracker(  516): com.littlewitch.gogo:6be1e23a: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 16:46:41.362 I/GoogleInputMethodService( 1521): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSe
+12-26 16:46:41.560 D/EGL_emulation( 3982): app_time_stats: avg=182.69ms min=115.72ms max=259.43ms count=4
+12-26 16:46:41.722 I/OpenGLRenderer( 3982): Davey! duration=787ms; Flags=0, FrameTimelineVsyncId=68786, IntendedVsync=538911117784, Vsync=539327784434, InputEventId=0, HandleInputStart=539338131688, AnimationStart=539338135093, PerformTraversalsStart=539341274
+12-26 16:46:42.139 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:46:42.592 D/EGL_emulation( 3982): app_time_stats: avg=52.28ms min=48.04ms max=65.64ms count=5
+12-26 16:46:42.972 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:46:43.242 D/OomAdjuster(  516): Not killing cached processes
+12-26 16:46:43.332 D/AndroidRuntime( 8311): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 16:46:43.338 I/AndroidRuntime( 8311): Using default boot image
+12-26 16:46:43.338 I/AndroidRuntime( 8311): Leaving lock profiling enabled
+12-26 16:46:43.420 D/nativeloader( 8311): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
+12-26 16:46:43.482 D/AndroidRuntime( 8311): Calling main entry com.android.commands.uiautomator.Launcher
+12-26 16:46:43.721 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:46:43.753 D/EGL_emulation( 3982): app_time_stats: avg=102.25ms min=52.67ms max=290.93ms count=5
+12-26 16:46:44.314 I/OpenGLRenderer( 3982): Davey! duration=875ms; Flags=0, FrameTimelineVsyncId=69202, IntendedVsync=541644451008, Vsync=542094450990, InputEventId=0, HandleInputStart=542100451558, AnimationStart=542100453701, PerformTraversalsStart=542112869
+12-26 16:46:44.381 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:46:44.790 D/EGL_emulation( 3982): app_time_stats: avg=115.47ms min=50.00ms max=213.93ms count=5
+12-26 16:46:45.460 E/OpenGLRenderer(  516): Unable to match the desired swap behavior.
+12-26 16:46:45.487 I/AccessibilityNodeInfoDumper( 8311): Null child 0/1, parent: android.view.accessibility.AccessibilityNodeInfo@80006fc8; boundsInParent: Rect(0, 0 - 2048, 1536); boundsInScreen: Rect(0, 0 - 2048, 1536); boundsInWindow: Rect(0, 0 - 2048, 1536
+12-26 16:46:45.495 D/AndroidRuntime( 8311): Shutting down VM
+12-26 16:46:45.505 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:46:45.821 D/EGL_emulation( 3982): app_time_stats: avg=112.78ms min=48.07ms max=233.81ms count=4
+12-26 16:46:46.033 W/Looper  (  516): Slow dispatch took 819ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:46:46.039 I/Choreographer(  516): Skipped 48 frames!  The application may be doing too much work on its main thread.
+12-26 16:46:46.042 I/OpenGLRenderer( 3982): Davey! duration=777ms; Flags=0, FrameTimelineVsyncId=69390, IntendedVsync=543577784264, Vsync=543894450918, InputEventId=0, HandleInputStart=543900588335, AnimationStart=543900591950, PerformTraversalsStart=543903638
+12-26 16:46:46.430 I/OpenGLRenderer(  516): Davey! duration=776ms; Flags=1, FrameTimelineVsyncId=69406, IntendedVsync=543611117596, Vsync=543611117596, InputEventId=0, HandleInputStart=543611952034, AnimationStart=543611952264, PerformTraversalsStart=543611952
+12-26 16:46:46.453 I/OpenGLRenderer(  516): Davey! duration=1198ms; Flags=0, FrameTimelineVsyncId=69421, IntendedVsync=543627784262, Vsync=544427784230, InputEventId=0, HandleInputStart=544439244772, AnimationStart=544439245363, PerformTraversalsStart=54443940
+12-26 16:46:46.453 W/Looper  (  516): Slow dispatch took 348ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@6b17cc6 m=0
+12-26 16:46:46.569 I/ittlewitch.gogo( 3982): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)

@@ -1,0 +1,56 @@
+SCREEN 2048x1536
+Physical density: 320
+SYSTEM WINDOW: text="Pixel Launcher isn't responding"
+SYSTEM WINDOW: text="Pixel Launcher isn't responding"
+TAPTEXT 'DEV' at 506 34
+SYSTEM WINDOW: text="Pixel Launcher isn't responding"
+SYSTEM WINDOW: text="Pixel Launcher isn't responding"
+SYSTEM WINDOW: text="Pixel Launcher isn't responding"
+SYSTEM WINDOW: text="Pixel Launcher isn't responding"
+SYSTEM WINDOW: text="Process system isn't responding"
+SYSTEM WINDOW: text="Pixel Launcher isn't responding"
+SYSTEM WINDOW: text="Pixel Launcher isn't responding"
+SYSTEM WINDOW: text="Process system isn't responding"
+SYSTEM WINDOW: text="Pixel Launcher isn't responding"
+SYSTEM WINDOW: text="Process system isn't responding"
+SYSTEM WINDOW: text="Process system isn't responding"
+SYSTEM WINDOW: text="Pixel Launcher isn't responding"
+SYSTEM WINDOW: text="Process system isn't responding"
+SYSTEM WINDOW: text="Process system isn't responding"
+SYSTEM WINDOW: text="Pixel Launcher isn't responding"
+SYSTEM WINDOW: text="Process system isn't responding"
+SYSTEM WINDOW: text="Process system isn't responding"
+SYSTEM WINDOW: text="Pixel Launcher isn't responding"
+SYSTEM WINDOW: text="Pixel Launcher isn't responding"
+SYSTEM WINDOW: text="Process system isn't responding"
+SYSTEM WINDOW: text="Pixel Launcher isn't responding"
+SYSTEM WINDOW: text="Process system isn't responding"
+SYSTEM WINDOW: text="Process system isn't responding"
+SYSTEM WINDOW: text="Pixel Launcher isn't responding"
+SYSTEM WINDOW: text="Process system isn't responding"
+SYSTEM WINDOW: text="Process system isn't responding"
+SYSTEM WINDOW: text="Pixel Launcher isn't responding"
+SYSTEM WINDOW: text="Process system isn't responding"
+SYSTEM WINDOW: text="Process system isn't responding"
+SYSTEM WINDOW: text="Pixel Launcher isn't responding"
+SYSTEM WINDOW: text="Pixel Launcher isn't responding"
+SYSTEM WINDOW: text="Pixel Launcher isn't responding"
+SYSTEM WINDOW: text="Pixel Launcher isn't responding"
+NOT FOUND 'Baku's letter'
+SYSTEM WINDOW: text="Pixel Launcher isn't responding"
+== l1
+SYSTEM WINDOW: text="Pixel Launcher isn't responding"
+== l2
+SYSTEM WINDOW: text="Pixel Launcher isn't responding"
+SYSTEM WINDOW: text="Pixel Launcher isn't responding"
+SYSTEM WINDOW: text="Pixel Launcher isn't responding"
+== l3
+‹ [12,693][52,843] 
+› [1997,693][2036,843] 
+SYSTEM WINDOW: text="Pixel Launcher isn't responding"
+== l4
+‹ [12,693][52,843] 
+SYSTEM WINDOW: text="Pixel Launcher isn't responding"
+SYSTEM WINDOW: text="Pixel Launcher isn't responding"
+== l5
+alive at end
