@@ -96,7 +96,12 @@ internal fun DrawScope.drawCam(imgs: List<ImageBitmap>, c: Cam, alpha: Float, fi
     val (o, k) = place(c, tw, img.height.toFloat(), size.width, size.height)
     withTransform({ translate(o.x, o.y); scale(k, k, Offset.Zero) }) {
         var x = 0
-        imgs.forEach { t -> drawImage(t, IntOffset.Zero, IntSize(t.width, t.height), IntOffset(x, 0), IntSize(t.width, t.height), alpha = alpha.coerceIn(0f, 1f), colorFilter = filter, filterQuality = FilterQuality.Medium); x += t.width }
+        // Each tile reaches 1 px under the next one: between two soft edges, a dark hairline would run down the painting.
+        imgs.forEachIndexed { i, t ->
+            val under = if (i < imgs.lastIndex) 1 else 0
+            drawImage(t, IntOffset.Zero, IntSize(t.width, t.height), IntOffset(x, 0), IntSize(t.width + under, t.height), alpha = alpha.coerceIn(0f, 1f), colorFilter = filter, filterQuality = FilterQuality.Medium)
+            x += t.width
+        }
     }
 }
 

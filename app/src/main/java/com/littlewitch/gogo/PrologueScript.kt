@@ -369,6 +369,8 @@ object PrologueScript {
         PStep.Wait(1200),
         PStep.FadeIn(4500),
         g("You saw all of that too... didn't you?", "gogo_crouch"),
+        PStep.Choice("saw", listOf("The bakery? The volcano? Yeah... I saw it all.")),
+        g("Nobody's ever been in there with me before.", "gogo_crouch"),
         // Getting up the way someone does after a long dream (Raphael 2026-12-24): from the crouch to dizzy, a sleepy stretch, then the name.
         PStep.Sfx(R.raw.kds_cloth, 0.5f),  // she gets up
         PStep.Stage("gogo_31", null),
@@ -376,7 +378,7 @@ object PrologueScript {
         PStep.Stage("gogo_stretch", null),
         PStep.Sfx(R.raw.pro_sfx_breath, 0.6f),  // the yawn
         g("Owww, my back... I went really deep this time. And I fell asleep on the floor. Again."),  // Raphael's idea, 2026-12-25; stretch portrait stays
-        g("Oh! I haven't even told you my name. I'm Kokone, but everyone calls me Gogo.", "gogo_13"),  // she remembers her manners: a sheepish smile
+        g("Oh! I told you my name, but I never asked for yours!", "gogo_13"),  // she introduced herself in the bakery
         g("What's your name?", "gogo_11"),
         PStep.Name,
         // The name the player typed (Raphael); "Welcome to Nohan!" if there is none.
@@ -389,30 +391,41 @@ object PrologueScript {
         PStep.Bg("close_28", fadeMs = 400),
         g("I've been alone for so long."),
         // Continuity (Raphael 2026-12-18): once she has stood up, she never sits on the floor again.
-        // ---------------- The memorillusion (Raphael's scene, 2026-12-18), then the magic circle puzzle.
+        // ---------------- The memorillusion: Raphael's text (2026-12-26, "What if we stayed vague and deliver more details later?"). It stays vague on purpose, the details come later in the story.
         // The player answers over her close-up; the Atelier comes back with her apology.
-        PStep.Choice("what", listOf("What just happened? There was a bakery, and a city in flames...", "Was any of that real?")),
+        PStep.Choice("alone", listOf("Alone? But... There were people right here! You were there too!")),
         PStep.Bg("atelier", fadeMs = 600, dim = 0.35f, ash = true),
         PStep.Wait(350),  // her portrait comes in once her close-up has mostly faded
         PStep.Stage("gogo_30", null),
-        g("I'm so sorry! This must be very confusing.", "gogo_30"),
-        g("Don't worry, you're safe. It's what we call a memorillusion. To put it simply, you were looking at my memories.", "gogo_12"),
-        g("It all happened a long time ago... I don't remember exactly when. I've lost count of the days.", "gogo_29"),
-        PStep.Choice("often", listOf("Does this happen to you a lot?", "I thought we'd never get out of there.")),
-        g("It only happens when I'm really tired. And I always find my way back.", "gogo_27"),
-        // Close-up of the sea-green crystal eye (Raphael 2026-12-20): soft crossfade in, glint, chime, tiny light motes, crossfade back.
+        g("I'm sorry, {name}. What you saw was not entirely real.", "gogo_30"),
+        PStep.Choice("real", listOf("It certainly looked real to you.")),
+        g("It was a memory from a long time ago... I couldn't tell you when. I've lost count of the days.", "gogo_13"),
+        g("We call them memorillusions.", "gogo_12"),
+        PStep.Choice("word", listOf("...Well, at least the name checks out.")),
+        g("They're extremely dangerous! If you hadn't brought me that letter...", "gogo_30"),
+        g("Thank you.", "gogo_11"),
+        PStep.Choice("why", listOf("Dangerous how? The headaches?")),
+        g("Not really... It's easier if I show you.", "gogo_13"),
+        // The player looks around for the first time (Raphael: "camera panning on the atelier"). Gogo steps out of the picture and
+        // the eyes get used to the dark: the cobwebs over the hearth, along the shelves and the desk, then down to the crack in the circle.
         PStep.Stage(null, null),
-        PStep.Bg("close_20", fadeMs = 900, eyeGlow = true),
-        // A soft swell of his own magic-glow recording (Raphael, 2026-12-24: the old blip was wonky). About -30 LUFS as played,
-        // a little under the music (-25), fading in with the crossfade and out when the Atelier comes back. A seamless 7.5 s loop.
-        PStep.Loop("glow", R.raw.pro_loop_glow, 0.6f, 900),
-        g("I think it's because of my eye..."),
-        PStep.Loop("glow", null, fadeMs = 900),
+        PStep.Loop("wind", R.raw.pro_amb_wind, WIND, 2500),
+        PStep.Bg("atelier", fadeMs = 900, dim = 0.12f, ash = true, cam = Cam(0.5f, 0.5f)),  // same framing: only the light changes
+        PStep.Wait(1000),
+        PStep.Look(Cam(0.2f, 0.36f, 1.55f), 2400),
+        PStep.Wait(2900),
+        PStep.Look(Cam(0.8f, 0.4f, 1.55f), 6500),
+        PStep.Wait(6300),
+        PStep.Look(Cam(0.57f, 0.88f, 1.7f), 2600),
+        PStep.Wait(2700),
+        PStep.Choice("place", listOf("What happened to this place? Everything was much better in your dream! Or... memory.")),
+        PStep.Loop("wind", R.raw.pro_amb_wind, WIND * 0.4f, 2500),
         PStep.Bg("atelier", fadeMs = 900, dim = 0.35f, ash = true),
-        PStep.Wait(500),  // her portrait comes in once the eye close-up has mostly faded
-        PStep.Stage("gogo_11", null),
-        g("I'll tell you more about that later.", "gogo_11"),
-        PStep.Choice("how", listOf("And how did I end up here?")),
+        PStep.Wait(500),
+        PStep.Stage("gogo_12", null),
+        g("As I said, I've been alone a long time.", "gogo_12"),
+        g("And the memorillusions have been getting worse recently...", "gogo_30"),
+        PStep.Choice("how", listOf("And how exactly did I end up here?")),
         g("Well... that was me. I was trying to call for help, and I...", "gogo_13"),
         g("I guess you could say I accidentally summoned you?", "gogo_23"),
         g("I'd tried so many times, and nobody ever came. So this time, I did something you're really not supposed to do...", "gogo_04"),
