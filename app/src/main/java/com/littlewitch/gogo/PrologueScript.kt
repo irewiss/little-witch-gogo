@@ -83,6 +83,11 @@ sealed class PStep {
     data object Name : PStep()
     /** The player touches a point of the painting ([x], [y] in 0..1), or Gogo herself ([gogo]): prompt and pulsing pointer. */
     data class Touch(val prompt: String, val x: Float = 0.5f, val y: Float = 0.5f, val gogo: Boolean = false) : PStep()
+    /** Gogo falls asleep on her feet: heavy eyes, one last fight, eyes closed, and her head drops. Gogo-shaped bubbles rise from her hat
+     *  until [Wake] (see [Doze]). The line before it stays in the box. It ends [rest] ms after her head has dropped. */
+    data class Drowse(val rest: Int = 900) : PStep()
+    /** The player taps her [taps] times. She always wakes up. [gentle]: no bubbles, no jump, only soft taps and her eyes opening slowly. */
+    data class Wake(val prompt: String, val taps: Int = 3, val gentle: Boolean = false) : PStep()
     /** The player presses on a point of the painting for [ms] in all. Bringing her back takes several presses: [press] is the number of
      *  this one (1 to 4), and [from], [to] say how much of her life it gives back (0 to 1; the one that ends at 1 is the last).
      *  The vibrations, the heartbeats and the light grow with it ([Fx.WOUND] draws the light). A lifted finger loses nothing but the
@@ -223,13 +228,16 @@ object PrologueScript {
         PStep.Loop("hiss", null, fadeMs = 600),
         PStep.Bg("observatory", fadeMs = 0, smoke = false),
         PStep.Wait(500),
+        // Raphael (2026-12-26): after the first puzzle, a fade to black (held a moment), then the bakery fades in.
+        PStep.Loop("birds", null, fadeMs = 1500),
+        PStep.Reel(1900, listOf(Cue.Black(0, 1f, 1200)), bars = false),
 
         PStep.Mark("The bakery"),
-        // ---------------- The bakery, shutters still closed.
-        PStep.Loop("birds", null, fadeMs = 1500),
-        PStep.Bg("bg_bakery", fadeMs = 1000, dim = 0.62f),
+        // ---------------- The bakery, shutters still closed. It fades in from black.
+        PStep.Bg("bg_bakery", fadeMs = 0, dim = 0.62f),
         PStep.Loop("fire", R.raw.pro_amb_fire, 0.45f, 1500),
         PStep.Loop("oven", R.raw.pro_amb_oven, 0.3f, 1500),
+        PStep.Reel(1600, listOf(Cue.Black(0, 0f, 1500)), bars = false),
         n("Gogo's father is the baker of the village."),
         n("Every single day he puts the bread out on the shelves before the sun has even managed to reach the top of the highest trees in Kamon."),
         // Name reveal (Raphael).
@@ -448,7 +456,12 @@ object PrologueScript {
         PStep.If("help", 0, g("...Yes? When you say it like that, it sounds terrible.", "gogo_13")),
         PStep.If("help", 0, g("So... is that a yes?", "gogo_04")),
         PStep.Look(Cam(0.46f, 0.52f, 1f), 14000),  // slow move so the picture never sits still (Raphael)
+        // "Keeping Gogo awake" (Raphael, 2026-12-27): she is too tired, so the player draws the constellation.
         g("Thank you! We just have to draw the right constellation. Today it's the Summer Triangle.", "gogo_11"),
+        g("Well... you have to draw it.", "gogo_13"),
+        PStep.Choice("why_me", listOf("Me? Why me?")),
+        g("Because if I look at the floor right now, I'm going to throw up.", "gogo_31"),
+        g("It usually takes a few mages. But this one's easy!", "gogo_13"),
         PStep.Mark("The constellation"),
         // The Atelier's circle: turn the rings until the Ley Line runs straight to the centre.
         PStep.Bg("atelier", fadeMs = 0, dim = 0.25f, ash = true, fx = setOf(Fx.ATELIER_CIRCLE_ASLEEP)),
@@ -465,6 +478,7 @@ object PrologueScript {
             is PStep.Bg -> listOf(it.name)
             is PStep.Stage -> listOfNotNull(it.left, it.right)
             is PStep.Say -> listOfNotNull(it.face)
+            is PStep.Drowse, is PStep.Wake -> Doze.FACES + Doze.BUBBLES.map { b -> "bubble_$b" }
             is PStep.Reel -> it.cues.filterIsInstance<Cue.Shot>().flatMap { c -> listOf(c.img) + (if (Fx.TOWER in c.fx) listOf("${c.img}_dark") else emptyList()) }
             else -> emptyList()
         }

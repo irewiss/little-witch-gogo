@@ -200,7 +200,7 @@ private val Hand = FontFamily(Font(R.font.kalam_regular, FontWeight.Normal), Fon
 private val ProTurquoise = Color(0xFF7FF5E0)
 
 /** The portraits that breathe (Raphael: "don't do it on all portraits"). */
-private val LIVING = setOf("gogo_11", "gogo_12", "gogo_13", "gogo_27", "gogo_25", "gogo_01")
+private val LIVING = setOf("gogo_11", "gogo_12", "gogo_13", "gogo_27", "gogo_25", "gogo_01") + Doze.FACES
 
 /**
  * Portraits that blink, with where the closed-eye picture goes: x, y, width, height in portrait pixels (blink_<name>.webp).
@@ -232,24 +232,29 @@ private fun blinkClosed(now: Long, seed: Int): Boolean {
  * Short effects go through a SoundPool.
  */
 private class ProAudio(private val ctx: Context, private val scope: CoroutineScope) {
-    /** [old] is the player that fades out while [mp] fades in at a [Seam] ([mix] 0 to 1). */
+    /** [next]: the loop that takes over, sample for sample, when the song's opening [mp] ends ([MediaPlayer.setNextMediaPlayer]). */
     private class Track(val res: Int, var mp: MediaPlayer) {
         var vol = 0f; var job: Job? = null
-        var seamJob: Job? = null; var old: MediaPlayer? = null; var mix = 1f
+        var next: MediaPlayer? = null
     }
 
     /**
-     * Songs that fade out at their end, so a plain loop would dip into silence and start over. A looping one plays on to
-     * [jumpMs], then crossfades over [xfMs] to [toMs], an earlier spot where the same music plays (found by comparing the
-     * song with itself), so it never stops while the player stays on a line. Raphael's files are not changed.
+     * Songs that fade out at their end, so a plain loop would dip into silence and start over. Each one is cut in two files
+     * (2026-12-26): its opening (R.raw.x, from the start of the song to the loop point) and its loop (R.raw.x_loop, which
+     * ends by crossfading into its own start). The opening plays once, then the loop repeats for ever. The crossfade is
+     * inside the file, exact to the sample, so the beat never slips (before, a second player was started by hand at the
+     * seam, a little late on some devices, and the letter's song jumped back 19.25 s in music that repeats every 19.20 s:
+     * Raphael heard it stutter). Made by tools/bake.py in the project files (gogo-demo/audio/raphael-2026-12-26c) from his
+     * originals; his files are not changed. These songs only ever play looped.
+     *   kds_mus_files     jump 42.0 s back 24.87 s   pro_music_letter  34.0 s back 19.202 s   pro_music_kamon  114.4 s back 113.5 s
+     *   kds_mus_piano     153.4 s back 140.5 s       kds_mus_battle    225.4 s back 123.95 s (0.9 s crossfade, the others 1.2 s)
      */
-    private class Seam(val jumpMs: Int, val toMs: Int, val xfMs: Int = 1200)
-    private val seams = mapOf(
-        R.raw.kds_mus_files to Seam(42000, 17130),      // "First Encounter (Polished)", 49.5 s, fades out from 44.5 s
-        R.raw.pro_music_letter to Seam(34000, 14750),   // 45.8 s, fades out from 42 s
-        R.raw.pro_music_kamon to Seam(114400, 900),     // 120.3 s, fades out from 117.5 s
-        R.raw.kds_mus_piano to Seam(153400, 12900),     // 167.2 s, fades out from 163.5 s
-        R.raw.kds_mus_battle to Seam(225400, 101450, 900), // 248.3 s, fades out from 244.5 s
+    private val loopOf = mapOf(
+        R.raw.kds_mus_files to R.raw.kds_mus_files_loop,
+        R.raw.pro_music_letter to R.raw.pro_music_letter_loop,
+        R.raw.pro_music_kamon to R.raw.pro_music_kamon_loop,
+        R.raw.kds_mus_piano to R.raw.kds_mus_piano_loop,
+        R.raw.kds_mus_battle to R.raw.kds_mus_battle_loop,
     )
     private val tracks = HashMap<String, Track>()
     private val all = ArrayList<MediaPlayer>()
@@ -268,21 +273,19 @@ private class ProAudio(private val ctx: Context, private val scope: CoroutineSco
     /** Re-applies the master volumes to everything playing (a settings slider moved). */
     fun refresh() { tracks.values.forEach { apply(it) } }
 
-    /** Puts a track's volume on its player(s): during a seam, an equal-power crossfade between the old and the new one. */
+    /** Puts a track's volume on its player, and on the loop waiting to take over. */
     private fun apply(t: Track) {
         val v = t.vol * k(keyOf[t] ?: "")
-        val old = t.old
-        if (old == null) { runCatching { t.mp.setVolume(v, v) }; return }
-        val a = v * sin(t.mix * PI / 2).toFloat(); val b = v * sin((1 - t.mix) * PI / 2).toFloat()
-        runCatching { t.mp.setVolume(a, a) }; runCatching { old.setVolume(b, b) }
+        runCatching { t.mp.setVolume(v, v) }
+        t.next?.let { n -> runCatching { n.setVolume(v, v) } }
     }
 
     init {
         Music.onDip = onDip; Music.storyLevel = { (tracks["music"]?.vol ?: 0f) * musicK }
         listOf(R.raw.pro_sfx_stairs, R.raw.pro_sfx_door, R.raw.pro_sfx_shutter, R.raw.pro_sfx_paper_grab,
             R.raw.pro_sfx_page, R.raw.pro_sfx_glass, R.raw.kds_ice, R.raw.kds_shatter, R.raw.kds_cast, R.raw.kds_clap, R.raw.kds_elem, R.raw.pro_sfx_glow_swell, R.raw.kds_beam_cast, R.raw.pro_sfx_breath, R.raw.pro_sfx_buzz_a, R.raw.pro_sfx_buzz_b, R.raw.pro_sfx_whoosh,
-            R.raw.kds_teleport, R.raw.kds_land, R.raw.kds_mat, R.raw.kds_wing, R.raw.kds_scrape, R.raw.kds_roar, R.raw.kds_roof,
-            R.raw.kds_whip, R.raw.kds_blow, R.raw.kds_roof_collapse, R.raw.kds_whoosh_hit, R.raw.kds_lightning, R.raw.kds_suck, R.raw.kds_suck_rise, R.raw.kds_ring, R.raw.kds_beam, R.raw.kds_heart, R.raw.kds_shield_cast, R.raw.kds_cloth)
+            R.raw.kds_teleport, R.raw.kds_land, R.raw.tmp_el_fall_teleport, R.raw.kds_mat, R.raw.kds_wing, R.raw.kds_scrape, R.raw.kds_roar, R.raw.kds_roof,
+            R.raw.kds_whip, R.raw.kds_blow, R.raw.kds_roof_collapse, R.raw.kds_whoosh_hit, R.raw.kds_lightning, R.raw.kds_suck, R.raw.kds_suck_rise, R.raw.kds_ring, R.raw.kds_beam, R.raw.kds_heart, R.raw.kds_shield_cast, R.raw.kds_cloth, R.raw.kds_bubble_pop, R.raw.kds_tap_hat)
             .forEach { ids[it] = pool.load(ctx.applicationContext, it, 1) }
     }
 
@@ -301,7 +304,8 @@ private class ProAudio(private val ctx: Context, private val scope: CoroutineSco
         if (t != null) ramp(t, 0f, fadeMs, release = true)
         val mp = runCatching { MediaPlayer.create(ctx, res) }.getOrNull() ?: return
         all += mp
-        mp.isLooping = loop
+        val loopRes = if (loop) loopOf[res] else null
+        mp.isLooping = loop && loopRes == null
         mp.setVolume(0f, 0f)
         if (anyStart) runCatching { mp.seekTo((Math.random() * mp.duration).toInt()) }
         if (!paused) mp.start()
@@ -309,48 +313,28 @@ private class ProAudio(private val ctx: Context, private val scope: CoroutineSco
         tracks[key] = nt
         keyOf[nt] = key
         if (!loop) mp.setOnCompletionListener { if (tracks[key] === nt) tracks.remove(key); release(mp) }
-        if (loop) seams[res]?.let { seam(nt, it) }
+        if (loopRes != null) chain(nt, loopRes)
         ramp(nt, vol, fadeMs)
     }
 
-    /** Keeps a [Seam] song going: each time it reaches the seam, a fresh player, ready at the earlier spot, takes over. */
-    private fun seam(t: Track, s: Seam) {
-        t.seamJob = scope.launch {
-            while (true) {
-                val next = runCatching { MediaPlayer.create(ctx, t.res) }.getOrNull() ?: return@launch
-                all += next
-                var taken = false
-                try {
-                    next.isLooping = true
-                    next.setVolume(0f, 0f)
-                    runCatching { next.seekTo((s.toMs - s.xfMs / 2).toLong(), MediaPlayer.SEEK_CLOSEST) }
-                    val at = s.jumpMs - s.xfMs / 2
-                    while (true) {
-                        val pos = runCatching { t.mp.currentPosition }.getOrDefault(0)
-                        if (!paused && pos >= at) break
-                        delay(if (pos < at - 2000) 250L else 10L)
-                    }
-                    val old = t.mp
-                    t.old = old; t.mp = next; t.mix = 0f; taken = true
-                    runCatching { next.start() }
-                    apply(t)
-                    val steps = max(1, s.xfMs / 20)
-                    var i = 0
-                    while (i < steps) { delay(20); if (paused) continue; i++; t.mix = i.toFloat() / steps; apply(t) }
-                    t.old = null; t.mix = 1f
-                    release(old)
-                    apply(t)
-                } finally {
-                    if (!taken) release(next)
-                }
-            }
+    /** The song's loop waits behind its opening and takes over the moment the opening ends, with no gap. */
+    private fun chain(t: Track, loopRes: Int) {
+        val nx = runCatching { MediaPlayer.create(ctx, loopRes) }.getOrNull() ?: run { t.mp.isLooping = true; return }
+        all += nx
+        nx.isLooping = true
+        nx.setVolume(0f, 0f)
+        t.next = nx
+        if (runCatching { t.mp.setNextMediaPlayer(nx) }.isFailure) { t.next = null; release(nx); t.mp.isLooping = true; return }
+        val head = t.mp
+        head.setOnCompletionListener {
+            if (t.next === nx) { t.mp = nx; t.next = null; apply(t) }
+            release(head)
         }
     }
 
-    /** Stops a track's seam and lets go of the player it was fading out. */
-    private fun endSeam(t: Track) {
-        t.seamJob?.cancel(); t.seamJob = null
-        t.old?.let { release(it) }; t.old = null; t.mix = 1f
+    /** Lets go of the loop that was waiting behind a song's opening. */
+    private fun endNext(t: Track) {
+        t.next?.let { release(it) }; t.next = null
     }
 
     /** A long one-shot sound on its own key. */
@@ -379,7 +363,7 @@ private class ProAudio(private val ctx: Context, private val scope: CoroutineSco
                 t.vol = from + (to - from) * i / steps
                 apply(t)
             }
-            if (release) { endSeam(t); release(t.mp); keyOf.remove(t) }
+            if (release) { endNext(t); release(t.mp); keyOf.remove(t) }
         }
     }
 
@@ -388,14 +372,14 @@ private class ProAudio(private val ctx: Context, private val scope: CoroutineSco
     /** Everything stops at once (the cut to black). */
     fun silence() {
         tracks.values.forEach { it.job?.cancel() }
-        keyOf.keys.toList().forEach { endSeam(it) }
+        keyOf.keys.toList().forEach { endNext(it) }
         tracks.clear()
         all.toList().forEach { release(it) }
         pool.autoPause()
     }
 
     fun pause() { paused = true; all.forEach { runCatching { if (it.isPlaying) it.pause() } }; pool.autoPause() }
-    fun resume() { paused = false; tracks.values.forEach { t -> runCatching { t.mp.start() }; t.old?.let { o -> runCatching { o.start() } } }; pool.autoResume() }
+    fun resume() { paused = false; tracks.values.forEach { t -> runCatching { t.mp.start() } }; pool.autoResume() }
 
     fun release() { if (Music.onDip === onDip) { Music.onDip = null; Music.storyLevel = null }; silence(); pool.release() }
 }
@@ -537,6 +521,13 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
     val rightIn = remember { Animatable(0f) }
     val leftX = remember { Animatable(0f) }  // Gogo running off (screen widths)
     var fell by remember { mutableLongStateOf(-1L) }  // when Gogo tripped ([Cue.Fall]); -1: she stands
+    // Gogo asleep on her feet (see [Doze]): when her head dropped, when the bubbles burst, and the player's taps. -1: not now.
+    var dozeAt by remember { mutableLongStateOf(-1L) }
+    var dozePop by remember { mutableLongStateOf(-1L) }
+    var wakeTapAt by remember { mutableLongStateOf(-1L) }
+    var wakeTaps by remember { mutableIntStateOf(0) }
+    var wakeFrom by remember { mutableLongStateOf(0L) }
+    val bubbles = remember { mutableStateMapOf<String, ImageBitmap>() }
     var speaker by remember { mutableStateOf<String?>(null) }
     val shake = remember { Animatable(0f) }
     var flashA by remember { mutableFloatStateOf(0f) }
@@ -660,6 +651,43 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
     }
     fun shakeNow(px: Float, ms: Int) = scope.launch { shake.snapTo(px); shake.animateTo(0f, tween(ms)) }
 
+    /** Her four sleepy portraits and the bubbles, all decoded before they are needed. */
+    suspend fun loadDoze() {
+        Doze.FACES.filter { it !in faces }.forEach { n -> withContext(Dispatchers.IO) { runCatching { loadAssetBitmap(ctx, "prologue/$n.webp") }.getOrNull() }?.let { faces[n] = it } }
+        Doze.BUBBLES.filter { it !in bubbles }.forEach { n -> withContext(Dispatchers.IO) { runCatching { loadAssetBitmap(ctx, "prologue/bubble_$n.webp") }.getOrNull() }?.let { bubbles[n] = it } }
+    }
+    /** Another sleepy portrait, with no fade and no bob: only her face changes. */
+    suspend fun sleepy(name: String) { if (left == null) leftIn.snapTo(1f); left = name; fell = -1L }
+    fun endDoze() { dozeAt = -1L; dozePop = -1L; wakeTapAt = -1L; wakeTaps = 0 }
+    suspend fun drowse(s: PStep.Drowse) {
+        endDoze(); loadDoze()
+        sleepy(Doze.HEAVY); delay(450); sleepy(Doze.AWAKE); delay(420); sleepy(Doze.HEAVY); delay(520); sleepy(Doze.CLOSED); delay(600)
+        sleepy(Doze.ASLEEP); dozeAt = now; audio.sfx(R.raw.kds_cloth, 0.25f, 0.9f)
+        delay(s.rest.toLong())
+    }
+    fun wakeTap(s: PStep.Wake) {
+        // Taps left over from the line before don't count, or a fast player would never see her asleep.
+        if (wakeTaps >= s.taps || now - wakeFrom < 600 || (wakeTapAt >= 0 && now - wakeTapAt < 130)) return
+        wakeTaps++; wakeTapAt = now
+        if (s.gentle) { audio.sfx(R.raw.kds_cloth, 0.3f, 1.15f); view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK) }
+        else { audio.sfx(R.raw.kds_tap_hat, 0.6f, 1f + 0.12f * wakeTaps); view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS) }
+    }
+    suspend fun wake(s: PStep.Wake) {
+        wakeFrom = Long.MAX_VALUE / 2; loadDoze(); wakeTaps = 0; wakeTapAt = -1L; wakeFrom = now
+        var stirred = false
+        while (wakeTaps < s.taps) {
+            withFrameMillis { }
+            // Halfway through the gentle taps her eyes open a little, and close again: it is working.
+            if (s.gentle && !stirred && wakeTaps > s.taps / 2) { stirred = true; sleepy(Doze.HEAVY); delay(420); if (wakeTaps < s.taps) sleepy(Doze.CLOSED) }
+        }
+        if (s.gentle) { delay(500); sleepy(Doze.HEAVY); delay(1100); sleepy(Doze.AWAKE); delay(700) }
+        else {
+            sleepy(Doze.AWAKE); dozePop = now
+            audio.sfx(R.raw.kds_bubble_pop, 0.8f); buzz(ctx, 60, 200); shakeNow(with(density) { 5.dp.toPx() }, 260)
+            delay(110); audio.sfx(R.raw.kds_bubble_pop, 0.4f, 1.35f); delay(120); audio.sfx(R.raw.kds_bubble_pop, 0.3f, 1.6f); delay(520)
+        }
+        endDoze()
+    }
     /** The camera goes from where it is to [to]. */
     fun look(to: Cam, ms: Int, move: Move) { camera = CamMove(camera?.at(now) ?: Cam(0.5f, 0.5f), to, now, ms, move) }
     fun blackTo(to: Float, ms: Int) {
@@ -946,7 +974,8 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
         val loops = LinkedHashMap<String, PStep.Loop>()
         var lastBg: PStep.Bg? = null
         var l: String? = null; var r: String? = null; var dr = 0f; var exited = false
-        var cam: Cam? = null; var blk = 0f
+        var cam: Cam? = null; var blk = 0f; var asleep = false
+        endDoze()
         for (j in 0 until start) {
             when (val s = Prologue.resolve(ctx, story.key, script[j])) {
                 is PStep.Bg -> { lastBg = s; exited = false; cam = s.cam }
@@ -956,6 +985,8 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                 is PStep.Shine -> shine = Ramp.still(s.to)
                 is PStep.FadeIn -> blk = 0f
                 is PStep.Mark -> under = null
+                is PStep.Drowse -> { l = Doze.ASLEEP; asleep = true }
+                is PStep.Wake -> { l = Doze.AWAKE; asleep = false }
                 is PStep.Reel -> { under = null; for (c in s.cues.sortedBy { it.at }) when (c) {
                     is Cue.Shot -> { lastBg = PStep.Bg(c.img, fx = c.fx, cam = c.to); exited = false; cam = c.to }
                     is Cue.Look -> cam = c.to
@@ -1006,6 +1037,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
             cam?.let { look(it, 0, Move.SOFT) }
             blackTo(blk, 0)
             setSlot(true, l, true); setSlot(false, r, true)
+            if (asleep) { loadDoze(); dozeAt = now }
             val m = music
             if (m?.res != null) audio.set("music", m.res, m.vol, if (rollback) 400 else 1500, loop = m.loop) else audio.set("music", null, fadeMs = 400)
             val want = loops.values.filter { it.res != null }.associateBy { it.key }
@@ -1079,6 +1111,15 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                     bars = bars.to(0f, now, 350)
                     Prologue.saveAt(ctx, story.key, i); drainTaps(); stop = s; go.receive(); stop = null
                 }
+                is PStep.Drowse -> {
+                    if (skipping && i > readMax) skipping = false
+                    if (skipping) { loadDoze(); sleepy(Doze.ASLEEP); dozeAt = now }
+                    else { bars = bars.to(0f, now, 350); stop = s; drowse(s); stop = null; Prologue.markRead(ctx, story.key, i); if (i > readMax) readMax = i }
+                }
+                is PStep.Wake -> {
+                    skipping = false; bars = bars.to(0f, now, 350)
+                    Prologue.saveAt(ctx, story.key, i); stop = s; wake(s); stop = null
+                }
                 is PStep.Hold -> {
                     skipping = false; speaker = null
                     bars = bars.to(0f, now, 350)
@@ -1122,7 +1163,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
             when (Prologue.resolve(ctx, story.key, script[j])) {
                 is PStep.Say, is PStep.Letter -> return j
                 is PStep.Runes, is PStep.Search, is PStep.Give, is PStep.Name, is PStep.Choice, is PStep.Ask, is PStep.Exit, is PStep.Breakdown, is PStep.Cinematic, is PStep.Circle,
-                is PStep.Touch, is PStep.Hold, is PStep.Stars, is PStep.Reel -> return -1
+                is PStep.Touch, is PStep.Hold, is PStep.Stars, is PStep.Reel, is PStep.Drowse, is PStep.Wake -> return -1
                 else -> j--
             }
         }
@@ -1194,7 +1235,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
     val curLetter = stop as? PStep.Letter
     if (curSay != null) SideEffect { lastSay = curSay }
     // Under the choice bars the last line stays visible, dimmed (Raphael 2026-12-18).
-    val dSay = curSay ?: (if (stop is PStep.Choice) lastSay else null)
+    val dSay = curSay ?: (if (stop is PStep.Choice || stop is PStep.Drowse || stop is PStep.Wake) lastSay else null)
     val dParsed = if (curSay != null) sayParsed else remember(dSay) { dSay?.let { parseItalics(withName(it.text)) } }
     var letterReady by remember(curLetter) { mutableStateOf(false) }
     val letterPager = remember { mutableStateOf<(() -> Unit)?>(null) }
@@ -1299,10 +1340,11 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                 // Living portraits on a few standing Gogo poses only: a slow breath and a faint sway (no blink: that needs
                 // closed-eye art).
                 val alive = name in LIVING
-                val breath = if (alive) 1f + 0.006f * sin(now / 700f) else if (sitting) 1f + 0.008f * sin(now / 1500f) else 1f
+                val breath = if (name == Doze.CLOSED || name == Doze.ASLEEP) 1f + 0.008f * sin(now / 1100f) else if (alive) 1f + 0.006f * sin(now / 700f) else if (sitting) 1f + 0.008f * sin(now / 1500f) else 1f
                 val sway = if (name == "gogo_31") sin(now / 1100f) * 5.dp.toPx() else if (alive) sin(now / 1900f) * 1.5.dp.toPx() else 0f
                 withTransform({
                     if (trip > 0f) { translate(0f, trip * trip * size.height * 1.15f); rotate(22f * trip, Offset(x + w / 2f, size.height)) }  // faster and faster
+                    if (name in Doze.FACES) { val d = Doze.nudge(now, dozeAt, dozePop, wakeTapAt); translate(d.x * size.height, d.y * size.height) }
                     scale(1f, breath, Offset(x + w / 2f, y + h)); translate(sway, 0f)
                 }) {
                     drawImage(f, IntOffset.Zero, IntSize(f.width, f.height), IntOffset(x.roundToInt(), y.roundToInt()), IntSize(w.roundToInt(), h.roundToInt()),
@@ -1325,6 +1367,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
             slot(right, rightIn.value, 0.76f, gogoTalks, 0f)
             val down = if (fell < 0) 0f else ((now - fell) / TRIP_MS.toFloat()).coerceIn(0f, 1f)
             slot(left, leftIn.value, 0.25f, otherTalks, leftX.value, down)
+            with(Doze) { drawBubbles(bubbles, now, dozeAt, dozePop, wakeTapAt, wakeTaps) }
             if (down == 1f) drawPuff(now - fell - TRIP_MS)
             glass?.let { drawCover(listOf(it)) }
             light?.let { drawLight(it, now) }
@@ -1363,6 +1406,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                     if (st != null) { audio.sfx(R.raw.pro_sfx_glow_tap, 0.9f); starsOpen = true } else advance()
                 }
             }
+            is PStep.Wake -> { val s = stop as PStep.Wake; WakePoint(s.prompt, now) { wakeTap(s) } }
             is PStep.Hold -> {
                 val h = stop as PStep.Hold
                 HoldPoint(if (heldOnce && !holding) h.again else h.prompt, now, pressAt, held, rings.lastOrNull(), holding, target = { w, hh ->
@@ -1375,13 +1419,13 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
         if (curLetter != null && !hidden) LetterPage(curLetter, letterPager) { letterReady = true }
 
         // The VN box: name plate on the top edge, Auto / Skip / Log on the frame.
-        if ((textBox || curLetter != null || stop is PStep.Choice) && !hidden) {
+        if ((textBox || curLetter != null || stop is PStep.Choice || (dSay != null && (stop is PStep.Drowse || stop is PStep.Wake))) && !hidden) {
             Column(Modifier.align(Alignment.BottomEnd).graphicsLayer { alpha = if (stop is PStep.Choice) 0.7f else 1f }.safe().padding(start = 18.dp, end = 14.dp, bottom = 10.dp).widthIn(max = 760.dp).fillMaxWidth()) {
                 Row(Modifier.fillMaxWidth().padding(bottom = 2.dp), verticalAlignment = Alignment.Bottom) {
                     if (dSay?.who != null) KitNamePlate(dSay.who, Modifier.padding(start = 6.dp).offset(y = 10.dp))
                     Spacer(Modifier.weight(1f))
                     // Raphael (2026-12-18): one size, grouped. History (Back, Log), then playback (Auto, Skip), then the gear.
-                    if (stop !is PStep.Choice && curSay?.lock == null) {
+                    if (stop !is PStep.Choice && stop !is PStep.Drowse && stop !is PStep.Wake && curSay?.lock == null) {
                     val bw = 80.dp
                     KitImageButton(R.drawable.kit_btn_back, "Back", bw, on = backTarget() >= 0) { back() }
                     Spacer(Modifier.width(4.dp))
@@ -1576,6 +1620,18 @@ private fun TouchPoint(prompt: String, now: Long, wholeBody: Boolean, target: (F
                 if (!done && hit) { done = true; tap.value() }
             }
         }) { drawTouchRing(target(size.width, size.height), 34.dp.toPx(), now) }
+        Prompt(prompt, Modifier.align(Alignment.TopCenter))
+    }
+}
+
+/** Gogo asleep on the left: the prompt and the pulsing pointer stay until she wakes up. A tap anywhere counts, so nobody misses her. */
+@Composable
+private fun WakePoint(prompt: String, now: Long, onTap: () -> Unit) {
+    val tap = rememberUpdatedState(onTap)
+    Box(Modifier.fillMaxSize()) {
+        Canvas(Modifier.fillMaxSize().pointerInput(Unit) { awaitEachGesture { awaitFirstDown().consume(); tap.value() } }) {
+            drawTouchRing(Offset(size.width * 0.25f + size.height * 0.02f, size.height * 0.3f), 34.dp.toPx(), now)
+        }
         Prompt(prompt, Modifier.align(Alignment.TopCenter))
     }
 }
@@ -1857,6 +1913,7 @@ private fun LetterPage(step: PStep.Letter, pager: androidx.compose.runtime.Mutab
     val sc = remember(step) { ScrollState(0) }
     var touched by remember(step) { mutableStateOf(false) }
     var done by remember(step) { mutableStateOf(false) }
+    var textK by remember { mutableFloatStateOf(1f) }
     fun laidOut() = sc.viewportSize > 0 && sc.maxValue < Int.MAX_VALUE
     DisposableEffect(step) {
         pager.value = { if (!done && laidOut()) { touched = true; scope.launch { sc.animateScrollBy(sc.viewportSize * 0.6f, tween(450)) } } }
@@ -1871,7 +1928,7 @@ private fun LetterPage(step: PStep.Letter, pager: androidx.compose.runtime.Mutab
     LaunchedEffect(step) {
         delay(2500)
         if (!touched && !done && sc.maxValue in 1 until Int.MAX_VALUE) {
-            val peek = min(sc.maxValue, with(density) { 56.dp.toPx() }.roundToInt())
+            val peek = min(sc.maxValue, with(density) { (56.dp * textK).toPx() }.roundToInt())
             sc.animateScrollTo(peek, tween(550, easing = FastOutSlowInEasing))
             if (!touched) sc.animateScrollTo(0, tween(550, easing = FastOutSlowInEasing))
         }
@@ -1892,6 +1949,12 @@ private fun LetterPage(step: PStep.Letter, pager: androidx.compose.runtime.Mutab
         val top = if (beside) (maxHeight - h) / 2 else 4.dp
         val ink = Color(0xFF3B2412)
         val padL = w * 0.13f; val padR = w * 0.11f; val padT = h * 0.17f; val padB = h * 0.1f
+        // The writing grows with the page (Raphael, 2026-12-26, on his tablet: "the scrolling of dad's letter is gone"). On a
+        // big screen the page is big, and at a fixed size the whole letter fitted, so there was nothing to scroll. Now the
+        // letter fills the same part of the page on every screen and is read by scrolling everywhere. LETTER_REF_H is the
+        // page's height on a common phone (Pixel 6, landscape); smaller pages keep the phone's size.
+        val tk = max(1f, h / LETTER_REF_H)
+        SideEffect { textK = tk }
         Box(Modifier.offset(x = left, y = top).width(w).height(h).graphicsLayer { alpha = appear.value }) {
             Canvas(Modifier.fillMaxSize()) { drawImage(p, IntOffset.Zero, IntSize(p.width, p.height), IntOffset.Zero, IntSize(size.width.roundToInt(), size.height.roundToInt()), filterQuality = FilterQuality.Medium) }
             // Clear of the wheat emblem at the top and the flour smudge at the bottom. A soft fade on an edge only while
@@ -1907,13 +1970,13 @@ private fun LetterPage(step: PStep.Letter, pager: androidx.compose.runtime.Mutab
                         min(fBot, 0.999f) to Color.Black, 1f to (if (fBot < 1f) Color.Transparent else Color.Black)), blendMode = BlendMode.DstIn)
                 }) {
                 Column(Modifier.fillMaxSize().verticalScroll(sc)) {
-                    Text(step.text, color = ink, fontFamily = Hand, fontSize = 17.sp, lineHeight = 23.sp)
+                    Text(step.text, color = ink, fontFamily = Hand, fontSize = (17f * tk).sp, lineHeight = (23f * tk).sp)
                     step.sign?.let {
-                        Spacer(Modifier.height(14.dp))
-                        Text(it, color = ink, fontFamily = Hand, fontSize = 26.sp, fontWeight = FontWeight.Bold,
+                        Spacer(Modifier.height(14.dp * tk))
+                        Text(it, color = ink, fontFamily = Hand, fontSize = (26f * tk).sp, fontWeight = FontWeight.Bold,
                             modifier = Modifier.align(Alignment.End))
                     }
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifier.height(6.dp * tk))
                 }
             }
             // Scrollbar on the right margin, and a bouncing arrow under the text while there is more to read.
@@ -1941,6 +2004,9 @@ private fun LetterPage(step: PStep.Letter, pager: androidx.compose.runtime.Mutab
             Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = LETTER_CTRL_H))
     }
 }
+
+/** The letter page's height on a Pixel 6 in landscape (411 dp tall): the size its writing (17 sp) was made for. */
+private val LETTER_REF_H = 394.dp
 
 /** The VN control row (4 buttons of 84 dp, gaps, the 40 dp gear, the 14 dp margin) and its height with the bottom margin. */
 private val LETTER_CTRL_W = 440.dp
