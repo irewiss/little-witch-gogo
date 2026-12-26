@@ -110,7 +110,7 @@ I'm calling her Pouic.
 === tutorial_end
 # Written by Claude (2026-12-24). Right after tutorial_circle; then the window "Go to the Glowing Cave now?".
 (thinking)
-If this one stopped working, the one in the Glowing Cave probably did too.
+I bet the magic circle in the Glowing Cave is acting up again.
 # Raphael's line, moved here from the prologue (2026-12-26). Pouic has just joined them.
 We used to have mages who took care of that. Now there's just me.
 ? And me!

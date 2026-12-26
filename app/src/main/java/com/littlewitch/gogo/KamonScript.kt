@@ -113,7 +113,7 @@ object KamonScript {
         g("It worked... It really worked! We did it, {name}!", "gogo_11"),
         // Three moods, for the later affinity counter: warm, wants to leave, annoyed.
         PStep.Choice("sorry", listOf("That was actually fun.", "Great. Can I go home now?", "Ten minutes ago I was playing a game on my phone.")),
-        PStep.If("sorry", 0, g("Right? And you're so good at it! I said it was easy, but it took me a month.", "gogo_11")),
+        PStep.If("sorry", 0, g("Right? And you're so good at it! I said it was easy, but it took me a month to learn.", "gogo_11")),
         PStep.If("sorry", 1, g("Home. Yes. Of course you want to go home.", "gogo_30")),
         PStep.If("sorry", 2, g("I don't know what a phone is. But I'm really sorry I took you away from it.", "gogo_13")),
         g("Listen... I'd send you home right now if I could. But I have no idea how to do it backwards.", "gogo_30"),
@@ -145,11 +145,11 @@ object KamonScript {
         g("No, you were perfect! It's me. I just used way too much energy when I brought you here. It's going to take days to fix it.", "gogo_13"),
         PStep.Choice("walk", listOf("Can't we just walk?")),
         g("It's half a day on foot. I'd fall asleep on the road.", "gogo_30"),
-        g("But there's another circle, down in the cave! We can teleport from there.", "gogo_11"),
+        g("But there's another circle, in the cave downstairs! We can teleport from there.", "gogo_11"),
         PStep.Choice("worst", listOf("Didn't you say you were bad at teleportation?", "Is that safe?")),
         PStep.If("worst", 0, g("I said I was bad at the classes.", "gogo_13")),
         PStep.If("worst", 1, g("Yes! Nearly always. I've only landed in a pond once. Haha...", "gogo_23")),
-        g("I can make it down the stairs if we go slowly.", "gogo_13"),
+        g("I can make it down there if we go slowly.", "gogo_13"),
         // RAPHAEL.
         g("Stay close to me, okay? And if you see me even just doze off for half a second...", "gogo_30"),
         PStep.Choice("letter_again", listOf(LETTER_AGAIN)),
@@ -197,7 +197,7 @@ object KamonScript {
         PStep.Wait(2600),
         // Voice check (2026-12-26): the player has just drawn a constellation at the Atelier, so nobody explains it again.
         g("All right! I'll give it magic, and you draw the stars."),
-        PStep.Choice("tired", listOf("And if you fall asleep in the middle?")),
+        PStep.Choice("tired", listOf("What if you fall asleep halfway through?")),
         // Never two Gogos (Raphael): her tired line is told over the circle, away from her painted face.
         PStep.Look(Cam(0.82f, 0.6f, 1.8f), 2500),
         g("Then draw faster!"),
@@ -213,7 +213,7 @@ object KamonScript {
             Cue.Shine(0, 1f, 900),
             Cue.Jolt(100, 3f, 700, 60, 90),
             Cue.Look(0, Cam(0.6f, 0.55f, 1.15f), 2200)), bars = false),
-        g("Quick, before this one stops working too!"),
+        g("See? Still awake!"),
         g("Next stop, Kamon! I've done this hundreds of times."),
         PStep.Choice("times", listOf("And how many times did you land on your feet?", "I trust you.")),
         PStep.If("times", 0, g("...Just give me your hand.")),
@@ -259,7 +259,7 @@ object KamonScript {
         PStep.Look(Cam(0.82f, 0.42f, 1.5f), 3500),
         PStep.Wait(900),
         g("Do you remember those stairs? Two hundred and twelve steps, and I was late every single morning."),
-        g("My house is outside the village. It's about $WALK on foot."),
+        g("My parents' house is outside the village. It's about $WALK on foot."),
         PStep.Choice("that_far", listOf("Can you walk that far?")),
         g("Just make sure I stay awake."),  // RAPHAEL
         PStep.Stage(null, null),
