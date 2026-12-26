@@ -1880,6 +1880,8 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 }
                 MapScreen(save, place, onTeleport = { teleport(it) }, focus = stayId?.let { Places.byId(it) }?.let { World.locOf(it) }, glowScene = stayId,
                 cinematic = cine, onCinematicDone = { cineDone = true }, onLast = { l -> panel = ""; drawLast(l) }, lesson = notice != null,
+                // Tapping a town closes the window that asks to tap one.
+                onPick = { if (noticeOnMap) { notice = null; noticeOnMap = false } },
                 onDestination = { id -> save.destination = id; changed(); toast = "Our walks now head to ${World.loc(id)?.name}." }) { panel = "" }
             }
             panel == "craft" -> CraftPanel(save, ver, spot = { id -> if (id == "study_desk") Modifier.spot("deskMake") else Modifier }, onCraft = { r ->
@@ -1970,7 +1972,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         BackHandler(enabled = notice != null) { notice = null; noticeOnMap = false }
         notice?.let { lines ->
             // Its last line is plain text: the window adds a "Got it!" button (a turquoise line read as an order, B5).
-            GuideLesson(lines, null, Alignment.TopStart) { notice = null; noticeOnMap = false }
+            GuideLesson(lines, null, Alignment.TopStart, through = noticeOnMap) { notice = null; noticeOnMap = false }
         }
 
         // ---- A place just opened: tap to go there.

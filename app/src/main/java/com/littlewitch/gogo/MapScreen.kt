@@ -225,7 +225,7 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
               /** The last constellation of the town Gogo is in, from the panel that says it waits. */
               onLast: (Loc) -> Unit = {},
               /** A window sits in the top left corner: the view switch makes room for it (windows never overlap). */
-              lesson: Boolean = false, onClose: () -> Unit) {
+              lesson: Boolean = false, onPick: () -> Unit = {}, onClose: () -> Unit) {
     /** Two views (Raphael, 2026-12-14): the painted map, or only the ley lines on a starry sky. */
     var starry by remember { mutableStateOf(false) }
     val ctx = LocalContext.current
@@ -347,6 +347,7 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
                             val cands = reached + ahead
                             val hit = cands.minByOrNull { hypot(ml.o(it.pos).x - p.x, ml.o(it.pos).y - p.y) }
                             selected = hit?.takeIf { hypot(ml.o(it.pos).x - p.x, ml.o(it.pos).y - p.y) < 60f * k + 30f }
+                            if (selected != null) onPick()
                         }
                     }) {
                         if (starry) {
@@ -547,6 +548,8 @@ private fun viewImage(ctx: android.content.Context, name: String): ImageBitmap? 
 @Composable
 private fun LocationCard(save: Save, l: Loc, open: Boolean, here: Place, onTeleport: (Place) -> Unit, onDestination: (Int) -> Unit, glowScene: String?, modifier: Modifier) {
     val ctx = LocalContext.current
+    // On a small phone the card is 340 dp wide: smaller pictures, or the names break in the middle of a word (emulator, 2026-12-26).
+    val small = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 760
     // The card's text scrolls; its button stays on the frame (WINDOW RULE, Scroll.kt).
     Column(modifier.clip(RoundedCornerShape(14.dp)).background(Color(0xF52A1638))
         .border(2.dp, HudGoldLine, RoundedCornerShape(14.dp)).padding(12.dp)) {
@@ -580,7 +583,7 @@ private fun LocationCard(save: Save, l: Loc, open: Boolean, here: Place, onTelep
         Text(rich("Places to visit here. Teleporting is **free**!"), fontSize = 15.sp)
         // How far this town's bar is, while it still leads somewhere.
         if (save.tutorial >= Tutorial.DONE && !Connection.linked(save, l)) Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            StepBar(Connection.done(save, l).toFloat(), Connection.total(l), Modifier.width(150.dp))
+            StepBar(Connection.done(save, l).toFloat(), Connection.total(l), Modifier.width(if (small) 116.dp else 150.dp))
             Spacer(Modifier.width(8.dp))
             Text(rich("**${Connection.done(save, l)}/${Connection.total(l)}**" + (if (Connection.ahead(save, l).isEmpty()) "" else " to the next towns")), fontSize = 15.sp)
         }
@@ -593,7 +596,7 @@ private fun LocationCard(save: Save, l: Loc, open: Boolean, here: Place, onTelep
             val opener = World.locations.flatMap { it.scenes }.firstOrNull { it.opens == sd.place.id }
             Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 val img = remember(sd.place.id) { thumb(ctx, sd.place) }
-                Box(Modifier.width(96.dp).height(54.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFF3B2A20)), contentAlignment = Alignment.Center) {
+                Box(Modifier.width(if (small) 54.dp else 96.dp).height(54.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFF3B2A20)), contentAlignment = Alignment.Center) {
                     if (img != null) androidx.compose.foundation.Image(img, null, Modifier.fillMaxSize().alpha(if (isOpen) 1f else 0.25f),
                         contentScale = androidx.compose.ui.layout.ContentScale.Crop)
                     if (!isOpen) Text("🔒", fontSize = 20.sp)
