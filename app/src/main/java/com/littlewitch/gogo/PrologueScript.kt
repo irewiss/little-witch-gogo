@@ -52,7 +52,10 @@ sealed class PStep {
                    val flash: Boolean = false, val thought: Boolean = false, val quiet: Boolean = false,
                    /** The text rests for half a second at each "..." instead of typing straight through. */ val beats: Boolean = false,
                    /** Something interrupts her: the line goes on by itself as soon as it is written. */ val cut: Boolean = false,
-                   /** Gogo speaks the language of her trance: drawn in signs nobody can read ([TranceRunes]). */ val rune: Boolean = false) : PStep()
+                   /** Gogo speaks the language of her trance: drawn in signs nobody can read ([TranceRunes]). */ val rune: Boolean = false,
+                   /** A locked timer (Raphael, 2026-12-26): no tap, no Skip and no button. The line writes itself at its own pace, stays
+                    *  this many ms after its last letter, then the story goes on by itself. */ val lock: Int? = null,
+                   /** What happens while a locked line stays: each cue counts from its last letter. */ val cues: List<Cue> = emptyList()) : PStep()
     /** The player picks one answer (saved under [id]); the answer is the player's own words, shown in the log. */
     data class Choice(val id: String, val options: List<String>) : PStep()
     /** A locked cinematic: the close-up glitches, softly at first, as the Red Crystal's rumble takes over the music. */
@@ -123,8 +126,8 @@ enum class Fx {
     /** The two rings turn around her raised hand (fight_11). */ HAND,
     /** Light bursts from under her palm (fight_12). */ PALM,
     /** The dome over the house (fight_14); each [Cue.Ring] cracks it. */ DOME,
-    /** The pieces of the dome in her arm: seen from the front (fight_15). */ ARM_FRONT,
-    /** The same, seen from behind (fight_16 and fight_17). */ ARM_BACK,
+    /** The pieces of the dome in her arm: seen from the front (fight_15a to 15c). */ ARM_FRONT,
+    /** The same, seen from the side (fight_16b and fight_17b). */ ARM_BACK,
     /** The light grows from the wound to her green eye, and beats with her heart (fight_19, driven by [PStep.Hold]). */ WOUND,
 }
 

@@ -280,7 +280,7 @@ private class ProAudio(private val ctx: Context, private val scope: CoroutineSco
         listOf(R.raw.pro_sfx_stairs, R.raw.pro_sfx_door, R.raw.pro_sfx_shutter, R.raw.pro_sfx_paper_grab,
             R.raw.pro_sfx_page, R.raw.pro_sfx_glass, R.raw.kds_ice, R.raw.kds_shatter, R.raw.kds_cast, R.raw.kds_clap, R.raw.kds_elem, R.raw.pro_sfx_glow_swell, R.raw.kds_beam_cast, R.raw.pro_sfx_breath, R.raw.pro_sfx_buzz_a, R.raw.pro_sfx_buzz_b, R.raw.pro_sfx_whoosh,
             R.raw.kds_teleport, R.raw.kds_land, R.raw.kds_mat, R.raw.kds_wing, R.raw.kds_scrape, R.raw.kds_roar, R.raw.kds_roof,
-            R.raw.kds_whip, R.raw.kds_blow, R.raw.kds_roof_collapse, R.raw.kds_whoosh_hit, R.raw.kds_lightning, R.raw.kds_suck, R.raw.kds_ring, R.raw.kds_beam, R.raw.kds_heart, R.raw.kds_shield_cast, R.raw.kds_cloth)
+            R.raw.kds_whip, R.raw.kds_blow, R.raw.kds_roof_collapse, R.raw.kds_whoosh_hit, R.raw.kds_lightning, R.raw.kds_suck, R.raw.kds_suck_rise, R.raw.kds_ring, R.raw.kds_beam, R.raw.kds_heart, R.raw.kds_shield_cast, R.raw.kds_cloth)
             .forEach { ids[it] = pool.load(ctx.applicationContext, it, 1) }
     }
 
@@ -421,6 +421,9 @@ private fun buzzHeart(ctx: Context, amp: Int, low: Int = 0, rest: Long = 0) {
         v.vibrate(if (v.hasAmplitudeControl()) VibrationEffect.createWaveform(ms, amps, -1) else VibrationEffect.createWaveform(longArrayOf(0) + ms.copyOf(3), -1))
     }
 }
+
+/** ms per letter of a locked line ([PStep.Say.lock]): the text speed chosen in the settings doesn't change it. */
+private const val LOCKED_PACE = 60L
 
 private fun stopBuzz(ctx: Context) { runCatching { vibrator(ctx).cancel() } }
 
@@ -1048,7 +1051,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                     if (s.face != null) setSlot(s.who == "Gogo", s.face, skipping)
                     speaker = s.who
                     bars = bars.to(0f, now, 350)
-                    if (skipping && i > readMax) skipping = false  // Skip never passes a line not read yet
+                    if (skipping && (i > readMax || s.lock != null)) skipping = false  // Skip never passes a line not read yet, or a locked one
                     if (skipping) log.add(false to logMarkup(s, withName(s.text)))
                     else {
                         Prologue.markRead(ctx, story.key, i); if (i > readMax) readMax = i
@@ -1125,7 +1128,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
     }
     fun back() {
         val j = backTarget()
-        if (j < 0 || !(stop is PStep.Say || stop is PStep.Letter)) return
+        if (j < 0 || !(stop is PStep.Say || stop is PStep.Letter) || (stop as? PStep.Say)?.lock != null) return
         auto = false
         if (log.isNotEmpty()) log.removeAt(log.lastIndex)
         Sfx.play(R.raw.sfx_page2, 0.4f * audio.soundK)
@@ -1142,7 +1145,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
     LaunchedEffect(curSay) {
         val p = sayParsed ?: return@LaunchedEffect
         if (curSay?.loud == true) return@LaunchedEffect
-        val ms = when (speed) { 0 -> 48L; 2 -> 12L; else -> 28L } * (if (curSay?.quiet == true) 3 else if (curSay?.rune == true) 2 else 1)
+        val ms = if (curSay?.lock != null) LOCKED_PACE else when (speed) { 0 -> 48L; 2 -> 12L; else -> 28L } * (if (curSay?.quiet == true) 3 else if (curSay?.rune == true) 2 else 1)
         // Raphael's pencil scratch while the text writes itself: higher and quicker for Gogo, lower for the others.
         val blip = when (curSay?.who) { null -> R.raw.pro_blip_narr; "Gogo" -> R.raw.pro_blip_gogo; else -> R.raw.pro_blip_other }
         if (!skipping) audio.set("blip", blip, 0.21f, 60, anyStart = true)
@@ -1162,6 +1165,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
         finally { audio.set("blip", null, 0f, 90) }
     }
     fun tapLine() {
+        if (curSay?.lock != null) return
         val p = sayParsed ?: return
         if (flashing) return
         if (!full) { shown = p.first.length; return }
@@ -1171,6 +1175,20 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
     }
     // A line that is cut short doesn't wait for a tap: what interrupts it happens now.
     LaunchedEffect(curSay, full, showLog) { if (curSay?.cut == true && full && !showLog) { delay(160); tapLine() } }
+    // A locked line: nothing the player does shortens it. Its cues run on the picture's clock, so they stop with it when the game is paused.
+    LaunchedEffect(curSay, full) {
+        val s = curSay ?: return@LaunchedEffect
+        val hold = s.lock ?: return@LaunchedEffect
+        if (!full) return@LaunchedEffect
+        val cues = s.cues.sortedBy { it.at }; val t0 = now; var i = 0
+        while (true) {
+            while (i < cues.size && cues[i].at <= now - t0) cue(cues[i++])
+            if (now - t0 >= hold) break
+            withFrameMillis { }
+        }
+        log.add(false to logMarkup(s, withName(s.text)))
+        advance()
+    }
     val curLetter = stop as? PStep.Letter
     if (curSay != null) SideEffect { lastSay = curSay }
     // Under the choice bars the last line stays visible, dimmed (Raphael 2026-12-18).
@@ -1180,7 +1198,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
     val letterPager = remember { mutableStateOf<(() -> Unit)?>(null) }
     fun tapLetter() { if (!letterReady) { letterPager.value?.invoke(); return }; curLetter?.let { log.add(false to (it.text + (it.sign?.let { sg -> "\n\n$sg" } ?: ""))) }; advance() }
     LaunchedEffect(auto, full, curSay, curLetter, showLog, flashing) {
-        if (!auto || showLog || flashing) return@LaunchedEffect
+        if (!auto || showLog || flashing || curSay?.lock != null) return@LaunchedEffect
         // Long enough to read: 1.6 s + 50 ms a letter; a shout stays at least 3.5 s.
         curSay?.let { if (full) { delay(max(1600L + 50L * it.text.length, if (it.loud) 3500L else 0L)); tapLine() } }
         curLetter?.let { snapshotFlow { letterReady }.first { r -> r }; delay(2500L); tapLetter() }
@@ -1194,7 +1212,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
     val rnd = remember { Random(7) }
 
     Box(Modifier.fillMaxSize().graphicsLayer { alpha = 1f - fadeOut }.background(Color.Black)
-        .pointerInput(Unit) { detectTapGestures(onLongPress = { if (stop is PStep.Say) hidden = true }, onTap = { tapNow.value() }) }
+        .pointerInput(Unit) { detectTapGestures(onLongPress = { if ((stop as? PStep.Say)?.lock == null && stop is PStep.Say) hidden = true }, onTap = { tapNow.value() }) }
         .pointerInput(Unit) {
             // Swipe right: back one line (the VN rollback gesture).
             var dx = 0f
@@ -1361,7 +1379,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                     if (dSay?.who != null) KitNamePlate(dSay.who, Modifier.padding(start = 6.dp).offset(y = 10.dp))
                     Spacer(Modifier.weight(1f))
                     // Raphael (2026-12-18): one size, grouped. History (Back, Log), then playback (Auto, Skip), then the gear.
-                    if (stop !is PStep.Choice) {
+                    if (stop !is PStep.Choice && curSay?.lock == null) {
                     val bw = 80.dp
                     KitImageButton(R.drawable.kit_btn_back, "Back", bw, on = backTarget() >= 0) { back() }
                     Spacer(Modifier.width(4.dp))
@@ -1387,7 +1405,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                                 // Narration and Gogo's thoughts are in italics; spoken lines are upright.
                                 fontStyle = if (dSay.who == null || dSay.thought) FontStyle.Italic else FontStyle.Normal,
                                 modifier = Modifier.padding(end = 22.dp))
-                            if (full && curSay != null) KitNextArrow(Modifier.align(Alignment.BottomEnd).offset(y = 2.dp))
+                            if (full && curSay != null && curSay.lock == null) KitNextArrow(Modifier.align(Alignment.BottomEnd).offset(y = 2.dp))
                         }
                     }
                 }
