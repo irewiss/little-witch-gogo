@@ -32,13 +32,15 @@ import re, sys
 try: s = open(sys.argv[1], encoding='utf-8', errors='ignore').read()
 except Exception: sys.exit(0)
 want = sys.argv[2] if len(sys.argv) > 2 else None
+import html
 for m in re.finditer(r'<node [^>]*>', s):
     n = m.group(0)
     t = re.search(r' text="([^"]*)"', n); b = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n)
     if not t or not t.group(1) or not b: continue
+    tx = html.unescape(t.group(1))
     x0, y0, x1, y1 = map(int, b.groups())
-    if want is None: print(t.group(1)[:140], f'@{(x0 + x1) // 2},{(y0 + y1) // 2}')
-    elif (t.group(1).lower() == want[1:].lower()) if want.startswith('=') else (want in t.group(1)): print((x0 + x1) // 2, (y0 + y1) // 2); break
+    if want is None: print(tx[:140], f'@{(x0 + x1) // 2},{(y0 + y1) // 2}')
+    elif (tx.lower() == want[1:].lower()) if want.startswith('=') else (want in tx): print((x0 + x1) // 2, (y0 + y1) // 2); break
 P
 # SHOTS=0: no screen capture (on this emulator a capture while a blurred window shows, like the check-in, ends the emulator).
 SHOTS=1
@@ -184,8 +186,8 @@ P
 A shell wm density >> $OUT/texts.txt
 freshStart
 shot t0
-tapText "DEV" 395 44; sleep 2
-shot t1
+tapText "DEV" 395 44; sleep 4
+shot t1; texts devlist
 scrollFind "Baku's letter"; sleep 6
 shot l1 900; where l1
 # A slow swipe up on the page (left half on a tablet), then a fast one, as a player would.
