@@ -138,7 +138,7 @@ lessons() { local k xy miss=0; for k in $(seq 1 14); do dump
   xy=$(python3 /tmp/ui.py /tmp/ui.xml "Got it!"); [ -z "$xy" ] && xy=$(python3 /tmp/ui.py /tmp/ui.xml "tap ▾")
   if [ -n "$xy" ]; then A shell input tap $xy; sleep 1.5; miss=0; else miss=$((miss+1)); [ $miss -ge 3 ] && return 0; sleep 1.5; fi; done; }
 seenAll() { edit "
-for k in ['study','steps','list','quest','menu','map','craft','craft2','decorate','decorate2','desk','pen0','pen','stay','craftwhen','deskgo','deskgo2','deskplace','walk','scene']: rm('g_'+k); put('<boolean name=\"g_'+k+'\" value=\"true\" />')
+for k in ['bar','study','steps','list','quest','menu','map','craft','craft2','decorate','decorate2','desk','pen0','pen','stay','craftwhen','deskgo','deskgo2','deskplace','walk','scene']: rm('g_'+k); put('<boolean name=\"g_'+k+'\" value=\"true\" />')
 "; }
 jump() { A shell pm clear $PKG; prep; A logcat -c; start 15; tapText "DEV" 330 42; sleep 2; tapText "$1" 200 500; sleep 8; calm "$1"; }
 relaunch() { start 13; tap 709 730; sleep 7; calm relaunch; }
@@ -154,8 +154,8 @@ for i in 1 2 3 4; do tap 500 560; sleep 1.5; done; shot a09-chip 1200; texts a09
 lessons; tapText "★ Draw the" 673 328; sleep 3; shot a10-link 1000; texts a10
 wait_ a11 "open!\|Which town" 1; mapshots a11 28; texts a12; shot a12-map 1200; keys a12; alive a12
 sleep 3; shot a13-map 1200; texts a13; lessons; shot a13-map2 1200; texts a13b
-tapText "Mouhtsue" 600 300; sleep 2; shot a14-card 1200; texts a14
-tapText "Teleport" 800 800; sleep 1; shot a15 900; sleep 9; shot a15-arrived 1200; texts a15; alive a15
+tap 531 278; sleep 2; shot a14-card 1200; texts a14
+tapText "=Teleport" 830 690; sleep 1; shot a15 900; sleep 9; shot a15-arrived 1200; texts a15; alive a15
 for i in 1 2 3 4; do tap 500 820; sleep 1.5; done; shot a16 1200; texts a16
 fi
 
