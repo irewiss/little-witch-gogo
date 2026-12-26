@@ -55,6 +55,10 @@ Home at last! Mind the bucket. The roof leaks.
 (thinking)
 Oh no. The magic circle... It stopped working again.
 We just fixed it yesterday! I guess the dragon fight didn't help...
+# Moved here from the prologue (Raphael, 2026-12-26: too much to explain at the start of the game).
+? Does this happen a lot?
+- All the time. Our world keeps drifting away from the Ley Lines.
+And when a circle can't reach one, it starts acting up. Or it just stops working.
 # The Atelier's circle is the Summer Triangle both times, in the prologue and here.
 (happy)
 Okay, let's do it again. Good news, the Ley Line is still following the Summer Triangle!
@@ -98,6 +102,10 @@ I'm calling her Pouic. She lives here now, and she'll come with me when we walk 
 # Written by Claude (2026-12-24). Right after tutorial_circle; then the window "Go to the Glowing Cave now?".
 (thinking)
 If this one stopped working, the one in the Glowing Cave probably did too.
+# Raphael's line, moved here from the prologue (2026-12-26). Pouic has just joined them.
+We used to have mages who took care of that. Now there's just me.
+? And me!
+- Right! You, me, and an otter.
 (happy)
 Let's go and check! And then the Observatory, and the Tea Garden... We'll fix every circle around Kamon!
 
