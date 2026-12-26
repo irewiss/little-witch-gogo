@@ -47,8 +47,10 @@ object Sfx {
 }
 
 /**
- * Stone sliding very quietly while the player draws a line between two stars, as if the constellation were drawn on stone
- * (Raphael's "maybe", 2026-12-26). The faster the finger, the louder; a still finger is silent. Switch: DEV menu, "Star puzzles".
+ * Stone sliding while the player draws a line between two stars, as if the constellation were drawn on stone (Raphael,
+ * 2026-12-26). The faster the finger, the louder; a still finger is silent. It stays under the music and is still heard: it is
+ * louder over louder music, and the music steps back 5 dB while the line is drawn ([Music.dip]). In build 790 it was about 20 dB
+ * under the Kamon song and nobody could hear it. Switch: DEV menu, "Star puzzles".
  */
 class StoneLine(ctx: Context) {
     private val on = on(ctx)
@@ -60,18 +62,20 @@ class StoneLine(ctx: Context) {
     fun step(dt: Float, speed: Float) {
         if (!on || dt <= 0f) return
         val k = (speed / FAST_DP).coerceIn(0f, 1f)
-        val to = if (speed < 12f) 0f else VOLUME * (0.35f + 0.65f * k)
+        val to = if (speed < 12f) 0f else (ALONE + (OVER_MUSIC - ALONE) * (Music.level() / 0.5f).coerceIn(0f, 1f)) * (0.55f + 0.45f * k)
         vol += (to - vol) * (1f - kotlin.math.exp(-dt / (if (to > vol) 0.06f else 0.14f)))
         if (to > 0f) { idle = 0f; if (stream == 0) stream = Sfx.loop(R.raw.stone_loop) } else idle += dt
         if (stream == 0) return
+        Music.dip(idle < 0.8f)   // a short stop between two stars doesn't make the music pump
         if (idle > 1f) stop() else Sfx.loopSet(stream, vol, 0.9f + 0.2f * k)
     }
 
-    fun stop() { Sfx.loopStop(stream); stream = 0; vol = 0f }
+    fun stop() { Music.dip(false); Sfx.loopStop(stream); stream = 0; vol = 0f }
 
     companion object {
-        /** The loudest it gets, and the finger speed that gets there. */
-        const val VOLUME = 0.12f
+        /** The loudest it gets, in silence and over music at its normal level, and the finger speed that gets there. */
+        const val ALONE = 0.18f
+        const val OVER_MUSIC = 0.38f
         const val FAST_DP = 700f
         private fun prefs(ctx: Context) = ctx.applicationContext.getSharedPreferences("gogo_dev", Context.MODE_PRIVATE)
         fun on(ctx: Context) = prefs(ctx).getBoolean("stoneLine", true)

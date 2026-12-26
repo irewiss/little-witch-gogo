@@ -9,6 +9,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.math.abs
 
 /**
  * The game's background music (Raphael, 2026-12-18): his title track "The Witch Lullaby" loops from the title screen through the whole
@@ -41,7 +42,32 @@ object Music {
     private var target = 0f
     private var master = -1f
 
-    private fun apply() { val v = cur * master; runCatching { mp?.setVolume(v, v) } }
+    // ---- The dip: the music steps back a little while a quiet sound of the player's own hand has to be heard (StoneLine). ----
+    /** 1 = as loud as asked; the prologue's own player multiplies its music by it too. */
+    var dip = 1f
+        private set
+    private var dipTo = 1f
+    private var dipJob: Job? = null
+    /** The prologue's player, while there is one: puts [dip] on its music, and says how loud that music is (without the dip). */
+    var onDip: (() -> Unit)? = null
+    var storyLevel: (() -> Float)? = null
+
+    /** How loud the music is now, 0..1, whichever player it comes from, without the dip. */
+    fun level() = maxOf(cur * master.coerceAtLeast(0f), storyLevel?.invoke() ?: 0f)
+
+    /** Goes down in about 0.3 s, comes back in about 1.5 s. Call it from the main thread, as often as you like. */
+    fun dip(on: Boolean) {
+        val goal = if (on) DIP else 1f
+        if (goal == dipTo) return
+        dipTo = goal; dipJob?.cancel()
+        dipJob = scope.launch {
+            while (abs(dip - goal) > 0.004f) { delay(16); dip += (goal - dip) * (if (on) 0.12f else 0.04f); apply(); onDip?.invoke() }
+            dip = goal; apply(); onDip?.invoke()
+        }
+    }
+    private const val DIP = 0.56f   // -5 dB
+
+    private fun apply() { val v = cur * master.coerceAtLeast(0f) * dip; runCatching { mp?.setVolume(v, v) } }
 
     /** The Music slider moved. */
     fun setMaster(ctx: Context, v: Float) { Prologue.setMusic(ctx, v); master = v; apply() }

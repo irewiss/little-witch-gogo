@@ -261,7 +261,8 @@ private class ProAudio(private val ctx: Context, private val scope: CoroutineSco
     /** Master volumes from the VN settings: the "music" key follows [musicK], everything else [soundK]. */
     var musicK = 1f
     var soundK = 1f
-    private fun k(key: String) = if (key == "music") musicK else soundK
+    private fun k(key: String) = if (key == "music") musicK * Music.dip else soundK
+    private val onDip: () -> Unit = { tracks["music"]?.let { apply(it) } }
     private val keyOf = HashMap<Track, String>()
 
     /** Re-applies the master volumes to everything playing (a settings slider moved). */
@@ -277,6 +278,7 @@ private class ProAudio(private val ctx: Context, private val scope: CoroutineSco
     }
 
     init {
+        Music.onDip = onDip; Music.storyLevel = { (tracks["music"]?.vol ?: 0f) * musicK }
         listOf(R.raw.pro_sfx_stairs, R.raw.pro_sfx_door, R.raw.pro_sfx_shutter, R.raw.pro_sfx_paper_grab,
             R.raw.pro_sfx_page, R.raw.pro_sfx_glass, R.raw.kds_ice, R.raw.kds_shatter, R.raw.kds_cast, R.raw.kds_clap, R.raw.kds_elem, R.raw.pro_sfx_glow_swell, R.raw.kds_beam_cast, R.raw.pro_sfx_breath, R.raw.pro_sfx_buzz_a, R.raw.pro_sfx_buzz_b, R.raw.pro_sfx_whoosh,
             R.raw.kds_teleport, R.raw.kds_land, R.raw.kds_mat, R.raw.kds_wing, R.raw.kds_scrape, R.raw.kds_roar, R.raw.kds_roof,
@@ -395,7 +397,7 @@ private class ProAudio(private val ctx: Context, private val scope: CoroutineSco
     fun pause() { paused = true; all.forEach { runCatching { if (it.isPlaying) it.pause() } }; pool.autoPause() }
     fun resume() { paused = false; tracks.values.forEach { t -> runCatching { t.mp.start() }; t.old?.let { o -> runCatching { o.start() } } }; pool.autoResume() }
 
-    fun release() { silence(); pool.release() }
+    fun release() { if (Music.onDip === onDip) { Music.onDip = null; Music.storyLevel = null }; silence(); pool.release() }
 }
 
 /** A stronger buzz than a UI haptic, for the eruption ([amp] 1..255). Needs the VIBRATE permission (no prompt). */
