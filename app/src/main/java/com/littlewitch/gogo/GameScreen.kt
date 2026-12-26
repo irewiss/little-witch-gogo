@@ -1656,7 +1656,10 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         // Nor while the place still has to be cleaned (2026-12-24, transitions review B4): on the first visit to the cave,
         // the To-Go List, menu, Map, Decorate and Pen lessons opened on top of the cleaning card, and Decorate even took
         // Gogo home in the middle of it. They wait until the place is clean.
-        if (guideVer >= 0 && tut >= Tutorial.DONE && free && !cleaning && !searching && !puzzleOn && !teleporting && !revealing && !casting && !restoring && !placing && !notifyAsk) {
+        // Nor while the town's last constellation waits (emulator, 2026-12-26: the game closed right before it came back with the
+        // Study lesson): it opens the next towns, and the goal and the bar already say so.
+        val linkWaits = townHere != null && Connection.ready(save, townHere)
+        if (guideVer >= 0 && tut >= Tutorial.DONE && free && !cleaning && !linkWaits && !searching && !puzzleOn && !teleporting && !revealing && !casting && !restoring && !placing && !notifyAsk) {
             val waitingWalk = Game.walkWaiting(ctx, save)
             val deskSlot2 = place.slots.firstOrNull { it.id == "desk" && save.placed(it.id) == "study_desk" }
             val deskHole = deskSlot2?.let { s ->

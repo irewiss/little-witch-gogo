@@ -132,36 +132,87 @@ until_() {
 }
 wait_() { local i; for i in $(seq 1 "$3"); do dump; if grep -q "$2" /tmp/ui.xml; then echo "SEEN '$2' at $i ($1)" >> $OUT/texts.txt; return 0; fi; sleep 1; done; echo "NOT SEEN '$2' ($1)" >> $OUT/texts.txt; return 1; }
 
-# ---- A: Kamon's last circle, the last constellation closed and the game killed, then drawn after a relaunch.
-A shell pm clear $PKG; prep; A logcat -c
-start 15; tapText "DEV" 330 42; sleep 2; shot a01-dev 1000
-tapText "one circle left" 200 305; sleep 8; calm a02; shot a02-place 1200; texts a02
-O=$(spot 4344 1448 2160 2160 1160); echo "CIRCLE at $O" >> $OUT/texts.txt; tap $O; sleep 4; shot a03-tapcircle 900; texts a03
-until_ a04 'text="Hint"' 8; sleep 1; shot a04-puzzle 900
+
+seenAll() { edit "
+for k in ['study','steps','list','quest','menu','map','craft','craft2','decorate','decorate2','desk','pen0','pen','stay','craftwhen','deskgo','deskgo2','deskplace','walk','scene']: rm('g_'+k); put('<boolean name=\"g_'+k+'\" value=\"true\" />')
+"; }
+jump() { A shell pm clear $PKG; prep; A logcat -c; start 15; tapText "DEV" 330 42; sleep 2; tapText "$1" 200 500; sleep 8; calm "$1"; }
+relaunch() { start 13; tap 709 730; sleep 7; calm relaunch; }
+mapshots() { local i; for i in $(seq 1 ${2:-22}); do shot $1-$(printf %02d $i) 700; sleep 0.4; done; }
+
+if [ "$PART" = A ]; then
+jump "one circle left"
+O=$(spot 4344 1448 2160 2160 1160); tap $O; sleep 4
+until_ a04 'text="Hint"' 8
 wait_ a05 "last circle\|last one" 30; shot a05-lastlink 900; texts a05
-for i in 1 2 3; do tap 500 820; sleep 1.3; done; dump; texts a06; shot a06-link 1000
-A shell input keyevent 4; sleep 3; shot a07-closed 1200; texts a07; keys a07; alive a07
-A shell am force-stop $PKG; sleep 1; start 13; tap 709 730; sleep 7; calm a08; shot a08-relaunch 1200; texts a08
-until_ a09 "Draw the last" 8; shot a09-chip 1200
+A shell am force-stop $PKG; sleep 1; relaunch; shot a08-relaunch 1200; texts a08
+for i in 1 2 3 4; do tap 500 560; sleep 1.5; done; shot a09-chip 1200; texts a09
 tapText "Draw the last" 120 900; sleep 3; shot a10-link 1000; texts a10
-for i in $(seq 1 26); do shot a11-$(printf %02d $i) 700; sleep 0.5; done; texts a12; shot a12-map 1200; keys a12; alive a12
-sleep 5; shot a13-map 1200; texts a13
+wait_ a11 "open!\|Which town" 1; mapshots a11 28; texts a12; shot a12-map 1200; keys a12; alive a12
+sleep 4; tap 500 900; sleep 2; shot a13-map 1200; texts a13; tap 500 900; sleep 2; shot a13-map2 1200; texts a13b
 tapText "Mouhtsue" 600 300; sleep 2; shot a14-card 1200; texts a14
 tapText "Teleport" 800 800; sleep 1; shot a15 900; sleep 9; shot a15-arrived 1200; texts a15; alive a15
 for i in 1 2 3 4; do tap 500 820; sleep 1.5; done; shot a16 1200; texts a16
-A logcat -d > /tmp/logA.txt
+fi
 
-# ---- B: an old save (before the bar): Kamon restored, 5000 walked energy, Fukuyamouh half done, and no bar key at all.
+if [ "$PART" = B ]; then
+jump "Kamon + Mouhtsue restored"; seenAll
 edit "
-for k in ['linkMig','linkSeen','pickNew','linked_[0-9]+','linkSky_[0-9]+','ash_[a-z0-9_]+','scenesOpen','points']: rm(k)
-import re as r
-put('<set name=\"scenesOpen\"><string>atelier</string><string>cave</string><string>observatory</string><string>tea_garden</string></set><long name=\"points\" value=\"5000\" />')
+for k in ['linkMig','linkSeen','pickNew','linked_[0-9]+','linkSky_[0-9]+','ash_[a-z0-9_]+','scenesOpen','points','circle_grand_library','clean_grand_library']: rm(k)
+put('<set name=\"scenesOpen\"><string>atelier</string><string>cave</string><string>observatory</string><string>tea_garden</string><string>unnamed_temple</string></set><long name=\"points\" value=\"5000\" /><boolean name=\"circle_unnamed_temple\" value=\"true\" /><boolean name=\"clean_unnamed_temple\" value=\"true\" />')
 "
-keys b00; start 13; tap 709 730; sleep 7; calm b01; shot b01 1200; texts b01; keys b01; alive b01
-for i in 1 2 3 4; do tap 500 820; sleep 1.5; done; shot b02 1200; texts b02
-tapText "=Menu" 968 185; sleep 2; shot b03-menu 900; texts b03; tapText "=Map" 860 300; sleep 8; shot b04-map 1200; texts b04; alive b04
-A logcat -d > /tmp/logB.txt
+keys b00; relaunch; shot b01 1200; texts b01; keys b01; alive b01
+tap 968 185; sleep 2; shot b03-menu 900; tapText "=Map" 860 300; sleep 8; shot b04-map 1200; texts b04; alive b04; mapshots b05 6
+tapText "Himouhji" 500 500; sleep 2; shot b06-card 1200; texts b06; A shell input keyevent 4; sleep 1
+tapText "Fukuyamouh" 500 500; sleep 2; shot b07-card 1200; texts b07
+fi
 
-finish
-for n in A B; do grep -iE "AndroidRuntime|FATAL|OutOfMemory|ANR in|IllegalState|IllegalArgument|IndexOutOf|NullPointer" /tmp/log$n.txt | cut -c1-240 | tail -200 > $OUT/log$n.txt; done
+# A point (dx dy, painting pixels from a small circle at $1 $2) on the zoomed view, in screen pixels.
+zp() { python3 -c "
+import sys
+cx,cy,ox,oy=map(float,sys.argv[1:5]); W,H=1672.0,941.0; sw,sh=$SW.0,$SH.0
+k=max(sw/W,sh/H); vw=sw/k; mp=max(W-vw,0.0); fx=858.0 if cy>650 else 836.0
+pan=min(max(fx-vw/2,0.0),mp); dx=-pan*k if mp>0 else (sw-W*k)/2; dy=(sh-H*k)/2
+z=1.6; x=dx+cx*k; y=dy+cy*k
+def cl(v,a,b): return max(a,min(b,v))
+tx=cl(sw*.5-x*z,min(sw-(dx+W*k)*z,-dx*z),-dx*z); ty=cl(sh*.62-y*z,min(sh-(dy+H*k)*z,-dy*z),-dy*z)
+print(int((x+ox*k)*z+tx),int((y+oy*k)*z+ty))" "$@"; }
+rub() { # $1 $2 circle
+  local r y a b; for r in 1 2 3; do for y in -56 -34 -12 10; do a=$(zp $1 $2 -115 $y); b=$(zp $1 $2 115 $y); A shell input swipe $a $b 350; A shell input swipe $b $a 350; done; done; }
+twist() {
+  local pts=""; for q in $(seq 0 40); do pts="$pts $(python3 -c "
+import math
+a=$q*2*math.pi/11
+print(round(math.cos(a)*62,1), round(-26+math.sin(a)*50,1))" | { read x y; zp $1 $2 $x $y; } | tr ' ' ',')"; done
+  A shell "f=1; for p in $pts; do x=\${p%,*}; y=\${p#*,}; if [ \$f = 1 ]; then input motionevent DOWN \$x \$y; f=0; else input motionevent MOVE \$x \$y; fi; done; input motionevent UP \$x \$y"; }
+
+if [ "$PART" = C ]; then
+jump "(forest)"; seenAll; relaunch
+shot c01-town 1200; texts c01; for i in 1 2 3; do tap 500 560; sleep 1.5; done; shot c02-lesson 1200; texts c02
+X=268; Y=628; A shell input tap $(spot 1672 941 836 $X $Y | { read a b; echo $((SW*a/1000)) $((SH*b/1000)); }); sleep 0.5; shot c03-in 900; sleep 2.5; shot c04-zoom 1200; texts c04; alive c04
+a=$(zp $X $Y -115 -50); b=$(zp $X $Y 115 -50); A shell input swipe $a $b 350; A shell input swipe $b $a 350; shot c05-rub 1000; rub $X $Y; sleep 1; shot c06-clear 1200; texts c06; keys c06
+twist $X $Y; shot c07-twist 1000; sleep 2; shot c08-pop 1200; texts c08; keys c08; alive c08
+A shell input tap $(zp $X $Y 0 0); sleep 2; shot c09-sky 1000; wait_ c10 "It works" 25; shot c10-works 1200; texts c10; keys c10
+for i in 1 2 3 4 5; do sleep 1; shot c11-$i 800; done; texts c11; sleep 3
+X=1404; A shell input tap $(spot 1672 941 836 $X $Y | { read a b; echo $((SW*a/1000)) $((SH*b/1000)); }); sleep 3; shot c12-over 1200; texts c12
+sh_() { python3 -c "
+import math
+i=$1; a=(i+.5)*math.pi/3; print(round(math.cos(a)*105*.98,1), round(math.sin(a)*26*1.05-(9+i*4.2),1))" | { read x y; zp $X $Y $x $y; }; }
+A shell input tap $(sh_ 0); sleep 0.6; A shell input tap $(sh_ 5); sleep 0.4; shot c13-wrong 1200; texts c13; sleep 1
+for i in 0 1 2 3 4 5; do A shell input tap $(sh_ $i); sleep 0.5; [ $i = 2 ] && shot c14-half 1000; done; sleep 0.6; shot c15-big 1200; texts c15; keys c15
+a=$(zp $X $Y 0 -38); b=$(zp $X $Y 6 -120); A shell input swipe $a $b 500; shot c16-pull 1000; A shell input swipe $a $b 500; A shell input swipe $a $b 500; sleep 2; shot c17-out 1200; texts c17; keys c17; alive c17
+A shell input tap $(zp $X $Y 0 0); sleep 2; shot c18-sky 900; wait_ c19 "last circle\|last one" 30; shot c19-last 1200; texts c19; keys c19
+for i in 1 2 3 4 5; do tap 500 820; sleep 1.5; done; shot c20-link 1000; texts c20
+sleep 6; mapshots c21 26; texts c22; shot c22-map 1200; keys c22; alive c22
+fi
+
+if [ "$PART" = D ]; then
+n=0; for w in "(temple, one circle)" "(blossom)" "(coast)" "(snow)"; do n=$((n+1)); jump "$w"; seenAll; relaunch; shot d$n-town 1200; texts d$n; for i in 1 2 3; do tap 500 560; sleep 1.3; done; shot d$n-lesson 900
+  if [ $n = 1 ]; then X=352; Y=690; else X=268; Y=628; fi
+  [ $n = 1 ] && A shell input tap $(spot 1672 941 858 $X $Y | { read a b; echo $((SW*a/1000)) $((SH*b/1000)); }) || A shell input tap $(spot 1672 941 836 $X $Y | { read a b; echo $((SW*a/1000)) $((SH*b/1000)); }); sleep 3; shot d$n-zoom 1200; texts d$n-zoom
+  a=$(zp $X $Y -115 -50); b=$(zp $X $Y 115 -50); A shell input swipe $a $b 350; A shell input swipe $b $a 350; shot d$n-rub 1000; rub $X $Y; sleep 1; shot d$n-clear 1200; A shell input keyevent 4; sleep 2; shot d$n-back 900; texts d$n-back; alive d$n; done
+fi
+
+A logcat -d > /tmp/log1.txt; finish
+grep -E "littlewitch|FATAL|OutOfMemory" /tmp/log1.txt | grep -iE "FATAL|Exception|ANR in|OutOfMemory|AndroidRuntime" | cut -c1-240 | tail -200 > $OUT/log1.txt
 exit 0
