@@ -1,10 +1,65 @@
 SCREEN 2400x1080
 Physical density: 420
 TAPTEXT 'DEV' at 792 45
-NOT FOUND 'Baku's letter'
+== devlist
+‹ @157,540
+› @2371,540
+Little Witch @1704,138
+DEV @792,40
+Developer menu @355,79
+A story part plays to its end, then the ash scene, then the game goes on as usual. @1342,78
+Close @2177,78
+Game @221,185
+Atelier (skip the story) @383,280
+Ash scene @1014,280
+Title screen @1766,280
+Kamon: one circle left, then the last constellation @528,401
+Kamon + Mouhtsue restored (new towns) @1264,401
+Same, with every town open on the map @1999,401
+Gogo's beam: Kamon's 3 places to clean again @528,522
+Lock the magic chest again @1155,522
+Small towns: the small circles beside the big one (one is buried, the other has red crystals all around) @1037,629
+Himouhji (temple, one circle) @439,724
+Hamouhmouhtsu (forest) @1141,724
+Kumouhmoto (blossom) @1867,724
+Mounhdai (coast) @341,845
+Mouhgata (snow) @1077,845
+3D tests (web pages, each with its own save) @547,952
+Creature pen, 3D test @371,1038
+FOUND 'Baku's letter' at 314 1035 after 6
 == l1
+‹ [144,442][196,639] 
+› [2333,442][2384,639] 
+[scrollable] [337,198][924,955]
+My little ladybug, / I know I don't say it nearly enough,  [337,198][924,955] 
+→ Swipe up to read the letter. [1679,837][2316,904] 
+DEV [761,25][824,65] 
 == l2
+‹ [144,442][196,639] 
+› [2333,442][2384,639] 
+[scrollable] [337,198][924,955]
+My little ladybug, / I know I don't say it nearly enough,  [337,198][924,955] 
+→ Swipe up to read the letter. [1679,837][2316,904] 
+DEV [761,25][824,65] 
 == l3
+‹ [144,442][196,639] 
+› [2333,442][2384,639] 
+[scrollable] [337,198][924,955]
+My little ladybug, / I know I don't say it nearly enough,  [337,198][924,955] 
+→ Swipe up to read the letter. [1679,837][2316,904] 
+DEV [761,25][824,65] 
 == l4
+‹ [144,442][196,639] 
+› [2333,442][2384,639] 
+[scrollable] [337,198][924,955]
+My little ladybug, / I know I don't say it nearly enough,  [337,198][924,955] 
+→ Swipe up to read the letter. [1679,837][2316,904] 
+DEV [761,25][824,65] 
 == l5
+‹ [144,442][196,639] 
+› [2333,442][2384,639] 
+[scrollable] [337,198][924,955]
+My little ladybug, / I know I don't say it nearly enough,  [337,198][924,955] 
+→ Swipe up to read the letter. [1679,837][2316,904] 
+DEV [761,25][824,65] 
 alive at end

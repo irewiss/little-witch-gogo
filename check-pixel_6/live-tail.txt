@@ -1,60 +1,60 @@
-12-26 16:42:23.292 W/SearchServiceCore( 1747): Abort, client detached.
-12-26 16:42:23.292 W/SearchServiceCore( 1747): Abort, client detached.
-12-26 16:42:23.292 W/SearchServiceCore( 1747): Abort, client detached.
-12-26 16:42:23.293 W/SearchServiceCore( 1747): Abort, client detached.
-12-26 16:42:23.293 W/SearchServiceCore( 1747): Abort, client detached.
-12-26 16:42:23.618 I/OpenGLRenderer( 3206): Davey! duration=1132ms; Flags=0, FrameTimelineVsyncId=23947, IntendedVsync=269058628890, Vsync=269575295536, InputEventId=0, HandleInputStart=269578740619, AnimationStart=269578742884, PerformTraversalsStart=26962592
-12-26 16:42:23.688 I/OpenGLRenderer( 3206): Davey! duration=1382ms; Flags=0, FrameTimelineVsyncId=23988, IntendedVsync=269591962202, Vsync=270441962168, InputEventId=0, HandleInputStart=270450641040, AnimationStart=270450644657, PerformTraversalsStart=27047619
-12-26 16:42:23.792 I/HeterodyneSyncScheduler( 6247): Scheduling Phenotype for a PhenotypeSyncImmediately(7, com.google.android.platform.runtime_native_boot) one off with window [1, 2] in seconds [CONTEXT service_id=51 ]
-12-26 16:42:23.793 E/bwfc    ( 6247): Phenotype API error. Event # edax@18947f21, EventCode: 5 [CONTEXT service_id=51 ]
-12-26 16:42:23.793 E/bwfc    ( 6247): bwdx: 29501: Stale snapshot for com.google.android.gms.magictether(change count changed - expected 1  but was 0)
-12-26 16:42:23.793 E/bwfc    ( 6247): 	at bwfg.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):16)
-12-26 16:42:23.793 E/bwfc    ( 6247): 	at bwff.g(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
-12-26 16:42:23.793 E/bwfc    ( 6247): 	at bwfc.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
-12-26 16:42:23.793 E/bwfc    ( 6247): 	at bwfc.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
-12-26 16:42:23.793 E/bwfc    ( 6247): 	at avsy.eo(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
-12-26 16:42:23.793 E/bwfc    ( 6247): 	at avtf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
-12-26 16:42:23.793 E/bwfc    ( 6247): 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
-12-26 16:42:23.793 E/bwfc    ( 6247): 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
-12-26 16:42:23.793 E/bwfc    ( 6247): 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
-12-26 16:42:23.793 E/bwfc    ( 6247): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
-12-26 16:42:23.793 E/bwfc    ( 6247): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
-12-26 16:42:23.793 E/bwfc    ( 6247): 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
-12-26 16:42:23.793 E/bwfc    ( 6247): 	at java.lang.Thread.run(Thread.java:1012)
-12-26 16:42:23.795 W/AsyncOperation( 6247): operation=CommitToConfigurationOperationCall, opStatusCode=29501 [CONTEXT service_id=51 ]
-12-26 16:42:23.795 W/AsyncOperation( 6247): OperationException[Status{statusCode=Stale snapshot for com.google.android.gms.magictether(change count changed - expected 1  but was 0), resolution=null}]
-12-26 16:42:23.795 W/AsyncOperation( 6247): 	at bwfc.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
-12-26 16:42:23.795 W/AsyncOperation( 6247): 	at bwfc.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
-12-26 16:42:23.795 W/AsyncOperation( 6247): 	at avsy.eo(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
-12-26 16:42:23.795 W/AsyncOperation( 6247): 	at avtf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
-12-26 16:42:23.795 W/AsyncOperation( 6247): 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
-12-26 16:42:23.795 W/AsyncOperation( 6247): 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
-12-26 16:42:23.795 W/AsyncOperation( 6247): 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
-12-26 16:42:23.795 W/AsyncOperation( 6247): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
-12-26 16:42:23.795 W/AsyncOperation( 6247): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
-12-26 16:42:23.795 W/AsyncOperation( 6247): 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
-12-26 16:42:23.795 W/AsyncOperation( 6247): 	at java.lang.Thread.run(Thread.java:1012)
-12-26 16:42:23.801 I/PTCommittedOperation( 6247): Receive new configuration for com.google.android.gms.auth_account
-12-26 16:42:23.855 W/JobScheduler(  521): Job didn't exist in JobStore: 8e11e72 #u0a132/-43 com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService
-12-26 16:42:23.856 I/BgTaskExecutorImpl( 1747): Starting EXCLUSIVE background task INTERNAL_PERIODIC_TASK_SYNC.
-12-26 16:42:23.885 W/SearchServiceCore( 1747): Abort, client detached.
-12-26 16:42:23.885 W/SearchServiceCore( 1747): Abort, client detached.
-12-26 16:42:23.886 W/TaskServiceHelper( 1747): Not enough time has passed between starts of two 192 periodic tasks.
-12-26 16:42:23.899 W/MobStoreFlagStore( 6247): Failed to commit due to stale snapshot for com.google.android.gms.magictether, triggering flag update. Experiments may be delayed til next app start.
-12-26 16:42:24.027 D/AudioFlinger(  397): mixer(0x78b289eb7930) throttle end: throttle time(30)
-12-26 16:42:24.130 W/earchbox:search( 1747): Long monitor contention with owner Blocking Thread #11 (2765) at void com.google.android.apps.gsa.j.d.d(com.google.android.apps.gsa.j.c)(PG:16) waiters=1 in void com.google.android.apps.gsa.j.d.d(com.google.android.
-12-26 16:42:24.141 W/earchbox:search( 1747): Long monitor contention with owner Blocking Thread #11 (2765) at void com.google.android.apps.gsa.j.d.d(com.google.android.apps.gsa.j.c)(PG:16) waiters=2 in void com.google.android.apps.gsa.j.d.d(com.google.android.
-12-26 16:42:24.155 I/PTCommittedOperation( 6247): Receive new configuration for com.google.android.gms.family
-12-26 16:42:24.171 I/PTCommittedOperation( 6247): Receive new configuration for com.google.android.gms.smart_profile
-12-26 16:42:24.199 W/JobScheduler(  521): Job didn't exist in JobStore: 81d7f7a #u0a132/-49 com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService
-12-26 16:42:24.207 I/OpenGLRenderer( 3206): Davey! duration=998ms; Flags=0, FrameTimelineVsyncId=24034, IntendedVsync=270475295500, Vsync=270925295482, InputEventId=0, HandleInputStart=270932835810, AnimationStart=270932839447, PerformTraversalsStart=270940171
-12-26 16:42:24.216 D/StatusBarIconController(  837): ignoring old pipeline callback because the new wifi icon is enabled
-12-26 16:42:24.238 I/SystemUpdate( 6287): [Installation,ReceiverIntentOperation] Received intent: Intent { act=com.google.android.gms.phenotype.com.google.android.gms.update.COMMITTED flg=0x10 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.GmsI
-12-26 16:42:24.291 I/PTCommittedOperation( 6247): Receive new configuration for com.google.android.location
-12-26 16:42:24.303 I/PTCommittedOperation( 6247): Receive new configuration for com.google.android.gms.notifications
-12-26 16:42:24.307 I/PTCommittedOperation( 6247): Receive new configuration for com.google.android.gms.tapandpay
-12-26 16:42:24.313 I/PTCommittedOperation( 6247): Receive new configuration for com.google.android.gms.places
-12-26 16:42:24.318 I/PTCommittedOperation( 6247): Receive new configuration for com.google.android.gms.nnapi.drivermanager
-12-26 16:42:24.323 I/PTCommittedOperation( 6247): Receive new configuration for com.google.android.gms.signin
-12-26 16:42:24.364 D/EGL_emulation( 3206): app_time_stats: avg=373.02ms min=201.51ms max=544.53ms count=2
-12-26 16:42:24.369 I/Choreographer( 3206): Skipped 32 frames!  The application may be doing too much work on its main thread.
+12-26 16:53:12.873 W/A       ( 1605): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 16:53:12.873 W/A       ( 1605): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 16:53:12.873 W/A       ( 1605): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 16:53:12.873 I/A       ( 1605): onOpaVisibilityChanged: false
+12-26 16:53:12.873 W/A       ( 1605): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 16:53:12.873 W/A       ( 1605): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 16:53:12.873 W/A       ( 1605): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 16:53:12.873 W/A       ( 1605): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 16:53:12.873 W/A       ( 1605): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 16:53:12.873 W/A       ( 1605): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 16:53:12.874 I/A       ( 1605): Setting session to type: NO_SESSION
+12-26 16:53:12.874 W/A       ( 1605): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 16:53:12.874 W/A       ( 1605): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 16:53:12.874 W/A       ( 1605): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 16:53:12.879 W/A       ( 1605): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 16:53:12.879 W/A       ( 1605): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 16:53:12.879 W/A       ( 1605): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 16:53:12.879 W/A       ( 1605): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 16:53:12.879 W/A       ( 1605): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 16:53:12.879 I/A       ( 1605): setNavBarVisible: GestureNavBarVisible{navbarVisible=true}
+12-26 16:53:12.880 W/A       ( 1605): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 16:53:12.880 W/A       ( 1605): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 16:53:12.880 W/A       ( 1605): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 16:53:12.880 W/A       ( 1605): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 16:53:12.880 W/A       ( 1605): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 16:53:12.880 W/A       ( 1605): Disposing empty manager. Did you forgot to subscribe observables?
+12-26 16:53:12.880 I/A       ( 1605): onDisabled. Registered: false
+12-26 16:53:12.881 I/A       ( 1605): State changed: IDLE => IDLE by NGA_STATE_CHANGED and N/A with Optional.empty
+12-26 16:53:12.881 I/A       ( 1605): Recognizer choice: (recognizer_type: 1, recognizer_mode: 1, choice_reason: 4)
+12-26 16:53:12.882 I/A       ( 1605): onActiveStateChangeEvent: IDLE => IDLE
+12-26 16:53:12.885 I/A       ( 1605): #onActiveStateChangeEvent, newState: IDLE, previousState: IDLE.
+12-26 16:53:12.899 I/A       ( 1605): Initialize
+12-26 16:53:12.903 I/A       ( 1605): stopListening(NGA_PAUSED_UNKNOWN_REASON, NGA_CREATE), idleOverride=NOT_LISTENING
+12-26 16:53:12.906 I/NgaEntryPointEventSendr( 1605): setupConnection
+12-26 16:53:12.912 I/NgaEntryPointEventSendr( 1605): State changed: Disconnected => Connecting
+12-26 16:53:12.914 I/A       ( 1605): Successfully initialized all components
+12-26 16:53:12.918 I/A       ( 1712): Creating pss binder().
+12-26 16:53:12.920 I/NgaEntryPointEventSendr( 1605): onServiceConnected
+12-26 16:53:12.920 I/A       ( 1712): Calling beginBinderSession().
+12-26 16:53:12.920 I/A       ( 1712): beginBinderSession(): calling binder
+12-26 16:53:12.920 I/NgaEntryPointEventSendr( 1605): State changed: Connecting => Ready
+12-26 16:53:12.924 W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-26 16:53:12.930 I/NgaEntryPointEventSendr( 1605): State changed: Ready => Disconnected (onOpaDisconnected)
+12-26 16:53:12.930 W/A       ( 1712): UiCallbackStub-onGenericEvent[ServiceEvent = 60] task was not run. Callback from Service received after client was disposed.
+12-26 16:53:12.932 W/SearchServiceCore( 1712): Abort, client detached.
+12-26 16:53:12.935 I/A       ( 1605): on opa visibility changed false
+12-26 16:53:12.935 I/A       ( 1605): on opa visibility changed false
+12-26 16:53:12.949 I/NetworkScheduler.Stats( 5651): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 216 [CONTEXT service_id=218 ]
+12-26 16:53:12.950 I/NetworkScheduler.Stats( 5651): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 7 uptime_millis: 7 exec_start_elapsed_seconds: 216 [CONTEXT service_id=218 ]
+12-26 16:53:12.951 D/AudioFlinger(  398): mixer(0x7cef33b37930) throttle end: throttle time(11)
+12-26 16:53:13.000 I/PBSessionCacheImpl( 1712): Deleted sessionId[7531253930815758] from persistence.
+12-26 16:53:13.018 D/AudioFlinger(  398): mixer(0x7cef33b37930) throttle end: throttle time(21)
+12-26 16:53:13.044 I/hbox:interactor( 1605): Background concurrent copying GC freed 91447(3257KB) AllocSpace objects, 12(832KB) LOS objects, 49% free, 7448KB/14MB, paused 23us,9us total 169.899ms
+12-26 16:53:13.079 D/AudioFlinger(  398): mixer(0x7cef33b37930) throttle end: throttle time(11)
+12-26 16:53:13.135 D/AudioFlinger(  398): mixer(0x7cef33b37930) throttle end: throttle time(26)
+12-26 16:53:13.246 D/AudioFlinger(  398): mixer(0x7cef33b37930) throttle end: throttle time(19)
+12-26 16:53:13.390 I/ittlewitch.gogo( 3246): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 16:53:13.416 D/EGL_emulation( 3246): app_time_stats: avg=47.20ms min=29.02ms max=146.29ms count=8
+12-26 16:53:13.492 D/BufferPoolAccessor2.0(  467): bufferpool2 0x715f9c7deff8 : 9(294912 size) total buffers - 5(163840 size) used buffers - 2683/2692 (recycle/alloc) - 11/5370 (fetch/transfer)
+12-26 16:53:13.493 D/BufferPoolAccessor2.0(  474): bufferpool2 0x76c499aa70b8 : 4(131072 size) total buffers - 1(32768 size) used buffers - 2680/2684 (recycle/alloc) - 4/2676 (fetch/transfer)
