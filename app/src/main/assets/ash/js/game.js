@@ -136,7 +136,8 @@ const G = {
     if (wheel) u = .4 + .6 * (this.wheelT || 0);
     else if (this.pull) { const o = this.pull.o, all = o.all || 1; u = .55 + .45 * ((all - (o.roots || 0)) + (o.hold || 0) / (o.s ? .5 : .22)) / all; }
     else if (live && this.tip) for (const k of this.K) if (k.state === 'in' && !k.seen && Math.hypot(k.x - this.tip.x, k.y - this.tip.y) < 260) u = Math.max(u, clamp(k.rev / .62));
-    u = clamp(u); this.urg = u > this.urg ? u : lerp(this.urg, u, Math.min(1, dt * 3)); Snd.beam(live ? 1 : 0);
+    u = clamp(u); this.urg = u > this.urg ? u : lerp(this.urg, u, Math.min(1, dt * 3)); Snd.beam(live ? 1 : 0); Snd.press(live ? 1 : 0, this.ray ? this.contact || 0 : 0, this.urg);
+    const tw = !this.busy && this.pull?.o.twist && this.pull; Snd.grind(!tw ? 0 : tw.still ? (tw.v > .5 ? .06 : 0) : clamp(Math.abs(tw.w || 0) / 9, .08, 1), tw ? (tw.o.all - tw.o.roots) / tw.o.all : 0);
     if (!live) { this.wobPh = 0; Snd.wob(1); return; }
     const rate = 2 + 8 * Math.pow(this.urg, 1.5), depth = .15 + .55 * this.urg, before = this.wobPh || 0; this.wobPh = before + rate * dt;
     Snd.wob(1 - depth * (.5 + .5 * Math.sin(this.wobPh * TAU)) + .25 * this.urg);
@@ -152,7 +153,7 @@ const G = {
   drawRests() { const p = .5 + .5 * Math.sin(this.rt * 3.2); for (let i = 1; i < Zones.length; i++) { const R = Zones[i].rest; if (R) for (const q of R) if (Ash.at(q.x, q.y) > 0) E.glow(q.x, q.y, 34 + 10 * p, C.gold, .16 + .16 * p); } },
   full() { Snd.chord([12, 14, 17], .1, .05); Snd.file('c_charge', .35); buzz([15, 30, 15]); E.wave2(this.g.x, this.g.y, 160, .5, .35); this.burst(this.g.x, this.g.y - 40, 18, [C.green, C.gold], 260, 8); if (this.bursts < 2) this.prompt('The ring at her feet is <b>full of light</b>!<i>Tap the ash once to throw a <b>light burst</b>.</i>'); },
   async throwBurst(w) {
-    this.charge = 0; this.bursts++; if (this.bursts <= 2) this.prompt(''); const g = this.g; this.pose('cast', 3); const e = this.hand(); this.lock = .5; Snd.whoosh(.3, .3); Snd.file('c_cast', .22); e.y -= 60; this.comet = { x: e.x, y: e.y }; const m = { x: (e.x + w.x) / 2, y: Math.min(e.y, w.y) - 130 };
+    this.charge = 0; this.bursts++; if (this.bursts <= 2) this.prompt(''); const g = this.g; this.pose('cast', 3); const e = this.hand(); this.lock = .5; Snd.whoosh(.3, .3); Snd.file('press_short', .16, .9); Snd.file('c_cast', .22); e.y -= 60; this.comet = { x: e.x, y: e.y }; const m = { x: (e.x + w.x) / 2, y: Math.min(e.y, w.y) - 130 };
     await this.tween(.26, t => { const u = 1 - t; this.comet = { x: u * u * e.x + 2 * u * t * m.x + t * t * w.x, y: u * u * e.y + 2 * u * t * m.y + t * t * w.y }; this.burst(this.comet.x, this.comet.y, 3, [C.green, C.gold], 90, 8); }); this.comet = null; const R = this.level > 2 ? 520 : 380;
     this.stop(.085); this.flash(.2, [.8, 1, .9]); Snd.boom(.7); Snd.file('c_elem', .25); Snd.chord([5, 10, 12, 14, 17], .15, .035); buzz([35, 20, 90]); this.shake(38); E.wave2(w.x, w.y, R * 1.7, .75, 1.1); this.lamps.push({ x: w.x, y: w.y, r: R * 2, i: .4, c: C.green, fade: .5 }); this.flakes(w.x, w.y, 46, 760); this.dust(w.x, w.y, 9, 520, 70); this.burst(w.x, w.y, 44, [C.green, C.gold, C.gold], 1100, 8, { a: .6 }); E.cam.h *= .975;
     for (const k of this.K) if (k.armor > k.crack && Math.hypot(k.x - w.x, (k.y - 60 - w.y)) < R * .95 && k.rev > .3) { k.crack++; k.wob = 1; Snd.glass(.6); Snd.file('c_ice', .3); this.shards(k.x, k.y - 80, 26, 620); if (k.crack >= k.armor) { Snd.chord([7, 12, 14], .2); } }
@@ -168,14 +169,14 @@ const G = {
     if (v > 1.95) { for (let i = 0; i < 18; i++) this.p({ x: lerp(kx, w.x, i / 17), y: lerp(ky, w.y, i / 17), vx: rnd(-180, 180), vy: rnd(-220, 60), g: 420, life: rnd(.3, .7), r: 7, c: pick([C.red, C.gold]) }); Snd.snap(.6); Snd.fizzle(.2); buzz(25); this.shake(8); o.dx = o.dy = 0; o.wob = 1; this.pull = null; this.finger = null; Snd.tension(0); this.pose('trip', 1); this.sput = .5; this.bark('Too hard! It broke.', 2); return; }
     q.t += dt; if (v > .74) { o.hold += dt; if (o.hold > (big ? .5 : .22)) this.snapRoot(o, w); } else o.hold = Math.max(0, o.hold - dt);
   },
-  snapRoot(o, w) { const big = !!o.s; o.hold = 0; o.roots--; const n = o.all - o.roots; Snd.snap(.4); Snd.pluck(6 + n * 2, .34); if (big) { Snd.thump(.5); Snd.file('c_ice', .2, rnd(.94, 1.08)); } this.stop(.05); this.shake(12); buzz(22); this.dust(o.x, o.y, 9, 200); this.shardsIf(big, o); o.wob = 1; if (o.roots <= 0) this.pop(o, w); },
+  snapRoot(o, w) { const big = !!o.s; o.hold = 0; o.roots--; const n = o.all - o.roots; Snd.snap(.4); Snd.pluck(6 + n * 2, .34); if (big) { Snd.thump(.5); Snd.file('c_ice', .2, rnd(.94, 1.08)); } this.stop(.05); this.shake(12); buzz(22); this.dust(o.x, o.y, 9, 200); this.shardsIf(big, o); o.wob = 1; if (o.twist) Snd.file('stone_short', .7, .85 + n * .1); if (o.roots <= 0) this.pop(o, w); },
   // THE CRYSTAL THAT TURNS (second review, 2026-12-26; twist in village.js): the same gold circle, but the finger goes round it and
-  // the crystal unscrews, with a click every 30 degrees. Either direction works, letting go keeps what is done, and a finger that
+  // the crystal unscrews, with a tick in the hand every 30 degrees and stone sliding on stone. Either direction works, letting go keeps what is done, and a finger that
   // only stays on the circle still gets there, slowly.
   turn(dt) {
     const q = this.pull, o = q.o, w = this.world(), cx = o.x, cy = o.y - o.s * .5, v = q.v = Math.hypot(w.x - cx, w.y - cy) / (this.goldR(o) / .74), a = Math.atan2(w.y - cy, w.x - cx); q.t += dt;
     const d = q.a === undefined || v < .3 ? 0 : Math.atan2(Math.sin(a - q.a), Math.cos(a - q.a)); q.a = a; if (dt > 0) q.w = lerp(q.w || 0, d / dt, .3); const sp = Math.min(Math.abs(q.w || 0), 13), on = sp > .7; if (on) q.dir = Math.sign(q.w); q.still = on ? 0 : (q.still || 0) + dt; if (on && q.t > .5) this.turned = 1;
-    o.hold += on ? sp * dt / (TAU * .8) * .5 : v > .5 ? dt * .07 : 0; o.ang = (o.ang || 0) + (on ? q.w * dt : 0); q.click = (q.click || 0) + (on ? sp * dt : 0); if (q.click > TAU / 12) { q.click %= TAU / 12; Snd.nz('bandpass', 1500 + 260 * (o.all - o.roots), 900, 5, .16, .001, .035, .15); buzz(9); if (Math.random() < .5) this.dust(o.x + rnd(-50, 50), o.y, 1, 70, 30); }
+    o.hold += on ? sp * dt / (TAU * .8) * .5 : v > .5 ? dt * .07 : 0; o.ang = (o.ang || 0) + (on ? q.w * dt : 0); q.click = (q.click || 0) + (on ? sp * dt : 0); if (q.click > TAU / 12) { q.click %= TAU / 12; buzz(9); if (Math.random() < .5) this.dust(o.x + rnd(-50, 50), o.y, 1, 70, 30); }
     const up = (o.all - o.roots + o.hold / .5) / o.all; o.dx = Math.cos(o.ang) * 7; o.dy = Math.sin(o.ang) * 3 - up * 34; this.shake(on ? 2.5 : 0);
     if (q.still > 1.2 || !this.turned) this.say('This crystal is <b>screwed</b> into the ground!<i>Draw circles around it to <b>unscrew</b> it.</i>'); if (o.hold > .5) this.snapRoot(o, w);
   },

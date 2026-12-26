@@ -9,8 +9,11 @@ const LUFS = {
   pro_sfx_flap: -28.8, pro_sfx_stairs: -25.3, pro_sfx_breath: -40, pro_sfx_hiss: -16.6, pro_sfx_shutter: -30.7, pro_sfx_door: -16, pro_sfx_glass: -10.6,
   pro_sfx_eruption: -14.9, pro_sfx_paper_grab: -28, pro_sfx_glow_swell: -22.3, pro_sfx_glow_tap: -25.2, beam_bowl_c: -39.6,
   pro_amb_fire: -30, music_witch_lullaby: -14.9, kds_mus_battle: -13.5, amb_sky: -26.8, wind: -18.6,
+  crowd_loop: -14.4, crowd_cheer: -10.8, // Raphael's stadium recording (2026-12-26), its first 21 s
 };
-const LOOPS = ['music_witch_lullaby', 'kds_mus_battle', 'amb_sky', 'wind', 'kds_charge_loop', 'pro_amb_fire'];
+const LOOPS = ['music_witch_lullaby', 'kds_mus_battle', 'amb_sky', 'wind', 'kds_charge_loop', 'pro_amb_fire', 'crowd_loop'];
+// The .mp3 of this loop carries .25 s of itself at both ends, so the silence an mp3 adds is never heard (the app's .ogg is exact).
+const PAD = { crowd_loop: 18.9 };
 export const FILES = Object.keys(LUFS);
 // Inside the app (index.html?app) the page reads the game's own sound files: .ogg from the APK, served under the same names.
 const APP = /[?&]app\b/.test(location.search), MP3_IN_APP = ['beam_bowl_c', 'wind'];
@@ -43,8 +46,8 @@ export const AU = {
   },
   loop(k, v) {
     const b = this.buf[k]; if (!b) return;
-    const s = this.ctx.createBufferSource(), g = this.ctx.createGain(); s.buffer = b; s.loop = true; g.gain.value = v * norm(k);
-    s.connect(g); g.connect(this.out); s.start(); this.loops[k] = { g, s };
+    const s = this.ctx.createBufferSource(), g = this.ctx.createGain(); s.buffer = b; s.loop = true; g.gain.value = v * norm(k); if (PAD[k] && !APP) { s.loopStart = .25; s.loopEnd = .25 + PAD[k]; }
+    s.connect(g); g.connect(this.out); s.start(0, PAD[k] && !APP ? .25 : 0); this.loops[k] = { g, s };
   },
   vol(k, v, tc = .6) { this.want[k] = v; const l = this.loops[k]; if (l && this.ctx) l.g.gain.setTargetAtTime(v * norm(k), this.ctx.currentTime, tc); },
   // restart a loop from its beginning (the battle song starts from bar one at every bell)
@@ -79,6 +82,8 @@ export const AU = {
   thud(v = .35) { this.play('pro_sfx_shutter', v * 1.6, .9 + Math.random() * .25, 0, .07, 0, .5); },
   whoosh(v = .4) { this.play('sfx_whoosh', v, .9 + Math.random() * .3, 0, .08); },
   clap(n = 3) { for (let i = 0; i < n; i++) this.play('kds_clap', .16 + Math.random() * .12, .85 + Math.random() * .35, Math.random() * .6, 0); },
+  // the stadium roars: its swell, from just before the peak, faded in so it never starts hard
+  cheer(v = .3) { const h = this.play('crowd_cheer', 0, 1, 0, 2.5, .7); if (h) { const t = this.ctx.currentTime; h.g.gain.setValueAtTime(0, t); h.g.gain.linearRampToValueAtTime(v * norm('crowd_cheer'), t + .22); } },
   crunch() { this.play('pro_sfx_paper_grab', .5, 1.2 + Math.random() * .3, 0, .09, 0, .5); },
 };
 // The app's WebView has no navigator.vibrate: it lends a small bridge instead.

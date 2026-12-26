@@ -403,12 +403,18 @@ private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, st
         if (!solved && hint == null && !hintUndo) askHint()
     }
 
+    val stone = remember { StoneLine(ctx) }   // stone under the finger while it draws a line
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { stone.stop() } }
     LaunchedEffect(Unit) {
         var last = 0L
+        var was: Offset? = null
         val alignPx = 16f * density
         while (true) withFrameMillis {
             if (last == 0L) { last = it; lastAct = it; openedAt = it }
             val dt = (it - last) / 1000f; last = it; now = it
+            val f = if (dragging && !turning && cur >= 0 && !solved) finger else null
+            val f0 = was; was = f
+            stone.step(dt, if (f != null && f0 != null && dt > 0f) (f - f0).getDistance() / density / dt else 0f)
             camT += dt * (if (dragging) 0.25f else 1f)
             camZ += dt * (0.35f + 0.3f * progress - 9f * pullBack.value)   // the starfield speeds up as stars light
             if (!turning && !solved && dt > 0f) {

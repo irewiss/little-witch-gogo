@@ -21,7 +21,9 @@ object Sfx {
             // The first two were played but never loaded, so they were silent until 2026-12-25.
             R.raw.kds_cloth, R.raw.kds_crackle, R.raw.kds_ice, R.raw.kds_shatter, R.raw.kds_dissipate,
             // A patch of a Kamon place is clean (GogoBeam): his glow tap from the prologue as a rising chime, and the ash scene's sparkle.
-            R.raw.pro_sfx_glow_tap, R.raw.kds_shield_cast)
+            R.raw.pro_sfx_glow_tap, R.raw.kds_shield_cast,
+            // Raphael's sliding stone (2026-12-26): a half turn of a buried crystal (SmallCircle), and the loop of StoneLine.
+            R.raw.stone_short, R.raw.stone_loop)
             .forEach { ids[it] = p.load(ctx.applicationContext, it, 1) }
         pool = p
     }
@@ -30,6 +32,50 @@ object Sfx {
     fun play(res: Int, volume: Float = 0.7f, rate: Float = 1f) {
         val id = ids[res] ?: return
         pool?.play(id, volume, volume, 1, 0, rate.coerceIn(0.5f, 2f))
+    }
+
+    /** Starts a seamless loop almost silent and returns its stream (0: not loaded). It outranks the short sounds, so they never cut it. */
+    fun loop(res: Int): Int = (ids[res]?.let { pool?.play(it, 0.01f, 0.01f, 2, -1, 1f) } ?: 0).also { looping = it }
+    private var looping = 0
+    fun loopSet(stream: Int, volume: Float, rate: Float) {
+        if (stream == 0) return
+        pool?.setVolume(stream, volume, volume); pool?.setRate(stream, rate.coerceIn(0.5f, 2f))
+    }
+    fun loopStop(stream: Int) { if (stream != 0) pool?.stop(stream) }
+    /** The app goes to the background: nothing may keep playing there. */
+    fun hush() = loopStop(looping)
+}
+
+/**
+ * Stone sliding very quietly while the player draws a line between two stars, as if the constellation were drawn on stone
+ * (Raphael's "maybe", 2026-12-26). The faster the finger, the louder; a still finger is silent. Switch: DEV menu, "Star puzzles".
+ */
+class StoneLine(ctx: Context) {
+    private val on = on(ctx)
+    private var stream = 0
+    private var vol = 0f
+    private var idle = 0f
+
+    /** Every frame. [speed]: the finger's, in dp a second, or 0 when it draws no line. */
+    fun step(dt: Float, speed: Float) {
+        if (!on || dt <= 0f) return
+        val k = (speed / FAST_DP).coerceIn(0f, 1f)
+        val to = if (speed < 12f) 0f else VOLUME * (0.35f + 0.65f * k)
+        vol += (to - vol) * (1f - kotlin.math.exp(-dt / (if (to > vol) 0.06f else 0.14f)))
+        if (to > 0f) { idle = 0f; if (stream == 0) stream = Sfx.loop(R.raw.stone_loop) } else idle += dt
+        if (stream == 0) return
+        if (idle > 1f) stop() else Sfx.loopSet(stream, vol, 0.9f + 0.2f * k)
+    }
+
+    fun stop() { Sfx.loopStop(stream); stream = 0; vol = 0f }
+
+    companion object {
+        /** The loudest it gets, and the finger speed that gets there. */
+        const val VOLUME = 0.12f
+        const val FAST_DP = 700f
+        private fun prefs(ctx: Context) = ctx.applicationContext.getSharedPreferences("gogo_dev", Context.MODE_PRIVATE)
+        fun on(ctx: Context) = prefs(ctx).getBoolean("stoneLine", true)
+        fun set(ctx: Context, v: Boolean) = prefs(ctx).edit().putBoolean("stoneLine", v).apply()
     }
 }
 
