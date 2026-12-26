@@ -38,8 +38,8 @@ object Tutorial {
         // After Gogo's evening lines at the Atelier (tutorial_bridge in gogo.txt, 2026-12-24): the circle has drifted, and here
         // is how to fix it. Drifting Ley Lines (Raphael, 2026-12-26): the constellation is the one closest to the line now.
         RUNES -> listOf(
-            "I can feel which **constellation** is closest to the **Ley Line** right now.",
-            "When we draw it, the **magic circle** works again and the **Atelier** is restored!",
+            "I can feel which **constellation** the **Ley Line** is following.",
+            "If we draw it, the **magic circle** will work again, and the **Atelier** will be restored!",
             "→ Tap the glowing circle.",
         )
         STUDY2 -> listOf(

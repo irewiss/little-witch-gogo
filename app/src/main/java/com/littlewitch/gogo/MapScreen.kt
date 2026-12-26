@@ -502,7 +502,7 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
             // the end of the game). The wall only shows once every open town is restored.
             // B6 (review 2026-12-24): before Walk and Study unlock nothing fills the energy bar, and the corner said to use
             // them while Gogo's notice gave the real rule. Then the corner gives that same rule.
-            if (!save.studyOpen && !save.walkOpen) Text(rich("**Ley Lines**\nFix every circle of a town to reach the towns around it.", HudCream),
+            if (!save.studyOpen && !save.walkOpen) Text(rich("**Ley Lines**\nFix every circle in a town to reach the towns around it.", HudCream),
                 fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
             else if (next == null && World.townsWaiting(save)) Text(rich("**New towns are open!**\nFix their circles to reach more towns.", HudCream),
                 fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
@@ -569,8 +569,8 @@ private fun LocationCard(save: Save, l: Loc, open: Boolean, here: Place, onTelep
         if (!open) {
             // Which restored town would open it: its neighbours (2026-12-24: restoring a town opens the lines around it).
             val by = World.neighbours(l).map { "**${it.name}**" }
-            val lines = if (l.reachAt == World.FAR || by.isNotEmpty()) "Still in the fog. I can follow the **Ley Line** there once every **magic circle** of " +
-                (if (by.size == 1) by[0] else by.dropLast(1).joinToString(", ") + " or " + by.last()) + " works again."
+            val lines = if (l.reachAt == World.FAR || by.isNotEmpty()) "Still in the fog. To get there, fix every **magic circle** in " +
+                (if (by.size == 1) by[0] else by.dropLast(1).joinToString(", ") + " or " + by.last()) + "."
                 else "Still in the fog. Your **Ley energy** brings us closer to it. **Walk** and **Study** to fill it!"
             Text(rich(lines), fontSize = 15.sp)
             return@ScrollBody

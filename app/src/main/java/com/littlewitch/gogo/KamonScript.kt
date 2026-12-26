@@ -117,7 +117,7 @@ object KamonScript {
         g("And his notes are at my parents' house. Near Kamon.", "gogo_30"),
         g("That's half a day on foot, and I can barely stand after casting that spell.", "gogo_23"),
         // Drifting Ley Lines (2026-12-26): why they don't leave from the circle they have just fixed.
-        g("And this circle is still too weak to carry both of us.", "gogo_30"),
+        g("And I don't think this circle can carry both of us yet.", "gogo_30"),
         g("But there's another one, down in the cave. If we fix that one too, we can just teleport there!", "gogo_11"),
         PStep.Choice("worst", listOf("Didn't you say you were bad at teleportation?", "Is that safe?")),
         PStep.If("worst", 0, g("I said I was bad at the classes.", "gogo_13")),
@@ -153,16 +153,16 @@ object KamonScript {
         PStep.Look(Cam(0.52f, 0.6f, 1f), 6000),
         PStep.Wait(2600),
         // One idea per box (Raphael, 2026-12-23): how a circle is fixed, her usual job, her tiredness, the ask, where the Ley Line is, the constellation.
-        g("All right. To fix a circle, one of us has to draw, and one of us has to give it magic."),
+        g("All right. So, one of us has to draw, and one of us has to give it magic."),
         g("I usually do both by myself."),
         // Never two Gogos (Raphael): her tired line is told over the circle, away from her painted face.
         PStep.Look(Cam(0.82f, 0.6f, 1.8f), 2500),
         g("But I'm so tired today... I don't think I can."),
         g("I'll take care of the magic. Could you do the drawing?"),
         // Drifting Ley Lines (Raphael, 2026-12-26): no circle owns a constellation. A mage feels where its Ley Line is now, and
-        // the constellation closest to it is the one to draw.
-        g("Let me feel where its Ley Line went..."),
-        g("There! The closest constellation is the Little Bear. He's my favourite!"),
+        // the constellation closest to it is the one to draw. She simply says that the line is "following" it.
+        g("Wait, let me find the Ley Line..."),
+        g("There! It's following the Little Bear today. He's my favourite!"),
         PStep.Stars("cave", "Tap the circle to draw the Little Bear", 0.683f, 0.63f),
         PStep.Loop("hum", R.raw.kds_hum, 0.5f, 900),
         PStep.Reel(2200, listOf(

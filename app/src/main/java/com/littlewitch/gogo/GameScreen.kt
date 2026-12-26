@@ -1768,7 +1768,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                         notice = listOfNotNull(
                             if (waiting.isEmpty()) null else if (waiting.size == 1) "$names is open!" else "$names are open!",
                             "Each town has **magic circles** to fix with **constellations**.",
-                            "When every circle of a town works again, I can follow the **Ley Line** to the next towns.",
+                            "Once every circle in a town works, I can follow the **Ley Line** to the next towns.",
                             "Which town first? Tap one on the map.",
                         ); noticeOnMap = true
                     } else if (!save.p.getBoolean("mapHelp", false)) {
@@ -1776,7 +1776,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                         // The line grows by restoring every place of a town; Study and walks only speed it up (2026-12-22).
                         notice = listOfNotNull(
                             "Every town has **magic circles** to fix with **constellations**.",
-                            "When every circle of a town works again, I can follow the **Ley Line** to the towns around it!",
+                            "Once every circle in a town works, I can follow the **Ley Line** to the towns around it!",
                             if (World.leyMatters(save)) "Your **walks** and my **Study** can open the first towns sooner." else null,
                         ); noticeOnMap = true
                     } else if (save.tutorial >= Tutorial.DONE && stayId == null && !save.p.getBoolean("locHelp", false)) {

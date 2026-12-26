@@ -54,10 +54,10 @@ Home at last! Mind the bucket. The roof leaks.
 - Only if you can fly. I tried. Twice.
 (thinking)
 Oh no. The magic circle... It stopped working again.
-And we only fixed it yesterday! It must be the fight. That much magic pushes everything out of place.
+We just fixed it yesterday! I guess the dragon fight didn't help...
 # The Atelier's circle is the Summer Triangle both times, in the prologue and here.
 (happy)
-So we fix it again. Let me feel for the Ley Line... The Summer Triangle is still the closest!
+Okay, let's do it again. Good news, the Ley Line is still following the Summer Triangle!
 
 === tutorial_circle
 # Written by Claude (2026-12-24). Plays once the dust has blown away (the player has just watched the Atelier come back).
@@ -97,9 +97,9 @@ I'm calling her Pouic. She lives here now, and she'll come with me when we walk 
 === tutorial_end
 # Written by Claude (2026-12-24). Right after tutorial_circle; then the window "Go to the Glowing Cave now?".
 (thinking)
-This circle has a twin, in the Glowing Cave. I bet the fight moved that one too.
+If this one stopped working, the one in the Glowing Cave probably did too.
 (happy)
-Let's go and fix it. Then the Observatory and the Tea Garden, until every circle around Kamon works again.
+Let's go and check! And then the Observatory, and the Tea Garden... We'll fix every circle around Kamon!
 
 # ---------- CHECK-INS ----------
 # Written by Claude (2026-12-24), change anything. One block is picked at random each time.
@@ -275,15 +275,15 @@ That's tonight's sky. Tomorrow there will be another one.
 # Written by Claude (2026-12-25), change anything.
 === welcome_where_kamon
 (thinking)
-Last time, we were fixing Kamon's magic circles. {n} of {m} work again.
+Last time, we were fixing Kamon's magic circles. {n} of {m} are working again.
 
 === welcome_where_town
 (thinking)
-Last time, we were fixing the magic circles of {town}.
+Last time, we were fixing the magic circles in {town}.
 
 === welcome_where_pick
 (thinking)
-Last time, we fixed every circle of a town. Let's pick the next town on the map.
+Last time, we finished a whole town! Let's pick the next one on the map.
 
 # A new critter came to the Critter Pen. {critter} is its name.
 # Written by Claude (2026-12-24), change anything. One block is picked at random each time.
