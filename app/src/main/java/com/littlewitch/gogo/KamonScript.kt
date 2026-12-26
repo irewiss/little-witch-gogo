@@ -218,8 +218,8 @@ object KamonScript {
         // The same card as "Kamon, morning" in her dream, and the dream's first line: "It's just another day in Kamon."
         PStep.Card("Kamon, today"),
         n("It's the middle of the day in Kamon, and there is nobody outside."),
-        PStep.Choice("village", listOf("I liked it better in your dream.", "Where is everybody?")),
-        PStep.If("village", 0, g("So did I.")),
+        PStep.Choice("village", listOf("I miss the Kamon from your memory.", "Where is everybody?")),
+        PStep.If("village", 0, g("So do I.")),
         PStep.If("village", 1, g("They're all still here.")),
         PStep.Look(Cam(0.82f, 0.42f, 1.5f), 3500),
         PStep.Wait(900),
