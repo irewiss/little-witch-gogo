@@ -113,7 +113,7 @@ object KamonScript {
         g("It worked... It really worked! We did it, {name}!", "gogo_11"),
         // Three moods, for the later affinity counter: warm, wants to leave, annoyed.
         PStep.Choice("sorry", listOf("That was actually fun.", "Great. Can I go home now?", "Ten minutes ago I was playing a game on my phone.")),
-        PStep.If("sorry", 0, g("Right? And you're so good at it! That one took me a month to learn.", "gogo_11")),
+        PStep.If("sorry", 0, g("Right? And you're so good at it! I said it was easy, but it took me a month.", "gogo_11")),
         PStep.If("sorry", 1, g("Home. Yes. Of course you want to go home.", "gogo_30")),
         PStep.If("sorry", 2, g("I don't know what a phone is. But I'm really sorry I took you away from it.", "gogo_13")),
         g("Listen... I'd send you home right now if I could. But I have no idea how to do it backwards.", "gogo_30"),
@@ -128,7 +128,7 @@ object KamonScript {
         PStep.Choice("go", listOf("Great. Let's go!")),
         // "Keeping Gogo awake" (Raphael, 2026-12-27): the circle lights up, then dies while they wait, because of the spell that brought
         // the player here. She is so tired that falling asleep is the danger: she would fall back into a memorillusion.
-        g("Just give it a minute to warm up.", "gogo_11"),
+        g("Just give the circle a minute to warm up.", "gogo_11"),
         PStep.Loop("hum", null, fadeMs = 1400),
         PStep.Reel(1900, listOf(Cue.Black(0, 1f, 1300)), bars = false),
         PStep.Stage(null, null),
@@ -145,7 +145,7 @@ object KamonScript {
         g("No, you were perfect! It's me. I just used way too much energy when I brought you here. It's going to take days to fix it.", "gogo_13"),
         PStep.Choice("walk", listOf("Can't we just walk?")),
         g("It's half a day on foot. I'd fall asleep on the road.", "gogo_30"),
-        g("But there's another one, down in the cave! It can take us both.", "gogo_11"),
+        g("But there's another circle, down in the cave! We can teleport from there.", "gogo_11"),
         PStep.Choice("worst", listOf("Didn't you say you were bad at teleportation?", "Is that safe?")),
         PStep.If("worst", 0, g("I said I was bad at the classes.", "gogo_13")),
         PStep.If("worst", 1, g("Yes! Nearly always. I've only landed in a pond once. Haha...", "gogo_23")),
@@ -183,7 +183,7 @@ object KamonScript {
         PStep.Look(Cam(0.72f, 0.5f, 1.65f), 10000),  // never the left side: she strides there, wide awake
         PStep.Card("The Glowing Cave"),
         PStep.Wait(1200),
-        n("It smells of wet stone down here. Somewhere far back in the dark, water is dripping."),
+        n("It smells of wet stone down here."),
         PStep.Look(Cam(0.7f, 0.62f, 1.75f), 6000),
         // RAPHAEL.
         g("I like this place... If only it wasn't so... wet."),
@@ -197,10 +197,10 @@ object KamonScript {
         PStep.Wait(2600),
         // Voice check (2026-12-26): the player has just drawn a constellation at the Atelier, so nobody explains it again.
         g("All right! I'll give it magic, and you draw the stars."),
-        PStep.Choice("tired", listOf("You look exhausted.")),
+        PStep.Choice("tired", listOf("And if you fall asleep in the middle?")),
         // Never two Gogos (Raphael): her tired line is told over the circle, away from her painted face.
         PStep.Look(Cam(0.82f, 0.6f, 1.8f), 2500),
-        g("I am. That's why you're drawing."),
+        g("Then draw faster!"),
         // Drifting Ley Lines (Raphael, 2026-12-26): no circle owns a constellation. A mage feels where its Ley Line is now, and
         // the constellation closest to it is the one to draw. She simply says that the line is "following" it.
         g("Wait, let me find the Ley Line..."),
@@ -213,7 +213,7 @@ object KamonScript {
             Cue.Shine(0, 1f, 900),
             Cue.Jolt(100, 3f, 700, 60, 90),
             Cue.Look(0, Cam(0.6f, 0.55f, 1.15f), 2200)), bars = false),
-        g("Look at that! This one's staying on!"),
+        g("Quick, before this one stops working too!"),
         g("Next stop, Kamon! I've done this hundreds of times."),
         PStep.Choice("times", listOf("And how many times did you land on your feet?", "I trust you.")),
         PStep.If("times", 0, g("...Just give me your hand.")),
@@ -269,7 +269,7 @@ object KamonScript {
         // The line comes after the picture changes, so the doorway it names is on screen; "Look closer" then opens that figure.
         PStep.Bg("kamon_06", fadeMs = 1200, ash = true, cam = Cam(0.25f, 0.46f, 1.45f)),
         PStep.Look(Cam(0.8f, 0.45f, 1.45f), 6500),
-        n("There is something red in one of the doorways. It makes a soft crackling sound."),
+        n("Something in one of the doorways is crackling softly."),
         PStep.Wait(2500),
         PStep.Touch("Look closer", 0.7f, 0.42f),
         // The pitched-up scrape was the "musical buzz" (Raphael 2026-12-24). Now nothing tonal: the dread music fades out, and only the
@@ -326,7 +326,7 @@ object KamonScript {
         PStep.Reel(1900, listOf(Cue.Black(0, 0f)), bars = false),
         PStep.Stage(Doze.CLOSED, null),
         PStep.Wait(1200),
-        PStep.Say("Gogo", "...Mum, 5 more minutes please...", Doze.CLOSED, quiet = true),
+        PStep.Say("Gogo", "...Mum, five more minutes please...", Doze.CLOSED, quiet = true),
         PStep.Wake("Tap Gogo... gently", taps = 5, gentle = true),
         PStep.Say("Gogo", "...Thanks.", Doze.AWAKE, quiet = true),
         PStep.Choice("sorry_mum", listOf("I'm sorry...")),
@@ -338,7 +338,7 @@ object KamonScript {
         PStep.Bg("kamon_08", fadeMs = 0, ash = true, cam = Cam(0.5f, 0.8f, 1.9f)),
         PStep.Reel(5200, listOf(Cue.Black(0, 0f, 1500), Cue.Look(600, Cam(0.5f, 0.3f, 1.5f), 4600, Move.SOFT)) + footsteps(300, 7), bars = false),
         PStep.Look(Cam(0.5f, 0.38f, 1.15f), 9000),
-        g("Come on. We're nearly there."),
+        g("We're nearly there."),
 
         // ======================================================================== 4. Her house (dread, 5)
         // She doesn't want to be here, she doesn't want to say so, and she would much rather talk about Hizan.
