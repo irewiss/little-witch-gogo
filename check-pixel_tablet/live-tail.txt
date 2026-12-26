@@ -1,0 +1,60 @@
+12-26 17:02:52.446 I/BugleRcsEngine( 4349): [121] brox.b: Using config server URL from bqas
+12-26 17:02:52.447 I/BugleRcsEngine( 4349): [121] brnl.e: No RCS Configuration was found in Bugle for simID: redacted-pii:sim_id[chars:20,last3:897]
+12-26 17:02:52.447 I/BugleRcsEngine( 4349): [121] brnl.e: No RCS Configuration was found in Bugle for simID: redacted-pii:sim_id[chars:20,last3:897]
+12-26 17:02:52.447 I/BugleDataModel( 4349): ActionExecutorImpl: Timestamp for ACTION_BACKGROUND_QUEUED_SelfParticipantsRefreshAction elapsedRealTime: 190685 currentTimeMillis: 1798304572424
+12-26 17:02:52.448 I/BugleRcsEngine( 4775): [51] brga.s: ProvisioningEngineManager: onCsLibPhenotypeUpdated, provisioningTaskInBugleEnabled = true, currentProvisioningStrategy = brka
+12-26 17:02:52.448 I/BugleRcsEngine( 4349): [121] brjv.b: Config state is not ACCEPTED, provisioning still in progress
+12-26 17:02:52.448 I/BugleRcsEngine( 4349): [121] brjv.b: RcsAvailabilityManager: Updating Rcs Availability to CARRIER_SETUP_PENDING (Carrier RCS is not set up), sim id changed: true
+12-26 17:02:52.448 I/BugleRcsEngine( 4349): [121] brox.b: Using config server URL from bqas
+12-26 17:02:52.448 W/BugleRcsEngine( 4349): [121] bpxc.w: Unable to send diagnostic log
+12-26 17:02:52.448 I/BugleRcsEngine( 4349): [121] brds.c: Sending ProvisioningEvent to Bugle [Availability updated (12)], redacted-pii:[chars:145]
+12-26 17:02:52.449 I/BugleRcsEngine( 4349): [121] bsgz.b: EngineBroadcaster: Broadcasting provisioning intent com.google.android.ims.provisioning.engine.provisioningEventAction to Bugle with extras redacted-pii:[chars:303] from source PROVISIONING_EVENT
+12-26 17:02:52.453 I/BgTaskExecutorImpl( 1760): Starting EXCLUSIVE background task FETCH_CONFIGS_FROM_PHENOTYPE.
+12-26 17:02:52.462 D/ActivityManager(  523): sync unfroze 3860 com.google.android.projection.gearhead:shared for 3
+12-26 17:02:52.484 I/BugleRcsEngine( 4349): [121] brjv.b: Sending ProvisioningEvent Internal [Availability updated (12)], redacted-pii:[chars:145]
+12-26 17:02:52.486 I/BugleRcsEngine( 4349): [121] brnl.e: No RCS Configuration was found in Bugle for simID: redacted-pii:sim_id[chars:20,last3:897]
+12-26 17:02:52.486 I/BugleRcsEngine( 4349): [121] brfq.d: (PEv2-SM-Bugle-181823260): transitionViaMessage, srcState=EnabledState, destState = CheckPreconditionsState [c31e9fcc-ac87-47d2-b347-53f02ed8f069]
+12-26 17:02:52.486 I/BugleRcsEngine( 4349): [121] brds.c: Sending ProvisioningEvent to Bugle [Update provisioning status (11)], redacted-pii:[chars:85]
+12-26 17:02:52.486 I/BugleRcsEngine( 4349): [121] bsgz.b: EngineBroadcaster: Broadcasting provisioning intent com.google.android.ims.provisioning.engine.provisioningEventAction to Bugle with extras redacted-pii:[chars:243] from source PROVISIONING_EVENT
+12-26 17:02:52.488 I/Icing   ( 6083): IndexChimeraService.getServiceInterface callingPackage=com.google.android.googlequicksearchbox componentName=agsa_icing_connection serviceId=33
+12-26 17:02:52.490 I/PermissionControllerServiceImpl(  833): Updating user sensitive for uid 10155
+12-26 17:02:52.491 D/ImsResolver( 1048): maybeAddedImsService, packageName: com.google.android.contacts
+12-26 17:02:52.493 D/AudioFlinger(  398): mixer(0x71f18ca81930) throttle end: throttle time(10)
+12-26 17:02:52.499 I/PhenotypeBackgroundRecv( 3062): Successfully updated snapshot for com.google.android.libraries.internal.growth.growthkit#com.google.android.dialer
+12-26 17:02:52.500 I/PhenotypeBackgroundRecv( 3062): Successfully updated snapshot for com.google.android.libraries.notifications.platform#com.google.android.dialer
+12-26 17:02:52.502 I/PhenotypeBackgroundRecv( 3062): Skipping com.google.android.dialer which doesn't use ProcessStable flags.
+12-26 17:02:52.505 D/BoundBrokerSvc( 6083): onUnbind: Intent { act=com.google.android.gms.checkin.START pkg=com.google.android.gms }
+12-26 17:02:52.508 I/Icing   ( 6083): IndexChimeraService.getServiceInterface callingPackage=com.google.android.googlequicksearchbox componentName=agsa_icing_connection serviceId=32
+12-26 17:02:52.512 I/BugleDataModel( 4349): SelfParticipantsData#refreshSelfParticipantList([1])
+12-26 17:02:52.515 I/BugleDataModel( 4349): SelfParticipantsData#findSelfParticipantForSim cant find self by serial for sub=1
+12-26 17:02:52.517 I/BugleDataModel( 4349): SelfParticipantsData: insertSelfParticipant. participantId: 2, selfParticipantId: 2, subId: 1
+12-26 17:02:52.549 I/ittlewitch.gogo( 3782): Method exceeds compiler instruction limit: 33075 in void com.littlewitch.gogo.GameScreenKt$GameScreen$35$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-26 17:02:52.556 I/BugleRcsEngine( 4349): [121] brfq.d: (PEv2-SM-Bugle-181823260): EnabledState: Transition to check preconditions [c31e9fcc-ac87-47d2-b347-53f02ed8f069]
+12-26 17:02:52.556 I/BugleRcsEngine( 4349): [121] brfq.d: (PEv2-SM-Bugle-181823260): transitionTo: destState=CheckPreconditionsState [c31e9fcc-ac87-47d2-b347-53f02ed8f069]
+12-26 17:02:52.556 I/BugleRcsEngine( 4349): [121] brfq.d: (PEv2-SM-Bugle-181823260): onTransitionRequested EnabledState [c31e9fcc-ac87-47d2-b347-53f02ed8f069]
+12-26 17:02:52.556 I/BugleRcsEngine( 4349): [121] brfq.d: (PEv2-SM-Bugle-181823260): Enter CheckPreconditionsState [c31e9fcc-ac87-47d2-b347-53f02ed8f069]
+12-26 17:02:52.561 I/bwir    ( 5991): updateFromConfigurations using legacy put method [CONTEXT service_id=204 ]
+12-26 17:02:52.580 W/BugleRcsEngine( 4349): [121] bpxc.w: Unable to send diagnostic log
+12-26 17:02:52.581 I/BugleRcsEngine( 4349): [121] brfq.d: (PEv2-SM-Bugle-181823260): Battery optimization is not required. [c31e9fcc-ac87-47d2-b347-53f02ed8f069]
+12-26 17:02:52.582 D/AudioFlinger(  398): mixer(0x71f18ca81930) throttle end: throttle time(3)
+12-26 17:02:52.606 W/JobScheduler(  523): Job didn't exist in JobStore: 3a458ff #u0a132/-43 com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService
+12-26 17:02:52.620 I/A       ( 1760): Refusing EXCLUSIVE task 21, it is already pending. Try again in 359 seconds.
+12-26 17:02:52.653 W/TimedProcessReaper( 1760): Scheduling killing of process to refresh configuration
+12-26 17:02:52.661 I/BugleRcsEngine( 4349): [121] brnl.e: No RCS Configuration was found in Bugle for simID: redacted-pii:sim_id[chars:20,last3:897]
+12-26 17:02:52.662 I/BugleRcsEngine( 4349): [121] brfq.d: (PEv2-SM-Bugle-181823260): transitionViaMessage, srcState=CheckPreconditionsState, destState = ReadyState [c31e9fcc-ac87-47d2-b347-53f02ed8f069]
+12-26 17:02:52.662 I/BugleRcsEngine( 4349): [121] brfq.d: (PEv2-SM-Bugle-181823260): CheckPreconditionsState: Transition to ready [c31e9fcc-ac87-47d2-b347-53f02ed8f069]
+12-26 17:02:52.662 I/BugleRcsEngine( 4349): [121] brfq.d: (PEv2-SM-Bugle-181823260): transitionTo: destState=ReadyState [c31e9fcc-ac87-47d2-b347-53f02ed8f069]
+12-26 17:02:52.662 I/BugleRcsEngine( 4349): [121] brfq.d: (PEv2-SM-Bugle-181823260): onTransitionRequested CheckPreconditionsState [c31e9fcc-ac87-47d2-b347-53f02ed8f069]
+12-26 17:02:52.662 I/BugleRcsEngine( 4349): [121] brfq.d: (PEv2-SM-Bugle-181823260): Exit CheckPreconditionsState [c31e9fcc-ac87-47d2-b347-53f02ed8f069]
+12-26 17:02:52.662 I/BugleRcsEngine( 4349): [121] brfq.d: (PEv2-SM-Bugle-181823260): Exit EnabledState [c31e9fcc-ac87-47d2-b347-53f02ed8f069]
+12-26 17:02:52.673 I/A       ( 1760): Refusing EXCLUSIVE task 21, it is already pending. Try again in 359 seconds.
+12-26 17:02:52.675 W/BugleRcsEngine( 4349): [121] bpxc.w: Unable to send diagnostic log
+12-26 17:02:52.675 I/BugleRcsEngine( 4349): [121] brfq.d: (PEv2-SM-Bugle-181823260): Enter InProgressState [c31e9fcc-ac87-47d2-b347-53f02ed8f069]
+12-26 17:02:52.683 I/A       ( 1760): Refusing EXCLUSIVE task 21, it is already pending. Try again in 359 seconds.
+12-26 17:02:52.693 I/A       ( 1760): Refusing EXCLUSIVE task 21, it is already pending. Try again in 359 seconds.
+12-26 17:02:52.702 W/TimedProcessReaper( 1760): Scheduling killing of process to refresh configuration
+12-26 17:02:52.702 I/Icing   ( 6083): Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+12-26 17:02:52.708 W/BugleRcsEngine( 4349): [121] bpxc.w: Unable to send diagnostic log
+12-26 17:02:52.708 I/BugleRcsEngine( 4349): [121] brfq.d: (PEv2-SM-Bugle-181823260): Enter ReadyState [c31e9fcc-ac87-47d2-b347-53f02ed8f069]
+12-26 17:02:52.712 W/BugleRcsEngine( 4349): [121] bpxc.w: Unable to send diagnostic log
+12-26 17:02:52.713 I/BugleRcsEngine( 4349): [121] brnl.e: No RCS Configuration was found in Bugle for simID: redacted-pii:sim_id[chars:20,last3:897]

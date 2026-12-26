@@ -1,0 +1,69 @@
+SCREEN 2560x1600
+Physical density: 320
+TAPTEXT 'DEV' at 506 654
+== devlist
+‹ @22,1220
+› @1578,1220
+DEV @506,651
+Developer menu @174,680
+A story part plays to its end, then the ash scene, then the game goes on as usual. @860,680
+Close @1431,680
+Game @71,760
+Atelier (skip the story) @195,833
+Ash scene @632,833
+Title screen @1160,833
+Kamon: one circle left, then the last constellation @283,925
+Kamon + Mouhtsue restored (new towns) @800,925
+Same, with every town open on the map @1317,925
+Gogo's beam: Kamon's 3 places to clean again @283,1017
+Lock the magic chest again @737,1017
+Small towns: the small circles beside the big one (one is buried, the other has red crystals all around) @697,1097
+Himouhji (temple, one circle) @237,1170
+Hamouhmouhtsu (forest) @730,1170
+Kumouhmoto (blossom) @1241,1170
+Mounhdai (coast) @162,1262
+Mouhgata (snow) @679,1262
+3D tests (web pages, each with its own save) @320,1342
+Creature pen, 3D test @185,1415
+Star puzzles: the first puzzle of each rule (nothing is saved) @420,1495
+Stone sound while drawing a line: ON (tap to change) @283,1568
+0. Turning the sky (the game's first circle) @800,1568
+Tour of skies (for checks) @1245,1568
+Watch it solve itself (The Northern Crown) @283,1660
+1. Red crystal @652,1660
+2. Planet @1140,1660
+3. Alignment @134,1752
+4. Colours @635,1752
+5. Burst star @1162,1752
+FOUND 'Baku's letter' at 142 1760 after 3
+== l1
+‹ [12,1145][52,1295] 
+› [1549,1145][1588,1295] 
+[scrollable] [505,810][1111,1593]
+My little ladybug, / I know I don't say it nearly enough,  [505,810][1111,1593] 
+→ Swipe up to read the letter. [1045,1635][1536,1686] 
+DEV [482,639][531,669] 
+== l2
+‹ [12,1145][52,1295] 
+› [1549,1145][1588,1295] 
+[scrollable] [505,810][1111,1593]
+My little ladybug, / I know I don't say it nearly enough,  [505,810][1111,1593] 
+→ Swipe up to read the letter. [1045,1635][1536,1686] 
+DEV [482,639][531,669] 
+== l3
+‹ [12,1145][52,1295] 
+› [1549,1145][1588,1295] 
+[scrollable] [505,810][1111,1593]
+My little ladybug, / I know I don't say it nearly enough,  [505,810][1111,1593] 
+→ Swipe up to read the letter. [1045,1635][1536,1686] 
+DEV [482,639][531,669] 
+== l4
+‹ [12,1145][52,1295] 
+› [1549,1145][1588,1295] 
+[scrollable] [505,810][1111,1593]
+My little ladybug, / I know I don't say it nearly enough,  [505,810][1111,1426] 
+Love, Dad. [794,1464][1111,1577] 
+→ Tap to continue [1233,1635][1536,1686] 
+DEV [482,639][531,669] 
+END REACHED after 3 swipes
+alive at end
