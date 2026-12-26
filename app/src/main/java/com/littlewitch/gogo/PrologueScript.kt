@@ -429,23 +429,24 @@ object PrologueScript {
         g("Well... that was me. I was trying to call for help, and I...", "gogo_13"),
         g("I guess you could say I accidentally summoned you?", "gogo_23"),
         g("I'd tried so many times, and nobody ever came. So this time, I did something you're really not supposed to do...", "gogo_04"),
-        g("I tapped directly into the Ley Line. I know, it's crazy, right? Haha...", "gogo_23"),
-        PStep.Choice("ley", listOf("What's a... Lee Line?", "Ley what? The only crazy thing here is me talking to a witch...")),
-        // Raphael (2026-12-26): "We should explain all of this either in 10 words, or way later". Here: what a Ley Line is, in one
-        // short line, and what she needs from the player. The rest moved to gogo.txt, where the player runs into it: why
+        g("I tapped directly into the Ley Line. Haha...", "gogo_23"),
+        PStep.Choice("ley", listOf("What's a... Lee Line?", "Ley what? I must be going crazy. I'm talking to a witch...")),
+        // Raphael's own text (2026-12-26), after "We should explain all of this either in 10 words, or way later". She laughs it off
+        // first, then owns up to bringing the player here. The rest of the explanation moved to gogo.txt, where the player runs into it: why
         // circles stop working (tutorial_bridge), the mages who took care of them (tutorial_end).
         PStep.If("ley", 0, g("Ley, like \"lay\"! It's a river of magic under our feet.", "gogo_11")),
         PStep.If("ley", 1, g("That's not crazy. I once saw a guy talk to a squirrel. Now _that_ is crazy!", "gogo_13")),
         PStep.If("ley", 1, g("A Ley Line is a river of magic. There's one right under our feet!", "gogo_11")),
         PStep.Look(Cam(0.5f, 0.5f, 1.08f), 14000),  // slow move so the picture never sits still (Raphael)
-        g("I took too much of it at once, and now my magic circle doesn't work anymore.", "gogo_30"),
-        // One box in the text, two here: her face changes halfway (sure of herself, then embarrassed).
-        g("I _know_ how to fix it!", "gogo_27"),
+        g("I used its power to bring you here through the magic circle. I know! I know! It's crazy and reckless. I'm sorry.", "gogo_30"),
+        g("And on top of that, now the magic circle is all out of whack.", "gogo_13"),
+        g("But _DON'T WORRY!_ I know how to fix it!", "gogo_27"),
         g("Well, in theory. In practice, I always sucked at teleportation classes...", "gogo_23"),
         g("Do you want to help me?", "gogo_11"),
-        PStep.Choice("help", listOf("Do I have a choice?", "Of course! We'll fix it in no time, together!")),
+        PStep.Choice("help", listOf("So I'm stuck here because of you AND I have to help you?", "Of course! We'll fix it in no time, together!")),
         // "I can't send you back" is gone from here: she admits it in the Atelier after the puzzle (KamonScript, "The Atelier").
-        PStep.If("help", 0, g("Not really, no... Please?", "gogo_13")),
+        PStep.If("help", 0, g("...Yes? When you say it like that, it sounds terrible.", "gogo_13")),
+        PStep.If("help", 0, g("So... is that a yes?", "gogo_04")),
         PStep.Look(Cam(0.46f, 0.52f, 1f), 14000),  // slow move so the picture never sits still (Raphael)
         g("Thank you! We just have to draw the right constellation. Today it's the Summer Triangle.", "gogo_11"),
         PStep.Mark("The constellation"),
