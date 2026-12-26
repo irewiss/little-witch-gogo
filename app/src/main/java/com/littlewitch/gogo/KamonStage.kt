@@ -16,15 +16,19 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.sin
+import kotlin.math.sqrt
 import kotlin.random.Random
 
 /** The camera and the light of the Kamon chapter: everything here only draws, from the time it is given. */
@@ -202,31 +206,6 @@ internal fun DrawScope.drawFx(fx: Set<Fx>, img: ImageBitmap, cam: Cam, now: Long
     }
 }
 
-/** One crack in the dome of fight_14, spreading from the place where it starts ([grown] 0..1). */
-private fun DrawScope.drawCrack(i: Int, grown: Float, a: Float, iw: Float, k: Float, p: (Float, Float) -> Offset) {
-    val (x0, y0) = CRACKS[i % CRACKS.size]
-    val from = p(x0, y0); val r = Random(i * 41 + 7); val branches = 5 + 2 * i
-    clipPath(Path().apply { val c = p(0.689f, 0.61f); addOval(Rect(c.x - 0.09f * iw * k, c.y - 0.094f * iw * k, c.x + 0.09f * iw * k, c.y + 0.07f * iw * k)) }) {
-        for (b in 0 until branches) {
-            var at = from; var dir = (b + 0.6f * r.nextFloat()) * 2f * PI.toFloat() / branches
-            val path = Path().apply { moveTo(at.x, at.y) }
-            val parts = 4 + r.nextInt(3)
-            for (j in 0 until parts) {
-                val long = (0.008f + 0.012f * r.nextFloat()) * (1f + 0.35f * i) * iw * k; val turn = (r.nextFloat() - 0.5f) * 1.5f
-                val on = (grown.coerceIn(0f, 1f) * parts - j).coerceIn(0f, 1f)
-                if (on <= 0f) continue
-                dir += turn; at = Offset(at.x + long * on * cos(dir), at.y + long * on * sin(dir)); path.lineTo(at.x, at.y)
-            }
-            drawPath(path, HIZAN, alpha = 0.45f * a, style = Stroke(0.0026f * iw * k), blendMode = BlendMode.Screen)
-            drawPath(path, Color(0xFFFFF6DA), alpha = 0.9f * a, style = Stroke(0.0008f * iw * k))
-        }
-        glow(from, 0.05f * iw * k, Color(0xFFFFE9A8), a * 0.7f * (1f - grown / 2.5f).coerceIn(0f, 1f))
-    }
-}
-
-/** Where the dome cracks. */
-private val CRACKS = listOf(0.655f to 0.545f, 0.722f to 0.53f, 0.69f to 0.62f)
-
 /** Hizan's magic. [s]: pixels per dp-like unit, as in [drawFx]; [cracks]: when each crack of the dome started. */
 private fun DrawScope.drawGold(fx: Set<Fx>, cam: Cam, now: Long, a: Float, shine: Float, iw: Float, k: Float, s: Float, cracks: List<Long>, p: (Float, Float) -> Offset) {
     val breath = 0.5f + 0.5f * sin(now / 520f)
@@ -245,7 +224,7 @@ private fun DrawScope.drawGold(fx: Set<Fx>, cam: Cam, now: Long, a: Float, shine
     }
     if (Fx.DOME in fx) {
         glow(p(0.689f, 0.6f), (0.125f + 0.03f * shine) * iw * k, HIZAN, a * shine * (0.2f + 0.08f * breath))
-        cracks.forEachIndexed { i, t0 -> drawCrack(i, (now - t0) / 260f, a, iw, k, p) }
+        cracks.indices.forEach { drawCrack(it, cracks, now, a, iw, k, p) }
     }
     val arm = if (Fx.ARM_FRONT in fx) ARM_FRONT else if (Fx.ARM_BACK in fx) ARM_BACK else null
     arm?.forEachIndexed { i, (x, y) ->
@@ -290,6 +269,172 @@ private val ARM_BACK = listOf(0.47f to 0.53f, 0.43f to 0.65f, 0.462f to 0.755f, 
 
 private val ROOF_GLINTS = listOf(0.06f to 0.42f, 0.14f to 0.5f, 0.21f to 0.55f, 0.385f to 0.61f, 0.42f to 0.64f, 0.47f to 0.44f,
     0.585f to 0.36f, 0.62f to 0.56f, 0.7f to 0.53f, 0.78f to 0.49f, 0.84f to 0.36f, 0.92f to 0.3f)
+
+// ------------------------------------------------------------------------------------------------ The dome breaks (fight_14)
+
+/** The front of the painted dome: its middle, half width, and half heights above and below the middle (all but the middle's y in painting widths). */
+private const val DOME_X = 0.6893f
+private const val DOME_Y = 0.61f
+private const val DOME_RX = 0.0905f
+private const val DOME_UP = 0.0815f
+private const val DOME_DOWN = 0.0515f
+
+/** One line of a crack. [at]: x, y pairs on the dome (-1..1); [far]: how far each point is from the blow, along the crack; [wide]: 1 for a main line. */
+private class Strand(val at: FloatArray, val far: FloatArray, val wide: Float)
+/** A piece of glass between the lines of a crack: it catches the light a little differently from its neighbours. */
+private class Facet(val at: FloatArray, val far: Float, val light: Float)
+private class Crack(val x: Float, val y: Float, val reach: Float, val strands: List<Strand>, val facets: List<Facet>)
+
+/** The cracks are walked on a ball, not on the flat picture: they bend with the dome, get tighter toward its edge and cannot leave it.
+ *  A line stops where it meets another one, as in real glass. */
+private class CrackMaker {
+    /** Every piece of line laid so far: x0, y0, x1, y1. */
+    private val laid = ArrayList<FloatArray>()
+
+    /** How far along a..b the first line already laid is met (0..1), or null. */
+    private fun meets(ax: Float, ay: Float, bx: Float, by: Float): Float? {
+        var first: Float? = null
+        for (l in laid) {
+            val dx = bx - ax; val dy = by - ay; val ex = l[2] - l[0]; val ey = l[3] - l[1]
+            val den = dx * ey - dy * ex
+            if (abs(den) < 1e-9f) continue
+            val t = ((l[0] - ax) * ey - (l[1] - ay) * ex) / den; val u = ((l[0] - ax) * dy - (l[1] - ay) * dx) / den
+            if (t > 0.002f && t <= 1f && u >= 0f && u <= 1f && (first == null || t < first)) first = t
+        }
+        return first
+    }
+
+    private fun lay(at: List<Float>) { for (i in 0 until at.size / 2 - 1) laid.add(floatArrayOf(at[2 * i], at[2 * i + 1], at[2 * i + 2], at[2 * i + 3])) }
+
+    /** A jagged line from ([x], [y]) toward [dir], [long] radians of the ball at most. */
+    private fun walk(x: Float, y: Float, dir: Float, start: Float, long: Float, wide: Float, r: Random): Strand {
+        val at = arrayListOf(x, y); val far = arrayListOf(start)
+        var px = x; var py = y; var pz = sqrt(max(0f, 1f - x * x - y * y)); var lean = dir; var s = 0f
+        while (s < long) {
+            val step = min(STEP, long - s) + 1e-4f
+            lean += (r.nextFloat() - 0.5f) * 0.14f
+            val d = lean + (r.nextFloat() - 0.5f) * 0.62f
+            // The heading, laid flat against the ball where the line is now.
+            var hx = cos(d); var hy = sin(d); val dot = hx * px + hy * py
+            hx -= dot * px; hy -= dot * py; var hz = -dot * pz
+            val n = sqrt(hx * hx + hy * hy + hz * hz).coerceAtLeast(1e-4f); hx /= n; hy /= n; hz /= n
+            val nx = px * cos(step) + hx * sin(step); val ny = py * cos(step) + hy * sin(step); val nz = pz * cos(step) + hz * sin(step)
+            s += step
+            if (nz < 0.05f) break
+            val hit = meets(px, py, nx, ny)
+            if (hit != null) { at += px + (nx - px) * hit; at += py + (ny - py) * hit; far += start + s; break }
+            at += nx; at += ny; far += start + s
+            px = nx; py = ny; pz = nz
+        }
+        lay(at)
+        return Strand(at.toFloatArray(), far.toFloatArray(), wide)
+    }
+
+    fun crack(x: Float, y: Float, rays: Int, reach: Float, seed: Int): Crack {
+        val r = Random(seed); val strands = ArrayList<Strand>(); val facets = ArrayList<Facet>()
+        val turn = r.nextFloat() * 6.28f
+        val main = List(rays) { b -> walk(x, y, turn + (b + 0.55f * (r.nextFloat() - 0.5f)) * 6.2832f / rays, 0f, reach * (0.5f + 0.5f * r.nextFloat()), 0.7f + 0.3f * r.nextFloat(), r) }
+        strands += main
+        // Around the blow, short lines tie the main ones together, and cut the glass into pieces.
+        for (b in 0 until rays) {
+            val m = main[b]; val o = main[(b + 1) % rays]; var last = 0; var lastO = 0
+            var ring = 1 + r.nextInt(2)
+            while (ring < reach / STEP * 0.62f) {
+                val other = (ring + r.nextInt(2)).coerceAtLeast(1)
+                if (ring >= m.far.size - 1 || other >= o.far.size - 1) break
+                val ax = m.at[2 * ring]; val ay = m.at[2 * ring + 1]; val bx = o.at[2 * other]; val by = o.at[2 * other + 1]
+                val bend = (r.nextFloat() - 0.35f) * 0.22f
+                val mx = (ax + bx) / 2f + (by - ay) * bend; val my = (ay + by) / 2f - (bx - ax) * bend
+                val clear = mx * mx + my * my < 0.98f && (meets(ax, ay, mx, my) ?: 1f) > 0.98f && (meets(mx, my, bx, by) ?: 1f) > 0.97f
+                if (clear) {
+                    val at = listOf(ax, ay, mx, my, bx, by); val far = max(m.far[ring], o.far[other])
+                    if (r.nextFloat() < 0.8f) { lay(at); strands += Strand(at.toFloatArray(), floatArrayOf(far, far + STEP, far + 2 * STEP), 0.5f) }
+                    val piece = ArrayList<Float>()
+                    for (i in last..ring) { piece += m.at[2 * i]; piece += m.at[2 * i + 1] }
+                    piece += mx; piece += my
+                    for (i in other downTo lastO) { piece += o.at[2 * i]; piece += o.at[2 * i + 1] }
+                    facets += Facet(piece.toFloatArray(), far + STEP, r.nextFloat())
+                    last = ring; lastO = other
+                }
+                ring += 2 + r.nextInt(3) + ring / 3
+            }
+        }
+        // Thin branches leave the main lines at a sharp angle.
+        for (m in main) {
+            var i = 2 + r.nextInt(3)
+            while (i < m.far.size - 2) {
+                val dir = atan2(m.at[2 * i + 1] - m.at[2 * i - 1], m.at[2 * i] - m.at[2 * i - 2]) + (if (r.nextBoolean()) 1f else -1f) * (0.5f + 0.5f * r.nextFloat())
+                strands += walk(m.at[2 * i], m.at[2 * i + 1], dir, m.far[i], reach * (0.12f + 0.3f * r.nextFloat()), 0.45f, r)
+                i += 2 + r.nextInt(4)
+            }
+        }
+        return Crack(x, y, strands.maxOf { it.far.last() }, strands, facets)
+    }
+
+    private companion object { const val STEP = 0.045f }
+}
+
+/** The three blows: a small one, a bigger one, and the one in front that breaks everything. */
+private val CRACKS by lazy {
+    val m = CrackMaker()
+    listOf(m.crack(-0.40f, -0.42f, 6, 0.62f, 11), m.crack(0.40f, -0.36f, 8, 0.95f, 23), m.crack(-0.04f, 0.16f, 10, 1.5f, 37))
+}
+
+/** The [i]-th crack of the dome. [t0s]: when each blow came. A crack jumps out at its own blow, and runs further at each later one. */
+private fun DrawScope.drawCrack(i: Int, t0s: List<Long>, now: Long, a: Float, iw: Float, k: Float, p: (Float, Float) -> Offset) {
+    val crack = CRACKS.getOrNull(i) ?: return
+    val u = iw * k; val mid = p(DOME_X, DOME_Y)
+    fun on(x: Float, y: Float) = Offset(mid.x + x * DOME_RX * u, mid.y + y * (if (y < 0f) DOME_UP else DOME_DOWN) * u)
+    val share = GROWTH[i]; var grown = 0f
+    share.forEachIndexed { j, part -> t0s.getOrNull(i + j)?.let { t -> grown += part * ease(((now - t) / 320f).coerceIn(0f, 1f), Move.OUT) } }
+    val age = now - t0s[i]; val reach = crack.reach * grown
+    if (reach <= 0f) return
+    for (f in crack.facets) {
+        val v = ((reach - f.far) / 0.08f).coerceIn(0f, 1f)
+        if (v <= 0f || f.light < 0.25f) continue
+        val piece = Path()
+        for (j in 0 until f.at.size / 2) on(f.at[2 * j], f.at[2 * j + 1]).let { if (j == 0) piece.moveTo(it.x, it.y) else piece.lineTo(it.x, it.y) }
+        piece.close()
+        drawPath(piece, Color(0xFFFFDC9A), alpha = 0.26f * f.light * f.light * v * a, blendMode = BlendMode.Screen)
+    }
+    /** All the lines as one shape, thick at the blow and thin as a hair at their ends, so no crossing shines twice. */
+    fun lines(w: Float) = Path().apply {
+        for (s in crack.strands) {
+            if (s.far[0] >= reach) continue
+            val pts = ArrayList<Offset>(); val ds = ArrayList<Float>()
+            for (j in s.far.indices) {
+                val here = on(s.at[2 * j], s.at[2 * j + 1])
+                if (s.far[j] <= reach) { pts += here; ds += s.far[j]; continue }
+                val f = (reach - s.far[j - 1]) / (s.far[j] - s.far[j - 1]); val b = pts.last()
+                pts += Offset(b.x + (here.x - b.x) * f, b.y + (here.y - b.y) * f); ds += reach
+                break
+            }
+            if (pts.size < 2) continue
+            val end = ds.last(); val start = ds.first()
+            val side = List(pts.size) { j ->
+                val d = pts[min(j + 1, pts.size - 1)] - pts[max(j - 1, 0)]; val n = d.getDistance().coerceAtLeast(0.001f)
+                val left = ((end - ds[j]) / (end - start).coerceAtLeast(0.001f)).coerceIn(0f, 1f)
+                val half = w * s.wide * (0.16f + 0.84f * left.pow(0.8f)) * (1f - 0.45f * (ds[j] / crack.reach)) / 2f
+                Offset(-d.y / n * half, d.x / n * half)
+            }
+            pts.forEachIndexed { j, q -> val e = q + side[j]; if (j == 0) moveTo(e.x, e.y) else lineTo(e.x, e.y) }
+            for (j in pts.indices.reversed()) { val e = pts[j] - side[j]; lineTo(e.x, e.y) }
+            close()
+        }
+    }
+    // A fresh crack is white hot, then it settles into the gold of the dome.
+    val fresh = (1f - (now - t0s.last()) / 700f).coerceIn(0f, 1f)
+    val core = lines(0.0009f * u)
+    translate(0.0005f * u, 0.0006f * u) { drawPath(core, Color(0xFF4A1C08), alpha = 0.55f * a) }  // the thickness of the glass
+    drawPath(lines(0.0050f * u), HIZAN, alpha = (0.10f + 0.12f * fresh) * a, blendMode = BlendMode.Screen)
+    drawPath(lines(0.0023f * u), HIZAN, alpha = (0.26f + 0.2f * fresh) * a, blendMode = BlendMode.Screen)
+    drawPath(core, Color(0xFFFFE6A6), alpha = 0.95f * a)
+    val blow = on(crack.x, crack.y)
+    glow(blow, 0.03f * u, Color(0xFFFFE9A8), a * (0.12f + 0.75f * (1f - age / 600f).coerceIn(0f, 1f)))
+}
+
+/** How much of each crack opens at its own blow, then at the ones after it. */
+private val GROWTH = listOf(floatArrayOf(0.5f, 0.25f, 0.25f), floatArrayOf(0.7f, 0.3f), floatArrayOf(1f))
 
 // ------------------------------------------------------------------------------------------------ The torn roof
 

@@ -278,8 +278,8 @@ private class ProAudio(private val ctx: Context, private val scope: CoroutineSco
 
     init {
         listOf(R.raw.pro_sfx_stairs, R.raw.pro_sfx_door, R.raw.pro_sfx_shutter, R.raw.pro_sfx_paper_grab,
-            R.raw.pro_sfx_page, R.raw.pro_sfx_glass, R.raw.kds_ice, R.raw.kds_shatter, R.raw.kds_cast, R.raw.kds_clap, R.raw.kds_elem, R.raw.kds_beam_cast, R.raw.pro_sfx_breath, R.raw.pro_sfx_buzz_a, R.raw.pro_sfx_buzz_b, R.raw.pro_sfx_whoosh,
-            R.raw.kds_teleport, R.raw.kds_land, R.raw.kds_mat, R.raw.kds_wing, R.raw.kds_scrape, R.raw.kds_eye, R.raw.kds_roar, R.raw.kds_roof,
+            R.raw.pro_sfx_page, R.raw.pro_sfx_glass, R.raw.kds_ice, R.raw.kds_shatter, R.raw.kds_cast, R.raw.kds_clap, R.raw.kds_elem, R.raw.pro_sfx_glow_swell, R.raw.kds_beam_cast, R.raw.pro_sfx_breath, R.raw.pro_sfx_buzz_a, R.raw.pro_sfx_buzz_b, R.raw.pro_sfx_whoosh,
+            R.raw.kds_teleport, R.raw.kds_land, R.raw.kds_mat, R.raw.kds_wing, R.raw.kds_scrape, R.raw.kds_roar, R.raw.kds_roof,
             R.raw.kds_whip, R.raw.kds_blow, R.raw.kds_roof_collapse, R.raw.kds_whoosh_hit, R.raw.kds_lightning, R.raw.kds_suck, R.raw.kds_ring, R.raw.kds_beam, R.raw.kds_heart, R.raw.kds_shield_cast, R.raw.kds_cloth)
             .forEach { ids[it] = pool.load(ctx.applicationContext, it, 1) }
     }

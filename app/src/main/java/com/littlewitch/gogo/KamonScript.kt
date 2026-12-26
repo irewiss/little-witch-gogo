@@ -711,7 +711,9 @@ object KamonScript {
         PStep.Reel(5200, listOf(
             Cue.Music(0, R.raw.kds_mus_battle, 0.85f, 4500),
             Cue.Look(0, Cam(0.49f, 0.18f, 2.7f), 2400, Move.IN),
-            Cue.Flash(2400, GREEN, 0.95f, 1500), Cue.Hit(2400, R.raw.kds_eye, 0.7f), Cue.Jolt(2400, 18f, 1400, 900, 255), Cue.Quake(2400, 5f, 100),
+            // Her green eye wakes: Raphael's magic glow swells into the flash, his elemental spell peaks on it (0.9 s in). The code-made
+            // gong that was here sounded weird to him (2026-12-26).
+            Cue.Hit(1700, R.raw.pro_sfx_glow_swell, 1f), Cue.Hit(1500, R.raw.kds_elem, 0.6f), Cue.Flash(2400, GREEN, 0.95f, 1500), Cue.Jolt(2400, 18f, 1400, 900, 255), Cue.Quake(2400, 5f, 100),
             Cue.Look(3600, Cam(0.5f, 0.42f, 1f), 900, Move.OUT), Cue.Jolt(3600, 6f, 700, 300, 200), Cue.Quake(3600, 1.5f, 1200))),
         // No line: the picture and the flash show the green light (Raphael 2026-12-25).
         // "She gets up."
@@ -721,7 +723,7 @@ object KamonScript {
             Cue.Loop(0, "wind", R.raw.pro_amb_wind, WIND, 600),
             Cue.Flash(0, GREEN, 0.6f, 900), Cue.Hit(0, R.raw.kds_land, 1f, 0.8f), Cue.Jolt(0, 18f, 900, 420, 255), Cue.Quake(0, 1.5f, 600),
             Cue.Look(1100, Cam(0.506f, 0.22f, 2.1f), 4000, Move.SOFT),
-            Cue.Hit(5100, R.raw.kds_eye, 0.6f, 1.2f), Cue.Jolt(5100, 6f, 700, 400, 220))),
+            Cue.Hit(4400, R.raw.pro_sfx_glow_swell, 1f), Cue.Hit(4200, R.raw.kds_elem, 0.4f), Cue.Jolt(5100, 6f, 700, 400, 220))),
         PStep.Choice("alive", listOf("You're alive! Your arm! How did you... Never mind, RUN!")),
         // The four lines of the trance and the player's two shouts are RAPHAEL's (2026-12-24). He wrote them as two lines of hers, then two
         // shouts: here each of her lines answers the shout before it ("RUN!" / "I'm not running away." / "PLEASE RUN!" / "This is my home.").
