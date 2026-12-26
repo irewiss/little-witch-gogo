@@ -130,7 +130,7 @@ private const val STUDY_STOP_QUIET_MS = 1_500L
 internal fun storyGoal(save: Save, place: Place): String? {
     fun circles(l: Loc, name: String): String {
         val n = l.scenes.count { save.circleDone(it.place.id) }; val m = l.scenes.size
-        return if (m == 1) "Wake $name's magic circle" else "Wake $name's $m magic circles ($n/$m)"
+        return if (m == 1) "Fix $name's magic circle" else "Fix $name's $m magic circles ($n/$m)"
     }
     val home = World.HOME
     if (!World.restored(save, home)) return circles(home, "Kamon")
@@ -787,7 +787,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             save.setFound(sd.place.id, 0)
             save.xp = save.xp + Xp.CIRCLE
             // The Journal kept only walks and Study: a player who only follows the story saw "Nothing yet" (review 2026-12-25).
-            save.addLog("${sd.place.name} is restored", "Its magic circle is awake. +${Xp.CIRCLE} XP")
+            save.addLog("${sd.place.name} is restored", "Its magic circle works again. +${Xp.CIRCLE} XP")
             save.bump("searched")
             val opened = sd.opens?.let { World.scene(it) }
             opened?.let { save.openScene(it.place.id) }
@@ -814,7 +814,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                     // Several new lines: the map shows them growing, and the player picks where to go next.
                     val names = towns.map { "**${it.name}**" }.let { n -> n.dropLast(1).joinToString(", ") + " and " + n.last() }
                     endRestore()
-                    toast = "New **ley lines**! $names are open."
+                    toast = "New **towns**! $names are open."
                     // I4 (2026-12-24): after Kamon, the map asks which town first; the Study lesson waits for a new town.
                     if (sd.place.id == World.HOME.scenes.last().place.id) save.p.edit().putBoolean("pickTown", true).apply()
                     panel = "map"
@@ -1368,7 +1368,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             if (!placing && !cleaning && tut >= Tutorial.DONE) {
                 Game.sensable(save).firstOrNull { it.place.id != place.id }?.let { other ->
                     // A place still under its cover has no awake circle yet: it waits to be cleaned (review 2026-12-25).
-                    val label = if (Clean.needed(save, other.place.id)) "Let's clean ${other.place.inText} ›" else "A magic circle is awake in ${other.place.inText} ›"
+                    val label = if (Clean.needed(save, other.place.id)) "Let's clean ${other.place.inText} ›" else "Let's fix the circle in ${other.place.inText} ›"
                     HudButton(label, Modifier.align(Alignment.TopStart).padding(start = 10.dp, top = 66.dp)) { teleport(other.place) }
                 }
             }
@@ -1415,16 +1415,16 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                     onTap = if (placing) debounced({ Sfx.play(R.raw.sfx_spell, 0.5f); runeGame = true }) else null) { pct ->
                     if (placing) {
                         // Awake: the next action, pointing at the glowing circle (the chip itself works too).
-                        Text(rich("The **magic circle** is awake!", Kit.Cream), fontSize = 15.sp)
-                        Text(rich("→ Tap it to draw its constellation.", Kit.Cream), fontSize = 15.sp)
+                        Text(rich("Let's fix the **magic circle**!", Kit.Cream), fontSize = 15.sp)
+                        Text(rich("→ Tap it to draw the constellation.", Kit.Cream), fontSize = 15.sp)
                     } else {
                         val min = ((left + rate * mult - 1) / (rate * mult)).coerceAtLeast(if (left > 0) 1 else 0)
                         // A walk under 100 steps does not count yet (it waits for more), so never ask for less.
                         val stepsLeft = ((left + mult - 1) / mult).coerceAtLeast(Game.WALK_MIN)
                         Text(rich("**Magic circle** $pct%", Kit.Cream), fontSize = 15.sp)
-                        if (left == 0L) Text(rich("It **wakes**!", Kit.Cream), fontSize = 15.sp)
+                        if (left == 0L) Text(rich("It **works**!", Kit.Cream), fontSize = 15.sp)
                         else if (study.state == Study.State.NONE) Text(rich("Study **$min min** or walk **${"%,d".format(stepsLeft)} steps**", Kit.Cream), fontSize = 15.sp)
-                        else if (countdown != null) Text(rich("Wakes in **" + (if (countdown >= 60) "${(countdown + 59) / 60} min" else "$countdown s") + "**", Kit.Cream), fontSize = 15.sp)
+                        else if (countdown != null) Text(rich("Ready in **" + (if (countdown >= 60) "${(countdown + 59) / 60} min" else "$countdown s") + "**", Kit.Cream), fontSize = 15.sp)
                     }
                 }
             }
@@ -1496,7 +1496,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 // Study lesson (review 2026-12-16).
                 .clickable(enabled = tut >= Tutorial.DONE, onClick = debounced({ panel = "map" }))
                 .padding(horizontal = 8.dp, vertical = 4.dp)) {
-                Text(if (charging) "Ley energy → Magic circle" else if (nx != null) "Ley energy → ${nx.name}" else if (World.townsWaiting(save)) "New towns are open!" else "Ley lines complete", color = Kit.Cream, maxLines = 1,
+                Text(if (charging) "Ley energy → Magic circle" else if (nx != null) "Ley energy → ${nx.name}" else if (World.townsWaiting(save)) "New towns are open!" else "Ley Lines complete", color = Kit.Cream, maxLines = 1,
                     fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                 Box {
                     GoldBar(chipAnim.value, BarColor.TEAL, height = 6.dp)
@@ -1544,7 +1544,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 Box(Modifier.fillMaxWidth().height(140.dp).clip(RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp))) {
                     MapScreen(save, place, onTeleport = {}, onDestination = {}, live = tutLeyPts) {}
                 }
-                Text("Ley line → ${Tutorial.ARRIVAL.name}", color = Kit.Cream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp,
+                Text("Ley Line → ${Tutorial.ARRIVAL.name}", color = Kit.Cream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp,
                     modifier = Modifier.align(Alignment.CenterHorizontally).padding(vertical = 2.dp))
             }
             if (studying) {
@@ -1637,8 +1637,8 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                                 // The way out for players who cannot walk now; it says only what is true here.
                                 Text(rich(when {
                                     studyAt == null -> "Can't go for a walk now? You can **Study** with me instead!"
-                                    studyHere -> "Can't go for a walk now? **Study** here with me to wake the **magic circle**."
-                                    else -> "Can't go for a walk now? **Study** with me in the **${studyAt.name.removePrefix("The ")}** to wake its **magic circle**."
+                                    studyHere -> "Can't go for a walk now? **Study** here with me to fix the **magic circle**."
+                                    else -> "Can't go for a walk now? **Study** with me in the **${studyAt.name.removePrefix("The ")}** to fix its **magic circle**."
                                 }, Kit.Cream), fontSize = tsp(15), lineHeight = tsp(19), modifier = Modifier.weight(1f))
                                 Spacer(Modifier.width(8.dp))
                                 ScrollButton(if (studyHere) "Study here" else "Go there", main = false) {
@@ -1674,7 +1674,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                     if (!decorate && !gSeen("list") && tourOk("list")) pad(guideSpots["list"]) else null, Alignment.CenterStart),
                 GL("menu", listOf("I've rolled up my **menu** in here.", "→ Tap the roll to open it."),
                     if (!decorate && gSeen("list") && !gSeen("menu") && !menuOpen && tourOk("menu")) pad(guideSpots["menutab"]) else null, Alignment.CenterStart),
-                GL("map", listOf("The **Map** shows our **ley lines**, and I can **teleport** from there!", "→ Tap the Map."),
+                GL("map", listOf("The **Map** shows our **Ley Lines**, and I can **teleport** from there!", "→ Tap the Map."),
                     if (!decorate && menuOpen && gSeen("menu") && !gSeen("map")) pad(guideSpots["map"]) else null, Alignment.CenterStart),
                 // Crafting (review 2026-12-25): it was never taught. It comes once there is enough in the bag for a recipe, in two
                 // steps like the desk's (the menu roll, then its medallion).
@@ -1736,7 +1736,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             panel == "menu" -> MenuPanel({ id -> panel = ""; if (id == "decorate") startDecorate() else panel = id }) { panel = "" }
             // The line has just reached Mouhtsue on screen: say that, not "toward" (review 2026-12-16). Continue is the action.
             panel.startsWith("mapIntro:") -> MapScreen(save, place, onTeleport = {}, onDestination = {},
-                intro = "The **ley line** reached **${Tutorial.ARRIVAL.name}**!\nGogo can now **teleport** there, for free.\n→ Tap Continue.",
+                intro = "I can follow the **Ley Line** to **${Tutorial.ARRIVAL.name}**!\nWe can **teleport** there now, for free.\n→ Tap Continue.",
                 introFrom = panel.removePrefix("mapIntro:").toLongOrNull() ?: 0L) {
                     panel = ""; save.p.edit().putBoolean("mapHelp", true).apply()
                     // The tutorial already showed this line growing: no cinematic for it later.
@@ -1767,16 +1767,16 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                         val names = if (waiting.size <= 1) waiting.joinToString("") else waiting.dropLast(1).joinToString(", ") + " and " + waiting.last()
                         notice = listOfNotNull(
                             if (waiting.isEmpty()) null else if (waiting.size == 1) "$names is open!" else "$names are open!",
-                            "Each town has **magic circles** to wake with their **constellations**.",
-                            "When every circle of a town is awake, new **ley lines** open.",
+                            "Each town has **magic circles** to fix with **constellations**.",
+                            "When every circle of a town works again, I can follow the **Ley Line** to the next towns.",
                             "Which town first? Tap one on the map.",
                         ); noticeOnMap = true
                     } else if (!save.p.getBoolean("mapHelp", false)) {
                         save.p.edit().putBoolean("mapHelp", true).apply()
                         // The line grows by restoring every place of a town; Study and walks only speed it up (2026-12-22).
                         notice = listOfNotNull(
-                            "Every town has **magic circles** to wake with their **constellations**.",
-                            "When every circle of a town is awake, **ley lines** open to the towns around it!",
+                            "Every town has **magic circles** to fix with **constellations**.",
+                            "When every circle of a town works again, I can follow the **Ley Line** to the towns around it!",
                             if (World.leyMatters(save)) "Your **walks** and my **Study** can open the first towns sooner." else null,
                         ); noticeOnMap = true
                     } else if (save.tutorial >= Tutorial.DONE && stayId == null && !save.p.getBoolean("locHelp", false)) {

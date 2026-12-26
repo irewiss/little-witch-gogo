@@ -153,7 +153,7 @@ fun AtlasPanel(save: Save, onDraw: (Sky) -> Unit, onClose: () -> Unit) {
         Title("Star Atlas")
         Body("Constellations drawn: **${codes.size}/$total**. Every circle, quest and story sky adds one.", size = 16)
         Spacer(Modifier.height(4.dp))
-        if (codes.isEmpty()) Body("Nothing yet. Wake a **magic circle** to draw the first one!", size = 16)
+        if (codes.isEmpty()) Body("Nothing yet. Fix a **magic circle** to draw the first one!", size = 16)
         codes.forEach { code ->
             val c = book.con(code) ?: return@forEach
             Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {

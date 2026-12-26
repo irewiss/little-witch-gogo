@@ -483,14 +483,14 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
             return@BoxWithConstraints
         }
         if (cineIdx >= 0) return@BoxWithConstraints
-        Text(if (starry) "Ley lines" else "World Map", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp,
+        Text(if (starry) "Ley Lines" else "World Map", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp,
             modifier = Modifier.align(Alignment.TopStart).safe().padding(14.dp).clip(RoundedCornerShape(12.dp))
                 .background(HudBrown.copy(alpha = 0.88f)).padding(horizontal = 14.dp, vertical = 4.dp))
         Text("✕", color = HudCream, fontSize = 24.sp, modifier = Modifier.align(Alignment.TopEnd).safe().padding(top = 12.dp, end = 14.dp)
             .clip(RoundedCornerShape(20.dp)).background(HudBrown.copy(alpha = 0.85f)).clickable(onClick = onClose)
             .padding(horizontal = 12.dp, vertical = 4.dp))
         // The two views.
-        Text(if (starry) "Show the map" else "Show only the ley lines", color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
+        Text(if (starry) "Show the map" else "Show only the Ley Lines", color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
             fontSize = 16.sp, modifier = Modifier.align(Alignment.TopCenter).padding(top = 12.dp).clip(RoundedCornerShape(16.dp))
                 .background(HudParch).border(2.dp, HudGoldLine, RoundedCornerShape(16.dp)).clickable(onClick = debounced({ starry = !starry }, 250L))
                 .padding(horizontal = 14.dp, vertical = 4.dp))
@@ -502,9 +502,9 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
             // the end of the game). The wall only shows once every open town is restored.
             // B6 (review 2026-12-24): before Walk and Study unlock nothing fills the energy bar, and the corner said to use
             // them while Gogo's notice gave the real rule. Then the corner gives that same rule.
-            if (!save.studyOpen && !save.walkOpen) Text(rich("**Ley lines**\nWake every circle of a town to open the roads around it.", HudCream),
+            if (!save.studyOpen && !save.walkOpen) Text(rich("**Ley Lines**\nFix every circle of a town to reach the towns around it.", HudCream),
                 fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
-            else if (next == null && World.townsWaiting(save)) Text(rich("**New towns are open!**\nWake their circles to open more ley lines.", HudCream),
+            else if (next == null && World.townsWaiting(save)) Text(rich("**New towns are open!**\nFix their circles to reach more towns.", HudCream),
                 fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
             else if (next == null) Text("Every open town is restored. More towns are coming soon!", color = HudCream, fontFamily = Cormorant,
                 fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
@@ -569,9 +569,9 @@ private fun LocationCard(save: Save, l: Loc, open: Boolean, here: Place, onTelep
         if (!open) {
             // Which restored town would open it: its neighbours (2026-12-24: restoring a town opens the lines around it).
             val by = World.neighbours(l).map { "**${it.name}**" }
-            val lines = if (l.reachAt == World.FAR || by.isNotEmpty()) "Still in the fog. Its **ley line** opens when every **magic circle** of " +
-                (if (by.size == 1) by[0] else by.dropLast(1).joinToString(", ") + " or " + by.last()) + " is awake."
-                else "Still in the fog. Your **Ley energy** grows the ley line toward it. **Walk** and **Study** to fill it!"
+            val lines = if (l.reachAt == World.FAR || by.isNotEmpty()) "Still in the fog. I can follow the **Ley Line** there once every **magic circle** of " +
+                (if (by.size == 1) by[0] else by.dropLast(1).joinToString(", ") + " or " + by.last()) + " works again."
+                else "Still in the fog. Your **Ley energy** brings us closer to it. **Walk** and **Study** to fill it!"
             Text(rich(lines), fontSize = 15.sp)
             return@ScrollBody
         }
@@ -599,9 +599,9 @@ private fun LocationCard(save: Save, l: Loc, open: Boolean, here: Place, onTelep
                         !isOpen && opener != null -> Text(rich("Opens when " + Tutorial.bold(opener.place).replaceFirst("The ", "the ") + " is restored."), fontSize = 15.sp, lineHeight = 18.sp)
                         // Still under its cover: it must be cleaned before its circle can wake (review 2026-12-25).
                         sensed && Clean.needed(save, sd.place.id) -> Text(rich("Covered in **${Clean.word(sd.place)}**. Let's clean it!"), fontSize = 15.sp, lineHeight = 18.sp)
-                        sensed -> Text("Its magic circle is awake!", color = CrystalRed, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                        sensed -> Text("Let's fix its magic circle!", color = CrystalRed, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                         waits -> Text(rich("**Magic circle** ${100 * save.charge(sd.place.id) / World.charge(sd.place.id).coerceAtLeast(1)}%: " +
-                            if (isHere) "**Study** or walk here to wake it." else "teleport there, then **Study** or walk."), fontSize = 15.sp, lineHeight = 18.sp)
+                            if (isHere) "**Study** or walk here to fix it." else "teleport there, then **Study** or walk."), fontSize = 15.sp, lineHeight = 18.sp)
                         isHere -> Text("I'm here", color = CallInk, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     }
                 }

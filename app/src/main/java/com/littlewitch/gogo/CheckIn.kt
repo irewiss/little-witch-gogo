@@ -452,17 +452,17 @@ fun RewardScreen(recap: Recap, save: Save, onSky: ((Sky) -> Unit)? = null, onDon
                 val reachedNow = World.reached(save.points).filter { it !in World.reached(before) }
                 val fromFrac = World.leyFrac(before)
                 if (reachedNow.isNotEmpty()) {
-                    Body("Our ley line reached **${reachedNow.last().name}**!", center = true, size = 15)
+                    Body("We can follow the Ley Line to **${reachedNow.last().name}** now!", center = true, size = 15)
                     Box(contentAlignment = Alignment.Center) {
                         GoldBar(fromFrac + (1f - fromFrac) * ley.value, BarColor.TEAL, Modifier.width(300.dp), height = 12.dp)
                         // Drawn over the bar without taking room (a sized burst left a big empty gap, Raphael 2026-12-16).
                         if (ley.value >= 1f) SparkBurst(Modifier.overlay(300.dp, 80.dp), count = 12)
                     }
                 } else if (next != null) {
-                    Body("Your **Ley energy** grows our ley line toward **${next.name}**", center = true, size = 15)
+                    Body("Your **Ley energy** brings us closer to **${next.name}**", center = true, size = 15)
                     val to = World.leyFrac(save.points)
                     GoldBar(fromFrac + (to - fromFrac).coerceAtLeast(0f) * ley.value, BarColor.TEAL, Modifier.width(300.dp), height = 12.dp)
-                } else if (World.townsWaiting(save)) Body("**New towns are open!** Wake their circles to open more ley lines.", center = true, size = 15)
+                } else if (World.townsWaiting(save)) Body("**New towns are open!** Fix their circles to reach more towns.", center = true, size = 15)
                 // Was "the wall of red crystal": nothing in the story says so (review 2026-12-25). Plain words instead.
                 else Body("Every open town is restored. More towns are coming soon!", center = true, size = 15)
                 val lv = save.level

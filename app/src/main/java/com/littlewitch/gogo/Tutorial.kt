@@ -35,11 +35,11 @@ object Tutorial {
             "Wait a moment! You'll see me start **studying** on my own!",
             "While I study magic, my **Ley energy** goes up!",
         )
-        // After Gogo's evening lines at the Atelier (tutorial_bridge in gogo.txt, 2026-12-24): the circle is asleep again,
-        // and here is how it wakes. The first line is Raphael's approved wording (2026-12-23).
+        // After Gogo's evening lines at the Atelier (tutorial_bridge in gogo.txt, 2026-12-24): the circle has drifted, and here
+        // is how to fix it. Drifting Ley Lines (Raphael, 2026-12-26): the constellation is the one closest to the line now.
         RUNES -> listOf(
-            "Each **magic circle** has its own **constellation**.",
-            "When we draw it, the circle wakes up and the **Atelier** is restored!",
+            "I can feel which **constellation** is closest to the **Ley Line** right now.",
+            "When we draw it, the **magic circle** works again and the **Atelier** is restored!",
             "→ Tap the glowing circle.",
         )
         STUDY2 -> listOf(
@@ -47,7 +47,7 @@ object Tutorial {
             // The ley line is taught here, the first time it matters: this Study grows it, and the small map top right
             // shows it growing (Raphael, 2026-12-16: not in the first Study's result). One fact per line.
             // Raphael's wording (2026-12-18); "towns" is the game's word for his "cities".
-            "A **ley line** is a path made of magic.",
+            "A **Ley Line** is a path made of magic.",
             "When you **Study** with your phone untouched, you help me find a path to nearby towns!",
             "→ Put your phone down for 30 seconds.",
         )
@@ -62,7 +62,7 @@ object Tutorial {
     val CHARGE_LINES = listOf(
         "Look! When you put your phone down, I can study!",
         // Raphael's line, lightly fixed (review 2026-12-16): this Study fills the circle's bar, not the ley lines.
-        "I'm building **Ley energy** to wake the **magic circle**!",
+        "I'm building **Ley energy** to fix the **magic circle**!",
         "→ Wait for the **Ley bar** to fill up.",
     )
     /** The first Study's lesson plays its lines by themselves: the first one already says not to touch the phone. */
@@ -82,7 +82,7 @@ object Tutorial {
     /** Gentle reminders during the second Study, top left, one at a time (each stays [REMINDER_MS]). */
     val REMINDERS = listOf(
         "→ Please leave your phone down. I'm studying!",
-        "→ Please don't touch the screen. The **ley line** is growing!",
+        "→ Please don't touch the screen. I can feel the **Ley Line**!",
         "→ Leave your phone alone until the **Ley bar** is full.",
     )
     const val REMINDER_MS = 12_000L
@@ -126,7 +126,7 @@ object Tutorial {
     // Shown only while a circle waits for Study, which no longer happens (2026-12-22); kept for a possible bonus version.
     fun sceneLines(p: Place, min: Long, steps: Long) = listOf(
         damage(p),
-        "Let's wake its **magic circle** and restore it!",
+        "Let's fix its **magic circle** and restore it!",
         // Walking is not named before its own lesson (the walk lesson comes after the first real Study).
         "I need **$min min** of **Study** here. Tea breaks don't count!",
         "→ Put your phone down so I can study here.",

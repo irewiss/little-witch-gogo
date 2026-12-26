@@ -416,7 +416,7 @@ fun QuestPanel(save: Save, here: Place, ver: Int, onGo: (Quests.Quest) -> Unit, 
                             done -> "$kind · done"
                             finding -> "Clean **${place?.name ?: Atlas.name(id)}** to find **${q.find?.what}**."
                             open -> "$kind · ${place?.name ?: Atlas.name(id)}" + if (q.kind == Quests.Kind.HARD) " · **bigger rewards**" else ""
-                            !save.circleDone(q.place) -> "Wake the magic circle of **${place?.name ?: Atlas.name(id)}** first."
+                            !save.circleDone(q.place) -> "Fix the magic circle of **${place?.name ?: Atlas.name(id)}** first."
                             else -> "After the quests before it."
                         }
                         Text(rich(detail), fontSize = tsp(14), lineHeight = tsp(18))
@@ -429,6 +429,6 @@ fun QuestPanel(save: Save, here: Place, ver: Int, onGo: (Quests.Quest) -> Unit, 
                 }
             }
         }
-        if (towns.isEmpty()) Body("Wake a magic circle, and its town's quests appear here.", center = true, modifier = Modifier.fillMaxWidth())
+        if (towns.isEmpty()) Body("Fix a magic circle, and its town's quests appear here.", center = true, modifier = Modifier.fillMaxWidth())
     }
 }

@@ -472,7 +472,7 @@ fun CleanCard(cover: Cover, frac: Float, loose: Boolean, modifier: androidx.comp
                 "drag" -> "Good! Don't let go!" to "→ Slide your finger up to the **gold circle**."
                 "stay" -> "That's it!" to "→ Stay on the **gold circle** until the crystal comes out."
                 "far" -> "That's **too far**!" to "→ Slide back to the **gold circle**."
-                else -> "A **red crystal** blocks the **ley line** here!" to "→ Put your finger on the crystal and keep it there."
+                else -> "A **red crystal** blocks the **Ley Line** here!" to "→ Put your finger on the crystal and keep it there."
             }
             androidx.compose.material3.Text(rich(top, Kit.Cream), fontSize = 15.sp)
             androidx.compose.material3.Text(rich(act, Kit.Cream), fontSize = 15.sp)

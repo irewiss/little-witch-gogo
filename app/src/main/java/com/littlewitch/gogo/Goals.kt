@@ -10,7 +10,7 @@ import kotlin.random.Random
  */
 object Goals {
     enum class Go { WALK, STUDY, CRAFT, DECORATE, MAP, SEARCH, QUESTS }
-    // QUEST (review 2026-12-25): before Kamon is restored a story player only had Craft and "Wake a magic circle" to pick
+    // QUEST (review 2026-12-25): before Kamon is restored a story player only had Craft and "Fix a magic circle" to pick
     // from, so the list often held two goals. Town quests are there from the Glowing Cave on.
     enum class Kind(val go: Go) { STEPS(Go.WALK), STUDY(Go.STUDY), CRAFT(Go.CRAFT), PLACE(Go.DECORATE), TELEPORT(Go.MAP), SEARCH(Go.SEARCH), DESK(Go.CRAFT), QUEST(Go.QUESTS) }
 
@@ -22,7 +22,7 @@ object Goals {
             Kind.PLACE -> "Place a decoration at home"
             // Counts a move to another town (Mouhtsue...), not another place in the same one (review 2026-12-16).
             Kind.TELEPORT -> "Teleport to another town"
-            Kind.SEARCH -> "Wake a magic circle"
+            Kind.SEARCH -> "Fix a magic circle"
             Kind.DESK -> "Craft me a study desk"
             Kind.QUEST -> "Finish a town quest"
         }
