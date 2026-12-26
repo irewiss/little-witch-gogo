@@ -1655,7 +1655,7 @@ private fun RunePrompt(bg: List<ImageBitmap>, onTap: () -> Unit) {
                     style = androidx.compose.ui.graphics.drawscope.Stroke(width = 6f + 6f * (1f - pp)))
             }
         }
-        Prompt("Send the light from star to star to wake the circle!",
+        Prompt("Send the light from star to star to fix the circle!",
             Modifier.align(Alignment.TopCenter).padding(horizontal = 40.dp))
     }
 }

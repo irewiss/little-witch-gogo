@@ -72,6 +72,10 @@ object Dev {
         /** The same as Towns, but the Glowing Cave, the Observatory and the Tea Garden still to clean: to try Gogo's beam (GogoBeam.kt),
          *  and the Tea Garden's find quest. */
         data object Beam : Jump()
+        /** Kamon with one circle left to draw: to try the last constellation and the map lighting the roads (Connection.kt). */
+        data object LastLink : Jump()
+        /** In this small town, its big circle fixed and its small ones as they were found (SmallCircle.kt). */
+        data class Small(val town: Int) : Jump()
         data object Title : Jump()
     }
 
@@ -166,11 +170,16 @@ private fun DevPanel(onClose: () -> Unit, onJump: (Dev.Jump) -> Unit) {
                     DevItem("Atelier (skip the story)") { onJump(Dev.Jump.Atelier) },
                     DevItem("Ash scene") { onJump(Dev.Jump.Ash) },
                     DevItem("Title screen") { onJump(Dev.Jump.Title) },
+                    DevItem("Kamon: one circle left, then the last constellation") { onJump(Dev.Jump.LastLink) },
                     DevItem("Kamon + Mouhtsue restored (new towns)") { onJump(Dev.Jump.Towns) },
                     DevItem("Same, with every town open on the map") { onJump(Dev.Jump.AllTowns) },
                     DevItem("Gogo's beam: Kamon's 3 places to clean again") { onJump(Dev.Jump.Beam) },
                     DevItem("Lock the magic chest again") { Save(ctx).p.edit().putBoolean("g_chestlock", false).apply(); onClose() },
                 ))
+                DevHeading("Small towns: the small circles beside the big one (one is buried, the other has red crystals all around)")
+                DevGrid(listOf(14 to "temple, one circle", 20 to "forest", 4 to "blossom", 24 to "coast", 18 to "snow").map { (id, what) ->
+                    DevItem("${Atlas.name(id)} ($what)") { onJump(Dev.Jump.Small(id)) }
+                })
                 DevHeading("3D tests (web pages, each with its own save)")
                 DevGrid(listOf(DevItem("Creature pen, 3D test") { LabActivity.open(ctx, "pen3d", "Creature pen 3D") }))
                 DevHeading("Star puzzles: the first puzzle of each rule (nothing is saved)")

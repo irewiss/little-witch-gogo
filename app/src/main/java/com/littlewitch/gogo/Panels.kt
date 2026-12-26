@@ -475,8 +475,6 @@ fun SettingsPanel(save: Save, onChanged: () -> Unit, onNotify: () -> Unit, onTes
                 ParchSwitch(on)
             }
         }
-        // Only while Ley energy still opens a town (review 2026-12-25): otherwise the switch changes nothing anyone can see.
-        if (World.leyMatters(save)) toggle("Study pays the same as walking", "For players who can't walk much: a Study minute gives 100 Ley energy.", save.studyEqual) { save.studyEqual = !save.studyEqual }
         toggle("Large text", "Bigger text in windows.", save.largeText) { save.largeText = !save.largeText }
         // The same Music slider as the story scenes' settings gear (one saved value).
         val ctx = androidx.compose.ui.platform.LocalContext.current

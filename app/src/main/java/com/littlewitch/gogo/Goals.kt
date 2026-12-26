@@ -10,7 +10,7 @@ import kotlin.random.Random
  */
 object Goals {
     enum class Go { WALK, STUDY, CRAFT, DECORATE, MAP, SEARCH, QUESTS }
-    // QUEST (review 2026-12-25): before Kamon is restored a story player only had Craft and "Wake a magic circle" to pick
+    // QUEST (review 2026-12-25): before Kamon is restored a story player only had Craft and "Fix a magic circle" to pick
     // from, so the list often held two goals. Town quests are there from the Glowing Cave on.
     enum class Kind(val go: Go) { STEPS(Go.WALK), STUDY(Go.STUDY), CRAFT(Go.CRAFT), PLACE(Go.DECORATE), TELEPORT(Go.MAP), SEARCH(Go.SEARCH), DESK(Go.CRAFT), QUEST(Go.QUESTS) }
 
@@ -22,7 +22,7 @@ object Goals {
             Kind.PLACE -> "Place a decoration at home"
             // Counts a move to another town (Mouhtsue...), not another place in the same one (review 2026-12-16).
             Kind.TELEPORT -> "Teleport to another town"
-            Kind.SEARCH -> "Wake a magic circle"
+            Kind.SEARCH -> "Fix a magic circle"
             Kind.DESK -> "Craft me a study desk"
             Kind.QUEST -> "Finish a town quest"
         }
@@ -60,7 +60,7 @@ object Goals {
         if (save.studyOpen && Kind.DESK !in avoid && Kind.CRAFT !in avoid && !save.made("study_desk") && save.crafting != "study_desk") return Goal(Kind.DESK, 1L, 0L)
         val pool = Kind.entries.filter { it !in avoid }.filter {
             when (it) {
-                Kind.SEARCH -> Game.sensable(save).isNotEmpty()
+                Kind.SEARCH -> Game.sensable(save).isNotEmpty() || World.open(save).any { l -> SmallCircles.of(l).any { !save.circleDone(it.id) } }
                 Kind.DESK -> false
                 Kind.TELEPORT -> World.open(save).size > 1
                 Kind.PLACE -> save.made("firefly_lantern") || Recipes.all.any { r -> save.furniture(r.id) > 0 }

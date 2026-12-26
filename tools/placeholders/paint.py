@@ -5,6 +5,13 @@ from PIL import Image, ImageDraw, ImageFilter
 
 W, H = 1672, 941
 FEET_Y = 745; CIRCLE = (836, 690); RX, RY = 400, 100
+# The two small circles of a town, on their own stone slabs behind the plaza (SmallCircles.kt has the same numbers).
+# High enough that the Pen's chest, bottom left on the screen, covers none of them on a 16:9 to 20:9 phone.
+SMALL = ((268, 580), (1404, 580)); SRX, SRY = 105, 26
+# Towns with one small circle instead of two (left for an even id, right for an odd one), as in SmallCircles.TWO.
+ONE_SMALL = {1, 6, 7, 10, 12, 15, 17, 21, 23}
+def small_slabs(town): return SMALL if town not in ONE_SMALL else (SMALL[town % 2],)
+GROUND = 0.55   # where the ground starts, as a share of the height: above the slabs
 
 def noise1(n, seed, octaves=5, base=0.006):
     rnd = np.random.RandomState(seed)
@@ -72,7 +79,7 @@ def pagoda(d, x, y, h, col, roof):
         d.polygon([(x - w, yy - lh * 0.7), (x + w, yy - lh * 0.7), (x + w * 0.6, yy - lh * 1.05), (x - w * 0.6, yy - lh * 1.05)], fill=roof)
     d.line([(x, y - h * 0.98), (x, y - h * 1.15)], fill=roof, width=4)
 
-def plaza(img, stone_a, stone_b, rnd):
+def plaza(img, stone_a, stone_b, rnd, town):
     lay = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
     cx, cy = CIRCLE
     d.ellipse([cx - RX * 1.18, cy - RY * 1.3, cx + RX * 1.18, cy + RY * 1.4], fill=stone_a + (255,))
@@ -86,6 +93,16 @@ def plaza(img, stone_a, stone_b, rnd):
         d.ellipse([x - s, y - s * 0.26, x + s, y + s * 0.26], fill=lerp(c, (60, 54, 50), 0.12))
     lay = lay.filter(ImageFilter.GaussianBlur(1.2))
     img.alpha_composite(lay)
+    # the small slabs, with no ring: the game draws their circles, since not every town has both
+    lay = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    for sx, sy in small_slabs(town):
+        d.ellipse([sx - SRX * 1.25, sy - SRY * 1.3, sx + SRX * 1.25, sy + SRY * 1.5], fill=stone_a + (255,))
+        d.ellipse([sx - SRX * 1.13, sy - SRY * 1.15, sx + SRX * 1.13, sy + SRY * 1.2], fill=stone_b + (255,))
+        for k in range(9):
+            a = k * 0.7 + sx; q = 0.35 + 0.6 * ((k * 37) % 10) / 10
+            x = sx + math.cos(a) * SRX * q; y = sy + math.sin(a) * SRY * q; w = 9 + (k * 13) % 12
+            d.ellipse([x - w, y - w * 0.26, x + w, y + w * 0.26], fill=lerp(lerp(stone_a, stone_b, 0.5), (60, 54, 50), 0.12))
+    img.alpha_composite(lay.filter(ImageFilter.GaussianBlur(1.0)))
     # the circle: a ring of runes, faint (the game lights it)
     lay = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
     for rr, wd in ((1.0, 5), (0.86, 3), (0.42, 3)):
@@ -120,25 +137,25 @@ def paint(town, region, seed, out):
     img.alpha_composite(glow.filter(ImageFilter.GaussianBlur(70)))
     # far mountains
     if region == 'SNOW':
-        n = ridge(img, seed + 1, 0.52 * H, 0.36 * H, P['far'], base=0.0025, blur=1.5)
+        n = ridge(img, seed + 1, 0.48 * H, 0.36 * H, P['far'], base=0.0025, blur=1.5)
         # snow caps: lighter overlay on the top band of the ridge
         lay = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
-        pts = [(x, 0.52 * H - 0.36 * H * n[x]) for x in range(W)]
-        pts2 = [(x, 0.52 * H - 0.36 * H * n[x] + 26 + 18 * math.sin(x * 0.03)) for x in range(W - 1, -1, -1)]
+        pts = [(x, 0.48 * H - 0.36 * H * n[x]) for x in range(W)]
+        pts2 = [(x, 0.48 * H - 0.36 * H * n[x] + 26 + 18 * math.sin(x * 0.03)) for x in range(W - 1, -1, -1)]
         d.polygon(pts + pts2, fill=(250, 252, 255, 230)); img.alpha_composite(lay.filter(ImageFilter.GaussianBlur(2)))
     else:
-        ridge(img, seed + 1, 0.50 * H, 0.18 * H, P['far'], base=0.003, blur=2)
-    ridge(img, seed + 2, 0.60 * H, 0.10 * H, P['mid'] if region != 'COAST' else (110, 150, 150), base=0.005, blur=1)
+        ridge(img, seed + 1, 0.46 * H, 0.18 * H, P['far'], base=0.003, blur=2)
+    ridge(img, seed + 2, 0.53 * H, 0.10 * H, P['mid'] if region != 'COAST' else (110, 150, 150), base=0.005, blur=1)
     d = ImageDraw.Draw(img)
     if region == 'COAST':
         # the sea
-        hy = int(0.58 * H)
+        hy = int(0.43 * H)
         sea = Image.new('RGBA', (W, H), (0, 0, 0, 0)); sd = ImageDraw.Draw(sea)
-        for y in range(hy, int(0.80 * H)):
+        for y in range(hy, int(0.63 * H)):
             t = (y - hy) / (0.22 * H)
             sd.line([(0, y), (W, y)], fill=lerp((70, 150, 190), (40, 190, 186), t) + (255,))
         for k in range(160):
-            y = rnd.uniform(hy + 4, 0.8 * H); x = rnd.uniform(0, W); l = rnd.uniform(10, 60) * (0.4 + (y - hy) / (0.22 * H))
+            y = rnd.uniform(hy + 4, 0.73 * H); x = rnd.uniform(0, W); l = rnd.uniform(10, 60) * (0.4 + (y - hy) / (0.22 * H))
             sd.line([(x, y), (x + l, y)], fill=(230, 250, 255, 150), width=2)
         img.alpha_composite(sea)
         d = ImageDraw.Draw(img)
@@ -152,10 +169,10 @@ def paint(town, region, seed, out):
             d.polygon([(bx - 34, by), (bx + 34, by), (bx + 24, by + 12), (bx - 24, by + 12)], fill=(120, 80, 60))
             d.polygon([(bx, by - 46), (bx, by - 2), (bx + 28, by - 6)], fill=(240, 236, 226))
         # the beach
-        ridge(img, seed + 3, 0.84 * H, 0.05 * H, P['near'], base=0.004)
+        ridge(img, seed + 3, 0.59 * H, 0.05 * H, P['near'], base=0.004)
         d = ImageDraw.Draw(img)
     # village houses on the middle ground
-    hy0 = 0.64 * H if region != 'COAST' else 0.80 * H
+    hy0 = 0.53 * H if region != 'COAST' else 0.565 * H
     nh = rnd.randint(5, 9)
     for k in range(nh):
         x = rnd.uniform(0.05, 0.95) * W
@@ -165,18 +182,18 @@ def paint(town, region, seed, out):
         roof = rnd.choice([(120, 60, 50), (70, 80, 110), (90, 70, 60)])
         house(d, x, hy0 + rnd.uniform(-8, 10), hh * 1.3, hh, wall, roof, snow=(250, 252, 255) if region == 'SNOW' else None)
     # landmark
-    if region == 'FOREST': torii(d, rnd.choice([0.2, 0.78]) * W, 0.70 * H, 170, (196, 62, 48))
-    if region == 'BLOSSOM': pagoda(d, rnd.choice([0.18, 0.8]) * W, 0.66 * H, 240, (150, 70, 60), (60, 50, 60))
+    if region == 'FOREST': torii(d, rnd.choice([0.2, 0.78]) * W, 0.63 * H, 170, (196, 62, 48))
+    if region == 'BLOSSOM': pagoda(d, rnd.choice([0.18, 0.8]) * W, 0.59 * H, 240, (150, 70, 60), (60, 50, 60))
     if region == 'SNOW':
         hx = rnd.choice([0.18, 0.82]) * W
-        house(d, hx, 0.73 * H, 150, 100, (150, 110, 80), (90, 60, 50), lit=(255, 200, 120), snow=(252, 252, 255))
+        house(d, hx, 0.56 * H, 150, 100, (150, 110, 80), (90, 60, 50), lit=(255, 200, 120), snow=(252, 252, 255))
     # trees
     if region in ('FOREST', 'BLOSSOM', 'SNOW'):
         lay = Image.new('RGBA', (W, H), (0, 0, 0, 0)); ld = ImageDraw.Draw(lay)
         for k in range(46 if region == 'FOREST' else 26):
             x = rnd.uniform(-0.02, 1.02) * W
             if abs(x - CIRCLE[0]) < 330 and rnd.random() < 0.85: continue
-            y = rnd.uniform(0.66, 0.80) * H
+            y = rnd.uniform(0.53, 0.63) * H
             if region == 'FOREST':
                 if rnd.random() < 0.5: conifer(ld, x, y, rnd.uniform(150, 300), lerp(P['near'], (20, 40, 30), rnd.random() * 0.5))
                 else:
@@ -191,11 +208,11 @@ def paint(town, region, seed, out):
     # ground
     g = P['ground']
     ground = Image.new('RGBA', (W, H), (0, 0, 0, 0)); gd = ImageDraw.Draw(ground)
-    for y in range(int(0.76 * H), H):
-        t = (y - 0.76 * H) / (0.24 * H)
+    for y in range(int(GROUND * H), H):
+        t = (y - GROUND * H) / ((1 - GROUND) * H)
         gd.line([(0, y), (W, y)], fill=lerp(g, lerp(g, (30, 30, 30), 0.35), t) + (255,))
     img.alpha_composite(ground)
-    plaza(img, P['stone'][0], P['stone'][1], rnd)
+    plaza(img, P['stone'][0], P['stone'][1], rnd, town)
     d = ImageDraw.Draw(img)
     # foreground tufts / rocks
     for k in range(40):

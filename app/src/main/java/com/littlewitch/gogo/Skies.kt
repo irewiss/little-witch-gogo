@@ -56,6 +56,9 @@ object Skies {
 
     private const val SEEN = "sky_seen"
 
+    /** The rules a player knows once Kamon is restored (the developer menu's jumps skip its puzzles). */
+    fun know(save: Save) = save.p.edit().putStringSet(SEEN, (seen(save) + SkyPlan.known(4)).map { it.code }.toSet()).apply()
+
     /** The magic chest's lock: the Northern Crown. */
     fun chest(ctx: Context): Sky? = book(ctx).pick(SkyPlan.CHEST, SkyKind.CHEST, 1)
 }

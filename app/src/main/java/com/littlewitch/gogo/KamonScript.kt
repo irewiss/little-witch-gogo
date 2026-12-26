@@ -116,7 +116,9 @@ object KamonScript {
         PStep.Look(Cam(0.5f, 0.5f, 1.08f), 14000),  // slow move so the picture never sits still (Raphael)
         g("And his notes are at my parents' house. Near Kamon.", "gogo_30"),
         g("That's half a day on foot, and I can barely stand after casting that spell.", "gogo_23"),
-        g("But there's another circle, down in the cave. If we wake that one up too, we can just teleport there!", "gogo_11"),
+        // Drifting Ley Lines (2026-12-26): why they don't leave from the circle they have just fixed.
+        g("And I don't think this circle can carry both of us yet.", "gogo_30"),
+        g("But there's another one, down in the cave. If we fix that one too, we can just teleport there!", "gogo_11"),
         PStep.Choice("worst", listOf("Didn't you say you were bad at teleportation?", "Is that safe?")),
         PStep.If("worst", 0, g("I said I was bad at the classes.", "gogo_13")),
         PStep.If("worst", 1, g("Yes! Nearly always. I've only landed in a pond once. Haha...", "gogo_23")),
@@ -150,14 +152,17 @@ object KamonScript {
         PStep.Bg("cave_02", fadeMs = 1100, cam = Cam(0.42f, 0.4f, 1.35f), fx = setOf(Fx.CAVE_CIRCLE)),
         PStep.Look(Cam(0.52f, 0.6f, 1f), 6000),
         PStep.Wait(2600),
-        // One idea per box (Raphael, 2026-12-23): how a circle wakes, her usual job, her tiredness, the ask, the constellation.
-        g("All right. To wake this circle up, one of us has to draw, and one of us has to give it magic."),
+        // One idea per box (Raphael, 2026-12-23): how a circle is fixed, her usual job, her tiredness, the ask, where the Ley Line is, the constellation.
+        g("All right. So, one of us has to draw, and one of us has to give it magic."),
         g("I usually do both by myself."),
         // Never two Gogos (Raphael): her tired line is told over the circle, away from her painted face.
         PStep.Look(Cam(0.82f, 0.6f, 1.8f), 2500),
         g("But I'm so tired today... I don't think I can."),
         g("I'll take care of the magic. Could you do the drawing?"),
-        g("Every circle has its own constellation. This one is the Little Bear. He's my favourite."),
+        // Drifting Ley Lines (Raphael, 2026-12-26): no circle owns a constellation. A mage feels where its Ley Line is now, and
+        // the constellation closest to it is the one to draw. She simply says that the line is "following" it.
+        g("Wait, let me find the Ley Line..."),
+        g("There! It's following the Little Bear today. He's my favourite!"),
         PStep.Stars("cave", "Tap the circle to draw the Little Bear", 0.683f, 0.63f),
         PStep.Loop("hum", R.raw.kds_hum, 0.5f, 900),
         PStep.Reel(2200, listOf(
@@ -166,8 +171,8 @@ object KamonScript {
             Cue.Shine(0, 1f, 900),
             Cue.Jolt(100, 3f, 700, 60, 90),
             Cue.Look(0, Cam(0.6f, 0.55f, 1.15f), 2200)), bars = false),
-        g("Look at that! Both of them awake on the same day!"),
-        g("Now I draw the one for Kamon, and off we go. I've done this hundreds of times."),
+        g("Look at that! Two circles in one day!"),
+        g("Now I draw the stars for Kamon, and off we go. I've done this hundreds of times."),
         PStep.Choice("times", listOf("And how many times did you land on your feet?", "I trust you.")),
         PStep.If("times", 0, g("...Just give me your hand.")),
         PStep.If("times", 1, g("You do? Nobody ever says that before I teleport them.")),

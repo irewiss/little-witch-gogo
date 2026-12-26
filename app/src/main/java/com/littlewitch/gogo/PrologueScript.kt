@@ -418,21 +418,24 @@ object PrologueScript {
         PStep.If("ley", 0, g("I'm glad you asked! Ley (like \"lay\"!) Lines are the single most important thing in this world.", "gogo_11")),
         PStep.If("ley", 1, g("That's not crazy. I once saw a guy talk to a squirrel. Now _that_ is crazy! Ley (like \"lay\"!) Lines are the single most important thing in this world.", "gogo_13")),
         PStep.Look(Cam(0.5f, 0.5f, 1.08f), 14000),  // slow move so the picture never sits still (Raphael)
-        g("They run under the whole world, and every magic circle is connected to them.", "gogo_12"),
-        g("But sometimes a connection breaks, like a branch getting torn off. Then the circle falls asleep.", "gogo_30"),
+        // The drifting Ley Lines (Raphael's idea, and he picked these lines, 2026-12-26).
+        g("They're like rivers of energy, flowing under the whole world, and every magic circle is connected to one.", "gogo_12"),
+        g("The problem is, our world keeps drifting away from them. And when a circle can't reach one, it starts acting up. Or it just stops working.", "gogo_30"),
+        g("We used to have mages who took care of that. Now there's just me.", "gogo_30"),
         // One box in the text, two here: her face changes halfway (sure of herself, then embarrassed).
-        g("I _know_ how to heal it!", "gogo_27"),
+        g("I _know_ how to do it!", "gogo_27"),
         g("Well, in theory. In practice, I always sucked at teleportation classes...", "gogo_23"),
-        g("Do you want to help me fix the Ley Lines?", "gogo_11"),
-        PStep.Choice("help", listOf("Do I have a choice?", "Of course! We'll fix it in no time, together!")),
+        g("Do you want to help me fix the magic circles?", "gogo_11"),
+        PStep.Choice("help", listOf("Do I have a choice?", "Of course! We'll fix them in no time, together!")),
         // "I can't send you back" is gone from here: she admits it in the Atelier after the puzzle (KamonScript, "The Atelier").
         PStep.If("help", 0, g("Not really, no... Please?", "gogo_13")),
         PStep.Look(Cam(0.46f, 0.52f, 1f), 14000),  // slow move so the picture never sits still (Raphael)
-        g("Thank you! Let's start with the magic circle on the floor. If we draw its constellation, it will wake up.", "gogo_11"),
+        g("Thank you! Let's start with the one in here.", "gogo_11"),
+        g("The Ley Line is following the Summer Triangle today. If we draw it, the circle should work again!", "gogo_12"),
         PStep.Mark("The constellation"),
         // The Atelier's circle: turn the rings until the Ley Line runs straight to the centre.
         PStep.Bg("atelier", fadeMs = 0, dim = 0.25f, ash = true, fx = setOf(Fx.ATELIER_CIRCLE_ASLEEP)),
-        PStep.Stars("atelier", "Tap the circle to draw its constellation", 0.536f, 0.818f, signal = 1, sink = true),
+        PStep.Stars("atelier", "Tap the circle to draw the constellation", 0.536f, 0.818f, signal = 1, sink = true),
         // The circle wakes: the glow rises from nothing over 2 s, with the same hum and shimmer as the puzzle's payoff.
         PStep.Sfx(R.raw.sfx_spell, 0.5f),
         PStep.Bg("atelier", fadeMs = 2000, dim = 0.25f, ash = true, fx = setOf(Fx.ATELIER_CIRCLE)),

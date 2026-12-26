@@ -290,7 +290,8 @@ object Quests {
     fun lightAt(layout: SceneLayout, slot: Int): Pt {
         val place = layout.place
         val side = if (slot == 0) -1f else 1f
-        val off = minOf(place.circleRx * 1.3f, layout.screen.width / layout.scale / 2f * 0.72f)
+        // A small town's small circles lie at both sides: its lights float nearer to Gogo.
+        val off = minOf(place.circleRx * (if (SmallCircles.here(place).isEmpty()) 1.3f else 0.68f), layout.screen.width / layout.scale / 2f * 0.72f)
         val x = (place.circle.x + side * off).coerceIn(place.width * 0.07f, place.width * 0.93f)
         return Pt(x, place.circle.y - place.circleRy - place.height * 0.10f)
     }
@@ -416,7 +417,7 @@ fun QuestPanel(save: Save, here: Place, ver: Int, onGo: (Quests.Quest) -> Unit, 
                             done -> "$kind · done"
                             finding -> "Clean **${place?.name ?: Atlas.name(id)}** to find **${q.find?.what}**."
                             open -> "$kind · ${place?.name ?: Atlas.name(id)}" + if (q.kind == Quests.Kind.HARD) " · **bigger rewards**" else ""
-                            !save.circleDone(q.place) -> "Wake the magic circle of **${place?.name ?: Atlas.name(id)}** first."
+                            !save.circleDone(q.place) -> "Fix the magic circle of **${place?.name ?: Atlas.name(id)}** first."
                             else -> "After the quests before it."
                         }
                         Text(rich(detail), fontSize = tsp(14), lineHeight = tsp(18))
@@ -429,6 +430,6 @@ fun QuestPanel(save: Save, here: Place, ver: Int, onGo: (Quests.Quest) -> Unit, 
                 }
             }
         }
-        if (towns.isEmpty()) Body("Wake a magic circle, and its town's quests appear here.", center = true, modifier = Modifier.fillMaxWidth())
+        if (towns.isEmpty()) Body("Fix a magic circle, and its town's quests appear here.", center = true, modifier = Modifier.fillMaxWidth())
     }
 }

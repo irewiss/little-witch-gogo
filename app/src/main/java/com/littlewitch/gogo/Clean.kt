@@ -46,8 +46,14 @@ enum class Cover(val word: String) { ASH("ash"), VINES("vines"), BLOSSOM("vines"
 object Clean {
     /** A place still to clean: not the Atelier (the tutorial's circle cleans it), not woken yet, not cleaned yet. */
     fun needed(save: Save, id: String): Boolean =
-        id != Places.ATELIER.id && World.scene(id) != null && !save.circleDone(id) && !save.p.getBoolean("clean_$id", false)
+        id != Places.ATELIER.id && World.scene(id) != null && !save.circleDone(id) && !done(save, id)
+    /** Its red crystal is out (the cover went before it). */
+    fun done(save: Save, id: String): Boolean = save.p.getBoolean("clean_$id", false)
     fun setDone(save: Save, id: String) = save.p.edit().putBoolean("clean_$id", true).apply()
+    /** The cover is off and the crystal has come loose, but it still sits there: a player who leaves now finds it that way
+     *  again, and the step stays on the town's bar (Connection). */
+    fun ashDone(save: Save, id: String): Boolean = save.p.getBoolean("ash_$id", false)
+    fun setAshDone(save: Save, id: String) = save.p.edit().putBoolean("ash_$id", true).apply()
     /** The first cleaning gets the moving pointer and the longer words (GUIDE RULE). */
     fun firstTime(save: Save) = !save.p.getBoolean("clean_any", false)
     fun setAny(save: Save) = save.p.edit().putBoolean("clean_any", true).apply()
@@ -142,18 +148,27 @@ object Clean {
             return 1
         }
 
+        private fun maskOn(): android.graphics.Canvas = maskCanvas ?: run {
+            val b = android.graphics.Bitmap.createBitmap(max(1, (place.width * MASK).toInt()), max(1, (place.height * MASK).toInt()), android.graphics.Bitmap.Config.ARGB_8888)
+            mask = b; maskImg = b.asImageBitmap()
+            android.graphics.Canvas(b).also { maskCanvas = it }
+        }
+
         /** One soft round stamp into the mask (painting pixels): solid to [solid] of the radius, then fading out. */
         private fun stamp(x: Float, y: Float, r: Float) {
-            val c = maskCanvas ?: run {
-                val b = android.graphics.Bitmap.createBitmap(max(1, (place.width * MASK).toInt()), max(1, (place.height * MASK).toInt()), android.graphics.Bitmap.Config.ARGB_8888)
-                mask = b; maskImg = b.asImageBitmap()
-                android.graphics.Canvas(b).also { maskCanvas = it }
-            }
+            val c = maskOn()
             val mx = x * MASK; val my = y * MASK; val mr = max(1f, r * MASK)
             maskPaint.shader = android.graphics.RadialGradient(mx, my, mr, intArrayOf(android.graphics.Color.BLACK, android.graphics.Color.BLACK, android.graphics.Color.TRANSPARENT),
                 floatArrayOf(0f, solid, 1f), android.graphics.Shader.TileMode.CLAMP)
             c.drawCircle(mx, my, mr, maskPaint)
             empty = false
+        }
+
+        /** The whole cover is off already (the player left after cleaning, with the crystal still in). */
+        fun clearAll() {
+            maskOn().drawColor(android.graphics.Color.BLACK)
+            clean.fill(true); empty = false; loose = true
+            ver.intValue++
         }
 
         /** The mask picture, or null before the first wipe. */
@@ -376,18 +391,27 @@ object Clean {
         val shake = if (pull in 0f..0.35f && pull > 0f) sin(pull * 90f) * s * 0.12f else 0f
         // [tug]: Gogo's beam pulls it toward the finger (GogoBeam.kt); [wob]: it rattles when a root snaps.
         val c = Offset(at.x + shake + tug.x + sin(t * 70f) * s * 0.12f * wob, at.y - s * 0.6f - rise + tug.y)
-        val fade = if (pull > 0.7f) 1f - (pull - 0.7f) / 0.3f else 1f
         val pulse = if (loose) 0.5f + 0.5f * sin(t * 5f) else 0.5f + 0.5f * sin(t * 1.6f)
-        drawCircle(Brush.radialGradient(listOf(Color(0xFFFF4B5C).copy(alpha = (0.35f + 0.35f * pulse) * fade), Color.Transparent), c, s * 3f), s * 3f, c)
-        val pts = listOf(Offset(0f, -1f), Offset(0.6f, -0.35f), Offset(0.48f, 0.6f), Offset(0f, 1f), Offset(-0.48f, 0.6f), Offset(-0.6f, -0.35f)).map { c + it * s }
-        val gem = Path().apply { moveTo(pts[0].x, pts[0].y); pts.drop(1).forEach { lineTo(it.x, it.y) }; close() }
-        drawPath(gem, Brush.linearGradient(listOf(Color(0xFFFF8A8A), Color(0xFFD11F3A), Color(0xFF6E0A1E)), c - Offset(s, s), c + Offset(s, s)), alpha = fade)
-        drawPath(gem, Color(0xFFFFD0D0).copy(alpha = 0.7f * fade), style = Stroke(s * 0.08f))
-        drawLine(Color.White.copy(alpha = 0.55f * fade), c + Offset(-0.25f * s, -0.55f * s), c + Offset(-0.05f * s, 0.2f * s), s * 0.1f, StrokeCap.Round)
+        drawGem(c, s, pull, t, glow = pulse)
         if (loose && pull <= 0f && ring) {
             val rr = s * (1.9f + 0.25f * pulse)
             drawCircle(Color(0xFFFFD45A).copy(alpha = 0.8f), rr, c, style = Stroke(s * 0.12f))
         }
+    }
+
+    /**
+     * A big red crystal around [c], [s] from its middle to its tip. [pull] 0..1: it breaks into soft light at the end.
+     * [squeeze]: its width, as it turns around itself. [glow] 0..1: how strongly it shines.
+     */
+    fun DrawScope.drawGem(c: Offset, s: Float, pull: Float, t: Float, squeeze: Float = 1f, glow: Float = 0.5f) {
+        if (pull >= 1f) return
+        val fade = if (pull > 0.7f) 1f - (pull - 0.7f) / 0.3f else 1f
+        drawCircle(Brush.radialGradient(listOf(Color(0xFFFF4B5C).copy(alpha = (0.35f + 0.35f * glow) * fade), Color.Transparent), c, s * 3f), s * 3f, c)
+        val pts = listOf(Offset(0f, -1f), Offset(0.6f, -0.35f), Offset(0.48f, 0.6f), Offset(0f, 1f), Offset(-0.48f, 0.6f), Offset(-0.6f, -0.35f)).map { c + Offset(it.x * squeeze, it.y) * s }
+        val gem = Path().apply { moveTo(pts[0].x, pts[0].y); pts.drop(1).forEach { lineTo(it.x, it.y) }; close() }
+        drawPath(gem, Brush.linearGradient(listOf(Color(0xFFFF8A8A), Color(0xFFD11F3A), Color(0xFF6E0A1E)), c - Offset(s, s), c + Offset(s, s)), alpha = fade)
+        drawPath(gem, Color(0xFFFFD0D0).copy(alpha = 0.7f * fade), style = Stroke(s * 0.08f))
+        drawLine(Color.White.copy(alpha = 0.55f * fade), c + Offset(-0.25f * s * squeeze, -0.55f * s), c + Offset(-0.05f * s * squeeze, 0.2f * s), s * 0.1f, StrokeCap.Round)
         if (pull > 0.55f) {
             // Soft light where it breaks: round glows only (BANNED FX: no cross sparkles).
             val k = (pull - 0.55f) / 0.45f
@@ -472,7 +496,7 @@ fun CleanCard(cover: Cover, frac: Float, loose: Boolean, modifier: androidx.comp
                 "drag" -> "Good! Don't let go!" to "→ Slide your finger up to the **gold circle**."
                 "stay" -> "That's it!" to "→ Stay on the **gold circle** until the crystal comes out."
                 "far" -> "That's **too far**!" to "→ Slide back to the **gold circle**."
-                else -> "A **red crystal** blocks the **ley line** here!" to "→ Put your finger on the crystal and keep it there."
+                else -> "A **red crystal** blocks the **Ley Line** here!" to "→ Put your finger on the crystal and keep it there."
             }
             androidx.compose.material3.Text(rich(top, Kit.Cream), fontSize = 15.sp)
             androidx.compose.material3.Text(rich(act, Kit.Cream), fontSize = 15.sp)

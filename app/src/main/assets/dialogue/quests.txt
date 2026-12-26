@@ -1,7 +1,7 @@
 # ============================================================
 # TOWN QUESTS (2026-12-24). Same format as gogo.txt: you can change any line here.
 #
-# Every town has a short chain of quests. A light appears in the place once its magic circle is awake.
+# Every town has a short chain of quests. A light appears in the place once its magic circle works again.
 # A tap on the light plays the block <quest>_intro, then the constellation (or the critter rescue),
 # then <quest>_done. <quest>_title is the name in the Quests list.
 #   s1, s2  story quests: a local story and one of the town's small constellations
@@ -21,9 +21,9 @@ I can hear something crying at the back. It's very high and very small.
 (sad)
 A fox cub is shut in behind the old storeroom door. Its mother is pacing outside. She won't leave without it.
 (thinking)
-The keepers of the cave carved an arrow on that door. Its runes are asleep.
+The keepers of the cave carved an arrow on that door. Its runes have stopped working.
 ? Let's open it.
-- Yes! If we draw the Arrow on its runes, the door should wake up.
+- Yes! If we draw the Arrow on its runes, the door should open.
 ? Is the cub hurt?
 - I don't think so. It's just scared, and very loud for something so small.
 (happy)
@@ -101,9 +101,9 @@ Someone lived in these ruins. He's still sitting by the door, all in crystal, wi
 (sad)
 Two dogs are sleeping at his feet. They're thin, but they're alive. I think they never left him.
 (thinking)
-Their water bowl is carved with the Hunting Dogs, and it's empty. Its runes used to fill it from the ley line.
+Their water bowl is carved with the Hunting Dogs, and it's empty. Its runes used to fill it from the Ley Line.
 ? We have to help them.
-- We will. I can't wake him, but I can wake his bowl.
+- We will. I can't wake him yet, but we can fix his bowl.
 ? Will they let us near?
 - They're too tired to bark at us. That makes me even sadder.
 (thinking)
@@ -152,7 +152,7 @@ This caravan belonged to a family of travelling players. Their posters are still
 The pony is alone in the field behind it. She comes to the window every day, looking for them.
 (thinking)
 Her harness has the Little Horse carved on the buckle. It's a charm to keep her warm on the road.
-? Can we wake the charm?
+? Can we fix the charm?
 - I think so. Then the nights won't be so cold for her.
 ? Poor pony.
 - I know. She keeps looking at the door.
@@ -243,7 +243,7 @@ Behind the temple there's a small altar covered in ribbons. Every ribbon has a n
 (sad)
 "I will come back for the harvest." "I will marry her in spring." "I will stop going to the crystal market."
 (thinking)
-The altar's runes kept the ribbons safe from the rain. They've gone quiet, and the ribbons are tearing.
+The altar's runes kept the ribbons safe from the rain. They've stopped working, and the ribbons are tearing.
 ? Let's save the ribbons.
 - Yes. Nobody should lose a promise to the weather.
 ? Who wrote them?
@@ -387,7 +387,7 @@ A teacher brought them up here at night. Her sextant is still on the table, next
 Twelve names, and a little star drawn next to each one. She gave every child a star of their own.
 ? That's lovely.
 - It is. I wish someone had given me a star when I was small.
-? Let's wake the sextant.
+? Let's fix the sextant.
 - Yes. I want to see which stars she gave them.
 (thinking)
 Draw the Sextant, please.
@@ -438,7 +438,7 @@ The bridge lamp has a little dog carved on it. Its runes kept the bridge warm, s
 ? Let's warm the bridge.
 - Yes, and then we can cross without me screaming. Probably.
 ? I'll get the dog.
-- Not across the ice! Let's wake the bridge first, please.
+- Not across the ice! Let's warm the bridge first, please.
 (thinking)
 Draw the Little Dog on the lamp, please.
 === q13s1_done
@@ -468,7 +468,7 @@ The town hall has the Great Dog on its bell. It carries Sirius, the brightest st
 (happy)
 The little dog keeps barking at the bell, as if it were his big brother.
 (thinking)
-It's a hard one. If we wake it, the bell should ring over the whole canal.
+It's a hard one. If we draw it, the bell should ring over the whole canal.
 === q13h_done
 (happy)
 Listen! The bell is ringing, and the ice is cracking all along the canal. The boats are free.
@@ -484,7 +484,7 @@ Up here the snow is so deep that only the roofs show. There's a hut on the flat 
 (happy)
 The mountain guides lived there. They kept a fire going for anyone lost in the snow.
 (thinking)
-The stove has the Table Mountain on its door. If we wake its runes, the hut will be warm again.
+The stove has the Table Mountain on its door. If we draw it, the hut will be warm again.
 ? For lost travellers?
 - For anyone. Critters get lost in the snow too.
 ? Let's light it.
@@ -594,7 +594,7 @@ The lizard in the snow
 (surprised)
 A lizard in the snow! It's lying on a warm stone by the cider house, and it won't move.
 (thinking)
-The stone is carved with the Lizard. Its runes are almost asleep, and the lizard is getting cold.
+The stone is carved with the Lizard. Its runes are getting weaker, and the lizard is getting cold.
 (thinking)
 It's a hard one, but we can't let it freeze.
 === q16h_done
@@ -691,7 +691,7 @@ The cedars here are so tall that I can't see their tops. There's a long braid of
 (thinking)
 It's an offering. People here gave a lock of their hair to the old cedar, to ask for a safe journey.
 (sad)
-The braid is coming loose. The shrine stone's runes are asleep, so nothing holds the offering any more.
+The braid is coming loose. The shrine stone's runes have stopped working, so nothing holds the offering any more.
 ? Let's tie it back.
 - With the stars, yes. Somebody's wish is in that braid.
 ? Whose hair is it?
@@ -741,7 +741,7 @@ Doves! The bamboo is full of them. There's a dovecote in the middle of the grove
 (sad)
 The post office sent its letters with doves. These were never sent. They all have the names of people in other towns.
 (thinking)
-The Dove is carved on the dovecote's roof. If we wake it, the doves will know where to fly again.
+The Dove is carved on the dovecote's roof. If we draw it, the doves will know where to fly again.
 ? Send the letters.
 - Yes. The letters can wait in the right towns, for when everyone wakes up.
 ? Who would read them?
@@ -954,7 +954,7 @@ Did you see that? A fish just jumped out of the sea and flew over the waves!
 The fishermen painted a flying fish on every boat for luck. There's a big one on the boathouse, with runes around it.
 (sad)
 Its runes kept the sea out of the boathouse. Now the sand is coming in and burying the boats.
-? Let's wake it.
+? Let's fix it.
 - Yes, before the boats disappear under the sand.
 ? Fish can fly?
 - These ones can! Only a little, but still.
@@ -985,7 +985,7 @@ The great ship
 (thinking)
 There's an old ship stranded on the biggest island. Its stern is carved with Puppis, the Stern of a great ship.
 (happy)
-It's a hard one. If we wake the stern, the ship's lanterns will shine over the islands again.
+It's a hard one. If we draw it, the ship's lanterns will shine over the islands again.
 === q24h_done
 (happy)
 The ship is lit from end to end! It can be seen from every island.
@@ -1062,7 +1062,7 @@ At the top of the steps there's a statue of a traveller holding arrows, looking 
 (happy)
 People touched his foot for luck before a long trip. The stone is all shiny there.
 (thinking)
-It's a hard one. Let's wake him, for everyone who ever left on a trip from here.
+It's a hard one. Let's draw him, for everyone who ever left on a trip from here.
 === q5h_done
 (happy)
 The traveller is shining! His arrows point out to sea, toward the far islands.
@@ -1078,8 +1078,8 @@ The castle orchard is full of blossoms, but it's so quiet. There should be bees 
 (thinking)
 The hives are under the castle wall. The Fly is painted on each one, and the beekeeper wrote "Bee" under it.
 (thinking)
-The hive runes kept the bees warm in winter. They've gone quiet, and the bees are hiding inside.
-? Let's wake the hives.
+The hive runes kept the bees warm in winter. They've stopped working, and the bees are hiding inside.
+? Let's fix the hives.
 - Yes! An orchard needs its bees.
 ? Will they sting?
 - Only if we bother them. We're helping, so they won't.
@@ -1130,7 +1130,7 @@ There's a brass telescope on the terrace, pointed at the sea. The Telescope is e
 (thinking)
 A sign says the gardeners used it to watch the birds arrive from across the sea every spring.
 ? Let's look through it.
-- Yes! The runes on the lens need waking first.
+- Yes! But we need to fix the runes on the lens first.
 ? Birds come here?
 - Thousands of them, the sign says. From the other side of the sea.
 (thinking)
@@ -1160,7 +1160,7 @@ The singing fountain
 (thinking)
 In the middle of the gardens there's a fountain shaped like a bird of paradise, with a long tail of copper feathers.
 (happy)
-Apus, the Bird of Paradise. It's a hard one. If we wake it, the fountain should sing again.
+Apus, the Bird of Paradise. It's a hard one. If we draw it, the fountain should sing again.
 === q6h_done
 (happy)
 The fountain is singing! Every copper feather has its own little note.
@@ -1176,7 +1176,7 @@ The willow market has a clock tower in the middle. Both hands stopped at ten pas
 (sad)
 The market was opening when it stopped. The stalls still have their cloths on, and the baskets are full of dust.
 (thinking)
-The Clock is carved on the tower door. Its runes kept time with the ley line, so it was never late.
+The Clock is carved on the tower door. Its runes kept time with the Ley Line, so it was never late.
 ? Let's start it again.
 - Yes. A market needs its clock.
 ? Ten past nine?
@@ -1258,7 +1258,7 @@ There's a river at the edge of the woods, and a stone crab sits on its bridge. T
 (scared)
 A bridge over a river. I'll walk in the very middle.
 (thinking)
-It's a hard one. If we wake it, the bridge will be safe again.
+It's a hard one. If we draw it, the bridge will be safe again.
 === q1h_done
 (happy)
 The crab is shining, and the Beehive in its shell is glowing.
@@ -1275,10 +1275,10 @@ Under the lantern bridge there's a glassblower's workshop. Its cellar smells of 
 There's an old air pump by the stairs, with the Air Pump drawn on it in stars. It kept the air in the cellar clean.
 (scared)
 The air down there is heavy. I don't want to go down until it's clean.
-? Let's wake the pump.
+? Let's fix the pump.
 - Yes, then we can see what's down there.
 ? Stay up here.
-- Gladly! Let's wake the pump first.
+- Gladly! Let's fix the pump first.
 (thinking)
 Draw the Air Pump, please.
 === q3s1_done
@@ -1293,9 +1293,9 @@ The red crystal up close
 (surprised)
 The glassblower had a microscope on his desk, and there's a sliver of red crystal under the lens.
 (thinking)
-Ordinary crystals show tiny ley lines inside, like threads of light. Amasu taught me to look for them.
+Ordinary crystals show tiny Ley Lines inside, like threads of light. Amasu taught me to look for them.
 (thinking)
-The Microscope is carved on its brass foot. If we wake it, we'll see everything inside that sliver.
+The Microscope is carved on its brass foot. If we draw it, we'll see everything inside that sliver.
 ? Let's look.
 - Yes. I've always wanted to see one this close.
 ? Is it safe?
@@ -1304,7 +1304,7 @@ The Microscope is carved on its brass foot. If we wake it, we'll see everything 
 Draw the Microscope, please.
 === q3s2_done
 (thinking)
-I can see every grain of the red crystal. There's no ley line inside, not one.
+I can see every grain of the red crystal. There's no Ley Line inside, not one.
 (scared)
 Then where does all its power come from? I don't like that at all.
 
@@ -1527,7 +1527,7 @@ The castle orchard is full of blossoms, but it's so quiet. There should be bees 
 (thinking)
 The beekeeper kept notes on every hive: which flowers the bees liked, and when to take the honey.
 (happy)
-If we find her notes, we can learn how to wake the hives. Let's look for them while we clean.
+If we find her notes, we can learn how to bring the bees back. Let's look for them while we clean.
 === q4s1_found
 (surprised)
 Her notes! Some pages are smudged, but I can read most of it.

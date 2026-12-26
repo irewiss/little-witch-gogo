@@ -30,7 +30,7 @@
 - [Gogo's reaction to answer 1]
 ? [Player answer 2, e.g. friendly]
 - [Gogo's reaction to answer 2]
-[She shows the player her Atelier's magic circle: it is awake, and the player can help her connect its stars.]
+[She shows the player her Atelier's magic circle: the player can help her connect its stars.]
 
 === tutorial_study_back
 (happy)
@@ -39,13 +39,13 @@
 
 === tutorial_sense
 (surprised)
-[The Atelier is dusty and abandoned. The Study woke its magic circle: red crystals sleep in its runes. She asks the player to draw a line through them.]
+[The Atelier is dusty and abandoned. Red crystals are stuck in the runes of its magic circle. She asks the player to draw a line through them.]
 # The lesson right after this says "Connect its runes to restore the Atelier. → Tap the glowing circle." Your lines can stay on the feeling; the lesson gives the instruction.
 
 === tutorial_bridge
 # Written by Claude (2026-12-24), change anything. Plays once, the first time the game opens after the ash scene,
 # right after the card "That evening, at the Atelier", before the Atelier's constellation. Gogo is on screen.
-# It says why the circle is asleep again: she used the last of the ley line's energy for the dome in the fight.
+# It says why the circle stopped working again: the magic of the fight pushed it off its Ley Line (drifting Ley Lines, 2026-12-26).
 (happy)
 Home at last! Mind the bucket. The roof leaks.
 ? So this is where you live?
@@ -53,28 +53,28 @@ Home at last! Mind the bucket. The roof leaks.
 ? Can we fix the roof?
 - Only if you can fly. I tried. Twice.
 (thinking)
-Oh no. The circle on the floor... It's asleep again.
-I used everything that was left in the ley line to raise the dome. The circles had nothing left.
-# 2026-12-25: the Atelier's circle is the Summer Triangle in the game too (each circle has its own constellation).
+Oh no. The magic circle... It stopped working again.
+We just fixed it yesterday! I guess the dragon fight didn't help...
+# The Atelier's circle is the Summer Triangle both times, in the prologue and here.
 (happy)
-So we wake it again. With the same stars as the first time: the Summer Triangle!
+Okay, let's do it again. Good news, the Ley Line is still following the Summer Triangle!
 
 === tutorial_circle
 # Written by Claude (2026-12-24). Plays once the dust has blown away (the player has just watched the Atelier come back).
 (happy)
-It's awake! And look at the Atelier!
+It works! And look at the Atelier!
 No dust, no cobwebs. It hasn't been this clean in a year.
 ? The bucket is still there.
 - The roof didn't fix itself. Magic has limits.
 ? We did it!
-- We did! You drew the stars and I held the ley line. Good team.
+- We did! I found the Ley Line and you drew the stars. Good team.
 
 # Not used any more (the lantern step was dropped). Kept in case it comes back.
 === tutorial_lantern
 (cheeky)
 [She made a little lantern for the Atelier and wants the player to pick its spot.]
 
-# Written by Claude (2026-12-25). Pouic joins through the story: right after the Atelier's circle wakes, before tutorial_end.
+# Written by Claude (2026-12-25). Pouic joins through the story: right after the Atelier's circle is fixed, before tutorial_end.
 # Block 1 plays with nobody there; then Pouic appears; block 2 follows.
 === pouic_found
 (surprised)
@@ -97,9 +97,9 @@ I'm calling her Pouic. She lives here now, and she'll come with me when we walk 
 === tutorial_end
 # Written by Claude (2026-12-24). Right after tutorial_circle; then the window "Go to the Glowing Cave now?".
 (thinking)
-This circle has a twin, in the Glowing Cave. Now that this one is awake, I can reach it.
+If this one stopped working, the one in the Glowing Cave probably did too.
 (happy)
-Let's wake that one too. Then the Observatory and the Tea Garden, until every circle around Kamon is awake.
+Let's go and check! And then the Observatory, and the Tea Garden... We'll fix every circle around Kamon!
 
 # ---------- CHECK-INS ----------
 # Written by Claude (2026-12-24), change anything. One block is picked at random each time.
@@ -131,7 +131,7 @@ Here's what I found on the long way: {finds}.
 # Written by Claude (2026-12-24), change anything. One block is picked at random each time.
 === study_back
 (thinking)
-{minutes} minutes of study! I read a whole chapter about ley lines.
+{minutes} minutes of study! I read a whole chapter about Ley Lines.
 Then I read it again, because I fell asleep the first time.
 While I was at it, I found {finds}.
 
@@ -171,24 +171,31 @@ We stopped after {minutes} minutes. I'll finish this page later. It's not going 
 # Written by Claude (2026-12-24), change anything. One block is picked at random each time.
 === sense
 (surprised)
-The magic circle in {scene} just woke up! I felt it.
-Let's go there and draw its constellation.
+The magic circle in {scene} is ready! I can feel its Ley Line from here.
+Let's go there and draw the constellation.
 
 === sense
 (thinking)
-Something is humming in {scene}. Its magic circle is awake!
-Let's go there and draw its constellation.
+Something is humming in {scene}. It's the magic circle!
+Let's go there and draw the constellation.
 
-# Written by Claude (2026-12-24), change anything. One block is picked at random each time.
-=== arrive
-(surprised)
-Did you feel that? The ley line just reached {location}!
-We can go there now.
-
-=== arrive
+# Written by Claude (2026-12-26), change anything. The bar of a town is full: every magic circle works again, and one last
+# constellation opens the roads to the next towns. It opens right after these lines. One block is picked at random each time.
+=== last_link
 (happy)
-{location}! The ley line made it all the way there.
-Let's go and see it soon.
+We did it! That was the last circle in {town}!
+(surprised)
+Oh! I can feel the Ley Line now. It goes all the way out of town!
+(happy)
+One more constellation and we can follow it. Ready?
+
+=== last_link
+(surprised)
+Wait, was that the last one? {town} is all done?
+(cheeky)
+We're getting good at this!
+(happy)
+The Ley Line goes much further than this. Let's draw one more constellation and follow it!
 
 # Written by Claude (2026-12-24), change anything. One block is picked at random each time.
 === levelup
@@ -271,19 +278,24 @@ Let's draw it together!
 (happy)
 That's tonight's sky. Tomorrow there will be another one.
 
-# Right after welcome_back: where the story stands (review I6). {n} {m}: Kamon's circles awake / in all. {town}: a town.
+# Right after welcome_back: where the story stands (review I6). {n} {m}: Kamon's circles fixed / in all. {town}: a town.
 # Written by Claude (2026-12-25), change anything.
 === welcome_where_kamon
 (thinking)
-Last time, we were waking Kamon's magic circles. {n} of {m} are awake.
+Last time, we were fixing Kamon's magic circles. {n} of {m} are working again.
 
 === welcome_where_town
 (thinking)
-Last time, we were waking the magic circles of {town}.
+Last time, we were fixing the magic circles in {town}.
+
+# Written by Claude (2026-12-26): a town's bar is full, its last constellation is not drawn yet.
+=== welcome_where_link
+(thinking)
+Last time, we fixed every circle in {town}. There's one last constellation to draw!
 
 === welcome_where_pick
 (thinking)
-Last time, we woke up every circle of a town. Let's pick the next town on the map.
+Last time, we finished a whole town! Let's pick the next one on the map.
 
 # A new critter came to the Critter Pen. {critter} is its name.
 # Written by Claude (2026-12-24), change anything. One block is picked at random each time.
@@ -344,7 +356,7 @@ Do you want tea? I always want tea.
 (thinking)
 Sorry, I was counting stars in my head.
 
-# ---------- STUDY BUBBLES (tutorial, second Study) ----------
+# ---------- STUDY BUBBLES (from the old tutorial Studies: not used any more, kept in case they come back) ----------
 # One line per bubble. The game shows them in a random order while Gogo studies, one every 7 seconds.
 # Add, change or remove lines freely. Keep each one short: it must be read in 5 seconds.
 === study_chatter
@@ -358,7 +370,7 @@ The square root of 144 is 12. Twelve is also how many cookies I want.
 If a crystal grows one centimetre a day, it will be taller than me in four months.
 Shh, I'm counting runes. One, two, three… I lost count.
 A triangle rune holds things together. A square rune keeps things safe.
-I wrote "ley line" a hundred times. My hand is tired.
+I wrote "Ley Line" a hundred times. My hand is tired.
 This book says "stir gently". I always stir too fast.
 Oops, I drew a cat instead of a rune. It's a nice cat, though.
 This page is about fire spells. I'll read it later, far from the curtains.
@@ -378,7 +390,7 @@ If I ever meet an otter, I'll share my tea with it.
 When I'm done, let's go and see Mouhtsue together!
 Thank you for studying with me. It's nicer with a friend.
 I can see you through my crystal eye. You look very focused!
-The ley line is growing. I can feel it in my fingertips!
+I can feel the Ley Line flowing under the floor. It tickles!
 
 # Gogo's lines when the phone moves during a tutorial Study (one picked each time).
 === study_shaky

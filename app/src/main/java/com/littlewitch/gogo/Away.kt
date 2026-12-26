@@ -51,7 +51,7 @@ import kotlin.math.sin
  * player is away (1 point a minute, at most 12 hours counted per absence; a clock set backwards counts nothing),
  * 3 points a minute of Study and 5 points per 100 steps walked (counted when the step data arrives, at the check-in).
  * Opening it gives snacks, materials, a small XP trickle, and finishes furniture Gogo is building.
- * It never gives Ley energy: the ley line and the magic circles stay Study- and walk-only.
+ * It never fills the bar to the next towns (Connection.kt): only a town's circles do.
  */
 object Away {
     const val CAP_MS = 12 * 3_600_000L

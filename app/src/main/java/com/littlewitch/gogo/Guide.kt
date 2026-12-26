@@ -110,6 +110,8 @@ fun GuideLesson(
     /** Drawn under the lines, across the window (the walking lesson's Trail). */
     footer: (@Composable (allShown: Boolean) -> Unit)? = null,
     holeTaps: Boolean = true,
+    /** Once the last line shows, taps beside the window reach the screen under it ("Tap one on the map": tapping one does it). */
+    through: Boolean = false,
     onClosed: () -> Unit,
 ) {
     val ctx = LocalContext.current
@@ -149,7 +151,7 @@ fun GuideLesson(
     // RULE (Raphael, 2026-12-15): the lit target always works, even while the window is still open. A player who
     // does what the objective says (taps the target) goes straight on; taps anywhere else show the next line.
     Box(Modifier.fillMaxSize()
-        .then(if (!tapNext || (hole != null && holeTaps)) Modifier else Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { next() })) {
+        .then(if (!tapNext || (hole != null && holeTaps) || (through && last && lineDone)) Modifier else Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { next() })) {
         // No target: no dim either (a dark screen looked broken, Raphael 2026-12-15).
         if (hole != null) Veil(hole, blockOutside = tapNext, oval = oval, onOutside = next)
         // Placement (review 2026-12-16): the asked corner first; if the window would cover its lit target, the next free

@@ -79,22 +79,71 @@ class MainActivity : ComponentActivity() {
                     ashDone = true
                     if (tutorial < Tutorial.DONE) tutorial = Tutorial.DONE
                     studyOpen = true; walkOpen = true
-                    (World.HOME.scenes + World.MOUHTSUE.scenes).forEach { sd -> openScene(sd.place.id); setCircleDone(sd.place.id); Clean.setDone(this, sd.place.id) }
+                    // The beam jump is Kamon alone, with its bar still to fill.
+                    val towns = if (j == Dev.Jump.Beam) listOf(World.HOME) else listOf(World.HOME, World.MOUHTSUE)
+                    towns.flatMap { it.scenes }.forEach { sd -> openScene(sd.place.id); setCircleDone(sd.place.id); Clean.setDone(this, sd.place.id) }
                     Clean.setAny(this)
-                    if (points < World.MOUHTSUE.reachAt) points = World.MOUHTSUE.reachAt
+                    // These towns are connected, and the map has not played their roads yet.
+                    p.edit().putBoolean("linkMig", true).remove("linkSeen").apply()
+                    if (j != Dev.Jump.Beam) {
+                        val opened = towns.flatMap { Connection.link(this, it) }.filter { !World.restored(this, it) }
+                        p.edit().putString("pickNew", opened.joinToString(",") { it.id.toString() }).apply()
+                    }
                     scene = Places.GROVE.id
                     if (j == Dev.Jump.AllTowns) World.locations.forEach { openScene(it.scenes.first().place.id) }
-                    // As right after Kamon's last circle: the next map asks which town first (transitions review I4).
-                    p.edit().putBoolean("pickTown", true).apply()
                     // Kamon's three places under dust again, Gogo in the Glowing Cave.
                     if (j == Dev.Jump.Beam) {
-                        val e = p.edit().remove("pickTown")
-                        World.HOME.scenes.map { it.place }.filter { Clean.beam(it) }.forEach { e.remove("circle_${it.id}").remove("clean_${it.id}") }
+                        val e = p.edit().remove("pickNew").putStringSet("scenesOpen", World.HOME.scenes.map { it.place.id }.toSet())
+                        World.locations.forEach { l -> e.remove("linked_${l.id}") }
+                        World.HOME.scenes.map { it.place }.filter { Clean.beam(it) }.forEach { e.remove("circle_${it.id}").remove("clean_${it.id}").remove("ash_${it.id}") }
                         // The Tea Garden's find quest (the recipe card) can be found again.
                         Quests.all.filter { it.town == World.HOME.id && it.find != null }.forEach { e.remove("q_done_${it.id}").remove("q_found_${it.id}").remove("q_tap_${it.id}") }
                         e.apply()
                         scene = Places.CAVE.id
                     }
+                }
+                gameKey.intValue++
+            }
+            // Kamon but for its last circle: draw it, then the last constellation, then the map lights the roads (Connection.kt).
+            Dev.Jump.LastLink -> {
+                devFrom.intValue = -1; Prologue.up.value = false
+                Prologue.finish(this)
+                Save(this).apply {
+                    ashDone = true
+                    if (tutorial < Tutorial.DONE) tutorial = Tutorial.DONE
+                    val e = p.edit().putBoolean("linkMig", true).remove("linkSeen").remove("pickNew").remove("linkSky_${World.HOME.id}")
+                    World.locations.forEach { l -> e.remove("linked_${l.id}") }
+                    // Only Kamon's places are open again; what was done in other towns stays, and opens with them.
+                    e.putStringSet("scenesOpen", World.HOME.scenes.map { it.place.id }.toSet())
+                    val last = World.HOME.scenes.last().place.id
+                    World.HOME.scenes.forEach { sd -> e.putBoolean("clean_${sd.place.id}", true).putBoolean("circle_${sd.place.id}", sd.place.id != last) }
+                    e.apply()
+                    Skies.know(this)
+                    Clean.setAny(this)
+                    scene = last
+                }
+                gameKey.intValue++
+            }
+            // A small town with its big circle fixed: its small circles, then its last constellation.
+            is Dev.Jump.Small -> {
+                devFrom.intValue = -1; Prologue.up.value = false
+                Prologue.finish(this)
+                Save(this).apply {
+                    ashDone = true
+                    if (tutorial < Tutorial.DONE) tutorial = Tutorial.DONE
+                    studyOpen = true; walkOpen = true
+                    val town = World.loc(j.town)!!
+                    val e = p.edit().putBoolean("linkMig", true).remove("linkSeen").remove("pickNew").remove("g_small")
+                    World.locations.forEach { l -> e.remove("linked_${l.id}") }
+                    val kamon = World.HOME.scenes.map { it.place.id }; val big = town.scenes.first().place.id
+                    (kamon + big).forEach { e.putBoolean("clean_$it", true).putBoolean("circle_$it", true) }
+                    SmallCircles.of(town).forEach { c -> listOf("ash_", "clean_", "circle_", "smallSky_").forEach { k -> e.remove(k + c.id) } }
+                    e.remove("linkSky_${town.id}").putBoolean("linked_${World.HOME.id}", true)
+                    e.putStringSet("scenesOpen", (kamon + World.neighbours(World.HOME).map { it.scenes.first().place.id } + big).toSet())
+                    e.apply()
+                    Skies.know(this)
+                    Clean.setAny(this)
+                    scene = big
                 }
                 gameKey.intValue++
             }
