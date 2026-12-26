@@ -1879,7 +1879,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                     }
                 }
                 MapScreen(save, place, onTeleport = { teleport(it) }, focus = stayId?.let { Places.byId(it) }?.let { World.locOf(it) }, glowScene = stayId,
-                cinematic = cine, onCinematicDone = { cineDone = true }, onLast = { l -> panel = ""; drawLast(l) },
+                cinematic = cine, onCinematicDone = { cineDone = true }, onLast = { l -> panel = ""; drawLast(l) }, lesson = notice != null,
                 onDestination = { id -> save.destination = id; changed(); toast = "Our walks now head to ${World.loc(id)?.name}." }) { panel = "" }
             }
             panel == "craft" -> CraftPanel(save, ver, spot = { id -> if (id == "study_desk") Modifier.spot("deskMake") else Modifier }, onCraft = { r ->

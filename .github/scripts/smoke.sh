@@ -134,9 +134,9 @@ wait_() { local i; for i in $(seq 1 "$3"); do dump; if grep -q "$2" /tmp/ui.xml;
 
 
 # Closes any lesson window (taps its "tap" sign and its last button).
-lessons() { local k xy; for k in $(seq 1 10); do dump
+lessons() { local k xy miss=0; for k in $(seq 1 14); do dump
   xy=$(python3 /tmp/ui.py /tmp/ui.xml "Got it!"); [ -z "$xy" ] && xy=$(python3 /tmp/ui.py /tmp/ui.xml "tap ▾")
-  if [ -n "$xy" ]; then A shell input tap $xy; sleep 1.5; else sleep 1.2; dump; grep -q 'tap ▾\|Got it!' /tmp/ui.xml || return 0; fi; done; }
+  if [ -n "$xy" ]; then A shell input tap $xy; sleep 1.5; miss=0; else miss=$((miss+1)); [ $miss -ge 3 ] && return 0; sleep 1.5; fi; done; }
 seenAll() { edit "
 for k in ['study','steps','list','quest','menu','map','craft','craft2','decorate','decorate2','desk','pen0','pen','stay','craftwhen','deskgo','deskgo2','deskplace','walk','scene']: rm('g_'+k); put('<boolean name=\"g_'+k+'\" value=\"true\" />')
 "; }
@@ -167,8 +167,8 @@ put('<set name=\"scenesOpen\"><string>atelier</string><string>cave</string><stri
 "
 keys b00; relaunch; shot b01 1200; texts b01; lessons; shot b02 1200; keys b01; alive b01
 tap 968 185; sleep 2; shot b03-menu 900; tapText "=Map" 860 300; sleep 6; shot b04-map 1200; texts b04; lessons; alive b04; shot b05-map 1200; texts b05
-tapText "Himouhji" 500 500; sleep 2; shot b06-card 1200; texts b06
-tapText "Fukuyamouh" 500 500; sleep 2; shot b07-card 1200; texts b07
+tap 913 417; sleep 2; shot b06-card 1200; texts b06
+tap 707 772; sleep 2; shot b07-card 1200; texts b07
 fi
 
 # A point (dx dy, painting pixels from a small circle at $1 $2) on the zoomed view, in screen pixels.

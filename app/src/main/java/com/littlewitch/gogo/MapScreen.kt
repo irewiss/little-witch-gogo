@@ -223,7 +223,9 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
                *  cinematic on the starry sky (Raphael, 2026-12-16 and 2026-12-26). */
               cinematic: List<Loc> = emptyList(), onCinematicDone: () -> Unit = {},
               /** The last constellation of the town Gogo is in, from the panel that says it waits. */
-              onLast: (Loc) -> Unit = {}, onClose: () -> Unit) {
+              onLast: (Loc) -> Unit = {},
+              /** A window sits in the top left corner: the view switch makes room for it (windows never overlap). */
+              lesson: Boolean = false, onClose: () -> Unit) {
     /** Two views (Raphael, 2026-12-14): the painted map, or only the ley lines on a starry sky. */
     var starry by remember { mutableStateOf(false) }
     val ctx = LocalContext.current
@@ -286,12 +288,16 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
         } else {
             val (map, fog) = a
             fun clampOff(o: Offset, s: Float) = Offset(o.x.coerceIn(screen.width * (1 - s), 0f), o.y.coerceIn(screen.height * (1 - s), 0f))
+            // The window that says which towns opened sits in the top left corner: their roads are framed to its right, so none
+            // of the towns to pick from hides under it (emulator, 2026-12-26: Mouhtsue did).
+            val free = if (cinematic.isEmpty()) 0f else with(LocalDensity.current) { 262.dp.toPx() }
+            val mid = Offset((free + screen.width) / 2f, screen.height / 2f)
             LaunchedEffect(screen) {
                 // Open on the town she is in and the towns its bar will open.
                 val pts = (listOf(hereLoc) + ahead).map { ml.o(it.pos) }
                 val minX = pts.minOf { it.x }; val maxX = pts.maxOf { it.x }; val minY = pts.minOf { it.y }; val maxY = pts.maxOf { it.y }
-                val z = min(screen.width * 0.62f / (maxX - minX).coerceAtLeast(1f), screen.height * 0.5f / (maxY - minY).coerceAtLeast(1f)).coerceIn(1.3f, 2.2f)
-                pan = clampOff(Offset(screen.width / 2, screen.height / 2) - Offset((minX + maxX) / 2f, (minY + maxY) / 2f) * z, z)
+                val z = min((screen.width - free) * 0.62f / (maxX - minX).coerceAtLeast(1f), screen.height * 0.5f / (maxY - minY).coerceAtLeast(1f)).coerceIn(1.3f, 2.2f)
+                pan = clampOff(mid - Offset((minX + maxX) / 2f, (minY + maxY) / 2f) * z, z)
                 zoom = z
             }
             // The cinematic: for each newly connected town, frame all its new roads, grow them together, then pop the towns at
@@ -308,8 +314,8 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
                     val full = g.second.flatMap { (a, b) -> route(ml, a.id, b.id, 1f) }
                     val minX = full.minOf { it.x }; val maxX = full.maxOf { it.x }
                     val minY = full.minOf { it.y }; val maxY = full.maxOf { it.y }
-                    val z = min(screen.width / (maxX - minX).coerceAtLeast(40f * k), screen.height / (maxY - minY).coerceAtLeast(40f * k)).times(0.6f).coerceIn(1.3f, 6f)
-                    pan = clampOff(Offset(screen.width / 2, screen.height / 2) - Offset((minX + maxX) / 2f, (minY + maxY) / 2f) * z, z)
+                    val z = min((screen.width - free) / (maxX - minX).coerceAtLeast(40f * k), screen.height / (maxY - minY).coerceAtLeast(40f * k)).times(0.6f).coerceIn(1.3f, 6f)
+                    pan = clampOff(mid - Offset((minX + maxX) / 2f, (minY + maxY) / 2f) * z, z)
                     zoom = z
                     if (!fast) kotlinx.coroutines.delay(350)
                     Sfx.play(R.raw.sfx_whoosh, 0.45f); Haptic.buzz(ctx, 25, 90, 25, 90, 40)
@@ -488,7 +494,7 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
             .clip(RoundedCornerShape(20.dp)).background(HudBrown.copy(alpha = 0.85f)).clickable(onClick = onClose)
             .padding(horizontal = 12.dp, vertical = 4.dp))
         // The two views.
-        Text(if (starry) "Show the map" else "Show only the Ley Lines", color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
+        if (!lesson) Text(if (starry) "Show the map" else "Show only the Ley Lines", color = HudBrown, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
             fontSize = 16.sp, modifier = Modifier.align(Alignment.TopCenter).padding(top = 12.dp).clip(RoundedCornerShape(16.dp))
                 .background(HudParch).border(2.dp, HudGoldLine, RoundedCornerShape(16.dp)).clickable(onClick = debounced({ starry = !starry }, 250L))
                 .padding(horizontal = 14.dp, vertical = 4.dp))

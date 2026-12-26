@@ -118,6 +118,7 @@ class MainActivity : ComponentActivity() {
                     val last = World.HOME.scenes.last().place.id
                     World.HOME.scenes.forEach { sd -> e.putBoolean("clean_${sd.place.id}", true).putBoolean("circle_${sd.place.id}", sd.place.id != last) }
                     e.apply()
+                    Skies.know(this)
                     Clean.setAny(this)
                     scene = last
                 }
@@ -140,6 +141,7 @@ class MainActivity : ComponentActivity() {
                     e.remove("linkSky_${town.id}").putBoolean("linked_${World.HOME.id}", true)
                     e.putStringSet("scenesOpen", (kamon + World.neighbours(World.HOME).map { it.scenes.first().place.id } + big).toSet())
                     e.apply()
+                    Skies.know(this)
                     Clean.setAny(this)
                     scene = big
                 }
