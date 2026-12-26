@@ -354,9 +354,35 @@ object KamonScript {
             PStep.Ask.Q("Can they hear you?", g("I don't know. I talk to them anyway."))), leave = "..."),
         PStep.Look(Cam(0.62f, 0.48f, 1.35f), 9000),
         PStep.Wait(2400),
+        // The reveal of the memorillusions and of her eye (Raphael's idea, 2026-12-26). It answers "It's easier if I show you" in the
+        // Atelier. She only says what she knows: nothing about what really happened that night, and nobody's name.
+        PStep.Choice("reveal", listOf("The memorillusions... Is this what they do?")),
+        slow("Yes... I didn't know how to tell you."),
+        g("You saw mine. I wanted to stay."),
+        // The curse came in two phases (Raphael, 2026-12-26): a slow addiction, then one evening when everybody turned. The story tells it
+        // in droplets: here only that it started like this, and that she woke up to it.
+        g("That's how it started for Mum and Dad."),
+        PStep.Wait(900),
         // RAPHAEL: the end of his longer line ("These are my parents... This is what ultimately happens when...").
         g("The crystal takes everything."),
         PStep.Wait(1500),
+        PStep.Choice("not_you", listOf("But it didn't take you.")),
+        // His close-up of her crystal eye, with the soft swell of his magic-glow recording.
+        PStep.Bg("close_20", fadeMs = 1100, dim = 0.3f, eyeGlow = true),
+        PStep.Loop("glow", R.raw.pro_loop_glow, 0.6f, 1100),
+        PStep.Wait(900),
+        g("I think it's my eye. It always brought me back."),
+        g("This time, it was you."),
+        g("Something happened to my eye one night. I only remember little pieces."),
+        // Back to the room, close on the two crystals; the camera opens until she is in the picture, alone in front of them.
+        PStep.Loop("glow", null, fadeMs = 1400),
+        PStep.Bg("kamon_05", fadeMs = 1400, cam = Cam(0.66f, 0.46f, 1.5f), fx = setOf(Fx.DUST)),
+        PStep.Wait(1500),
+        PStep.Look(Cam(0.5f, 0.5f, 1f), 9000),
+        PStep.Wait(700),
+        g("When I woke up, everybody was like this."),
+        g("Everybody but me."),
+        PStep.Wait(2200),
         n("She wipes her eyes with her sleeve, very quickly."),
         g("They're still in there. I'm going to get them out."),
         g("The notes are under the floor."),
