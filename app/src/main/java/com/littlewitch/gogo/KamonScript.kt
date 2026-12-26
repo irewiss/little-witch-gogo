@@ -354,11 +354,35 @@ object KamonScript {
             PStep.Ask.Q("Can they hear you?", g("I don't know. I talk to them anyway."))), leave = "..."),
         PStep.Look(Cam(0.62f, 0.48f, 1.35f), 9000),
         PStep.Wait(2400),
-        // RAPHAEL: the end of his longer line ("These are my parents... This is what ultimately happens when...").
-        g("The crystal takes everything."),
-        PStep.Wait(1500),
-        n("She wipes her eyes with her sleeve, very quickly."),
-        g("They're still in there. I'm going to get them out."),
+        // The reveal: what memorillusions do, and her eye. Raphael's text (2026-12-26). It answers "It's easier if I show you" in the
+        // Atelier. She only knows this much: what really happened to her that night stays hidden.
+        g("You asked me why memorillusions are dangerous."),
+        g("This is what happens when you don't get out."),
+        PStep.Choice("dream", listOf("So that dream, when I got here...")),
+        g("Yes. That's how it started for them too."),
+        g("Then one night, the crystal took everything. Everyone."),
+        PStep.Wait(1200),
+        PStep.Choice("but_you", listOf("Everyone but you. How?")),
+        slow("My teacher was trying to save us that night... The rest is a blur."),
+        // The close-up of her crystal eye, with the soft swell of his magic-glow recording. The answers are given to her face.
+        PStep.Bg("close_20", fadeMs = 1100, dim = 0.3f, eyeGlow = true),
+        PStep.Loop("glow", R.raw.pro_loop_glow, 0.6f, 1100),
+        PStep.Wait(900),
+        g("All I know is that my eye has been weird ever since."),
+        PStep.Choice("green_eye", listOf("Weird? Green looks good on you.", "Weird? I think it looks nice.")),
+        // She laughs and wipes the tear away: the picture shows it, so nobody says it.
+        PStep.Loop("glow", null, fadeMs = 1400),
+        PStep.Bg("close_28", fadeMs = 500, dim = 0.3f),
+        PStep.Sfx(R.raw.kds_cloth, 0.35f),
+        g("Haha! Thanks..."),
+        // Back to the two crystals; then the camera opens until she is in the picture, in front of them.
+        PStep.Bg("kamon_05", fadeMs = 1400, cam = Cam(0.66f, 0.46f, 1.5f), fx = setOf(Fx.DUST)),
+        PStep.Wait(1600),
+        g("They're still in there somewhere. I know I can save them."),
+        PStep.Look(Cam(0.5f, 0.5f, 1f), 6000),
+        PStep.Wait(1800),
+        g("Thank you for being here."),
+        PStep.Wait(3200),  // a silence before she gets to work
         g("The notes are under the floor."),
 
         // ======================================================================== 5. The files (the light turns, 6)
@@ -508,7 +532,7 @@ object KamonScript {
         // The player remembers what she said in front of the garden, and she has to say it again.
         PStep.Choice("dead_dragon", listOf("That's Hizan? But... you said he was dead.")),
         PStep.Say("Gogo", "He is.", quiet = true),
-        g("The crystal took him too."),  // "The crystal takes everything" (Raphael), at her parents' house
+        g("The crystal took him too."),  // "the crystal took everything. Everyone." (Raphael), at her parents' house
 
         // ======================================================================== 8. The spell (10 out of 10)
         // She hopes it is leaving. The player has to tell her that it isn't.
