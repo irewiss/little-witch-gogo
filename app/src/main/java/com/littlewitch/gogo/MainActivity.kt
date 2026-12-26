@@ -244,6 +244,7 @@ class MainActivity : ComponentActivity() {
         if (ashUp.value) ashLeft = true
         Study.onLeave(this)
         resumed.value = false
+        Sfx.hush()
         super.onPause()
     }
 }

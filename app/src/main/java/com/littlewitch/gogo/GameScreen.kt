@@ -873,7 +873,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             SmallWork.Ev.LUMP -> { Sfx.play(R.raw.kds_cloth, 0.35f, 0.85f + 0.5f * f); Haptic.tick(hv) }
             // One of its three steps on the town's bar (Connection.kt).
             SmallWork.Ev.CLEARED -> { Clean.setAshDone(save, w.c.id); changed(); Sfx.play(R.raw.sfx_wake, 0.45f); Haptic.success(hv) }
-            SmallWork.Ev.TURN -> { Sfx.play(R.raw.kds_scrape, 0.4f, 0.9f + 0.4f * f); Haptic.tap(hv) }
+            SmallWork.Ev.TURN -> { Sfx.play(R.raw.stone_short, 0.6f, 0.85f + 0.35f * f); Haptic.tap(hv) }
             SmallWork.Ev.SNAP -> { Sfx.play(R.raw.kds_crackle, 0.5f, 0.9f + 0.35f * f); Haptic.buzz(ctx, 35) }
             // The little ones ring higher and higher.
             SmallWork.Ev.BREAK -> { Sfx.play(R.raw.pro_sfx_glow_tap, 0.6f, 0.9f + 0.9f * f); Haptic.tap(hv) }

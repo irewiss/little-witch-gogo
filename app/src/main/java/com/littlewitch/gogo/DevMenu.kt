@@ -140,6 +140,7 @@ private fun DevPanel(onClose: () -> Unit, onJump: (Dev.Jump) -> Unit) {
     val (prologue, kamon) = Dev.parts.partition { it.second < Dev.kamonFrom }
     var puzzle by remember { mutableStateOf<Sky?>(null) }   // a star puzzle opened from the list
     var demo by remember { mutableStateOf(false) }
+    var stone by remember { mutableStateOf(StoneLine.on(ctx)) }   // the sliding stone under the finger in star puzzles
     var firstCircle by remember { mutableStateOf(false) }     // the game's first circle, with its turning lesson
     var tour by remember { mutableStateOf(false) }            // several skies one after another, then a solve (for checks)
     androidx.compose.runtime.LaunchedEffect(tour) {
@@ -183,7 +184,7 @@ private fun DevPanel(onClose: () -> Unit, onJump: (Dev.Jump) -> Unit) {
                 DevHeading("3D tests (web pages, each with its own save)")
                 DevGrid(listOf(DevItem("Creature pen, 3D test") { LabActivity.open(ctx, "pen3d", "Creature pen 3D") }))
                 DevHeading("Star puzzles: the first puzzle of each rule (nothing is saved)")
-                DevGrid(listOf(DevItem("0. Turning the sky (the game's first circle)") { firstCircle = true }, DevItem("Tour of skies (for checks)") { tour = true }) + puzzleItems(ctx) { sky, d -> demo = d; puzzle = sky })
+                DevGrid(listOf(DevItem("Stone sound while drawing a line: ${if (stone) "ON" else "OFF"} (tap to change)") { stone = !stone; StoneLine.set(ctx, stone) }, DevItem("0. Turning the sky (the game's first circle)") { firstCircle = true }, DevItem("Tour of skies (for checks)") { tour = true }) + puzzleItems(ctx) { sky, d -> demo = d; puzzle = sky })
                 DevHeading("Critter rescue (the towns' mini-game, Rescue.kt)")
                 DevGrid(rescueItems(ctx, onClose))
                 DevHeading("Prologue")

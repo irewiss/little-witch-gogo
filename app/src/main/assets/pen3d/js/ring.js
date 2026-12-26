@@ -98,7 +98,7 @@ export function joinCrowd(c) {
   c.goTo(best.x, best.z, c2 => { c2.through = false; c2.set('cheer'); c2.pomOn(true); }, 1.7);
 }
 function crowd() { return CR.list.filter(c => c.mode === 'cheer'); }
-function excite(v = 1) { for (const c of crowd()) c.excite = Math.min(2, (c.excite || 0) + v * rnd(.6, 1)); }
+function excite(v = 1) { M.roar = Math.min(1, (M.roar || 0) + v * .28); for (const c of crowd()) c.excite = Math.min(2, (c.excite || 0) + v * rnd(.6, 1)); }
 function releaseCrowd() { for (const s of M.seats) { if (s.c) { const c = s.c; s.c = null; c.seat = null; c.pomOn(false); if (c.plan === 'crowd' || c.mode === 'cheer') { c.busy = false; c.plan = null; c.set('idle', rnd(.2, 2)); } } } }
 
 // ---------------- fighters ----------------
@@ -315,7 +315,7 @@ function boom(a, d, col, el, tier) {
   for (const r of M.ropes) r.wv += rnd(3, 6) * (chance(.5) ? 1 : -1);
   for (const c of crowd()) { const [ex] = dirTo({ x: d.x, z: d.z }, c); c.mode = 'cheer'; c.excite = 2; c.spinA = 0; const yy = c.y; tween(.9, k => { c.y = yy + Math.sin(k * Math.PI) * (1.2 + tier * .3); c.spinA = Math.sin(k * Math.PI) * ex * .6; }); }
   if (tier >= 3) beams(col, 3.2);
-  if (tier >= 1) AU.clap(10);
+  AU.cheer(.3 + tier * .04); M.roar = 1; if (tier >= 1) AU.clap(10);
 }
 const DELIVER = {
   // up and away... then down like a meteor
@@ -405,7 +405,7 @@ export async function startMatch(a, b) {
   if (ref) { HOOK.toys && HOOK.toys.release(ref); if (ref.seat) { ref.seat.c = null; ref.seat = null; } ref.pomOn(false); ref.busy = true; ref.plan = 'ref'; ref.refOn(true); ref.food = null; ref.balloon = 0; ref.orbOn(false); ref.lookAway = false; ref.refGoal = null; ref.refHi = 0;
     refEnter(ref); }
   for (const c of CR.list) if (!c.busy && c.root.visible) joinCrowd(c);
-  AU.vol('music_witch_lullaby', 0, 1); AU.restart('kds_mus_battle', .32, .8); AU.clap(6);
+  AU.vol('music_witch_lullaby', 0, 1); AU.restart('kds_mus_battle', .32, .8); AU.clap(6); M.roar = .3;
   FX.banner(title ? '<small>TITLE MATCH</small><b>MOUH-MANIA</b>' : '<small>IT\'S</small><b>MATCH TIME!</b>', 'big', 1.8); HOOK.ui.matchOn(true);
   tween(.8, k => { W.ringLight = k; M.spots.forEach(s => s.k = k); }); VIEWER.play(RX + .1, RZ + .1, 1.15, matchZoom(), .55);
   await wait(.3);
@@ -478,7 +478,7 @@ async function pin(A, D, big) {
   const mv = HOOK.ui.mashValue(); if (mash) HOOK.ui.mashEnd();
   if (M.ref) M.ref.refGoal = null;
   if (kick) { // kicks out!
-    FX.banner('<b>KICK OUT!</b>', 'big', 1); AU.play('kds_whoosh_hit', .5, 1); d.sqv = 1.3; d.restA = 0; d.set('fight'); a.launch(RIGHT.x * 3, 7, RIGHT.z * 3, 10); excite(1.6); addHype(D, 30); await landed(a); return false;
+    FX.banner('<b>KICK OUT!</b>', 'big', 1); AU.play('kds_whoosh_hit', .5, 1); AU.cheer(.22); d.sqv = 1.3; d.restA = 0; d.set('fight'); a.launch(RIGHT.x * 3, 7, RIGHT.z * 3, 10); excite(1.6); addHype(D, 30); await landed(a); return false;
   }
   if (mash === 'out' && mv > 55) FX.text('So close!', d.x, TOP + 1.6, d.z, 'move', 1.2);
   AU.bell(3); a.y = TOP; return true;
@@ -512,7 +512,7 @@ Critter.prototype.m_ref = function (dt) {
 async function victory(Wf, Lf) {
   const w = Wf.c, l = Lf.c; M.state = 'win'; HOOK.ui.finisherReady(false);
   w.set('fight'); w.restA = 0; l.restA = 1.5 * l.face; l.sqv = .5; l.set('wait');
-  FX.banner(`<small>THE WINNER</small><b>${w.d.ring}</b><i>${w.name}</i>`, 'win', 2.4); AU.play('sfx_wake', .8); AU.clap(14); excite(2);
+  FX.banner(`<small>THE WINNER</small><b>${w.d.ring}</b><i>${w.name}</i>`, 'win', 2.4); AU.play('sfx_wake', .8); AU.cheer(.36); AU.clap(14); excite(2);
   if (M.ref) { M.ref.refGoal = { x: w.x + RIGHT.x * (w.r + .6), z: w.z + RIGHT.z * (w.r + .6) }; setTimeout(() => { if (M.ref) { M.ref.say('WINNER!', 'say big', 1.4); M.ref.squash(-6); } }, 700); }
   // confetti from every post, and soft round fireworks over the ring
   CORNERS.forEach(([x, z], i) => setTimeout(() => FX.confetti(x, TOP + 2, z, 50, 1), i * 160));
@@ -586,7 +586,15 @@ export function holds(c) { return M.f.some(f => f.c === c) || M.ref === c || (M.
 export function pickTap(c) { if (M.state === 'idle' || M.state === 'outro' || M.state === 'win') return false; const f = F(c); if (!f) return false; if (M.pick === f) return true; M.pick = f; HUD(); FX.hearts(c.x, c.y + c.size, c.z, 4); AU.play('pro_sfx_glow_tap', .7, 1.2); if (f.hype >= 100) HOOK.ui.finisherReady(true); return true; }
 export function requestFinisher(power) { if (M.pick && M.pick.hype >= 100 && M.state === 'fight' && !M.finishing) { M.req = { power }; HOOK.ui.finisherReady(false); } }
 
+// The stadium around the ring: a quiet crowd for the whole match that swells with every hit and holds its breath before a finisher.
+const CROWD = .19;
+function crowdSound(dt) {
+  M.roar = Math.max(0, (M.roar || 0) - dt * .3); const on = M.state !== 'idle' && M.state !== 'outro', v = !on ? 0 : M.finishing && M.roar < .5 ? CROWD * .4 : CROWD * (1 + 1.3 * M.roar);
+  if (Math.abs(v - (M.crowdV || 0)) < .006 && (v > 0) === (M.crowdV > 0)) return; AU.vol('crowd_loop', v, !on ? .8 : v > (M.crowdV || 0) ? .12 : .5); M.crowdV = v;
+}
+
 export function updateRing(dt) {
+  crowdSound(dt);
   // ropes spring back
   M.ropes.forEach((r, i) => { r.wv += (-r.w * 90 - r.wv * 7) * dt; r.w += r.wv * dt; if (Math.abs(r.w) > .004 || Math.abs(r.wv) > .01) { r.meshes.forEach((m, k) => { m.geometry.dispose(); m.geometry = ropeGeo(i, k, r.w * (1 - k * .15), r.at); }); r.dirty = 1; } else if (r.dirty) { r.w = 0; r.dirty = 0; r.meshes.forEach((m, k) => { m.geometry.dispose(); m.geometry = ropeGeo(i, k, 0, .5); }); } });
   // spotlights follow the fighters

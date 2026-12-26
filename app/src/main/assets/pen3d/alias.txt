@@ -58,6 +58,8 @@ img/pen/water_bowl.webp assets:pen/water_bowl.webp
 font/cormorant_bold.ttf font:cormorant_bold
 snd/amb_sky.ogg raw:amb_sky
 snd/beam_bowl_c.mp3 assets:ash/snd/beam_bowl_c.mp3
+snd/crowd_cheer.ogg raw:crowd_cheer
+snd/crowd_loop.ogg raw:crowd_loop
 snd/kds_blow.ogg raw:kds_blow
 snd/kds_cast.ogg raw:kds_cast
 snd/kds_charge_fast.ogg raw:kds_charge_fast
