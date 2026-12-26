@@ -41,6 +41,8 @@ object KamonScript {
     /** How far her house is from Kamon, and the card in the middle of the way: change both together (Raphael hasn't confirmed the hour). */
     private const val WALK = "an hour"
     private const val HALFWAY = "Half an hour later"
+    /** The player's answer before the stairs. Teasing on purpose: they barely know each other yet (Raphael, 2026-12-27). */
+    private const val LETTER_AGAIN = "Then I give you another letter from your dad?"
     /** [count] steps of her walk from [from] ms on: his recording of footsteps on a nature trail (Dragon Studio, Pixabay), slowed a little and
      *  softened on top, played as one stretch so its natural rhythm stays (about 560 ms a step). It fades in softly, once the picture is black,
      *  and out before the next picture. To swap it, replace res/raw/pro_walk_ash.ogg (6.9 s or longer) with real steps in ash or snow. */
@@ -124,15 +126,34 @@ object KamonScript {
         g("And his notes are at my parents' house. Near Kamon.", "gogo_30"),
         // Voice check (2026-12-26): the player pushes to leave, so the reasons for the cave come out as answers.
         PStep.Choice("go", listOf("Great. Let's go!")),
-        g("It's half a day on foot... and I can barely stand.", "gogo_23"),
-        PStep.Choice("circle", listOf("What about your magic circle? We just fixed it!")),
-        // Drifting Ley Lines (2026-12-26): why they don't leave from the circle they have just fixed.
-        g("For one person, maybe. I don't want to leave half of you behind.", "gogo_30"),
-        g("But there's another one, down in the cave! If we fix that one too, it can take us both.", "gogo_11"),
+        // "Keeping Gogo awake" (Raphael, 2026-12-27): the circle lights up, then dies while they wait, because of the spell that brought
+        // the player here. She is so tired that falling asleep is the danger: she would fall back into a memorillusion.
+        g("Just give it a minute to warm up.", "gogo_11"),
+        PStep.Loop("hum", null, fadeMs = 1400),
+        PStep.Reel(1900, listOf(Cue.Black(0, 1f, 1300)), bars = false),
+        PStep.Stage(null, null),
+        PStep.Bg("black", fadeMs = 0),
+        PStep.Reel(200, listOf(Cue.Black(0, 0f)), bars = false),
+        PStep.Card("A few moments later"),
+        PStep.Reel(100, listOf(Cue.Black(0, 1f)), bars = false),
+        PStep.Bg("atelier", fadeMs = 0, dim = 0.35f, ash = true),  // the circle is dark
+        PStep.Reel(3200, listOf(Cue.Black(200, 0f, 2600)), bars = false),
+        PStep.Stage("gogo_30", null),
+        g("Oh no. No no no.", "gogo_30"),
+        PStep.Choice("my_fault", listOf("Did I do something wrong?")),
+        // RAPHAEL.
+        g("No, you were perfect! It's me. I just used way too much energy when I brought you here. It's going to take days to fix it.", "gogo_13"),
+        PStep.Choice("walk", listOf("Can't we just walk?")),
+        g("It's half a day on foot. I'd fall asleep on the road.", "gogo_30"),
+        g("But there's another one, down in the cave! It can take us both.", "gogo_11"),
         PStep.Choice("worst", listOf("Didn't you say you were bad at teleportation?", "Is that safe?")),
         PStep.If("worst", 0, g("I said I was bad at the classes.", "gogo_13")),
         PStep.If("worst", 1, g("Yes! Nearly always. I've only landed in a pond once. Haha...", "gogo_23")),
-        g("So... are you coming?", "gogo_11"),
+        g("I can make it down the stairs if we go slowly.", "gogo_13"),
+        // RAPHAEL.
+        g("Stay close to me, okay? And if you see me even just doze off for half a second...", "gogo_30"),
+        PStep.Choice("letter_again", listOf(LETTER_AGAIN)),
+        g("...Just don't let me hit my head on the stairs.", "gogo_13"),
         PStep.Touch("Tap Gogo to go with her", gogo = true),
 
         // ======================================================================== 2. The Glowing Cave (wonder, 2)
@@ -143,15 +164,27 @@ object KamonScript {
         PStep.Loop("hum", null, fadeMs = 700),
         PStep.Loop("wind", null, fadeMs = 700),
         PStep.Bg("black", fadeMs = 600),
-        PStep.Wait(700),
+        PStep.Wait(900),
+        // The first time she dozes off (Raphael: "brilliant! We keep it!"). No picture of the stairs yet: black, and the cave below.
+        PStep.Loop("cave", R.raw.amb_cave, 0.25f, 2500),
+        PStep.Stage(Doze.AWAKE, null),
+        PStep.Wait(500),
+        PStep.Say("Gogo", "So the trick with these stairs is to never look d...", Doze.AWAKE, cut = true),
+        PStep.Drowse(rest = 1500),
+        PStep.Wake("Tap Gogo to wake her up"),
+        g("OW! I was awake!", Doze.AWAKE),
+        PStep.Choice("snoring", listOf("You were snoring.")),
+        PStep.Stage(null, null),
+        PStep.Sfx(R.raw.pro_sfx_stairs, 0.5f),
+        PStep.Wait(900),
         PStep.Loop("cave", R.raw.amb_cave, 0.5f, 2500),
         PStep.Music(R.raw.kds_mus_cave, 0.42f, 3500),
         PStep.Bg("cave_01", fadeMs = 2000, cam = Cam(0.76f, 0.56f, 1.8f)),
-        PStep.Look(Cam(0.5f, 0.52f, 1f), 10000),
+        PStep.Look(Cam(0.72f, 0.5f, 1.65f), 10000),  // never the left side: she strides there, wide awake
         PStep.Card("The Glowing Cave"),
         PStep.Wait(1200),
         n("It smells of wet stone down here. Somewhere far back in the dark, water is dripping."),
-        PStep.Look(Cam(0.27f, 0.46f, 1.5f), 3500),
+        PStep.Look(Cam(0.7f, 0.62f, 1.75f), 6000),
         // RAPHAEL.
         g("I like this place... If only it wasn't so... wet."),
         n("Gogo walks exactly in the middle of the bridge. She doesn't look left, and she doesn't look right."),
@@ -180,7 +213,7 @@ object KamonScript {
             Cue.Shine(0, 1f, 900),
             Cue.Jolt(100, 3f, 700, 60, 90),
             Cue.Look(0, Cam(0.6f, 0.55f, 1.15f), 2200)), bars = false),
-        g("Look at that! Two circles in one day!"),
+        g("Look at that! This one's staying on!"),
         g("Next stop, Kamon! I've done this hundreds of times."),
         PStep.Choice("times", listOf("And how many times did you land on your feet?", "I trust you.")),
         PStep.If("times", 0, g("...Just give me your hand.")),
@@ -226,7 +259,9 @@ object KamonScript {
         PStep.Look(Cam(0.82f, 0.42f, 1.5f), 3500),
         PStep.Wait(900),
         g("Do you remember those stairs? Two hundred and twelve steps, and I was late every single morning."),
-        g("My house is outside the village. It's about $WALK on foot. Stay close to me, okay?"),
+        g("My house is outside the village. It's about $WALK on foot."),
+        PStep.Choice("that_far", listOf("Can you walk that far?")),
+        g("Just make sure I stay awake."),  // RAPHAEL
         PStep.Stage(null, null),
         PStep.Music(R.raw.kds_mus_dread, 0.22f, 6000),
         PStep.Loop("tick", R.raw.kds_crackle_loop, 0.3f, 2500),
@@ -271,19 +306,39 @@ object KamonScript {
         PStep.If("far", 0, slow("We're halfway... I think.")),
         PStep.If("far", 1, g("Every morning, and back again every night! Now you know why I was always late.")),
         g("All of this used to be rice fields. In summer the frogs were so loud, I had to shout to talk to Dad."),
-        g("When I was little, I used to pretend I was asleep, so he would carry me the rest of the way."),
-        PStep.Choice("carry", listOf("Did he believe you?", "Can I pretend to be asleep too?")),
-        PStep.If("carry", 0, g("Never. He carried me anyway.")),
-        PStep.If("carry", 1, g("Only if I get to go first.")),
+        // The second time (Raphael: "I LOVE IT"). The camera leaves her painting for the empty road, so there is never two of her.
+        PStep.Look(Cam(0.24f, 0.4f, 2f), 2600),
+        PStep.Wait(2300),
+        PStep.Say("Gogo", "I used to pretend I was asleep, so my dad would carry me home...", Doze.HEAVY),
+        PStep.Drowse(rest = 1300),
+        PStep.Choice("gogo_asleep", listOf("Gogo?")),
+        PStep.Say("Gogo", "...", Doze.ASLEEP),
+        PStep.Choice("pretending", listOf("Are you pretending right now?")),
+        PStep.Wake("Tap Gogo to wake her up"),
+        g("OW! Stop doing that!", Doze.AWAKE),
+        PStep.Choice("fall_for_it", listOf("Did your dad fall for it?")),
+        g("Never. He carried me anyway.", Doze.AWAKE),
         PStep.Reel(5000, listOf(Cue.Black(0, 1f, 1400)) + footsteps(900, 6), bars = false),
+        // The third time isn't funny. Her steps have stopped: only the wind, and red crystal somewhere close. RAPHAEL's lines.
+        PStep.Stage(null, null),
+        PStep.Bg("black", fadeMs = 0),
+        PStep.Loop("tick", R.raw.kds_crackle_loop, 0.35f, 2500),
+        PStep.Reel(1900, listOf(Cue.Black(0, 0f)), bars = false),
+        PStep.Stage(Doze.CLOSED, null),
+        PStep.Wait(1200),
+        PStep.Say("Gogo", "...Mum, 5 more minutes please...", Doze.CLOSED, quiet = true),
+        PStep.Wake("Tap Gogo... gently", taps = 5, gentle = true),
+        PStep.Say("Gogo", "...Thanks.", Doze.AWAKE, quiet = true),
+        PStep.Choice("sorry_mum", listOf("I'm sorry...")),
+        g("It's okay.", Doze.AWAKE),
+        PStep.Reel(900, listOf(Cue.Black(0, 1f, 700)), bars = false),
+        PStep.Stage(null, null),
+        PStep.Loop("tick", null, fadeMs = 2500),
         // The second slide: from her boots up to her face. She is close to home now, and worried.
         PStep.Bg("kamon_08", fadeMs = 0, ash = true, cam = Cam(0.5f, 0.8f, 1.9f)),
         PStep.Reel(5200, listOf(Cue.Black(0, 0f, 1500), Cue.Look(600, Cam(0.5f, 0.3f, 1.5f), 4600, Move.SOFT)) + footsteps(300, 7), bars = false),
-        n("Gogo hasn't said anything for a long time. There's only the wind, and her boots in the ash."),
         PStep.Look(Cam(0.5f, 0.38f, 1.15f), 9000),
-        PStep.Choice("silence", listOf("What are you thinking about?", "Are you all right?")),
-        PStep.If("silence", 0, slow("Hm? Oh... Nothing. We're nearly there.")),
-        PStep.If("silence", 1, slow("Hm? Yes! Yes... We're nearly there.")),
+        g("Come on. We're nearly there."),
 
         // ======================================================================== 4. Her house (dread, 5)
         // She doesn't want to be here, she doesn't want to say so, and she would much rather talk about Hizan.
@@ -1015,6 +1070,8 @@ object KamonScript {
             Cue.Shot(0, "fight_30", Cam(0.34f, 0.53f, 1.5f), Cam(0.40f, 0.5f, 1.15f), 16000, Move.LINEAR, fadeMs = 700),
             Cue.Hit(100, R.raw.kds_cloth, 0.25f, 0.9f)), bars = false),
         slow("Okay... Maybe I need to rest a little more..."),
+        // Why it is safe to let her sleep now: somebody watches over her (a line of mine, Raphael hasn't read it yet).
+        PStep.Choice("sleep_now", listOf("Sleep. I'll wake you up if you start talking to your mum.")),
         // Her heart, slow and regular. The piano takes the night over into the morning.
         PStep.Reel(6400, listOf(
             Cue.Look(0, Cam(0.5f, 0.5f, 1f), 6400, Move.SOFT), Cue.Music(300, R.raw.kds_mus_piano, 0.4f, 2500),

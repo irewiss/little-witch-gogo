@@ -45,7 +45,7 @@
 === tutorial_bridge
 # Written by Claude (2026-12-24), change anything. Plays once, the first time the game opens after the ash scene,
 # right after the card "That evening, at the Atelier", before the Atelier's constellation. Gogo is on screen.
-# It says why the circle stopped working again: the magic of the fight pushed it off its Ley Line (drifting Ley Lines, 2026-12-26).
+# The circle died on the first day ("It's going to take days to fix it", Raphael 2026-12-27) and is only now coming back.
 (happy)
 Home at last! Mind the bucket. The roof leaks.
 ? You sleep in here?
@@ -53,11 +53,11 @@ Home at last! Mind the bucket. The roof leaks.
 ? Can we fix the roof?
 - Only if you can fly. I tried. Twice.
 (thinking)
-Oh no. The magic circle... It stopped working again.
-We just fixed it yesterday! I guess the dragon fight didn't help...
+Wait... The magic circle's warm again!
+I thought it would take days!
 # Moved here from the prologue (Raphael, 2026-12-26: too much to explain at the start of the game).
-? Does this happen a lot?
-- All the time. Our world keeps drifting away from the Ley Lines.
+? So it's fixed?
+- Almost. It still has to find the Ley Line. Our world keeps drifting away from them.
 And when a circle can't reach one, it starts acting up. Or it just stops working.
 # The Atelier's circle is the Summer Triangle both times, in the prologue and here.
 (happy)
