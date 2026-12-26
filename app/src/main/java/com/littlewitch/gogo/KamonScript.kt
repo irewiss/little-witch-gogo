@@ -198,7 +198,7 @@ object KamonScript {
             Cue.Loop(2100, "cave", null, fadeMs = 60), Cue.Loop(2100, "hum", null, fadeMs = 60),
             Cue.Quake(2150, 0f, 0), Cue.Black(2150, 1f, 350),
             Cue.Shot(3050, "kamon_01", Cam(0.44f, 0.56f, 1.55f), Cam(0.47f, 0.54f, 1.12f), 1100),
-            Cue.Black(3050, 0f), Cue.Hit(3050, R.raw.kds_land, 0.9f), Cue.Jolt(3050, 16f, 700, 180, 230),
+            Cue.Black(3050, 0f), Cue.Hit(3050, R.raw.kds_fall_teleport, 0.9f), Cue.Jolt(3050, 16f, 700, 180, 230),
             Cue.Loop(3250, "wind", R.raw.pro_amb_wind, WIND, 1500),
             // Raphael: about a second on the picture before the box covers her hand and boot.
             Cue.Look(4250, Cam(0.5f, 0.52f, 1f), 5000))),
