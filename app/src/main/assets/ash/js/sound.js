@@ -17,7 +17,7 @@ const Snd = {
       this.humF = F('lowpass', 300, 4); this.humG = G(0); this.h1 = O('sawtooth', 100); this.h2 = O('triangle', 150); this.h1.connect(this.humF); this.h2.connect(this.humF); this.humF.connect(this.humG); this.humG.connect(this.out); this.humG.connect(this.rev);
       this.musF = F('lowpass', 260, .4); this.musG = G(0); this.musF.connect(this.musG); this.musG.connect(this.out); this.windG = G(0); this.windG.connect(this.out); this.birdG = G(0); this.birdG.connect(this.out);
       for (const [k, to] of [['kamon', this.musF], ['wind', this.windG], ['birds', this.birdG]]) this.load(k).then(b => { if (!b) return; const s = c.createBufferSource(); s.buffer = b; s.loop = true; s.connect(to); s.start(); }); this.beamG = G(0); this.beamG.connect(this.out); const bv = G(.25); this.beamG.connect(bv); bv.connect(this.rev); this.wobG = G(1); this.wobG.connect(this.beamG); this.bowlG = {}; for (const [k, v] of [['small', 1], ['big', 0]]) { const g = this.bowlG[k] = G(v); g.connect(this.wobG); this.load(k === 'big' ? 'beam_bowl_c' : 'beam_bowl_eb').then(b => { if (!b) return; const s = c.createBufferSource(); s.buffer = b; s.loop = true; s.connect(g); s.start(); }); }
-      for (const k of ['sfx_wake', 'sfx_make', 'sfx_found', 'sfx_spell', 'c_ice', 'c_shatter', 'c_dissipate', 'c_charge', 'c_cast', 'c_elem', 'c_shield_cast']) this.load(k);
+      for (const k of ['sfx_wake', 'sfx_make', 'sfx_found', 'sfx_spell', 'c_ice', 'c_shatter', 'c_dissipate', 'c_charge', 'c_cast', 'c_elem', 'c_shield_cast', 'c_glow_tap']) this.load(k);
       this.mood(0);
     } catch (e) { console.warn(e); this.ctx = null; }
   },
@@ -51,4 +51,4 @@ const Snd = {
   toggle() { this.on = !this.on; if (this.out) this.out.gain.value = this.on ? .85 : 0; return this.on; }
 };
 // In the app, Android's WebView has no vibration: AshActivity gives the page its own (window.GogoHaptic).
-const buzz = ms => { try { if (!G.touched) return; if (window.GogoHaptic) GogoHaptic.buzz(String([].concat(ms))); else if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { } };
+const buzz = ms => { try { if (!G.touched || G.still) return; if (window.GogoHaptic) GogoHaptic.buzz(String([].concat(ms))); else if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { } };
