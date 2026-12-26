@@ -839,7 +839,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
     // ---- A small circle (SmallCircle.kt)
 
     /** Where Gogo stands to work on [w]: beside it, on the side of the big circle. A little smaller, since it lies further back. */
-    fun smallStand(w: SmallWork): Pt = Pt(w.c.at.x + (if (w.c.at.x < place.circle.x) 1f else -1f) * w.c.rx * 1.55f, w.c.at.y + w.c.ry * 0.7f)
+    fun smallStand(w: SmallWork): Pt = Pt(w.c.at.x + (if (w.c.at.x < place.circle.x) 1f else -1f) * w.c.rx * 1.95f, w.c.at.y + w.c.ry * 0.7f)
 
     /** The view moves in on [w] and Gogo walks over to it. */
     fun openSmall(w: SmallWork) {
@@ -1214,14 +1214,13 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                     translationX = (kotlin.random.Random.nextFloat() * 2f - 1f) * shakePx
                     translationY = (kotlin.random.Random.nextFloat() * 2f - 1f) * shakePx
                 } else if (smallZoom.value > 0.001f && smallAt != null) {
-                    // On a small circle: it comes to the middle, as far as the painting reaches.
+                    // On a small circle: it comes to the middle, as far as the screen's own picture reaches (what lies beyond
+                    // has no evening light on it: the emulator showed a darker band there).
                     val f = smallZoom.value; val l = layoutNow
                     val c = l.pt(smallAt!!.c.at); val z = 1f + (SMALL_ZOOM - 1f) * f
-                    val left = l.dx * z; val right = (l.dx + l.place.width * l.scale) * z
-                    val top = l.dy * z; val bottom = (l.dy + l.place.height * l.scale) * z
                     transformOrigin = TransformOrigin(0f, 0f); scaleX = z; scaleY = z
-                    translationX = ((size.width * 0.5f - c.x * z) * f).coerceIn(min(size.width - right, -left), -left)
-                    translationY = ((size.height * 0.62f - c.y * z) * f).coerceIn(min(size.height - bottom, -top), -top)
+                    translationX = ((size.width * 0.5f - c.x * z) * f).coerceIn(size.width * (1f - z), 0f)
+                    translationY = ((size.height * 0.62f - c.y * z) * f).coerceIn(size.height * (1f - z), 0f)
                 } else { scaleX = 1f; scaleY = 1f; translationX = 0f; translationY = 0f }
             }
             // A small circle takes the touch first: from the whole view it moves in on it, then every gesture is for it.
@@ -1382,7 +1381,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         }
 
         // ---- Faint arrows at the edges of a wide Scene: it can be swiped (Raphael, 2026-12-15).
-        if (bg != null && layout.maxPan > 1f && recap == null && vn == null && panel.isEmpty() && !puzzleOn) {
+        if (bg != null && layout.maxPan > 1f && recap == null && vn == null && panel.isEmpty() && !puzzleOn && smallOn == null) {
             val a = 0.12f + 0.22f * (0.5f + 0.5f * sin(t * 1.6f))
             if (panX > 4f) Text("‹", color = HudCream.copy(alpha = a), fontSize = 64.sp, fontWeight = FontWeight.Bold,
                 modifier = Modifier.align(Alignment.CenterStart).safe().padding(start = 6.dp))
@@ -1508,7 +1507,9 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             }
             // Crystals Gogo senses: here (search), or elsewhere (go there). Not while this place is still to clean: it
             // asked players to leave in the middle of a wipe (review 2026-12-25).
-            if (!placing && !cleaning && tut >= Tutorial.DONE) {
+            // Nor while this town still has a circle to fix or its last constellation to draw.
+            if (!placing && !cleaning && tut >= Tutorial.DONE && smalls.all { it.step == SmallWork.Step.DONE } &&
+                World.locOf(place)?.let { Connection.ready(save, it) } != true) {
                 Game.sensable(save).firstOrNull { it.place.id != place.id }?.let { other ->
                     // A place still under its cover has no awake circle yet: it waits to be cleaned (review 2026-12-25).
                     val label = if (Clean.needed(save, other.place.id)) "Let's clean ${other.place.inText} ›" else "Let's fix the circle in ${other.place.inText} ›"
@@ -2107,7 +2108,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         if (toast != null || quickRecap != null || foundCard != null) {
             val dd = LocalDensity.current
             fun bottomOf(k: String) = guideSpots[k]?.let { with(dd) { it.bottom.toDp() } } ?: 0.dp
-            val top = maxOf(64.dp, if (tut > Tutorial.STUDY && free) bottomOf("plaque") + 8.dp else 0.dp, if (chipOn) bottomOf("chip") + 8.dp else 0.dp,
+            val top = maxOf(if (smallOn != null) 78.dp else 64.dp, if (tut > Tutorial.STUDY && free) bottomOf("plaque") + 8.dp else 0.dp, if (chipOn) bottomOf("chip") + 8.dp else 0.dp,
                 if (menuOpen) bottomOf("menusheet") + 8.dp else 0.dp)
             Column(Modifier.align(Alignment.TopEnd).safe().padding(top = top, end = 72.dp).widthIn(max = 340.dp),
                 horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {

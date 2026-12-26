@@ -153,7 +153,7 @@ A shell am force-stop $PKG; sleep 1; relaunch; shot a08-relaunch 1200; texts a08
 for i in 1 2 3 4; do tap 500 560; sleep 1.5; done; shot a09-chip 1200; texts a09
 lessons; tapText "★ Draw the" 673 328; sleep 3; shot a10-link 1000; texts a10
 wait_ a11 "open!\|Which town" 1; mapshots a11 28; texts a12; shot a12-map 1200; keys a12; alive a12
-sleep 3; shot a13-map 1200; texts a13; lessons; shot a13-map2 1200; texts a13b
+sleep 2; for i in 1 2 3 4 5 6; do dump; grep -q "Tap one on" /tmp/ui.xml && break; A shell input tap 300 110; sleep 2.5; done; sleep 2; shot a13-map 1200; texts a13
 tap 531 278; sleep 2; shot a14-card 1200; texts a14
 tapText "=Teleport" 830 690; sleep 1; shot a15 900; sleep 9; shot a15-arrived 1200; texts a15; alive a15
 for i in 1 2 3 4; do tap 500 820; sleep 1.5; done; shot a16 1200; texts a16
@@ -179,7 +179,7 @@ k=max(sw/W,sh/H); vw=sw/k; mp=max(W-vw,0.0); fx=858.0 if cy>650 else 836.0
 pan=min(max(fx-vw/2,0.0),mp); dx=-pan*k if mp>0 else (sw-W*k)/2; dy=(sh-H*k)/2
 z=1.6; x=dx+cx*k; y=dy+cy*k
 def cl(v,a,b): return max(a,min(b,v))
-tx=cl(sw*.5-x*z,min(sw-(dx+W*k)*z,-dx*z),-dx*z); ty=cl(sh*.62-y*z,min(sh-(dy+H*k)*z,-dy*z),-dy*z)
+tx=cl(sw*.5-x*z,sw-sw*z,0); ty=cl(sh*.62-y*z,sh-sh*z,0)
 print(int((x+ox*k)*z+tx),int((y+oy*k)*z+ty))" "$@"; }
 rub() { # $1 $2 circle
   local r y a b; for r in 1 2 3; do for y in -56 -34 -12 10; do a=$(zp $1 $2 -115 $y); b=$(zp $1 $2 115 $y); A shell input swipe $a $b 350; A shell input swipe $b $a 350; done; done; }
@@ -196,7 +196,7 @@ lessons; sleep 2; shot c01-town 1200; texts c01; for i in 1 2 3; do tap 500 300;
 X=268; Y=580; A shell input tap $(spot 1672 941 836 $X $Y | { read a b; echo $((SW*a/1000)) $((SH*b/1000)); }); sleep 0.5; shot c03-in 900; sleep 2.5; shot c04-zoom 1200; texts c04; alive c04
 a=$(zp $X $Y -115 -50); b=$(zp $X $Y 115 -50); A shell input swipe $a $b 350; A shell input swipe $b $a 350; shot c05-rub 1000; rub $X $Y; sleep 1; shot c06-clear 1200; texts c06; keys c06
 twist $X $Y; shot c07-twist 1000; sleep 2; shot c08-pop 1200; texts c08; keys c08; alive c08
-A shell input tap $(zp $X $Y 0 0); sleep 2; shot c09-sky 1000; wait_ c10 "It works" 25; shot c10-works 1200; texts c10; keys c10
+sleep 3; A shell input tap $(zp $X $Y 0 0); sleep 2; shot c09-sky 1000; wait_ c10 "It works" 25; shot c10-works 1200; texts c10; keys c10
 for i in 1 2 3 4 5; do sleep 1; shot c11-$i 800; done; texts c11; sleep 3
 X=1404; A shell input tap $(spot 1672 941 836 $X $Y | { read a b; echo $((SW*a/1000)) $((SH*b/1000)); }); sleep 3; shot c12-over 1200; texts c12
 sh_() { python3 -c "
@@ -205,7 +205,7 @@ i=$1; a=(i+.5)*math.pi/3; print(round(math.cos(a)*105*.98,1), round(math.sin(a)*
 A shell input tap $(sh_ 0); sleep 0.6; A shell input tap $(sh_ 5); sleep 0.4; shot c13-wrong 1200; texts c13; sleep 1
 for i in 0 1 2 3 4 5; do A shell input tap $(sh_ $i); sleep 0.5; [ $i = 2 ] && shot c14-half 1000; done; sleep 0.6; shot c15-big 1200; texts c15; keys c15
 a=$(zp $X $Y 0 -38); b=$(zp $X $Y 6 -120); A shell input swipe $a $b 500; shot c16-pull 1000; A shell input swipe $a $b 500; A shell input swipe $a $b 500; sleep 2; shot c17-out 1200; texts c17; keys c17; alive c17
-A shell input tap $(zp $X $Y 0 0); sleep 2; shot c18-sky 900; wait_ c19 "last circle\|last one" 30; shot c19-last 1200; texts c19; keys c19
+sleep 4; lessons; A shell input tap $(zp $X $Y 0 0); sleep 2; shot c18-sky 900; wait_ c19 "last circle\|last one" 30; shot c19-last 1200; texts c19; keys c19
 for i in 1 2 3 4 5; do dump; grep -q 'text="Hint"' /tmp/ui.xml && break; tap 500 820; sleep 1.5; done; shot c20-link 1000; texts c20
 wait_ c20 "open!\|Which town\|Ley Lines" 25; mapshots c21 26; texts c22; shot c22-map 1200; keys c22; alive c22
 fi
