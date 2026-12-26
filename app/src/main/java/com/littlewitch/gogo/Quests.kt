@@ -165,7 +165,19 @@ object Quests {
             Kind.STORY -> "A story of ${Atlas.name(q.town)}"
         }
 
-    fun intro(ctx: Context, q: Quest): List<Dialogue.Beat> = Dialogue.block(ctx, "${q.id}_intro")
+    /**
+     * Before a quest. Only the player's first critter rescue explains the red crystal and the ley light (block rescue_first, in
+     * place of the town's own second line); the same town keeps the explanation until its rescue has been played.
+     */
+    fun intro(ctx: Context, save: Save, q: Quest): List<Dialogue.Beat> {
+        val own = Dialogue.block(ctx, "${q.id}_intro")
+        if (q.kind != Kind.RESCUE) return own
+        if (all.any { it.kind == Kind.RESCUE && Rescue.rescued(save, it.town) > 0 }) return own
+        val told = save.p.getInt("rescue_told", 0)
+        if (told != 0 && told != q.town) return own
+        save.p.edit().putInt("rescue_told", q.town).apply()
+        return own.take(1) + Dialogue.block(ctx, "rescue_first")
+    }
     fun outro(ctx: Context, q: Quest): List<Dialogue.Beat> = if (Dialogue.has(ctx, "${q.id}_done")) Dialogue.block(ctx, "${q.id}_done") else emptyList()
     /** A find quest's lines when its cleaning starts, and once the thing is found. */
     fun findIntro(ctx: Context, q: Quest): List<Dialogue.Beat> = if (Dialogue.has(ctx, "${q.id}_find")) Dialogue.block(ctx, "${q.id}_find") else emptyList()

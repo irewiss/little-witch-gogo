@@ -1045,7 +1045,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         Sfx.play(R.raw.sfx_found, 0.6f); Haptic.tap(hv)
         val go: () -> Unit = if (q.kind == Quests.Kind.RESCUE) ({ Rescue.start(ctx, q.town) }) else ({ questOn = q })
         // An intro with nothing written (2026-12-24: placeholders are left out) goes straight on, like the outro.
-        val intro = Quests.intro(ctx, q)
+        val intro = Quests.intro(ctx, save, q)
         if (intro.isEmpty()) go() else { vn = intro; vnThen = go }
     }
 

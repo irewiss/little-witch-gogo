@@ -48,8 +48,8 @@
 # It says why the circle stopped working again: the magic of the fight pushed it off its Ley Line (drifting Ley Lines, 2026-12-26).
 (happy)
 Home at last! Mind the bucket. The roof leaks.
-? So this is where you live?
-- Yes! Me, my books, and a lot of dust.
+? You sleep in here?
+- Under the part that still has a roof.
 ? Can we fix the roof?
 - Only if you can fly. I tried. Twice.
 (thinking)
@@ -67,11 +67,16 @@ Okay, let's do it again. Good news, the Ley Line is still following the Summer T
 # Written by Claude (2026-12-24). Plays once the dust has blown away (the player has just watched the Atelier come back).
 (happy)
 It works! And look at the Atelier!
-No dust, no cobwebs. It hasn't been this clean in a year.
+No dust, no cobwebs! I don't think it was ever this clean.
 ? The bucket is still there.
 - The roof didn't fix itself. Magic has limits.
 ? We did it!
-- We did! I found the Ley Line and you drew the stars. Good team.
+- We did! We're getting good at this.
+# Voice check (2026-12-26): somebody has to ask about the notes. What they say is Raphael's to write.
+(thinking)
+? Did you find anything in Amasu's notes?
+- Not yet. I've read twelve pages.
+Nine of them were about soup.
 
 # Not used any more (the lantern step was dropped). Kept in case it comes back.
 === tutorial_lantern
@@ -82,21 +87,24 @@ No dust, no cobwebs. It hasn't been this clean in a year.
 # Block 1 plays with nobody there; then Pouic appears; block 2 follows.
 === pouic_found
 (surprised)
-Wait. Did you hear that? Something is moving on the roof.
-(surprised)
-It's coming through the hole. It's small, and it's grey with ash.
+Wait. Did you hear that? There's something on the roof.
+(scared)
+? Please tell me it's not the dragon.
+- It's too small for a dragon. ...I think.
 
 === pouic_found2
 (surprised)
-It's an otter! A real, living animal. I haven't seen one since the ash fell.
+It's an otter! I haven't seen one since the ash fell!
 (happy)
-She's covered in ash and she keeps sneezing. Look at her tail!
+Oh no, she keeps sneezing. Look at her tail!
 ? Can we keep her?
 - I was hoping you'd say that!
 ? She looks hungry.
 - She does. I'll find her something to eat soon. Probably not tea.
 (cheeky)
-I'm calling her Pouic. She lives here now, and she'll come with me when we walk to the other towns.
+I'm calling her Pouic.
+? Why Pouic?
+- Listen to her sneeze.
 
 === tutorial_end
 # Written by Claude (2026-12-24). Right after tutorial_circle; then the window "Go to the Glowing Cave now?".
@@ -135,6 +143,13 @@ And I found this on the way: {finds}.
 (cheeky)
 There was a river on the road to {place}, so I took the long way round. Don't laugh.
 Here's what I found on the long way: {finds}.
+
+# The dragon is still out there, and nobody knows where (voice check, 2026-12-26).
+=== walk_back
+(thinking)
+I kept looking up today. The whole way there, and the whole way back.
+(happy)
+It was only clouds. Anyway! Look what I found: {finds}.
 
 # Written by Claude (2026-12-24), change anything. One block is picked at random each time.
 === study_back
@@ -412,25 +427,29 @@ Hey, the whole room is wobbling! Let me study in peace.
 # then the chest opens and chest_open_first plays instead of chest_intro.
 === chest_before_lock
 (happy)
-This is my magic chest. It belonged to my master, Amasu.
+This is my magic chest. It was Amasu's.
 (thinking)
-There's a whole tiny city inside, with a safe home for the creatures we find.
+There's a city inside. A really, really small one.
 
 === chest_open_first
 (happy)
-Look! That's the city.
+Look! See the castle? The creatures live right next to it.
+? You keep creatures in a BOX?
+- It's a very big box! They have food, and water, and no ash.
 (thinking)
-Kamon and all the places around it are covered in ash. Many creatures have nowhere safe to live.
-So I keep them here, in my Critter Pen, next to the castle. They have food and water, and the ash can't reach them.
+? Can I go in?
+- It only lets me in. And them. I've never worked out why.
 (happy)
-When the land outside heals, I will let them go free. Until then, they are safe with me.
+When everything's green again, I'll let them all out. I'm going to miss them so much.
 
 === chest_intro
 (happy)
-Look! This is my magic chest. There is a whole tiny city inside it.
-It belonged to my master, Amasu. Now I take care of it.
+This is my magic chest. It was Amasu's.
+There's a city inside! See the castle? The creatures live right next to it.
+? You keep creatures in a BOX?
+- It's a very big box! They have food, and water, and no ash.
 (thinking)
-Kamon and all the places around it are covered in ash. Many creatures have nowhere safe to live.
-So I keep them here, in my Critter Pen, next to the castle. They have food and water, and the ash can't reach them.
+? Can I go in?
+- It only lets me in. And them. I've never worked out why.
 (happy)
-When the land outside heals, I will let them go free. Until then, they are safe with me.
+When everything's green again, I'll let them all out. I'm going to miss them so much.
