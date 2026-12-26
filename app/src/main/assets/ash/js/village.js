@@ -51,17 +51,23 @@ const LEY = {
   d: { pts: P('1860,1420 1915,1388 1870,1345 1740,1308 1572,1262'), to: 'k3' },
   e: { pts: P('1860,1420 2060,1450 2300,1470 2480,1430 2600,1350 2640,1240 2690,1100 2760,960 2820,860 2800,780 2700,730 2640,690'), to: null }
 };
-// tone: which bowl the beam rings with on this thing ('big' = the deep C bowl; anything else = the E flat bowl).
+// twist: this one comes out by turning (G.turn). tone: which bowl the beam rings with on this thing ('big' = the deep C bowl; anything else = the E flat bowl).
 const KNOTS = [
   { id: 'k0', x: 1064, y: 1532, s: 118, roots: 2, look: 0 },
   { id: 'k1', x: 418, y: 1512, s: 132, roots: 3, look: 1 },
-  { id: 'k2', x: 1862, y: 1424, s: 128, roots: 3, look: 2 },
+  { id: 'k2', x: 1862, y: 1424, s: 128, roots: 3, look: 2, twist: 1 },
   { id: 'k3', x: 1562, y: 1258, s: 190, roots: 4, look: 3, armor: 2, tone: 'big' }
 ];
 const FINDS = [
   { kind: 'mint', x: 640, y: 1432 }, { kind: 'mint', x: 1652, y: 1392 }, { kind: 'mint', x: 2520, y: 1512 },
-  { kind: 'bunny', x: 2090, y: 1540 }
+  { kind: 'bunny', x: 2090, y: 1540 }, { kind: 'bunny', baby: 1, x: 212, y: 1535 }, { kind: 'bunny', baby: 1, x: 1236, y: 1440 }, { kind: 'bunny', baby: 1, x: 2905, y: 1520 }
 ];
+// What Gogo says when a place is saved (placeholders until Raphael writes his own). A place without a line stays quiet.
+const SAY = {
+  house: 'The lights are on again!', roof: 'Look at all that ash coming down!', maple: 'The maple still has its red leaves!', garden: 'The flowers were still alive under there!',
+  gate: 'I can see the castle gate again!', mid: 'The little shop looks like new!', inn: 'The whole inn is lit up!', stairs: 'All 212 steps are clean!', bush: 'I can smell the lavender from here!',
+  right: 'Look at all these flowers!', statue: 'There you are! You had ash all over your face.', square: 'I can see the ground again!', lampA: 'That lantern still works!', lampD: 'The great lantern still works!'
+};
 
 function buildVillage(noise) {
   const W = Ash.W, H = Ash.H, cv = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true }); x.scale(W / WW, H / WH); return [c, x]; }, path = (x, p) => { x.beginPath(); p.forEach((q, i) => i ? x.lineTo(q.x, q.y) : x.moveTo(q.x, q.y)); x.closePath(); };

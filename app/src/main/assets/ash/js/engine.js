@@ -51,7 +51,7 @@ void main(){
   vec3 col=mix(c*(1.-sh),ash,f);
   float edge=f*(1.-f)*4.;col+=heat*(edge*vec3(1.25,.95,.45)+(1.-f)*vec3(.02,.16,.10)+f*vec3(.1,.22,.16)*fine);
   vec3 L=vec3(0.);for(int i=0;i<10;i++){float r=uL[i].z;if(r>0.){float dd=length((vW-uL[i].xy)*vec2(1.,1.25))/r;float at=max(0.,1.-dd);L+=uLC[i]*uL[i].w*at*at;}}
-  col=col*(1.+L*1.5)+L*.07;
+  col=col*(1.+L*1.5*(1.-.5*smoothstep(.4,.9,max(col.r,col.g))))+L*.07; // bright stone keeps its detail next to a lantern
   vec3 hi=max(col-.78,0.);col=min(col,.78)+hi/(1.+hi*2.6);
   // far ash haze, gone when the place is alive
   float haze=(1.-uMood)*(1.-cl)*smoothstep(1500.,500.,vW.y)*.34*(.6+.8*N(vW/900.+vec2(uT*.012,uT*.004)));col=mix(col,vec3(.34,.325,.36),haze*mix(1.,.45,1.-f));
