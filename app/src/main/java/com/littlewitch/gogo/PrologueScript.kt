@@ -418,23 +418,23 @@ object PrologueScript {
         g("I'd tried so many times, and nobody ever came. So this time, I did something you're really not supposed to do...", "gogo_04"),
         g("I tapped directly into the Ley Line. I know, it's crazy, right? Haha...", "gogo_23"),
         PStep.Choice("ley", listOf("What's a... Lee Line?", "Ley what? The only crazy thing here is me talking to a witch...")),
-        PStep.If("ley", 0, g("I'm glad you asked! Ley (like \"lay\"!) Lines are the single most important thing in this world.", "gogo_11")),
-        PStep.If("ley", 1, g("That's not crazy. I once saw a guy talk to a squirrel. Now _that_ is crazy! Ley (like \"lay\"!) Lines are the single most important thing in this world.", "gogo_13")),
+        // Raphael (2026-12-26): "We should explain all of this either in 10 words, or way later". Here: what a Ley Line is, in one
+        // short line, and what she needs from the player. The rest moved to gogo.txt, where the player runs into it: why
+        // circles stop working (tutorial_bridge), the mages who took care of them (tutorial_end).
+        PStep.If("ley", 0, g("Ley, like \"lay\"! It's a river of magic under our feet.", "gogo_11")),
+        PStep.If("ley", 1, g("That's not crazy. I once saw a guy talk to a squirrel. Now _that_ is crazy!", "gogo_13")),
+        PStep.If("ley", 1, g("A Ley Line is a river of magic. There's one right under our feet!", "gogo_11")),
         PStep.Look(Cam(0.5f, 0.5f, 1.08f), 14000),  // slow move so the picture never sits still (Raphael)
-        // The drifting Ley Lines (Raphael's idea, and he picked these lines, 2026-12-26).
-        g("They're like rivers of energy, flowing under the whole world, and every magic circle is connected to one.", "gogo_12"),
-        g("The problem is, our world keeps drifting away from them. And when a circle can't reach one, it starts acting up. Or it just stops working.", "gogo_30"),
-        g("We used to have mages who took care of that. Now there's just me.", "gogo_30"),
+        g("I took too much of it at once, and now my magic circle doesn't work anymore.", "gogo_30"),
         // One box in the text, two here: her face changes halfway (sure of herself, then embarrassed).
-        g("I _know_ how to do it!", "gogo_27"),
+        g("I _know_ how to fix it!", "gogo_27"),
         g("Well, in theory. In practice, I always sucked at teleportation classes...", "gogo_23"),
-        g("Do you want to help me fix the magic circles?", "gogo_11"),
-        PStep.Choice("help", listOf("Do I have a choice?", "Of course! We'll fix them in no time, together!")),
+        g("Do you want to help me?", "gogo_11"),
+        PStep.Choice("help", listOf("Do I have a choice?", "Of course! We'll fix it in no time, together!")),
         // "I can't send you back" is gone from here: she admits it in the Atelier after the puzzle (KamonScript, "The Atelier").
         PStep.If("help", 0, g("Not really, no... Please?", "gogo_13")),
         PStep.Look(Cam(0.46f, 0.52f, 1f), 14000),  // slow move so the picture never sits still (Raphael)
-        g("Thank you! Let's start with the one in here.", "gogo_11"),
-        g("The Ley Line is following the Summer Triangle today. If we draw it, the circle should work again!", "gogo_12"),
+        g("Thank you! We just have to draw the right constellation. Today it's the Summer Triangle.", "gogo_11"),
         PStep.Mark("The constellation"),
         // The Atelier's circle: turn the rings until the Ley Line runs straight to the centre.
         PStep.Bg("atelier", fadeMs = 0, dim = 0.25f, ash = true, fx = setOf(Fx.ATELIER_CIRCLE_ASLEEP)),
