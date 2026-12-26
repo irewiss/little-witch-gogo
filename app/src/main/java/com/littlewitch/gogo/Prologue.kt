@@ -1841,6 +1841,7 @@ private fun LetterPage(step: PStep.Letter, pager: androidx.compose.runtime.Mutab
     val sc = remember(step) { ScrollState(0) }
     var touched by remember(step) { mutableStateOf(false) }
     var done by remember(step) { mutableStateOf(false) }
+    var textK by remember { mutableFloatStateOf(1f) }
     fun laidOut() = sc.viewportSize > 0 && sc.maxValue < Int.MAX_VALUE
     DisposableEffect(step) {
         pager.value = { if (!done && laidOut()) { touched = true; scope.launch { sc.animateScrollBy(sc.viewportSize * 0.6f, tween(450)) } } }
@@ -1855,7 +1856,7 @@ private fun LetterPage(step: PStep.Letter, pager: androidx.compose.runtime.Mutab
     LaunchedEffect(step) {
         delay(2500)
         if (!touched && !done && sc.maxValue in 1 until Int.MAX_VALUE) {
-            val peek = min(sc.maxValue, with(density) { 56.dp.toPx() }.roundToInt())
+            val peek = min(sc.maxValue, with(density) { (56.dp * textK).toPx() }.roundToInt())
             sc.animateScrollTo(peek, tween(550, easing = FastOutSlowInEasing))
             if (!touched) sc.animateScrollTo(0, tween(550, easing = FastOutSlowInEasing))
         }
@@ -1876,6 +1877,12 @@ private fun LetterPage(step: PStep.Letter, pager: androidx.compose.runtime.Mutab
         val top = if (beside) (maxHeight - h) / 2 else 4.dp
         val ink = Color(0xFF3B2412)
         val padL = w * 0.13f; val padR = w * 0.11f; val padT = h * 0.17f; val padB = h * 0.1f
+        // The writing grows with the page (Raphael, 2026-12-26, on his tablet: "the scrolling of dad's letter is gone"). On a
+        // big screen the page is big, and at a fixed size the whole letter fitted, so there was nothing to scroll. Now the
+        // letter fills the same part of the page on every screen and is read by scrolling everywhere. LETTER_REF_H is the
+        // page's height on a common phone (Pixel 6, landscape); smaller pages keep the phone's size.
+        val tk = max(1f, h / LETTER_REF_H)
+        SideEffect { textK = tk }
         Box(Modifier.offset(x = left, y = top).width(w).height(h).graphicsLayer { alpha = appear.value }) {
             Canvas(Modifier.fillMaxSize()) { drawImage(p, IntOffset.Zero, IntSize(p.width, p.height), IntOffset.Zero, IntSize(size.width.roundToInt(), size.height.roundToInt()), filterQuality = FilterQuality.Medium) }
             // Clear of the wheat emblem at the top and the flour smudge at the bottom. A soft fade on an edge only while
@@ -1891,13 +1898,13 @@ private fun LetterPage(step: PStep.Letter, pager: androidx.compose.runtime.Mutab
                         min(fBot, 0.999f) to Color.Black, 1f to (if (fBot < 1f) Color.Transparent else Color.Black)), blendMode = BlendMode.DstIn)
                 }) {
                 Column(Modifier.fillMaxSize().verticalScroll(sc)) {
-                    Text(step.text, color = ink, fontFamily = Hand, fontSize = 17.sp, lineHeight = 23.sp)
+                    Text(step.text, color = ink, fontFamily = Hand, fontSize = (17f * tk).sp, lineHeight = (23f * tk).sp)
                     step.sign?.let {
-                        Spacer(Modifier.height(14.dp))
-                        Text(it, color = ink, fontFamily = Hand, fontSize = 26.sp, fontWeight = FontWeight.Bold,
+                        Spacer(Modifier.height(14.dp * tk))
+                        Text(it, color = ink, fontFamily = Hand, fontSize = (26f * tk).sp, fontWeight = FontWeight.Bold,
                             modifier = Modifier.align(Alignment.End))
                     }
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifier.height(6.dp * tk))
                 }
             }
             // Scrollbar on the right margin, and a bouncing arrow under the text while there is more to read.
@@ -1925,6 +1932,9 @@ private fun LetterPage(step: PStep.Letter, pager: androidx.compose.runtime.Mutab
             Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = LETTER_CTRL_H))
     }
 }
+
+/** The letter page's height on a Pixel 6 in landscape (411 dp tall): the size its writing (17 sp) was made for. */
+private val LETTER_REF_H = 394.dp
 
 /** The VN control row (4 buttons of 84 dp, gaps, the 40 dp gear, the 14 dp margin) and its height with the bottom margin. */
 private val LETTER_CTRL_W = 440.dp

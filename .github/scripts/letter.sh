@@ -190,10 +190,7 @@ tapText "DEV" 395 44; sleep 4
 shot t1; texts devlist
 scrollFind "Baku's letter"; sleep 6
 shot l1 900; where l1
-# A slow swipe up on the page (left half on a tablet), then a fast one, as a player would.
-swipe 300 750 300 300 700; sleep 2; shot l2 900; where l2
-swipe 300 750 300 250 250; sleep 2; shot l3 900; where l3
-swipe 500 750 500 250 250; sleep 2; shot l4 900; where l4
-sleep 4; shot l5 900; where l5
+# Slow swipes up on the page (left part of the screen), as a player would; a picture after each.
+for k in 1 2 3 4 5 6 7; do swipe 280 750 280 300 700; sleep 2; shot l$((k+1)) 900; where l$((k+1)); grep -q "Tap to continue" /tmp/ui.xml && { echo "END REACHED after $k swipes" >> $OUT/texts.txt; break; }; done
 alive end
 finish
