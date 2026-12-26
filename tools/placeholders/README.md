@@ -5,6 +5,10 @@ Each one is 1672x941, in one of four regions (forest, blossom, coast, snow), wit
 where the game puts the magic circle (centre 836,690, radii 400 x 100; Gogo's feet at y 745, see `Places.town` in
 `Place.kt`).
 
+Each town also has one or two small magic circles (`SmallCircle.kt`), on their own stone slabs behind the plaza (centres
+268,628 and 1404,628, radii 105 x 26). The slabs are painted without a ring: the game draws the small circles itself, so
+real art only needs a bit of clear ground there, or other positions in `SmallCircles.AT`.
+
 Run it with Python 3, numpy and Pillow:
 
 ```

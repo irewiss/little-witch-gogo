@@ -60,7 +60,7 @@ object Goals {
         if (save.studyOpen && Kind.DESK !in avoid && Kind.CRAFT !in avoid && !save.made("study_desk") && save.crafting != "study_desk") return Goal(Kind.DESK, 1L, 0L)
         val pool = Kind.entries.filter { it !in avoid }.filter {
             when (it) {
-                Kind.SEARCH -> Game.sensable(save).isNotEmpty()
+                Kind.SEARCH -> Game.sensable(save).isNotEmpty() || World.open(save).any { l -> SmallCircles.of(l).any { !save.circleDone(it.id) } }
                 Kind.DESK -> false
                 Kind.TELEPORT -> World.open(save).size > 1
                 Kind.PLACE -> save.made("firefly_lantern") || Recipes.all.any { r -> save.furniture(r.id) > 0 }

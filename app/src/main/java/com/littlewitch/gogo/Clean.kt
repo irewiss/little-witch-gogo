@@ -391,18 +391,27 @@ object Clean {
         val shake = if (pull in 0f..0.35f && pull > 0f) sin(pull * 90f) * s * 0.12f else 0f
         // [tug]: Gogo's beam pulls it toward the finger (GogoBeam.kt); [wob]: it rattles when a root snaps.
         val c = Offset(at.x + shake + tug.x + sin(t * 70f) * s * 0.12f * wob, at.y - s * 0.6f - rise + tug.y)
-        val fade = if (pull > 0.7f) 1f - (pull - 0.7f) / 0.3f else 1f
         val pulse = if (loose) 0.5f + 0.5f * sin(t * 5f) else 0.5f + 0.5f * sin(t * 1.6f)
-        drawCircle(Brush.radialGradient(listOf(Color(0xFFFF4B5C).copy(alpha = (0.35f + 0.35f * pulse) * fade), Color.Transparent), c, s * 3f), s * 3f, c)
-        val pts = listOf(Offset(0f, -1f), Offset(0.6f, -0.35f), Offset(0.48f, 0.6f), Offset(0f, 1f), Offset(-0.48f, 0.6f), Offset(-0.6f, -0.35f)).map { c + it * s }
-        val gem = Path().apply { moveTo(pts[0].x, pts[0].y); pts.drop(1).forEach { lineTo(it.x, it.y) }; close() }
-        drawPath(gem, Brush.linearGradient(listOf(Color(0xFFFF8A8A), Color(0xFFD11F3A), Color(0xFF6E0A1E)), c - Offset(s, s), c + Offset(s, s)), alpha = fade)
-        drawPath(gem, Color(0xFFFFD0D0).copy(alpha = 0.7f * fade), style = Stroke(s * 0.08f))
-        drawLine(Color.White.copy(alpha = 0.55f * fade), c + Offset(-0.25f * s, -0.55f * s), c + Offset(-0.05f * s, 0.2f * s), s * 0.1f, StrokeCap.Round)
+        drawGem(c, s, pull, t, glow = pulse)
         if (loose && pull <= 0f && ring) {
             val rr = s * (1.9f + 0.25f * pulse)
             drawCircle(Color(0xFFFFD45A).copy(alpha = 0.8f), rr, c, style = Stroke(s * 0.12f))
         }
+    }
+
+    /**
+     * A big red crystal around [c], [s] from its middle to its tip. [pull] 0..1: it breaks into soft light at the end.
+     * [squeeze]: its width, as it turns around itself. [glow] 0..1: how strongly it shines.
+     */
+    fun DrawScope.drawGem(c: Offset, s: Float, pull: Float, t: Float, squeeze: Float = 1f, glow: Float = 0.5f) {
+        if (pull >= 1f) return
+        val fade = if (pull > 0.7f) 1f - (pull - 0.7f) / 0.3f else 1f
+        drawCircle(Brush.radialGradient(listOf(Color(0xFFFF4B5C).copy(alpha = (0.35f + 0.35f * glow) * fade), Color.Transparent), c, s * 3f), s * 3f, c)
+        val pts = listOf(Offset(0f, -1f), Offset(0.6f, -0.35f), Offset(0.48f, 0.6f), Offset(0f, 1f), Offset(-0.48f, 0.6f), Offset(-0.6f, -0.35f)).map { c + Offset(it.x * squeeze, it.y) * s }
+        val gem = Path().apply { moveTo(pts[0].x, pts[0].y); pts.drop(1).forEach { lineTo(it.x, it.y) }; close() }
+        drawPath(gem, Brush.linearGradient(listOf(Color(0xFFFF8A8A), Color(0xFFD11F3A), Color(0xFF6E0A1E)), c - Offset(s, s), c + Offset(s, s)), alpha = fade)
+        drawPath(gem, Color(0xFFFFD0D0).copy(alpha = 0.7f * fade), style = Stroke(s * 0.08f))
+        drawLine(Color.White.copy(alpha = 0.55f * fade), c + Offset(-0.25f * s * squeeze, -0.55f * s), c + Offset(-0.05f * s * squeeze, 0.2f * s), s * 0.1f, StrokeCap.Round)
         if (pull > 0.55f) {
             // Soft light where it breaks: round glows only (BANNED FX: no cross sparkles).
             val k = (pull - 0.55f) / 0.45f

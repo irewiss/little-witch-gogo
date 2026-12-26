@@ -544,7 +544,7 @@ private fun LocationCard(save: Save, l: Loc, open: Boolean, here: Place, onTelep
         // The home town's view (Raphael's painting, 2026-12-15: Kamouhnarimon with Amasu's observatory on the hill).
         if (l == World.locations.first()) {
             // Under ash until every Scene of the town is restored; then the clean view fades in once (Raphael, 2026-12-15).
-            val restored = l.scenes.all { save.circleDone(it.place.id) }
+            val restored = World.restored(save, l)
             val seen = remember { save.p.getBoolean("homeViewClean", false) }
             val clean = remember { viewImage(ctx, "kamouhnarimon_view") }
             val ash = remember { viewImage(ctx, "kamouhnarimon_view_ash") }
@@ -597,6 +597,9 @@ private fun LocationCard(save: Save, l: Loc, open: Boolean, here: Place, onTelep
                         sensed -> Text("Let's fix its magic circle!", color = CrystalRed, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                         waits -> Text(rich("**Magic circle** ${100 * save.charge(sd.place.id) / World.charge(sd.place.id).coerceAtLeast(1)}%: " +
                             if (isHere) "**Study** or walk here to fix it." else "teleport there, then **Study** or walk."), fontSize = 15.sp, lineHeight = 18.sp)
+                        // The big circle works, a small one does not yet (SmallCircle.kt).
+                        isOpen && save.tutorial >= Tutorial.DONE && !World.restored(save, l) && l.scenes.size == 1 ->
+                            Text("There's still a circle to fix!", color = CrystalRed, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                         isHere -> Text("I'm here", color = CallInk, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     }
                 }

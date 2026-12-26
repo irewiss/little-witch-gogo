@@ -123,6 +123,28 @@ class MainActivity : ComponentActivity() {
                 }
                 gameKey.intValue++
             }
+            // A small town with its big circle fixed: its small circles, then its last constellation.
+            is Dev.Jump.Small -> {
+                devFrom.intValue = -1; Prologue.up.value = false
+                Prologue.finish(this)
+                Save(this).apply {
+                    ashDone = true
+                    if (tutorial < Tutorial.DONE) tutorial = Tutorial.DONE
+                    studyOpen = true; walkOpen = true
+                    val town = World.loc(j.town)!!
+                    val e = p.edit().putBoolean("linkMig", true).remove("linkSeen").remove("pickNew").remove("g_small")
+                    World.locations.forEach { l -> e.remove("linked_${l.id}") }
+                    val kamon = World.HOME.scenes.map { it.place.id }; val big = town.scenes.first().place.id
+                    (kamon + big).forEach { e.putBoolean("clean_$it", true).putBoolean("circle_$it", true) }
+                    SmallCircles.of(town).forEach { c -> listOf("ash_", "clean_", "circle_", "smallSky_").forEach { k -> e.remove(k + c.id) } }
+                    e.remove("linkSky_${town.id}").putBoolean("linked_${World.HOME.id}", true)
+                    e.putStringSet("scenesOpen", (kamon + World.neighbours(World.HOME).map { it.scenes.first().place.id } + big).toSet())
+                    e.apply()
+                    Clean.setAny(this)
+                    scene = big
+                }
+                gameKey.intValue++
+            }
             // If the story was on screen, it picks up at its save point once the title is gone.
             Dev.Jump.Title -> { devFrom.intValue = -1; title.value = true }
         }

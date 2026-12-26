@@ -99,7 +99,7 @@ object Game {
             return if (n == 0) Dialogue.block(ctx, "welcome_where_town", mapOf("town" to "Kamon"))
                 else Dialogue.block(ctx, "welcome_where_kamon", mapOf("n" to n.toString(), "m" to home.scenes.size.toString()))
         }
-        World.open(save).firstOrNull { l -> l.id != home.id && !World.restored(save, l) && l.scenes.any { save.circleDone(it.place.id) } }
+        World.open(save).firstOrNull { l -> l.id != home.id && !World.restored(save, l) && Connection.circles(l).any { save.circleDone(it) } }
             ?.let { return Dialogue.block(ctx, "welcome_where_town", mapOf("town" to it.name)) }
         World.open(save).firstOrNull { Connection.ready(save, it) }?.let { return Dialogue.block(ctx, "welcome_where_link", mapOf("town" to it.spoken)) }
         return if (World.townsWaiting(save)) Dialogue.block(ctx, "welcome_where_pick") else emptyList()
@@ -403,6 +403,8 @@ object Game {
 
     /** Materials found when a place is cleaned (review 2026-12-25: cleaning is where things are found now). */
     const val CLEAN_FINDS = 3
+    /** The same at a small circle (SmallCircle.kt). */
+    const val SMALL_FINDS = 1
     /** Extra finds on the next Walk or Study after a snack given to Gogo. */
     const val SNACK_FINDS = 2
 
@@ -410,12 +412,12 @@ object Game {
      * A place is clean (its red crystal pulled out): Gogo finds a few of its town's materials under the cover. They go
      * in the bag at once and the day is written in the Journal. Returns what she found.
      */
-    fun cleanFinds(save: Save, place: Place, word: String): Map<String, Int> {
+    fun cleanFinds(save: Save, place: Place, word: String, small: Boolean = false): Map<String, Int> {
         val pool = World.locOf(place)?.materials ?: World.HOME.materials
         val finds = LinkedHashMap<String, Int>()
-        roll(pool, CLEAN_FINDS, finds)
+        roll(pool, if (small) SMALL_FINDS else CLEAN_FINDS, finds)
         finds.forEach { (k, v) -> save.add(k, v) }
-        save.addLog("${place.name} is clean", "Found under the $word: ${findsText(finds)}")
+        save.addLog(if (small) "A small circle in ${place.inText} is clean" else "${place.name} is clean", "Found under the $word: ${findsText(finds)}")
         return finds
     }
 

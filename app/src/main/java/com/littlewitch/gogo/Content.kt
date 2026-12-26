@@ -182,7 +182,7 @@ object World {
         SkyPlan.Region.COAST to listOf("shell", "sea_glass", "pebble", "feather"),
         SkyPlan.Region.SNOW to listOf("cloud_wool", "shard", "pebble", "wick"),
     )
-    /** The twenty towns past the first four (2026-12-24): one place each, its circle drawn with its constellation. */
+    /** The twenty towns past the first four (2026-12-24): one place each, its circle drawn with its constellation, and one or two small circles beside it (SmallCircle.kt). */
     val FAR_TOWNS: List<Loc> = Places.TOWN_PLACES.entries.sortedBy { it.key }.map { (id, place) ->
         Loc(id, listOf(SceneDef(place, 0, null)), FAR_MATS[SkyPlan.town(id)?.region] ?: listOf("twig", "leaf", "pebble"))
     }
@@ -210,8 +210,8 @@ object World {
 
     /** Every town Gogo can go to now: home, and every town whose first place a connected neighbour opened (Connection.link). */
     fun open(save: Save): List<Loc> = locations.filter { it.id == HOME.id || save.sceneOpen(it.scenes.first().place.id) }
-    /** Every circle of the town works. */
-    fun restored(save: Save, loc: Loc) = loc.scenes.all { save.circleDone(it.place.id) }
+    /** Every circle of the town works, the small ones too. */
+    fun restored(save: Save, loc: Loc) = Connection.circles(loc).all { save.circleDone(it) }
     /** An open town still has circles to fix, so the map is not at its end. */
     fun townsWaiting(save: Save) = open(save).any { !restored(save, it) }
     /** Towns joined to [loc] by a road (Atlas.ROADS). */
@@ -253,6 +253,9 @@ object Xp {
     const val LINK = 150L
     /** A place cleaned by hand (its cover wiped, its red crystal pulled out). */
     const val CLEAN = 40L
+    /** The same two jobs at a small circle (SmallCircle.kt). */
+    const val SMALL_CLEAN = 20L
+    const val SMALL_CIRCLE = 60L
     const val CRAFT_FURNITURE = 50L
     const val CRAFT_SNACK = 20L
     /** The first time each piece of furniture is placed. */

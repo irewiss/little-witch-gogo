@@ -64,8 +64,8 @@ object Connection {
     /** Steps each circle gives. */
     const val PER_CIRCLE = 3
 
-    /** The circles of a town, in the order they are fixed. */
-    fun circles(loc: Loc): List<String> = loc.scenes.map { it.place.id }
+    /** The circles of a town: the big one of each place, then a small town's small ones (SmallCircle.kt). */
+    fun circles(loc: Loc): List<String> = loc.scenes.map { it.place.id } + SmallCircles.of(loc).map { it.id }
 
     /** The steps done for one circle, 0 to 3. */
     fun steps(save: Save, circle: String): Int = when {
@@ -109,17 +109,15 @@ object Connection {
     /**
      * The last constellation of a town: a small sky with only rules the player knows, chosen the first time and kept, so
      * closing the puzzle never changes it. Kamon's is Cassiopeia, the one famous constellation no circle uses. The
-     * others avoid the constellations of the towns around, so nobody draws the same one twice in a row.
+     * others avoid the constellations of the towns around (SmallCircles.fresh), so nobody draws the same one twice in a row.
      */
     fun sky(ctx: Context, save: Save, loc: Loc): Sky? {
         val book = Skies.book(ctx)
         val key = "linkSky_${loc.id}"
         save.p.getString(key, null)?.let { id -> book.byId(id)?.let { return it } }
-        fun codes(l: Loc) = SkyPlan.town(l.id)?.let { it.mains + it.sides + it.hard } ?: emptyList()
-        val near = (World.neighbours(loc) + loc).flatMap { codes(it) }.toSet()
         val easy = StarBonus.pool(ctx, save, 6..10)
         val pick = (if (loc.id == World.HOME.id) easy.filter { it.con in SkyPlan.BONUS } else emptyList())
-            .ifEmpty { easy.filter { it.con !in near && it.con !in SkyPlan.BONUS } }.ifEmpty { easy }
+            .ifEmpty { SmallCircles.fresh(save, book, loc, easy) }
             .ifEmpty { StarBonus.pool(ctx, save, 3..14) }
         if (pick.isEmpty()) return null
         val e = pick[(loc.id * 31) % pick.size]
@@ -156,7 +154,9 @@ object Connection {
         if (!save.p.getBoolean("linkMig", false)) {
             OLD_WALKS.forEach { (id, need) -> if (save.points >= need) World.loc(id)?.let { save.openScene(it.scenes.first().place.id) } }
             if (save.tutorial >= Tutorial.DONE) {
-                val whole = World.locations.filter { World.restored(save, it) }
+                // Small towns had one circle then: a finished one stays finished.
+                val whole = World.locations.filter { l -> l.scenes.all { save.circleDone(it.place.id) } }
+                whole.flatMap { SmallCircles.of(it) }.forEach { save.setCircleDone(it.id) }
                 whole.forEach { link(save, it) }
                 markSeen(save)
             }

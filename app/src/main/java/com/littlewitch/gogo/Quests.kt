@@ -290,7 +290,8 @@ object Quests {
     fun lightAt(layout: SceneLayout, slot: Int): Pt {
         val place = layout.place
         val side = if (slot == 0) -1f else 1f
-        val off = minOf(place.circleRx * 1.3f, layout.screen.width / layout.scale / 2f * 0.72f)
+        // A small town's small circles lie at both sides: its lights float nearer to Gogo.
+        val off = minOf(place.circleRx * (if (SmallCircles.here(place).isEmpty()) 1.3f else 0.68f), layout.screen.width / layout.scale / 2f * 0.72f)
         val x = (place.circle.x + side * off).coerceIn(place.width * 0.07f, place.width * 0.93f)
         return Pt(x, place.circle.y - place.circleRy - place.height * 0.10f)
     }
