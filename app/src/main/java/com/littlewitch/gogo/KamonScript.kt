@@ -114,18 +114,21 @@ object KamonScript {
         PStep.If("sorry", 0, g("Right? And you're so good at it! That one took me a month to learn.", "gogo_11")),
         PStep.If("sorry", 1, g("Home. Yes. Of course you want to go home.", "gogo_30")),
         PStep.If("sorry", 2, g("I don't know what a phone is. But I'm really sorry I took you away from it.", "gogo_13")),
-        g("Listen... I'd send you home right now if I could. But I'm not even sure how I brought you here.", "gogo_30"),
-        PStep.Choice("stuck", listOf("It's okay. We'll figure it out.", "You're not SURE?!")),
+        g("Listen... I'd send you home right now if I could. But I have no idea how to do it backwards.", "gogo_30"),
+        PStep.Choice("stuck", listOf("It's okay. We'll figure it out.", "NO idea?!")),
         PStep.If("stuck", 0, g("You're being really nice about this.", "gogo_13")),
         PStep.If("stuck", 1, g("I was only trying to call for help! I didn't think a whole person would come through!", "gogo_23")),
         g("Amasu would know what to do. And he wrote everything down. Everything! He has a whole notebook about soup.", "gogo_04"),
         g("If anybody ever worked out how to send a person home, it's somewhere in his notes.", "gogo_27"),
         PStep.Look(Cam(0.5f, 0.5f, 1.08f), 14000),  // slow move so the picture never sits still (Raphael)
         g("And his notes are at my parents' house. Near Kamon.", "gogo_30"),
-        g("That's half a day on foot, and I can barely stand after casting that spell.", "gogo_23"),
+        // Voice check (2026-12-26): the player pushes to leave, so the reasons for the cave come out as answers.
+        PStep.Choice("go", listOf("Great. Let's go!")),
+        g("It's half a day on foot... and I can barely stand.", "gogo_23"),
+        PStep.Choice("circle", listOf("What about your magic circle? We just fixed it!")),
         // Drifting Ley Lines (2026-12-26): why they don't leave from the circle they have just fixed.
-        g("And I don't think this circle can carry both of us yet.", "gogo_30"),
-        g("But there's another one, down in the cave. If we fix that one too, we can just teleport there!", "gogo_11"),
+        g("For one person, maybe. I don't want to leave half of you behind.", "gogo_30"),
+        g("But there's another one, down in the cave! If we fix that one too, it can take us both.", "gogo_11"),
         PStep.Choice("worst", listOf("Didn't you say you were bad at teleportation?", "Is that safe?")),
         PStep.If("worst", 0, g("I said I was bad at the classes.", "gogo_13")),
         PStep.If("worst", 1, g("Yes! Nearly always. I've only landed in a pond once. Haha...", "gogo_23")),
@@ -159,13 +162,12 @@ object KamonScript {
         PStep.Bg("cave_02", fadeMs = 1100, cam = Cam(0.42f, 0.4f, 1.35f), fx = setOf(Fx.CAVE_CIRCLE)),
         PStep.Look(Cam(0.52f, 0.6f, 1f), 6000),
         PStep.Wait(2600),
-        // One idea per box (Raphael, 2026-12-23): how a circle is fixed, her usual job, her tiredness, the ask, where the Ley Line is, the constellation.
-        g("All right. So, one of us has to draw, and one of us has to give it magic."),
-        g("I usually do both by myself."),
+        // Voice check (2026-12-26): the player has just drawn a constellation at the Atelier, so nobody explains it again.
+        g("All right! I'll give it magic, and you draw the stars."),
+        PStep.Choice("tired", listOf("You look exhausted.")),
         // Never two Gogos (Raphael): her tired line is told over the circle, away from her painted face.
         PStep.Look(Cam(0.82f, 0.6f, 1.8f), 2500),
-        g("But I'm so tired today... I don't think I can."),
-        g("I'll take care of the magic. Could you do the drawing?"),
+        g("I am. That's why you're drawing."),
         // Drifting Ley Lines (Raphael, 2026-12-26): no circle owns a constellation. A mage feels where its Ley Line is now, and
         // the constellation closest to it is the one to draw. She simply says that the line is "following" it.
         g("Wait, let me find the Ley Line..."),
@@ -179,7 +181,7 @@ object KamonScript {
             Cue.Jolt(100, 3f, 700, 60, 90),
             Cue.Look(0, Cam(0.6f, 0.55f, 1.15f), 2200)), bars = false),
         g("Look at that! Two circles in one day!"),
-        g("Now I draw the stars for Kamon, and off we go. I've done this hundreds of times."),
+        g("Next stop, Kamon! I've done this hundreds of times."),
         PStep.Choice("times", listOf("And how many times did you land on your feet?", "I trust you.")),
         PStep.If("times", 0, g("...Just give me your hand.")),
         PStep.If("times", 1, g("You do? Nobody ever says that before I teleport them.")),
@@ -299,18 +301,24 @@ object KamonScript {
         PStep.Wait(1200),
         // RAPHAEL.
         g("I don't like it here. Not anymore."),
+        // Voice check (2026-12-26): the player answers that, and she is the one who changes the subject.
+        PStep.Choice("why_back", listOf("Then why do you come back?")),
         // Zoom 1.65: the painting shows from x 0.39, clear of her cape and hat brim (they reach 0.37) on every screen shape.
         PStep.Look(Cam(0.8f, 0.42f, 1.65f), 4000),
         PStep.Wait(2600),
-        PStep.Choice("green", listOf("How is the grass still green in there?", "There's no ash on your house.")),
+        g("...Look. The garden's still green."),
+        PStep.Choice("green", listOf("How? There's ash everywhere!")),
         g("Hizan did that."),
         PStep.Choice("hizan", listOf("Who's Hizan?", "Is that your brother?")),
         PStep.If("hizan", 0, g("He was a dragon.")),
         PStep.If("hizan", 1, g("My brother? No! He was a dragon.")),
+        // Voice check (2026-12-26, OK'd by Raphael), in place of his "He saved my family. He gave his life for us.": the player picks up
+        // "was", and she answers. A protection spell, not a wall; stay vague.
+        PStep.Choice("was", listOf("Was?")),
+        g("He died protecting this house, when the volcano erupted."),
+        PStep.Choice("sorry_hizan", listOf("I'm sorry.")),
         g("His name means \"flying mountain\". If you'd seen him, you'd know why."),
-        // RAPHAEL (his wording): a protection spell, not a wall; stay vague.
-        g("When the volcano erupted, his magic protected our house. He saved my family. He gave his life for us."),
-        g("Look at the garden. After all this time, his magic is still in the ground."),
+        g("After all this time, his magic is still in the ground."),
         PStep.Look(Cam(0.51f, 0.27f, 1.8f), 5000),
         PStep.Wait(2200),
         g("Hmm... That's strange... The sky wasn't red like this last time."),
@@ -600,8 +608,8 @@ object KamonScript {
             // The spell gathers in her hand.
             + (0 until 9).map { Cue.Jolt(1600 + 130 * it, 0f, 1, 36, 60 + 14 * it) }),
         // Raphael, 2026-12-24: she announces it, "something like: I can reactivate Hizan's magic! One more time!"
-        // It is what she said in front of the garden ("his magic is still in the ground"). Magic is woken in this story, like the circles.
-        g("The garden! Hizan's magic is still in the ground! I can wake it up!"),
+        // It is what she said in front of the garden ("his magic is still in the ground"). "Wake" is only for people.
+        g("The garden! His magic is still in there!"),
         PStep.Reel(2300, listOf(
             Cue.Look(0, Cam(0.46f, 0.16f, 2f), 480, Move.OUT),
             Cue.Shot(560, "fight_12", Cam(0.46f, 0.86f, 2.6f), Cam(0.46f, 0.84f, 2.3f), 700, Move.OUT, fx = setOf(Fx.GOLD, Fx.PALM)),
@@ -836,8 +844,8 @@ object KamonScript {
         PStep.Reel(900, listOf(
             Cue.Shot(0, "fight_23", Cam(0.5f, 0.62f, 1f), Cam(0.5f, 0.62f, 1f), 1, Move.LINEAR, fadeMs = 300),
             Cue.Hit(0, R.raw.kds_elem, 0.35f), Cue.Hit(0, R.raw.kds_lightning, 0.35f), Cue.Jolt(0, 6f, 600, 500, 180))),
-        // "Same as at the cave: you draw, and I give it magic" (Gogo, over the hiding place): the player gives her line back to her.
-        PStep.Choice("stars", listOf("Gogo, there are stars in it! Same as at the cave: you give it magic, and I draw!")),
+        // "Same as at the cave: you draw, and I give it magic." (Gogo, over the hiding place): the player gives her line back to her.
+        PStep.Choice("stars", listOf("Stars! Same as at the cave, Gogo! I'll draw!")),
         PStep.Stars("kamon", "Tap the shield to draw its stars", 0.506f, 0.39f, signal = 4),
         // Phase two: the same view, and the whole shield lights up.
         PStep.Reel(4700, listOf(
@@ -909,7 +917,7 @@ object KamonScript {
         // ======================================================================== 14. She wakes up (out of silence)
         // RAPHAEL's scene (2026-12-24): a cut in time, then one conversation that starts when they have already talked for a long time. She
         // remembers the shield exploding, and her arm. That she was dead, she only knows from the player. Every line from "Thanks for the
-        // water" to her fall is his, with light fixes (commas, "I would be grounded"). MINE: the short waking-up before the cut in time, and
+        // water" to her fall is his, with light fixes (commas, "I would be grounded") and four lines reworded in the voice check (2026-12-26, OK'd). MINE: the short waking-up before the cut in time, and
         // the line that says how long they have talked.
         PStep.Mark("Gogo wakes up"),
         // Her fall is only heard, in the dark. Then her, slowly: her open hand and her face.
@@ -944,21 +952,21 @@ object KamonScript {
         // She only ever drinks tea, and cold water scares her: "Maybe we could make her drink while pinching her nose" (Raphael).
         n("Gogo pinches her nose and drinks the whole cup in one go."),
         g("Thanks for the water, and thank you for checking on my parents."),
-        PStep.Choice("thanks", listOf("I'm the one who should say thanks. The whole area has been pulverised. If it wasn't for you, we would be...")),
+        PStep.Choice("thanks", listOf("You're thanking ME? If it wasn't for you, we'd be...")),
         // What is left of the valley: only the left of the picture, because the gold dome on its right is gone.
         PStep.Reel(4000, listOf(
             Cue.Shot(0, "fight_14", Cam(0.27f, 0.25f, 1.9f), Cam(0.27f, 0.62f, 1.9f), 20000, Move.LINEAR, fadeMs = 1100, fx = setOf(Fx.EMBERS)),
             Cue.Loop(0, "wind", R.raw.pro_amb_wind, WIND * 0.8f, 2000), Cue.Loop(0, "fire", R.raw.pro_amb_fire, 0.12f, 2500))),
         slow("Everything is gone..."),
         slow("There were still people in the houses down the road..."),
-        PStep.Choice("everyone", listOf("You can't save everyone all the time... You saved us. You saved your parents.")),
+        PStep.Choice("everyone", listOf("You saved us, Gogo. You saved your parents.")),
         // "Camera showing the parents' statues" (Raphael). The piano he chose for the two of them starts here.
         PStep.Reel(4600, listOf(
             Cue.Shot(0, "kamon_05", Cam(0.65f, 0.42f, 1.65f), Cam(0.63f, 0.40f, 1.85f), 16000, Move.LINEAR, fadeMs = 1100, fx = setOf(Fx.DUST)),
             Cue.Loop(0, "fire", null, fadeMs = 1500), Cue.Loop(0, "wind", R.raw.pro_amb_wind, WIND * 0.15f, 1500),
             Cue.Loop(400, "tick", R.raw.kds_crackle_loop, 0.3f, 2000), Cue.Music(900, R.raw.kds_mus_piano, 0.3f, 3500))),
-        slow("I can't really consider them *saved*."),
-        PStep.Choice("heal", listOf("I'm sure you'll find a way to heal them. Damn, you came back from the dead! You must be super powerful too!")),
+        slow("I wouldn't really call that... *saved*."),
+        PStep.Choice("heal", listOf("Gogo, you came back from the DEAD today. I think you can handle a crystal.")),
         PStep.Reel(1800, listOf(
             Cue.Shot(0, "fight_32", Cam(0.47f, 0.345f, 1.7f), Cam(0.47f, 0.335f, 2.1f), 14000, Move.LINEAR, fadeMs = 800, fx = AIR),
             Cue.Loop(0, "tick", null, fadeMs = 900), Cue.Loop(0, "wind", R.raw.pro_amb_wind, WIND * 0.3f, 2500)), bars = false),
@@ -980,7 +988,7 @@ object KamonScript {
             Cue.Look(0, Cam(0.17f, 0.74f, 2.2f), 2600, Move.SOFT), Cue.Loop(0, "wind", R.raw.pro_amb_wind, WIND * 0.2f, 2000),
             Cue.Black(2800, 1f, 300), Cue.Hit(2900, R.raw.kds_cloth, 0.45f, 1.2f), Cue.Jolt(2900, 0f, 1, 30, 110), Cue.Jolt(3140, 0f, 1, 45, 150),
             Cue.Shot(3800, "close_29", Cam(0.5f, 0.60f, 1f), Cam(0.5f, 0.63f, 1.07f), 20000, Move.LINEAR), Cue.Black(3800, 0f, 1100))),
-        slow("If I ever save my parents from the curse, and you're still around..."),
+        slow("If I ever get my parents back, and you're still around..."),
         slow("Please don't tell them I... died. Please."),
         PStep.Choice("why", listOf("Why?")),
         // Her dad: the music of his letter, very low, until she falls.

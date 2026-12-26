@@ -10,6 +10,12 @@
 # Faces: happy, sad, scared, surprised, thinking, cheeky
 # ============================================================
 
+# The player's first critter rescue, whichever town it is in: this replaces the second line of that town's q<town>r_intro.
+# The other rescues don't explain it again (voice check, 2026-12-26).
+=== rescue_first
+(thinking)
+They're terrified of the red crystal. Let's calm them with my ley light.
+
 # ---------- KAMOUHNARIMON (Kamon) ----------
 === q9s1_title
 The fox cub in the cave
@@ -26,8 +32,6 @@ The keepers of the cave carved an arrow on that door. Its runes have stopped wor
 - Yes! If we draw the Arrow on its runes, the door should open.
 ? Is the cub hurt?
 - I don't think so. It's just scared, and very loud for something so small.
-(happy)
-Draw the Arrow for me, please.
 === q9s1_done
 (happy)
 The door is open! The cub ran straight out to its mother. She picked it up by the neck and walked off.
@@ -47,8 +51,6 @@ If the jars inside are still sealed, the tea leaves could be fine. Ash can't get
 - I really, really do. Is that so bad?
 ? Let's open it.
 - I knew you'd understand!
-(happy)
-Draw the Little Fox on the lock, please.
 === q9s2_done
 (surprised)
 It opened! The jars are all here, and they still smell green and sweet.
@@ -62,14 +64,14 @@ The Dragon on the ceiling
 The Observatory's ceiling had a map of the whole sky. Half of it fell in the eruption, but the Dragon is still up there.
 (sad)
 # C7 (review 2026-12-24): names Hizan. Changed by Claude 2026-12-25, Raphael may rewrite.
-After Hizan, I didn't want to see another dragon for a very long time.
+Another dragon. I've had enough dragons for one week.
 (happy)
 But this one is made of stars, and it's one of the hardest in the sky. Do you want to try it?
 === q9h_done
 (surprised)
 The whole Dragon is shining on the ceiling! I never managed that alone, not even once.
 (happy)
-This is a dragon I'll be happy to remember.
+I like this one. It stays on the ceiling.
 
 # ---------- MOUHTSUE ----------
 === q8s1_title
@@ -85,8 +87,6 @@ I think it lit the whole path at night, so people could walk home from the templ
 - Yes! Then the critters here won't have to walk in the dark.
 ? Why the small one?
 - Maybe the big one guards the grove, and the small one keeps people company on the way home.
-(happy)
-Draw the Little Lion, please.
 === q8s1_done
 (happy)
 Look at the lanterns! They're coming on one after the other, all the way down the path.
@@ -97,17 +97,15 @@ Something small is already following the lights. I think the grove missed them.
 The hunter's dogs
 === q8s2_intro
 (sad)
-Someone lived in these ruins. He's still sitting by the door, all in crystal, with his boots on.
+Someone lived in these ruins. He's still by the door. You can see one of his boots.
 (sad)
-Two dogs are sleeping at his feet. They're thin, but they're alive. I think they never left him.
+Two dogs are sleeping in front of him. They're thin, but they're alive. I think they never left him.
 (thinking)
 Their water bowl is carved with the Hunting Dogs, and it's empty. Its runes used to fill it from the Ley Line.
 ? We have to help them.
 - We will. I can't wake him yet, but we can fix his bowl.
 ? Will they let us near?
 - They're too tired to bark at us. That makes me even sadder.
-(thinking)
-Draw the Hunting Dogs on the bowl, please.
 === q8s2_done
 (happy)
 Water! The bowl is filling up, and it's clean and fresh. They're both drinking.
@@ -120,12 +118,12 @@ The critters of the grove
 (surprised)
 Shh. Listen. Something is shaking in the bushes, all around the grove.
 (thinking)
-The critters here are so scared of the red crystal that they hide from everything. Let's calm them with my ley light.
+That's not the wind. Hello? You can come out!
 === q8r_done
 # Written by Claude (2026-12-25), Raphael may rewrite: plays back in the game after the town's first full rescue.
 (happy)
 The bushes are quiet now. Nobody is shaking any more.
-They all jumped into my chest. They'll be safe in the Pen.
+They all jumped into my chest.
 
 === q8h_title
 The Water Snake of the library
@@ -135,7 +133,7 @@ The reading room's ceiling is painted with the biggest constellation of all, the
 (scared)
 A snake made of water. Of course it is.
 (happy)
-It's a very hard one. If we draw all of it, the whole room should light up for reading again.
+If we draw all of it, the whole room should light up for reading again.
 === q8h_done
 (surprised)
 The whole library is glowing! I can read the backs of the books from here.
@@ -156,8 +154,6 @@ Her harness has the Little Horse carved on the buckle. It's a charm to keep her 
 - I think so. Then the nights won't be so cold for her.
 ? Poor pony.
 - I know. She keeps looking at the door.
-(happy)
-Draw the Little Horse, please.
 === q11s1_done
 (happy)
 The buckle is warm! She stopped shivering, and she just pushed her nose into my hand.
@@ -177,8 +173,6 @@ A sign at the entrance says the seabirds came home when the chimes rang at dusk.
 - Yes! It's only three stars. That should be easy. I hope.
 ? Where are the birds now?
 - On the rocks below, I think. They don't come up here any more.
-(happy)
-Draw the Triangle, please.
 === q11s2_done
 (happy)
 Listen! All the chimes are ringing at once.
@@ -191,7 +185,7 @@ The critters under the pavilion
 (surprised)
 Look under the pavilion. Little eyes, everywhere, watching us.
 (thinking)
-They're hiding in the sand because they're scared of the red crystal. Let's calm them with my ley light.
+Don't move. ...Okay, move a little. We have to get closer.
 === q11r_done
 # Written by Claude (2026-12-25), Raphael may rewrite: plays back in the game after the town's first full rescue.
 (happy)
@@ -206,7 +200,7 @@ The Galaxy Dome has the River drawn across its whole floor. It's one of the long
 (scared)
 I don't like rivers. But a river made of stars can't make my feet wet, can it?
 (happy)
-It's very hard. If we draw it all, the dome should show the whole southern sky.
+If we draw it all, the dome should show the whole southern sky.
 === q11h_done
 (surprised)
 The whole dome is full of stars, and the River runs right under our feet.
@@ -227,8 +221,6 @@ The scales are stuck, and the rice store is shut. The cats have been hunting mic
 - Yes! The rice store opens when the scales are balanced.
 ? So many cats.
 - Forty-two. I counted. One of them sat on my foot.
-(thinking)
-Draw the Scales on the beam, please.
 === q14s1_done
 (happy)
 The scales are balanced, and the rice store opened! It's dry and full.
@@ -245,11 +237,9 @@ Behind the temple there's a small altar covered in ribbons. Every ribbon has a n
 (thinking)
 The altar's runes kept the ribbons safe from the rain. They've stopped working, and the ribbons are tearing.
 ? Let's save the ribbons.
-- Yes. Nobody should lose a promise to the weather.
+- Yes. Quick, before it rains again.
 ? Who wrote them?
 - The people of Himouhji. The ones standing in the square, in crystal now.
-(thinking)
-Draw the Altar, please.
 === q14s2_done
 (happy)
 The ribbons stopped tearing. They're moving in the wind again, all of them.
@@ -262,7 +252,7 @@ The critters under the temple
 (surprised)
 Something just ran under the temple floor. Then another one, and another one!
 (thinking)
-The critters of Himouhji are hiding from the red crystal. Let's calm them with my ley light.
+Please be critters. Please be critters.
 === q14r_done
 # Written by Claude (2026-12-25), Raphael may rewrite: plays back in the game after the town's first full rescue.
 (happy)
@@ -278,7 +268,7 @@ Eight stars of the Archer make a teapot. Did you know? There's a teapot carved a
 (cheeky)
 A temple that loves tea. I like this place more and more.
 (thinking)
-It's a hard one, with lots of stars. Do you want to try it?
+It has a lot of stars. Do you want to try it?
 === q14h_done
 (happy)
 The Archer is shining above the door, teapot and all!
@@ -298,9 +288,7 @@ His big iron set square has runes on it, and the Carpenter's Square is drawn on 
 ? Let's fix the fence.
 - Yes! With straight corners this time.
 ? Where is the carpenter?
-- At his bench. In crystal, with his pencil still in his hand.
-(thinking)
-Draw the Carpenter's Square, please.
+- At his bench. There's a pencil sticking out of the crystal.
 === q10s1_done
 (surprised)
 The square lifted the planks by itself and set every corner straight. The fence is standing again!
@@ -320,8 +308,6 @@ Drawing circles is my job, you know. Well, our job.
 - Yes! A perfect circle, and the spring stays warm.
 ? Our job?
 - Magic circles! I bring the ley light, and you draw the stars.
-(happy)
-Draw the Drawing Compass, please.
 === q10s2_done
 (happy)
 The ring closed up, stone by stone. The spring is full again, and it's steaming.
@@ -334,7 +320,7 @@ The critters of the hot spring
 (surprised)
 Something is splashing in the warm stream, and it runs away every time we look.
 (thinking)
-The critters of the grove are scared of the red crystal around the spring. Let's calm them with my ley light.
+They found a hot bath before I did. I'm not even angry.
 === q10r_done
 # Written by Claude (2026-12-25), Raphael may rewrite: plays back in the game after the town's first full rescue.
 (happy)
@@ -347,7 +333,7 @@ The Centaur's stable
 (thinking)
 The old stable has a centaur painted on its wall, half horse and half man. It's one of the biggest constellations of the south.
 (happy)
-It's a really hard one. If we draw it, the stable lanterns should come back on.
+If we draw it, the stable lanterns should come back on.
 === q10h_done
 (happy)
 The stable is lit up, and the horses' names are shining above every stall.
@@ -368,8 +354,6 @@ Now there's red crystal growing inside it, like a weed in a flower pot.
 - Yes. A festival cup shouldn't hold that.
 ? Is it dangerous?
 - Only to someone who touches it. And nobody is going to.
-(thinking)
-Draw the Cup on its runes, please. They should push the crystal out.
 === q21s1_done
 (happy)
 The red crystal crumbled away, and the cup is shining again.
@@ -389,8 +373,6 @@ Twelve names, and a little star drawn next to each one. She gave every child a s
 - It is. I wish someone had given me a star when I was small.
 ? Let's fix the sextant.
 - Yes. I want to see which stars she gave them.
-(thinking)
-Draw the Sextant, please.
 === q21s2_done
 (surprised)
 The sextant is pointing at the sky by itself, from one star to the next. Twelve stars, one after the other.
@@ -403,7 +385,7 @@ The peach thieves
 (surprised)
 There are bite marks in all the fallen peaches. Somebody small is having a feast and hiding from us.
 (thinking)
-They're scared of the red crystal in the woods. Let's calm them with my ley light.
+We're not here for the peaches! ...Maybe one.
 === q21r_done
 # Written by Claude (2026-12-25), Raphael may rewrite: plays back in the game after the town's first full rescue.
 (happy)
@@ -418,7 +400,7 @@ The village doctor's house has the Serpent Bearer painted over the door. In the 
 (sad)
 Her desk is covered in notes about the crystal sickness. She tried everything she could think of.
 (thinking)
-It's one of the hardest constellations. I want to draw it for her.
+I want to draw it for her.
 === q21h_done
 (happy)
 The healer is shining above her door. Her notes are glowing too, every page.
@@ -439,8 +421,6 @@ The bridge lamp has a little dog carved on it. Its runes kept the bridge warm, s
 - Yes, and then we can cross without me screaming. Probably.
 ? I'll get the dog.
 - Not across the ice! Let's warm the bridge first, please.
-(thinking)
-Draw the Little Dog on the lamp, please.
 === q13s1_done
 (happy)
 The bridge is warm! The snow is melting off it, and the little dog ran straight across to us.
@@ -453,7 +433,7 @@ The critters of the canal
 (surprised)
 There are tiny footprints in the snow, going round and round the boats.
 (thinking)
-The critters of the canal are frozen with fear of the red crystal. Let's calm them with my ley light.
+They've been running in circles all night. They must be so tired.
 === q13r_done
 # Written by Claude (2026-12-25), Raphael may rewrite: plays back in the game after the town's first full rescue.
 (happy)
@@ -468,7 +448,7 @@ The town hall has the Great Dog on its bell. It carries Sirius, the brightest st
 (happy)
 The little dog keeps barking at the bell, as if it were his big brother.
 (thinking)
-It's a hard one. If we draw it, the bell should ring over the whole canal.
+If we draw it, the bell should ring over the whole canal.
 === q13h_done
 (happy)
 Listen! The bell is ringing, and the ice is cracking all along the canal. The boats are free.
@@ -489,8 +469,6 @@ The stove has the Table Mountain on its door. If we draw it, the hut will be war
 - For anyone. Critters get lost in the snow too.
 ? Let's light it.
 - Yes! I'm freezing anyway.
-(thinking)
-Draw the Table Mountain, please.
 === q12s1_done
 (happy)
 Smoke is coming out of the chimney! The hut is warm.
@@ -503,7 +481,7 @@ The critters in the snow
 (surprised)
 The snow is moving. Something white is hiding in the white, and it's shaking.
 (thinking)
-The critters up here are scared of the red crystal under the snow. Let's calm them with my ley light.
+I can't tell if it's scared or just freezing. Both, probably.
 === q12r_done
 # Written by Claude (2026-12-25), Raphael may rewrite: plays back in the game after the town's first full rescue.
 (happy)
@@ -518,7 +496,7 @@ A lynx lives on this mountain. I've seen her tracks all morning, but never the l
 (happy)
 The guides carved the Lynx on the big rock above the hut. It's so faint that it takes a lynx's eyes to see it.
 (thinking)
-It's a hard one. Do you want to try?
+Do you want to try it?
 === q12h_done
 (surprised)
 The Lynx is shining on the rock... and there she is, on top of it! She's looking right at us.
@@ -532,7 +510,7 @@ The critters of the ridge
 (scared)
 The wind up here is so strong that I have to hold my hat with both hands.
 (thinking)
-Critters are crying between the rocks. They're scared of the red crystal, and of the wind. Let's calm them with my ley light.
+Do you hear that? Somebody's crying between the rocks.
 === q15r_done
 # Written by Claude (2026-12-25), Raphael may rewrite: plays back in the game after the town's first full rescue.
 (happy)
@@ -546,7 +524,7 @@ The windmill on the ridge
 (thinking)
 The windmill on the ridge has stopped. The Octant is carved on its door. The south pole of the sky lies inside it.
 (happy)
-The windmill pumped warm water down to the village. It's a hard one, but the village needs it.
+The windmill pumped warm water down to the village. The village needs it.
 === q15h_done
 (happy)
 The sails are turning again! I can hear the water running in the pipes.
@@ -567,8 +545,6 @@ Without it, the frost gets a little deeper every winter. The oldest trees are st
 - Yes. These trees are older than anyone in the town.
 ? Frozen apples?
 - The birds love them. They peck at them and fly off all sticky.
-(thinking)
-Draw the Shield, please.
 === q16s1_done
 (happy)
 Look at the branches! The frost is sliding off them, all through the orchard.
@@ -581,7 +557,7 @@ The critters of the orchard
 (surprised)
 There are little holes dug under every tree, and something keeps peeking out of them.
 (thinking)
-The critters of the orchard are hiding from the red crystal. Let's calm them with my ley light.
+There! No, there! ...Every time I look at one, it goes back down.
 === q16r_done
 # Written by Claude (2026-12-25), Raphael may rewrite: plays back in the game after the town's first full rescue.
 (happy)
@@ -596,7 +572,7 @@ A lizard in the snow! It's lying on a warm stone by the cider house, and it won'
 (thinking)
 The stone is carved with the Lizard. Its runes are getting weaker, and the lizard is getting cold.
 (thinking)
-It's a hard one, but we can't let it freeze.
+We can't let it freeze!
 === q16h_done
 (happy)
 The stone is warm again! The lizard is stretching out on it like a cat in the sun.
@@ -610,12 +586,11 @@ The critters in the ice lanterns
 (surprised)
 The square is full of ice lanterns, and something small is hiding in every one of them.
 (thinking)
-The critters of Mouhporo are scared of the red crystal. Let's calm them with my ley light.
+Of all the places to hide... Aren't you cold in there?
 === q17r_done
 # Written by Claude (2026-12-25), Raphael may rewrite: plays back in the game after the town's first full rescue.
 (happy)
 The lanterns are empty. Every critter jumped into my chest.
-They're safe in the Pen now.
 
 === q17h_title
 The winter festival
@@ -623,9 +598,9 @@ The winter festival
 (thinking)
 In the middle of the square there's a huge ice triangle with a candle at each corner. It was made for the winter festival.
 (sad)
-The candles went out long ago. The people stand around it in crystal, as if they were still waiting for it to light up.
+The candles went out long ago. Everybody came to see it. They're all still here.
 (thinking)
-It's a hard one. Let's light it for them.
+Let's light it for them.
 === q17h_done
 (happy)
 All three candles are burning, and the whole triangle is glowing blue and gold.
@@ -646,13 +621,11 @@ The Painter's Easel is carved at the top, with runes down its legs. Maybe it kep
 - Yes! I want to see what they saw.
 ? Who was painting?
 - I don't know. Their brushes are still in the jar.
-(thinking)
-Draw the Painter's Easel, please.
 === q18s1_done
 (surprised)
 The frost is gone! It's the terraces in summer, full of green rice and water shining like mirrors.
 (happy)
-This is what it looked like. One day it will look like this again.
+This is what it looked like.
 
 === q18r_title
 The critters of the terraces
@@ -660,12 +633,11 @@ The critters of the terraces
 (surprised)
 Something is hopping from terrace to terrace, and it hides every time we look.
 (thinking)
-The critters here are scared of the red crystal under the snow. Let's calm them with my ley light.
+It's faster than me. That's not hard, but still.
 === q18r_done
 # Written by Claude (2026-12-25), Raphael may rewrite: plays back in the game after the town's first full rescue.
 (happy)
 No more hopping away. They hopped right into my chest instead.
-They'll be safe in the Pen.
 
 === q18h_title
 The sheep's barn
@@ -675,7 +647,7 @@ Sheep live all over the terraces, and their wool is so long that they look like 
 (sad)
 Every night they come back to the barn, but its door has been shut since winter, so they sleep in the snow.
 (happy)
-The Ram is carved on the door, with its golden fleece. It's a hard one. Let's open it for them.
+The Ram is carved on the door, with its golden fleece. Let's open it for them.
 === q18h_done
 (happy)
 The barn is open! The sheep are walking in one by one, very slowly, as if they had all the time in the world.
@@ -696,8 +668,6 @@ The braid is coming loose. The shrine stone's runes have stopped working, so not
 - With the stars, yes. Somebody's wish is in that braid.
 ? Whose hair is it?
 - I don't know. A girl who left on a long journey, maybe.
-(thinking)
-Draw Berenice's Hair, please.
 === q19s1_done
 (happy)
 The braid tied itself back around the cedar, ribbon and all.
@@ -710,12 +680,11 @@ The critters in the roots
 (surprised)
 Little eyes in the roots of the cedars. They blink and disappear.
 (thinking)
-The critters of the cedar path are hiding from the red crystal. Let's calm them with my ley light.
+They blinked! Did you see? They blinked!
 === q19r_done
 # Written by Claude (2026-12-25), Raphael may rewrite: plays back in the game after the town's first full rescue.
 (happy)
 The little eyes in the roots are gone. They all came with us.
-They're safe in the Pen now.
 
 === q19h_title
 The Sea Goat
@@ -725,7 +694,7 @@ At the end of the path there's a stone goat with a fish's tail. The Sea Goat, ha
 (cheeky)
 It can live on mountains and in the sea. I would only take the mountain half.
 (thinking)
-It's a hard one. The goat has runes all down its tail.
+The goat has runes all down its tail.
 === q19h_done
 (happy)
 The Sea Goat is shining, and a little spring is running out of its mouth.
@@ -746,8 +715,6 @@ The Dove is carved on the dovecote's roof. If we draw it, the doves will know wh
 - Yes. The letters can wait in the right towns, for when everyone wakes up.
 ? Who would read them?
 - Nobody yet. But look at the doves. They want to fly.
-(thinking)
-Draw the Dove, please.
 === q20s1_done
 (happy)
 They're taking the letters! One dove each, and off they go over the bamboo.
@@ -760,15 +727,13 @@ The stone carver
 (thinking)
 At the edge of the grove there's a stone carver's workshop, full of his statues: a fox, a crane, an old woman laughing.
 (sad)
-And there he is, by the window, in red crystal. It's hard to tell him apart from his statues.
+That one, by the window... that one isn't a statue.
 (thinking)
 His chisel is on the bench, and it has runes. I think he used it to carve the shrine stones.
 ? That's so sad.
 - It is. But look at his statues. They're all smiling. He made them happy.
 ? What can we do?
 - The shrine stones are cracked. With his chisel we can mend them.
-(thinking)
-Draw the Engraving Tool, please.
 === q20s2_done
 (happy)
 The chisel mended every crack in the shrine stones. They look new.
@@ -781,12 +746,11 @@ The critters of the bamboo
 (surprised)
 The bamboo keeps rustling, but there's no wind. Something is hiding between the stems.
 (thinking)
-The critters of the grove are scared of the red crystal. Let's calm them with my ley light.
+I can see your ears! ...It thinks I can't see its ears.
 === q20r_done
 # Written by Claude (2026-12-25), Raphael may rewrite: plays back in the game after the town's first full rescue.
 (happy)
 The bamboo is quiet. They're not hiding any more.
-They're safe in the Pen now.
 
 === q20h_title
 The dry well
@@ -796,7 +760,7 @@ The old well of the grove has a stone serpent wrapped around it. The Serpent com
 (thinking)
 The bamboo is drying up, because the well's runes stopped pulling water up to the roots.
 (thinking)
-It's a hard one, but the grove needs it.
+The grove needs it.
 === q20h_done
 (happy)
 The serpent is glowing, and I can hear the water rising under the bamboo.
@@ -817,8 +781,6 @@ The gulls and the cats still come here every morning, looking for breakfast.
 - Yes! Then the cove can have its fish again.
 ? Hungry cats?
 - Very hungry, and very loud. They follow me everywhere.
-(thinking)
-Draw the Southern Fish, please.
 === q22s1_done
 (happy)
 The bell is ringing! Look at the water. Silver fish, coming into the cove.
@@ -838,8 +800,6 @@ The Sculptor is drawn on the workshop door. Its runes held the whale together ag
 - Yes! The children would be so sad to see it broken.
 ? Real whales come here?
 - Every spring, the sign says. I want to see one so much.
-(thinking)
-Draw the Sculptor, please.
 === q22s2_done
 (happy)
 The tail is back on! The whole whale is standing in the sand, every name in its place.
@@ -852,7 +812,7 @@ The critters in the sand
 (surprised)
 Look at the sand by the rocks. It's moving, and there are tiny claws sticking out.
 (thinking)
-The critters of the cove are hiding from the red crystal in the sand. Let's calm them with my ley light.
+Careful where you step. And where I step. Mostly where I step.
 === q22r_done
 # Written by Claude (2026-12-25), Raphael may rewrite: plays back in the game after the town's first full rescue.
 (happy)
@@ -866,7 +826,7 @@ The lighthouse
 (thinking)
 At the end of the cove there's a lighthouse with two fish painted on its lamp, tied together by a ribbon. The Fishes.
 (happy)
-The lamp guided the boats home at night. It's a hard one. Let's try it.
+The lamp guided the boats home at night. Let's try it.
 === q22h_done
 (happy)
 The lighthouse is on! Its light is going round and round over the sea.
@@ -880,20 +840,18 @@ The bakery on the cliff
 (surprised)
 I can smell old bread. There's a bakery at the top of the cliff steps, with its door wide open.
 (sad)
-My father has the same kind of oven. I know exactly how it's supposed to smell when it's warm.
+Dad has the same kind of oven. I know exactly how it's supposed to smell when it's warm.
 (thinking)
 The oven door has the Furnace on it, a little chemist's stove made of stars. Its runes kept the fire going all night.
 ? Let's light it.
 - Yes. A bakery should be warm.
-? Your father's oven?
+? Your dad's oven?
 - In Kamon. He baked bread every morning before sunrise.
-(thinking)
-Draw the Furnace, please.
 === q23s1_done
 (happy)
 The oven is warm! The whole bakery smells like a morning in Kamon.
 (happy)
-I'll bake something here one day. It won't be as good as my father's bread, but I'll try.
+I'll bake something here one day. It won't be as good as Dad's bread, but I'll try.
 
 === q23r_title
 The critters of the harbour wall
@@ -901,7 +859,7 @@ The critters of the harbour wall
 (surprised)
 Something is squeaking in the cliff, all along the harbour wall.
 (thinking)
-The critters of the harbour are hiding from the red crystal in the rocks. Let's calm them with my ley light.
+Should I squeak back? I'm going to squeak back.
 === q23r_done
 # Written by Claude (2026-12-25), Raphael may rewrite: plays back in the game after the town's first full rescue.
 (happy)
@@ -916,7 +874,7 @@ There's a stone water snake curled at the end of the harbour wall. Its runes hel
 (sad)
 Without it, the waves have been throwing the boats against the wall. Half of them are broken.
 (thinking)
-It's a hard one. Let's protect the boats that are left.
+Let's protect the boats that are left.
 === q23h_done
 (happy)
 The waves are breaking far out now, and the harbour is calm.
@@ -937,8 +895,6 @@ Without it, the ferry can't find its way between the islands in the fog.
 - Yes. But I'm not getting on that boat. I'm just saying.
 ? You'd take the ferry?
 - Only if the sea were completely flat. And maybe not even then.
-(thinking)
-Draw the Mariner's Compass, please.
 === q24s1_done
 (happy)
 The needle stopped spinning! It points right at the little island with the shrine.
@@ -958,8 +914,6 @@ Its runes kept the sea out of the boathouse. Now the sand is coming in and buryi
 - Yes, before the boats disappear under the sand.
 ? Fish can fly?
 - These ones can! Only a little, but still.
-(thinking)
-Draw the Flying Fish, please.
 === q24s2_done
 (happy)
 The sand is sliding back out to the beach. The boats are free.
@@ -972,7 +926,7 @@ The critters of the islands
 (surprised)
 There's something hiding under every pine root, and the islands are full of little cries.
 (thinking)
-The critters of the islands are scared of the red crystal. Let's calm them with my ley light.
+There are so many of them. Let's start with this one.
 === q24r_done
 # Written by Claude (2026-12-25), Raphael may rewrite: plays back in the game after the town's first full rescue.
 (happy)
@@ -985,7 +939,7 @@ The great ship
 (thinking)
 There's an old ship stranded on the biggest island. Its stern is carved with Puppis, the Stern of a great ship.
 (happy)
-It's a hard one. If we draw it, the ship's lanterns will shine over the islands again.
+If we draw it, the ship's lanterns will shine over the islands again.
 === q24h_done
 (happy)
 The ship is lit from end to end! It can be seen from every island.
@@ -999,12 +953,11 @@ The critters of the bay
 (surprised)
 The volcano across the bay is smoking, like Kamon-dake. The critters here are used to it, but they're hiding anyway.
 (thinking)
-It's the red crystal they're scared of. Let's calm them with my ley light.
+I'd hide too. I don't like that smoke.
 === q7r_done
 # Written by Claude (2026-12-25), Raphael may rewrite: plays back in the game after the town's first full rescue.
 (happy)
 They're calm now, even with the volcano smoking across the bay.
-They're safe in the Pen. No smoke in there.
 
 === q7h_title
 The golden Swordfish
@@ -1012,7 +965,7 @@ The golden Swordfish
 (thinking)
 The fishermen's shrine has a golden swordfish over the door. The Swordfish has a whole small galaxy swimming inside it.
 (happy)
-It's a hard one. The fishermen of the bay came here to ask for calm seas.
+The fishermen of the bay came here to ask for calm seas.
 === q7h_done
 (happy)
 The Swordfish is shining, and so is the little galaxy inside it.
@@ -1033,8 +986,6 @@ It caught the petals before they fell into the sea. They dried them here to make
 - I've never tried it. I need to try it.
 ? Let's fix the net.
 - Yes! The petals are all washing away into the sea.
-(thinking)
-Draw the Reticle, please.
 === q5s1_done
 (happy)
 The net is catching the petals again, and all its little bells are ringing.
@@ -1047,12 +998,11 @@ The critters under the petals
 (surprised)
 The petals on the steps keep jumping, as if something small were breathing under them.
 (thinking)
-The critters of the steps are scared of the red crystal. Let's calm them with my ley light.
+I think the petals are breathing. Hello, petals.
 === q5r_done
 # Written by Claude (2026-12-25), Raphael may rewrite: plays back in the game after the town's first full rescue.
 (happy)
 The petals stopped jumping. They're calm.
-They're safe in the Pen now.
 
 === q5h_title
 The traveller
@@ -1062,7 +1012,7 @@ At the top of the steps there's a statue of a traveller holding arrows, looking 
 (happy)
 People touched his foot for luck before a long trip. The stone is all shiny there.
 (thinking)
-It's a hard one. Let's draw him, for everyone who ever left on a trip from here.
+Let's draw him, for everyone who ever left on a trip from here.
 === q5h_done
 (happy)
 The traveller is shining! His arrows point out to sea, toward the far islands.
@@ -1083,8 +1033,6 @@ The hive runes kept the bees warm in winter. They've stopped working, and the be
 - Yes! An orchard needs its bees.
 ? Will they sting?
 - Only if we bother them. We're helping, so they won't.
-(thinking)
-Draw the Fly, please.
 === q4s1_done
 (happy)
 Listen to that! The bees are coming out, and the blossoms are full of them.
@@ -1097,12 +1045,11 @@ The critters of the orchard
 (surprised)
 Something is hiding in the fallen blossoms under every tree.
 (thinking)
-The critters of the orchard are scared of the red crystal. Let's calm them with my ley light.
+I nearly stepped on one! Sorry! I'm so sorry!
 === q4r_done
 # Written by Claude (2026-12-25), Raphael may rewrite: plays back in the game after the town's first full rescue.
 (happy)
 They came out of the blossoms. They're all calm now.
-They're safe in the Pen.
 
 === q4h_title
 The toucan
@@ -1112,7 +1059,7 @@ There's a toucan in the castle garden! A real one, with a huge orange beak. The 
 (thinking)
 The Toucan is drawn on the aviary door. Its runes kept the birds warm, far from their home.
 (thinking)
-It's a hard one, but the toucan looks so cold.
+The poor toucan looks so cold.
 === q4h_done
 (happy)
 The aviary is warm! The toucan is fluffing up its feathers.
@@ -1133,8 +1080,6 @@ A sign says the gardeners used it to watch the birds arrive from across the sea 
 - Yes! But we need to fix the runes on the lens first.
 ? Birds come here?
 - Thousands of them, the sign says. From the other side of the sea.
-(thinking)
-Draw the Telescope, please.
 === q6s1_done
 (surprised)
 I can see so far! There's a cloud of birds out at sea, coming this way.
@@ -1147,7 +1092,7 @@ The critters in the flowers
 (surprised)
 The big flowers keep shaking. There's something small hiding in every one of them.
 (thinking)
-The critters of the gardens are scared of the red crystal. Let's calm them with my ley light.
+Flowers don't sneeze. That one just sneezed.
 === q6r_done
 # Written by Claude (2026-12-25), Raphael may rewrite: plays back in the game after the town's first full rescue.
 (happy)
@@ -1160,7 +1105,7 @@ The singing fountain
 (thinking)
 In the middle of the gardens there's a fountain shaped like a bird of paradise, with a long tail of copper feathers.
 (happy)
-Apus, the Bird of Paradise. It's a hard one. If we draw it, the fountain should sing again.
+Apus, the Bird of Paradise. If we draw it, the fountain should sing again.
 === q6h_done
 (happy)
 The fountain is singing! Every copper feather has its own little note.
@@ -1181,8 +1126,6 @@ The Clock is carved on the tower door. Its runes kept time with the Ley Line, so
 - Yes. A market needs its clock.
 ? Ten past nine?
 - Yes. I wonder what day it was.
-(thinking)
-Draw the Clock, please.
 === q2s1_done
 (happy)
 Tick, tock! The hands are moving again.
@@ -1195,7 +1138,7 @@ The critters of the market
 (surprised)
 Something is hiding under every market stall. I can see little tails sticking out.
 (thinking)
-The critters of the market are scared of the red crystal. Let's calm them with my ley light.
+They think they're hidden. Nobody tell them about the tails.
 === q2r_done
 # Written by Claude (2026-12-25), Raphael may rewrite: plays back in the game after the town's first full rescue.
 (happy)
@@ -1208,7 +1151,7 @@ The market crown
 (thinking)
 Every year the market gave a crown to the best stall. It's in a glass case in the town hall, a ring of little stars.
 (happy)
-The Southern Crown. It's a hard one. Let's see it shine.
+The Southern Crown. Let's see it shine.
 === q2h_done
 (happy)
 The crown is shining in its case, every little star of it.
@@ -1229,8 +1172,6 @@ The shrine's runes kept the tree healthy. Now red crystal is growing in its root
 - Yes. It's so old. Older than Kamon, I think.
 ? A chameleon shrine?
 - For things that hide, maybe. This wood is full of them.
-(thinking)
-Draw the Chameleon, please.
 === q1s1_done
 (happy)
 The red crystal in the roots is crumbling away. The tree looks greener already.
@@ -1243,12 +1184,11 @@ The critters of the camphor woods
 (surprised)
 Everything in these woods hides so well. Even the critters are the colour of bark.
 (thinking)
-They're scared of the red crystal. Let's calm them with my ley light.
+I've been talking to a piece of bark this whole time.
 === q1r_done
 # Written by Claude (2026-12-25), Raphael may rewrite: plays back in the game after the town's first full rescue.
 (happy)
 Now that they're calm, I can see them. They really are the colour of bark!
-They're safe in the Pen now.
 
 === q1h_title
 The crab on the bridge
@@ -1258,7 +1198,7 @@ There's a river at the edge of the woods, and a stone crab sits on its bridge. T
 (scared)
 A bridge over a river. I'll walk in the very middle.
 (thinking)
-It's a hard one. If we draw it, the bridge will be safe again.
+If we draw it, the bridge will be safe again.
 === q1h_done
 (happy)
 The crab is shining, and the Beehive in its shell is glowing.
@@ -1279,8 +1219,6 @@ The air down there is heavy. I don't want to go down until it's clean.
 - Yes, then we can see what's down there.
 ? Stay up here.
 - Gladly! Let's fix the pump first.
-(thinking)
-Draw the Air Pump, please.
 === q3s1_done
 (happy)
 The pump is breathing! The air coming up is fresh and cool.
@@ -1297,11 +1235,9 @@ Ordinary crystals show tiny Ley Lines inside, like threads of light. Amasu taugh
 (thinking)
 The Microscope is carved on its brass foot. If we draw it, we'll see everything inside that sliver.
 ? Let's look.
-- Yes. I've always wanted to see one this close.
+- Yes. Before I change my mind.
 ? Is it safe?
 - It's under glass. Nobody is touching anything.
-(thinking)
-Draw the Microscope, please.
 === q3s2_done
 (thinking)
 I can see every grain of the red crystal. There's no Ley Line inside, not one.
@@ -1314,12 +1250,11 @@ The critters of the bridge
 (surprised)
 The lanterns on the bridge are swinging, and there's no wind. Something is hiding in each one.
 (thinking)
-The critters of the bridge are scared of the red crystal. Let's calm them with my ley light.
+I'm not scared. ...You go first.
 === q3r_done
 # Written by Claude (2026-12-25), Raphael may rewrite: plays back in the game after the town's first full rescue.
 (happy)
 The lanterns stopped swinging. They're all calm.
-They're safe in the Pen now.
 
 === q3h_title
 The Water Bearer
@@ -1329,7 +1264,7 @@ The river under the bridge is almost dry. Up the hill there's a statue of the Wa
 (scared)
 She pours water. Cold river water. I'm not happy about this.
 (thinking)
-But the river is the life of this town. It's a hard one. Let's do it.
+But the river is the life of this town. Let's do it.
 === q3h_done
 (happy)
 The jar is pouring again, and the river is filling up under the bridge.
@@ -1376,15 +1311,15 @@ His jar must be somewhere under these vines. Let's look for it while we clean!
 (surprised)
 The firefly jar! And there are still a few fireflies inside, asleep.
 (happy)
-I opened the lid, and they flew straight to the nearest lantern. The grove remembers how to glow.
+I opened the lid, and they flew straight to the nearest lantern. Look at them go!
 
 === q8s2_find_title
 The hunter's name
 === q8s2_find
 (sad)
-Someone lived in these ruins. He's still sitting by the door, all in crystal, with his boots on.
+Someone lived in these ruins. He's still by the door. You can see one of his boots.
 (thinking)
-Two dogs are sleeping at his feet. They're thin, but they're alive. I think they never left him.
+Two dogs are sleeping in front of him. They're thin, but they're alive. I think they never left him.
 (thinking)
 Hunters here carved their name on a flat stone by the door. I want to know his name.
 (happy)
@@ -1472,7 +1407,7 @@ Let's find it under the snow while we clean.
 (surprised)
 Here's the map! Well, one corner of it. The rest must have blown away.
 (happy)
-This corner shows the path down to the village. That's the path that matters most.
+This corner shows the path down to the village. Good. I was starting to wonder how we'd get down.
 
 === q20s1_find_title
 The lost letter
@@ -1537,10 +1472,11 @@ Her notes! Some pages are smudged, but I can read most of it.
 === q23s1_find_title
 The baker's star anise
 === q23s1_find
-(thinking)
-I can smell old bread. There's a bakery at the top of the cliff steps, with its door wide open.
+(surprised)
+Do you smell that? Old bread. There's a bakery up there!
 (happy)
-My father puts a star anise in his festival bread. He says every good baker does.
+? Like your dad's?
+- You remember! Dad puts star anise in his festival bread. He says every good baker does.
 (happy)
 This baker's spice jar must be in here somewhere. Let's find it while we clean.
 === q23s1_found
