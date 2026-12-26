@@ -179,16 +179,23 @@ Let's go there and draw the constellation.
 Something is humming in {scene}. It's the magic circle!
 Let's go there and draw the constellation.
 
-# Written by Claude (2026-12-24), change anything. One block is picked at random each time.
-=== arrive
-(surprised)
-Did you feel that? I can follow the Ley Line all the way to {location}!
-We can go there now.
-
-=== arrive
+# Written by Claude (2026-12-26), change anything. The bar of a town is full: every magic circle works again, and one last
+# constellation opens the roads to the next towns. It opens right after these lines. One block is picked at random each time.
+=== last_link
 (happy)
-{location}! I can follow the Ley Line all the way there.
-Let's go and see it soon.
+We did it! That was the last circle in {town}!
+(surprised)
+Oh! I can feel the Ley Line now. It goes all the way out of town!
+(happy)
+One more constellation and we can follow it. Ready?
+
+=== last_link
+(surprised)
+Wait, was that the last one? {town} is all done?
+(cheeky)
+We're getting good at this!
+(happy)
+The Ley Line goes much further than this. Let's draw one more constellation and follow it!
 
 # Written by Claude (2026-12-24), change anything. One block is picked at random each time.
 === levelup
@@ -281,6 +288,11 @@ Last time, we were fixing Kamon's magic circles. {n} of {m} are working again.
 (thinking)
 Last time, we were fixing the magic circles in {town}.
 
+# Written by Claude (2026-12-26): a town's bar is full, its last constellation is not drawn yet.
+=== welcome_where_link
+(thinking)
+Last time, we fixed every circle in {town}. There's one last constellation to draw!
+
 === welcome_where_pick
 (thinking)
 Last time, we finished a whole town! Let's pick the next one on the map.
@@ -344,7 +356,7 @@ Do you want tea? I always want tea.
 (thinking)
 Sorry, I was counting stars in my head.
 
-# ---------- STUDY BUBBLES (tutorial, second Study) ----------
+# ---------- STUDY BUBBLES (from the old tutorial Studies: not used any more, kept in case they come back) ----------
 # One line per bubble. The game shows them in a random order while Gogo studies, one every 7 seconds.
 # Add, change or remove lines freely. Keep each one short: it must be read in 5 seconds.
 === study_chatter

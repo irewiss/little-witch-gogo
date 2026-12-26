@@ -113,10 +113,6 @@ private class MapLayout(screen: Size) {
     fun o(p: Pt) = Offset(dx + p.x * scale, dy + p.y * scale)
 }
 
-/** Where the ley line toward [to] starts: a reached Location joined to it by a road, else home. */
-private fun leyOrigin(to: Loc, reached: List<Loc>): Loc =
-    reached.firstOrNull { o -> o.id != to.id && Atlas.ROADS.any { (a, b) -> (a == o.id && b == to.id) || (b == o.id && a == to.id) } } ?: World.HOME
-
 /** The ley line from [a] to [b] along the land (LeyRoutes), cut at [upTo] of its length. */
 private fun route(ml: MapLayout, a: Int, b: Int, upTo: Float): List<Offset> {
     val full = (LeyRoutes.between(a, b) ?: listOf(Atlas.pos(a), Atlas.pos(b))).map { ml.o(it) }
@@ -205,26 +201,29 @@ private fun DrawScope.townIcon(img: ImageBitmap, c: Offset, r: Float, dim: Boole
 /** "Send my Walks here" on the town cards, set aside on 2026-12-25 (review): true brings it back. */
 private const val SHOW_WALK_DESTINATION = false
 
+/** A pale dotted road to a town that this one will open: where the bar leads (Connection.kt). */
+private fun DrawScope.roadAhead(pts: List<Offset>, k: Float, zoom: Float, t: Float) {
+    if (pts.size < 2) return
+    val u = k / zoom
+    val path = Path().apply { moveTo(pts[0].x, pts[0].y); pts.drop(1).forEach { lineTo(it.x, it.y) } }
+    val dash = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(1f * u, 17f * u), -t * 9f * u)
+    drawPath(path, Color.Black.copy(alpha = 0.55f), style = Stroke(9f * u, cap = StrokeCap.Round, join = StrokeJoin.Round, pathEffect = dash))
+    drawPath(path, LeyCore.copy(alpha = 0.75f), style = Stroke(5f * u, cap = StrokeCap.Round, join = StrokeJoin.Round, pathEffect = dash))
+}
+
 /**
- * The world map: reached Locations, the ley line growing toward the next one, the fog. Tap a Location for its card:
- * its Scenes (teleport is free), and "Walk here" to send the next Walks there.
+ * The world map: open Locations, the lit roads between them, the dotted roads of the town Gogo is in, the fog. Tap a
+ * Location for its card: its Scenes (teleport is free) and how far its bar is.
  */
 @Composable
 fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestination: (Int) -> Unit,
-              /** The tutorial's spotlight: no cards; the ley line grows from [introFrom] to now, with this caption. */
-              intro: String? = null, introFrom: Long = 0L,
-              /** A small live view (the tutorial's second Study): the ley line at these points, no text, no touch. */
-              live: Long? = null,
               /** Open on this Location's card, with [glowScene]'s Teleport button glowing (the Stay-here lesson). */
               focus: Loc? = null, glowScene: String? = null,
-              /** Ley lines connected since the last visit, oldest first: played as a short cinematic on the starry sky (Raphael, 2026-12-16). */
+              /** Towns connected since the last visit (Connection.link): all the roads out of each one light up at once, as a short
+               *  cinematic on the starry sky (Raphael, 2026-12-16 and 2026-12-26). */
               cinematic: List<Loc> = emptyList(), onCinematicDone: () -> Unit = {}, onClose: () -> Unit) {
     /** Two views (Raphael, 2026-12-14): the painted map, or only the ley lines on a starry sky. */
     var starry by remember { mutableStateOf(false) }
-    var started by remember { mutableStateOf(intro == null) }
-    LaunchedEffect(Unit) { started = true }
-    val growT by androidx.compose.animation.core.animateFloatAsState(if (started) 1f else 0f,
-        androidx.compose.animation.core.tween(if (intro != null) 2_800 else 0, delayMillis = if (intro != null) 600 else 0), label = "grow")
     val ctx = LocalContext.current
     var art by remember { mutableStateOf<Pair<ImageBitmap, ImageBitmap>?>(null) }
     LaunchedEffect(Unit) {
@@ -238,27 +237,42 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
             (1..24).mapNotNull { id -> "$id.webp".takeIf { it in have }?.let { id to loadAssetBitmap(ctx, "map/towns/$it") } }.toMap()
         }
     }
-    // Cinematic state: which new line is growing (-1 = none / finished) and how far (0..1), plus the fade back to the painted map.
+    // Cinematic state: which town's roads are growing (-1 = none / finished) and how far (0..1), how many of the towns at
+    // their ends have popped in, plus the fade back to the painted map.
     var cineIdx by remember { mutableStateOf(if (cinematic.isEmpty()) -1 else 0) }
     val cineGrow = remember { androidx.compose.animation.core.Animatable(0f) }
-    val cinePop = remember { androidx.compose.animation.core.Animatable(0f) }
+    val cinePops = remember { List(8) { androidx.compose.animation.core.Animatable(0f) } }
     val cineFade = remember { androidx.compose.animation.core.Animatable(1f) }
     var cineSkip by remember { mutableStateOf(false) }
     val view = androidx.compose.ui.platform.LocalView.current
     var t by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) { val s0 = System.nanoTime(); while (true) withFrameNanos { t = (it - s0) / 1e9f } }
-    val points = if (live != null) live else if (intro != null) (introFrom + ((save.points - introFrom) * growT).toLong()) else save.points
-    // Open towns: the walking line's (by points, animated in the tutorial's views) and those restored neighbours opened.
-    val reached = World.locations.filter { it.id == World.HOME.id || points >= it.reachAt || (live == null && intro == null && save.sceneOpen(it.scenes.first().place.id)) }
-    val next = World.next(points)?.takeIf { it !in reached }
+    val reached = World.open(save)
+    val roads = remember { Connection.roads(save) }
+    // The cinematic: what was lit before it, then each newly connected town with the roads it lights.
+    val cineRoads = remember {
+        val lit = Connection.roads(save, skip = cinematic.map { it.id }.toSet()).toMutableList()
+        val before = lit.toList()
+        fun same(p: Pair<Loc, Loc>, q: Pair<Loc, Loc>) = (p.first == q.first && p.second == q.second) || (p.first == q.second && p.second == q.first)
+        val groups = cinematic.map { l -> l to World.neighbours(l).map { l to it }.filter { r -> lit.none { same(it, r) } }.also { lit += it } }.filter { it.second.isNotEmpty() }
+        before to groups
+    }
+    // Towns that show up only when their road arrives: nothing led to them before.
+    val fresh = remember {
+        val (before, groups) = cineRoads
+        val old = before.flatMap { listOf(it.first, it.second) } + groups.map { it.first } + World.HOME
+        groups.flatMap { g -> g.second.map { it.second } }.distinct().filter { it !in old }
+    }
     val hereLoc = World.locOf(here) ?: World.HOME
+    /** The towns this town's bar will open: greyed on the map, with a dotted road. */
+    val ahead = if (save.tutorial >= Tutorial.DONE) Connection.ahead(save, hereLoc) else emptyList()
     var selected by remember { mutableStateOf<Loc?>(focus) }
     var zoom by remember { mutableFloatStateOf(1f) }
     var pan by remember { mutableStateOf(Offset.Zero) }
     val measurer = rememberTextMeasurer()
     val gogoHead = remember { SpriteBank.frames(ctx, Anim.IDLE).firstOrNull() }
-    BackHandler(enabled = live == null && selected != null) { selected = null }
-    BackHandler(enabled = live == null && selected == null) { onClose() }
+    BackHandler(enabled = selected != null) { selected = null }
+    BackHandler(enabled = selected == null) { onClose() }
 
     BoxWithConstraints(Modifier.fillMaxSize().background(Color(0xFF1B1410)).pointerInput(Unit) { detectTapGestures { } }) {
         val screen = with(LocalDensity.current) { Size(maxWidth.toPx(), maxHeight.toPx()) }
@@ -271,46 +285,44 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
             val (map, fog) = a
             fun clampOff(o: Offset, s: Float) = Offset(o.x.coerceIn(screen.width * (1 - s), 0f), o.y.coerceIn(screen.height * (1 - s), 0f))
             LaunchedEffect(screen) {
-                // Open zoomed on home and the ley line, like the end of the tutorial.
-                var z = 2f
-                var mid = (ml.o(World.HOME.pos) + ml.o((next ?: hereLoc).pos)) / 2f
-                if (live != null && next != null) {
-                    // The small live view frames only the whole route, with a margin (Raphael, 2026-12-16).
-                    val full = route(ml, leyOrigin(next, reached).id, next.id, 1f)
-                    val minX = full.minOf { it.x }; val maxX = full.maxOf { it.x }
-                    val minY = full.minOf { it.y }; val maxY = full.maxOf { it.y }
-                    mid = Offset((minX + maxX) / 2f, (minY + maxY) / 2f)
-                    z = min(screen.width / (maxX - minX).coerceAtLeast(40f * k), screen.height / (maxY - minY).coerceAtLeast(40f * k)) * 0.9f
-                    z = z.coerceIn(2f, 12f)
-                }
-                pan = clampOff(Offset(screen.width / 2, screen.height / 2) - mid * z, z)
+                // Open on the town she is in and the towns its bar will open.
+                val pts = (listOf(hereLoc) + ahead).map { ml.o(it.pos) }
+                val minX = pts.minOf { it.x }; val maxX = pts.maxOf { it.x }; val minY = pts.minOf { it.y }; val maxY = pts.maxOf { it.y }
+                val z = min(screen.width * 0.62f / (maxX - minX).coerceAtLeast(1f), screen.height * 0.5f / (maxY - minY).coerceAtLeast(1f)).coerceIn(1.3f, 2.2f)
+                pan = clampOff(Offset(screen.width / 2, screen.height / 2) - Offset((minX + maxX) / 2f, (minY + maxY) / 2f) * z, z)
                 zoom = z
             }
-            // The cinematic: for each new Location, frame its line, grow it, pop the icon with a chime and a light buzz; then fade to the painted map.
+            // The cinematic: for each newly connected town, frame all its new roads, grow them together, then pop the towns at
+            // their ends one by one, each with a higher chime and a light buzz; then fade to the painted map.
             LaunchedEffect(art, screen, cineSkip) {
                 if (cinematic.isEmpty()) return@LaunchedEffect
                 if (cineSkip) { cineIdx = -1; cineFade.animateTo(0f, androidx.compose.animation.core.tween(500)); onCinematicDone(); return@LaunchedEffect }
-                val fast = cinematic.size > 1
+                val groups = cineRoads.second
+                if (groups.isEmpty()) { cineIdx = -1; cineFade.snapTo(0f); onCinematicDone(); return@LaunchedEffect }
+                val fast = groups.size > 1
                 kotlinx.coroutines.delay(150)
-                for ((i, loc) in cinematic.withIndex()) {
-                    cineIdx = i; cineGrow.snapTo(0f); cinePop.snapTo(0f)
-                    val full = route(ml, leyOrigin(loc, reached).id, loc.id, 1f)
+                for ((i, g) in groups.withIndex()) {
+                    cineIdx = i; cineGrow.snapTo(0f); cinePops.forEach { it.snapTo(0f) }
+                    val full = g.second.flatMap { (a, b) -> route(ml, a.id, b.id, 1f) }
                     val minX = full.minOf { it.x }; val maxX = full.maxOf { it.x }
                     val minY = full.minOf { it.y }; val maxY = full.maxOf { it.y }
                     val z = min(screen.width / (maxX - minX).coerceAtLeast(40f * k), screen.height / (maxY - minY).coerceAtLeast(40f * k)).times(0.6f).coerceIn(1.3f, 6f)
                     pan = clampOff(Offset(screen.width / 2, screen.height / 2) - Offset((minX + maxX) / 2f, (minY + maxY) / 2f) * z, z)
                     zoom = z
+                    if (!fast) kotlinx.coroutines.delay(350)
+                    Sfx.play(R.raw.sfx_whoosh, 0.45f); Haptic.buzz(ctx, 25, 90, 25, 90, 40)
                     cineGrow.animateTo(1f, androidx.compose.animation.core.tween(if (fast) 1_200 else 2_600, easing = androidx.compose.animation.core.FastOutSlowInEasing))
-                    Sfx.play(R.raw.sfx_found, 0.7f); Haptic.tap(view)
-                    cinePop.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.45f, stiffness = 380f))
-                    kotlinx.coroutines.delay(if (fast) 250 else 600)
+                    g.second.forEachIndexed { n, _ ->
+                        Sfx.play(R.raw.sfx_found, 0.7f, 1f + 0.14f * n); Haptic.tap(view)
+                        cinePops.getOrNull(n)?.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.45f, stiffness = 520f))
+                    }
+                    kotlinx.coroutines.delay(if (fast) 250 else 700)
                 }
                 cineIdx = -1
                 cineFade.animateTo(0f, androidx.compose.animation.core.tween(900))
                 onCinematicDone()
             }
             Box(Modifier.fillMaxSize().pointerInput(screen) {
-                if (live != null) return@pointerInput
                 detectTransformGestures { centroid, p, z, _ ->
                     val ns = (zoom * z).coerceIn(1f, MAX_ZOOM)
                     pan = clampOff(centroid - (centroid - pan) * (ns / zoom) + p, ns)
@@ -322,10 +334,9 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
                     scaleX = zoom; scaleY = zoom
                     translationX = pan.x; translationY = pan.y
                 }) {
-                    Canvas(Modifier.fillMaxSize().pointerInput(points) {
-                        if (live != null) return@pointerInput
+                    Canvas(Modifier.fillMaxSize().pointerInput(reached, ahead) {
                         detectTapGestures { p ->
-                            val cands = reached + listOfNotNull(next)
+                            val cands = reached + ahead
                             val hit = cands.minByOrNull { hypot(ml.o(it.pos).x - p.x, ml.o(it.pos).y - p.y) }
                             selected = hit?.takeIf { hypot(ml.o(it.pos).x - p.x, ml.o(it.pos).y - p.y) < 60f * k + 30f }
                         }
@@ -340,7 +351,7 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
                         } else drawImage(map, IntOffset.Zero, IntSize(map.width, map.height), IntOffset(ml.dx.roundToInt(), ml.dy.roundToInt()),
                             IntSize((Atlas.MAP_W * k).roundToInt(), (Atlas.MAP_H * k).roundToInt()), filterQuality = FilterQuality.High)
                     }
-                    // Fog, with holes around reached Locations and along the ley lines.
+                    // Fog, with holes around open Locations and along the lit roads.
                     if (!starry) Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
                         drawImage(fog, IntOffset.Zero, IntSize(fog.width, fog.height), IntOffset(ml.dx.roundToInt(), ml.dy.roundToInt()),
                             IntSize((Atlas.MAP_W * k).roundToInt(), (Atlas.MAP_H * k).roundToInt()), filterQuality = FilterQuality.Low)
@@ -348,10 +359,8 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
                             Brush.radialGradient(0.45f to Color.Black.copy(alpha = strength), 1f to Color.Transparent, center = c, radius = r),
                             r, c, blendMode = BlendMode.DstOut)
                         reached.forEach { clear(ml.o(it.pos), 210f * k) }
-                        reached.filter { it.id != World.HOME.id }.forEach { l ->
-                            route(ml, leyOrigin(l, reached).id, l.id, 1f).forEach { clear(it, 90f * k, 0.8f) }
-                        }
-                        next?.let { nx -> route(ml, leyOrigin(nx, reached).id, nx.id, World.leyFrac(points)).forEach { clear(it, 75f * k, 0.55f) } }
+                        roads.forEach { (a, b) -> route(ml, a.id, b.id, 1f).forEach { clear(it, 90f * k, 0.8f) } }
+                        ahead.forEach { b -> route(ml, hereLoc.id, b.id, 1f).forEach { clear(it, 60f * k, 0.4f) } }
                         // A Location still in the fog stays fogged, even next to an open one.
                         World.locations.filter { it !in reached }.forEach { l ->
                             val c = ml.o(l.pos)
@@ -365,24 +374,16 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
                     }
                     Canvas(Modifier.fillMaxSize()) {
                         val pulse = 0.5f + 0.5f * sin(t * 2.2f)
-                        // In the small live view the line is drawn bolder so it reads at that size.
-                        val lw = if (live != null) 2.6f else 1f  // 1.7 read too thin (Raphael 2026-12-18)
-                        val routeDown = live != null && next != null &&
-                            route(ml, leyOrigin(next, reached).id, next.id, 1f).let { it.size > 1 && it[minOf(it.size - 1, 6)].y > it[0].y }
-                        reached.filter { it.id != World.HOME.id }.forEach { l ->
-                            val pts = route(ml, leyOrigin(l, reached).id, l.id, 1f)
-                            leyLine(pts, k, pulse, zoom); fireflies(pts, t, l.id, k, zoom)
+                        roads.forEach { (a, b) ->
+                            val pts = route(ml, a.id, b.id, 1f)
+                            leyLine(pts, k, pulse, zoom); fireflies(pts, t, a.id * 31 + b.id, k, zoom)
                         }
-                        next?.let { nx ->
-                            val pts = route(ml, leyOrigin(nx, reached).id, nx.id, World.leyFrac(points).coerceAtLeast(0.03f))
-                            leyLine(pts, k * lw, pulse, zoom); fireflies(pts, t, nx.id + 50, k, zoom)
-                            val tip = pts.last()
-                            val tr = (15f + 6f * pulse) * k / zoom
-                            drawCircle(Color.Black.copy(alpha = 0.85f), tr * 0.62f, tip)
-                            drawCircle(Brush.radialGradient(listOf(LeyCore, Ley, Ley.copy(alpha = 0f)), tip, tr), tr, tip)
-                            val c = ml.o(nx.pos)
+                        // The towns this town's bar will open: a dotted road, and the town greyed with a "?".
+                        ahead.forEach { b ->
+                            roadAhead(route(ml, hereLoc.id, b.id, 1f), k, zoom, t)
+                            val c = ml.o(b.pos)
                             scale(1f / zoom, c) {
-                                towns[nx.id]?.let { townIcon(it, c, townR(k, zoom), dim = true) }
+                                towns[b.id]?.let { townIcon(it, c, townR(k, zoom), dim = true) }
                                 drawCircle(Color(0xFF6E5A46).copy(alpha = 0.8f), 26f * k, c, style = Stroke(4f * k))
                                 val q = measurer.measure("?", TextStyle(color = Color(0xFF6E5A46), fontSize = 22.sp, fontWeight = FontWeight.Bold))
                                 drawText(q, topLeft = Offset(c.x - q.size.width / 2f, c.y - q.size.height / 2f))
@@ -398,7 +399,7 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
                                 if (SHOW_WALK_DESTINATION && save.destination == l.id) drawCircle(RingGold.copy(alpha = 0.4f + 0.6f * pulse), ir + 11f * k, c, style = Stroke(3f * k))
                                 val label = measurer.measure(l.name, TextStyle(color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp))
                                 val lx = c.x - label.size.width / 2f
-                                val ly = if (l.id == World.HOME.id && !routeDown) c.y + ir + 5f * k else c.y - ir - 5f * k - label.size.height - 4f
+                                val ly = if (l.id == World.HOME.id) c.y + ir + 5f * k else c.y - ir - 5f * k - label.size.height - 4f
                                 drawRoundRect(HudBrown.copy(alpha = 0.8f), Offset(lx - 8f, ly - 2f), Size(label.size.width + 16f, label.size.height + 4f),
                                     androidx.compose.ui.geometry.CornerRadius(10f, 10f))
                                 drawText(label, topLeft = Offset(lx, ly))
@@ -432,25 +433,35 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
                             val sy = ((i * 97.3f + 11f) % 1000f) / 1000f * size.height
                             drawCircle(Color.White.copy(alpha = a * (0.25f + 0.5f * (0.5f + 0.5f * sin(t * (1f + i % 5 * 0.3f) + i)))), (1f + (i % 3)) / zoom, Offset(sx, sy))
                         }
-                        val cur = cinematic.getOrNull(cineIdx.coerceAtLeast(0))
+                        val (before, groups) = cineRoads
+                        val cur = groups.getOrNull(cineIdx)
                         val pulse = 0.5f + 0.5f * sin(t * 2.2f)
-                        // Lines and icons that already existed.
-                        val old = reached.filter { l -> cineIdx < 0 || cinematic.none { it.id == l.id } || l in cinematic.take(cineIdx) }
-                        old.filter { it.id != World.HOME.id }.forEach { l ->
-                            val pts = route(ml, leyOrigin(l, reached).id, l.id, 1f)
-                            leyLine(pts, k, pulse, zoom); fireflies(pts, t, l.id, k, zoom)
+                        // Roads and towns that were there already.
+                        val lit = before + (if (cineIdx < 0) groups else groups.take(cineIdx)).flatMap { it.second }
+                        lit.forEach { (a, b) ->
+                            val pts = route(ml, a.id, b.id, 1f)
+                            leyLine(pts, k, pulse, zoom); fireflies(pts, t, a.id * 31 + b.id, k, zoom)
                         }
-                        if (cur != null) {
-                            val pts = route(ml, leyOrigin(cur, reached).id, cur.id, cineGrow.value.coerceAtLeast(0.02f))
+                        // Every road out of the town, growing together.
+                        cur?.second?.forEach { (a, b) ->
+                            val pts = route(ml, a.id, b.id, cineGrow.value.coerceAtLeast(0.02f))
                             leyLine(pts, k, pulse, zoom)
                             val tip = pts.last(); val tr = (19f + 6f * pulse) * k / zoom
                             if (cineGrow.value < 1f) drawCircle(Brush.radialGradient(listOf(LeyCore, Ley, Ley.copy(alpha = 0f)), tip, tr), tr, tip)
-                            else fireflies(pts, t, cur.id, k, zoom)
+                            else fireflies(pts, t, a.id * 31 + b.id, k, zoom)
                         }
-                        val icons = old + listOfNotNull(cur?.takeIf { cineGrow.value >= 1f })
-                        icons.distinctBy { it.id }.forEach { l ->
+                        // The town they leave from glows.
+                        if (cur != null && cineGrow.value < 1f) {
+                            val c = ml.o(cur.first.pos); val r = (70f + 26f * pulse) * k
+                            scale(1f / zoom, c) { drawCircle(Brush.radialGradient(listOf(LeyCore.copy(alpha = 0.7f), Ley.copy(alpha = 0.35f), Color.Transparent), c, r * 1.6f), r * 1.6f, c) }
+                        }
+                        val laterFresh = fresh.filter { f -> cineIdx >= 0 && groups.drop(cineIdx + 1).any { g -> g.second.any { it.second == f } } && lit.none { it.second == f || it.first == f } }
+                        reached.filter { it !in laterFresh }.forEach { l ->
+                            val n = cur?.second?.indexOfFirst { it.second == l } ?: -1
+                            val s = if (n < 0) 1f else if (l in fresh && lit.none { it.second == l || it.first == l }) cinePops.getOrNull(n)?.value?.coerceAtLeast(0f) ?: 1f
+                                else 1f + 0.18f * sin((cinePops.getOrNull(n)?.value ?: 0f).coerceIn(0f, 1f) * Math.PI.toFloat())
+                            if (s <= 0.01f) return@forEach
                             val c = ml.o(l.pos)
-                            val s = if (l.id == cur?.id) cinePop.value.coerceAtLeast(0f) else 1f
                             scale(s / zoom, c) {
                                 drawCircle(Brush.radialGradient(listOf(RingGold.copy(alpha = 0.35f), Color.Transparent), c, 60f * k), 60f * k, c, blendMode = BlendMode.Screen)
                                 val icon = towns[l.id]
@@ -463,24 +474,9 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
                                 drawText(label, topLeft = Offset(lx, ly))
                             }
                         }
-                        if (cur != null && cineGrow.value < 1f) { // the start Location glows while the line leaves it
-                            val c = ml.o(leyOrigin(cur, reached).pos)
-                            scale(1f / zoom, c) { drawCircle(RingGold.copy(alpha = 0.5f + 0.5f * pulse), 36f * k, c, style = Stroke(3f * k)) }
-                        }
                     }
                 }
             }
-        }
-        if (live != null) return@BoxWithConstraints
-        if (intro != null) {
-            Column(Modifier.align(Alignment.BottomCenter).safe().padding(bottom = 14.dp).width(460.dp.coerceAtMost(maxWidth - 24.dp)).clip(RoundedCornerShape(14.dp))
-                .background(Color(0xF52A1638)).border(2.dp, HudGoldLine, RoundedCornerShape(14.dp)).padding(12.dp),
-                horizontalAlignment = Alignment.CenterHorizontally) {
-                intro.split('\n').forEach { Text(rich(it, Kit.Cream), fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 18.sp) }
-                Spacer(Modifier.height(6.dp))
-                if (growT >= 1f) ScrollButton("Continue", main = true, onClick = onClose)
-            }
-            return@BoxWithConstraints
         }
         if (cineIdx >= 0) return@BoxWithConstraints
         Text(if (starry) "Ley Lines" else "World Map", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 22.sp,
@@ -494,31 +490,26 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
             fontSize = 16.sp, modifier = Modifier.align(Alignment.TopCenter).padding(top = 12.dp).clip(RoundedCornerShape(16.dp))
                 .background(HudParch).border(2.dp, HudGoldLine, RoundedCornerShape(16.dp)).clickable(onClick = debounced({ starry = !starry }, 250L))
                 .padding(horizontal = 14.dp, vertical = 4.dp))
-        // Ley line progress, bottom left.
+        // The bar of the town she is in, bottom left (Connection.kt); once it is connected, what to do next.
         Column(Modifier.align(Alignment.BottomStart).safe().padding(14.dp).widthIn(max = 260.dp).clip(RoundedCornerShape(12.dp))
             .background(HudBrown.copy(alpha = 0.88f)).padding(horizontal = 12.dp, vertical = 6.dp)) {
-            // Past the walking line's last town. While an open town still has circles to wake, that is where the ley lines go
-            // next (2026-12-24, transitions review B7: right after Kamon, with 3 new towns open, the "wall" line read as
-            // the end of the game). The wall only shows once every open town is restored.
-            // B6 (review 2026-12-24): before Walk and Study unlock nothing fills the energy bar, and the corner said to use
-            // them while Gogo's notice gave the real rule. Then the corner gives that same rule.
-            if (!save.studyOpen && !save.walkOpen) Text(rich("**Ley Lines**\nFix every circle in a town to reach the towns around it.", HudCream),
-                fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
-            else if (next == null && World.townsWaiting(save)) Text(rich("**New towns are open!**\nFix their circles to reach more towns.", HudCream),
-                fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
-            else if (next == null) Text("Every open town is restored. More towns are coming soon!", color = HudCream, fontFamily = Cormorant,
-                fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
-            else {
-                Text("Ley energy → ${next.name}", color = HudCream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                Spacer(Modifier.height(4.dp))
-                GoldBar(World.leyFrac(points), BarColor.TEAL, Modifier.width(220.dp), height = 9.dp)
-                val prev = reached.filter { it.reachAt != World.FAR }.maxOfOrNull { it.reachAt } ?: 0L
-                Text("${"%,d".format(points - prev)} / ${"%,d".format(next.reachAt - prev)} Ley energy", color = HudCream,
-                    fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
-                Text("Walk and Study to grow it!", color = Turquoise, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+            @Composable fun line(text: String) = Text(rich(text, HudCream), fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 18.sp)
+            when {
+                !Connection.linked(save, hereLoc) && !Connection.ready(save, hereLoc) -> {
+                    val n = Connection.done(save, hereLoc); val m = Connection.total(hereLoc)
+                    line((if (ahead.isEmpty()) "**${hereLoc.name}**: circles to fix" else "**${hereLoc.name}** to the next towns") + "  $n/$m")
+                    Spacer(Modifier.height(4.dp))
+                    StepBar(n.toFloat(), m, Modifier.width(220.dp))
+                    Spacer(Modifier.height(4.dp))
+                    line("Clean each place, pull out its crystal and fix its circle.")
+                }
+                Connection.ready(save, hereLoc) -> line("**${hereLoc.name}** is ready!\nDraw one last constellation to open its roads.")
+                World.townsWaiting(save) -> line("**New towns are open!**\nFill their bars to reach more towns.")
+                reached.any { Connection.ready(save, it) } -> line("One last constellation to draw in **${reached.first { Connection.ready(save, it) }.name}**!")
+                else -> line("Every town on the map is restored. More towns are coming soon!")
             }
         }
-        // The town card stays right of the Ley panel and under the ✕ and the view switch: it covered the ✕ on a 360 dp tall
+        // The town card stays right of that panel and under the ✕ and the view switch: it covered the ✕ on a 360 dp tall
         // phone and the Ley panel on a 640 dp wide one (review 2026-12-16).
         selected?.let { l -> LocationCard(save, l, l in reached, here, onTeleport, onDestination, glowScene,
             Modifier.align(Alignment.BottomEnd).safe().padding(10.dp).width(400.dp.coerceAtMost(maxWidth - 300.dp).coerceAtLeast(320.dp))
@@ -567,15 +558,19 @@ private fun LocationCard(save: Save, l: Loc, open: Boolean, here: Place, onTelep
             }
         }
         if (!open) {
-            // Which restored town would open it: its neighbours (2026-12-24: restoring a town opens the lines around it).
+            // Which town opens it: its neighbours, once their bar is full (Connection.kt).
             val by = World.neighbours(l).map { "**${it.name}**" }
-            val lines = if (l.reachAt == World.FAR || by.isNotEmpty()) "Still in the fog. To get there, fix every **magic circle** in " +
-                (if (by.size == 1) by[0] else by.dropLast(1).joinToString(", ") + " or " + by.last()) + "."
-                else "Still in the fog. Your **Ley energy** brings us closer to it. **Walk** and **Study** to fill it!"
+            val lines = "Still in the fog. To get there, fill the **bar** in " + (if (by.size == 1) by[0] else by.dropLast(1).joinToString(", ") + " or " + by.last()) + "."
             Text(rich(lines), fontSize = 15.sp)
             return@ScrollBody
         }
         Text(rich("Places to visit here. Teleporting is **free**!"), fontSize = 15.sp)
+        // How far this town's bar is, while it still leads somewhere.
+        if (save.tutorial >= Tutorial.DONE && !Connection.linked(save, l)) Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            StepBar(Connection.done(save, l).toFloat(), Connection.total(l), Modifier.width(150.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(rich("**${Connection.done(save, l)}/${Connection.total(l)}**" + (if (Connection.ahead(save, l).isEmpty()) "" else " to the next towns")), fontSize = 15.sp)
+        }
         Spacer(Modifier.height(6.dp))
         l.scenes.forEach { sd ->
             val isOpen = save.sceneOpen(sd.place.id)

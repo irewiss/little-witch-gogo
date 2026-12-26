@@ -46,8 +46,14 @@ enum class Cover(val word: String) { ASH("ash"), VINES("vines"), BLOSSOM("vines"
 object Clean {
     /** A place still to clean: not the Atelier (the tutorial's circle cleans it), not woken yet, not cleaned yet. */
     fun needed(save: Save, id: String): Boolean =
-        id != Places.ATELIER.id && World.scene(id) != null && !save.circleDone(id) && !save.p.getBoolean("clean_$id", false)
+        id != Places.ATELIER.id && World.scene(id) != null && !save.circleDone(id) && !done(save, id)
+    /** Its red crystal is out (the cover went before it). */
+    fun done(save: Save, id: String): Boolean = save.p.getBoolean("clean_$id", false)
     fun setDone(save: Save, id: String) = save.p.edit().putBoolean("clean_$id", true).apply()
+    /** The cover is off and the crystal has come loose, but it still sits there: a player who leaves now finds it that way
+     *  again, and the step stays on the town's bar (Connection). */
+    fun ashDone(save: Save, id: String): Boolean = save.p.getBoolean("ash_$id", false)
+    fun setAshDone(save: Save, id: String) = save.p.edit().putBoolean("ash_$id", true).apply()
     /** The first cleaning gets the moving pointer and the longer words (GUIDE RULE). */
     fun firstTime(save: Save) = !save.p.getBoolean("clean_any", false)
     fun setAny(save: Save) = save.p.edit().putBoolean("clean_any", true).apply()
@@ -142,18 +148,27 @@ object Clean {
             return 1
         }
 
+        private fun maskOn(): android.graphics.Canvas = maskCanvas ?: run {
+            val b = android.graphics.Bitmap.createBitmap(max(1, (place.width * MASK).toInt()), max(1, (place.height * MASK).toInt()), android.graphics.Bitmap.Config.ARGB_8888)
+            mask = b; maskImg = b.asImageBitmap()
+            android.graphics.Canvas(b).also { maskCanvas = it }
+        }
+
         /** One soft round stamp into the mask (painting pixels): solid to [solid] of the radius, then fading out. */
         private fun stamp(x: Float, y: Float, r: Float) {
-            val c = maskCanvas ?: run {
-                val b = android.graphics.Bitmap.createBitmap(max(1, (place.width * MASK).toInt()), max(1, (place.height * MASK).toInt()), android.graphics.Bitmap.Config.ARGB_8888)
-                mask = b; maskImg = b.asImageBitmap()
-                android.graphics.Canvas(b).also { maskCanvas = it }
-            }
+            val c = maskOn()
             val mx = x * MASK; val my = y * MASK; val mr = max(1f, r * MASK)
             maskPaint.shader = android.graphics.RadialGradient(mx, my, mr, intArrayOf(android.graphics.Color.BLACK, android.graphics.Color.BLACK, android.graphics.Color.TRANSPARENT),
                 floatArrayOf(0f, solid, 1f), android.graphics.Shader.TileMode.CLAMP)
             c.drawCircle(mx, my, mr, maskPaint)
             empty = false
+        }
+
+        /** The whole cover is off already (the player left after cleaning, with the crystal still in). */
+        fun clearAll() {
+            maskOn().drawColor(android.graphics.Color.BLACK)
+            clean.fill(true); empty = false; loose = true
+            ver.intValue++
         }
 
         /** The mask picture, or null before the first wipe. */

@@ -11,8 +11,9 @@ package com.littlewitch.gogo
  * STUDY and STUDY2 are the old phone-down tutorial steps: no save enters them any more; old saves are moved on.
  */
 object Tutorial {
-    // Raphael, 2026-12-15: the Atelier starts dusty. Study 30 s wakes its magic circle; the player draws through its
-    // runes; the dust blows away and the Glowing Cave opens; Study 1 min opens the ley line to Mouhtsue.
+    // Raphael, 2026-12-15: the Atelier starts dusty; the player draws its constellation; the dust blows away and the
+    // Glowing Cave opens. STUDY and STUDY2 were the phone-down steps: the second one grew the ley line to Mouhtsue, which is
+    // gone (Connection.kt).
     const val INTRO = 0
     const val STUDY = 1
     const val RUNES = 2
@@ -22,12 +23,6 @@ object Tutorial {
 
     /** The tutorial's first Study: a 15-second charging demo (Raphael, 2026-12-15). */
     const val STUDY_S = 15
-    /** Mouhtsue is reached at the end of the tutorial. */
-    val ARRIVAL: Loc get() = World.MOUHTSUE
-
-    /** The second tutorial Study: 30 s (Raphael 2026-12-18: a minute was boring). */
-    const val STUDY2_S = 30
-
     fun text(step: Int): List<String>? = when (step) {
         STUDY -> listOf(
             // Raphael's lines (2026-12-15: guide every step). No taps: each next line comes once the phone lies still.
@@ -42,29 +37,13 @@ object Tutorial {
             "If we draw it, the **magic circle** will work again, and the **Atelier** will be restored!",
             "→ Tap the glowing circle.",
         )
-        STUDY2 -> listOf(
-            "The **Glowing Cave** is open!",
-            // The ley line is taught here, the first time it matters: this Study grows it, and the small map top right
-            // shows it growing (Raphael, 2026-12-16: not in the first Study's result). One fact per line.
-            // Raphael's wording (2026-12-18); "towns" is the game's word for his "cities".
-            "A **Ley Line** is a path made of magic.",
-            "When you **Study** with your phone untouched, you help me find a path to nearby towns!",
-            "→ Put your phone down for 30 seconds.",
-        )
         else -> null
     }
 
     /** The tutorial Study steps whose last line is an instruction, not a button: the game starts Study by itself
      *  once the phone is down (Raphael, 2026-12-15: "stop touching" must not end with a button to tap). */
-    fun handsOff(step: Int) = step == STUDY || step == STUDY2
+    fun handsOff(step: Int) = step == STUDY
 
-    /** Played by themselves during the first Study (no taps), over the magnified Ley bar. */
-    val CHARGE_LINES = listOf(
-        "Look! When you put your phone down, I can study!",
-        // Raphael's line, lightly fixed (review 2026-12-16): this Study fills the circle's bar, not the ley lines.
-        "I'm building **Ley energy** to fix the **magic circle**!",
-        "→ Wait for the **Ley bar** to fill up.",
-    )
     /** The first Study's lesson plays its lines by themselves: the first one already says not to touch the phone. */
     fun autoMs(step: Int): Long? = if (step == STUDY) 1_200L else null
 
@@ -78,20 +57,6 @@ object Tutorial {
 
     /** Shown in the lesson while the phone is being moved (after line 1 asked to put it down). */
     const val MOVED_WARNING = "Oops, my ink spilled! Your phone moved. Please put it down again."
-
-    /** Gentle reminders during the second Study, top left, one at a time (each stays [REMINDER_MS]). */
-    val REMINDERS = listOf(
-        "→ Please leave your phone down. I'm studying!",
-        "→ Please don't touch the screen. I can feel the **Ley Line**!",
-        "→ Leave your phone alone until the **Ley bar** is full.",
-    )
-    const val REMINDER_MS = 12_000L
-    /** Gogo's study bubbles (second Study): one every [BUBBLE_EVERY_MS], each on screen [BUBBLE_MS]. */
-    const val BUBBLE_EVERY_MS = 7_000L
-    const val BUBBLE_MS = 5_000L
-
-    /** Time between two of those lines. */
-    const val CHARGE_LINE_MS = 4_500L
 
     /**
      * The Study lesson (2026-12-22). Since 2026-12-24 (transitions review I4) it waits for the first new town after Kamon,
@@ -134,12 +99,10 @@ object Tutorial {
 
     /** The big walking lesson (Raphael, 2026-12-15), over Gogo and Pouic walking on a Trail. The objective names the
      *  control that is lit (the step counter); it opens the walk window, where step counting is switched on. */
-    fun walkLines(hasPouic: Boolean, leyLine: Boolean, hour: String) = listOfNotNull(
+    fun walkLines(hasPouic: Boolean, hour: String) = listOfNotNull(
         "I love going for a **walk** with you! Your **steps** still count when the game is closed.",
         // Steps count once a day (Raphael, 2026-12-22); the hour is in Settings.
         "Every day at **$hour**, I come back from my walk and show you what I found.",
-        // Only while Ley energy can still open a town (World.leyMatters), and not with "Study pays the same as walking" on.
-        if (leyLine) "A **walk** gives me **twice** as much **Ley energy** as Study." else null,
         if (!hasPouic) "Our first walk will bring **Pouic** the otter home!" else null,
         "→ Tap your step counter.",
     )

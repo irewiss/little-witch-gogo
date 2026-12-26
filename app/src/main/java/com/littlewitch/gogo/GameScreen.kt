@@ -113,7 +113,7 @@ private const val HUD_FADE_MS = 5_000L
 private const val STUDY_DIM_MS = 60_000L
 /** During a Study session the phone may turn the screen off after this long without a touch (Raphael, 2026-12-14). */
 private const val STUDY_SLEEP_MS = 5 * 60_000L
-/** After a Study ends the full Ley bar stays on screen this long before the check-in opens (it needs to read). */
+/** After a Study ends her cheer stays on screen this long before the check-in opens. */
 private const val STUDY_END_HOLD_MS = 800L
 private const val STUDY_WAKE_HOLD_MS = 2_400L
 /** A crystal that isn't found after this long starts to glow (concept v3: ~10 s). */
@@ -133,9 +133,12 @@ internal fun storyGoal(save: Save, place: Place): String? {
         return if (m == 1) "Fix $name's magic circle" else "Fix $name's $m magic circles ($n/$m)"
     }
     val home = World.HOME
-    if (!World.restored(save, home)) return circles(home, "Kamon")
     val here = World.locOf(place)
+    // The town's bar is full: the constellation that opens its roads comes before anything else (Connection.kt).
+    if (here != null && Connection.ready(save, here)) return "Draw the **last constellation**"
+    if (!World.restored(save, home)) return circles(home, "Kamon")
     if (here != null && here.id != home.id && World.open(save).any { it.id == here.id } && !World.restored(save, here)) return circles(here, here.name)
+    World.open(save).firstOrNull { Connection.ready(save, it) }?.let { return "Draw the last constellation in **${it.spoken}**" }
     return if (World.townsWaiting(save)) "Pick the next town on the **map**" else null
 }
 
@@ -172,7 +175,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
     val ctx = LocalContext.current
     val activity = ctx as Activity
     val scope = rememberCoroutineScope()
-    val save = remember { Save(ctx).also { it.migrateLoopFixes(); it.migrateCharge(); Game.syncTowns(it) } }
+    val save = remember { Save(ctx).also { it.migrateLoopFixes(); it.migrateCharge(); Connection.sync(it) } }
     // Furniture is made at once now (review 2026-12-25): a piece an older save was still building is finished here.
     val finishedAtLaunch = remember { Game.finishQueued(save) }
     LaunchedEffect(Unit) { Sfx.init(ctx); if (save.notify == 1) Notify.schedule(ctx) }
@@ -450,7 +453,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
     // The tutorial's Studies never wait for a Resume button (there is none in the tutorial): coming back after more than
     // 10 s away used to leave the session paused, with no window and no auto-start, so the game looked frozen.
     LaunchedEffect(study.state, resumed, save.tutorial) {
-        if (resumed && study.state == Study.State.PAUSED && (save.tutorial == Tutorial.STUDY || save.tutorial == Tutorial.STUDY2)) {
+        if (resumed && study.state == Study.State.PAUSED && save.tutorial == Tutorial.STUDY) {
             Study.resume(ctx); study = Study.get(ctx)
         }
     }
@@ -590,7 +593,13 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
     // ---- Cleaning by hand (Clean.kt, 2026-12-24): a place's cover is wiped away and the red crystal on its circle
     // pulled out before the circle can wake. Not the Atelier (the tutorial's circle cleans it).
     val cleaning = sceneDef != null && save.tutorial >= Tutorial.DONE && Clean.needed(save, place.id)
-    val wipe = remember(place.id) { if (Clean.beam(place)) Clean.Wipe(place, BeamTune.WIPE_SOLID, BeamTune.WIPE_COUNTS) else Clean.Wipe(place) }
+    val wipe = remember(place.id) {
+        (if (Clean.beam(place)) Clean.Wipe(place, BeamTune.WIPE_SOLID, BeamTune.WIPE_COUNTS) else Clean.Wipe(place))
+            // Cleaned before, but she left with the crystal still in: it waits loose, on a clean place.
+            .also { if (Clean.needed(save, place.id) && Clean.ashDone(save, place.id)) it.clearAll() }
+    }
+    /** The cover is off and the crystal came loose: the first of the circle's three steps on the town's bar (Connection.kt). */
+    fun ashStep() { if (!Clean.ashDone(save, place.id)) { Clean.setAshDone(save, place.id); changed() } }
     val cover = remember(place.id) { Clean.coverOf(place) }
     var pullT by remember(place.id) { mutableFloatStateOf(-1f) }   // when the crystal was tapped (seconds), -1 = not yet
     var wipeT by remember(place.id) { mutableFloatStateOf(0f) }    // the last wipe (seconds)
@@ -620,14 +629,18 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
     val foundImg = remember(foundQ) { foundQ?.find?.let { ImageBitmap.imageResource(ctx.resources, it.art) } }
     val questNews = remember(ver, rescueTick) { Quests.news(save) }
     var questOn by remember { mutableStateOf<Quests.Quest?>(null) }   // the quest whose constellation is open
-    var chipId by remember { mutableIntStateOf(World.next(save.points)?.id ?: -1) }  // Location the Ley chip shows
-    var chipFresh by remember { mutableStateOf(false) }
+    /** The bar of the town Gogo is in (Connection.kt): how far it has filled on screen. Kept here, so a step made while the
+     *  corner chip is hidden (a puzzle, a dialogue) plays when it comes back. */
+    val townHere = World.locOf(place)
+    val barSteps = townHere?.let { Connection.done(save, it) } ?: 0
+    val barFill = remember(townHere?.id) { Animatable(barSteps.toFloat()) }
+    var linkOn by remember { mutableStateOf<Loc?>(null) }   // the town whose last constellation is open
     var runeGame by remember { mutableStateOf(false) }  // the star circle puzzle (CirclePuzzle.kt) is open
     // The star bonuses (StarBonus.kt): tonight's sky, a star from the road, the Atlas's "Draw again".
     var bonusSky by remember { mutableStateOf<Sky?>(null) }
     var bonusKind by remember { mutableStateOf("") }
     /** A constellation is on screen: the circle's, a quest's or a bonus sky. */
-    val puzzleOn = runeGame || questOn != null || bonusSky != null
+    val puzzleOn = runeGame || questOn != null || bonusSky != null || linkOn != null
     val view = LocalView.current
     val density = LocalDensity.current
     /** Scenes stay dusty until their circle wakes; then the dust blows away (placeholder until the dusty paintings). */
@@ -648,7 +661,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
     val autoOk = false
     // The accelerometer listens only while a Study could start.
     // Also during the first Study lesson, whose lines move on when the phone lies still.
-    val tutStudying = (save.tutorial == Tutorial.STUDY || save.tutorial == Tutorial.STUDY2) && studying
+    val tutStudying = save.tutorial == Tutorial.STUDY && studying
     val listenStill = autoOk || (save.tutorial == Tutorial.STUDY && study.state == Study.State.NONE && resumed) || (tutStudying && resumed)
     DisposableEffect(listenStill) {
         if (listenStill) Stillness.start(ctx)
@@ -665,38 +678,8 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             moved = guideShown >= 2 && Stillness.sinceJoltMs() < 500L
         }
     }
-    // ---- Gogo's bubble during the tutorial Studies (Raphael, 2026-12-15). The second Study: a fun line every 7 s.
-    // Both: when the phone moves (a real jolt, seen within ~20 ms), one of her "don't move" lines at once (4 s apart
-    // at most), shown 3.5 s. Lines live in the dialogue file (study_chatter, study_shaky).
+    /** A short line over her head (her beam broke the crystal: "Too hard! It broke."). */
     var bubble by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(tutStudying, save.tutorial, resumed) {
-        bubble = null
-        if (!tutStudying || !resumed) return@LaunchedEffect
-        val pool = if (save.tutorial == Tutorial.STUDY2) Dialogue.lines(ctx, "study_chatter").shuffled() else emptyList()
-        val shaky = Dialogue.lines(ctx, "study_shaky")
-        var i = 0
-        var until = 0L; var shakyLast = -10_000L; var lastShaky: String? = null
-        var nextAt = SystemClock.uptimeMillis() + 2_000L
-        while (true) {
-            delay(20)
-            val now = SystemClock.uptimeMillis()
-            if (shaky.isNotEmpty() && Stillness.sinceJoltMs() < 200L && now - shakyLast > 4_000L) {
-                val s = shaky.filter { it != lastShaky }.ifEmpty { shaky }.random()
-                bubble = s; lastShaky = s; shakyLast = now; until = now + 3_500L
-                nextAt = maxOf(nextAt, until + 1_500L)
-                continue
-            }
-            if (bubble != null && now >= until) bubble = null
-            if (bubble == null && pool.isNotEmpty() && now >= nextAt) {
-                bubble = pool[i % pool.size]; i++
-                until = now + Tutorial.BUBBLE_MS; nextAt = now + Tutorial.BUBBLE_EVERY_MS
-            }
-        }
-    }
-    // The second Study grows the ley line to Mouhtsue: bar and map reach it exactly when the Study ends.
-    val tutFrac by animateFloatAsState(if (save.tutorial == Tutorial.STUDY2 && study.state != Study.State.NONE) study.frac else 0f,
-        tween(1_000, easing = LinearEasing), label = "tutLey")
-    val tutLeyPts = save.points + ((Tutorial.ARRIVAL.reachAt - save.points).coerceAtLeast(0L) * tutFrac).toLong()
     var searchT0 by remember { mutableFloatStateOf(0f) }
     /** Where Gogo stands when not on her usual spot: at a crystal she picks up (Raphael, 2026-12-14). */
     var stand by remember { mutableStateOf<Pt?>(null) }
@@ -801,25 +784,18 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             scope.launch {
                 delay(REVEAL_MS)
                 revealing = false
-                // The last place of a town opens ley lines to the towns around it (2026-12-24: 2 or 3 to choose from).
-                val towns = Game.townRestored(save, sd.place.id)
                 // Kamon restored: the tea break, where Study is taught; Walk opens with it (its lesson after the first Study).
-                if (sd.place.id == World.HOME.scenes.last().place.id && !save.studyOpen) { save.studyOpen = true; save.walkOpen = true }
+                if (World.restored(save, World.HOME) && !save.studyOpen) { save.studyOpen = true; save.walkOpen = true }
+                val town = World.locOf(sd.place)
                 changed()
                 if (save.tutorial == Tutorial.RUNES) {
                     say("tutorial_circle") { endRestore(); finishTutorial() }
                 } else if (opened != null) goTo = opened.place  // closing it ends the restoration
-                else if (towns.size == 1) goTo = towns[0].scenes.first().place
-                else if (towns.size > 1) {
-                    // Several new lines: the map shows them growing, and the player picks where to go next.
-                    val names = towns.map { "**${it.name}**" }.let { n -> n.dropLast(1).joinToString(", ") + " and " + n.last() }
-                    endRestore()
-                    toast = "New **towns**! $names are open."
-                    // I4 (2026-12-24): after Kamon, the map asks which town first; the Study lesson waits for a new town.
-                    if (sd.place.id == World.HOME.scenes.last().place.id) save.p.edit().putBoolean("pickTown", true).apply()
-                    panel = "map"
-                }
+                // The town's bar is full: one last constellation opens the roads out of it (Connection.kt).
+                else if (town != null && Connection.ready(save, town)) say("last_link", mapOf("town" to town.spoken)) { endRestore(); linkOn = town }
                 else {
+                    // Every town around this one is open already: its roads light up without another constellation.
+                    Connection.settle(save); changed()
                     val msg = "${sd.place.name} is restored!"
                     toast = msg
                     delay(readMs(msg)); endRestore()
@@ -827,6 +803,18 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             }
         }
         casting = true
+    }
+
+    /** A town's last constellation is drawn: its roads light up, and the map shows it and asks where to go first. */
+    fun linkDone(loc: Loc) {
+        linkOn = null
+        val opened = Connection.link(save, loc)
+        save.xp = save.xp + Xp.LINK
+        save.addLog("${loc.name} is connected", (if (opened.isEmpty()) "Its Ley Line works again" else "Open now: " + opened.joinToString(", ") { it.name }) + ". +${Xp.LINK} XP")
+        save.p.edit().putString("pickNew", opened.joinToString(",") { it.id.toString() }).apply()
+        changed()
+        Sfx.play(R.raw.sfx_spell); Haptic.success(hv)
+        panel = "map"
     }
 
     /** A find quest's thing is out: it jumps up, the quest is done (saved at once), and its lines wait for the finger to stop. */
@@ -1034,7 +1022,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                         wipeT = t
                         val f = Clean.viewClean(l, wipe)
                         cleanFrac = f
-                        if (!wipe.loose && f >= BeamTune.LOOSE_AT) { wipe.loose = true; Sfx.play(R.raw.sfx_wake, 0.45f); Haptic.success(hv) }
+                        if (!wipe.loose && f >= BeamTune.LOOSE_AT) { wipe.loose = true; ashStep(); Sfx.play(R.raw.sfx_wake, 0.45f); Haptic.success(hv) }
                         checkFinds()
                     }
                     GogoBeam.Ev.ROOT -> {}
@@ -1088,7 +1076,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             val q = (f / Clean.LOOSE_AT * 4f).toInt().coerceAtMost(4)
             if (q > cleanMark && !wipe.loose) { cleanMark = q; if (q < 4) { Sfx.play(R.raw.sfx_tap, 0.4f, 0.9f + 0.15f * q); Haptic.tick(hv) } }
             if (!wipe.loose && f >= Clean.LOOSE_AT) {
-                wipe.loose = true
+                wipe.loose = true; ashStep()
                 Sfx.play(R.raw.sfx_wake, 0.45f); Haptic.success(hv)
             }
             checkFinds()
@@ -1251,7 +1239,6 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         // ---- HUD (fades; hidden while searching).
         val tut = save.tutorial
         val free = recap == null && vn == null && panel.isEmpty() && notice == null && goTo == null
-        val chargeDemo = tut == Tutorial.STUDY && free && (study.state == Study.State.RUNNING || study.state == Study.State.DONE)
         if (free && !searching) Box(Modifier.fillMaxSize().safe().alpha(if ((tut < Tutorial.DONE && !studying) || lessonOn != null) 1f else if (studying) maxOf(hudAlpha, 0.0f) else maxOf(hudAlpha, 0.25f))) {
             // The place plaque with the Witchcraft level, centred between the big To-Go List button and the menu roll
             // (the earlier version's dark plaque). After the tutorial, a tap opens the map.
@@ -1442,79 +1429,37 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             }
         }
 
-        // Ley energy, bottom left: always in view (never fades), and it fills live while Gogo studies (Raphael, 2026-12-14).
-        if (tut >= Tutorial.STUDY && recap == null && vn == null && !searching && !decorate && !puzzleOn && !(tut == Tutorial.RUNES && placing) && !panel.startsWith("map")) {
-            val rate = if (save.studyEqual) World.POINTS_PER_STUDY_MIN_EQUAL else World.POINTS_PER_STUDY_MIN
-            val live = (if (study.state != Study.State.NONE) study.elapsedMs * rate * (if (save.isDayOne()) World.DAY_ONE_MULT else 1L) / 60_000L else 0L) +
-                (if (tut >= Tutorial.DONE && save.walkOpen) Steps.pending(ctx) else 0L)
-            // The chip stays on the Location it was filling until the opening moment has been shown (Study done window,
-            // map intro), then switches to the next Location's bar, which animates in from empty (Raphael, 2026-12-15).
-            val want = World.next(save.points)?.id ?: -1
-            LaunchedEffect(want) { if (want != chipId) { delay(700); chipId = want; chipFresh = true } }
-            // The first tutorial Study charges the magic circle: its bar fills from empty to full in 15 s,
-            // magnified under the spotlight (Raphael, 2026-12-15).
-            val charging = tut == Tutorial.STUDY
-            val nx = World.loc(chipId)
-            val growing = tut == Tutorial.STUDY2 && study.state != Study.State.NONE
-            val rawFrac = if (charging) (if (study.state == Study.State.NONE) 0f else study.frac)
-                else if (growing) (tutLeyPts.toFloat() / Tutorial.ARRIVAL.reachAt).coerceIn(0f, 1f)  // full = Mouhtsue reached
-                else if (chipId == want) World.leyFrac(save.points + live) else 1f
-            val chipAnim = remember(chipId, charging) { Animatable(if (chipFresh || charging) 0f else rawFrac) }
-            LaunchedEffect(chipId, rawFrac) { if (growing) chipAnim.snapTo(rawFrac) else chipAnim.animateTo(rawFrac, tween(if (charging) 1_000 else 700, easing = LinearEasing)); chipFresh = false }
-            val zoom by animateFloatAsState(if (chargeDemo) 1.6f else 1f, tween(700), label = "leyZoom")
-            // Feel pass while the tutorial Study grows the ley line (Raphael 2026-12-18: the wait felt dead): a soft
-            // chime and a pop at each quarter, a glowing spark riding the fill, a chime and sparkles when it is full.
-            // No haptics here: the player was just told to leave the phone alone, and a buzz could read as a jolt.
-            val leyPulse = remember { Animatable(0f) }
-            var leyBurst by remember { mutableStateOf(false) }
-            val quarter = if (growing) (rawFrac * 4f).toInt().coerceIn(0, 4) else -1
-            LaunchedEffect(quarter) {
-                if (quarter in 1..3) { Sfx.play(R.raw.sfx_tap, 0.35f); leyPulse.snapTo(1f); leyPulse.animateTo(0f, tween(500)) }
-                else if (quarter == 4) { Sfx.play(R.raw.sfx_wake, 0.5f); leyBurst = true; leyPulse.snapTo(1.6f); leyPulse.animateTo(0f, tween(900)) }
-            }
-            val sparkT by rememberInfiniteTransition(label = "leySpark").animateFloat(0f, 1f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "leySpark")
-            // Review 2026-12-25: the chip read "Ley energy → Mouhtsue" at 0% through all of Kamon (nothing can fill it before
-            // Study and Walk open) and "New towns are open!" after (restoring Kamon opens all the towns of its line). It shows
-            // only while Ley energy can still open a town; the Pen and tonight's sky move down into its corner.
-            val leyChip = charging || growing || World.leyMatters(save)
-            // The Critter Pen, always one tap away (Raphael, 2026-12-18): above the Ley chip, bottom left. It glows with a
+        // The bar to the next towns (Connection.kt), bottom left: always in view (never fades) while this town has steps left or
+        // its last constellation waits. It replaced the Ley energy bar on 2026-12-26.
+        if (tut >= Tutorial.DONE && recap == null && vn == null && !searching && !decorate && !puzzleOn && !panel.startsWith("map")) {
+            val town = townHere?.takeIf { !Connection.linked(save, it) }
+            val linkReady = town != null && !restoring && Connection.ready(save, town)
+            // The Critter Pen, always one tap away (Raphael, 2026-12-18): above the bar, bottom left. It glows with a
             // red dot while something waits there (its first visit, a toy to place).
             // C3: tonight's sky at the Observatory, above the Pen, once a day.
-            if (!decorate && !cleaning && StarBonus.tonightReady(save, place)) TonightButton(Modifier.align(Alignment.BottomStart).safe().padding(start = 30.dp, bottom = if (leyChip) 112.dp else 70.dp)) {
+            if (!cleaning && StarBonus.tonightReady(save, place)) TonightButton(Modifier.align(Alignment.BottomStart).safe().padding(start = 30.dp, bottom = if (town != null) 114.dp else 70.dp)) {
                 menuOpen = false; play(Anim.WAVE)
                 say("tonight_sky") { StarBonus.tonight(ctx, save)?.let { bonusSky = it; bonusKind = "tonight" } }
             }
-            if (tut >= Tutorial.DONE && !decorate) Box(Modifier.align(Alignment.BottomStart).safe().padding(start = 8.dp, bottom = if (leyChip) 50.dp else 8.dp).spot("penbtn")) {
+            Box(Modifier.align(Alignment.BottomStart).safe().padding(start = 8.dp, bottom = if (town != null) 52.dp else 8.dp).spot("penbtn")) {
                 ChestButton(penNews()) { menuOpen = false; gMark("pen"); panel = "pen" }
             }
             // Slim corner chip: it must never cover the magic circle's runes (Raphael, 2026-12-15).
-            if (leyChip) Column(Modifier.align(Alignment.BottomStart).safe().padding(start = 12.dp, bottom = 8.dp)
-                .graphicsLayer { val p = 1f + 0.06f * leyPulse.value; scaleX = zoom * p; scaleY = zoom * p; transformOrigin = TransformOrigin(0f, 1f) }.spot("ley")
-                .width(190.dp).clip(RoundedCornerShape(10.dp))
-                .background(KitInk).border(1.5.dp, HudGoldLine, RoundedCornerShape(10.dp))
-                // Not during the tutorial: it opened the Map, and its notice about walking, in the middle of the first
-                // Study lesson (review 2026-12-16).
-                .clickable(enabled = tut >= Tutorial.DONE, onClick = debounced({ panel = "map" }))
-                .padding(horizontal = 8.dp, vertical = 4.dp)) {
-                Text(if (charging) "Ley energy → Magic circle" else if (nx != null) "Ley energy → ${nx.name}" else if (World.townsWaiting(save)) "New towns are open!" else "Ley Lines complete", color = Kit.Cream, maxLines = 1,
-                    fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                Box {
-                    GoldBar(chipAnim.value, BarColor.TEAL, height = 6.dp)
-                    if (growing && chipAnim.value in 0.01f..0.995f) Canvas(Modifier.matchParentSize()) {
-                        // The spark at the tip of the fill.
-                        val x = size.width * chipAnim.value; val c = Offset(x, size.height / 2f)
-                        val r = size.height * (1.3f + 0.5f * sparkT)
-                        drawCircle(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.95f), Turquoise.copy(alpha = 0.6f), Color.Transparent), c, r * 2f), r * 2f, c)
-                    }
-                    if (leyBurst) SparkBurst(Modifier.matchParentSize().scale(1f, 8f), count = 16) { leyBurst = false }
-                }
-            }
+            if (town != null) ConnectionChip(barFill, barSteps, Connection.total(town),
+                // A town whose neighbours are all open already still has its circles to fix: the bar then says that.
+                title = if (Connection.ahead(save, town).isEmpty()) "Circles to fix" else "To the next towns", ready = linkReady,
+                modifier = Modifier.align(Alignment.BottomStart).safe().padding(start = 12.dp, bottom = 8.dp).spot("bar"),
+                onTap = when {
+                    cleaning || restoring -> null
+                    linkReady -> ({ Sfx.play(R.raw.sfx_spell, 0.5f); menuOpen = false; linkOn = town })
+                    else -> ({ menuOpen = false; gMark("bar"); panel = "map" })
+                })
         }
 
         // ---- Tutorial window (left, never over the control it points to).
         // During the tutorial Study, the explanation sits inside the Study panel (no window on top of it).
-        val tutText = if ((tut == Tutorial.STUDY || tut == Tutorial.STUDY2) && studying) null else Tutorial.text(tut)
-        val tutShow = tutText != null && free && !searching && !((tut == Tutorial.STUDY || tut == Tutorial.STUDY2) && study.state != Study.State.NONE && !studying) &&
+        val tutText = if (tut == Tutorial.STUDY && studying) null else Tutorial.text(tut)
+        val tutShow = tutText != null && free && !searching && !(tut == Tutorial.STUDY && study.state != Study.State.NONE && !studying) &&
             !(tut == Tutorial.RUNES && !placing) && !puzzleOn && !casting && !(tut == Tutorial.RUNES && (bridgeCard || !gSeen("bridge")))
         if (tutShow && tutText != null) {
             // LAYOUT RULE (Raphael, 2026-12-15: windows must never overlap). Tutorial windows sit in a top corner,
@@ -1529,31 +1474,6 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             GuideLesson(tutText, circleHole, Alignment.TopStart, closed = guideDone == tut, handsOff = Tutorial.handsOff(tut), autoMs = Tutorial.autoMs(tut), gate = if (tut == Tutorial.STUDY) Tutorial::stillGate else null,
                 warning = if (tut == Tutorial.STUDY && moved) Tutorial.MOVED_WARNING else null,
                 onLine = { guideShown = it }, onClosed = { guideDone = tut })
-        }
-        // The first Study: the game takes over. The spotlight stays on the magnified Ley bar and Gogo's lines come by
-        // themselves, no taps (the player was just told to stop touching the phone).
-        if (chargeDemo) androidx.compose.runtime.key("charge") {
-            GuideLesson(Tutorial.CHARGE_LINES, pad2(guideSpots["ley"]), Alignment.TopStart, oval = false, autoMs = Tutorial.CHARGE_LINE_MS) {}
-        }
-
-        // ---- The second Study (Raphael, 2026-12-15): the map top right shows the ley line growing to Mouhtsue with the
-        // bar; a gentle reminder top left (its own corner, never over the map); Gogo's bubble over her head.
-        if (tut == Tutorial.STUDY2 && study.state != Study.State.NONE && free) {
-            Column(Modifier.align(Alignment.TopEnd).padding(10.dp).width(250.dp).clip(RoundedCornerShape(14.dp))
-                .background(KitInk).border(2.dp, HudGoldLine, RoundedCornerShape(14.dp))) {
-                Box(Modifier.fillMaxWidth().height(140.dp).clip(RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp))) {
-                    MapScreen(save, place, onTeleport = {}, onDestination = {}, live = tutLeyPts) {}
-                }
-                Text("Ley Line → ${Tutorial.ARRIVAL.name}", color = Kit.Cream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 15.sp,
-                    modifier = Modifier.align(Alignment.CenterHorizontally).padding(vertical = 2.dp))
-            }
-            if (studying) {
-                var ri by remember { mutableIntStateOf(0) }
-                LaunchedEffect(Unit) { while (true) { delay(Tutorial.REMINDER_MS); ri++ } }
-                androidx.compose.runtime.key("reminder$ri") {
-                    GuideLesson(listOf(Tutorial.REMINDERS[ri % Tutorial.REMINDERS.size]), null, Alignment.TopStart, autoMs = 60_000L) {}
-                }
-            }
         }
         bubble?.let { line ->
             if (free) {
@@ -1622,12 +1542,17 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 GL("stay", listOf("The **${stayTo?.name?.removePrefix("The ")}** is waiting for us!", "Open the **Map**, tap its glowing **Teleport** button, and I'll go there.",
                     "→ Tap the **${place.name.removePrefix("The ")}** sign to open the Map."),
                     if (stayTo != null && stayTo.id != place.id && !gSeen("stay") && !decorate && !menuOpen) pad(guideSpots["plaque"]) else null, Alignment.TopStart),
+                // The bar to the next towns (Connection.kt), once the first free moment comes after the tutorial.
+                GL("bar", listOf("This **bar** shows how close we are to the next towns!",
+                    "It fills when we **clean** a place, pull out its **red crystal** and fix its **magic circle**.",
+                    "Once it's full, I can follow the **Ley Line** out of town!"),
+                    if (!gSeen("bar") && !decorate && !menuOpen && townHere != null && !Connection.linked(save, townHere) && !Connection.ready(save, townHere)) pad(guideSpots["bar"]) else null, Alignment.CenterStart),
                 // The Study lesson: the tea break once Kamon is restored. The Study button is lit; tapping it opens the picker.
                 // I4: not in Kamon the moment it is restored (the player picks a town first); in the first new town, or anywhere
                 // once the game has been reopened.
                 GL("study", Tutorial.STUDY_LINES, if (save.studyOpen && !gSeen("study") && !decorate && !menuOpen && (studyOpenAtLaunch || !inKamon)) pad(guideSpots["studybtn"]) else null,
                     Alignment.CenterStart),
-                GL("walk", Tutorial.walkLines(save.pouic, !save.studyEqual && World.leyMatters(save), Steps.hourText(save)), if (walkLesson) pad(guideSpots["steps"]) else null, Alignment.TopCenter,
+                GL("walk", Tutorial.walkLines(save.pouic, Steps.hourText(save)), if (walkLesson) pad(guideSpots["steps"]) else null, Alignment.TopCenter,
                     width = (LocalConfiguration.current.screenWidthDp * 0.6f).dp.coerceAtMost(560.dp),
                     footer = { all ->
                         TrailStrip(Modifier.fillMaxWidth().height(96.dp), pouic = true)
@@ -1712,7 +1637,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                         holeTaps = !l.handsOff,
                         onLine = { n -> if (n >= l.lines.size && !l.handsOff) lessonReading = false }) {
                         if (l.handsOff) lessonReading = false
-                        if (l.id == "craftwhen") gMark("craftwhen")
+                        if (l.id == "craftwhen" || l.id == "bar") gMark(l.id)
                     }
                 }
             }
@@ -1734,50 +1659,32 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         // ---- Panels.
         when {
             panel == "menu" -> MenuPanel({ id -> panel = ""; if (id == "decorate") startDecorate() else panel = id }) { panel = "" }
-            // The line has just reached Mouhtsue on screen: say that, not "toward" (review 2026-12-16). Continue is the action.
-            panel.startsWith("mapIntro:") -> MapScreen(save, place, onTeleport = {}, onDestination = {},
-                intro = "I can follow the **Ley Line** to **${Tutorial.ARRIVAL.name}**!\nWe can **teleport** there now, for free.\n→ Tap Continue.",
-                introFrom = panel.removePrefix("mapIntro:").toLongOrNull() ?: 0L) {
-                    panel = ""; save.p.edit().putBoolean("mapHelp", true).apply()
-                    // The tutorial already showed this line growing: no cinematic for it later.
-                    val seen = (World.open(save) + World.reached(maxOf(save.points, Tutorial.ARRIVAL.reachAt))).distinct()
-                    save.p.edit().putInt("leySeen", seen.size).putStringSet("leySeenIds", seen.map { it.id.toString() }.toSet()).apply(); finishTutorial() }
             panel == "map" -> {
-                // Ley lines connected since the last visit play first, one after the other; the lessons wait until it ends.
-                val cine = remember {
-                    val all = World.open(save)
-                    // Seen towns by id (2026-12-24: towns open out of list order now); older saves kept a count.
-                    val seenIds = save.p.getStringSet("leySeenIds", null)?.mapNotNull { it.toIntOrNull() }?.toSet()
-                        ?: save.p.getInt("leySeen", -1).let { n -> (if (n < 0) all else all.take(n)).map { it.id }.toSet() }
-                    if (save.tutorial >= Tutorial.DONE) all.filter { it.id !in seenIds } else emptyList()
-                }
+                // Roads lit since the last visit play first; the lessons wait until it ends.
+                val cine = remember { if (save.tutorial >= Tutorial.DONE) Connection.unseen(save) else emptyList() }
                 var cineDone by remember { mutableStateOf(cine.isEmpty()) }
                 // Stay-here path: the Map opens on that Scene's Location, its Teleport button glowing.
                 val stayId = save.p.getString("stayTo", null)?.takeIf { !gSeen("stay") && it != place.id }
-                LaunchedEffect(Unit) {
-                    val all = World.open(save)
-                    save.p.edit().putInt("leySeen", all.size).putStringSet("leySeenIds", all.map { it.id.toString() }.toSet()).apply()
-                }
+                LaunchedEffect(Unit) { Connection.markSeen(save) }
                 LaunchedEffect(cineDone) {
                     if (!cineDone) return@LaunchedEffect
-                    if (save.p.getBoolean("pickTown", false)) {
-                        // I4: Kamon is restored and its ley lines just grew. One window: what opened, how towns work, the choice.
-                        save.p.edit().putBoolean("pickTown", false).putBoolean("mapHelp", true).apply()
-                        val waiting = World.open(save).filter { it.id != World.HOME.id && !World.restored(save, it) }.map { "**${it.name}**" }
-                        val names = if (waiting.size <= 1) waiting.joinToString("") else waiting.dropLast(1).joinToString(", ") + " and " + waiting.last()
+                    val fresh = save.p.getString("pickNew", null)?.split(',')?.mapNotNull { id -> id.toIntOrNull()?.let { World.loc(it) } } ?: emptyList()
+                    if (save.p.contains("pickNew")) save.p.edit().remove("pickNew").apply()
+                    if (fresh.isNotEmpty()) {
+                        // The roads just lit up. One window: what opened, once how towns work, then the choice.
+                        val first = !save.p.getBoolean("townHelp", false)
+                        save.p.edit().putBoolean("townHelp", true).putBoolean("mapHelp", true).apply()
+                        val names = fresh.map { "**${it.name}**" }.let { n -> if (n.size == 1) n[0] else n.dropLast(1).joinToString(", ") + " and " + n.last() }
                         notice = listOfNotNull(
-                            if (waiting.isEmpty()) null else if (waiting.size == 1) "$names is open!" else "$names are open!",
-                            "Each town has **magic circles** to fix with **constellations**.",
-                            "Once every circle in a town works, I can follow the **Ley Line** to the next towns.",
-                            "Which town first? Tap one on the map.",
+                            if (fresh.size == 1) "$names is open!" else "$names are open!",
+                            if (first) "Every town has its own **bar**. Fill it, and we can go even further." else null,
+                            if (fresh.size == 1) "Tap it on the map to go there." else "Which town first? Tap one on the map.",
                         ); noticeOnMap = true
                     } else if (!save.p.getBoolean("mapHelp", false)) {
                         save.p.edit().putBoolean("mapHelp", true).apply()
-                        // The line grows by restoring every place of a town; Study and walks only speed it up (2026-12-22).
-                        notice = listOfNotNull(
+                        notice = listOf(
                             "Every town has **magic circles** to fix with **constellations**.",
-                            "Once every circle in a town works, I can follow the **Ley Line** to the towns around it!",
-                            if (World.leyMatters(save)) "Your **walks** and my **Study** can open the first towns sooner." else null,
+                            "Fill a town's **bar**, and I can follow the **Ley Line** to the towns around it!",
                         ); noticeOnMap = true
                     } else if (save.tutorial >= Tutorial.DONE && stayId == null && !save.p.getBoolean("locHelp", false)) {
                         // Taught the first time the map opens after the tutorial: one window. Not on the Stay-here path:
@@ -1915,13 +1822,6 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                     // The first Study woke the Atelier's circle.
                     save.tutorial = Tutorial.RUNES; changed()
                     say("tutorial_sense")
-                } else if (save.tutorial == Tutorial.STUDY2) {
-                    // The second one grew the ley line: show it reaching Mouhtsue, then the tutorial ends.
-                    // The line already grew during the Study (map top right): here it shows as reached. Past day one the
-                    // Study gives a third as much, so top it up now (finishTutorial does the same a moment later):
-                    // the map must show what its caption says.
-                    if (save.points < Tutorial.ARRIVAL.reachAt) save.points = Tutorial.ARRIVAL.reachAt
-                    panel = "mapIntro:${save.points}"
                 } else {
                     shownLevel = save.level
                     hush(800L)  // a breath before the next thing (a lesson, the awake circle's chip)
@@ -2037,7 +1937,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                     .padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column {
                         Text("A little walk: ${"%,d".format(q.walkSteps)} steps", color = Kit.Cream, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp)
-                        Text(rich(if (World.leyMatters(save)) "**+${"%,d".format(q.points)} Ley energy** · +${q.xp} XP" else "**+${q.xp} XP**", Kit.Cream), fontSize = 15.sp)
+                        Text(rich("**+${q.xp} XP**", Kit.Cream), fontSize = 15.sp)
                     }
                     Spacer(Modifier.width(8.dp))
                     q.finds.entries.take(5).forEachIndexed { i, (id, n) ->
@@ -2118,6 +2018,12 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             val sky = remember(q.id) { Quests.sky(ctx, save, q) }
             if (sky != null) StarCircle(sky, onClose = { questOn = null }, onSolved = { questOn = null; finishQuest(q) })
             else LaunchedEffect(q.id) { questOn = null; finishQuest(q) }
+        }
+        // The town's last constellation (Connection.kt): closing it keeps the bar full, and the chip opens it again.
+        linkOn?.let { town ->
+            val sky = remember(town.id) { Connection.sky(ctx, save, town) }
+            if (sky != null) StarCircle(sky, onClose = { linkOn = null }, onSolved = { linkDone(town) })
+            else LaunchedEffect(town.id) { linkDone(town) }
         }
         // A bonus sky: never required, closing it costs nothing. Tonight's sky can be tried again until it is drawn.
         bonusSky?.let { sky ->

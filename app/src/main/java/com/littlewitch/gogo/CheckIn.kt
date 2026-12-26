@@ -372,12 +372,10 @@ fun RewardScreen(recap: Recap, save: Save, onSky: ((Sky) -> Unit)? = null, onDon
     val ctx = androidx.compose.ui.platform.LocalContext.current
     // C4 (review 2026-12-24): a tiny sky Gogo saw on the way, once a day, never required.
     val road = remember { if (onSky != null) StarBonus.road(ctx, save) else null }
-    val next = World.next(save.points)
     val view = LocalView.current
-    // The result plays out in beats (anticipation, then payoff): the window lands, the Ley energy counts up while
-    // its bar fills from where it was, then the XP bar, then the finds pop in with a chime. Continue works at any time.
+    // The result plays out in beats (anticipation, then payoff): the window lands, the XP bar fills from where it was, then
+    // the finds pop in with a chime. Continue works at any time. Walks and Study fill no other bar since 2026-12-26 (Connection.kt).
     val appear = remember { Animatable(0f) }
-    val ley = remember { Animatable(0f) }       // 0 -> 1: the count-up and the Ley bar
     val xpA = remember { Animatable(0f) }       // 0 -> 1 (-> 2 with a level-up: full, then the new level's bar)
     var finds by remember { mutableStateOf(false) }
     var levelBurst by remember { mutableStateOf(false) }
@@ -387,12 +385,6 @@ fun RewardScreen(recap: Recap, save: Save, onSky: ((Sky) -> Unit)? = null, onDon
         Sfx.play(R.raw.sfx_page1, 0.4f)
         appear.animateTo(1f, spring(dampingRatio = 0.7f, stiffness = 520f))
         if (!tutorial) {
-            // Soft ticks while the number climbs (a counter you can hear feels like it is being earned).
-            // No Ley energy to count (World.leyMatters): no second of ticking over nothing (review 2026-12-25).
-            if (World.leyMatters(save)) {
-                launch { repeat(8) { i -> delay(110); if (ley.value < 1f) { Sfx.play(R.raw.sfx_click, 0.22f); if (i % 2 == 0) Haptic.tick(view) } } }
-                ley.animateTo(1f, tween(950, easing = FastOutSlowInEasing))
-            } else ley.snapTo(1f)
             if (save.p.getBoolean("lvHelp", false)) {
                 xpA.animateTo(1f, tween(650, easing = FastOutSlowInEasing))
                 if (levelUp) {
@@ -411,7 +403,7 @@ fun RewardScreen(recap: Recap, save: Save, onSky: ((Sky) -> Unit)? = null, onDon
         ScrollWindow(Modifier.padding(12.dp).widthIn(max = 600.dp).fillMaxWidth().heightIn(max = maxHeight - 24.dp).graphicsLayer {
             val k = 0.86f + 0.14f * appear.value; scaleX = k; scaleY = k; alpha = appear.value.coerceIn(0f, 1f) }, padV = 18.dp, wrap = true) {
             // The tutorial's Studies (Raphael, 2026-12-16: "We barely know what studying is"): only what she studied
-            // and what she found. Ley energy, the ley line and XP are each taught in their own lesson, later.
+            // and what she found. XP is taught in its own lesson, later.
             if (tutorial) {
                 ScrollBody(horizontalAlignment = Alignment.CenterHorizontally) {
                     val time = if (recap.studyMin > 0) "${recap.studyMin} minute" + (if (recap.studyMin > 1) "s" else "") else "${recap.studySec} seconds"
@@ -436,35 +428,10 @@ fun RewardScreen(recap: Recap, save: Save, onSky: ((Sky) -> Unit)? = null, onDon
                     // Under a minute (the tutorial's 15 s, a circle filled in 40 s): seconds, not an empty "→ +37".
                     else if (recap.studySec > 0) add("${recap.studySec} s of Study")
                 }.joinToString(" · ")
-                val shownPts = (recap.points * ley.value).roundToLong()
-                // One fact per line: what she did and what it gave, then the bonuses on a small line of their own.
-                // Review 2026-12-25: Ley energy opens nothing once Kamon is restored (World.leyMatters), so the line says what
-                // she did and the finds below are the news; the day-one ×3 only ever multiplied Ley energy.
-                val leyOn = World.leyMatters(save)
-                Body(if (leyOn) "$how → **+${"%,d".format(shownPts)} Ley energy**" else how, center = true, size = 17)
-                val bonuses = listOfNotNull(if (recap.dayOne && leyOn) "×3 on your first day!" else null, if (recap.boosted) "+${Game.SNACK_FINDS} finds from a snack" else null)
-                if (bonuses.isNotEmpty()) Text(bonuses.joinToString(" · "), color = Parch.Ink.copy(alpha = 0.7f), fontSize = tsp(14),
+                // One fact per line: what she did, then a snack's bonus on a small line of its own.
+                Body(how, center = true, size = 17)
+                if (recap.boosted) Text("+${Game.SNACK_FINDS} finds from a snack", color = Parch.Ink.copy(alpha = 0.7f), fontSize = tsp(14),
                     lineHeight = tsp(17), textAlign = TextAlign.Center)
-                Spacer(Modifier.height(6.dp))
-                // A town reached by this very check-in is the news (the tutorial's second Study reaches Mouhtsue):
-                // the bar must not jump to the next town as if nothing happened (review 2026-12-16).
-                val before = save.points - recap.points
-                val reachedNow = World.reached(save.points).filter { it !in World.reached(before) }
-                val fromFrac = World.leyFrac(before)
-                if (reachedNow.isNotEmpty()) {
-                    Body("We can follow the Ley Line to **${reachedNow.last().name}** now!", center = true, size = 15)
-                    Box(contentAlignment = Alignment.Center) {
-                        GoldBar(fromFrac + (1f - fromFrac) * ley.value, BarColor.TEAL, Modifier.width(300.dp), height = 12.dp)
-                        // Drawn over the bar without taking room (a sized burst left a big empty gap, Raphael 2026-12-16).
-                        if (ley.value >= 1f) SparkBurst(Modifier.overlay(300.dp, 80.dp), count = 12)
-                    }
-                } else if (next != null) {
-                    Body("Your **Ley energy** brings us closer to **${next.name}**", center = true, size = 15)
-                    val to = World.leyFrac(save.points)
-                    GoldBar(fromFrac + (to - fromFrac).coerceAtLeast(0f) * ley.value, BarColor.TEAL, Modifier.width(300.dp), height = 12.dp)
-                } else if (World.townsWaiting(save)) Body("**New towns are open!** Fix their circles to reach more towns.", center = true, size = 15)
-                // Was "the wall of red crystal": nothing in the story says so (review 2026-12-25). Plain words instead.
-                else Body("Every open town is restored. More towns are coming soon!", center = true, size = 15)
                 val lv = save.level
                 // XP and Witchcraft levels are taught at the first level-up (lvHelp): not shown before that lesson.
                 val xpTaught = save.p.getBoolean("lvHelp", false)

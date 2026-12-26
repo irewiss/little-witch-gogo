@@ -14,7 +14,8 @@ class Save(ctx: Context) {
     val firstDay: String get() = p.getString("firstDay", null) ?: dayKey().also { p.edit().putString("firstDay", it).apply() }
     fun isDayOne(day: String = dayKey()) = day == firstDay
 
-    /** Ley line points, all time. */
+    /** Ley energy from before the connection bar (Connection.kt). Nothing adds to it any more: it only says which towns an
+     *  old save had already reached (Connection.sync). */
     var points: Long
         get() = p.getLong("points", 0)
         set(v) = p.edit().putLong("points", v).apply()
@@ -50,7 +51,7 @@ class Save(ctx: Context) {
         get() = p.getString("listSeen", "") ?: ""
         set(v) = p.edit().putString("listSeen", v).apply()
     fun listSig(goals: List<Goals.Goal>) =
-        goals.joinToString(",") { "${it.kind}:${it.target}" } + "|" + (p.getStringSet("scenesOpen", null)?.size ?: 1) + "|" + points.let { World.reached(it).size }
+        goals.joinToString(",") { "${it.kind}:${it.target}" } + "|" + (p.getStringSet("scenesOpen", null)?.size ?: 1) + "|" + World.open(this).size
 
     /** The crystals of this Scene are on its circle: its next Scene is open. */
     fun circleDone(id: String) = p.getBoolean("circle_$id", false)
@@ -78,9 +79,6 @@ class Save(ctx: Context) {
     /** Scenes whose crystals Gogo has already announced. */
     fun sensedSeen(id: String) = p.getBoolean("sensed_$id", false)
     fun setSensedSeen(id: String) = p.edit().putBoolean("sensed_$id", true).apply()
-    /** Locations whose arrival was announced. */
-    fun arrived(id: Int) = id == World.HOME.id || p.getBoolean("arrived_$id", false)
-    fun setArrived(id: Int) = p.edit().putBoolean("arrived_$id", true).apply()
 
     // ---- Materials, furniture, stickers.
     fun count(id: String) = p.getInt("mat_$id", 0)
@@ -254,5 +252,6 @@ class Save(ctx: Context) {
     }
 
     /** Start over: this save only. */
-    fun wipe() = p.edit().clear().apply()
+    /** Start over. The new game never has walks to move over to the connection bar (Connection.sync). */
+    fun wipe() = p.edit().clear().putBoolean("linkMig", true).apply()
 }

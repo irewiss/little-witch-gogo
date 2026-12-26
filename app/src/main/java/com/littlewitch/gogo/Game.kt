@@ -11,8 +11,6 @@ data class Recap(
     val unbroken: Boolean,
     /** The Study session ran to its end (not stopped early). */
     val studyFull: Boolean,
-    val points: Long,
-    val dayOne: Boolean,
     val boosted: Boolean,
     val finds: Map<String, Int>,
     val milestones: List<Long>,
@@ -20,7 +18,6 @@ data class Recap(
     val made: Recipe?,
     val levelBefore: Int,
     val levelAfter: Int,
-    val newLocations: List<Loc>,
     val sensed: List<SceneDef>,
     /** The Location whose Trail the walk recap shows. */
     val trailLoc: Int,
@@ -104,6 +101,7 @@ object Game {
         }
         World.open(save).firstOrNull { l -> l.id != home.id && !World.restored(save, l) && l.scenes.any { save.circleDone(it.place.id) } }
             ?.let { return Dialogue.block(ctx, "welcome_where_town", mapOf("town" to it.name)) }
+        World.open(save).firstOrNull { Connection.ready(save, it) }?.let { return Dialogue.block(ctx, "welcome_where_link", mapOf("town" to it.spoken)) }
         return if (World.townsWaiting(save)) Dialogue.block(ctx, "welcome_where_pick") else emptyList()
     }
 
@@ -139,9 +137,9 @@ object Game {
         if (!studyDone && steps == 0L) return null
         val stepsDayOne = if (steps > 0) Steps.pendingDayOne(ctx) else 0L
         val levelBefore = save.level
-        val reachedBefore = World.reached(save.points)
 
-        // Points: steps 1 each, Study 50 a minute (100 with the accessibility option); day one x3; a snack +20%.
+        // Ley energy: it only ever charges a sleeping circle now, and no save has one (Save.needsCharge). It opens no town
+        // since the connection bar (Connection.kt, 2026-12-26).
         val studyMin = if (studyDone) study.minutesDone else 0
         val studyRate = if (save.studyEqual) World.POINTS_PER_STUDY_MIN_EQUAL else World.POINTS_PER_STUDY_MIN
         val dayOne = save.isDayOne()
@@ -152,8 +150,6 @@ object Game {
         val boosted = save.boost && base > 0
         val points = if (boosted) base * (100 + World.BOOST_PCT) / 100 else base
         if (boosted) save.boost = false
-        save.points = save.points + points
-        // The same energy wakes a sleeping magic circle (Scene unlock, 2026-12-15).
         if (!tutorial && points > 0) {
             val walkBase = steps + stepsDayOne * (World.DAY_ONE_MULT - 1)
             val ws = if (steps > 0 && base > 0) points * walkBase / base else 0L  // the walk's share
@@ -224,8 +220,6 @@ object Game {
         if (steps > 0) { Steps.take(ctx); Steps.markPaid(ctx) }
         if (studyDone) Study.clear(ctx)
 
-        val newLocs = World.reached(save.points).filter { it !in reachedBefore }
-        newLocs.forEach { l -> save.openScene(l.scenes.first().place.id) }
         val sensed = sensable(save).filter { !save.sensedSeen(it.place.id) }
         // Pouic follows Gogo home from her first Walk, and comes along on every Walk after that.
         // Pouic joins on the first Walk; a player who can't walk meets her at the first Study after the walking lesson.
@@ -269,7 +263,6 @@ object Game {
         if (levelAfter > levelBefore) beats += Dialogue.block(ctx, "levelup", tokens)
         critter?.let { beats += Dialogue.block(ctx, "critter_joins", tokens + ("critter" to it.name)) }
         if (!tutorial) {
-            newLocs.forEach { l -> beats += Dialogue.block(ctx, "arrive", tokens + ("location" to l.name)); save.setArrived(l.id) }
             // No "The magic circle in X just woke up!" any more (review 2026-12-25): places open by cleaning and by drawing
             // constellations, and each opening is announced when it happens. The first Study after Kamon read that line
             // once for every new town (the Grove, the Caravan, the temple...), about circles that had not woken at all.
@@ -282,13 +275,13 @@ object Game {
             if (studyMin > 0) append("Study: $studyMin min")
             else if (studyDone) append("Study: ${studyMs / 1_000L} s")
         }
-        save.addLog(title, (if (World.leyMatters(save)) "+${"%,d".format(points)} Ley energy · " else "+$xp XP · ") + "found ${findsText(finds)}" + (made?.let { " · made ${aOrAn(it.name)}" } ?: ""))
+        save.addLog(title, "+$xp XP · found ${findsText(finds)}" + (made?.let { " · made ${aOrAn(it.name)}" } ?: ""))
 
         val allMs = ms + missed
         val quick = !tutorial && !welcomeBack && steps in WALK_MIN until QUICK_MAX && !studyDone && levelAfter == levelBefore &&
-            newLocs.isEmpty() && sensed.isEmpty() && made == null && !pouicNew && sticker == null && allMs.isEmpty() && critter == null && gifts.isEmpty()
-        return Recap(steps, studyMin, studyDone && study.unbroken, studyDone && study.elapsedMs >= study.totalMs, points, dayOne, boosted,
-            finds, allMs, sticker, made, levelBefore, levelAfter, if (tutorial) emptyList() else newLocs, if (tutorial) emptyList() else sensed,
+            sensed.isEmpty() && made == null && !pouicNew && sticker == null && allMs.isEmpty() && critter == null && gifts.isEmpty()
+        return Recap(steps, studyMin, studyDone && study.unbroken, studyDone && study.elapsedMs >= study.totalMs, boosted,
+            finds, allMs, sticker, made, levelBefore, levelAfter, if (tutorial) emptyList() else sensed,
             target.id, beats, pouic = steps > 0 && save.pouic, xp = xp, critter = critter, gifts = gifts, quick = quick,
             studySec = (studyMs / 1_000L).toInt())
     }
@@ -424,38 +417,6 @@ object Game {
         finds.forEach { (k, v) -> save.add(k, v) }
         save.addLog("${place.name} is clean", "Found under the $word: ${findsText(finds)}")
         return finds
-    }
-
-    /**
-     * A place's circle is done: when it was the last place of its town, ley lines open to every town joined to it by a
-     * road (2026-12-24: each town's constellations open the next ley lines, so the player picks among 2 or 3 towns).
-     * Returns the towns that just opened.
-     */
-    fun townRestored(save: Save, place: String): List<Loc> {
-        val loc = World.locations.firstOrNull { l -> l.scenes.any { it.place.id == place } } ?: return emptyList()
-        if (!World.restored(save, loc)) return emptyList()
-        return openAround(save, loc)
-    }
-
-    /** Opens the first place of every town joined to [loc] by a road. Returns the towns that just opened. */
-    private fun openAround(save: Save, loc: Loc): List<Loc> {
-        val open = World.open(save)
-        val opened = World.neighbours(loc).filter { it !in open }
-        opened.forEach { n ->
-            save.openScene(n.scenes.first().place.id)
-            // The first four keep their walking thresholds in step, so the old walking line never points at an open town.
-            if (n.reachAt != World.FAR && save.points < n.reachAt) save.points = n.reachAt
-        }
-        return opened
-    }
-
-    /**
-     * Saves from before the open map (2026-12-24), or a town restored while the game closed: every restored town has
-     * the towns around it open. The map plays their lines the next time it opens.
-     */
-    fun syncTowns(save: Save) {
-        if (save.tutorial < Tutorial.DONE) return
-        World.locations.filter { World.restored(save, it) }.forEach { openAround(save, it) }
     }
 
     // ---- Decoration spots.

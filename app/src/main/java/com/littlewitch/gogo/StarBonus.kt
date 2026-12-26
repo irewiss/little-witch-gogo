@@ -84,18 +84,23 @@ object StarBonus {
         return "✓ **+$ROAD_XP XP**"
     }
 
-    /** A side or main sky of [stars] stars that teaches nothing new, picked by the day (and [salt]). */
-    private fun pick(ctx: Context, save: Save, stars: IntRange, salt: Long): Sky? {
-        val book = Skies.book(ctx)
+    /** Every side or main sky of [stars] stars that teaches nothing new, in a fixed order (also a town's last constellation, Connection). */
+    fun pool(ctx: Context, save: Save, stars: IntRange): List<SkyBook.Entry> {
         val known = Skies.seen(save) + SkyPlan.BASICS
         val codesKnown = known.map { it.code }.toSet()
-        val pool = book.entries().filter { e ->
+        return Skies.book(ctx).entries().filter { e ->
             if (e.kind != SkyKind.SIDE && e.kind != SkyKind.MAIN) return@filter false
             val f = e.line.split('|')
             val n = f.getOrNull(6)?.trim()?.split(' ')?.count { it.isNotEmpty() } ?: 0
             val mechs = f.getOrNull(5)?.split(',')?.filter { it.isNotEmpty() } ?: emptyList()
             n in stars && f.getOrNull(4) == "-" && mechs.all { it in codesKnown }
         }.sortedBy { it.id }
+    }
+
+    /** One of them, picked by the day (and [salt]). */
+    private fun pick(ctx: Context, save: Save, stars: IntRange, salt: Long): Sky? {
+        val book = Skies.book(ctx)
+        val pool = pool(ctx, save, stars)
         if (pool.isEmpty()) return null
         val day = java.time.LocalDate.now().toEpochDay()
         return book.build(pool[((day * salt) % pool.size).toInt().let { if (it < 0) it + pool.size else it }])

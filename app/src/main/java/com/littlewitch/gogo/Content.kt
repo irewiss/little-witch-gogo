@@ -137,46 +137,45 @@ object Stickers {
  */
 data class SceneDef(val place: Place, val senseAt: Long, val opens: String?)
 
-/** A Location on the map: reached when the points reach [reachAt]. Its first Scene opens on arrival. */
-data class Loc(val id: Int, val reachAt: Long, val scenes: List<SceneDef>, val materials: List<String>) {
+/** A Location on the map. Its first Scene opens when a town beside it is connected (Connection.kt). */
+data class Loc(val id: Int, val scenes: List<SceneDef>, val materials: List<String>) {
     val name: String get() = Atlas.name(id)
+    /** What Gogo calls it when she talks: her village is Kamon (its nickname on the map is Kamouhnarimon). */
+    val spoken: String get() = if (id == SkyPlan.HOME) "Kamon" else name
     val pos: Pt get() = Atlas.pos(id)
 }
 
 object World {
-    /** Points: 1 per step, 50 per Study minute (100 with "Study pays the same as walking"). */
+    /** Ley energy, from before the bar (Connection.kt): it charged a sleeping circle. Kept with that code, which no save uses. */
     const val POINTS_PER_STEP = 1L
     const val POINTS_PER_STUDY_MIN = 50L
     const val POINTS_PER_STUDY_MIN_EQUAL = 100L
-    /** Day 1 counts triple ("beginner's luck"). */
     const val DAY_ONE_MULT = 3L
     /** A snack or potion: the next session gives 20% more (Raphael). */
     const val BOOST_PCT = 20
 
-    val HOME = Loc(9, 0, listOf(
+    val HOME = Loc(9, listOf(
         SceneDef(Places.ATELIER, 0, "cave"),
         SceneDef(Places.CAVE, 300, "observatory"),
         SceneDef(Places.OBSERVATORY, 900, "tea_garden"),
         SceneDef(Places.TEA_GARDEN, 2_000, null),
     ), listOf("twig", "leaf", "pebble", "moonmint", "wick"))
-    val MOUHTSUE = Loc(8, 150, listOf(
+    val MOUHTSUE = Loc(8, listOf(
         SceneDef(Places.GROVE, 1_200, "red_ruins"),
         SceneDef(Places.RED_RUINS, 2_600, "temple"),
         SceneDef(Places.TEMPLE, 3_600, "grand_library"),
         SceneDef(Places.GRAND_LIBRARY, 5_000, null),
     ), listOf("twig", "moss", "acorn", "feather", "leaf", "moonmint"))
-    val FUKUYAMOUH = Loc(11, 4_150, listOf(
+    val FUKUYAMOUH = Loc(11, listOf(
         SceneDef(Places.CARAVAN, 6_000, "seaside"),
         SceneDef(Places.SEASIDE, 9_000, "sky"),
         SceneDef(Places.SKY, 12_000, "galaxy"),
         SceneDef(Places.GALAXY_DOME, 15_000, null),
     ), listOf("shell", "sea_glass", "feather", "pebble", "star_anise"))
-    val HIMOUHJI = Loc(14, 16_150, listOf(
+    val HIMOUHJI = Loc(14, listOf(
         SceneDef(Places.UNNAMED_TEMPLE, 22_000, null),
     ), listOf("cloud_wool", "shard", "star_anise", "pebble"))
 
-    /** Towns that only a restored neighbour opens (never the old walking line). */
-    const val FAR = Long.MAX_VALUE
     private val FAR_MATS = mapOf(
         SkyPlan.Region.FOREST to listOf("twig", "moss", "acorn", "leaf", "feather"),
         SkyPlan.Region.BLOSSOM to listOf("leaf", "feather", "moonmint", "star_anise"),
@@ -185,10 +184,10 @@ object World {
     )
     /** The twenty towns past the first four (2026-12-24): one place each, its circle drawn with its constellation. */
     val FAR_TOWNS: List<Loc> = Places.TOWN_PLACES.entries.sortedBy { it.key }.map { (id, place) ->
-        Loc(id, FAR, listOf(SceneDef(place, 0, null)), FAR_MATS[SkyPlan.town(id)?.region] ?: listOf("twig", "leaf", "pebble"))
+        Loc(id, listOf(SceneDef(place, 0, null)), FAR_MATS[SkyPlan.town(id)?.region] ?: listOf("twig", "leaf", "pebble"))
     }
 
-    /** The first four in story order (the old walking line grows toward the next of them), then the far towns. */
+    /** The first four in story order, then the far towns. */
     val locations = listOf(HOME, MOUHTSUE, FUKUYAMOUH, HIMOUHJI) + FAR_TOWNS
     fun loc(id: Int) = locations.firstOrNull { it.id == id }
     fun locOf(place: Place) = locations.firstOrNull { l -> l.scenes.any { it.place.id == place.id } }
@@ -209,38 +208,14 @@ object World {
     /** That need in Ley energy (the Study rate without the accessibility option). */
     fun charge(id: String): Long = chargeMin(id) * POINTS_PER_STUDY_MIN
 
-    /** Locations reached by the old walking line with [points] (the far towns never are). */
-    fun reached(points: Long) = locations.filter { points >= it.reachAt }
-    /** The next Location the walking line grows toward, or null once the first four are reached. */
-    fun next(points: Long) = locations.firstOrNull { it.reachAt != FAR && points < it.reachAt }
-
-    /**
-     * Every town Gogo can go to now (2026-12-24): home, the towns the walking line reached, and every town a restored
-     * neighbour opened (its first place is open). Walking stays a bonus; restoring towns opens the map.
-     */
-    fun open(save: Save): List<Loc> =
-        locations.filter { it.id == HOME.id || save.points >= it.reachAt || save.sceneOpen(it.scenes.first().place.id) }
-    /** Every circle of the town is awake. */
+    /** Every town Gogo can go to now: home, and every town whose first place a connected neighbour opened (Connection.link). */
+    fun open(save: Save): List<Loc> = locations.filter { it.id == HOME.id || save.sceneOpen(it.scenes.first().place.id) }
+    /** Every circle of the town works. */
     fun restored(save: Save, loc: Loc) = loc.scenes.all { save.circleDone(it.place.id) }
-    /** An open town still has circles to wake: its constellations will open more ley lines, so the map is not at its end. */
+    /** An open town still has circles to fix, so the map is not at its end. */
     fun townsWaiting(save: Save) = open(save).any { !restored(save, it) }
     /** Towns joined to [loc] by a road (Atlas.ROADS). */
     fun neighbours(loc: Loc): List<Loc> = locations.filter { n -> Atlas.ROADS.any { (a, b) -> (a == loc.id && b == n.id) || (b == loc.id && a == n.id) } }
-
-    /**
-     * Whether Ley energy can still do anything (whole-game review 2026-12-25). It only grows the old walking line toward
-     * the first four towns; since 2026-12-24 restoring Kamon opens all three of them, so for a new save there is never a
-     * town left on that line. Before Kamon is restored nothing fills it either (Study and Walk are closed). Where this is
-     * false, the screens show finds and XP and leave the Ley energy number out (it still adds up in the save).
-     */
-    fun leyMatters(save: Save) = (save.studyOpen || save.walkOpen) && next(save.points) != null
-
-    /** How far along the current ley line, 0..1. */
-    fun leyFrac(points: Long): Float {
-        val nx = next(points) ?: return 1f
-        val prev = locations.lastOrNull { it.reachAt <= points }?.reachAt ?: 0L
-        return ((points - prev).toFloat() / (nx.reachAt - prev)).coerceIn(0f, 1f)
-    }
 
     /** Witchcraft level from XP: level n needs 50 x n x (n-1) (L2 100, L3 300, L5 1,000, L10 4,500, L20 19,000).
      *  XP comes from doing different things, not from steps or minutes (loop fix 6): see [Xp]. */
@@ -263,8 +238,8 @@ object World {
 }
 
 /**
- * Witchcraft XP (loop fix 6, Raphael 2026-12-15): Ley energy comes only from steps and Study and grows the ley line;
- * XP comes from doing different things, so the two bars mean two different things. Pacing aim: level 5-6 on day one,
+ * Witchcraft XP (loop fix 6, Raphael 2026-12-15): it comes from doing different things. The other bar, the connection to
+ * the next towns, only fills with a town's circles (Connection.kt). Pacing aim: level 5-6 on day one,
  * level 10 around day 3, level 20 around day 14.
  */
 object Xp {
@@ -274,6 +249,8 @@ object Xp {
     const val STUDY = 50L
     const val FIRST_OF_DAY = 100L
     const val CIRCLE = 100L
+    /** A town's last constellation: its roads light up (Connection.kt). */
+    const val LINK = 150L
     /** A place cleaned by hand (its cover wiped, its red crystal pulled out). */
     const val CLEAN = 40L
     const val CRAFT_FURNITURE = 50L

@@ -72,6 +72,8 @@ object Dev {
         /** The same as Towns, but the Glowing Cave, the Observatory and the Tea Garden still to clean: to try Gogo's beam (GogoBeam.kt),
          *  and the Tea Garden's find quest. */
         data object Beam : Jump()
+        /** Kamon with one circle left to draw: to try the last constellation and the map lighting the roads (Connection.kt). */
+        data object LastLink : Jump()
         data object Title : Jump()
     }
 
@@ -166,6 +168,7 @@ private fun DevPanel(onClose: () -> Unit, onJump: (Dev.Jump) -> Unit) {
                     DevItem("Atelier (skip the story)") { onJump(Dev.Jump.Atelier) },
                     DevItem("Ash scene") { onJump(Dev.Jump.Ash) },
                     DevItem("Title screen") { onJump(Dev.Jump.Title) },
+                    DevItem("Kamon: one circle left, then the last constellation") { onJump(Dev.Jump.LastLink) },
                     DevItem("Kamon + Mouhtsue restored (new towns)") { onJump(Dev.Jump.Towns) },
                     DevItem("Same, with every town open on the map") { onJump(Dev.Jump.AllTowns) },
                     DevItem("Gogo's beam: Kamon's 3 places to clean again") { onJump(Dev.Jump.Beam) },
