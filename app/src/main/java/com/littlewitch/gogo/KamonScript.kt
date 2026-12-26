@@ -433,14 +433,15 @@ object KamonScript {
         PStep.Wait(900),
         g("All I know is that my eye has been weird ever since."),
         PStep.Choice("green_eye", listOf("Weird? Green looks good on you.", "Weird? I think it looks nice.")),
-        // She laughs and wipes the tear away: the picture shows it, so nobody says it.
+        // RAPHAEL (2026-12-27): her laugh is soft and discreet, so there is no picture of her laughing. The camera is already back on the two
+        // crystals, she is outside the picture, and his narration says what nobody sees.
         PStep.Loop("glow", null, fadeMs = 1400),
-        PStep.Bg("close_28", fadeMs = 500, dim = 0.3f),
-        PStep.Sfx(R.raw.kds_cloth, 0.35f),
-        g("Haha! Thanks..."),
-        // Back to the two crystals; then the camera opens until she is in the picture, in front of them.
         PStep.Bg("kamon_05", fadeMs = 1400, cam = Cam(0.66f, 0.46f, 1.5f), fx = setOf(Fx.DUST)),
-        PStep.Wait(1600),
+        PStep.Wait(500),
+        PStep.Say("Gogo", "Haha! Thanks...", quiet = true),
+        PStep.Sfx(R.raw.kds_cloth, 0.3f),
+        n("She quickly wipes her eyes."),
+        PStep.Wait(1200),
         g("They're still in there somewhere. I know I can save them."),
         PStep.Look(Cam(0.5f, 0.5f, 1f), 6000),
         PStep.Wait(1800),
