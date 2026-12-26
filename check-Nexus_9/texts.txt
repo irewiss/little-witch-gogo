@@ -1,56 +1,84 @@
 SCREEN 2048x1536
 Physical density: 320
-SYSTEM WINDOW: text="Pixel Launcher isn't responding"
-SYSTEM WINDOW: text="Pixel Launcher isn't responding"
 TAPTEXT 'DEV' at 506 34
-SYSTEM WINDOW: text="Pixel Launcher isn't responding"
-SYSTEM WINDOW: text="Pixel Launcher isn't responding"
-SYSTEM WINDOW: text="Pixel Launcher isn't responding"
-SYSTEM WINDOW: text="Pixel Launcher isn't responding"
-SYSTEM WINDOW: text="Process system isn't responding"
-SYSTEM WINDOW: text="Pixel Launcher isn't responding"
-SYSTEM WINDOW: text="Pixel Launcher isn't responding"
-SYSTEM WINDOW: text="Process system isn't responding"
-SYSTEM WINDOW: text="Pixel Launcher isn't responding"
-SYSTEM WINDOW: text="Process system isn't responding"
-SYSTEM WINDOW: text="Process system isn't responding"
-SYSTEM WINDOW: text="Pixel Launcher isn't responding"
-SYSTEM WINDOW: text="Process system isn't responding"
-SYSTEM WINDOW: text="Process system isn't responding"
-SYSTEM WINDOW: text="Pixel Launcher isn't responding"
-SYSTEM WINDOW: text="Process system isn't responding"
-SYSTEM WINDOW: text="Process system isn't responding"
-SYSTEM WINDOW: text="Pixel Launcher isn't responding"
-SYSTEM WINDOW: text="Pixel Launcher isn't responding"
-SYSTEM WINDOW: text="Process system isn't responding"
-SYSTEM WINDOW: text="Pixel Launcher isn't responding"
-SYSTEM WINDOW: text="Process system isn't responding"
-SYSTEM WINDOW: text="Process system isn't responding"
-SYSTEM WINDOW: text="Pixel Launcher isn't responding"
-SYSTEM WINDOW: text="Process system isn't responding"
-SYSTEM WINDOW: text="Process system isn't responding"
-SYSTEM WINDOW: text="Pixel Launcher isn't responding"
-SYSTEM WINDOW: text="Process system isn't responding"
-SYSTEM WINDOW: text="Process system isn't responding"
-SYSTEM WINDOW: text="Pixel Launcher isn't responding"
-SYSTEM WINDOW: text="Pixel Launcher isn't responding"
-SYSTEM WINDOW: text="Pixel Launcher isn't responding"
-SYSTEM WINDOW: text="Pixel Launcher isn't responding"
-NOT FOUND 'Baku's letter'
-SYSTEM WINDOW: text="Pixel Launcher isn't responding"
+== devlist
+‹ @22,768
+› @2026,768
+DEV @506,31
+Developer menu @174,60
+A story part plays to its end, then the ash scene, then the game goes on as usual. @1084,60
+Close @1879,60
+Game @71,140
+Atelier (skip the story) @195,213
+Ash scene @780,213
+Title screen @1458,213
+Kamon: one circle left, then the last constellation @357,305
+Kamon + Mouhtsue restored (new towns) @977,305
+Same, with every town open on the map @1636,305
+Gogo's beam: Kamon's 3 places to clean again @330,397
+Lock the magic chest again @885,397
+Small towns: the small circles beside the big one (one is buried, the other has red crystals all around) @697,477
+Himouhji (temple, one circle) @237,550
+Hamouhmouhtsu (forest) @878,550
+Kumouhmoto (blossom) @1539,550
+Mounhdai (coast) @162,642
+Mouhgata (snow) @827,642
+3D tests (web pages, each with its own save) @320,722
+Creature pen, 3D test @185,795
+Star puzzles: the first puzzle of each rule (nothing is saved) @420,875
+Stone sound while drawing a line: ON (tap to change) @357,948
+0. Turning the sky (the game's first circle) @975,948
+Tour of skies (for checks) @1543,948
+Watch it solve itself (The Northern Crown) @322,1040
+1. Red crystal @800,1040
+2. Planet @1438,1040
+3. Alignment @134,1132
+4. Colours @783,1132
+5. Burst star @1460,1132
+6. Twins @105,1224
+7. Comet @775,1224
+8. Nebula @1444,1224
+9. Emerald @119,1316
+10. Blinking @792,1316
+11. White stars @1474,1316
+12. Double ring @146,1408
+13. Two sources @814,1408
+14. Gift star @1458,1408
+15. Greek order @147,1498
+Chest lock (The Northern Crown) @932,1498
+A hard sky @1452,1498
+FOUND 'Baku's letter' at 142 863 after 6
 == l1
-SYSTEM WINDOW: text="Pixel Launcher isn't responding"
+‹ [12,693][52,843] 
+› [1997,693][2036,843] 
+[scrollable] [178,282][1012,1359]
+My little ladybug, / I know I don't say it nearly enough,  [178,282][1012,1359] 
+→ Swipe up to read the letter. [1493,1351][1984,1402] 
+DEV [482,19][531,49] 
 == l2
-SYSTEM WINDOW: text="Pixel Launcher isn't responding"
-SYSTEM WINDOW: text="Pixel Launcher isn't responding"
-SYSTEM WINDOW: text="Pixel Launcher isn't responding"
+‹ [12,693][52,843] 
+› [1997,693][2036,843] 
+[scrollable] [178,282][1012,1359]
+My little ladybug, / I know I don't say it nearly enough,  [178,282][1012,1236] 
+Love, Dad. [777,1264][1012,1347] 
+→ Tap to continue [1681,1351][1984,1402] 
+DEV [482,19][531,49] 
 == l3
 ‹ [12,693][52,843] 
 › [1997,693][2036,843] 
-SYSTEM WINDOW: text="Pixel Launcher isn't responding"
+[scrollable] [178,282][1012,1359]
+My little ladybug, / I know I don't say it nearly enough,  [178,282][1012,1236] 
+Love, Dad. [777,1264][1012,1347] 
+→ Tap to continue [1681,1351][1984,1402] 
+DEV [482,19][531,49] 
 == l4
 ‹ [12,693][52,843] 
-SYSTEM WINDOW: text="Pixel Launcher isn't responding"
-SYSTEM WINDOW: text="Pixel Launcher isn't responding"
+› [1997,693][2036,843] 
+She looks at the oven and breathes in deep. [580,1300][1321,1354] 
+DEV [482,19][531,49] 
 == l5
+‹ [12,693][52,843] 
+› [1997,693][2036,843] 
+She looks at the oven and breathes in deep. [580,1300][1321,1354] 
+DEV [482,19][531,49] 
 alive at end
