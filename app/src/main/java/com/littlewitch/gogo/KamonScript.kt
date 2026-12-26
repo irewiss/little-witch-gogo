@@ -151,7 +151,7 @@ object KamonScript {
         PStep.If("worst", 1, g("Yes! Nearly always. I've only landed in a pond once. Haha...", "gogo_23")),
         g("I can make it down there if we go slowly.", "gogo_13"),
         // RAPHAEL.
-        g("Stay close to me, okay? And if you see me even just doze off for half a second...", "gogo_30"),
+        g("Stay close to me, okay? And if you see me doze off, even for half a second...", "gogo_30"),
         PStep.Choice("letter_again", listOf(LETTER_AGAIN)),
         g("...Just don't let me hit my head on the stairs.", "gogo_13"),
         PStep.Touch("Tap Gogo to go with her", gogo = true),
@@ -309,7 +309,7 @@ object KamonScript {
         // The second time (Raphael: "I LOVE IT"). The camera leaves her painting for the empty road, so there is never two of her.
         PStep.Look(Cam(0.24f, 0.4f, 2f), 2600),
         PStep.Wait(2300),
-        PStep.Say("Gogo", "I used to pretend I was asleep, so my dad would carry me home...", Doze.HEAVY),
+        PStep.Say("Gogo", "I used to pretend I was asleep, so he would carry me home...", Doze.HEAVY),
         PStep.Drowse(rest = 1300),
         PStep.Choice("gogo_asleep", listOf("Gogo?")),
         PStep.Say("Gogo", "...", Doze.ASLEEP),
