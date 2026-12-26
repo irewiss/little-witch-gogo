@@ -223,13 +223,16 @@ object PrologueScript {
         PStep.Loop("hiss", null, fadeMs = 600),
         PStep.Bg("observatory", fadeMs = 0, smoke = false),
         PStep.Wait(500),
+        // Raphael (2026-12-26): after the first puzzle, a fade to black (held a moment), then the bakery fades in.
+        PStep.Loop("birds", null, fadeMs = 1500),
+        PStep.Reel(1900, listOf(Cue.Black(0, 1f, 1200)), bars = false),
 
         PStep.Mark("The bakery"),
-        // ---------------- The bakery, shutters still closed.
-        PStep.Loop("birds", null, fadeMs = 1500),
-        PStep.Bg("bg_bakery", fadeMs = 1000, dim = 0.62f),
+        // ---------------- The bakery, shutters still closed. It fades in from black.
+        PStep.Bg("bg_bakery", fadeMs = 0, dim = 0.62f),
         PStep.Loop("fire", R.raw.pro_amb_fire, 0.45f, 1500),
         PStep.Loop("oven", R.raw.pro_amb_oven, 0.3f, 1500),
+        PStep.Reel(1600, listOf(Cue.Black(0, 0f, 1500)), bars = false),
         n("Gogo's father is the baker of the village."),
         n("Every single day he puts the bread out on the shelves before the sun has even managed to reach the top of the highest trees in Kamon."),
         // Name reveal (Raphael).
