@@ -821,6 +821,9 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         casting = true
     }
 
+    /** Opens the last constellation of the town Gogo is in (the bar, the goal line under the plaque, the map's panel). */
+    fun drawLast(town: Loc) { Sfx.play(R.raw.sfx_spell, 0.5f); menuOpen = false; linkOn = town }
+
     /** A town's last constellation is drawn: its roads light up, and the map shows it and asks where to go first. */
     fun linkDone(loc: Loc) {
         linkOn = null
@@ -1398,6 +1401,8 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 PlacePlaque(place.name, lv, (save.xp - World.xpFor(lv)).toFloat() / (World.xpFor(lv + 1) - World.xpFor(lv)),
                     next = if (tut >= Tutorial.DONE && lv < Levels.MAX) Levels.text(lv + 1).takeIf { it.isNotEmpty() } else null,
                     goal = if (tut >= Tutorial.DONE) storyGoal(save, place) else null,
+                    // "Draw the last constellation": the line itself draws it (tapping what the text says does it).
+                    onGoal = World.locOf(place)?.takeIf { tut >= Tutorial.DONE && !cleaning && !restoring && Connection.ready(save, it) }?.let { l -> { drawLast(l) } },
                     // Not while the place is still to clean: a wipe that began on the plaque opened the map in the middle of
                     // the cleaning (emulator, review 2026-12-25). With no click, the plaque lets the wipe through. The map
                     // stays in the menu.
@@ -1614,7 +1619,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 modifier = Modifier.align(Alignment.BottomStart).safe().padding(start = 12.dp, bottom = 8.dp).spot("bar"),
                 onTap = when {
                     cleaning || restoring || smallOn != null -> null
-                    linkReady -> ({ Sfx.play(R.raw.sfx_spell, 0.5f); menuOpen = false; linkOn = town })
+                    linkReady -> ({ drawLast(town) })
                     else -> ({ menuOpen = false; gMark("bar"); panel = "map" })
                 })
         }
@@ -1874,7 +1879,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                     }
                 }
                 MapScreen(save, place, onTeleport = { teleport(it) }, focus = stayId?.let { Places.byId(it) }?.let { World.locOf(it) }, glowScene = stayId,
-                cinematic = cine, onCinematicDone = { cineDone = true },
+                cinematic = cine, onCinematicDone = { cineDone = true }, onLast = { l -> panel = ""; drawLast(l) },
                 onDestination = { id -> save.destination = id; changed(); toast = "Our walks now head to ${World.loc(id)?.name}." }) { panel = "" }
             }
             panel == "craft" -> CraftPanel(save, ver, spot = { id -> if (id == "study_desk") Modifier.spot("deskMake") else Modifier }, onCraft = { r ->

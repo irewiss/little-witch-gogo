@@ -71,10 +71,13 @@ object SmallCircles {
 
     private const val RX = 105f
     private const val RY = 26f
-    /** Left and right spots on the placeholder paintings (tools/placeholders paints a stone slab there). */
-    private val DEFAULT = Pt(268f, 628f) to Pt(1404f, 628f)
-    /** Towns with real art: where their floor has room. */
-    private val AT = mapOf(14 to (Pt(352f, 690f) to Pt(1392f, 690f)))
+    /**
+     * Left and right spots on the placeholder paintings (tools/placeholders paints a stone slab there). High enough that
+     * the Pen's chest, bottom left on the screen, covers none of them on a 16:9 to 20:9 phone.
+     */
+    private val DEFAULT = Pt(268f, 580f) to Pt(1404f, 580f)
+    /** Towns with real art: where their floor has room. The temple's only one goes right: the chest covers its left side. */
+    private val AT = mapOf(14 to (Pt(1392f, 690f) to Pt(352f, 690f)))
 
     private val cache = HashMap<Int, List<SmallCircle>>()
 

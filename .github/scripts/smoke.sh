@@ -133,6 +133,10 @@ until_() {
 wait_() { local i; for i in $(seq 1 "$3"); do dump; if grep -q "$2" /tmp/ui.xml; then echo "SEEN '$2' at $i ($1)" >> $OUT/texts.txt; return 0; fi; sleep 1; done; echo "NOT SEEN '$2' ($1)" >> $OUT/texts.txt; return 1; }
 
 
+# Closes any lesson window (taps its "tap" sign and its last button).
+lessons() { local k xy; for k in $(seq 1 10); do dump
+  xy=$(python3 /tmp/ui.py /tmp/ui.xml "Got it!"); [ -z "$xy" ] && xy=$(python3 /tmp/ui.py /tmp/ui.xml "tap ▾")
+  if [ -n "$xy" ]; then A shell input tap $xy; sleep 1.5; else sleep 1.2; dump; grep -q 'tap ▾\|Got it!' /tmp/ui.xml || return 0; fi; done; }
 seenAll() { edit "
 for k in ['study','steps','list','quest','menu','map','craft','craft2','decorate','decorate2','desk','pen0','pen','stay','craftwhen','deskgo','deskgo2','deskplace','walk','scene']: rm('g_'+k); put('<boolean name=\"g_'+k+'\" value=\"true\" />')
 "; }
@@ -147,9 +151,9 @@ until_ a04 'text="Hint"' 8
 wait_ a05 "last circle\|last one" 30; shot a05-lastlink 900; texts a05
 A shell am force-stop $PKG; sleep 1; relaunch; shot a08-relaunch 1200; texts a08
 for i in 1 2 3 4; do tap 500 560; sleep 1.5; done; shot a09-chip 1200; texts a09
-tapText "Draw the last" 120 900; sleep 3; shot a10-link 1000; texts a10
+lessons; tapText "★ Draw the" 673 328; sleep 3; shot a10-link 1000; texts a10
 wait_ a11 "open!\|Which town" 1; mapshots a11 28; texts a12; shot a12-map 1200; keys a12; alive a12
-sleep 4; tap 500 900; sleep 2; shot a13-map 1200; texts a13; tap 500 900; sleep 2; shot a13-map2 1200; texts a13b
+sleep 3; shot a13-map 1200; texts a13; lessons; shot a13-map2 1200; texts a13b
 tapText "Mouhtsue" 600 300; sleep 2; shot a14-card 1200; texts a14
 tapText "Teleport" 800 800; sleep 1; shot a15 900; sleep 9; shot a15-arrived 1200; texts a15; alive a15
 for i in 1 2 3 4; do tap 500 820; sleep 1.5; done; shot a16 1200; texts a16
@@ -161,9 +165,9 @@ edit "
 for k in ['linkMig','linkSeen','pickNew','linked_[0-9]+','linkSky_[0-9]+','ash_[a-z0-9_]+','scenesOpen','points','circle_grand_library','clean_grand_library']: rm(k)
 put('<set name=\"scenesOpen\"><string>atelier</string><string>cave</string><string>observatory</string><string>tea_garden</string><string>unnamed_temple</string></set><long name=\"points\" value=\"5000\" /><boolean name=\"circle_unnamed_temple\" value=\"true\" /><boolean name=\"clean_unnamed_temple\" value=\"true\" />')
 "
-keys b00; relaunch; shot b01 1200; texts b01; keys b01; alive b01
-tap 968 185; sleep 2; shot b03-menu 900; tapText "=Map" 860 300; sleep 8; shot b04-map 1200; texts b04; alive b04; mapshots b05 6
-tapText "Himouhji" 500 500; sleep 2; shot b06-card 1200; texts b06; A shell input keyevent 4; sleep 1
+keys b00; relaunch; shot b01 1200; texts b01; lessons; shot b02 1200; keys b01; alive b01
+tap 968 185; sleep 2; shot b03-menu 900; tapText "=Map" 860 300; sleep 6; shot b04-map 1200; texts b04; lessons; alive b04; shot b05-map 1200; texts b05
+tapText "Himouhji" 500 500; sleep 2; shot b06-card 1200; texts b06
 tapText "Fukuyamouh" 500 500; sleep 2; shot b07-card 1200; texts b07
 fi
 
@@ -188,8 +192,8 @@ print(round(math.cos(a)*62,1), round(-26+math.sin(a)*50,1))" | { read x y; zp $1
 
 if [ "$PART" = C ]; then
 jump "(forest)"; seenAll; relaunch
-shot c01-town 1200; texts c01; for i in 1 2 3; do tap 500 560; sleep 1.5; done; shot c02-lesson 1200; texts c02
-X=268; Y=628; A shell input tap $(spot 1672 941 836 $X $Y | { read a b; echo $((SW*a/1000)) $((SH*b/1000)); }); sleep 0.5; shot c03-in 900; sleep 2.5; shot c04-zoom 1200; texts c04; alive c04
+lessons; sleep 2; shot c01-town 1200; texts c01; for i in 1 2 3; do tap 500 300; sleep 1.5; done; shot c02-lesson 1200; texts c02
+X=268; Y=580; A shell input tap $(spot 1672 941 836 $X $Y | { read a b; echo $((SW*a/1000)) $((SH*b/1000)); }); sleep 0.5; shot c03-in 900; sleep 2.5; shot c04-zoom 1200; texts c04; alive c04
 a=$(zp $X $Y -115 -50); b=$(zp $X $Y 115 -50); A shell input swipe $a $b 350; A shell input swipe $b $a 350; shot c05-rub 1000; rub $X $Y; sleep 1; shot c06-clear 1200; texts c06; keys c06
 twist $X $Y; shot c07-twist 1000; sleep 2; shot c08-pop 1200; texts c08; keys c08; alive c08
 A shell input tap $(zp $X $Y 0 0); sleep 2; shot c09-sky 1000; wait_ c10 "It works" 25; shot c10-works 1200; texts c10; keys c10
@@ -202,13 +206,13 @@ A shell input tap $(sh_ 0); sleep 0.6; A shell input tap $(sh_ 5); sleep 0.4; sh
 for i in 0 1 2 3 4 5; do A shell input tap $(sh_ $i); sleep 0.5; [ $i = 2 ] && shot c14-half 1000; done; sleep 0.6; shot c15-big 1200; texts c15; keys c15
 a=$(zp $X $Y 0 -38); b=$(zp $X $Y 6 -120); A shell input swipe $a $b 500; shot c16-pull 1000; A shell input swipe $a $b 500; A shell input swipe $a $b 500; sleep 2; shot c17-out 1200; texts c17; keys c17; alive c17
 A shell input tap $(zp $X $Y 0 0); sleep 2; shot c18-sky 900; wait_ c19 "last circle\|last one" 30; shot c19-last 1200; texts c19; keys c19
-for i in 1 2 3 4 5; do tap 500 820; sleep 1.5; done; shot c20-link 1000; texts c20
-sleep 6; mapshots c21 26; texts c22; shot c22-map 1200; keys c22; alive c22
+for i in 1 2 3 4 5; do dump; grep -q 'text="Hint"' /tmp/ui.xml && break; tap 500 820; sleep 1.5; done; shot c20-link 1000; texts c20
+wait_ c20 "open!\|Which town\|Ley Lines" 25; mapshots c21 26; texts c22; shot c22-map 1200; keys c22; alive c22
 fi
 
 if [ "$PART" = D ]; then
-n=0; for w in "(temple, one circle)" "(blossom)" "(coast)" "(snow)"; do n=$((n+1)); jump "$w"; seenAll; relaunch; shot d$n-town 1200; texts d$n; for i in 1 2 3; do tap 500 560; sleep 1.3; done; shot d$n-lesson 900
-  if [ $n = 1 ]; then X=352; Y=690; else X=268; Y=628; fi
+n=0; for w in "(temple, one circle)" "(blossom)" "(coast)" "(snow)"; do n=$((n+1)); jump "$w"; seenAll; relaunch; lessons; sleep 1; shot d$n-town 1200; texts d$n; for i in 1 2 3; do tap 500 300; sleep 1.3; done; shot d$n-lesson 900
+  if [ $n = 1 ]; then X=1392; Y=690; else X=268; Y=580; fi
   [ $n = 1 ] && A shell input tap $(spot 1672 941 858 $X $Y | { read a b; echo $((SW*a/1000)) $((SH*b/1000)); }) || A shell input tap $(spot 1672 941 836 $X $Y | { read a b; echo $((SW*a/1000)) $((SH*b/1000)); }); sleep 3; shot d$n-zoom 1200; texts d$n-zoom
   a=$(zp $X $Y -115 -50); b=$(zp $X $Y 115 -50); A shell input swipe $a $b 350; A shell input swipe $b $a 350; shot d$n-rub 1000; rub $X $Y; sleep 1; shot d$n-clear 1200; A shell input keyevent 4; sleep 2; shot d$n-back 900; texts d$n-back; alive d$n; done
 fi

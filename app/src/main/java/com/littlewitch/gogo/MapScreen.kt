@@ -221,7 +221,9 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
               focus: Loc? = null, glowScene: String? = null,
               /** Towns connected since the last visit (Connection.link): all the roads out of each one light up at once, as a short
                *  cinematic on the starry sky (Raphael, 2026-12-16 and 2026-12-26). */
-              cinematic: List<Loc> = emptyList(), onCinematicDone: () -> Unit = {}, onClose: () -> Unit) {
+              cinematic: List<Loc> = emptyList(), onCinematicDone: () -> Unit = {},
+              /** The last constellation of the town Gogo is in, from the panel that says it waits. */
+              onLast: (Loc) -> Unit = {}, onClose: () -> Unit) {
     /** Two views (Raphael, 2026-12-14): the painted map, or only the ley lines on a starry sky. */
     var starry by remember { mutableStateOf(false) }
     val ctx = LocalContext.current
@@ -503,7 +505,12 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
                     Spacer(Modifier.height(4.dp))
                     line("Clean each place, pull out its crystal and fix its circle.")
                 }
-                Connection.ready(save, hereLoc) -> line("**${hereLoc.name}** is ready!\nDraw one last constellation to open its roads.")
+                Connection.ready(save, hereLoc) -> {
+                    line("**${hereLoc.name}** is ready!")
+                    Text("→ Draw the last constellation", color = CallInk, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 16.sp,
+                        modifier = Modifier.padding(top = 4.dp, bottom = 2.dp).clip(RoundedCornerShape(10.dp)).background(Kit.Ink)
+                            .border(1.5.dp, CallInk, RoundedCornerShape(10.dp)).clickable(onClick = debounced({ onLast(hereLoc) })).padding(horizontal = 10.dp, vertical = 5.dp))
+                }
                 World.townsWaiting(save) -> line("**New towns are open!**\nFill their bars to reach more towns.")
                 reached.any { Connection.ready(save, it) } -> line("One last constellation to draw in **${reached.first { Connection.ready(save, it) }.name}**!")
                 else -> line("Every town on the map is restored. More towns are coming soon!")

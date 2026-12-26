@@ -250,7 +250,9 @@ fun ListScrollIcon(modifier: Modifier = Modifier) {
  * progress. Tapping it opens the map, when [onClick] is given.
  */
 @Composable
-fun PlacePlaque(title: String, level: Int, levelFrac: Float, modifier: Modifier = Modifier, next: String? = null, goal: String? = null, onClick: (() -> Unit)? = null) {
+fun PlacePlaque(title: String, level: Int, levelFrac: Float, modifier: Modifier = Modifier, next: String? = null, goal: String? = null,
+                /** The goal line's own tap, when it can start right here (the town's last constellation). */
+                onGoal: (() -> Unit)? = null, onClick: (() -> Unit)? = null) {
     val src = remember { MutableInteractionSource() }
     val pressed by src.collectIsPressedAsState()
     val press by animateFloatAsState(if (pressed) 0.95f else 1f, label = "plaquePress")
@@ -294,7 +296,8 @@ fun PlacePlaque(title: String, level: Int, levelFrac: Float, modifier: Modifier 
         if (goal != null) Text(rich("★ $goal", HudCream), fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 14.sp,
             maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 16.sp, textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 2.dp).offset(x = 11.dp).width(214.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xCC0F3B39))
-                .border(1.dp, Turquoise.copy(alpha = 0.55f), RoundedCornerShape(8.dp)).padding(horizontal = 8.dp, vertical = 1.dp))
+                .border(1.dp, Turquoise.copy(alpha = 0.55f), RoundedCornerShape(8.dp))
+                .then(if (onGoal != null) Modifier.clickable(onClick = debounced(onGoal)) else Modifier).padding(horizontal = 8.dp, vertical = 1.dp))
     }
 }
 
