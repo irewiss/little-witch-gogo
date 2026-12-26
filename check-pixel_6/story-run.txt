@@ -1,0 +1,494 @@
++ APK=app.apk
++ PKG=com.littlewitch.gogo
++ OUT=storyout
++ mkdir -p storyout
++ timeout 180 adb install -r app.apk
+Performing Streamed Install
+Success
++ prep
++ A shell pm grant com.littlewitch.gogo android.permission.ACTIVITY_RECOGNITION
++ timeout 40 adb shell pm grant com.littlewitch.gogo android.permission.ACTIVITY_RECOGNITION
++ A shell pm grant com.littlewitch.gogo android.permission.POST_NOTIFICATIONS
++ timeout 40 adb shell pm grant com.littlewitch.gogo android.permission.POST_NOTIFICATIONS
++ A shell appops set com.littlewitch.gogo GET_USAGE_STATS allow
++ timeout 40 adb shell appops set com.littlewitch.gogo GET_USAGE_STATS allow
++ adb logcat -b main,system,crash -v time
++ A shell settings put system accelerometer_rotation 0
++ timeout 40 adb shell settings put system accelerometer_rotation 0
++ A shell settings put system user_rotation 1
++ timeout 40 adb shell settings put system user_rotation 1
++ A shell settings put secure immersive_mode_confirmations confirmed
++ timeout 40 adb shell settings put secure immersive_mode_confirmations confirmed
++ cat
++ cat
++ SHOTS=1
+++ A shell wm size
+++ timeout 40 adb shell wm size
+++ grep -oE '[0-9]+x[0-9]+'
+++ tail -1
++ SZ=1080x2400
++ P1=1080
++ P2=2400
++ '[' 1080 -gt 2400 ']'
++ SW=2400
++ SH=1080
++ echo 'SCREEN 2400x1080'
++ ANSWERS='So this is where you live|The bucket is still there|Can we keep her|Is she wet'
++ A shell wm density
++ timeout 40 adb shell wm density
++ freshStart
++ A shell am force-stop com.littlewitch.gogo
++ timeout 40 adb shell am force-stop com.littlewitch.gogo
++ A shell pm clear com.littlewitch.gogo
++ timeout 40 adb shell pm clear com.littlewitch.gogo
+Success
++ prep
++ A shell pm grant com.littlewitch.gogo android.permission.ACTIVITY_RECOGNITION
++ timeout 40 adb shell pm grant com.littlewitch.gogo android.permission.ACTIVITY_RECOGNITION
++ A shell pm grant com.littlewitch.gogo android.permission.POST_NOTIFICATIONS
++ timeout 40 adb shell pm grant com.littlewitch.gogo android.permission.POST_NOTIFICATIONS
++ A shell appops set com.littlewitch.gogo GET_USAGE_STATS allow
++ timeout 40 adb shell appops set com.littlewitch.gogo GET_USAGE_STATS allow
++ A logcat -c
++ timeout 40 adb logcat -c
++ A shell am start -n com.littlewitch.gogo/.MainActivity
++ timeout 40 adb shell am start -n com.littlewitch.gogo/.MainActivity
+Starting: Intent { cmp=com.littlewitch.gogo/.MainActivity }
++ sleep 14
++ A shell pidof com.littlewitch.gogo
++ timeout 40 adb shell pidof com.littlewitch.gogo
++ dump
++ local k
++ dump1
++ rm -f /tmp/ui.xml
++ A shell rm -f /sdcard/ui.xml
++ timeout 40 adb shell rm -f /sdcard/ui.xml
++ timeout 25 adb shell uiautomator dump /sdcard/ui.xml
++ A shell cat /sdcard/ui.xml
++ for k in 1 2 3
++ grep -q 'isn'\''t responding\|isn&apos;t responding' /tmp/ui.xml
++ return 0
++ shot t0
++ '[' 1 = 1 ']'
++ A exec-out screencap -p
++ timeout 40 adb exec-out screencap -p
++ python3 /tmp/j.py storyout/t0.jpg 640
++ tapText DEV 395 44
++ local xy k
++ for k in 1 2 3 4
++ dump
++ local k
++ dump1
++ rm -f /tmp/ui.xml
++ A shell rm -f /sdcard/ui.xml
++ timeout 40 adb shell rm -f /sdcard/ui.xml
++ timeout 25 adb shell uiautomator dump /sdcard/ui.xml
++ A shell cat /sdcard/ui.xml
++ for k in 1 2 3
++ grep -q 'isn'\''t responding\|isn&apos;t responding' /tmp/ui.xml
++ return 0
+++ python3 /tmp/ui.py /tmp/ui.xml DEV
++ xy='792 45'
++ '[' -n '792 45' ']'
++ break
++ '[' -n '792 45' ']'
++ echo 'TAPTEXT '\''DEV'\'' at 792 45'
++ A shell input tap 792 45
++ timeout 40 adb shell input tap 792 45
++ sleep 2
++ shot t1
++ '[' 1 = 1 ']'
++ A exec-out screencap -p
++ timeout 40 adb exec-out screencap -p
++ python3 /tmp/j.py storyout/t1.jpg 640
++ scrollFind 'Baku'\''s letter'
++ local k xy
+++ seq 1 14
++ for k in $(seq 1 14)
++ dump
++ local k
++ dump1
++ rm -f /tmp/ui.xml
++ A shell rm -f /sdcard/ui.xml
++ timeout 40 adb shell rm -f /sdcard/ui.xml
++ timeout 25 adb shell uiautomator dump /sdcard/ui.xml
++ A shell cat /sdcard/ui.xml
++ for k in 1 2 3
++ grep -q 'isn'\''t responding\|isn&apos;t responding' /tmp/ui.xml
++ return 0
+++ python3 /tmp/ui.py /tmp/ui.xml 'Baku'\''s letter'
++ xy=
++ '[' -n '' ']'
++ swipe 500 800 500 350 500
++ A shell input swipe 1200 864 1200 378 500
++ timeout 40 adb shell input swipe 1200 864 1200 378 500
++ sleep 1
++ for k in $(seq 1 14)
++ dump
++ local k
++ dump1
++ rm -f /tmp/ui.xml
++ A shell rm -f /sdcard/ui.xml
++ timeout 40 adb shell rm -f /sdcard/ui.xml
++ timeout 25 adb shell uiautomator dump /sdcard/ui.xml
++ A shell cat /sdcard/ui.xml
++ for k in 1 2 3
++ grep -q 'isn'\''t responding\|isn&apos;t responding' /tmp/ui.xml
++ return 0
+++ python3 /tmp/ui.py /tmp/ui.xml 'Baku'\''s letter'
++ xy=
++ '[' -n '' ']'
++ swipe 500 800 500 350 500
++ A shell input swipe 1200 864 1200 378 500
++ timeout 40 adb shell input swipe 1200 864 1200 378 500
++ sleep 1
++ for k in $(seq 1 14)
++ dump
++ local k
++ dump1
++ rm -f /tmp/ui.xml
++ A shell rm -f /sdcard/ui.xml
++ timeout 40 adb shell rm -f /sdcard/ui.xml
++ timeout 25 adb shell uiautomator dump /sdcard/ui.xml
++ A shell cat /sdcard/ui.xml
++ for k in 1 2 3
++ grep -q 'isn'\''t responding\|isn&apos;t responding' /tmp/ui.xml
++ return 0
+++ python3 /tmp/ui.py /tmp/ui.xml 'Baku'\''s letter'
++ xy=
++ '[' -n '' ']'
++ swipe 500 800 500 350 500
++ A shell input swipe 1200 864 1200 378 500
++ timeout 40 adb shell input swipe 1200 864 1200 378 500
++ sleep 1
++ for k in $(seq 1 14)
++ dump
++ local k
++ dump1
++ rm -f /tmp/ui.xml
++ A shell rm -f /sdcard/ui.xml
++ timeout 40 adb shell rm -f /sdcard/ui.xml
++ timeout 25 adb shell uiautomator dump /sdcard/ui.xml
++ A shell cat /sdcard/ui.xml
++ for k in 1 2 3
++ grep -q 'isn'\''t responding\|isn&apos;t responding' /tmp/ui.xml
++ return 0
+++ python3 /tmp/ui.py /tmp/ui.xml 'Baku'\''s letter'
++ xy=
++ '[' -n '' ']'
++ swipe 500 800 500 350 500
++ A shell input swipe 1200 864 1200 378 500
++ timeout 40 adb shell input swipe 1200 864 1200 378 500
++ sleep 1
++ for k in $(seq 1 14)
++ dump
++ local k
++ dump1
++ rm -f /tmp/ui.xml
++ A shell rm -f /sdcard/ui.xml
++ timeout 40 adb shell rm -f /sdcard/ui.xml
++ timeout 25 adb shell uiautomator dump /sdcard/ui.xml
++ A shell cat /sdcard/ui.xml
++ for k in 1 2 3
++ grep -q 'isn'\''t responding\|isn&apos;t responding' /tmp/ui.xml
++ return 0
+++ python3 /tmp/ui.py /tmp/ui.xml 'Baku'\''s letter'
++ xy=
++ '[' -n '' ']'
++ swipe 500 800 500 350 500
++ A shell input swipe 1200 864 1200 378 500
++ timeout 40 adb shell input swipe 1200 864 1200 378 500
++ sleep 1
++ for k in $(seq 1 14)
++ dump
++ local k
++ dump1
++ rm -f /tmp/ui.xml
++ A shell rm -f /sdcard/ui.xml
++ timeout 40 adb shell rm -f /sdcard/ui.xml
++ timeout 25 adb shell uiautomator dump /sdcard/ui.xml
++ A shell cat /sdcard/ui.xml
++ for k in 1 2 3
++ grep -q 'isn'\''t responding\|isn&apos;t responding' /tmp/ui.xml
++ return 0
+++ python3 /tmp/ui.py /tmp/ui.xml 'Baku'\''s letter'
++ xy=
++ '[' -n '' ']'
++ swipe 500 800 500 350 500
++ A shell input swipe 1200 864 1200 378 500
++ timeout 40 adb shell input swipe 1200 864 1200 378 500
++ sleep 1
++ for k in $(seq 1 14)
++ dump
++ local k
++ dump1
++ rm -f /tmp/ui.xml
++ A shell rm -f /sdcard/ui.xml
++ timeout 40 adb shell rm -f /sdcard/ui.xml
++ timeout 25 adb shell uiautomator dump /sdcard/ui.xml
++ A shell cat /sdcard/ui.xml
++ for k in 1 2 3
++ grep -q 'isn'\''t responding\|isn&apos;t responding' /tmp/ui.xml
++ return 0
+++ python3 /tmp/ui.py /tmp/ui.xml 'Baku'\''s letter'
++ xy=
++ '[' -n '' ']'
++ swipe 500 800 500 350 500
++ A shell input swipe 1200 864 1200 378 500
++ timeout 40 adb shell input swipe 1200 864 1200 378 500
++ sleep 1
++ for k in $(seq 1 14)
++ dump
++ local k
++ dump1
++ rm -f /tmp/ui.xml
++ A shell rm -f /sdcard/ui.xml
++ timeout 40 adb shell rm -f /sdcard/ui.xml
++ timeout 25 adb shell uiautomator dump /sdcard/ui.xml
++ A shell cat /sdcard/ui.xml
++ for k in 1 2 3
++ grep -q 'isn'\''t responding\|isn&apos;t responding' /tmp/ui.xml
++ return 0
+++ python3 /tmp/ui.py /tmp/ui.xml 'Baku'\''s letter'
++ xy=
++ '[' -n '' ']'
++ swipe 500 800 500 350 500
++ A shell input swipe 1200 864 1200 378 500
++ timeout 40 adb shell input swipe 1200 864 1200 378 500
++ sleep 1
++ for k in $(seq 1 14)
++ dump
++ local k
++ dump1
++ rm -f /tmp/ui.xml
++ A shell rm -f /sdcard/ui.xml
++ timeout 40 adb shell rm -f /sdcard/ui.xml
++ timeout 25 adb shell uiautomator dump /sdcard/ui.xml
++ A shell cat /sdcard/ui.xml
++ for k in 1 2 3
++ grep -q 'isn'\''t responding\|isn&apos;t responding' /tmp/ui.xml
++ return 0
+++ python3 /tmp/ui.py /tmp/ui.xml 'Baku'\''s letter'
++ xy=
++ '[' -n '' ']'
++ swipe 500 800 500 350 500
++ A shell input swipe 1200 864 1200 378 500
++ timeout 40 adb shell input swipe 1200 864 1200 378 500
++ sleep 1
++ for k in $(seq 1 14)
++ dump
++ local k
++ dump1
++ rm -f /tmp/ui.xml
++ A shell rm -f /sdcard/ui.xml
++ timeout 40 adb shell rm -f /sdcard/ui.xml
++ timeout 25 adb shell uiautomator dump /sdcard/ui.xml
++ A shell cat /sdcard/ui.xml
++ for k in 1 2 3
++ grep -q 'isn'\''t responding\|isn&apos;t responding' /tmp/ui.xml
++ return 0
+++ python3 /tmp/ui.py /tmp/ui.xml 'Baku'\''s letter'
++ xy=
++ '[' -n '' ']'
++ swipe 500 800 500 350 500
++ A shell input swipe 1200 864 1200 378 500
++ timeout 40 adb shell input swipe 1200 864 1200 378 500
++ sleep 1
++ for k in $(seq 1 14)
++ dump
++ local k
++ dump1
++ rm -f /tmp/ui.xml
++ A shell rm -f /sdcard/ui.xml
++ timeout 40 adb shell rm -f /sdcard/ui.xml
++ timeout 25 adb shell uiautomator dump /sdcard/ui.xml
++ A shell cat /sdcard/ui.xml
++ for k in 1 2 3
++ grep -q 'isn'\''t responding\|isn&apos;t responding' /tmp/ui.xml
++ return 0
+++ python3 /tmp/ui.py /tmp/ui.xml 'Baku'\''s letter'
++ xy=
++ '[' -n '' ']'
++ swipe 500 800 500 350 500
++ A shell input swipe 1200 864 1200 378 500
++ timeout 40 adb shell input swipe 1200 864 1200 378 500
++ sleep 1
++ for k in $(seq 1 14)
++ dump
++ local k
++ dump1
++ rm -f /tmp/ui.xml
++ A shell rm -f /sdcard/ui.xml
++ timeout 40 adb shell rm -f /sdcard/ui.xml
++ timeout 25 adb shell uiautomator dump /sdcard/ui.xml
++ A shell cat /sdcard/ui.xml
++ for k in 1 2 3
++ grep -q 'isn'\''t responding\|isn&apos;t responding' /tmp/ui.xml
++ return 0
+++ python3 /tmp/ui.py /tmp/ui.xml 'Baku'\''s letter'
++ xy=
++ '[' -n '' ']'
++ swipe 500 800 500 350 500
++ A shell input swipe 1200 864 1200 378 500
++ timeout 40 adb shell input swipe 1200 864 1200 378 500
++ sleep 1
++ for k in $(seq 1 14)
++ dump
++ local k
++ dump1
++ rm -f /tmp/ui.xml
++ A shell rm -f /sdcard/ui.xml
++ timeout 40 adb shell rm -f /sdcard/ui.xml
++ timeout 25 adb shell uiautomator dump /sdcard/ui.xml
++ A shell cat /sdcard/ui.xml
++ for k in 1 2 3
++ grep -q 'isn'\''t responding\|isn&apos;t responding' /tmp/ui.xml
++ return 0
+++ python3 /tmp/ui.py /tmp/ui.xml 'Baku'\''s letter'
++ xy=
++ '[' -n '' ']'
++ swipe 500 800 500 350 500
++ A shell input swipe 1200 864 1200 378 500
++ timeout 40 adb shell input swipe 1200 864 1200 378 500
++ sleep 1
++ for k in $(seq 1 14)
++ dump
++ local k
++ dump1
++ rm -f /tmp/ui.xml
++ A shell rm -f /sdcard/ui.xml
++ timeout 40 adb shell rm -f /sdcard/ui.xml
++ timeout 25 adb shell uiautomator dump /sdcard/ui.xml
++ A shell cat /sdcard/ui.xml
++ for k in 1 2 3
++ grep -q 'isn'\''t responding\|isn&apos;t responding' /tmp/ui.xml
++ return 0
+++ python3 /tmp/ui.py /tmp/ui.xml 'Baku'\''s letter'
++ xy=
++ '[' -n '' ']'
++ swipe 500 800 500 350 500
++ A shell input swipe 1200 864 1200 378 500
++ timeout 40 adb shell input swipe 1200 864 1200 378 500
++ sleep 1
++ echo 'NOT FOUND '\''Baku'\''s letter'\'''
++ sleep 6
++ shot l1 900
++ '[' 1 = 1 ']'
++ python3 /tmp/j.py storyout/l1.jpg 900
++ A exec-out screencap -p
++ timeout 40 adb exec-out screencap -p
++ where l1
++ dump
++ local k
++ dump1
++ rm -f /tmp/ui.xml
++ A shell rm -f /sdcard/ui.xml
++ timeout 40 adb shell rm -f /sdcard/ui.xml
++ timeout 25 adb shell uiautomator dump /sdcard/ui.xml
++ A shell cat /sdcard/ui.xml
++ for k in 1 2 3
++ grep -q 'isn'\''t responding\|isn&apos;t responding' /tmp/ui.xml
++ return 0
++ echo '== l1'
++ python3 - l1
++ swipe 300 750 300 300 700
++ A shell input swipe 720 810 720 324 700
++ timeout 40 adb shell input swipe 720 810 720 324 700
++ sleep 2
++ shot l2 900
++ '[' 1 = 1 ']'
++ A exec-out screencap -p
++ timeout 40 adb exec-out screencap -p
++ python3 /tmp/j.py storyout/l2.jpg 900
++ where l2
++ dump
++ local k
++ dump1
++ rm -f /tmp/ui.xml
++ A shell rm -f /sdcard/ui.xml
++ timeout 40 adb shell rm -f /sdcard/ui.xml
++ timeout 25 adb shell uiautomator dump /sdcard/ui.xml
++ A shell cat /sdcard/ui.xml
++ for k in 1 2 3
++ grep -q 'isn'\''t responding\|isn&apos;t responding' /tmp/ui.xml
++ return 0
++ echo '== l2'
++ python3 - l2
++ swipe 300 750 300 250 250
++ A shell input swipe 720 810 720 270 250
++ timeout 40 adb shell input swipe 720 810 720 270 250
++ sleep 2
++ shot l3 900
++ '[' 1 = 1 ']'
++ A exec-out screencap -p
++ timeout 40 adb exec-out screencap -p
++ python3 /tmp/j.py storyout/l3.jpg 900
++ where l3
++ dump
++ local k
++ dump1
++ rm -f /tmp/ui.xml
++ A shell rm -f /sdcard/ui.xml
++ timeout 40 adb shell rm -f /sdcard/ui.xml
++ timeout 25 adb shell uiautomator dump /sdcard/ui.xml
++ A shell cat /sdcard/ui.xml
++ for k in 1 2 3
++ grep -q 'isn'\''t responding\|isn&apos;t responding' /tmp/ui.xml
++ return 0
++ echo '== l3'
++ python3 - l3
++ swipe 500 750 500 250 250
++ A shell input swipe 1200 810 1200 270 250
++ timeout 40 adb shell input swipe 1200 810 1200 270 250
++ sleep 2
++ shot l4 900
++ '[' 1 = 1 ']'
++ A exec-out screencap -p
++ python3 /tmp/j.py storyout/l4.jpg 900
++ timeout 40 adb exec-out screencap -p
++ where l4
++ dump
++ local k
++ dump1
++ rm -f /tmp/ui.xml
++ A shell rm -f /sdcard/ui.xml
++ timeout 40 adb shell rm -f /sdcard/ui.xml
++ timeout 25 adb shell uiautomator dump /sdcard/ui.xml
++ A shell cat /sdcard/ui.xml
++ for k in 1 2 3
++ grep -q 'isn'\''t responding\|isn&apos;t responding' /tmp/ui.xml
++ return 0
++ echo '== l4'
++ python3 - l4
++ sleep 4
++ shot l5 900
++ '[' 1 = 1 ']'
++ A exec-out screencap -p
++ timeout 40 adb exec-out screencap -p
++ python3 /tmp/j.py storyout/l5.jpg 900
++ where l5
++ dump
++ local k
++ dump1
++ rm -f /tmp/ui.xml
++ A shell rm -f /sdcard/ui.xml
++ timeout 40 adb shell rm -f /sdcard/ui.xml
++ timeout 25 adb shell uiautomator dump /sdcard/ui.xml
++ A shell cat /sdcard/ui.xml
++ for k in 1 2 3
++ grep -q 'isn'\''t responding\|isn&apos;t responding' /tmp/ui.xml
++ return 0
++ echo '== l5'
++ python3 - l5
++ alive end
++ A shell pidof com.littlewitch.gogo
++ timeout 40 adb shell pidof com.littlewitch.gogo
++ echo 'alive at end'
++ return 0
++ finish
++ grep -iE 'littlewitch|AndroidRuntime|FATAL|lowmemory|lmkd|Out of memory|oom|panic|watchdog|OpenGLRenderer|EGL|gralloc|F libc|DEBUG  :|Fatal signal|ActivityManager: (Process|Kill|Start|Low|Force)|Choreographer|ANR' /tmp/live.txt
++ tail -700
++ cut -c1-260
++ tail -60 /tmp/live.txt
++ cut -c1-260
++ tail -120 /tmp/emu-rss.txt

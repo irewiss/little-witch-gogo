@@ -1,0 +1,10 @@
+SCREEN 2400x1080
+Physical density: 420
+TAPTEXT 'DEV' at 792 45
+NOT FOUND 'Baku's letter'
+== l1
+== l2
+== l3
+== l4
+== l5
+alive at end
