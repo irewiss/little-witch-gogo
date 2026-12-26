@@ -1,0 +1,59 @@
+Applications Memory Usage (in Kilobytes):
+Uptime: 1608389 Realtime: 1608389
+
+** MEMINFO in pid 14517 [com.littlewitch.gogo] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap   138386   138300       28       51   139564   146200   140655     1816
+  Dalvik Heap     3903     3864       12      186     4800    10118     5059     5059
+ Dalvik Other     5692     4716        8       11     6872                           
+        Stack     1568     1568        0        0     1572                           
+       Ashmem     5551     5168        0        0     7068                           
+    Other dev       54        4       44        0      372                           
+     .so mmap     6153      328     1692       21    44008                           
+    .jar mmap     2745        0      480        0    35624                           
+    .apk mmap    31230        0    31008        0    32692                           
+    .ttf mmap      262        0      116        0      712                           
+    .dex mmap       16        0        0        0      764                           
+    .oat mmap       44        0        0        0     1680                           
+    .art mmap     7938     5676     1424      139    21956                           
+   Other mmap       77        8       32        0     1192                           
+      Unknown      519      508        4        0      876                           
+        TOTAL   204546   160140    34848      408   299752   156318   145714     6875
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    10964                          26756
+         Native Heap:   138300                         139564
+                Code:    33644                         117440
+               Stack:     1568                           1572
+            Graphics:        0                              0
+       Private Other:    10512
+              System:     9558
+             Unknown:                                   14420
+ 
+           TOTAL PSS:   204546            TOTAL RSS:   299752       TOTAL SWAP PSS:      408
+ 
+ Objects
+               Views:        6         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       18        AssetManagers:        0
+       Local Binders:       17        Proxy Binders:       39
+       Parcel memory:        9         Parcel count:       44
+    Death Recipients:        0             WebViews:        0
+ 
+ SQL
+         MEMORY_USED:      305
+  PAGECACHE_OVERFLOW:       92          MALLOC_SIZE:       46
+ 
+ DATABASES
+      pgsz     dbsz   Lookaside(b) cache hits cache misses cache size  Dbname
+PER CONNECTION STATS
+         4      104            123    10    51    12  /data/user/0/com.littlewitch.gogo/no_backup/androidx.work.workdb
+         4        8                    0     0     0    (attached) temp
+         4      104             28     1    14     2  /data/user/0/com.littlewitch.gogo/no_backup/androidx.work.workdb (3)
+POOL STATS
+     cache hits  cache misses    cache size  Dbname
+             17           100           117  /data/user/0/com.littlewitch.gogo/no_backup/androidx.work.workdb

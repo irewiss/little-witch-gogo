@@ -1,0 +1,8 @@
+12-26 18:43:49.181   520   549 I ActivityManager: Start proc 10078:com.google.android.webview:webview_service/u0a135 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-26 18:43:49.203   520   549 I ActivityManager: Start proc 10079:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {com.littlewitch.gogo/org.chromium.content.app.SandboxedProcessService0:0}
+12-26 18:43:49.282 10079 10079 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-26 18:43:49.330   520   549 I ActivityManager: Start proc 10132:com.google.android.webview:webview_apk/u0a135 for service {com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
+12-26 18:43:49.585 10132 10168 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:48)
+12-26 18:44:07.661 10047 10047 I chromium: [INFO:CONSOLE(41)] "ash: begin", source: https://ash.gogo.invalid/js/game.js (41)
+12-26 18:44:07.682 10079 10122 I chromium: [INFO:audio_latency.cc(179)] audioHardwareBufferSize = 4360
+12-26 18:44:11.158 10047 10047 I chromium: [INFO:CONSOLE(68)] "ash: box And then you teleported the dragon away! Your green eye was shining like a laser beam!", source: https://ash.gogo.invalid/js/game.js (68)
