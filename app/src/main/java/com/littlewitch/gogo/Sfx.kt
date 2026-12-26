@@ -74,8 +74,8 @@ class StoneLine(ctx: Context) {
 
     companion object {
         /** The loudest it gets, in silence and over music at its normal level, and the finger speed that gets there. */
-        const val ALONE = 0.18f
-        const val OVER_MUSIC = 0.38f
+        const val ALONE = 0.14f
+        const val OVER_MUSIC = 0.26f
         const val FAST_DP = 700f
         private fun prefs(ctx: Context) = ctx.applicationContext.getSharedPreferences("gogo_dev", Context.MODE_PRIVATE)
         fun on(ctx: Context) = prefs(ctx).getBoolean("stoneLine", true)
