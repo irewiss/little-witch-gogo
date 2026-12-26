@@ -263,9 +263,9 @@ private val CHEEK = listOf(0.415f to 0.665f, 0.39f to 0.655f, 0.365f to 0.64f, 0
 private val HIZAN = Color(0xFFFFB637)
 /** The rings around her hand in fight_11: centre x, centre y (0..1), half width, half height (in painting widths). */
 private val HAND_RINGS = listOf(floatArrayOf(0.442f, 0.079f, 0.082f, 0.028f), floatArrayOf(0.439f, 0.2f, 0.075f, 0.024f))
-/** Where the gold pieces sit in her sleeve. */
-private val ARM_FRONT = listOf(0.455f to 0.55f, 0.432f to 0.66f, 0.505f to 0.7f, 0.427f to 0.765f, 0.46f to 0.85f)
-private val ARM_BACK = listOf(0.47f to 0.53f, 0.43f to 0.65f, 0.462f to 0.755f, 0.407f to 0.765f, 0.397f to 0.87f)
+/** Where Hizan's magic burns in her bare arm, from the shoulder to the hand. */
+private val ARM_FRONT = listOf(0.445f to 0.55f, 0.435f to 0.66f, 0.425f to 0.77f, 0.40f to 0.90f)
+private val ARM_BACK = listOf(0.48f to 0.58f, 0.46f to 0.68f, 0.435f to 0.80f, 0.40f to 0.88f, 0.41f to 0.94f)
 
 private val ROOF_GLINTS = listOf(0.06f to 0.42f, 0.14f to 0.5f, 0.21f to 0.55f, 0.385f to 0.61f, 0.42f to 0.64f, 0.47f to 0.44f,
     0.585f to 0.36f, 0.62f to 0.56f, 0.7f to 0.53f, 0.78f to 0.49f, 0.84f to 0.36f, 0.92f to 0.3f)
