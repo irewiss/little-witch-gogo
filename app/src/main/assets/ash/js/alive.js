@@ -23,7 +23,7 @@ const Alive = {
       const x = lerp(x0, x1, (i + rnd()) / n), y = top(x); if (y > land - 60) continue; const h = land - y - 30, vy = rnd(20, 90), life = (-vy + Math.sqrt(vy * vy + 2 * g * h)) / g, wait = rnd(.02, .34); first = Math.min(first, wait + life);
       G.wait(wait).then(() => { G.p({ k: 'puff' + (i & 1), x, y: y + 24, vx: rnd(-26, 26), vy, g, life, r: rnd(22, 46), c: C.ash, a: .85, add: 0, vr: rnd(-2, 2), hold: 1 }); if (i % 2) G.p({ k: 'flake' + (i % 3), x: x + rnd(-14, 14), y: y + 20, vx: rnd(-60, 60), vy, g, life, r: rnd(6, 13), c: C.dark, add: 0, vr: rnd(-9, 9) }); return G.wait(life); }).then(() => { if (i % 3 === 0) G.dust(x, land, 2, 190, 48); }, () => { });
     }
-    if (first < 9) { Snd.nz('lowpass', 420, 150, .6, .3, .22, .75, .3); G.wait(first + .12).then(() => { Snd.thump(.4); G.shake(9); buzz(24); }, () => { }); }
+    if (first < 9) { Snd.ashSlide(first + .12); G.wait(first + .12).then(() => { G.shake(9); buzz(24); }, () => { }); }
   },
 
   /* ---------- touching what is already clean ---------- */
