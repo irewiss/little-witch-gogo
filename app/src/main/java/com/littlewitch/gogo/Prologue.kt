@@ -1896,10 +1896,11 @@ private fun GiveLetter(now: Long, onGive: () -> Unit) {
 }
 
 /**
- * Baku's whole letter on one page. The player scrolls it by hand (Raphael, 2026-12-25: "like a terms and conditions letter").
- * Until the end is reached: "Swipe up to read the letter.", a bouncing arrow at the bottom, a scrollbar, and a short peek
- * after 2.5 s untouched to show that it moves. A tap before the end scrolls down by most of a window. Once the signature is
- * in view: a light buzz and "Tap to continue" ([onEnd]).
+ * Baku's whole letter on one page. It scrolls by itself at a reading pace AND by hand (Raphael, 2026-12-27). A finger on the
+ * page stops the automatic scroll at once; it carries on from where the text is 1 s after the finger lifts (Raphael). A tap before
+ * the end scrolls down by most of a window, and never closes the letter. A bouncing arrow and a scrollbar show there is
+ * more. Once the signature is in view: a light buzz and "Tap to continue"; taps count from half a second later ([onEnd]),
+ * so a tap meant for the page as the end arrives doesn't skip ahead.
  */
 @Composable
 private fun LetterPage(step: PStep.Letter, pager: androidx.compose.runtime.MutableState<(() -> Unit)?>, onEnd: () -> Unit) {
@@ -1911,26 +1912,35 @@ private fun LetterPage(step: PStep.Letter, pager: androidx.compose.runtime.Mutab
     val appear = remember(step) { Animatable(0f) }
     LaunchedEffect(step) { appear.animateTo(1f, tween(700)) }
     val sc = remember(step) { ScrollState(0) }
-    var touched by remember(step) { mutableStateOf(false) }
+    var pressed by remember(step) { mutableStateOf(false) }
+    var resumeAt by remember(step) { mutableLongStateOf(0L) }
+    fun nowMs() = System.nanoTime() / 1_000_000L
     var done by remember(step) { mutableStateOf(false) }
     var textK by remember { mutableFloatStateOf(1f) }
     fun laidOut() = sc.viewportSize > 0 && sc.maxValue < Int.MAX_VALUE
     DisposableEffect(step) {
-        pager.value = { if (!done && laidOut()) { touched = true; scope.launch { sc.animateScrollBy(sc.viewportSize * 0.6f, tween(450)) } } }
+        pager.value = { if (!done && laidOut()) { resumeAt = nowMs() + 1450L; scope.launch { sc.animateScrollBy(sc.viewportSize * 0.6f, tween(450)) } } }
         onDispose { pager.value = null }
     }
     // The end counts once the signature is in view (a few px of slack for rounding).
     LaunchedEffect(step) {
         snapshotFlow { laidOut() && sc.value >= sc.maxValue - 4 }.first { it }
-        done = true; buzz(ctx, 25, 70); onEnd()
+        done = true; buzz(ctx, 25, 70); delay(500); onEnd()
     }
-    // Nobody has touched it after 2.5 s: it slides up a little and back, to show that it scrolls.
+    // The automatic scroll: starts 1.5 s after the page opens (time to read the first lines), about 21.6 dp a second on a
+    // phone (Raphael's pace of 2026-12-20), faster in step with bigger writing on a tablet. It waits while a finger is
+    // down, and until 1 s after the finger lifts or a fling or a tap's page-down ends.
     LaunchedEffect(step) {
-        delay(2500)
-        if (!touched && !done && sc.maxValue in 1 until Int.MAX_VALUE) {
-            val peek = min(sc.maxValue, with(density) { (56.dp * textK).toPx() }.roundToInt())
-            sc.animateScrollTo(peek, tween(550, easing = FastOutSlowInEasing))
-            if (!touched) sc.animateScrollTo(0, tween(550, easing = FastOutSlowInEasing))
+        delay(1500)
+        var last = withFrameMillis { it }
+        while (!done) {
+            val t = withFrameMillis { it }
+            val dt = (t - last).coerceAtMost(50L); last = t
+            if (sc.isScrollInProgress) resumeAt = max(resumeAt, nowMs() + 1000L)
+            else if (laidOut() && !pressed && nowMs() >= resumeAt) {
+                val px = with(density) { (21.6.dp * textK).toPx() } / 1000f * dt
+                sc.dispatchRawDelta(px)   // no scroll lock to take, so a finger landing mid-frame never cancels this loop
+            }
         }
     }
     val bounce by rememberInfiniteTransition(label = "letterArrow").animateFloat(0f, 1f, infiniteRepeatable(tween(800, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "b")
@@ -1955,12 +1965,17 @@ private fun LetterPage(step: PStep.Letter, pager: androidx.compose.runtime.Mutab
         // page's height on a common phone (Pixel 6, landscape); smaller pages keep the phone's size.
         val tk = max(1f, h / LETTER_REF_H)
         SideEffect { textK = tk }
-        Box(Modifier.offset(x = left, y = top).width(w).height(h).graphicsLayer { alpha = appear.value }) {
+        Box(Modifier.offset(x = left, y = top).width(w).height(h).graphicsLayer { alpha = appear.value }
+            .pointerInput(step) { awaitPointerEventScope { while (true) {
+                val e = awaitPointerEvent()
+                val down = e.changes.any { it.pressed }
+                if (pressed && !down) resumeAt = max(resumeAt, nowMs() + 1000L)
+                pressed = down
+            } } }) {
             Canvas(Modifier.fillMaxSize()) { drawImage(p, IntOffset.Zero, IntSize(p.width, p.height), IntOffset.Zero, IntSize(size.width.roundToInt(), size.height.roundToInt()), filterQuality = FilterQuality.Medium) }
             // Clear of the wheat emblem at the top and the flour smudge at the bottom. A soft fade on an edge only while
             // there is more text past it, so the first line and the signature are never faded.
             Box(Modifier.fillMaxSize().padding(start = padL, end = padR, top = padT, bottom = padB)
-                .pointerInput(step) { awaitPointerEventScope { while (true) { val e = awaitPointerEvent(); if (e.changes.any { it.pressed }) touched = true } } }
                 .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
                 .drawWithContent {
                     drawContent()
@@ -2000,8 +2015,7 @@ private fun LetterPage(step: PStep.Letter, pager: androidx.compose.runtime.Mutab
                 }
             }
         }
-        Prompt(if (done) "Tap to continue" else "Swipe up to read the letter.",
-            Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = LETTER_CTRL_H))
+        if (done) Prompt("Tap to continue", Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = LETTER_CTRL_H))
     }
 }
 
