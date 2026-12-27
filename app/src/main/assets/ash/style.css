@@ -25,6 +25,7 @@ button:focus-visible{outline:3px solid #4fe8d0;outline-offset:3px}
 @keyframes bob{to{transform:translateY(7px)}}
 /* Her portrait: the size and place of the story's dialogues, behind the box. The box keeps to the right of her face. */
 #face{position:fixed;left:25%;top:4vh;height:155vh;transform:translateX(-50%);animation:face .3s ease-out;pointer-events:none}
+@keyframes pop{from{transform:translateY(18px) scale(.96)}}
 @keyframes face{from{opacity:.4;transform:translateX(-46%)}}
 #who{position:absolute;top:-22px;left:26px;padding:3px 22px;border-radius:16px;background:#2c1147;border:3px solid #c99b4f;color:#ffd27a;font-size:20px}
 #turn{position:fixed;inset:auto 0 24px;text-align:center;font-size:21px;padding:0 24px;pointer-events:none}
