@@ -190,10 +190,7 @@ class RescueActivity : ComponentActivity() {
     override fun onResume() { super.onResume(); if (::web.isInitialized) web.onResume() }
 
     override fun onDestroy() {
-        if (::web.isInitialized) {
-            web.removeJavascriptInterface("GogoApp")
-            web.destroy()
-        }
+        if (::web.isInitialized) web.closePage()
         super.onDestroy()
     }
 

@@ -127,7 +127,7 @@ class LabActivity : ComponentActivity() {
 
     override fun onResume() { super.onResume(); if (::web.isInitialized) web.onResume() }
 
-    override fun onDestroy() { if (::web.isInitialized) web.destroy(); super.onDestroy() }
+    override fun onDestroy() { if (::web.isInitialized) web.closePage(); super.onDestroy() }
 
     companion object {
         private const val EXTRA_FOLDER = "folder"
