@@ -1637,13 +1637,13 @@ private fun TouchPoint(prompt: String, now: Long, wholeBody: Boolean, anywhere: 
 
 /** Gogo asleep on the left: the prompt and the pulsing pointer stay until she wakes up. A tap anywhere counts, so nobody misses her. */
 @Composable
-private fun WakePoint(prompt: String, now: Long, onTap: () -> Unit) {
+internal fun WakePoint(prompt: String?, now: Long, onTap: () -> Unit) {
     val tap = rememberUpdatedState(onTap)
     Box(Modifier.fillMaxSize()) {
         Canvas(Modifier.fillMaxSize().pointerInput(Unit) { awaitEachGesture { awaitFirstDown().consume(); tap.value() } }) {
-            drawTouchRing(Offset(size.width * 0.25f + size.height * 0.02f, size.height * 0.3f), 34.dp.toPx(), now)
+            if (prompt != null) drawTouchRing(Offset(size.width * 0.25f + size.height * 0.02f, size.height * 0.3f), 34.dp.toPx(), now)
         }
-        Prompt(prompt, Modifier.align(Alignment.TopCenter))
+        if (prompt != null) Prompt(prompt, Modifier.align(Alignment.TopCenter))
     }
 }
 

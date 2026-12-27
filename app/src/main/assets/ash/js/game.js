@@ -10,7 +10,7 @@ const FILL = [0, 0, 15000, 30000, 30000]; // how much ash fills the ring at her 
 const TUNE = [10, 12, 14, 12, 15, 14, 12, 10, 9, 10, 12, 14, 17, 15, 14, 12, 10, 12, 9, 7, 9, 10, 12, 10];
 
 // Her anime portraits in the dialogues, the same files as in the story (AshActivity serves prologue/ from the game's own folder).
-const FACE = { surprised: 'gogo_30', thinking: 'gogo_04', shy: 'gogo_13', delighted: 'gogo_06', happy: 'gogo_11', proud: 'gogo_27' };
+const FACE = { surprised: 'gogo_32', thinking: 'gogo_04', shy: 'gogo_13', delighted: 'gogo_06', happy: 'gogo_11', proud: 'gogo_27' };
 
 const G = {
   t: 0, rt: 0, slow: 1, slowTo: 1, freeze: 0, tweens: [], parts: [], gen: 0, on: false,

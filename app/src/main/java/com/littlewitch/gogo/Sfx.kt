@@ -23,7 +23,9 @@ object Sfx {
             // A patch of a Kamon place is clean (GogoBeam): his glow tap from the prologue as a rising chime, and the ash scene's sparkle.
             R.raw.pro_sfx_glow_tap, R.raw.kds_shield_cast,
             // Raphael's sliding stone (2026-12-26): a half turn of a buried crystal (SmallCircle), and the loop of StoneLine.
-            R.raw.stone_short, R.raw.stone_loop)
+            R.raw.stone_short, R.raw.stone_loop,
+            // Gogo's bubbles bursting when she is woken in a conversation (Nap).
+            R.raw.kds_bubble_pop)
             .forEach { ids[it] = p.load(ctx.applicationContext, it, 1) }
         pool = p
     }

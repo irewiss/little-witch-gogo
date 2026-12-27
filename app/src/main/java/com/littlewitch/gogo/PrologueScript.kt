@@ -468,11 +468,12 @@ object PrologueScript {
         PStep.If("help", 0, g("So... is that a yes?", "gogo_04")),
         PStep.Look(Cam(0.46f, 0.52f, 1f), 14000),  // slow move so the picture never sits still (Raphael)
         // "Keeping Gogo awake" (Raphael, 2026-12-27): she is too tired, so the player draws the constellation.
-        g("Thank you! We just have to draw the right constellation. Today it's the Summer Triangle.", "gogo_11"),
+        g("Thank you! We just have to draw the right constellation on the magic circle. Today it's the Summer Triangle.", "gogo_11"),
         g("Well... you have to draw it.", "gogo_13"),
         PStep.Choice("why_me", listOf("Me? Why me?")),
         g("Because if I look at the floor right now, I'm going to throw up.", "gogo_31"),
-        g("It usually takes a few mages. But this one's easy!", "gogo_13"),
+        // RAPHAEL (2026-12-27): "A few mages to what? We just arrived so we need precision". The second sentence is his.
+        g("It usually takes a few mages to fix a magic circle. But the constellation you need to draw for this one is easy!", "gogo_13"),
         PStep.Mark("The constellation"),
         // The Atelier's circle: turn the rings until the Ley Line runs straight to the centre.
         PStep.Bg("atelier", fadeMs = 0, dim = 0.25f, ash = true, fx = setOf(Fx.ATELIER_CIRCLE_ASLEEP)),

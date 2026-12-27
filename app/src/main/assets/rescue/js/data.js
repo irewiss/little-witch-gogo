@@ -38,7 +38,7 @@ const species = (id) => SPECIES[id] || SPECIES_DEFAULT;
 /** Gogo's anime portraits (assets/prologue). */
 const FACE = {
   sad: 'gogo_01', think: 'gogo_04', calm: 'gogo_11', gentle: 'gogo_12', shy: 'gogo_13', cheeky: 'gogo_23',
-  surprised: 'gogo_30', grin: 'gogo_26', proud: 'gogo_27', annoyed: 'gogo_29', worried: 'gogo_30',
+  surprised: 'gogo_32', grin: 'gogo_26', proud: 'gogo_27', annoyed: 'gogo_29', worried: 'gogo_30',
 };
 
 /**
@@ -121,7 +121,7 @@ const TWISTS = {
   },
   big: {
     intro: [
-      ['surprised', "That's a mother with her babies. The little ones won't calm down while she's scared."],
+      ['worried', "That's a mother with her babies. The little ones won't calm down while she's scared."],
       ['gentle', 'Calm her first. She needs a lot of circles.'],
     ],
     prompt: '→ Calm the **mother** first',
@@ -142,14 +142,14 @@ const TWIST_ORDER = ['loop', 'wander', 'together', 'shy', 'hiding', 'shards', 'h
 const TEXT = {
   // The very first rescue in the game.
   firstEver: [
-    ['surprised', 'Wait. Something is shaking over there.'],
+    ['worried', 'Wait. Something is shaking over there.'],
     ['worried', "Critters! They're so scared they can't stop shaking."],
     ['gentle', "My ley light calms critters down. Draw a circle around one of them, and I'll send my magic through it."],
     ['grin', 'Then they can live in my chest. Nothing can hurt them in there.'],
   ],
   // A new town, after the first one (one box, picked by the town's number).
   arrive: [
-    ['surprised', 'Oh no. There are scared critters here too.'],
+    ['worried', 'Oh no. There are scared critters here too.'],
     ['worried', 'Shh. Look over there. More scared critters.'],
     ['gentle', "I can see critters shaking over there. Let's help them."],
     ['grin', "More critters! Okay, let's calm them down."],
