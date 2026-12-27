@@ -401,6 +401,10 @@ object KamonScript {
         PStep.Reel(1900, listOf(Cue.Look(0, Cam(0.13f, 0.36f, 2.5f), 9000, Move.SOFT), Cue.Loop(200, "near", R.raw.kds_crackle_loop, 0.6f, 700)), bars = false),
         n("Something crackles softly behind a broken window."),
         PStep.Loop("near", null, fadeMs = 900),
+        // The theme of "First Encounter" from far away, on Raphael's bowls and in his phrasing (2026-12-28): Fa, La-b Do, La-b / Fa Mi, La-b Do,
+        // La-b, very slow. It stops with her breath at the door; the song itself comes in the house ("The files"). Same key, F minor.
+        // No fade in: the first note starts with the file. At 0.5 the strikes are about as loud as the wind here.
+        PStep.Music(R.raw.tmp_el_bowl_ambience, 0.5f, 60),
         // The camera follows the footprints, from her boots to the gate, then opens on the whole street.
         PStep.Look(Cam(0.36f, 0.8f, 2.1f), 1800),
         PStep.Wait(1900),
