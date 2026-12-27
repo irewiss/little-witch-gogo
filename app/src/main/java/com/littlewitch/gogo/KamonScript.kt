@@ -318,7 +318,7 @@ object KamonScript {
         PStep.Wake("Tap Gogo to wake her up"),
         g("OW! Stop doing that!", Doze.AWAKE),
         PStep.Choice("fall_for_it", listOf("Did your dad fall for it?")),
-        g("Never. He carried me anyway.", Doze.AWAKE),
+        g("Never, but he carried me anyway.", Doze.AWAKE),
         PStep.Reel(5000, listOf(Cue.Black(0, 1f, 1400)) + footsteps(900, 6), bars = false),
         // The third time isn't funny. Her steps have stopped: only the wind, and red crystal somewhere close. RAPHAEL's lines.
         PStep.Stage(null, null),
