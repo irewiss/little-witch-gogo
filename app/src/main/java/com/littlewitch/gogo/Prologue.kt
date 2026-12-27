@@ -284,7 +284,7 @@ private class ProAudio(private val ctx: Context, private val scope: CoroutineSco
         Music.onDip = onDip; Music.storyLevel = { (tracks["music"]?.vol ?: 0f) * musicK }
         listOf(R.raw.pro_sfx_stairs, R.raw.pro_sfx_door, R.raw.pro_sfx_shutter, R.raw.pro_sfx_slide, R.raw.pro_sfx_paper_grab,
             R.raw.pro_sfx_page, R.raw.pro_sfx_glass, R.raw.kds_ice, R.raw.kds_shatter, R.raw.kds_cast, R.raw.kds_clap, R.raw.kds_elem, R.raw.pro_sfx_glow_swell, R.raw.kds_beam_cast, R.raw.pro_sfx_breath, R.raw.pro_sfx_buzz_a, R.raw.pro_sfx_buzz_b, R.raw.pro_sfx_whoosh,
-            R.raw.kds_teleport, R.raw.kds_land, R.raw.tmp_el_fall_teleport, R.raw.kds_mat, R.raw.kds_wing, R.raw.kds_scrape, R.raw.kds_roar, R.raw.kds_roof,
+            R.raw.kds_teleport, R.raw.kds_land, R.raw.tmp_el_fall_teleport, R.raw.tmp_el_drawer, R.raw.kds_mat, R.raw.kds_wing, R.raw.kds_scrape, R.raw.kds_roar, R.raw.kds_roof,
             R.raw.kds_whip, R.raw.kds_blow, R.raw.kds_roof_collapse, R.raw.kds_whoosh_hit, R.raw.kds_lightning, R.raw.kds_suck, R.raw.kds_suck_rise, R.raw.kds_ring, R.raw.kds_beam, R.raw.kds_heart, R.raw.kds_shield_cast, R.raw.kds_cloth, R.raw.kds_bubble_pop, R.raw.kds_tap_hat)
             .forEach { ids[it] = pool.load(ctx.applicationContext, it, 1) }
     }
@@ -1403,11 +1403,12 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
             is PStep.Circle -> CirclePuzzle { advance() }
             is PStep.Touch, is PStep.Stars -> if (!starsOpen) {
                 val t = stop as? PStep.Touch; val st = stop as? PStep.Stars
-                TouchPoint(t?.prompt ?: st!!.prompt, now, wholeBody = t?.gogo == true, target = { w, h ->
+                TouchPoint(t?.prompt ?: st!!.prompt, now, wholeBody = t?.gogo == true, anywhere = t?.anywhere == true, target = { w, h ->
                     val img = bg.firstOrNull(); val c = camera
                     if (st != null && c == null && img != null) coverPoint(img.width.toFloat(), img.height.toFloat(), w, h, st.x * img.width, st.y * img.height).first  // a circle in an uncamera'd painting
                     else if (t?.gogo == true || img == null || c == null) Offset(w * 0.25f + h * 0.195f, h * 0.83f)  // her hand
-                    else camPoint(c.alive(now), img.width.toFloat(), img.height.toFloat(), w, h, t?.x ?: st!!.x, t?.y ?: st!!.y)
+                    // Never outside the screen, whatever the camera shows: the player would be stuck.
+                    else camPoint(c.alive(now), img.width.toFloat(), img.height.toFloat(), w, h, t?.x ?: st!!.x, t?.y ?: st!!.y).let { Offset(it.x.coerceIn(0.05f * w, 0.95f * w), it.y.coerceIn(0.12f * h, 0.9f * h)) }
                 }) {
                     view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
                     if (st != null) { audio.sfx(R.raw.pro_sfx_glow_tap, 0.9f); starsOpen = true } else advance()
@@ -1470,10 +1471,10 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
         // and must always be fully visible and tappable. The previous dialogue box stays under them at 70% opacity.
         // Applies to every choice screen in the game, now and later.
         (stop as? PStep.Choice)?.let { c ->
-            ChoiceBars(c.options) { k ->
+            ChoiceBars(c.options, c.quiet) { k ->
                 Prologue.setChoice(ctx, story.key, c.id, k)
                 log.add(true to c.options[k])
-                Sfx.play(R.raw.sfx_page1, 0.5f * audio.soundK); view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
+                Sfx.play(R.raw.sfx_page1, (if (c.quiet) 0.2f else 0.5f) * audio.soundK); view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
                 // An answer in capitals is shouted: the screen feels it, as it does when Gogo shouts.
                 if (c.options[k].any { it.isLetter() } && c.options[k].none { it.isLowerCase() }) { shakeNow(with(density) { 8.dp.toPx() }, 400); buzz(ctx, 90, 220) }
                 advance()
@@ -1615,16 +1616,17 @@ private fun DrawScope.drawTouchRing(c: Offset, r: Float, now: Long) {
     ring(ProTurquoise, beat, line)
 }
 
-/** One point of the picture to touch: the prompt, a pulsing pointer that follows the camera, and a generous target around it ([wholeBody] = Gogo's whole side of the screen). */
+/** One point of the picture to touch: the prompt, a pulsing pointer that follows the camera, and a generous target around it ([wholeBody] = Gogo's whole side of the screen,
+ *  [anywhere] = the whole screen). */
 @Composable
-private fun TouchPoint(prompt: String, now: Long, wholeBody: Boolean, target: (Float, Float) -> Offset, onTap: () -> Unit) {
+private fun TouchPoint(prompt: String, now: Long, wholeBody: Boolean, anywhere: Boolean, target: (Float, Float) -> Offset, onTap: () -> Unit) {
     val at = rememberUpdatedState(target)
     val tap = rememberUpdatedState(onTap)
     var done by remember { mutableStateOf(false) }
     Box(Modifier.fillMaxSize()) {
         Canvas(Modifier.fillMaxSize().pointerInput(Unit) {
             detectTapGestures { p ->
-                val hit = if (wholeBody) p.x < size.width * 0.5f
+                val hit = if (anywhere) true else if (wholeBody) p.x < size.width * 0.5f
                     else (p - at.value(size.width.toFloat(), size.height.toFloat())).getDistance() < 78.dp.toPx()
                 if (!done && hit) { done = true; tap.value() }
             }
@@ -2101,15 +2103,18 @@ private fun VnSettings(speed: Int, music: Float, sound: Float, onSpeed: (Int) ->
 }
 
 
-/** A long answer on two lines: cut after a sentence that ends near the middle, or else at the space closest to it. */
+/** A long answer on two lines: cut after a sentence (or else a comma) that ends near the middle, or else at the space closest to it.
+ *  A "..." in the middle of a sentence is no place to cut. */
 private fun twoLines(text: String): String {
-    val at = text.indices.filter { it > 0 && text[it] == ' ' }.minByOrNull { abs(2 * it - text.length) - if (text[it - 1] in ".!?") 36 else 0 } ?: return text
+    fun pull(i: Int) = when { text[i - 1] in ".!?" && text.getOrNull(i + 1)?.isUpperCase() == true -> 36; text[i - 1] == ',' -> 20; else -> 0 }
+    val at = text.indices.filter { it > 0 && text[it] == ' ' }.minByOrNull { abs(2 * it - text.length) - pull(it) } ?: return text
     return text.substring(0, at) + "\n" + text.substring(at + 1)
 }
 
-/** The player's answers, stacked in the middle of the screen (the VN standard), each a kit bar that lights under the finger. */
+/** The player's answers, stacked in the middle of the screen (the VN standard), each a kit bar that lights under the finger. [quiet]: whispered. */
 @Composable
-private fun ChoiceBars(options: List<String>, onPick: (Int) -> Unit) {
+private fun ChoiceBars(options: List<String>, quiet: Boolean, onPick: (Int) -> Unit) {
+    val big = if (quiet) 16 else 20
     val dark = ImageBitmap.imageResource(R.drawable.kit_bar_dark2)
     val lit = ImageBitmap.imageResource(R.drawable.kit_bar_lit)
     val inA = remember { Animatable(0f) }
@@ -2124,7 +2129,7 @@ private fun ChoiceBars(options: List<String>, onPick: (Int) -> Unit) {
                 val src = remember { MutableInteractionSource() }
                 val pressed by src.collectIsPressedAsState()
                 val on = pressed || picked == k
-                var size by remember(text) { mutableIntStateOf(20) }
+                var size by remember(text) { mutableIntStateOf(big) }
                 var two by remember(text) { mutableStateOf(false) }
                 val grow = if (two) 1.4f else 1f
                 Box(Modifier.fillMaxWidth().height(56.dp * grow).drawBehind { drawBar(if (on) lit else dark) }
@@ -2133,7 +2138,7 @@ private fun ChoiceBars(options: List<String>, onPick: (Int) -> Unit) {
                     Text(if (two) twoLines(text) else text, color = if (on) Kit.Plum else Kit.Gold, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
                         fontSize = tsp(size), lineHeight = tsp(size + 3), maxLines = if (two) 2 else 1, softWrap = false, textAlign = TextAlign.Center,
                         onTextLayout = {
-                            if (it.hasVisualOverflow) { if (!two && size <= 17 && options.size <= 3) { two = true; size = 20 } else if (size > 14) size-- }
+                            if (it.hasVisualOverflow) { if (!two && size <= big - 3 && options.size <= 3) { two = true; size = big } else if (size > big - 6) size-- }
                         })
                 }
             }

@@ -192,6 +192,12 @@ internal fun DrawScope.drawFx(fx: Set<Fx>, img: ImageBitmap, cam: Cam, now: Long
         drawCircle(Color(0xFFFF8088), 4f * s * cam.z, c, alpha = a * (0.45f + 0.55f * on))
     }
     if (Fx.HORIZON in fx) flatGlow(p(0.51f, 0.27f), 0.24f * iw * k, 0.085f * ih * k, Color(0xFFFF3040), a * (0.24f + 0.16f * sin(now / 1500f)))
+    if (Fx.PARENTS in fx) PARENTS_LIGHT.forEachIndexed { i, body ->
+        val on = a * (1f - abs(shine - (i + 1))).coerceAtLeast(0f) * (0.88f + 0.12f * sin(now / 620f))
+        // Overlay only brightens what is painted there, so the light seems to come from inside the crystal. The halo is faint.
+        body.forEach { (x, y, r) -> repeat(2) { glow(p(x, y), r * iw * k, Color(0xFFFFE2C4), on, BlendMode.Overlay) } }
+        body.forEach { (x, y, r) -> glow(p(x, y), 1.5f * r * iw * k, Color(0xFFFF8A5C), 0.3f * on) }
+    }
     if (Fx.DUST in fx) for (i in 0 until 26) {
         val r = Random(i * 131 + 9)
         val x = r.nextFloat() + 0.02f * sin(now / (2600f + 90f * i) + i); val y = (r.nextFloat() + now / (52_000f + 1600f * i)) % 1f
@@ -272,6 +278,11 @@ private val HAND_RINGS = listOf(floatArrayOf(0.442f, 0.079f, 0.082f, 0.028f), fl
 private val ARM_FRONT = listOf(0.445f to 0.55f, 0.435f to 0.66f, 0.425f to 0.77f, 0.40f to 0.90f)
 private val ARM_BACK = listOf(0.48f to 0.58f, 0.46f to 0.68f, 0.435f to 0.80f, 0.40f to 0.88f, 0.41f to 0.94f)
 
+/** Where the light sits inside her parents' crystals in kamon_09, from the top down (x, y, radius): the smaller one, then the taller one
+ *  ([Fx.PARENTS]). The fallen lantern stands in front of the smaller one, so its light stays above and beside it. */
+private val PARENTS_LIGHT = listOf(
+    listOf(Triple(0.709f, 0.33f, 0.032f), Triple(0.708f, 0.44f, 0.05f), Triple(0.69f, 0.54f, 0.05f)),
+    listOf(Triple(0.554f, 0.24f, 0.038f), Triple(0.552f, 0.39f, 0.06f), Triple(0.555f, 0.55f, 0.08f)))
 private val ROOF_GLINTS = listOf(0.06f to 0.42f, 0.14f to 0.5f, 0.21f to 0.55f, 0.385f to 0.61f, 0.42f to 0.64f, 0.47f to 0.44f,
     0.585f to 0.36f, 0.62f to 0.56f, 0.7f to 0.53f, 0.78f to 0.49f, 0.84f to 0.36f, 0.92f to 0.3f)
 
