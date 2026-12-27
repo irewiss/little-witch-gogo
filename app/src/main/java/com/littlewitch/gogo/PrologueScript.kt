@@ -415,8 +415,8 @@ object PrologueScript {
         PStep.Choice("why", listOf("Dangerous how? The headaches?")),
         // RAPHAEL (2026-12-27): the player notices the room and cuts her off, so her line breaks off in the middle of a word. She does show it
         // later, at her parents' house (KamonScript, "You asked me why memorillusions are dangerous.").
-        g("Not really... I'll show you later, it will be easier for you to underst...", "gogo_13"),
-        PStep.Choice("wait", listOf("Wait...")),  // right on her broken word; the rest of the sentence comes after the look around
+        PStep.Say("Gogo", "Not really... I'll show you later, it will be easier for you to underst...", "gogo_13", cut = true),
+        PStep.Choice("wait", listOf("Wait...")),  // pops up by itself on her broken word; the rest of the sentence comes after the look around
         // The player looks around for the first time (Raphael: "camera panning on the atelier", then "should be faster"): quick glances at the
         // cobwebs over the hearth, along the shelves and the desk, then down to the crack in the circle.
         PStep.Stage(null, null),
