@@ -417,7 +417,7 @@ object KamonScript {
             PStep.Ask.Q("Can they hear you?", g("I don't know. I talk to them anyway."))), leave = "..."),
         PStep.Look(Cam(0.62f, 0.48f, 1.35f), 9000),
         PStep.Wait(2400),
-        // The reveal: what memorillusions do, and her eye. Raphael's text (2026-12-26). It answers "It's easier if I show you" in the
+        // The reveal: what memorillusions do, and her eye. Raphael's text (2026-12-26). It answers "I'll show you later" in the
         // Atelier. She only knows this much: what really happened to her that night stays hidden.
         g("You asked me why memorillusions are dangerous."),
         g("This is what happens when you don't get out."),
