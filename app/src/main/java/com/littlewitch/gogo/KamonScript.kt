@@ -38,6 +38,10 @@ object KamonScript {
     private fun low(text: String) = PStep.Say(null, text, quiet = true)
 
     private const val WIND = 0.4f
+
+    // The red crystals' crackle (Raphael's two samples, 2026-12-27). Each one loops on itself and they never play together: a place has
+    // one or the other. kds_crackle_loop: outside (the figure in the doorway, the ash road, her street). kds_crackle_loop_b: her parents,
+    // and everything in their house. In a fight, Cue.Loop's speed makes them faster.
     /** How far her house is from Kamon, and the card in the middle of the way: change both together (Raphael hasn't confirmed the hour). */
     private const val WALK = "an hour"
     private const val HALFWAY = "Half an hour later"
@@ -431,13 +435,13 @@ object KamonScript {
         // No music. The camera goes slowly over the two crystals, and for a few seconds there are no words at all.
         PStep.Reel(7600, listOf(
             Cue.Shot(0, "kamon_05", Cam(0.63f, 0.46f, 1.5f), Cam(0.5f, 0.5f, 1f), 14000, Move.SOFT, fx = setOf(Fx.DUST)),
-            Cue.Black(0, 1f), Cue.Black(300, 0f, 2200), Cue.Loop(1800, "tick", R.raw.kds_crackle_loop, 0.32f, 3000)), bars = false),
+            Cue.Black(0, 1f), Cue.Black(300, 0f, 2200), Cue.Loop(1800, "tick", R.raw.kds_crackle_loop_b, 0.32f, 3000)), bars = false),
         // In her dream she left the bakery shouting "I'm going, I'm goooone!". Here it is almost a whisper. Nothing points it out.
         PStep.Say("Gogo", "Mum... Dad... I'm home.", quiet = true),
         PStep.Wait(1200),
         n("Nobody answers."),
         n("The two crystals crackle softly. Nothing else makes a sound."),
-        PStep.Loop("tick", R.raw.kds_crackle_loop, 0.15f, 4000),
+        PStep.Loop("tick", R.raw.kds_crackle_loop_b, 0.15f, 4000),
         PStep.Ask("parents", listOf(
             PStep.Ask.Q("Are those... your parents?", g("Yes.")),
             PStep.Ask.Q("The one in the village... was that a person too?", g("Mrs Ume. She used to wave at me every morning.")),
@@ -489,7 +493,7 @@ object KamonScript {
         PStep.Stars("house", "Tap the floor to draw the Telescope", 0.6f, 0.88f, signal = 5),
         PStep.Sfx(R.raw.kds_mat, 0.6f),
         PStep.Bg("fight_01", fadeMs = 1100, cam = Cam(0.45f, 0.32f, 1.35f), fx = setOf(Fx.DUST)),
-        PStep.Loop("tick", R.raw.kds_crackle_loop, 0.35f, 2000),
+        PStep.Loop("tick", R.raw.kds_crackle_loop_b, 0.35f, 2000),
         // The calm song (Raphael's "First Encounter (Polished)"): a small fade in, looping without a gap, and an 8 s fade out that starts
         // when she hands over the book, so it is gone before the book is touched.
         PStep.Music(R.raw.kds_mus_files, 0.5f, 1600),
@@ -1090,7 +1094,7 @@ object KamonScript {
         PStep.Reel(4600, listOf(
             Cue.Shot(0, "kamon_10", CRYSTALS, CRYSTALS.copy(z = 1.75f), 16000, Move.LINEAR, fadeMs = 1100, fx = setOf(Fx.DUST)), Cue.Dusk(0, 0.5f, 1100),
             Cue.Loop(0, "fire", null, fadeMs = 1500), Cue.Loop(0, "wind", R.raw.pro_amb_wind, WIND * 0.15f, 1500),
-            Cue.Loop(400, "tick", R.raw.kds_crackle_loop, 0.3f, 2000), Cue.Music(900, R.raw.kds_mus_piano, 0.3f, 3500))),
+            Cue.Loop(400, "tick", R.raw.kds_crackle_loop_b, 0.3f, 2000), Cue.Music(900, R.raw.kds_mus_piano, 0.3f, 3500))),
         slow("I wouldn't really call that... *saved*."),
         PStep.Choice("heal", listOf("Gogo, you came back from the DEAD today. I think you can handle a crystal.")),
         PStep.Reel(1800, listOf(
@@ -1160,7 +1164,7 @@ object KamonScript {
         PStep.Reel(4300, listOf(
             Cue.Black(0, 1f), Cue.Dusk(0, 0f), Cue.Shine(0, 0f), Cue.Look(0, Cam(0.5f, 0.5f), 0),  // the whole picture, for the touch point in the dark
             Cue.Music(0, R.raw.kds_mus_piano, 0.3f, 2500), Cue.Loop(0, "wind", R.raw.pro_amb_wind, WIND * 0.35f, 600), Cue.Hit(1300, R.raw.pro_sfx_slide, 0.6f),
-            Cue.Loop(2800, "wind", R.raw.pro_amb_wind, WIND * 0.15f, 500), Cue.Loop(2800, "tick", R.raw.kds_crackle_loop, 0.3f, 2500),
+            Cue.Loop(2800, "wind", R.raw.pro_amb_wind, WIND * 0.15f, 500), Cue.Loop(2800, "tick", R.raw.kds_crackle_loop_b, 0.3f, 2500),
             Cue.Hit(3300, R.raw.kds_cloth, 0.4f, 0.85f)) + footsteps(0, 3), bars = false),
         // In his picture she is already covered, so the blanket is found in the dark: a drawer (his sound), then the cloth.
         PStep.Touch("Tap to find a blanket for Gogo", anywhere = true),
@@ -1169,7 +1173,7 @@ object KamonScript {
             Cue.Hit(1800, R.raw.kds_cloth, 0.4f, 0.95f), Cue.Hit(2600, R.raw.kds_cloth, 0.45f, 0.75f), Cue.Jolt(2600, 0f, 1, 40, 90),
             Cue.Shot(3200, "kamon_09", SLEEPING.copy(z = 2.1f), SLEEPING, 4000, Move.SOFT, fx = setOf(Fx.PARENTS)), Cue.Black(3200, 0f, 2400),
             // The piano stops. The camera goes back until her parents are there too, and the crackling goes down to almost nothing.
-            Cue.Music(6200, null, fadeMs = 3000), Cue.Look(6600, MOON, 3600, Move.SOFT), Cue.Look(10200, ROOM, 2600, Move.SOFT), Cue.Loop(7200, "tick", R.raw.kds_crackle_loop, 0.1f, 2500),
+            Cue.Music(6200, null, fadeMs = 3000), Cue.Look(6600, MOON, 3600, Move.SOFT), Cue.Look(10200, ROOM, 2600, Move.SOFT), Cue.Loop(7200, "tick", R.raw.kds_crackle_loop_b, 0.1f, 2500),
             Cue.Hit(10700, R.raw.pro_sfx_glow_swell, 0.3f), Cue.Shine(10800, 1f, 1000)), bars = false),
         PStep.Say("???", "Please...", quiet = true, beats = true),
         PStep.Sfx(R.raw.pro_sfx_glow_swell, 0.3f),
@@ -1189,7 +1193,7 @@ object KamonScript {
         PStep.Choice("losing_it", listOf("I'm totally losing it..."), quiet = true),
         // The crackling comes back as it was. Gogo hasn't heard a thing.
         PStep.Reel(8200, listOf(
-            Cue.Shine(0, 0f), Cue.Loop(700, "tick", R.raw.kds_crackle_loop, 0.3f, 1800),
+            Cue.Shine(0, 0f), Cue.Loop(700, "tick", R.raw.kds_crackle_loop_b, 0.3f, 1800),
             Cue.Look(2000, SLEEPING, 3600, Move.SOFT), Cue.Music(3000, R.raw.kds_mus_piano, 0.24f, 3000),
             Cue.Black(5800, 1f, 2200), Cue.Loop(5800, "wind", null, fadeMs = 2200)), bars = false),
 
@@ -1199,7 +1203,7 @@ object KamonScript {
         PStep.Mark("The next morning"),
         PStep.Reel(900, listOf(
             Cue.Black(0, 1f), Cue.Dusk(0, 0f), Cue.Look(0, Cam(0.5f, 0.5f), 0),  // the whole picture, for the touch point in the dark
-            Cue.Music(0, R.raw.kds_mus_piano, 0.24f, 3000), Cue.Loop(0, "tick", R.raw.kds_crackle_loop, 0.18f, 2500),
+            Cue.Music(0, R.raw.kds_mus_piano, 0.24f, 3000), Cue.Loop(0, "tick", R.raw.kds_crackle_loop_b, 0.18f, 2500),
             Cue.Loop(0, "wind", R.raw.pro_amb_wind, WIND * 0.12f, 2500)), bars = false),  // a little of it comes in through the holes
         PStep.Card("The next morning"),
         PStep.Say("Gogo", "Good morning, Mum. Good morning, Dad.", quiet = true),

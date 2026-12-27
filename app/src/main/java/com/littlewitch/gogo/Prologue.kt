@@ -3,6 +3,7 @@ package com.littlewitch.gogo
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.MediaPlayer
+import android.media.PlaybackParams
 import android.media.SoundPool
 import android.os.Build
 import android.os.VibrationEffect
@@ -236,6 +237,7 @@ private class ProAudio(private val ctx: Context, private val scope: CoroutineSco
     private class Track(val res: Int, var mp: MediaPlayer) {
         var vol = 0f; var job: Job? = null
         var next: MediaPlayer? = null
+        var speed = 1f
     }
 
     /**
@@ -350,6 +352,18 @@ private class ProAudio(private val ctx: Context, private val scope: CoroutineSco
         apply(t)
     }
 
+    /** How fast a loop plays: 1 as recorded, 2 twice as fast and an octave higher. */
+    fun speed(key: String, x: Float) {
+        val t = tracks[key] ?: return
+        val to = x.coerceIn(0.5f, 2f)
+        if (t.speed == to) return
+        t.speed = to
+        if (!paused) applySpeed(t)
+    }
+
+    /** Only while it plays: giving a speed to a paused player starts it. */
+    private fun applySpeed(t: Track) { runCatching { t.mp.playbackParams = PlaybackParams().setSpeed(t.speed).setPitch(t.speed) } }
+
     /** Turns a key down or back up for a moment, without restarting it (the grey flash). */
     fun level(key: String, vol: Float, ms: Int) { tracks[key]?.let { ramp(it, vol, ms) } }
 
@@ -379,7 +393,7 @@ private class ProAudio(private val ctx: Context, private val scope: CoroutineSco
     }
 
     fun pause() { paused = true; all.forEach { runCatching { if (it.isPlaying) it.pause() } }; pool.autoPause() }
-    fun resume() { paused = false; tracks.values.forEach { t -> runCatching { t.mp.start() } }; pool.autoResume() }
+    fun resume() { paused = false; tracks.values.forEach { t -> runCatching { t.mp.start() }; if (t.speed != 1f) applySpeed(t) }; pool.autoResume() }
 
     fun release() { if (Music.onDip === onDip) { Music.onDip = null; Music.storyLevel = null }; silence(); pool.release() }
 }
@@ -708,7 +722,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
             is Cue.Hit -> if (!instant) audio.sfx(c.res, c.vol, c.rate)
             is Cue.Sound -> if (!instant) audio.once(c.res, c.vol)
             is Cue.Music -> if (!instant || c.loop) audio.set("music", c.res, c.vol, if (instant) 300 else c.fadeMs, loop = c.loop)
-            is Cue.Loop -> audio.set(c.key, c.res, c.vol, if (instant) 300 else c.fadeMs)
+            is Cue.Loop -> { audio.set(c.key, c.res, c.vol, if (instant) 300 else c.fadeMs); audio.speed(c.key, c.speed) }
             is Cue.Jolt -> if (!instant) { if (c.dp > 0f) shakeNow(with(density) { c.dp.dp.toPx() }, c.ms); if (c.buzz > 0) buzz(ctx, c.buzz, c.amp) }
             is Cue.Quake -> quake = ramp(quake, c.to, c.ms)
             is Cue.Flash -> if (!instant) light = Light(Color(c.color), c.alpha, now, c.ms)
@@ -976,6 +990,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
         // Rebuild the picture and the sound from every state step before [start] (resume, or a rollback).
         var music: PStep.Music? = null
         val loops = LinkedHashMap<String, PStep.Loop>()
+        val speeds = HashMap<String, Float>()
         var lastBg: PStep.Bg? = null
         var l: String? = null; var r: String? = null; var dr = 0f; var exited = false
         var cam: Cam? = null; var blk = 0f; var asleep = false
@@ -984,7 +999,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
             is Cue.Shot -> { lastBg = PStep.Bg(c.img, fx = c.fx, cam = c.to); exited = false; cam = c.to }
             is Cue.Look -> cam = c.to
             is Cue.Music -> music = PStep.Music(if (c.loop) c.res else null, c.vol)
-            is Cue.Loop -> loops[c.key] = PStep.Loop(c.key, c.res, c.vol)
+            is Cue.Loop -> { loops[c.key] = PStep.Loop(c.key, c.res, c.vol); speeds[c.key] = c.speed }
             is Cue.Silence -> { music = null; loops.clear() }
             is Cue.Red -> red = Ramp.still(c.to)
             is Cue.Dusk -> dusk = Ramp.still(c.to)
@@ -1051,6 +1066,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
             audio.keys().filter { it != "music" && !it.startsWith("once") && it !in want }.forEach { audio.set(it, null, fadeMs = 400) }
             want.values.forEach { lp -> audio.set(lp.key, lp.res, lp.vol, if (rollback) 400 else 1500) }
         }
+        speeds.forEach { (key, x) -> audio.speed(key, x) }
         var i = start
         while (i < script.size) {
             stepAt = i
