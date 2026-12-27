@@ -282,7 +282,7 @@ object KamonScript {
         PStep.Bg("kamon_view", fadeMs = 1400, ash = true, cam = Cam(0.2f, 0.5f, 1.3f)),
         PStep.Look(Cam(0.6f, 0.5f, 1.3f), 18000, Move.LINEAR),
         // The same card as "Kamon, morning" in her dream, and the dream's first line: "It's just another day in Kamon."
-        PStep.Card("Kamon, today"),
+        PStep.Card("Kamon, today", Bowls(deep = true)),
         n("It's the middle of the day in Kamon, and there is nobody outside."),
         PStep.Choice("village", listOf("I miss the Kamon from your memory.", "Where is everybody?")),
         PStep.If("village", 0, g("So do I.")),
@@ -1043,7 +1043,7 @@ object KamonScript {
         PStep.Mark("Gogo wakes up"),
         // Her fall is only heard, in the dark.
         PStep.Reel(2300, listOf(Cue.Black(0, 1f), Cue.Hit(700, R.raw.kds_land, 0.38f, 0.75f), Cue.Jolt(700, 0f, 1, 260, 200))),
-        PStep.Card("Two hours later"),
+        PStep.Card("Two hours later", Bowls(deep = true)),
         // Then her, slowly: her open hand and her face.
         PStep.Reel(4400, listOf(
             Cue.Shot(0, "fight_30", Cam(0.24f, 0.67f, 2.3f), Cam(0.32f, 0.565f, 1.7f), 7000, Move.SOFT), Cue.Black(0, 0f, 2600),
@@ -1115,7 +1115,7 @@ object KamonScript {
             Cue.Dusk(0, 0.3f),
             Cue.Shot(0, "fight_14", Cam(0.27f, 0.25f, 1.9f), Cam(0.27f, 0.62f, 1.9f), 22000, Move.LINEAR, fx = setOf(Fx.EMBERS)), Cue.Black(0, 0f, 1800),
             Cue.Loop(0, "wind", R.raw.pro_amb_wind, WIND * 0.8f, 2000), Cue.Loop(0, "fire", R.raw.pro_amb_fire, 0.12f, 2500))),
-        PStep.Card("That evening"),
+        PStep.Card("That evening", Bowls(deep = true)),
         slow("Everything is gone..."),
         slow("There were still people in the houses down the road..."),
         // MINE: they are gone for good (Raphael, 2026-12-27), the first people she can't save.

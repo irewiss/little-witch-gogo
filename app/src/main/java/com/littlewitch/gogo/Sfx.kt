@@ -25,7 +25,7 @@ object Sfx {
             // Raphael's sliding stone (2026-12-26): a half turn of a buried crystal (SmallCircle), and the loop of StoneLine.
             R.raw.stone_short, R.raw.stone_loop,
             // The three bowls of a scene change ([Bowls]).
-            R.raw.tmp_el_bowl_theme,
+            R.raw.tmp_el_bowl_light, R.raw.tmp_el_bowl_deep,
             // Gogo's bubbles bursting when she is woken in a conversation (Nap).
             R.raw.kds_bubble_pop)
             .forEach { ids[it] = p.load(ctx.applicationContext, it, 1) }
@@ -53,18 +53,20 @@ object Sfx {
 }
 
 /**
- * The sound of a scene change: Raphael's Tibetan bowl struck three times, on the three notes of "First Encounter" (F, A flat, C),
- * deep, with one second between the strikes (Raphael, 2026-12-28: "more space to each note, slower phrasing"). The strikes fall
- * inside the card (3.1 s); the last note rings on, fading, over the start of the scene (5.6 s in all). Skip fades it out ([hush]).
- * The Prologue's cards keep the old whoosh (bowls = null).
+ * The sound of a scene change: Raphael's Tibetan bowl struck three times, on the three notes of "First Encounter" (F, A flat, C).
+ * Two versions (Raphael, 2026-12-28), chosen by the mood of the scene the card opens:
+ *  - light: at the theme's own speed, half a second between the strikes, 4.4 s;
+ *  - [deep]: an octave lower, one second between the strikes ("more space to each note, slower phrasing"), 5.6 s.
+ * The strikes fall inside the card (3.1 s) and the last note rings on, fading, over the start of the scene. Skip fades it out
+ * ([hush]). The Prologue's cards keep the old whoosh (bowls = null).
  * [semitones] moves the three notes to fit the music already playing: +1 (F#, A, C#) over the cave's song and the circle's hum,
  * -1 (E, G, B) over the game's lullaby. The recording may come from ElevenLabs: replace it before publishing, like every tmp_el_
- * file. It is 32 kHz because SoundPool cuts a sound at 1 MB once decoded.
+ * file. The deep one is 32 kHz because SoundPool cuts a sound at 1 MB once decoded.
  */
-data class Bowls(val volume: Float = 0.5f, val semitones: Int = 0) {
+data class Bowls(val volume: Float = 0.5f, val semitones: Int = 0, val deep: Boolean = false) {
     fun play(master: Float = 1f) {
         level = volume * master
-        stream = Sfx.start(R.raw.tmp_el_bowl_theme, level, Math.pow(2.0, semitones / 12.0).toFloat())
+        stream = Sfx.start(if (deep) R.raw.tmp_el_bowl_deep else R.raw.tmp_el_bowl_light, level, Math.pow(2.0, semitones / 12.0).toFloat())
     }
 
     companion object {
