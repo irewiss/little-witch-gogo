@@ -145,7 +145,7 @@ class AshActivity : ComponentActivity() {
 
     override fun onResume() { super.onResume(); web.onResume() }
 
-    override fun onDestroy() { asking?.dismiss(); web.destroy(); super.onDestroy() }
+    override fun onDestroy() { asking?.dismiss(); web.closePage(); super.onDestroy() }
 
     companion object {
         /** Opened by the game as part of the story (Chapter 1), not from the Gogo Ash icon. */
