@@ -59,6 +59,7 @@ class LabActivity : ComponentActivity() {
             settings.domStorageEnabled = true // the page's own progress, apart from the game's save
             settings.mediaPlaybackRequiresUserGesture = false
             settings.textZoom = 100
+            webChromeClient = Crash.PageErrors(this@LabActivity, "Test page")
             webViewClient = object : WebViewClient() {
                 override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest) = serve(request.url)
 
@@ -66,6 +67,7 @@ class LabActivity : ComponentActivity() {
 
                 // Android can close the page's process when memory is short: leave the page, keep the app alive.
                 override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+                    Crash.pageGone(this@LabActivity, "Test page", detail)
                     finish()
                     return true
                 }

@@ -140,6 +140,7 @@ private fun DevPanel(onClose: () -> Unit, onJump: (Dev.Jump) -> Unit) {
     val (prologue, kamon) = Dev.parts.partition { it.second < Dev.kamonFrom }
     var puzzle by remember { mutableStateOf<Sky?>(null) }   // a star puzzle opened from the list
     var demo by remember { mutableStateOf(false) }
+    var crash by remember { mutableStateOf(false) }          // the crash reports (CrashPage.kt)
     var stone by remember { mutableStateOf(StoneLine.on(ctx)) }   // the sliding stone under the finger in star puzzles
     var firstCircle by remember { mutableStateOf(false) }     // the game's first circle, with its turning lesson
     var tour by remember { mutableStateOf(false) }            // several skies one after another, then a solve (for checks)
@@ -171,6 +172,7 @@ private fun DevPanel(onClose: () -> Unit, onJump: (Dev.Jump) -> Unit) {
                     DevItem("Atelier (skip the story)") { onJump(Dev.Jump.Atelier) },
                     DevItem("Ash scene") { onJump(Dev.Jump.Ash) },
                     DevItem("Title screen") { onJump(Dev.Jump.Title) },
+                    DevItem("Last crash") { crash = true },
                     DevItem("Kamon: one circle left, then the last constellation") { onJump(Dev.Jump.LastLink) },
                     DevItem("Kamon + Mouhtsue restored (new towns)") { onJump(Dev.Jump.Towns) },
                     DevItem("Same, with every town open on the map") { onJump(Dev.Jump.AllTowns) },
@@ -194,6 +196,7 @@ private fun DevPanel(onClose: () -> Unit, onJump: (Dev.Jump) -> Unit) {
             }
         }
         puzzle?.let { sky -> androidx.compose.runtime.key(sky.id) { StarCircle(sky, onClose = { puzzle = null }, demo = demo, keep = false) { puzzle = null } } }
+        if (crash) CrashPage { crash = false }
         if (firstCircle) CirclePuzzle("observatory", onClose = { firstCircle = false }, signal = 0) { firstCircle = false }
     }
 }
@@ -244,7 +247,7 @@ private fun rescueItems(ctx: Context, close: () -> Unit): List<DevItem> {
 private val RESCUE_ORDER = listOf(8, 11, 14, 10, 21, 13, 20, 3, 22, 12, 19, 2, 4, 24, 18, 1, 5, 6, 23, 16, 7, 15, 17)
 
 @Composable
-private fun DevHeading(text: String) {
+internal fun DevHeading(text: String) {
     Text(text, color = Kit.Gold, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = 17.sp, modifier = Modifier.padding(top = 4.dp))
 }
 
@@ -265,7 +268,7 @@ private fun DevGrid(items: List<DevItem>) {
 }
 
 @Composable
-private fun DevButton(text: String, modifier: Modifier = Modifier, lit: Boolean = false, onClick: () -> Unit) {
+internal fun DevButton(text: String, modifier: Modifier = Modifier, lit: Boolean = false, onClick: () -> Unit) {
     val shape = RoundedCornerShape(8.dp)
     Box(
         modifier.height(40.dp).clip(shape).background(if (lit) Color(0xFF5A3A78) else Color(0xFF34204A))
