@@ -153,8 +153,8 @@ object KamonScript {
         PStep.Reel(100, listOf(Cue.Black(0, 1f)), bars = false),
         PStep.Bg("atelier", fadeMs = 0, dim = 0.35f, ash = true),  // the circle is dark
         PStep.Reel(3200, listOf(Cue.Black(200, 0f, 2600)), bars = false),
-        PStep.Stage("gogo_30", null),
-        g("Oh no. No no no.", "gogo_30"),
+        PStep.Stage("gogo_33", null),
+        g("Oh no. No no no.", "gogo_33"),
         PStep.Choice("my_fault", listOf("Did I do something wrong?")),
         // RAPHAEL.
         g("No, you were perfect! It's me. I just used way too much energy when I brought you here. It's going to take days to fix it.", "gogo_13"),
