@@ -171,17 +171,17 @@ const val VN_PORTRAIT_TOP = 0.04f
 const val VN_PORTRAIT_H = 1.55f
 
 /** Draws her portrait in its place, breathing slowly, and blinking when it has closed eyes. */
-private fun DrawScope.drawVnPortrait(f: VnFace, now: Long) {
+private fun DrawScope.drawVnPortrait(f: VnFace, now: Long, alpha: Float = 1f, move: Offset = Offset.Zero) {
     val h = size.height * VN_PORTRAIT_H
     val k = h / f.img.height
     val w = f.img.width * k
     val x = VN_PORTRAIT_X * size.width - w / 2f
     val y = VN_PORTRAIT_TOP * size.height
-    withTransform({ scale(1f, 1f + 0.006f * kotlin.math.sin(now / 700f), Offset(x + w / 2f, y + h)) }) {
+    withTransform({ translate(move.x * size.height, move.y * size.height); scale(1f, 1f + 0.006f * kotlin.math.sin(now / 700f), Offset(x + w / 2f, y + h)) }) {
         drawImage(f.img, IntOffset.Zero, IntSize(f.img.width, f.img.height), IntOffset(x.roundToInt(), y.roundToInt()),
-            IntSize(w.roundToInt(), h.roundToInt()), filterQuality = FilterQuality.Medium)
+            IntSize(w.roundToInt(), h.roundToInt()), alpha = alpha, filterQuality = FilterQuality.Medium)
         val r = BLINK_RECT[f.name]
-        if (f.lid != null && r != null && blinkClosed(now, f.name.hashCode())) drawImage(f.lid, IntOffset.Zero, IntSize(f.lid.width, f.lid.height),
+        if (alpha >= 1f && f.lid != null && r != null && blinkClosed(now, f.name.hashCode())) drawImage(f.lid, IntOffset.Zero, IntSize(f.lid.width, f.lid.height),
             IntOffset((x + r[0] * k).roundToInt(), (y + r[1] * k).roundToInt()), IntSize((r[2] * k).roundToInt(), (r[3] * k).roundToInt()),
             filterQuality = FilterQuality.Medium)
     }
@@ -214,11 +214,15 @@ fun DialogueScreen(beats: List<Dialogue.Beat>, bg: List<ImageBitmap>?, see: Bool
     }
     var now by remember { mutableStateOf(0L) }
     LaunchedEffect(Unit) { while (true) androidx.compose.runtime.withFrameMillis { now = it } }
-    val text = reaction ?: when (beat) { is Dialogue.Beat.Line -> beat.text; is Dialogue.Beat.Choice -> null }
+    // She falls asleep when the player stops tapping, only on the lines that have a "~" line in gogo.txt (Raphael, 2026-12-27; see Nap).
+    val nap = remember { Nap() }
+    val wake = if (reaction != null) (beat as? Dialogue.Beat.Choice)?.wakes?.get(reaction) else (beat as? Dialogue.Beat.Line)?.wake
+    val said = nap.phase == Nap.Phase.SAID && wake != null  // her waking line; the line she fell asleep on comes back after it
+    val text = wake.takeIf { said } ?: reaction ?: when (beat) { is Dialogue.Beat.Line -> beat.text; is Dialogue.Beat.Choice -> null }
     // Typewriter: the line writes itself (about 35 letters a second); a tap shows it all, the next tap moves on.
-    var shown by remember(i, reaction) { mutableIntStateOf(0) }
+    var shown by remember(i, reaction, said) { mutableIntStateOf(if (nap.over && !said) Int.MAX_VALUE else 0) }
     val full = text == null || shown >= text.length
-    LaunchedEffect(i, reaction) {
+    LaunchedEffect(i, reaction, said) {
         if (text == null) return@LaunchedEffect
         while (shown < text.length) { delay(28); shown++ }
     }
@@ -226,16 +230,16 @@ fun DialogueScreen(beats: List<Dialogue.Beat>, bg: List<ImageBitmap>?, see: Bool
     val prevLine = if (text == null) (i - 1 downTo 0).firstNotNullOfOrNull { (beats[it] as? Dialogue.Beat.Line)?.text } else null
     fun next() {
         if (text != null) log.add(false to text)
-        Sfx.play(if (i % 2 == 0) R.raw.sfx_page1 else R.raw.sfx_page2, 0.5f); reaction = null
+        Sfx.play(if (i % 2 == 0) R.raw.sfx_page1 else R.raw.sfx_page2, 0.5f); reaction = null; nap.reset()
         if (i >= beats.lastIndex) onDone() else i++
     }
-    fun tap() { if (text == null) return; if (!full) shown = text.length else next() }
+    fun tap() { if (text == null || nap.justSaid) return; if (!full) shown = text.length else if (said) nap.done() else next() }
     val tapNow = androidx.compose.runtime.rememberUpdatedState({ tap() })
     fun skip() {
         // Up to the next question (the player must still answer it), or to the end.
         if (text == null) return  // a question waits for its answer
         log.add(false to text)
-        reaction = null
+        reaction = null; nap.reset()
         val q = (i + 1..beats.lastIndex).firstOrNull { beats[it] is Dialogue.Beat.Choice }
         if (q == null) onDone() else i = q
     }
@@ -245,6 +249,11 @@ fun DialogueScreen(beats: List<Dialogue.Beat>, bg: List<ImageBitmap>?, see: Bool
     }
     // Long press hides the box and buttons to look at the picture (a visual-novel standard); any tap brings them back.
     var hidden by remember { mutableStateOf(false) }
+    LaunchedEffect(i, reaction, full, auto, showLog, hidden) {
+        if (wake != null && full && !said && !auto && !showLog && !hidden) nap.watch(ctx, wake)
+    }
+    val napView = androidx.compose.ui.platform.LocalView.current
+    LaunchedEffect(nap.phase) { if (nap.phase == Nap.Phase.WAKING) { Haptic.tap(napView); nap.wakeUp() } }
     Box(Modifier.fillMaxSize().background(if (see) Color.Transparent else Color(0xFF140C1C))
         .pointerInput(Unit) { detectTapGestures(onLongPress = { hidden = true }, onTap = { if (hidden) hidden = false else tapNow.value() }) }) {
         // The Scene behind, blurred and dimmed.
@@ -252,7 +261,18 @@ fun DialogueScreen(beats: List<Dialogue.Beat>, bg: List<ImageBitmap>?, see: Bool
         Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = if (see) 0.12f else 0.35f)))
         // Gogo, large, on the left: the same size and place as in the prologue (Prologue.kt, slot), head to waist above the box.
         face?.let { f ->
-            Canvas(Modifier.fillMaxSize()) { drawVnPortrait(f, now) }
+            Canvas(Modifier.fillMaxSize()) {
+                val z = nap.face?.let { n -> nap.faces[n]?.let { VnFace(n, it, null) } }
+                val a = ((now - nap.fadeAt) / 280f).coerceIn(0f, 1f)
+                if (nap.phase == Nap.Phase.NONE) {
+                    // Awake again: her usual portrait comes back over the sleepy one.
+                    if (z != null && a < 1f) { drawVnPortrait(z, now); drawVnPortrait(f, now, a) } else drawVnPortrait(f, now)
+                } else {
+                    if (z == null || a < 1f) drawVnPortrait(f, now)
+                    if (z != null) drawVnPortrait(z, now, a, Doze.nudge(now, nap.sleptAt, nap.popAt, nap.popAt))
+                }
+                with(Doze) { drawBubbles(nap.bubbles, now, nap.sleptAt, nap.popAt, nap.popAt, 0) }
+            }
         }
         // The text box: the kit's VN box, its name plate on the top edge and Auto / Skip / Log on the frame above it
         // (buttons belong to the frame, never to the text). At most 640 dp wide, as tall as its text.
@@ -260,7 +280,7 @@ fun DialogueScreen(beats: List<Dialogue.Beat>, bg: List<ImageBitmap>?, see: Bool
             Row(Modifier.fillMaxWidth().padding(bottom = 2.dp), verticalAlignment = Alignment.Bottom) {
                 KitNamePlate("Gogo", Modifier.padding(start = 6.dp).offset(y = 10.dp))
                 Spacer(Modifier.weight(1f))
-                if (text != null) {
+                if (text != null && nap.phase == Nap.Phase.NONE) {
                     KitImageButton(R.drawable.kit_btn_auto, "Auto", 84.dp, on = auto, lit = auto) { auto = !auto }
                     Spacer(Modifier.width(4.dp))
                     KitImageButton(R.drawable.kit_btn_skip, "Skip", 92.dp) { skip() }
@@ -277,7 +297,7 @@ fun DialogueScreen(beats: List<Dialogue.Beat>, bg: List<ImageBitmap>?, see: Bool
                             pushStyle(androidx.compose.ui.text.SpanStyle(color = Color.Transparent)); append(text.drop(shown)); pop()
                         }, color = Kit.Cream, fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = tsp(22), lineHeight = tsp(27),
                             modifier = Modifier.padding(end = 22.dp))
-                        if (full) KitNextArrow(Modifier.align(Alignment.BottomEnd).offset(y = 2.dp))
+                        if (full && (said || nap.phase == Nap.Phase.NONE)) KitNextArrow(Modifier.align(Alignment.BottomEnd).offset(y = 2.dp))
                     }
                 } else if (prevLine != null) {
                     Text(prevLine, color = Kit.Cream, fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = tsp(22), lineHeight = tsp(27),
@@ -292,12 +312,14 @@ fun DialogueScreen(beats: List<Dialogue.Beat>, bg: List<ImageBitmap>?, see: Bool
                 beat.answers.forEach { (answer, react) ->
                     KitAnswer(answer) {
                         log.add(true to answer)
-                        if (react.isBlank()) next() else reaction = react
+                        if (react.isBlank()) next() else { nap.reset(); reaction = react }
                     }
                     Spacer(Modifier.height(6.dp))
                 }
             }
         }
+        // While she sleeps, the first tap anywhere only wakes her.
+        if (nap.napping) WakePoint(if (nap.phase == Nap.Phase.ASLEEP && now - nap.sleptAt > 900) "Tap Gogo... gently" else null, now) { nap.tap() }
         if (showLog) DialogueLog(log) { showLog = false }
     }
 }

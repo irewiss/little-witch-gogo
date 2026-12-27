@@ -9,8 +9,10 @@ import android.content.Context
  */
 object Dialogue {
     sealed class Beat {
-        data class Line(val expr: String, val text: String) : Beat()
-        data class Choice(val expr: String, val answers: List<Pair<String, String>>) : Beat()
+        /** [wake]: Gogo may fall asleep on this line if the player stops tapping, and says this when she is woken (null: never). */
+        data class Line(val expr: String, val text: String, val wake: String? = null) : Beat()
+        /** [wakes]: the same for her reactions, by reaction. */
+        data class Choice(val expr: String, val answers: List<Pair<String, String>>, val wakes: Map<String, String> = emptyMap()) : Beat()
     }
 
     private var blocks: Map<String, List<List<Beat>>>? = null
@@ -32,8 +34,9 @@ object Dialogue {
         var beats = mutableListOf<Beat>()
         var expr = "happy"
         var answers = mutableListOf<Pair<String, String>>()
+        var wakes = emptyMap<String, String>()
         fun flushChoice() {
-            if (answers.isNotEmpty()) { beats += Beat.Choice(expr, answers.toList()); answers = mutableListOf() }
+            if (answers.isNotEmpty()) { beats += Beat.Choice(expr, answers.toList(), wakes); answers = mutableListOf(); wakes = emptyMap() }
         }
         fun flush() {
             flushChoice()
@@ -49,6 +52,11 @@ object Dialogue {
                 line.startsWith("?") -> answers += line.drop(1).trim() to ""
                 line.startsWith("-") && answers.isNotEmpty() ->
                     answers[answers.lastIndex] = answers.last().first to line.drop(1).trim()
+                line.startsWith("~") -> {
+                    val wake = line.drop(1).trim(); val said = beats.lastOrNull()
+                    if (answers.isNotEmpty()) wakes = wakes + (answers.last().second to wake)
+                    else if (said is Beat.Line) beats[beats.lastIndex] = said.copy(wake = wake)
+                }
                 else -> { flushChoice(); beats += Beat.Line(expr, line) }
             }
         }
@@ -79,8 +87,8 @@ object Dialogue {
         fun fill(s: String) = tokens.entries.fold(s) { acc, (k, v) -> acc.replace("{$k}", v) }
         return pick.map { b ->
             when (b) {
-                is Beat.Line -> b.copy(text = fill(b.text))
-                is Beat.Choice -> b.copy(answers = b.answers.map { fill(it.first) to fill(it.second) })
+                is Beat.Line -> b.copy(text = fill(b.text), wake = b.wake?.let(::fill))
+                is Beat.Choice -> b.copy(answers = b.answers.map { fill(it.first) to fill(it.second) }, wakes = b.wakes.entries.associate { fill(it.key) to fill(it.value) })
             }
         }
     }
