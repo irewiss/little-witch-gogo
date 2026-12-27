@@ -9,6 +9,7 @@ import { CANNON, RING, groundAt } from './world.js';
 import { M, pickTap, canStart } from './ring.js';
 import { TOYS, logHit } from './toys.js';
 import { UI } from './ui.js';
+import { BED } from './bed.js';
 import { WISH } from './wish.js';
 import { FOOD } from './food.js';
 import { FX } from './fx.js';
@@ -44,7 +45,7 @@ export function initInput(canvas) {
     g = { x0: sx, y0: sy, t0: performance.now(), moved: false, c: null, ball: false, hist: [] };
     if (WISH.boxHit(sx, sy)) { WISH.open(); g = null; return; }
     if (logHit(sx, sy, toScreen, ppm())) { TOYS.logTap(); g = null; return; }
-    if (c) g.c = c; else if (ballHit(sx, sy)) g.ball = true; else if (cannonHit(sx, sy)) g.cannon = true; else if (canStart() && ringHit(sx, sy)) g.ring = true;
+    if (c) g.c = c; else if (ballHit(sx, sy)) g.ball = true; else if (cannonHit(sx, sy)) g.cannon = true; else if (canStart() && BED.hit(sx, sy)) g.house = true; else if (canStart() && ringHit(sx, sy)) g.ring = true;
   });
   canvas.addEventListener('pointermove', e => {
     if (!P.has(e.pointerId)) return; const prev = P.get(e.pointerId); P.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -68,6 +69,7 @@ export function initInput(canvas) {
     if (G0.c) return tapCritter(G0.c);
     if (G0.ball) { BALL.vy = 6; BALL.vx = (Math.random() - .5) * 3; BALL.vz = (Math.random() - .5) * 3; BALL.rest = false; AU.thud(.3); return; }
     if (G0.cannon) { if (CANNON.load) { fireCannon(); UI.done('cannon'); } else FX.text('Throw a critter into the cannon!', CANNON.x, 2, CANNON.z, 'small', 1.6); return; }
+    if (G0.house) { BED.open(); return; }
     if (G0.ring) { UI.openRoster(true); return; }
     // a double tap on the grass: closer, or the whole pen again
     const t = performance.now(); if (lastTap && t - lastTap.t < 340 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 34) { lastTap = null; VIEWER.toggle(e.clientX, e.clientY); } else lastTap = { t, x: e.clientX, y: e.clientY };
@@ -80,7 +82,7 @@ export function initInput(canvas) {
 export function updateInput(dt) {
   const s = FOOD.held || (g && (g.held || (g.ball && g.moved)) ? g : null); if (!s) return; const x = s.sx, y = s.sy, m = Math.min(70, E.H * .2), near = x < m || y < m || x > E.W - m || y > E.H - m;
   if (!near) s.free = true; s.edgeT = near && s.free ? (s.edgeT || 0) + dt : 0; if (s.edgeT > .18) VIEWER.edge(x, y, dt, clamp((s.edgeT - .18) * 2.5));
-  if (s !== g) return; const h = holdPoint(x, y, g.held ? g.c : null); if (g.held) g.c.hold = h; else BALL.hold = h;
+  if (s !== g) return; const h = holdPoint(x, y, g.held ? g.c : null); if (g.held) { g.c.hold = h; BED.hover(canStart() && BED.hit(x, y)); } else BALL.hold = h;
 }
 function grab(c) {
   // fighters are busy; the crowd and everyone else can be picked up
@@ -100,7 +102,8 @@ function velFrom(G0) {
   const s = Math.min(1, 19 / Math.max(sp, .01)); vx *= s; vz *= s; return [vx, clamp(3 + up + sp * .12, 2, 15), vz];
 }
 function release(G0, e) {
-  const c = G0.c, [vx, vy, vz] = velFrom(G0), sp = Math.hypot(vx, vz); c.thrown = 1; c.launch(vx, sp < .5 ? 0 : vy, vz, -(vx * RIGHT.x + vz * RIGHT.z) * (.6 + Math.random() * .6));
+  const c = G0.c, [vx, vy, vz] = velFrom(G0), sp = Math.hypot(vx, vz); BED.hover(false); if (sp < 9 && G0.sx !== undefined && BED.hit(G0.sx, G0.sy) && BED.drop(c)) { UI.done('throw'); return; }
+  c.thrown = 1; c.launch(vx, sp < .5 ? 0 : vy, vz, -(vx * RIGHT.x + vz * RIGHT.z) * (.6 + Math.random() * .6));
   if (e) VIEWER.follow(c); if (sp > 4) { AU.whoosh(clamp(sp / 20, .2, .6)); if (Math.random() < .6) c.say(pick(['Wheee!', 'WAAAH!', 'Yahoo!', pick(c.word) + '!']), 'say', 1); }
   UI.done('throw');
 }

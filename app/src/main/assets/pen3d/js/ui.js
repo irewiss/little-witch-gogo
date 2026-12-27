@@ -6,7 +6,7 @@ import { AU } from './audio.js';
 import { CR, DATA, IDS } from './critters.js';
 import { S, rec, xpNeed, saveSoon, resetState } from './state.js';
 import { M, MOVES, startMatch, canStart, requestFinisher, tierOf } from './ring.js';
-import { CANNON, RING, LOG } from './world.js';
+import { CANNON, RING, LOG, HOUSE } from './world.js';
 import { FX } from './fx.js';
 import { HOOK } from './pen.js';
 import { HATS, hatPic } from './hats.js';
@@ -24,6 +24,8 @@ const LESSONS = {
   wish: { text: 'It is dreaming of something.', cta: 'Give it <b>what the bubble shows</b>!', at: () => HOOK.wish.cur ? toScreen(HOOK.wish.cur.c.x, HOOK.wish.cur.c.y + HOOK.wish.cur.c.size * .5, HOOK.wish.cur.c.z) : null },
   gift: { text: 'Three wishes came true!', cta: 'Tap the <b>present</b>!', at: () => HOOK.wish.box ? worldAt(HOOK.wish.box.x, .4, HOOK.wish.box.z) : null },
   tower: { text: 'Critters can stand on each other.', cta: 'Hold a critter over another, then <b>let go</b>!', at: () => nearestCritter() },
+  bed: { text: 'Too many critters around?', cta: 'Drop one on the <b>mushroom house</b> to put it to bed!', at: () => worldAt(HOUSE.x, 1, HOUSE.z), auto: 12 },
+  bedlist: { text: 'It sleeps in there now.', cta: 'Tap the <b>mushroom house</b> to choose how many stay out!', at: () => worldAt(HOUSE.x, 1, HOUSE.z), auto: 12 },
   'after-match': { text: 'Fed critters hit harder in the ring.', cta: 'Feed your fighter before the next match!', at: () => elAt('#tray .food'), auto: 6 },
 };
 function nearestCritter() { let b = null, bd = 1e9; for (const c of CR.list) { if (c.busy || !c.root.visible) continue; const [x, y] = toScreen(c.x, c.y + c.size * .5, c.z); const d = Math.hypot(x - innerWidth / 2, y - innerHeight * .45); if (d < bd) { bd = d; b = [x, y]; } } return b; }
@@ -42,7 +44,7 @@ export const UI = {
     $('helpclose').onclick = () => { $('help').hidden = true; };
     $('rclose').onclick = () => { $('roster').hidden = true; };
     $('rgo').onclick = () => { if (rosterSel.length === 2 && canStart()) { $('roster').hidden = true; const [a, b] = rosterSel.map(id => CR.byId[id]); rosterSel = []; startMatch(a, b); } };
-    $('rrand').onclick = () => { const pool = shuffle(CR.list.filter(c => c.root.visible && !c.busy)); if (pool.length >= 2 && canStart()) { $('roster').hidden = true; rosterSel = []; startMatch(pool[0], pool[1]); } };
+    $('rrand').onclick = () => { const pool = shuffle(CR.list.filter(c => c.mode === 'bed' || c.root.visible && !c.busy)); if (pool.length >= 2 && canStart()) { $('roster').hidden = true; rosterSel = []; startMatch(pool[0], pool[1]); } };
     $('reset').onclick = () => { if ($('reset').dataset.sure) { resetState(); location.reload(); } else { $('reset').dataset.sure = 1; $('reset').textContent = 'Tap again to forget every level and the belt'; } };
     const fb = $('finbtn');
     fb.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (fb.hidden) return; charge = { k: 0 }; fb.classList.add('hold'); AU.vol('kds_charge_loop', .35, .15); this.done('finisher-hold'); });
@@ -58,11 +60,12 @@ export const UI = {
   done(key) {
     if (!S.hints[key]) { S.hints[key] = 1; saveSoon(); }
     if (cur && cur.key === key) { cur = null; lessonEl.hidden = true; ptrEl.hidden = true; const n = this.queue && this.queue.shift(); if (n) setTimeout(() => this.hint(n), 600); }
+    if (key === 'bed') setTimeout(() => this.hint('bedlist'), 2200);
     if (key === 'throw') setTimeout(() => this.hint('feed'), 1600);
   },
   fedOnce() { if (!S.hints.feed) { this.done('feed'); setTimeout(() => this.hint('match'), 2500); } },
   lessonOn() { return !!cur; },
-  busy() { return !$('roster').hidden || !!timingCur || !!mashCur; },
+  busy() { return !$('roster').hidden || !$('bed').hidden || !!timingCur || !!mashCur; },
   // ---------- tap tap tap: kick out of a pin, or hold one ----------
   mash(kind, per) {
     mashCur = { kind, per, v: 0 }; const el = $('mash'); el.className = kind; el.hidden = false;

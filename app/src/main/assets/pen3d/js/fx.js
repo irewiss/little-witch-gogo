@@ -127,9 +127,10 @@ export const FX = {
       const f = this.flares[i]; f.t += dt; const k = clamp(f.t / f.dur); const s = f.size * (.4 + .6 * Math.sin(Math.min(1, k * 2.2) * Math.PI / 2)); f.m.scale.set(s, s, 1); f.m.material.opacity = f.a * (1 - k * k);
       if (k >= 1) { E.scene.remove(f.m); f.m.material.dispose(); this.flares.splice(i, 1); }
     }
+    const top = document.body.classList.contains('cine') ? innerHeight * .09 + 34 : 34; // a bubble never slides out of the top while its owner is in sight
     for (let i = this.pops.length - 1; i >= 0; i--) {
       const p = this.pops[i]; p.t += dt; const o = p.obj;
-      const [sx, sy] = toScreen(o ? o.x + p.dx : p.x, (o ? o.y + (o.top || 1.2) : p.y) + p.t * .6, o ? o.z - p.dx : p.z);
+      const [sx, sy0] = toScreen(o ? o.x + p.dx : p.x, (o ? o.y + (o.top || 1.2) : p.y) + p.t * .6, o ? o.z - p.dx : p.z), sy = o && p.say && sy0 > -40 ? Math.max(sy0, top) : sy0;
       p.el.style.transform = `translate(${(sx / E.pk).toFixed(1)}px,${(sy / E.pk).toFixed(1)}px) translate(-50%,-100%)`; // the layer is zoomed by --pk
       if (p.t > p.dur) { p.el.remove(); this.pops.splice(i, 1); }
     }
