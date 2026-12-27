@@ -38,7 +38,7 @@ const species = (id) => SPECIES[id] || SPECIES_DEFAULT;
 /** Gogo's anime portraits (assets/prologue). */
 const FACE = {
   sad: 'gogo_01', think: 'gogo_04', calm: 'gogo_11', gentle: 'gogo_12', shy: 'gogo_13', cheeky: 'gogo_23',
-  surprised: 'gogo_25', grin: 'gogo_26', proud: 'gogo_27', annoyed: 'gogo_29', worried: 'gogo_30',
+  surprised: 'gogo_30', grin: 'gogo_26', proud: 'gogo_27', annoyed: 'gogo_29', worried: 'gogo_30',
 };
 
 /**

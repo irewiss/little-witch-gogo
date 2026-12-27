@@ -7,7 +7,7 @@
 #   s1, s2  story quests: a local story and one of the town's small constellations
 #   r       the critter rescue (every town but Kamon)
 #   h       the town's hard constellation: optional, bigger rewards
-# Faces: happy, sad, scared, surprised, thinking, cheeky
+# Faces: happy, delighted, sad, scared, surprised, thinking, cheeky
 # ============================================================
 
 # The player's first critter rescue, whichever town it is in: this replaces the second line of that town's q<town>r_intro.
@@ -52,7 +52,7 @@ If the jars inside are still sealed, the tea leaves could be fine. Ash can't get
 ? Let's open it.
 - I knew you'd understand!
 === q9s2_done
-(surprised)
+(delighted)
 It opened! The jars are all here, and they still smell green and sweet.
 (happy)
 I'm taking only one jar. When everyone wakes up, I'll pay them back. I promise.
@@ -68,7 +68,7 @@ Another dragon. I've had enough dragons for one week.
 (happy)
 But this one is made of stars, and it's one of the hardest in the sky. Do you want to try it?
 === q9h_done
-(surprised)
+(delighted)
 The whole Dragon is shining on the ceiling! I never managed that alone, not even once.
 (happy)
 I like this one. It stays on the ceiling.
@@ -135,7 +135,7 @@ A snake made of water. Of course it is.
 (happy)
 If we draw all of it, the whole room should light up for reading again.
 === q8h_done
-(surprised)
+(delighted)
 The whole library is glowing! I can read the backs of the books from here.
 (happy)
 I take back what I said about the snake. It's lovely.
@@ -176,7 +176,7 @@ A sign at the entrance says the seabirds came home when the chimes rang at dusk.
 === q11s2_done
 (happy)
 Listen! All the chimes are ringing at once.
-(surprised)
+(delighted)
 And here come the birds! Look at them all, landing on the railings!
 
 === q11r_title
@@ -202,7 +202,7 @@ I don't like rivers. But a river made of stars can't make my feet wet, can it?
 (happy)
 If we draw it all, the dome should show the whole southern sky.
 === q11h_done
-(surprised)
+(delighted)
 The whole dome is full of stars, and the River runs right under our feet.
 (happy)
 My feet are completely dry. This is the best river I have ever seen.
@@ -290,7 +290,7 @@ His big iron set square has runes on it, and the Carpenter's Square is drawn on 
 ? Where is the carpenter?
 - At his bench. There's a pencil sticking out of the crystal.
 === q10s1_done
-(surprised)
+(delighted)
 The square lifted the planks by itself and set every corner straight. The fence is standing again!
 (happy)
 The monkeys are already coming back to the spring. They look so happy in the warm water.
@@ -374,7 +374,7 @@ Twelve names, and a little star drawn next to each one. She gave every child a s
 ? Let's fix the sextant.
 - Yes. I want to see which stars she gave them.
 === q21s2_done
-(surprised)
+(delighted)
 The sextant is pointing at the sky by itself, from one star to the next. Twelve stars, one after the other.
 (happy)
 When those children wake up, their stars will still be there. I'll make sure of it.
@@ -472,7 +472,7 @@ The stove has the Table Mountain on its door. If we draw it, the hut will be war
 === q12s1_done
 (happy)
 Smoke is coming out of the chimney! The hut is warm.
-(surprised)
+(delighted)
 Look at the snow around it. Little paw prints already, and they all go to the door.
 
 === q12r_title
@@ -498,7 +498,7 @@ The guides carved the Lynx on the big rock above the hut. It's so faint that it 
 (thinking)
 Do you want to try it?
 === q12h_done
-(surprised)
+(delighted)
 The Lynx is shining on the rock... and there she is, on top of it! She's looking right at us.
 (happy)
 She has the most beautiful eyes. Now she knows we're friends.
@@ -622,7 +622,7 @@ The Painter's Easel is carved at the top, with runes down its legs. Maybe it kep
 ? Who was painting?
 - I don't know. Their brushes are still in the jar.
 === q18s1_done
-(surprised)
+(delighted)
 The frost is gone! It's the terraces in summer, full of green rice and water shining like mirrors.
 (happy)
 This is what it looked like.
@@ -830,7 +830,7 @@ The lamp guided the boats home at night. Let's try it.
 === q22h_done
 (happy)
 The lighthouse is on! Its light is going round and round over the sea.
-(surprised)
+(delighted)
 And there, far away! Was that a whale? I'm sure that was a whale!
 
 # ---------- MOUHRIOKA ----------
@@ -917,7 +917,7 @@ Its runes kept the sea out of the boathouse. Now the sand is coming in and buryi
 === q24s2_done
 (happy)
 The sand is sliding back out to the beach. The boats are free.
-(surprised)
+(delighted)
 And look at the sea! There are so many flying fish today.
 
 === q24r_title
@@ -1054,7 +1054,7 @@ They came out of the blossoms. They're all calm now.
 === q4h_title
 The toucan
 === q4h_intro
-(surprised)
+(delighted)
 There's a toucan in the castle garden! A real one, with a huge orange beak. The lord of the castle must have kept birds.
 (thinking)
 The Toucan is drawn on the aviary door. Its runes kept the birds warm, far from their home.
@@ -1081,7 +1081,7 @@ A sign says the gardeners used it to watch the birds arrive from across the sea 
 ? Birds come here?
 - Thousands of them, the sign says. From the other side of the sea.
 === q6s1_done
-(surprised)
+(delighted)
 I can see so far! There's a cloud of birds out at sea, coming this way.
 (happy)
 They still come every spring, even with nobody here to watch. Now we're here.
@@ -1175,7 +1175,7 @@ The shrine's runes kept the tree healthy. Now red crystal is growing in its root
 === q1s1_done
 (happy)
 The red crystal in the roots is crumbling away. The tree looks greener already.
-(surprised)
+(delighted)
 And look, a real chameleon, right on the shrine! It was there the whole time.
 
 === q1r_title
@@ -1222,7 +1222,7 @@ The air down there is heavy. I don't want to go down until it's clean.
 === q3s1_done
 (happy)
 The pump is breathing! The air coming up is fresh and cool.
-(surprised)
+(delighted)
 And the cellar is full of glass lanterns, hundreds of them, waiting to be hung on the bridge.
 
 === q3s2_title
@@ -1293,7 +1293,7 @@ The owner wrote her famous recipe on a little card and pinned it by the counter.
 (happy)
 Let's find that card while we clean!
 === q9s2_found
-(surprised)
+(delighted)
 There it is! The recipe card, and the ink is still clear.
 (happy)
 Three spoons of leaves, water just before it boils, and a pinch of dried peach. I'll keep it safe for her until she wakes up.
@@ -1308,7 +1308,7 @@ The lamplighter carried fireflies in a glass jar. He put one firefly in each lan
 (happy)
 His jar must be somewhere under these vines. Let's look for it while we clean!
 === q8s1_found
-(surprised)
+(delighted)
 The firefly jar! And there are still a few fireflies inside, asleep.
 (happy)
 I opened the lid, and they flew straight to the nearest lantern. Look at them go!
@@ -1342,7 +1342,7 @@ On every poster she has a pink ribbon in her mane. I bet it fell somewhere aroun
 (happy)
 Let's find her ribbon while we clean!
 === q11s1_found
-(surprised)
+(delighted)
 The pink ribbon! It's a bit sandy, but it's hers.
 (happy)
 I tied it in her mane, and she held her head up high. Now she looks just like the pony on the posters.
@@ -1357,7 +1357,7 @@ The sign says the biggest chime was a blue crystal that sang when the wind touch
 (happy)
 Let's find it while we clean. I want to hear it sing.
 === q11s2_found
-(surprised)
+(delighted)
 Found it! Listen, it's humming already, right in my hand.
 (happy)
 I'll hang it back with the others. The whole garden is going to sing again.
@@ -1372,7 +1372,7 @@ The monks rang a little bell every morning, and every cat came running for break
 (happy)
 The bell must be under here somewhere. Let's find it while we clean, and I'll ring it for them.
 === q14s1_found
-(surprised)
+(delighted)
 The bell! It still has its red cord.
 (happy)
 I rang it once, and look at them all coming!
@@ -1389,7 +1389,7 @@ The carpenter's workshop is right next to it, with every tool in its place. A ca
 (happy)
 He must have dropped them when the ash came. Let's find them while we clean.
 === q10s1_found
-(surprised)
+(delighted)
 Here they are, without a single crack!
 (happy)
 I'll put them on his bench, right where he can find them when he wakes up.
@@ -1404,7 +1404,7 @@ They drew every safe path on the mountain on one big map. It used to hang by the
 (happy)
 Let's find it under the snow while we clean.
 === q12s1_found
-(surprised)
+(delighted)
 Here's the map! Well, one corner of it. The rest must have blown away.
 (happy)
 This corner shows the path down to the village. Good. I was starting to wonder how we'd get down.
@@ -1419,7 +1419,7 @@ There's a basket of letters in the dovecote, with a note on it: one letter is mi
 (happy)
 Let's find the lost letter while we clean.
 === q20s1_found
-(surprised)
+(delighted)
 Found it! It's for someone in the next town, and the seal is still closed.
 (happy)
 I'm putting it back in the basket. When the doves fly again, this one goes first.
@@ -1434,7 +1434,7 @@ The market master wrote every stall and every price in a big ledger. Without it,
 (happy)
 Let's find the ledger while we clean.
 === q2s1_found
-(surprised)
+(delighted)
 The ledger! Its clasp is still shut tight.
 (happy)
 Every stall is in here, with the names of the people who ran them. I'll leave it on the step of the clock tower, where they can find it.
@@ -1449,7 +1449,7 @@ The head gardener checked every leaf with a big reading lens. She said a sick pl
 (happy)
 Her lens fell somewhere around here. Let's find it while we clean.
 === q6s1_found
-(surprised)
+(delighted)
 Here it is! There isn't a scratch on the glass.
 (happy)
 Look at this leaf through it. You can see every little vein. The gardens are going to be fine.
@@ -1464,7 +1464,7 @@ The beekeeper kept notes on every hive: which flowers the bees liked, and when t
 (happy)
 If we find her notes, we can learn how to bring the bees back. Let's look for them while we clean.
 === q4s1_found
-(surprised)
+(delighted)
 Her notes! Some pages are smudged, but I can read most of it.
 (happy)
 "In spring, they like the peach blossoms best." Then spring will wake them up. We only have to wait.
@@ -1480,7 +1480,7 @@ Do you smell that? Old bread. There's a bakery up there!
 (happy)
 This baker's spice jar must be in here somewhere. Let's find it while we clean.
 === q23s1_found
-(surprised)
+(delighted)
 Star anise! The jar broke, but the little stars are all here.
 (happy)
 They still smell sweet. I'll put one in the next bread I bake.
@@ -1495,7 +1495,7 @@ He made the green glass for every lantern on the bridge, and he kept one perfect
 (happy)
 Let's find his green glass while we clean.
 === q3s1_found
-(surprised)
+(delighted)
 Here it is! It's so smooth, like a pebble from the sea.
 (happy)
 Hold it up to the light. That's the exact green of the bridge lanterns.
