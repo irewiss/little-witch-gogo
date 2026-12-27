@@ -442,7 +442,8 @@ object KamonScript {
             PStep.Ask.Q("Are those... your parents?", g("Yes.")),
             PStep.Ask.Q("The one in the village... was that a person too?", g("Mrs Ume. She used to wave at me every morning.")),
             PStep.Ask.Q("All of them?", g("Everyone."), after = 1),
-            PStep.Ask.Q("Can they hear you?", g("I don't know. I talk to them anyway."))), leave = "..."),
+            // RAPHAEL (2026-12-27): she is convinced that they are alive. The night in this house (15) answers her second box.
+            PStep.Ask.Q("Can they hear you?", g("I'm sure they can. They just never answer."), then = slow("At least... not while I'm awake."))), leave = "..."),
         PStep.Look(Cam(0.62f, 0.48f, 1.35f), 9000),
         PStep.Wait(2400),
         // The reveal: what memorillusions do, and her eye. Raphael's text (2026-12-26). It answers "I'll show you later" in the
