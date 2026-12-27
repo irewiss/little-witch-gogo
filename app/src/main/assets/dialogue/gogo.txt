@@ -9,6 +9,8 @@
 #   - Reaction            Gogo's reaction to the answer just above
 #   The plain line after the answers is shared: both answers lead to it.
 #   # A note             the game ignores lines starting with #
+#   ~ Waking line        Gogo may fall asleep on the line just above if the player stops tapping, and says this when
+#                        she is woken. Only for calm moments. Remove the ~ line and she never falls asleep there.
 #
 # WORDS THE GAME FILLS IN
 #   {steps}  steps walked     {minutes}  minutes studied
@@ -50,6 +52,7 @@
 Home at last! Mind the bucket. The roof leaks.
 ? You sleep in here?
 - Under the part that still has a roof.
+~ ...I can sleep anywhere, really.
 ? Can we fix the roof?
 - Only if you can fly. I tried. Twice.
 (thinking)
@@ -78,6 +81,7 @@ No dust, no cobwebs! I don't think it was ever this clean.
 ? Did you find anything in Amasu's notes?
 - Not yet. I've read twelve pages.
 Nine of them were about soup.
+~ See? That's what his notes do to me.
 
 # Not used any more (the lantern step was dropped). Kept in case it comes back.
 === tutorial_lantern
@@ -157,11 +161,13 @@ It was only clouds. Anyway! Look what I found: {finds}.
 (thinking)
 {minutes} minutes of study! I read a whole chapter about Ley Lines.
 Then I read it again, because I fell asleep the first time.
+~ ...I did it again, didn't I?
 While I was at it, I found {finds}.
 
 === study_back
 (happy)
 Thank you for being so quiet. I got so much done in {minutes} minutes.
+~ ...Sorry! Where was I?
 Look what turned up: {finds}.
 
 === study_back
@@ -191,6 +197,7 @@ You picked up your phone! Did you miss me already?
 === study_short
 (thinking)
 We stopped after {minutes} minutes. I'll finish this page later. It's not going anywhere.
+~ Did I finish the page?
 
 # Written by Claude (2026-12-24), change anything. One block is picked at random each time.
 === sense
