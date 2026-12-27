@@ -149,7 +149,8 @@ object KamonScript {
         PStep.Choice("worst", listOf("Didn't you say you were bad at teleportation?", "Is that safe?")),
         PStep.If("worst", 0, g("I said I was bad at the classes.", "gogo_13")),
         PStep.If("worst", 1, g("Yes! Nearly always. I've only landed in a pond once. Haha...", "gogo_23")),
-        g("I can make it down there if we go slowly.", "gogo_13"),
+        // RAPHAEL (2026-12-27): names the cave again, because the question in between breaks the link.
+        g("Right, let's make our way down to the cave. It'll be fine if we go slowly.", "gogo_13"),
         // RAPHAEL.
         g("Stay close to me, okay? And if you see me doze off, even for half a second...", "gogo_30"),
         PStep.Choice("letter_again", listOf(LETTER_AGAIN)),
