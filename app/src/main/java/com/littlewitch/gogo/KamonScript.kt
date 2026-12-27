@@ -451,12 +451,15 @@ object KamonScript {
         PStep.Loop("tick", R.raw.kds_crackle_loop, 0.15f, 4000),
         PStep.Ask("parents", listOf(
             PStep.Ask.Q("Are those... your parents?", g("Yes.")),
-            PStep.Ask.Q("The one in the village... was that a person too?", g("Mrs Ume. She used to wave at me every morning.")),
-            PStep.Ask.Q("All of them?", g("Everyone."), after = 1),
-            // The player didn't believe her outside, and finds out here. The answer is RAPHAEL's (2026-12-27).
-            PStep.Ask.Q("So Mr Genzo...", g("Yes, he's somewhere in his house too."), after = 2),
             // RAPHAEL (2026-12-27): she is convinced that they are alive. The night in this house (15) answers her second box.
             PStep.Ask.Q("Can they hear you?", g("I'm sure they can. They just never answer."), then = slow("At least... not while I'm awake."))), leave = "..."),
+        // Every player gets this part: they didn't believe her outside Mr Genzo's house, and find out here. The last answer is RAPHAEL's (2026-12-27).
+        PStep.Choice("in_village", listOf("The one in the village... was that a person too?")),
+        g("Mrs Ume. She used to wave at me every morning."),
+        PStep.Choice("all_of_them", listOf("All of them?")),
+        g("Everyone."),
+        PStep.Choice("so_genzo", listOf("So Mr Genzo...")),
+        g("Yes, he's somewhere in his house too."),
         PStep.Look(Cam(0.62f, 0.48f, 1.35f), 9000),
         PStep.Wait(2400),
         // The reveal: what memorillusions do, and her eye. Raphael's text (2026-12-26). It answers "I'll show you later" in the
