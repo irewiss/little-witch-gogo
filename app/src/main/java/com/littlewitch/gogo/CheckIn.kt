@@ -59,6 +59,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.imageResource
@@ -149,33 +150,49 @@ fun TrailRecap(recap: Recap, onDone: () -> Unit) {
 
 // ---------------------------------------------------------------- Visual novel
 
-/** Placeholder portraits until Raphael's waist-up expressions exist (assets/portraits/<expression>.webp). */
-private fun portraitFallback(expr: String): Pair<Anim, Int> = when (expr) {
-    "sad" -> Anim.IDLE2 to 1
-    "scared", "surprised" -> Anim.TAP to 1
-    "thinking" -> Anim.IDLE to 3
-    "cheeky" -> Anim.WAVE to 4
-    else -> Anim.CHEER to 3
-}
+/**
+ * Gogo's anime portraits (assets/prologue), by the face names of assets/dialogue. Every line she says beside a portrait uses
+ * them, never the chibi (Raphael, 2026-12-27); the chibi is only the little Gogo who walks around.
+ * No painting is an exact match for "surprised" without the letter in her hands: gogo_30 is the closest.
+ */
+val VN_FACES = mapOf(
+    "happy" to "gogo_11", "delighted" to "gogo_06", "thinking" to "gogo_04", "cheeky" to "gogo_23",
+    "sad" to "gogo_01", "scared" to "gogo_30", "surprised" to "gogo_30",
+)
 
-/** Painted portraits are already waist-up, so they are drawn whole; sprite fallbacks are full-body frames and get cropped. */
-private val paintedPortraits = java.util.Collections.newSetFromMap(java.util.WeakHashMap<ImageBitmap, Boolean>())
-fun portraitCrop(f: ImageBitmap, spriteFrac: Float) = if (f in paintedPortraits) 1f else spriteFrac
+fun vnPortrait(ctx: Context, name: String): ImageBitmap? = runCatching { loadAssetBitmap(ctx, "prologue/$name.webp") }.getOrNull()
 
-fun portrait(ctx: Context, expr: String): ImageBitmap? {
-    val path = "portraits/$expr.webp"
-    val has = runCatching { ctx.assets.list("portraits")?.contains("$expr.webp") == true }.getOrDefault(false)
-    if (has) return runCatching { loadAssetBitmap(ctx, path) }.getOrNull()?.also { paintedPortraits.add(it) }
-    val (anim, i) = portraitFallback(expr)
-    return SpriteBank.frames(ctx, anim).getOrNull(i)
+/** A portrait on screen, with its closed eyes when it has them (see BLINK_RECT). */
+private class VnFace(val name: String, val img: ImageBitmap, val lid: ImageBitmap?)
+
+/** Where her portrait stands in a dialogue, in parts of the screen: its middle, its top and its height. As in the prologue (Prologue.kt, slot). */
+const val VN_PORTRAIT_X = 0.25f
+const val VN_PORTRAIT_TOP = 0.04f
+const val VN_PORTRAIT_H = 1.55f
+
+/** Draws her portrait in its place, breathing slowly, and blinking when it has closed eyes. */
+private fun DrawScope.drawVnPortrait(f: VnFace, now: Long) {
+    val h = size.height * VN_PORTRAIT_H
+    val k = h / f.img.height
+    val w = f.img.width * k
+    val x = VN_PORTRAIT_X * size.width - w / 2f
+    val y = VN_PORTRAIT_TOP * size.height
+    withTransform({ scale(1f, 1f + 0.006f * kotlin.math.sin(now / 700f), Offset(x + w / 2f, y + h)) }) {
+        drawImage(f.img, IntOffset.Zero, IntSize(f.img.width, f.img.height), IntOffset(x.roundToInt(), y.roundToInt()),
+            IntSize(w.roundToInt(), h.roundToInt()), filterQuality = FilterQuality.Medium)
+        val r = BLINK_RECT[f.name]
+        if (f.lid != null && r != null && blinkClosed(now, f.name.hashCode())) drawImage(f.lid, IntOffset.Zero, IntSize(f.lid.width, f.lid.height),
+            IntOffset((x + r[0] * k).roundToInt(), (y + r[1] * k).roundToInt()), IntSize((r[2] * k).roundToInt(), (r[3] * k).roundToInt()),
+            filterQuality = FilterQuality.Medium)
+    }
 }
 
 /** Opacity of the dialogue box's purple fill (Raphael 2026-12-17, "just for a try"); text and gold frame stay opaque. */
 private const val DIALOG_BOX_FILL = 0.75f
 
 @Composable
-fun DialogueScreen(beats: List<Dialogue.Beat>, bg: List<ImageBitmap>?, see: Boolean = false, vnFaces: Map<String, String>? = null, onDone: () -> Unit) {
-    // vnFaces: expression -> anime VN portrait (assets/prologue/<name>.webp) instead of the chibi fallback.
+fun DialogueScreen(beats: List<Dialogue.Beat>, bg: List<ImageBitmap>?, see: Boolean = false, vnFaces: Map<String, String> = VN_FACES, onDone: () -> Unit) {
+    // vnFaces: expression -> anime VN portrait (assets/prologue/<name>.webp).
     // see = true: no backdrop, what is behind stays visible (the open magic chest, 2026-12-20).
     val ctx = LocalContext.current
     var i by remember { mutableIntStateOf(0) }
@@ -188,14 +205,15 @@ fun DialogueScreen(beats: List<Dialogue.Beat>, bg: List<ImageBitmap>?, see: Bool
     if (beats.isEmpty()) { LaunchedEffect(Unit) { onDone() }; return }
     val beat = beats[i.coerceAtMost(beats.lastIndex)]
     val expr = when (beat) { is Dialogue.Beat.Line -> beat.expr; is Dialogue.Beat.Choice -> beat.expr }
-    var face by remember { mutableStateOf<ImageBitmap?>(null) }
+    var face by remember { mutableStateOf<VnFace?>(null) }
     LaunchedEffect(expr) {
         face = withContext(Dispatchers.IO) {
-            val vn = vnFaces?.let { it[expr] ?: it.values.firstOrNull() }
-            if (vn != null) runCatching { loadAssetBitmap(ctx, "prologue/$vn.webp") }.getOrNull()?.also { paintedPortraits.add(it) }
-            else portrait(ctx, expr)
+            val name = vnFaces[expr] ?: VN_FACES[expr] ?: "gogo_11"
+            vnPortrait(ctx, name)?.let { VnFace(name, it, if (name in BLINK_RECT) vnPortrait(ctx, "blink_$name") else null) }
         }
     }
+    var now by remember { mutableStateOf(0L) }
+    LaunchedEffect(Unit) { while (true) androidx.compose.runtime.withFrameMillis { now = it } }
     val text = reaction ?: when (beat) { is Dialogue.Beat.Line -> beat.text; is Dialogue.Beat.Choice -> null }
     // Typewriter: the line writes itself (about 35 letters a second); a tap shows it all, the next tap moves on.
     var shown by remember(i, reaction) { mutableIntStateOf(0) }
@@ -232,17 +250,9 @@ fun DialogueScreen(beats: List<Dialogue.Beat>, bg: List<ImageBitmap>?, see: Bool
         // The Scene behind, blurred and dimmed.
         if (bg != null) BlurredScene(bg, Modifier.fillMaxSize().blur(14.dp))
         Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = if (see) 0.12f else 0.35f)))
-        // Gogo, large, on the left.
+        // Gogo, large, on the left: the same size and place as in the prologue (Prologue.kt, slot), head to waist above the box.
         face?.let { f ->
-            Canvas(Modifier.fillMaxHeight().width(420.dp).align(Alignment.BottomStart)) {
-                // Waist up: the top 70% of the frame, scaled to the screen height.
-                val srcH = (f.height * portraitCrop(f, 0.72f)).roundToInt()
-                val k = size.height * 1.05f / srcH
-                val w = f.width * k
-                drawImage(f, IntOffset(0, 0), IntSize(f.width, srcH),
-                    IntOffset(((size.width - w) / 2).roundToInt(), (size.height - srcH * k).roundToInt() + (size.height * 0.08f).roundToInt()),
-                    IntSize(w.roundToInt(), (srcH * k).roundToInt()), filterQuality = FilterQuality.High)
-            }
+            Canvas(Modifier.fillMaxSize()) { drawVnPortrait(f, now) }
         }
         // The text box: the kit's VN box, its name plate on the top edge and Auto / Skip / Log on the frame above it
         // (buttons belong to the frame, never to the text). At most 640 dp wide, as tall as its text.

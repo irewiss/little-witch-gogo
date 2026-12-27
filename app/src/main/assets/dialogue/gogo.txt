@@ -3,7 +3,7 @@
 #
 # HOW IT WORKS
 #   === block_name        starts a block. Keep the names as they are: the game asks for them.
-#   (happy)               Gogo's face for the next lines: happy, sad, scared, surprised, thinking, cheeky
+#   (happy)               Gogo's face for the next lines: happy, delighted, sad, scared, surprised, thinking, cheeky
 #   A plain line          Gogo says it. The player taps to continue.
 #   ? Answer              one answer the player can pick (write two)
 #   - Reaction            Gogo's reaction to the answer just above
@@ -94,7 +94,7 @@ Wait. Did you hear that? There's something on the roof.
 - It's too small for a dragon. ...I think.
 
 === pouic_found2
-(surprised)
+(delighted)
 It's an otter! I haven't seen one since the ash fell!
 (happy)
 Oh no, she keeps sneezing. Look at her tail!
@@ -208,13 +208,13 @@ Let's go there and draw the constellation.
 === last_link
 (happy)
 We did it! That was the last circle in {town}!
-(surprised)
+(delighted)
 Oh! I can feel the Ley Line now. It goes all the way out of town!
 (happy)
 One more constellation and we can follow it. Ready?
 
 === last_link
-(surprised)
+(delighted)
 Wait, was that the last one? {town} is all done?
 (cheeky)
 We're getting good at this!
@@ -223,7 +223,7 @@ The Ley Line goes much further than this. Let's draw one more constellation and 
 
 # Written by Claude (2026-12-24), change anything. One block is picked at random each time.
 === levelup
-(surprised)
+(delighted)
 Whoa. My hands are tingling. My Witchcraft just got stronger!
 
 === levelup

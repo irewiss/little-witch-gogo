@@ -206,7 +206,7 @@ private val LIVING = setOf("gogo_11", "gogo_12", "gogo_13", "gogo_27", "gogo_25"
  * Portraits that blink, with where the closed-eye picture goes: x, y, width, height in portrait pixels (blink_<name>.webp).
  * The picture is the whole eye area of Raphael's closed-eye painting with soft edges; everything else stays the open portrait.
  */
-private val BLINK_RECT = mapOf(
+internal val BLINK_RECT = mapOf(
     "gogo_11" to intArrayOf(278, 212, 170, 63), "gogo_12" to intArrayOf(269, 214, 176, 65), "gogo_13" to intArrayOf(263, 229, 173, 70),
     "gogo_23" to intArrayOf(358, 248, 198, 92), "gogo_27" to intArrayOf(410, 219, 165, 59),
 )
@@ -215,7 +215,7 @@ private val BLINK_RECT = mapOf(
  * True while the eyes are closed at [now] ms. A blink is quick (eyes closed for 120 ms) and comes at irregular intervals,
  * 0.4 to 2.4 s into every 3.2 s slot; about one in five is a double blink.
  */
-private fun blinkClosed(now: Long, seed: Int): Boolean {
+internal fun blinkClosed(now: Long, seed: Int): Boolean {
     val slot = now / 3200L
     var h = (slot + seed * 7919L) * 2654435761L
     h = h xor (h ushr 15)

@@ -97,7 +97,6 @@ fun GuideLesson(
     lines: List<String>,
     hole: Rect?,
     align: Alignment = Alignment.TopStart,
-    expr: String = "cheeky",
     closed: Boolean = false,
     oval: Boolean = true,
     handsOff: Boolean = false,
@@ -119,7 +118,7 @@ fun GuideLesson(
     var typed by remember(lines) { mutableIntStateOf(0) }
     var isClosed by remember(lines) { mutableStateOf(closed) }
     var face by remember { mutableStateOf<ImageBitmap?>(null) }
-    LaunchedEffect(expr) { face = withContext(Dispatchers.IO) { portrait(ctx, expr) } }
+    LaunchedEffect(Unit) { face = withContext(Dispatchers.IO) { vnPortrait(ctx, "gogo_11") } }
     val plainLen = remember(lines, shown) { lines[shown - 1].replace("**", "").length }
     // The typewriter: about 60 characters a second. A tap counts once the line has finished.
     LaunchedEffect(lines, shown) {
@@ -180,14 +179,10 @@ fun GuideLesson(
             ScrollBody(state = body) {
             Row(verticalAlignment = Alignment.Top) {
                 face?.let { f ->
-                    // Waist-up crop of Gogo, in a small round frame: she is the one speaking.
+                    // Her face in a small round frame: she is the one speaking. The square is her face in gogo_11.
                     Canvas(Modifier.size(46.dp).clip(CircleShape).background(HudParch).border(1.5.dp, HudGoldLine, CircleShape)) {
-                        val srcH = (f.height * portraitCrop(f, 0.5f) * (if (portraitCrop(f, 0.5f) == 1f) 0.62f else 1f)).toInt().coerceAtLeast(1)
-                        val k = size.height / srcH
-                        val w = f.width * k
-                        drawImage(f, srcOffset = IntOffset(0, 0), srcSize = IntSize(f.width, srcH),
-                            dstOffset = IntOffset(((size.width - w) / 2f).toInt(), 0),
-                            dstSize = IntSize(w.toInt().coerceAtLeast(1), size.height.toInt().coerceAtLeast(1)))
+                        drawImage(f, srcOffset = IntOffset(182, 88), srcSize = IntSize(350, 350),
+                            dstSize = IntSize(size.width.toInt().coerceAtLeast(1), size.height.toInt().coerceAtLeast(1)), filterQuality = androidx.compose.ui.graphics.FilterQuality.High)
                     }
                     Spacer(Modifier.width(8.dp))
                 }

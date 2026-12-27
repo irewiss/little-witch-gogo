@@ -133,7 +133,8 @@ class AshActivity : ComponentActivity() {
             // The page uses the game's own font.
             "font/cormorant_semibold.ttf" -> resources.openRawResource(R.font.cormorant_semibold)
             "font/cormorant_bold.ttf" -> resources.openRawResource(R.font.cormorant_bold)
-            else -> assets.open("ash/$path")
+            // Her portraits are the prologue's, so there is one copy of each in the app.
+            else -> assets.open(if (path.startsWith("prologue/")) path else "ash/$path")
         }
     } catch (_: IOException) { null }
 
