@@ -153,11 +153,11 @@ fun TrailRecap(recap: Recap, onDone: () -> Unit) {
 /**
  * Gogo's anime portraits (assets/prologue), by the face names of assets/dialogue. Every line she says beside a portrait uses
  * them, never the chibi (Raphael, 2026-12-27); the chibi is only the little Gogo who walks around.
- * No painting is an exact match for "surprised" without the letter in her hands: gogo_30 is the closest.
+ * "surprised" is a happy surprise; for bad news or something strange, use "worried".
  */
 val VN_FACES = mapOf(
     "happy" to "gogo_11", "delighted" to "gogo_06", "thinking" to "gogo_04", "cheeky" to "gogo_23",
-    "sad" to "gogo_01", "scared" to "gogo_30", "surprised" to "gogo_30",
+    "sad" to "gogo_01", "worried" to "gogo_30", "scared" to "gogo_33", "surprised" to "gogo_32",
 )
 
 fun vnPortrait(ctx: Context, name: String): ImageBitmap? = runCatching { loadAssetBitmap(ctx, "prologue/$name.webp") }.getOrNull()
