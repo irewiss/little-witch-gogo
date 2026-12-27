@@ -3,6 +3,7 @@ package com.littlewitch.gogo
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.MediaPlayer
+import android.media.PlaybackParams
 import android.media.SoundPool
 import android.os.Build
 import android.os.VibrationEffect
@@ -234,8 +235,9 @@ internal fun blinkClosed(now: Long, seed: Int): Boolean {
 private class ProAudio(private val ctx: Context, private val scope: CoroutineScope) {
     /** [next]: the loop that takes over, sample for sample, when the song's opening [mp] ends ([MediaPlayer.setNextMediaPlayer]). */
     private class Track(val res: Int, var mp: MediaPlayer) {
-        var vol = 0f; var job: Job? = null
+        var vol = 0f; var pan = 0f; var job: Job? = null
         var next: MediaPlayer? = null
+        var speed = 1f
     }
 
     /**
@@ -276,8 +278,9 @@ private class ProAudio(private val ctx: Context, private val scope: CoroutineSco
     /** Puts a track's volume on its player, and on the loop waiting to take over. */
     private fun apply(t: Track) {
         val v = t.vol * k(keyOf[t] ?: "")
-        runCatching { t.mp.setVolume(v, v) }
-        t.next?.let { n -> runCatching { n.setVolume(v, v) } }
+        val l = v * (1f - t.pan).coerceAtMost(1f); val r = v * (1f + t.pan).coerceAtMost(1f)
+        runCatching { t.mp.setVolume(l, r) }
+        t.next?.let { n -> runCatching { n.setVolume(l, r) } }
     }
 
     init {
@@ -297,10 +300,10 @@ private class ProAudio(private val ctx: Context, private val scope: CoroutineSco
     }
 
     /** Sets [key] to [res] at [vol] over [fadeMs]; null fades it out. */
-    fun set(key: String, res: Int?, vol: Float = 0.6f, fadeMs: Int = 1200, loop: Boolean = true, anyStart: Boolean = false) {
+    fun set(key: String, res: Int?, vol: Float = 0.6f, fadeMs: Int = 1200, loop: Boolean = true, anyStart: Boolean = false, pan: Float = 0f) {
         val t = tracks[key]
         if (res == null) { if (t != null) { tracks.remove(key); ramp(t, 0f, fadeMs, release = true) }; return }
-        if (t != null && t.res == res) { ramp(t, vol, fadeMs); return }
+        if (t != null && t.res == res) { t.pan = pan; ramp(t, vol, fadeMs); return }
         if (t != null) ramp(t, 0f, fadeMs, release = true)
         val mp = runCatching { MediaPlayer.create(ctx, res) }.getOrNull() ?: return
         all += mp
@@ -310,6 +313,7 @@ private class ProAudio(private val ctx: Context, private val scope: CoroutineSco
         if (anyStart) runCatching { mp.seekTo((Math.random() * mp.duration).toInt()) }
         if (!paused) mp.start()
         val nt = Track(res, mp)
+        nt.pan = pan
         tracks[key] = nt
         keyOf[nt] = key
         if (!loop) mp.setOnCompletionListener { if (tracks[key] === nt) tracks.remove(key); release(mp) }
@@ -350,6 +354,18 @@ private class ProAudio(private val ctx: Context, private val scope: CoroutineSco
         apply(t)
     }
 
+    /** How fast a loop plays: 1 as recorded, 2 twice as fast. The pitch stays (Raphael, 2026-12-27: faster and sharper hurt). */
+    fun speed(key: String, x: Float) {
+        val t = tracks[key] ?: return
+        val to = x.coerceIn(0.5f, 2f)
+        if (t.speed == to) return
+        t.speed = to
+        if (!paused) applySpeed(t)
+    }
+
+    /** Only while it plays: giving a speed to a paused player starts it. */
+    private fun applySpeed(t: Track) { runCatching { t.mp.playbackParams = PlaybackParams().setSpeed(t.speed).setPitch(1f) } }
+
     /** Turns a key down or back up for a moment, without restarting it (the grey flash). */
     fun level(key: String, vol: Float, ms: Int) { tracks[key]?.let { ramp(it, vol, ms) } }
 
@@ -379,7 +395,7 @@ private class ProAudio(private val ctx: Context, private val scope: CoroutineSco
     }
 
     fun pause() { paused = true; all.forEach { runCatching { if (it.isPlaying) it.pause() } }; pool.autoPause() }
-    fun resume() { paused = false; tracks.values.forEach { t -> runCatching { t.mp.start() } }; pool.autoResume() }
+    fun resume() { paused = false; tracks.values.forEach { t -> runCatching { t.mp.start() }; if (t.speed != 1f) applySpeed(t) }; pool.autoResume() }
 
     fun release() { if (Music.onDip === onDip) { Music.onDip = null; Music.storyLevel = null }; silence(); pool.release() }
 }
@@ -496,7 +512,11 @@ internal fun typed(plain: String, spans: List<Span>, shown: Int, glow: Boolean =
  * [story]: what to play (the opening, unless told otherwise); [from]: the step to start at (-1: the save point).
  */
 @Composable
-fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int = -1, onDone: () -> Unit) {
+fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int = -1, onDone: () -> Unit) =
+    StoryScale { ProloguePlay(foreground, story, from, onDone) }
+
+@Composable
+private fun ProloguePlay(foreground: Boolean, story: Story, from: Int, onDone: () -> Unit) {
     val ctx = LocalContext.current
     val view = LocalView.current
     val density = LocalDensity.current
@@ -708,7 +728,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
             is Cue.Hit -> if (!instant) audio.sfx(c.res, c.vol, c.rate)
             is Cue.Sound -> if (!instant) audio.once(c.res, c.vol)
             is Cue.Music -> if (!instant || c.loop) audio.set("music", c.res, c.vol, if (instant) 300 else c.fadeMs, loop = c.loop)
-            is Cue.Loop -> audio.set(c.key, c.res, c.vol, if (instant) 300 else c.fadeMs)
+            is Cue.Loop -> { audio.set(c.key, c.res, c.vol, if (instant) 300 else c.fadeMs); audio.speed(c.key, c.speed) }
             is Cue.Jolt -> if (!instant) { if (c.dp > 0f) shakeNow(with(density) { c.dp.dp.toPx() }, c.ms); if (c.buzz > 0) buzz(ctx, c.buzz, c.amp) }
             is Cue.Quake -> quake = ramp(quake, c.to, c.ms)
             is Cue.Flash -> if (!instant) light = Light(Color(c.color), c.alpha, now, c.ms)
@@ -976,6 +996,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
         // Rebuild the picture and the sound from every state step before [start] (resume, or a rollback).
         var music: PStep.Music? = null
         val loops = LinkedHashMap<String, PStep.Loop>()
+        val speeds = HashMap<String, Float>()
         var lastBg: PStep.Bg? = null
         var l: String? = null; var r: String? = null; var dr = 0f; var exited = false
         var cam: Cam? = null; var blk = 0f; var asleep = false
@@ -984,7 +1005,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
             is Cue.Shot -> { lastBg = PStep.Bg(c.img, fx = c.fx, cam = c.to); exited = false; cam = c.to }
             is Cue.Look -> cam = c.to
             is Cue.Music -> music = PStep.Music(if (c.loop) c.res else null, c.vol)
-            is Cue.Loop -> loops[c.key] = PStep.Loop(c.key, c.res, c.vol)
+            is Cue.Loop -> { loops[c.key] = PStep.Loop(c.key, c.res, c.vol); speeds[c.key] = c.speed }
             is Cue.Silence -> { music = null; loops.clear() }
             is Cue.Red -> red = Ramp.still(c.to)
             is Cue.Dusk -> dusk = Ramp.still(c.to)
@@ -1049,8 +1070,9 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
             if (m?.res != null) audio.set("music", m.res, m.vol, if (rollback) 400 else 1500, loop = m.loop) else audio.set("music", null, fadeMs = 400)
             val want = loops.values.filter { it.res != null }.associateBy { it.key }
             audio.keys().filter { it != "music" && !it.startsWith("once") && it !in want }.forEach { audio.set(it, null, fadeMs = 400) }
-            want.values.forEach { lp -> audio.set(lp.key, lp.res, lp.vol, if (rollback) 400 else 1500) }
+            want.values.forEach { lp -> audio.set(lp.key, lp.res, lp.vol, if (rollback) 400 else 1500, pan = lp.pan) }
         }
+        speeds.forEach { (key, x) -> audio.speed(key, x) }
         var i = start
         while (i < script.size) {
             stepAt = i
@@ -1058,7 +1080,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
             when (val s = Prologue.resolve(ctx, story.key, script[i])) {
                 is PStep.Bg -> setBg(s, skipping)
                 is PStep.Music -> audio.set("music", s.res, s.vol, if (skipping) 300 else s.fadeMs, loop = s.loop)
-                is PStep.Loop -> audio.set(s.key, s.res, s.vol, if (skipping) 300 else s.fadeMs)
+                is PStep.Loop -> audio.set(s.key, s.res, s.vol, if (skipping) 300 else s.fadeMs, pan = s.pan)
                 is PStep.Stage -> { setSlot(true, s.left, skipping); setSlot(false, s.right, skipping) }
                 is PStep.Drain -> if (skipping) drain.snapTo(s.to) else scope.launch { drain.animateTo(s.to, tween(s.ms)) }
                 is PStep.Look -> look(s.to, if (skipping) 0 else s.ms, s.move)
@@ -1146,10 +1168,12 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                         val k = Prologue.choice(ctx, story.key, menu.id)
                         if (k !in open.indices) break
                         asked = asked or (1 shl open[k]); Prologue.setChoice(ctx, story.key, "ask_${s.id}", asked)
-                        val ans = s.questions[open[k]].answer
-                        if (ans.face != null) setSlot(ans.who == "Gogo", ans.face, false)
-                        speaker = ans.who
-                        drainTaps(); stop = ans; go.receive(); stop = null
+                        val q = s.questions[open[k]]
+                        for (ans in listOfNotNull(q.answer, q.then)) {
+                            if (ans.face != null) setSlot(ans.who == "Gogo", ans.face, false)
+                            speaker = ans.who
+                            drainTaps(); stop = ans; go.receive(); stop = null
+                        }
                     }
                 }
                 is PStep.If -> {}  // already resolved above

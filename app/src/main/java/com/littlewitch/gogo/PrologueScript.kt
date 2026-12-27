@@ -30,8 +30,8 @@ sealed class PStep {
      *  Never right before a [Choice]: it clears the line that stays under the answers. */
     data class Mark(val title: String) : PStep()
     data class Music(val res: Int?, val vol: Float = 0.6f, val fadeMs: Int = 1500, val loop: Boolean = true) : PStep()
-    /** A looping ambience under its own key (null res stops it). */
-    data class Loop(val key: String, val res: Int?, val vol: Float = 0.5f, val fadeMs: Int = 1200) : PStep()
+    /** A looping ambience under its own key (null res stops it). [pan]: where it comes from, -1 left to 1 right. */
+    data class Loop(val key: String, val res: Int?, val vol: Float = 0.5f, val fadeMs: Int = 1200, val pan: Float = 0f) : PStep()
     /** Who stands on stage: Gogo on the left, the other speaker on the right (portrait names in assets/prologue). */
     data class Stage(val left: String?, val right: String?) : PStep()
     /** Colour drains out of the picture (0 = full colour, 1 = grey). */
@@ -70,10 +70,10 @@ sealed class PStep {
     /** A question menu: the player asks any of [questions], in any order, and hears each answer; [leave] (always offered)
      *  ends it, and so does running out of questions. A question with [Q.after] is offered only once that one was asked. */
     data class Ask(val id: String, val questions: List<Q>, val leave: String) : PStep() {
-        data class Q(val text: String, val answer: Say, val after: Int = -1)
+        data class Q(val text: String, val answer: Say, val after: Int = -1, /** A second box of the same answer. */ val then: Say? = null)
     }
     /** [step] plays only if the player picked [option] at the choice [id]. */
-    data class If(val id: String, val option: Int, val step: Say) : PStep()
+    data class If(val id: String, val option: Int, val step: PStep) : PStep()
     /** One paragraph of Baku's letter on the letter page. */
     data class Letter(val text: String, val sign: String? = null) : PStep()
     /** The dream circle: the rune mini-game. */
@@ -156,7 +156,8 @@ sealed class Cue {
     data class Sound(override val at: Int, val res: Int, val vol: Float = 0.8f) : Cue()
     /** Music (null fades it out). [loop] false: it plays once. */
     data class Music(override val at: Int, val res: Int?, val vol: Float = 0.6f, val fadeMs: Int = 400, val loop: Boolean = true) : Cue()
-    data class Loop(override val at: Int, val key: String, val res: Int?, val vol: Float = 0.5f, val fadeMs: Int = 400) : Cue()
+    /** [speed] plays it faster at the same pitch (0.5 to 2), for example the red crystals' crackle in a fight: stay near 1.35. Give the same key again to change it. */
+    data class Loop(override val at: Int, val key: String, val res: Int?, val vol: Float = 0.5f, val fadeMs: Int = 400, val speed: Float = 1f) : Cue()
     /** One blow: the picture jumps ([dp], fading over [ms]) and the phone buzzes ([buzz] ms at [amp] 1..255). */
     data class Jolt(override val at: Int, val dp: Float, val ms: Int = 500, val buzz: Long = 0, val amp: Int = 0) : Cue()
     data class Quake(override val at: Int, val to: Float, val ms: Int = 400) : Cue()
