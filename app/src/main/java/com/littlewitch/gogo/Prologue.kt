@@ -1209,7 +1209,7 @@ private fun ProloguePlay(foreground: Boolean, story: Story, from: Int, onDone: (
         Sfx.play(R.raw.sfx_page2, 0.4f * audio.soundK)
         jumpTo = j; runKey++
     }
-    fun skip() { skipping = true; auto = false; advance() }
+    fun skip() { skipping = true; auto = false; advance(); scope.launch { Bowls.hush() } }
 
     // ---- Drawing.
     val textBox = stop is PStep.Say

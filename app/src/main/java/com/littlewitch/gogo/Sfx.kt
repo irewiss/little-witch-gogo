@@ -33,10 +33,12 @@ object Sfx {
     }
 
     /** [rate] changes the pitch too (0.5 to 2): used for rising chimes. */
-    fun play(res: Int, volume: Float = 0.7f, rate: Float = 1f) {
-        val id = ids[res] ?: return
-        pool?.play(id, volume, volume, 1, 0, rate.coerceIn(0.5f, 2f))
-    }
+    fun play(res: Int, volume: Float = 0.7f, rate: Float = 1f) { start(res, volume, rate) }
+
+    /** Like [play], and returns the stream (0: not loaded), for a long sound that may have to stop early. */
+    fun start(res: Int, volume: Float, rate: Float = 1f): Int =
+        ids[res]?.let { pool?.play(it, volume, volume, 1, 0, rate.coerceIn(0.5f, 2f)) } ?: 0
+    fun volume(stream: Int, volume: Float) { pool?.setVolume(stream, volume, volume) }
 
     /** Starts a seamless loop almost silent and returns its stream (0: not loaded). It outranks the short sounds, so they never cut it. */
     fun loop(res: Int): Int = (ids[res]?.let { pool?.play(it, 0.01f, 0.01f, 2, -1, 1f) } ?: 0).also { looping = it }
@@ -51,13 +53,32 @@ object Sfx {
 }
 
 /**
- * The sound of a scene change: Raphael's Tibetan bowl struck three times, on the three notes of "First Encounter" (F, A flat, C)
- * at the theme's own speed (Raphael, 2026-12-27). The Prologue's cards keep the old whoosh (bowls = null).
- * [semitones] moves the three notes to fit the music already playing: +1 (F#, A, C#) over the cave's song and the circle's hum, -1 (E, G, B) over
- * the game's lullaby. The recording may come from ElevenLabs: replace it before publishing, like every tmp_el_ file.
+ * The sound of a scene change: Raphael's Tibetan bowl struck three times, on the three notes of "First Encounter" (F, A flat, C),
+ * deep, with one second between the strikes (Raphael, 2026-12-28: "more space to each note, slower phrasing"). The strikes fall
+ * inside the card (3.1 s); the last note rings on, fading, over the start of the scene (5.6 s in all). Skip fades it out ([hush]).
+ * The Prologue's cards keep the old whoosh (bowls = null).
+ * [semitones] moves the three notes to fit the music already playing: +1 (F#, A, C#) over the cave's song and the circle's hum,
+ * -1 (E, G, B) over the game's lullaby. The recording may come from ElevenLabs: replace it before publishing, like every tmp_el_
+ * file. It is 32 kHz because SoundPool cuts a sound at 1 MB once decoded.
  */
 data class Bowls(val volume: Float = 0.5f, val semitones: Int = 0) {
-    fun play(master: Float = 1f) = Sfx.play(R.raw.tmp_el_bowl_theme, volume * master, Math.pow(2.0, semitones / 12.0).toFloat())
+    fun play(master: Float = 1f) {
+        level = volume * master
+        stream = Sfx.start(R.raw.tmp_el_bowl_theme, level, Math.pow(2.0, semitones / 12.0).toFloat())
+    }
+
+    companion object {
+        private var stream = 0
+        private var level = 0f
+
+        /** Fades the bowls out if they are still ringing. */
+        suspend fun hush() {
+            val s = stream; stream = 0
+            if (s == 0) return
+            for (k in 9 downTo 0) { Sfx.volume(s, level * k / 10f); kotlinx.coroutines.delay(30) }
+            Sfx.loopStop(s)
+        }
+    }
 }
 
 /**
