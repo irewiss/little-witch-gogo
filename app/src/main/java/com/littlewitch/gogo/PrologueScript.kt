@@ -43,7 +43,7 @@ sealed class PStep {
     data class Sound(val res: Int, val vol: Float = 0.8f) : PStep()
     data class Wait(val ms: Long) : PStep()
     /** A title card ("Prologue", "Kamon, morning"): fades in over the picture, holds, fades out. */
-    data class Card(val text: String) : PStep()
+    data class Card(val text: String, val bowls: Bowls? = Bowls()) : PStep()
 
     // ---- Stops: the prologue saves here.
     /** A VN box. [who] null = narration. [face] changes that speaker's portrait. [loud]: a shout (big text, shake,
@@ -198,7 +198,7 @@ object PrologueScript {
         // 2026-12-25: the music must never stop here): before its fade-out it crossfades back to an earlier spot (see ProAudio's
         // seams). The glitch build-up after the four lines cuts it. The old track pro_music_cold stays for the later scenes.
         PStep.Music(R.raw.kds_mus_files, 0.6f, 2500),
-        PStep.Card("Prologue"),
+        PStep.Card("Prologue", bowls = null),
         PStep.Bg("close_19", fadeMs = 1600),
         PStep.Wait(900),
         g("He-hello? Is someone there?... I think... I can see you."),
@@ -218,7 +218,7 @@ object PrologueScript {
         PStep.Bg("cg_running", fadeMs = 0),
         PStep.Music(R.raw.pro_music_kamon, 0.55f, 1200),
         PStep.Loop("birds", R.raw.pro_amb_birds, 0.4f, 800),
-        PStep.Card("Kamon, morning"),
+        PStep.Card("Kamon, morning", bowls = null),
         PStep.Sfx(R.raw.pro_sfx_stairs, 0.9f),
         n("It's just another day in Kamon. Gogo is running down the stairs far too fast, as usual."),
         PStep.Sound(R.raw.pro_sfx_flap, FLAP),

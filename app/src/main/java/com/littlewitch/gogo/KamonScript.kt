@@ -120,7 +120,7 @@ object KamonScript {
         PStep.Loop("wind", R.raw.pro_amb_wind, WIND * 0.5f, 1500),
         PStep.Loop("hum", R.raw.kds_hum, 0.4f, 300),
         // I14 (review 2026-12-24): the prologue is over, the chapter starts. The name is Raphael's to change.
-        PStep.Card("Chapter 1: Kamon"),
+        PStep.Card("Chapter 1: Kamon", Bowls(semitones = 1)),
         PStep.Wait(1200),  // time to see the circle on the floor before the box covers it
         PStep.Loop("hum", R.raw.kds_hum, 0.06f, 3500),
         n("The magic circle hums, low and steady."),
@@ -197,7 +197,7 @@ object KamonScript {
         PStep.Music(R.raw.kds_mus_cave, 0.42f, 3500),
         PStep.Bg("cave_01", fadeMs = 2000, cam = Cam(0.76f, 0.56f, 1.8f)),
         PStep.Look(Cam(0.72f, 0.5f, 1.65f), 10000),  // never the left side: she strides there, wide awake
-        PStep.Card("The Glowing Cave"),
+        PStep.Card("The Glowing Cave", Bowls(0.62f, 1)),
         PStep.Wait(1200),
         n("It smells of wet stone down here."),
         PStep.Look(Cam(0.7f, 0.62f, 1.75f), 6000),

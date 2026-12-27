@@ -2255,6 +2255,7 @@ private fun TimeCard(text: String, onDone: () -> Unit) {
     val words = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
         delay(300)
+        Bowls(0.4f, -1).play()
         words.animateTo(1f, tween(700))
         delay(1700)
         words.animateTo(0f, tween(500))
@@ -2276,7 +2277,7 @@ private fun ChapterCard(text: String, onDone: () -> Unit) {
     val a = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
         delay(900)
-        Sfx.play(R.raw.sfx_whoosh, 0.35f)
+        Bowls(0.4f, -1).play()
         a.animateTo(1f, tween(700)); delay(2200); a.animateTo(0f, tween(700))
         onDone()
     }

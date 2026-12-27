@@ -1084,7 +1084,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                 }
                 is PStep.Card -> if (!skipping) {
                     card = s.text
-                    Sfx.play(R.raw.sfx_whoosh, 0.35f * audio.soundK)
+                    s.bowls.let { if (it != null) it.play(audio.soundK) else Sfx.play(R.raw.sfx_whoosh, 0.35f * audio.soundK) }
                     cardA.snapTo(0f); cardA.animateTo(1f, tween(700)); delay(1700); cardA.animateTo(0f, tween(700)); card = null
                 }
                 is PStep.Exit -> if (skipping) { setSlot(true, null, true); dim.snapTo(0f) } else exitAndShutters()
