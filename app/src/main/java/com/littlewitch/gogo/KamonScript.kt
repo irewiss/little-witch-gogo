@@ -1045,10 +1045,12 @@ object KamonScript {
         slow("Mmh..."),
         PStep.Choice("mmh", listOf("What?")),
         slow("N-nothing. Thank you for the... water."),
-        // She drinks: the ladle comes closer, the dark, then her face. "Urgh!" plays on the ladle picture.
-        PStep.Reel(2300, listOf(
+        // She drinks: the ladle comes closer, then the dark, with his recording (a gulp, and she chokes on it). Her face comes back on the last
+        // cough, 2500 ms into it, and "Urgh!" follows at once. It plays on the ladle picture.
+        PStep.Reel(3080, listOf(
             Cue.Look(0, Cam(0.49f, 0.42f, 2.3f), 1000, Move.IN), Cue.Black(850, 1f, 200),
-            Cue.Shot(2200, "fight_32b", Cam(0.47f, 0.25f, 2.1f), Cam(0.47f, 0.25f, 2.0f), 9000, Move.OUT, fx = AIR), Cue.Black(2200, 0f, 60)), bars = false),
+            Cue.Hit(450, R.raw.tmp_el_gulp, 1f), Cue.Jolt(1170, 0f, 1, 30, 70), Cue.Jolt(1910, 0f, 1, 50, 110),
+            Cue.Shot(2930, "fight_32b", Cam(0.47f, 0.25f, 2.1f), Cam(0.47f, 0.25f, 2.0f), 9000, Move.OUT, fx = AIR), Cue.Black(2930, 0f, 60)), bars = false),
         shout("Urgh!"),
         PStep.Choice("poison", listOf("What's wrong?! Is it poisoned?!")),
         PStep.Look(Cam(0.47f, 0.33f, 1.5f), 5000),
