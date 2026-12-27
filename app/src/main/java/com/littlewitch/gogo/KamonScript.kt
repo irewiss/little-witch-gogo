@@ -351,7 +351,7 @@ object KamonScript {
         PStep.Mark("Gogo's house"),
         PStep.Bg("kamon_02", fadeMs = 1200, ash = true, cam = Cam(0.36f, 0.8f, 2.1f), fx = setOf(Fx.HORIZON)),
         PStep.Loop("wind", R.raw.pro_amb_wind, WIND, 3000),
-        PStep.Loop("tick", R.raw.kds_crackle_loop, 0.45f, 2500),
+        PStep.Loop("tick", R.raw.kds_crackle_loop, 0.18f, 2500),
         // The camera follows the footprints, from her boots to the gate, then opens on the whole street.
         PStep.Look(Cam(0.55f, 0.76f, 1.9f), 4500),
         PStep.Wait(3800),
@@ -366,7 +366,7 @@ object KamonScript {
         shout("HELLO, MR GENZO!"),
         PStep.Choice("genzo", listOf("Who are you shouting at?")),
         g("My neighbour. He always says I'm louder than the frogs."),
-        PStep.Reel(1900, listOf(Cue.Look(0, Cam(0.13f, 0.36f, 2.5f), 9000, Move.SOFT), Cue.Loop(200, "near", R.raw.kds_crackle_loop, 0.5f, 700)), bars = false),
+        PStep.Reel(1900, listOf(Cue.Look(0, Cam(0.13f, 0.36f, 2.5f), 9000, Move.SOFT), Cue.Loop(200, "near", R.raw.kds_crackle_loop, 0.6f, 700)), bars = false),
         n("Something crackles softly behind a broken window."),
         PStep.Loop("near", null, fadeMs = 900),
         PStep.Look(Cam(0.5f, 0.5f, 1f), 5000),
@@ -421,12 +421,13 @@ object KamonScript {
         // No music. The camera goes slowly over the two crystals, and for a few seconds there are no words at all.
         PStep.Reel(7600, listOf(
             Cue.Shot(0, "kamon_05", Cam(0.63f, 0.46f, 1.5f), Cam(0.5f, 0.5f, 1f), 14000, Move.SOFT, fx = setOf(Fx.DUST)),
-            Cue.Black(0, 1f), Cue.Black(300, 0f, 2200)), bars = false),
+            Cue.Black(0, 1f), Cue.Black(300, 0f, 2200), Cue.Loop(1800, "tick", R.raw.kds_crackle_loop, 0.32f, 3000)), bars = false),
         // In her dream she left the bakery shouting "I'm going, I'm goooone!". Here it is almost a whisper. Nothing points it out.
         PStep.Say("Gogo", "Mum... Dad... I'm home.", quiet = true),
         PStep.Wait(1200),
         n("Nobody answers."),
         n("The two crystals crackle softly. Nothing else makes a sound."),
+        PStep.Loop("tick", R.raw.kds_crackle_loop, 0.15f, 4000),
         PStep.Ask("parents", listOf(
             PStep.Ask.Q("Are those... your parents?", g("Yes.")),
             PStep.Ask.Q("The one in the village... was that a person too?", g("Mrs Ume. She used to wave at me every morning.")),
@@ -1158,8 +1159,9 @@ object KamonScript {
         // day, and for a second the old street is there. It fades away while she shouts, and only his crater is left. Nobody explains it. Then she
         // says goodbye the way she says hello. MINE, OK'd by Raphael; the crater is his picture, used as it is.
         PStep.Mark("The goodbye"),
-        PStep.Reel(1700, listOf(
-            Cue.Black(0, 1f, 500), Cue.Music(0, null, fadeMs = 700), Cue.Loop(0, "tick", null, fadeMs = 500), Cue.Hit(700, R.raw.pro_sfx_door, 0.7f)), bars = false),
+        // The door slides open: it hits its frame 1.5 s after the sound starts, and there is the daylight.
+        PStep.Reel(2250, listOf(
+            Cue.Black(0, 1f, 500), Cue.Music(0, null, fadeMs = 700), Cue.Loop(0, "tick", null, fadeMs = 500), Cue.Hit(700, R.raw.pro_sfx_slide, 0.7f)), bars = false),
         PStep.Stage(null, null),
         PStep.Bg("kamon_02", fadeMs = 0, ash = true, cam = GENZO, fx = setOf(Fx.HORIZON)),
         // Locked: a tap must not cut the fade short. The street comes with the shout, and goes with it.
@@ -1199,7 +1201,7 @@ object KamonScript {
         PStep.Wait(1600),
         PStep.Say("Gogo", "Mrs Ume...?", quiet = true, beats = true),
         PStep.Wait(900),
-        PStep.Loop("near", R.raw.kds_crackle_loop, 0.5f, 500),
+        PStep.Loop("near", R.raw.kds_crackle_loop, 0.6f, 500),
         PStep.Wait(700),
         n("The crystal crackles softly."),
         PStep.Say("Gogo", "At least you're still here.", quiet = true),
