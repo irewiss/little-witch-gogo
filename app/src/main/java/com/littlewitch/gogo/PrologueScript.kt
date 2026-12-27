@@ -20,6 +20,8 @@ sealed class PStep {
     data class Look(val to: Cam, val ms: Int, val move: Move = Move.SOFT) : PStep()
     /** Red light falls on the picture (0 none, 1 full). */
     data class Red(val to: Float, val ms: Int) : PStep()
+    /** The evening falls on every picture (0 as painted, 1 almost night). The image files stay as Raphael made them. */
+    data class Dusk(val to: Float, val ms: Int) : PStep()
     /** The ground trembles until told otherwise ([to] in dp, 0 = still). */
     data class Quake(val to: Float, val ms: Int) : PStep()
     /** How strongly the magic in the painting shines (the cave's circle, and Hizan's gold: see [Fx]): 0 barely, 1 full. */
@@ -57,7 +59,8 @@ sealed class PStep {
                     *  this many ms after its last letter, then the story goes on by itself. */ val lock: Int? = null,
                    /** What happens while a locked line stays: each cue counts from its last letter. */ val cues: List<Cue> = emptyList()) : PStep()
     /** The player picks one answer (saved under [id]); the answer is the player's own words, shown in the log. */
-    data class Choice(val id: String, val options: List<String>) : PStep()
+    data class Choice(val id: String, val options: List<String>,
+                      /** The player whispers: smaller letters, as in a [Say.quiet] line. */ val quiet: Boolean = false) : PStep()
     /** A locked cinematic: the close-up glitches, softly at first, as the Red Crystal's rumble takes over the music. */
     data object Cinematic : PStep()
     /** The Atelier's magic circle puzzle (rotating rings) that ends the prologue. */
@@ -81,8 +84,9 @@ sealed class PStep {
     data object Give : PStep()
     /** The player types their name. */
     data object Name : PStep()
-    /** The player touches a point of the painting ([x], [y] in 0..1), or Gogo herself ([gogo]): prompt and pulsing pointer. */
-    data class Touch(val prompt: String, val x: Float = 0.5f, val y: Float = 0.5f, val gogo: Boolean = false) : PStep()
+    /** The player touches a point of the painting ([x], [y] in 0..1), or Gogo herself ([gogo]): prompt and pulsing pointer.
+     *  [anywhere]: a tap on any part of the screen counts, for a black screen where there is nothing to aim at. */
+    data class Touch(val prompt: String, val x: Float = 0.5f, val y: Float = 0.5f, val gogo: Boolean = false, val anywhere: Boolean = false) : PStep()
     /** Gogo falls asleep on her feet: heavy eyes, one last fight, eyes closed, and her head drops. Gogo-shaped bubbles rise from her hat
      *  until [Wake] (see [Doze]). The line before it stays in the box. It ends [rest] ms after her head has dropped. */
     data class Drowse(val rest: Int = 900) : PStep()
@@ -124,6 +128,8 @@ enum class Fx {
     /** The red light behind the hills breathes. */ HORIZON,
     /** Dust in the light of the window. */ DUST,
     /** Red motes in the air. */ EMBERS,
+    /** A soft light inside the crystal of whichever of Gogo's parents is speaking (kamon_09). It follows [PStep.Shine]: at 1 it is in
+     *  the smaller one, at 2 it has passed to the taller one, at 0 and from 3 on it is in neither. */ PARENTS,
     /** Pieces of the roof fly past (the first seconds of the picture). */ DEBRIS,
     /** The spell over the valley: rings light up one by one ([Cue.Ring]). */ TOWER,
     // Hizan's magic, in gold. All of these but GOLD follow [PStep.Shine].
@@ -157,6 +163,8 @@ sealed class Cue {
     /** A burst of light over the whole screen that fades over [ms]. */
     data class Flash(override val at: Int, val color: Long, val alpha: Float, val ms: Int = 500) : Cue()
     data class Red(override val at: Int, val to: Float, val ms: Int = 0) : Cue()
+    /** See [PStep.Dusk]. */
+    data class Dusk(override val at: Int, val to: Float, val ms: Int = 0) : Cue()
     /** Fades to black (1) or back to the picture (0). */
     data class Black(override val at: Int, val to: Float, val ms: Int = 0) : Cue()
     data class Shine(override val at: Int, val to: Float, val ms: Int = 0) : Cue()
@@ -481,7 +489,7 @@ object PrologueScript {
         when (it) {
             is PStep.Bg -> listOf(it.name)
             is PStep.Stage -> listOfNotNull(it.left, it.right)
-            is PStep.Say -> listOfNotNull(it.face)
+            is PStep.Say -> listOfNotNull(it.face) + it.cues.filterIsInstance<Cue.Shot>().map { c -> c.img }
             is PStep.Drowse, is PStep.Wake -> Doze.FACES + Doze.BUBBLES.map { b -> "bubble_$b" }
             is PStep.Reel -> it.cues.filterIsInstance<Cue.Shot>().flatMap { c -> listOf(c.img) + (if (Fx.TOWER in c.fx) listOf("${c.img}_dark") else emptyList()) }
             else -> emptyList()

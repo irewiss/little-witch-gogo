@@ -282,9 +282,9 @@ private class ProAudio(private val ctx: Context, private val scope: CoroutineSco
 
     init {
         Music.onDip = onDip; Music.storyLevel = { (tracks["music"]?.vol ?: 0f) * musicK }
-        listOf(R.raw.pro_sfx_stairs, R.raw.pro_sfx_door, R.raw.pro_sfx_shutter, R.raw.pro_sfx_paper_grab,
+        listOf(R.raw.pro_sfx_stairs, R.raw.pro_sfx_door, R.raw.pro_sfx_shutter, R.raw.pro_sfx_slide, R.raw.pro_sfx_paper_grab,
             R.raw.pro_sfx_page, R.raw.pro_sfx_glass, R.raw.kds_ice, R.raw.kds_shatter, R.raw.kds_cast, R.raw.kds_clap, R.raw.kds_elem, R.raw.pro_sfx_glow_swell, R.raw.kds_beam_cast, R.raw.pro_sfx_breath, R.raw.pro_sfx_buzz_a, R.raw.pro_sfx_buzz_b, R.raw.pro_sfx_whoosh,
-            R.raw.kds_teleport, R.raw.kds_land, R.raw.tmp_el_fall_teleport, R.raw.kds_mat, R.raw.kds_wing, R.raw.kds_scrape, R.raw.kds_roar, R.raw.kds_roof,
+            R.raw.kds_teleport, R.raw.kds_land, R.raw.tmp_el_fall_teleport, R.raw.tmp_el_drawer, R.raw.tmp_el_gulp, R.raw.kds_mat, R.raw.kds_wing, R.raw.kds_scrape, R.raw.kds_roar, R.raw.kds_roof,
             R.raw.kds_whip, R.raw.kds_blow, R.raw.kds_roof_collapse, R.raw.kds_whoosh_hit, R.raw.kds_lightning, R.raw.kds_suck, R.raw.kds_suck_rise, R.raw.kds_ring, R.raw.kds_beam, R.raw.kds_heart, R.raw.kds_shield_cast, R.raw.kds_cloth, R.raw.kds_bubble_pop, R.raw.kds_tap_hat)
             .forEach { ids[it] = pool.load(ctx.applicationContext, it, 1) }
     }
@@ -448,10 +448,12 @@ private fun coverPoint(imgW: Float, imgH: Float, sw: Float, sh: Float, px: Float
     return Offset((sw - imgW * k) / 2f + px * k, (sh - imgH * k) / 2f + py * k) to k
 }
 
-private fun filterFor(drain: Float, darken: Float): ColorFilter? {
-    if (drain <= 0.001f && darken <= 0.001f) return null
-    val m = ColorMatrix().apply { setToSaturation(1f - drain) }
-    if (darken > 0.001f) { val s = 1f - darken; m.timesAssign(ColorMatrix().apply { setToScale(s, s, s, 1f) }) }
+/** [dusk]: the colours fade a little, then the light goes blue and low ([PStep.Dusk]). */
+private fun filterFor(drain: Float, darken: Float, dusk: Float = 0f): ColorFilter? {
+    if (drain <= 0.001f && darken <= 0.001f && dusk <= 0.001f) return null
+    val s = 1f - darken
+    val m = ColorMatrix().apply { setToScale(s * (1f - 0.52f * dusk), s * (1f - 0.48f * dusk), s * (1f - 0.22f * dusk), 1f) }
+    m.timesAssign(ColorMatrix().apply { setToSaturation((1f - drain) * (1f - 0.2f * dusk)) })
     return ColorFilter.colorMatrix(m)
 }
 
@@ -549,6 +551,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
     var prevCamera by remember { mutableStateOf<CamMove?>(null) }
     var quake by remember { mutableStateOf(Ramp.still(0f)) }
     var red by remember { mutableStateOf(Ramp.still(0f)) }
+    var dusk by remember { mutableStateOf(Ramp.still(0f)) }
     var shine by remember { mutableStateOf(Ramp.still(0f)) }
     var bars by remember { mutableStateOf(Ramp.still(0f)) }
     var blaze by remember { mutableStateOf(Ramp.still(0f)) }
@@ -710,6 +713,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
             is Cue.Quake -> quake = ramp(quake, c.to, c.ms)
             is Cue.Flash -> if (!instant) light = Light(Color(c.color), c.alpha, now, c.ms)
             is Cue.Red -> red = ramp(red, c.to, c.ms)
+            is Cue.Dusk -> dusk = ramp(dusk, c.to, c.ms)
             is Cue.Black -> blackTo(c.to, if (instant) 0 else c.ms)
             is Cue.Shine -> shine = ramp(shine, c.to, c.ms)
             is Cue.Ring -> if (!instant) rings.add(now)
@@ -965,7 +969,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
         val rollback = jumpTo >= 0
         jumpTo = -1
         stop = null; skipping = false; glass = null; flashA = 0f; panning = false; blackTo(0f, 0)
-        quake = Ramp.still(0f); red = Ramp.still(0f); shine = Ramp.still(0f); bars = Ramp.still(0f); blaze = Ramp.still(0f); flood = Ramp.still(0f)
+        quake = Ramp.still(0f); red = Ramp.still(0f); dusk = Ramp.still(0f); shine = Ramp.still(0f); bars = Ramp.still(0f); blaze = Ramp.still(0f); flood = Ramp.still(0f)
         light = null; rings.clear(); starsOpen = false; holding = false; fading?.cancel(); revived = 0f
         var life = 0f
         var under: PStep.Say? = null  // the line that led to the answers at [start]
@@ -976,36 +980,39 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
         var l: String? = null; var r: String? = null; var dr = 0f; var exited = false
         var cam: Cam? = null; var blk = 0f; var asleep = false
         endDoze()
+        fun after(cues: List<Cue>) { for (c in cues.sortedBy { it.at }) when (c) {
+            is Cue.Shot -> { lastBg = PStep.Bg(c.img, fx = c.fx, cam = c.to); exited = false; cam = c.to }
+            is Cue.Look -> cam = c.to
+            is Cue.Music -> music = PStep.Music(if (c.loop) c.res else null, c.vol)
+            is Cue.Loop -> loops[c.key] = PStep.Loop(c.key, c.res, c.vol)
+            is Cue.Silence -> { music = null; loops.clear() }
+            is Cue.Red -> red = Ramp.still(c.to)
+            is Cue.Dusk -> dusk = Ramp.still(c.to)
+            is Cue.Quake -> quake = Ramp.still(c.to)
+            is Cue.Shine -> shine = Ramp.still(c.to)
+            is Cue.Black -> blk = c.to
+            is Cue.Fall -> l = null
+            else -> {}
+        } }
         for (j in 0 until start) {
             when (val s = Prologue.resolve(ctx, story.key, script[j])) {
                 is PStep.Bg -> { lastBg = s; exited = false; cam = s.cam }
                 is PStep.Look -> cam = s.to
                 is PStep.Red -> red = Ramp.still(s.to)
+                is PStep.Dusk -> dusk = Ramp.still(s.to)
                 is PStep.Quake -> quake = Ramp.still(s.to)
                 is PStep.Shine -> shine = Ramp.still(s.to)
                 is PStep.FadeIn -> blk = 0f
                 is PStep.Mark -> under = null
                 is PStep.Drowse -> { l = Doze.ASLEEP; asleep = true }
                 is PStep.Wake -> { l = Doze.AWAKE; asleep = false }
-                is PStep.Reel -> { under = null; for (c in s.cues.sortedBy { it.at }) when (c) {
-                    is Cue.Shot -> { lastBg = PStep.Bg(c.img, fx = c.fx, cam = c.to); exited = false; cam = c.to }
-                    is Cue.Look -> cam = c.to
-                    is Cue.Music -> music = PStep.Music(if (c.loop) c.res else null, c.vol)
-                    is Cue.Loop -> loops[c.key] = PStep.Loop(c.key, c.res, c.vol)
-                    is Cue.Silence -> { music = null; loops.clear() }
-                    is Cue.Red -> red = Ramp.still(c.to)
-                    is Cue.Quake -> quake = Ramp.still(c.to)
-                    is Cue.Shine -> shine = Ramp.still(c.to)
-                    is Cue.Black -> blk = c.to
-                    is Cue.Fall -> l = null
-                    else -> {}
-                } }
+                is PStep.Reel -> { under = null; after(s.cues) }
                 is PStep.Hold -> if (s.last) { dr = 0f; life = 0f; shine = Ramp.still(1f) } else life = s.to
                 is PStep.Music -> music = s
                 is PStep.Loop -> loops[s.key] = s
                 is PStep.Stage -> { l = s.left; r = s.right }
                 is PStep.Drain -> dr = s.to
-                is PStep.Say -> { under = s; if (s.face != null) { if (s.who == "Gogo") l = s.face else r = s.face } }
+                is PStep.Say -> { under = s; if (s.face != null) { if (s.who == "Gogo") l = s.face else r = s.face }; after(s.cues) }
                 is PStep.Exit -> { l = null; exited = true }
                 // The eruption ends in silence and black (breakdown()); the cold open's glitch fades its music out.
                 is PStep.Breakdown -> { l = null; r = null; dr = 0f; music = null; loops.clear(); blk = 1f }
@@ -1056,6 +1063,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                 is PStep.Drain -> if (skipping) drain.snapTo(s.to) else scope.launch { drain.animateTo(s.to, tween(s.ms)) }
                 is PStep.Look -> look(s.to, if (skipping) 0 else s.ms, s.move)
                 is PStep.Red -> red = red.to(s.to, now, if (skipping) 0 else s.ms)
+                is PStep.Dusk -> dusk = dusk.to(s.to, now, if (skipping) 0 else s.ms)
                 is PStep.Quake -> quake = quake.to(s.to, now, if (skipping) 0 else s.ms)
                 is PStep.Shine -> shine = shine.to(s.to, now, if (skipping) 0 else s.ms)
                 is PStep.Mark -> lastSay = null  // a new part: the line before it doesn't lead to the answers in it
@@ -1269,10 +1277,11 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
             scaleX = grow; scaleY = grow
         }) {
             @Suppress("UNUSED_VARIABLE") val tick = now
-            val filter = redden(filterFor(drain.value * (1f - revived), dim.value), red.at(now))
+            val late = dusk.at(now)
+            val filter = redden(filterFor(drain.value * (1f - revived), dim.value, late), red.at(now))
             fun solid(name: String, a: Float) { if (name == "white") drawRect(Color.White, alpha = a) }
             val pc = prevCamera; val cc = camera
-            val prevFilter = filterFor(drain.value, if (prevName == "bg_bakery") dim.value else 0f)
+            val prevFilter = filterFor(drain.value, if (prevName == "bg_bakery") dim.value else 0f, late)
             if (prevBg.isNotEmpty()) { if (pc != null) drawCam(prevBg, pc.alive(now), 1f, prevFilter) else drawCover(prevBg, 1f, prevFilter) } else solid(prevName, 1f)
             if (bg.isNotEmpty() && cc != null) {
                 drawCam(bg, cc.alive(now), bgIn.value, filter)
@@ -1346,7 +1355,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                     scale(1f, breath, Offset(x + w / 2f, y + h)); translate(sway, 0f)
                 }) {
                     drawImage(f, IntOffset.Zero, IntSize(f.width, f.height), IntOffset(x.roundToInt(), y.roundToInt()), IntSize(w.roundToInt(), h.roundToInt()),
-                        alpha = inA.coerceIn(0f, 1f), colorFilter = filterFor(drain.value, if (dimmed) 0.4f else if (sitting) 0.16f else 0f), filterQuality = FilterQuality.Medium)
+                        alpha = inA.coerceIn(0f, 1f), colorFilter = filterFor(drain.value, if (dimmed) 0.4f else if (sitting) 0.16f else 0f, late), filterQuality = FilterQuality.Medium)
                     // The blink: her closed eyes over the open ones (same size and filter as the portrait, so they stay glued to it).
                     val r = BLINK_RECT[name]
                     if (r != null && trip == 0f) {
@@ -1355,7 +1364,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                             val k = h / f.height
                             drawImage(lid, IntOffset.Zero, IntSize(lid.width, lid.height),
                                 IntOffset((x + r[0] * k).roundToInt(), (y + r[1] * k).roundToInt()), IntSize((r[2] * k).roundToInt().coerceAtLeast(1), (r[3] * k).roundToInt().coerceAtLeast(1)),
-                                alpha = inA.coerceIn(0f, 1f), colorFilter = filterFor(drain.value, if (dimmed) 0.4f else 0f), filterQuality = FilterQuality.Medium)
+                                alpha = inA.coerceIn(0f, 1f), colorFilter = filterFor(drain.value, if (dimmed) 0.4f else 0f, late), filterQuality = FilterQuality.Medium)
                         }
                     }
                 }
@@ -1394,11 +1403,12 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
             is PStep.Circle -> CirclePuzzle { advance() }
             is PStep.Touch, is PStep.Stars -> if (!starsOpen) {
                 val t = stop as? PStep.Touch; val st = stop as? PStep.Stars
-                TouchPoint(t?.prompt ?: st!!.prompt, now, wholeBody = t?.gogo == true, target = { w, h ->
+                TouchPoint(t?.prompt ?: st!!.prompt, now, wholeBody = t?.gogo == true, anywhere = t?.anywhere == true, target = { w, h ->
                     val img = bg.firstOrNull(); val c = camera
                     if (st != null && c == null && img != null) coverPoint(img.width.toFloat(), img.height.toFloat(), w, h, st.x * img.width, st.y * img.height).first  // a circle in an uncamera'd painting
                     else if (t?.gogo == true || img == null || c == null) Offset(w * 0.25f + h * 0.195f, h * 0.83f)  // her hand
-                    else camPoint(c.alive(now), img.width.toFloat(), img.height.toFloat(), w, h, t?.x ?: st!!.x, t?.y ?: st!!.y)
+                    // Never outside the screen, whatever the camera shows: the player would be stuck.
+                    else camPoint(c.alive(now), img.width.toFloat(), img.height.toFloat(), w, h, t?.x ?: st!!.x, t?.y ?: st!!.y).let { Offset(it.x.coerceIn(0.05f * w, 0.95f * w), it.y.coerceIn(0.12f * h, 0.9f * h)) }
                 }) {
                     view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
                     if (st != null) { audio.sfx(R.raw.pro_sfx_glow_tap, 0.9f); starsOpen = true } else advance()
@@ -1461,10 +1471,10 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
         // and must always be fully visible and tappable. The previous dialogue box stays under them at 70% opacity.
         // Applies to every choice screen in the game, now and later.
         (stop as? PStep.Choice)?.let { c ->
-            ChoiceBars(c.options) { k ->
+            ChoiceBars(c.options, c.quiet) { k ->
                 Prologue.setChoice(ctx, story.key, c.id, k)
                 log.add(true to c.options[k])
-                Sfx.play(R.raw.sfx_page1, 0.5f * audio.soundK); view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
+                Sfx.play(R.raw.sfx_page1, (if (c.quiet) 0.2f else 0.5f) * audio.soundK); view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
                 // An answer in capitals is shouted: the screen feels it, as it does when Gogo shouts.
                 if (c.options[k].any { it.isLetter() } && c.options[k].none { it.isLowerCase() }) { shakeNow(with(density) { 8.dp.toPx() }, 400); buzz(ctx, 90, 220) }
                 advance()
@@ -1606,16 +1616,17 @@ private fun DrawScope.drawTouchRing(c: Offset, r: Float, now: Long) {
     ring(ProTurquoise, beat, line)
 }
 
-/** One point of the picture to touch: the prompt, a pulsing pointer that follows the camera, and a generous target around it ([wholeBody] = Gogo's whole side of the screen). */
+/** One point of the picture to touch: the prompt, a pulsing pointer that follows the camera, and a generous target around it ([wholeBody] = Gogo's whole side of the screen,
+ *  [anywhere] = the whole screen). */
 @Composable
-private fun TouchPoint(prompt: String, now: Long, wholeBody: Boolean, target: (Float, Float) -> Offset, onTap: () -> Unit) {
+private fun TouchPoint(prompt: String, now: Long, wholeBody: Boolean, anywhere: Boolean, target: (Float, Float) -> Offset, onTap: () -> Unit) {
     val at = rememberUpdatedState(target)
     val tap = rememberUpdatedState(onTap)
     var done by remember { mutableStateOf(false) }
     Box(Modifier.fillMaxSize()) {
         Canvas(Modifier.fillMaxSize().pointerInput(Unit) {
             detectTapGestures { p ->
-                val hit = if (wholeBody) p.x < size.width * 0.5f
+                val hit = if (anywhere) true else if (wholeBody) p.x < size.width * 0.5f
                     else (p - at.value(size.width.toFloat(), size.height.toFloat())).getDistance() < 78.dp.toPx()
                 if (!done && hit) { done = true; tap.value() }
             }
@@ -2092,15 +2103,18 @@ private fun VnSettings(speed: Int, music: Float, sound: Float, onSpeed: (Int) ->
 }
 
 
-/** A long answer on two lines: cut after a sentence that ends near the middle, or else at the space closest to it. */
+/** A long answer on two lines: cut after a sentence (or else a comma) that ends near the middle, or else at the space closest to it.
+ *  A "..." in the middle of a sentence is no place to cut. */
 private fun twoLines(text: String): String {
-    val at = text.indices.filter { it > 0 && text[it] == ' ' }.minByOrNull { abs(2 * it - text.length) - if (text[it - 1] in ".!?") 36 else 0 } ?: return text
+    fun pull(i: Int) = when { text[i - 1] in ".!?" && text.getOrNull(i + 1)?.isUpperCase() == true -> 36; text[i - 1] == ',' -> 20; else -> 0 }
+    val at = text.indices.filter { it > 0 && text[it] == ' ' }.minByOrNull { abs(2 * it - text.length) - pull(it) } ?: return text
     return text.substring(0, at) + "\n" + text.substring(at + 1)
 }
 
-/** The player's answers, stacked in the middle of the screen (the VN standard), each a kit bar that lights under the finger. */
+/** The player's answers, stacked in the middle of the screen (the VN standard), each a kit bar that lights under the finger. [quiet]: whispered. */
 @Composable
-private fun ChoiceBars(options: List<String>, onPick: (Int) -> Unit) {
+private fun ChoiceBars(options: List<String>, quiet: Boolean, onPick: (Int) -> Unit) {
+    val big = if (quiet) 16 else 20
     val dark = ImageBitmap.imageResource(R.drawable.kit_bar_dark2)
     val lit = ImageBitmap.imageResource(R.drawable.kit_bar_lit)
     val inA = remember { Animatable(0f) }
@@ -2115,7 +2129,7 @@ private fun ChoiceBars(options: List<String>, onPick: (Int) -> Unit) {
                 val src = remember { MutableInteractionSource() }
                 val pressed by src.collectIsPressedAsState()
                 val on = pressed || picked == k
-                var size by remember(text) { mutableIntStateOf(20) }
+                var size by remember(text) { mutableIntStateOf(big) }
                 var two by remember(text) { mutableStateOf(false) }
                 val grow = if (two) 1.4f else 1f
                 Box(Modifier.fillMaxWidth().height(56.dp * grow).drawBehind { drawBar(if (on) lit else dark) }
@@ -2124,7 +2138,7 @@ private fun ChoiceBars(options: List<String>, onPick: (Int) -> Unit) {
                     Text(if (two) twoLines(text) else text, color = if (on) Kit.Plum else Kit.Gold, fontFamily = Cormorant, fontWeight = FontWeight.Bold,
                         fontSize = tsp(size), lineHeight = tsp(size + 3), maxLines = if (two) 2 else 1, softWrap = false, textAlign = TextAlign.Center,
                         onTextLayout = {
-                            if (it.hasVisualOverflow) { if (!two && size <= 17 && options.size <= 3) { two = true; size = 20 } else if (size > 14) size-- }
+                            if (it.hasVisualOverflow) { if (!two && size <= big - 3 && options.size <= 3) { two = true; size = big } else if (size > big - 6) size-- }
                         })
                 }
             }
