@@ -191,7 +191,11 @@ private fun DrawScope.drawVnPortrait(f: VnFace, now: Long, alpha: Float = 1f, mo
 private const val DIALOG_BOX_FILL = 0.75f
 
 @Composable
-fun DialogueScreen(beats: List<Dialogue.Beat>, bg: List<ImageBitmap>?, see: Boolean = false, vnFaces: Map<String, String> = VN_FACES, onDone: () -> Unit) {
+fun DialogueScreen(beats: List<Dialogue.Beat>, bg: List<ImageBitmap>?, see: Boolean = false, vnFaces: Map<String, String> = VN_FACES, onDone: () -> Unit) =
+    StoryScale { DialoguePlay(beats, bg, see, vnFaces, onDone) }
+
+@Composable
+private fun DialoguePlay(beats: List<Dialogue.Beat>, bg: List<ImageBitmap>?, see: Boolean, vnFaces: Map<String, String>, onDone: () -> Unit) {
     // vnFaces: expression -> anime VN portrait (assets/prologue/<name>.webp).
     // see = true: no backdrop, what is behind stays visible (the open magic chest, 2026-12-20).
     val ctx = LocalContext.current

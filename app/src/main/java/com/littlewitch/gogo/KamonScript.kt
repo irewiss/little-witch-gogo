@@ -181,8 +181,13 @@ object KamonScript {
         PStep.Loop("wind", null, fadeMs = 700),
         PStep.Bg("black", fadeMs = 600),
         PStep.Wait(900),
-        // The first time she dozes off (Raphael: "brilliant! We keep it!"). No picture of the stairs yet: black, and the cave below.
+        // The first time she dozes off (Raphael: "brilliant! We keep it!"), on his painting of the stairs (2026-12-27). The whole
+        // painting first; then the camera goes down toward the blue glow, which stays to the right of her portrait.
         PStep.Loop("cave", R.raw.amb_cave, 0.25f, 2500),
+        PStep.Bg("cave_stairs", fadeMs = 1600, cam = Cam(0.5f, 0.5f, 1f)),
+        PStep.Wait(1800),
+        PStep.Look(Cam(0.3f, 0.63f, 1.6f), 4500),
+        PStep.Wait(1700),
         PStep.Stage(Doze.AWAKE, null),
         PStep.Wait(500),
         PStep.Say("Gogo", "So the trick with these stairs is to never look d...", Doze.AWAKE, cut = true),
@@ -192,15 +197,21 @@ object KamonScript {
         PStep.Choice("snoring", listOf("You were snoring.")),
         PStep.Stage(null, null),
         PStep.Sfx(R.raw.pro_sfx_stairs, 0.5f),
-        PStep.Wait(900),
+        // Down into the glow, and the cave opens out of it.
+        PStep.Look(Cam(0.36f, 0.59f, 2.6f), 4000),
+        PStep.Wait(1700),
         PStep.Loop("cave", R.raw.amb_cave, 0.5f, 2500),
         PStep.Music(R.raw.kds_mus_cave, 0.42f, 3500),
-        PStep.Bg("cave_01", fadeMs = 2000, cam = Cam(0.76f, 0.56f, 1.8f)),
-        PStep.Look(Cam(0.72f, 0.5f, 1.65f), 10000),  // never the left side: she strides there, wide awake
+        // The whole painting first (Raphael, 2026-12-27: "We don't see anything else from the whole scene?"): from the light in the
+        // ceiling down to the stairs, with Gogo striding ahead (she has just said that she was awake). It stays until the tap.
+        PStep.Bg("cave_01", fadeMs = 2000, cam = Cam(0.5f, 0f, 1.25f)),
+        PStep.Look(Cam(0.5f, 0.55f, 1f), 5000),
         PStep.Card("The Glowing Cave"),
-        PStep.Wait(1200),
+        PStep.Wait(2600),  // the whole cave, before the box covers its lower third
         n("It smells of wet stone down here."),
-        PStep.Look(Cam(0.7f, 0.62f, 1.75f), 6000),
+        // Then in on the bridge, away from her painted back, before her portrait comes: never two Gogos.
+        PStep.Look(Cam(0.7f, 0.62f, 1.75f), 3000),
+        PStep.Wait(2600),
         // RAPHAEL.
         g("I like this place... If only it wasn't so... wet."),
         n("Gogo walks exactly in the middle of the bridge. She doesn't look left, and she doesn't look right."),
@@ -339,10 +350,14 @@ object KamonScript {
         // The third time isn't funny. Her steps have stopped: only the wind, and red crystal somewhere close. RAPHAEL's lines.
         PStep.Stage(null, null),
         PStep.Bg("black", fadeMs = 0),
-        PStep.Loop("tick", R.raw.kds_crackle_loop, 0.35f, 2500),
+        PStep.Loop("tick", R.raw.kds_crackle_loop, 0.35f, 2500, pan = 0.6f),  // from the big crystals on the right of the road
         PStep.Reel(1900, listOf(Cue.Black(0, 0f)), bars = false),
         PStep.Stage(Doze.CLOSED, null),
-        PStep.Wait(1200),
+        PStep.Wait(900),
+        // RAPHAEL's empty road (2026-12-27) comes in behind her as she mumbles. The crystals stay clear of her and of the box.
+        PStep.Bg("kamon_road", fadeMs = 3000, ash = true, cam = Cam(0.56f, 0.42f, 1.08f)),
+        PStep.Look(Cam(0.6f, 0.42f, 1.2f), 20000),
+        PStep.Wait(700),
         PStep.Say("Gogo", "...Mum, five more minutes please...", Doze.CLOSED, quiet = true),
         PStep.Wake("Tap Gogo... gently", taps = 5, gentle = true),
         PStep.Say("Gogo", "...Thanks.", Doze.AWAKE, quiet = true),

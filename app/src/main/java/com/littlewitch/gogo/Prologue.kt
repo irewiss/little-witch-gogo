@@ -234,7 +234,7 @@ internal fun blinkClosed(now: Long, seed: Int): Boolean {
 private class ProAudio(private val ctx: Context, private val scope: CoroutineScope) {
     /** [next]: the loop that takes over, sample for sample, when the song's opening [mp] ends ([MediaPlayer.setNextMediaPlayer]). */
     private class Track(val res: Int, var mp: MediaPlayer) {
-        var vol = 0f; var job: Job? = null
+        var vol = 0f; var pan = 0f; var job: Job? = null
         var next: MediaPlayer? = null
     }
 
@@ -276,8 +276,9 @@ private class ProAudio(private val ctx: Context, private val scope: CoroutineSco
     /** Puts a track's volume on its player, and on the loop waiting to take over. */
     private fun apply(t: Track) {
         val v = t.vol * k(keyOf[t] ?: "")
-        runCatching { t.mp.setVolume(v, v) }
-        t.next?.let { n -> runCatching { n.setVolume(v, v) } }
+        val l = v * (1f - t.pan).coerceAtMost(1f); val r = v * (1f + t.pan).coerceAtMost(1f)
+        runCatching { t.mp.setVolume(l, r) }
+        t.next?.let { n -> runCatching { n.setVolume(l, r) } }
     }
 
     init {
@@ -297,10 +298,10 @@ private class ProAudio(private val ctx: Context, private val scope: CoroutineSco
     }
 
     /** Sets [key] to [res] at [vol] over [fadeMs]; null fades it out. */
-    fun set(key: String, res: Int?, vol: Float = 0.6f, fadeMs: Int = 1200, loop: Boolean = true, anyStart: Boolean = false) {
+    fun set(key: String, res: Int?, vol: Float = 0.6f, fadeMs: Int = 1200, loop: Boolean = true, anyStart: Boolean = false, pan: Float = 0f) {
         val t = tracks[key]
         if (res == null) { if (t != null) { tracks.remove(key); ramp(t, 0f, fadeMs, release = true) }; return }
-        if (t != null && t.res == res) { ramp(t, vol, fadeMs); return }
+        if (t != null && t.res == res) { t.pan = pan; ramp(t, vol, fadeMs); return }
         if (t != null) ramp(t, 0f, fadeMs, release = true)
         val mp = runCatching { MediaPlayer.create(ctx, res) }.getOrNull() ?: return
         all += mp
@@ -310,6 +311,7 @@ private class ProAudio(private val ctx: Context, private val scope: CoroutineSco
         if (anyStart) runCatching { mp.seekTo((Math.random() * mp.duration).toInt()) }
         if (!paused) mp.start()
         val nt = Track(res, mp)
+        nt.pan = pan
         tracks[key] = nt
         keyOf[nt] = key
         if (!loop) mp.setOnCompletionListener { if (tracks[key] === nt) tracks.remove(key); release(mp) }
@@ -496,7 +498,11 @@ internal fun typed(plain: String, spans: List<Span>, shown: Int, glow: Boolean =
  * [story]: what to play (the opening, unless told otherwise); [from]: the step to start at (-1: the save point).
  */
 @Composable
-fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int = -1, onDone: () -> Unit) {
+fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int = -1, onDone: () -> Unit) =
+    StoryScale { ProloguePlay(foreground, story, from, onDone) }
+
+@Composable
+private fun ProloguePlay(foreground: Boolean, story: Story, from: Int, onDone: () -> Unit) {
     val ctx = LocalContext.current
     val view = LocalView.current
     val density = LocalDensity.current
@@ -1049,7 +1055,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
             if (m?.res != null) audio.set("music", m.res, m.vol, if (rollback) 400 else 1500, loop = m.loop) else audio.set("music", null, fadeMs = 400)
             val want = loops.values.filter { it.res != null }.associateBy { it.key }
             audio.keys().filter { it != "music" && !it.startsWith("once") && it !in want }.forEach { audio.set(it, null, fadeMs = 400) }
-            want.values.forEach { lp -> audio.set(lp.key, lp.res, lp.vol, if (rollback) 400 else 1500) }
+            want.values.forEach { lp -> audio.set(lp.key, lp.res, lp.vol, if (rollback) 400 else 1500, pan = lp.pan) }
         }
         var i = start
         while (i < script.size) {
@@ -1058,7 +1064,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
             when (val s = Prologue.resolve(ctx, story.key, script[i])) {
                 is PStep.Bg -> setBg(s, skipping)
                 is PStep.Music -> audio.set("music", s.res, s.vol, if (skipping) 300 else s.fadeMs, loop = s.loop)
-                is PStep.Loop -> audio.set(s.key, s.res, s.vol, if (skipping) 300 else s.fadeMs)
+                is PStep.Loop -> audio.set(s.key, s.res, s.vol, if (skipping) 300 else s.fadeMs, pan = s.pan)
                 is PStep.Stage -> { setSlot(true, s.left, skipping); setSlot(false, s.right, skipping) }
                 is PStep.Drain -> if (skipping) drain.snapTo(s.to) else scope.launch { drain.animateTo(s.to, tween(s.ms)) }
                 is PStep.Look -> look(s.to, if (skipping) 0 else s.ms, s.move)

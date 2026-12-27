@@ -12,6 +12,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -19,6 +21,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -32,10 +35,12 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -83,6 +88,20 @@ fun DrawScope.drawSliced(img: ImageBitmap, cols: IntArray, stretchCol: Int, rows
         if (sw <= 0 || sh <= 0 || w <= 0 || h <= 0) continue
         drawImage(img, IntOffset(cx[i], cy[j]), IntSize(sw, sh), IntOffset(x0, y0), IntSize(w, h), alpha = alpha, filterQuality = FilterQuality.High)
     }
+}
+
+/** The tallest screen (dp, landscape) that the story's boxes and text are laid out for: a large phone. */
+private const val STORY_HEIGHT = 480f
+
+/**
+ * The story on a large screen: boxes, text and buttons grow with the screen's height, so a tablet shows the picture a phone shows.
+ * Without it the dialogue box stays 760 dp wide, a small one in the corner of a tablet (Raphael, 2026-12-27). Phones: unchanged.
+ */
+@Composable
+fun StoryScale(content: @Composable () -> Unit) = BoxWithConstraints(Modifier.fillMaxSize()) {
+    val d = LocalDensity.current
+    val k = (maxHeight.value / STORY_HEIGHT).coerceAtLeast(1f)
+    CompositionLocalProvider(LocalDensity provides Density(d.density * k, d.fontScale), content = content)
 }
 
 /**
