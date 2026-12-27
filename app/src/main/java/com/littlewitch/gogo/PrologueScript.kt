@@ -156,7 +156,7 @@ sealed class Cue {
     data class Sound(override val at: Int, val res: Int, val vol: Float = 0.8f) : Cue()
     /** Music (null fades it out). [loop] false: it plays once. */
     data class Music(override val at: Int, val res: Int?, val vol: Float = 0.6f, val fadeMs: Int = 400, val loop: Boolean = true) : Cue()
-    /** [speed] plays it faster and sharper (0.5 to 2), for example the red crystals' crackle in a fight. Give the same key again to change it. */
+    /** [speed] plays it faster at the same pitch (0.5 to 2), for example the red crystals' crackle in a fight: stay near 1.35. Give the same key again to change it. */
     data class Loop(override val at: Int, val key: String, val res: Int?, val vol: Float = 0.5f, val fadeMs: Int = 400, val speed: Float = 1f) : Cue()
     /** One blow: the picture jumps ([dp], fading over [ms]) and the phone buzzes ([buzz] ms at [amp] 1..255). */
     data class Jolt(override val at: Int, val dp: Float, val ms: Int = 500, val buzz: Long = 0, val amp: Int = 0) : Cue()

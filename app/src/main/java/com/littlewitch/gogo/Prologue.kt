@@ -352,7 +352,7 @@ private class ProAudio(private val ctx: Context, private val scope: CoroutineSco
         apply(t)
     }
 
-    /** How fast a loop plays: 1 as recorded, 2 twice as fast and an octave higher. */
+    /** How fast a loop plays: 1 as recorded, 2 twice as fast. The pitch stays (Raphael, 2026-12-27: faster and sharper hurt). */
     fun speed(key: String, x: Float) {
         val t = tracks[key] ?: return
         val to = x.coerceIn(0.5f, 2f)
@@ -362,7 +362,7 @@ private class ProAudio(private val ctx: Context, private val scope: CoroutineSco
     }
 
     /** Only while it plays: giving a speed to a paused player starts it. */
-    private fun applySpeed(t: Track) { runCatching { t.mp.playbackParams = PlaybackParams().setSpeed(t.speed).setPitch(t.speed) } }
+    private fun applySpeed(t: Track) { runCatching { t.mp.playbackParams = PlaybackParams().setSpeed(t.speed).setPitch(1f) } }
 
     /** Turns a key down or back up for a moment, without restarting it (the grey flash). */
     fun level(key: String, vol: Float, ms: Int) { tracks[key]?.let { ramp(it, vol, ms) } }
