@@ -1154,7 +1154,7 @@ object KamonScript {
         PStep.Choice("carried", listOf("I thought you were pretending.")),
         PStep.Wait(900),
 
-        // ======================================================================== 16. The goodbye (the saddest, and a frog)
+        // ======================================================================== 16. The goodbye (the saddest, 2)
         // The neighbours are gone for good (Raphael, 2026-12-27): the first people Gogo can't save. She calls Mr Genzo out of habit, as on the first
         // day, and for a second the old street is there. It fades away while she shouts, and only his crater is left. Nobody explains it. Then she
         // says goodbye the way she says hello. MINE, OK'd by Raphael; the crater is his picture, used as it is.
@@ -1179,10 +1179,10 @@ object KamonScript {
         PStep.Choice("louder", listOf("You were a lot louder yesterday.")),
         PStep.Reel(500, listOf(Cue.Look(0, Cam(0.5f, 0.57f, 1f), 500, Move.OUT)), bars = false),
         shout("GOODBYE, MR GENZO! GOODBYE, EVERYBODY!"),
-        // Her voice dies away. Two seconds of wind, then one frog, close by, in her green garden.
-        PStep.Reel(2600, listOf(Cue.Look(0, Cam(0.6f, 0.57f, 1.04f), 9000, Move.SOFT)), bars = false),
-        PStep.Say("Gogo", "...Was that a frog?", quiet = true, beats = true),
-        PStep.Reel(3000, listOf(Cue.Black(0, 1f, 900), Cue.Loop(0, "wind", R.raw.pro_amb_wind, WIND * 0.5f, 1500)) + footsteps(700, 3), bars = false),
+        // Her voice dies away over the crater. Nothing answers, only the wind (no frog: "I don't think frogs like ash", Raphael). They leave.
+        PStep.Reel(7600, listOf(
+            Cue.Look(0, Cam(0.6f, 0.57f, 1.04f), 9000, Move.SOFT), Cue.Black(4000, 1f, 1500), Cue.Loop(4000, "wind", R.raw.pro_amb_wind, WIND * 0.5f, 2000))
+            + footsteps(5300, 3), bars = false),
 
         // ======================================================================== 17. Back in Kamon (warm, 3)
         // The way into the game: Kamon again, where the ash scene (assets/ash) starts right after this, at the foot of the statue, with
