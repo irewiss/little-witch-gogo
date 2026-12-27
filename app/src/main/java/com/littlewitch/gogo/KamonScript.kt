@@ -47,6 +47,15 @@ object KamonScript {
     private const val HALFWAY = "Half an hour later"
     /** The player's answer before the stairs. Teasing on purpose: they barely know each other yet (Raphael, 2026-12-27). */
     private const val LETTER_AGAIN = "Then I give you another letter from your dad?"
+    /**
+     * The theme of "First Encounter" from far away, on Raphael's bowls and in his phrasing (2026-12-28): Fa, La-b Do, La-b / Fa Mi, La-b Do,
+     * La-b, very slow. For the gloomy places that have no music ("a volume level that's decent and not too oppressive"), never for a silence
+     * that means something: Mr Genzo's crystal, the first minute with her parents, the wound, the whispers in the night, the goodbye.
+     * The file starts 3.2 s before its first note, so it comes in softly, after the last note of a title card. F minor, like the songs next
+     * to it, except the dread music and the cave song: let it end before those. [vol] 0.5 is about as loud as the wind outside.
+     */
+    private fun bowls(vol: Float) = PStep.Music(R.raw.tmp_el_bowl_ambience, vol, 1500)
+
     /** [count] steps of her walk from [from] ms on: his recording of footsteps on a nature trail (Dragon Studio, Pixabay), slowed a little and
      *  softened on top, played as one stretch so its natural rhythm stays (about 560 ms a step). It fades in softly, once the picture is black,
      *  and out before the next picture. To swap it, replace res/raw/pro_walk_ash.ogg (6.9 s or longer) with real steps in ash or snow. */
@@ -283,6 +292,7 @@ object KamonScript {
         PStep.Look(Cam(0.6f, 0.5f, 1.3f), 18000, Move.LINEAR),
         // The same card as "Kamon, morning" in her dream, and the dream's first line: "It's just another day in Kamon."
         PStep.Card("Kamon, today", Bowls(deep = true)),
+        bowls(0.5f),
         n("It's the middle of the day in Kamon, and there is nobody outside."),
         PStep.Choice("village", listOf("I miss the Kamon from your memory.", "Where is everybody?")),
         PStep.If("village", 0, g("So do I.")),
@@ -295,6 +305,7 @@ object KamonScript {
         PStep.Choice("that_far", listOf("Can you walk that far?")),
         g("Just make sure I stay awake."),  // RAPHAEL
         PStep.Stage(null, null),
+        PStep.Music(null, fadeMs = 1500),  // the bowls are gone before the dread is heard: another key
         PStep.Music(R.raw.kds_mus_dread, 0.22f, 6000),
         PStep.Loop("tick", R.raw.kds_crackle_loop, 0.3f, 2500),
         // The crystal figure (Raphael's image). Nobody says what it is yet: that comes at her parents' house (Raphael, build 554).
@@ -401,10 +412,7 @@ object KamonScript {
         PStep.Reel(1900, listOf(Cue.Look(0, Cam(0.13f, 0.36f, 2.5f), 9000, Move.SOFT), Cue.Loop(200, "near", R.raw.kds_crackle_loop, 0.6f, 700)), bars = false),
         n("Something crackles softly behind a broken window."),
         PStep.Loop("near", null, fadeMs = 900),
-        // The theme of "First Encounter" from far away, on Raphael's bowls and in his phrasing (2026-12-28): Fa, La-b Do, La-b / Fa Mi, La-b Do,
-        // La-b, very slow. It stops with her breath at the door; the song itself comes in the house ("The files"). Same key, F minor.
-        // No fade in: the first note starts with the file. At 0.5 the strikes are about as loud as the wind here.
-        PStep.Music(R.raw.tmp_el_bowl_ambience, 0.5f, 60),
+        bowls(0.5f),  // until her breath at the door
         // The camera follows the footprints, from her boots to the gate, then opens on the whole street.
         PStep.Look(Cam(0.36f, 0.8f, 2.1f), 1800),
         PStep.Wait(1900),
@@ -484,6 +492,7 @@ object KamonScript {
         PStep.Choice("so_genzo", listOf("So Mr Genzo...")),
         g("Yes, he's somewhere in his house too."),
         PStep.Look(Cam(0.62f, 0.48f, 1.35f), 9000),
+        bowls(0.22f),  // lower than outside: the wind is almost gone, and the two crystals must stay easy to hear
         PStep.Wait(2400),
         // The reveal: what memorillusions do, and her eye. Raphael's text (2026-12-26). It answers "I'll show you later" in the
         // Atelier. She only knows this much: what really happened to her that night stays hidden.
@@ -496,6 +505,7 @@ object KamonScript {
         PStep.Choice("but_you", listOf("Everyone but you. How?")),
         slow("My teacher was trying to save us that night... The rest is a blur."),
         // The close-up of her crystal eye, with the soft swell of his magic-glow recording. The answers are given to her face.
+        PStep.Music(null, fadeMs = 1500),  // silent from her eye to the notes
         PStep.Bg("close_20", fadeMs = 1100, dim = 0.3f, eyeGlow = true),
         PStep.Loop("glow", R.raw.pro_loop_glow, 0.6f, 1100),
         PStep.Wait(900),
@@ -1052,6 +1062,7 @@ object KamonScript {
         PStep.Reel(4400, listOf(
             Cue.Shot(0, "fight_30", Cam(0.24f, 0.67f, 2.3f), Cam(0.32f, 0.565f, 1.7f), 7000, Move.SOFT), Cue.Black(0, 0f, 2600),
             Cue.Loop(0, "wind", R.raw.pro_amb_wind, WIND * 0.2f, 3000))),
+        bowls(0.3f),
         low("The air smells of burnt wood and hot stone. Gogo is breathing."),
         // Her eyes open on what she saw last.
         PStep.Reel(4600, listOf(
@@ -1078,6 +1089,7 @@ object KamonScript {
         PStep.Reel(1700, listOf(
             Cue.Shot(0, "fight_32", Cam(0.45f, 0.40f, 1.12f), Cam(0.46f, 0.39f, 1.3f), 14000, Move.LINEAR, fx = AIR), Cue.Black(0, 0f, 1200),
             Cue.Loop(0, "wind", R.raw.pro_amb_wind, WIND * 0.35f, 2000)), bars = false),
+        PStep.Music(null, fadeMs = 2000),  // no bowls under the water joke
         PStep.Choice("drink", listOf("Here, you have to drink something.")),
         // His ladle. She only ever drinks tea, and cold water scares her.
         PStep.Reel(900, listOf(
@@ -1102,6 +1114,7 @@ object KamonScript {
         PStep.Reel(1500, listOf(
             Cue.Shot(0, "fight_32", Cam(0.47f, 0.36f, 1.35f), Cam(0.47f, 0.34f, 1.6f), 9000, Move.SOFT, fadeMs = 160, fx = AIR),
             Cue.Hit(0, R.raw.kds_cloth, 0.35f, 1.2f), Cue.Hit(180, R.raw.kds_land, 0.22f, 1.8f), Cue.Jolt(180, 3f, 200, 40, 100)), bars = false),
+        bowls(0.3f),
         g("...My parents! Did you check on them? Are they okay?"),
         PStep.Choice("piles", listOf("I mean... there are still two big piles of red crystal in the house. So... yes?")),
         slow("I know it's hard to imagine, but they're still alive... I know they are."),
@@ -1109,6 +1122,7 @@ object KamonScript {
         PStep.Choice("thanks", listOf("You're thanking ME? If it wasn't for you, we'd be...")),
         // MINE. The long story is told in the dark.
         slow("...What did I do?"),
+        PStep.Music(null, fadeMs = 1500),
         PStep.Reel(1500, listOf(Cue.Black(0, 1f, 900), Cue.Loop(0, "wind", null, fadeMs = 1200)), bars = false),
         low("It took a long time to tell her what happened."),
 
@@ -1120,6 +1134,7 @@ object KamonScript {
             Cue.Shot(0, "fight_14", Cam(0.27f, 0.25f, 1.9f), Cam(0.27f, 0.62f, 1.9f), 22000, Move.LINEAR, fx = setOf(Fx.EMBERS)), Cue.Black(0, 0f, 1800),
             Cue.Loop(0, "wind", R.raw.pro_amb_wind, WIND * 0.8f, 2000), Cue.Loop(0, "fire", R.raw.pro_amb_fire, 0.12f, 2500))),
         PStep.Card("That evening", Bowls(deep = true)),
+        bowls(0.4f),  // until the piano, in the same key
         slow("Everything is gone..."),
         slow("There were still people in the houses down the road..."),
         // MINE: they are gone for good (Raphael, 2026-12-27), the first people she can't save.
