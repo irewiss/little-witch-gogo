@@ -368,7 +368,7 @@ object KamonScript {
         PStep.Look(Cam(0.25f, 0.41f, 2.05f), 9000),
         PStep.Wait(2300),
         // RAPHAEL's dialogue (2026-12-27): the player doesn't believe her. She shouts: the morning after the fight, the player says so.
-        shout("MR GENZO! IT'S BEEN A WHILE!"),
+        shout("MR GENZO! IT'S ME, GOGO!"),
         PStep.Choice("genzo", listOf("Are you daydreaming again? There's no one here.")),
         g("He's just inside his house. Trust me, I've known him since I was a kid."),
         PStep.Say("Gogo", "I used to play with his grandkids. One day we even tr...", cut = true),
