@@ -1107,7 +1107,7 @@ private fun ProloguePlay(foreground: Boolean, story: Story, from: Int, onDone: (
                 is PStep.Card -> if (!skipping) {
                     card = s.text
                     s.bowls.let { if (it != null) it.play(audio.soundK) else Sfx.play(R.raw.sfx_whoosh, 0.35f * audio.soundK) }
-                    cardA.snapTo(0f); cardA.animateTo(1f, tween(700)); delay(1700); cardA.animateTo(0f, tween(700)); card = null
+                    cardA.snapTo(0f); cardA.animateTo(1f, tween(700)); delay(if (s.bowls?.deep == true) Bowls.DEEP_HOLD else 1700L); cardA.animateTo(0f, tween(700)); card = null
                 }
                 is PStep.Exit -> if (skipping) { setSlot(true, null, true); dim.snapTo(0f) } else exitAndShutters()
                 is PStep.Breakdown -> { skipping = false; Prologue.saveAt(ctx, story.key, i); breakdown() }

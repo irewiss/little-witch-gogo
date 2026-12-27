@@ -56,8 +56,8 @@ object Sfx {
  * The sound of a scene change: Raphael's Tibetan bowl struck three times, on the three notes of "First Encounter" (F, A flat, C).
  * Two versions (Raphael, 2026-12-28), chosen by the mood of the scene the card opens:
  *  - light: at the theme's own speed, half a second between the strikes, 4.4 s;
- *  - [deep]: an octave lower, one second between the strikes ("more space to each note, slower phrasing"), 5.6 s.
- * The strikes fall inside the card (3.1 s) and the last note rings on, fading, over the start of the scene. Skip fades it out
+ *  - [deep]: an octave lower, 1.6 s between the strikes ("more space to each note", "very slow"), 7.2 s.
+ * The strikes fall inside the card (3.1 s, or 4.4 s for the deep one: [DEEP_HOLD]) and the last note rings on, fading, over the start of the scene. Skip fades it out
  * ([hush]). The Prologue's cards keep the old whoosh (bowls = null).
  * [semitones] moves the three notes to fit the music already playing: +1 (F#, A, C#) over the cave's song and the circle's hum,
  * -1 (E, G, B) over the game's lullaby. The recording may come from ElevenLabs: replace it before publishing, like every tmp_el_
@@ -70,6 +70,8 @@ data class Bowls(val volume: Float = 0.5f, val semitones: Int = 0, val deep: Boo
     }
 
     companion object {
+        /** How long a card with the deep bowls stays, ms: the third strike comes at 3.2 s, before the card fades at 3.7 s. */
+        const val DEEP_HOLD = 3000L
         private var stream = 0
         private var level = 0f
 
