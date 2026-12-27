@@ -24,6 +24,8 @@ object Sfx {
             R.raw.pro_sfx_glow_tap, R.raw.kds_shield_cast,
             // Raphael's sliding stone (2026-12-26): a half turn of a buried crystal (SmallCircle), and the loop of StoneLine.
             R.raw.stone_short, R.raw.stone_loop,
+            // The three bowls of a scene change ([Bowls]).
+            R.raw.tmp_el_bowl_theme,
             // Gogo's bubbles bursting when she is woken in a conversation (Nap).
             R.raw.kds_bubble_pop)
             .forEach { ids[it] = p.load(ctx.applicationContext, it, 1) }
@@ -46,6 +48,16 @@ object Sfx {
     fun loopStop(stream: Int) { if (stream != 0) pool?.stop(stream) }
     /** The app goes to the background: nothing may keep playing there. */
     fun hush() = loopStop(looping)
+}
+
+/**
+ * The sound of a scene change: Raphael's Tibetan bowl struck three times, on the three notes of "First Encounter" (F, A flat, C)
+ * at the theme's own speed (Raphael, 2026-12-27). The Prologue's cards keep the old whoosh (bowls = null).
+ * [semitones] moves the three notes to fit the music already playing: +1 (F#, A, C#) over the cave's song and the circle's hum, -1 (E, G, B) over
+ * the game's lullaby. The recording may come from ElevenLabs: replace it before publishing, like every tmp_el_ file.
+ */
+data class Bowls(val volume: Float = 0.5f, val semitones: Int = 0) {
+    fun play(master: Float = 1f) = Sfx.play(R.raw.tmp_el_bowl_theme, volume * master, Math.pow(2.0, semitones / 12.0).toFloat())
 }
 
 /**

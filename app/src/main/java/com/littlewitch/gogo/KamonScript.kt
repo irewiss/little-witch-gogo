@@ -124,7 +124,7 @@ object KamonScript {
         PStep.Loop("wind", R.raw.pro_amb_wind, WIND * 0.5f, 1500),
         PStep.Loop("hum", R.raw.kds_hum, 0.4f, 300),
         // I14 (review 2026-12-24): the prologue is over, the chapter starts. The name is Raphael's to change.
-        PStep.Card("Chapter 1: Kamon"),
+        PStep.Card("Chapter 1: Kamon", Bowls(semitones = 1)),
         PStep.Wait(1200),  // time to see the circle on the floor before the box covers it
         PStep.Loop("hum", R.raw.kds_hum, 0.06f, 3500),
         n("The magic circle hums, low and steady."),
@@ -210,7 +210,7 @@ object KamonScript {
         // ceiling down to the stairs, with Gogo striding ahead (she has just said that she was awake). It stays until the tap.
         PStep.Bg("cave_01", fadeMs = 2000, cam = Cam(0.5f, 0f, 1.25f)),
         PStep.Look(Cam(0.5f, 0.55f, 1f), 5000),
-        PStep.Card("The Glowing Cave"),
+        PStep.Card("The Glowing Cave", Bowls(0.62f, 1)),
         PStep.Wait(2600),  // the whole cave, before the box covers its lower third
         n("It smells of wet stone down here."),
         // Then in on the bridge, away from her painted back, before her portrait comes: never two Gogos.
