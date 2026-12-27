@@ -1146,10 +1146,12 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                         val k = Prologue.choice(ctx, story.key, menu.id)
                         if (k !in open.indices) break
                         asked = asked or (1 shl open[k]); Prologue.setChoice(ctx, story.key, "ask_${s.id}", asked)
-                        val ans = s.questions[open[k]].answer
-                        if (ans.face != null) setSlot(ans.who == "Gogo", ans.face, false)
-                        speaker = ans.who
-                        drainTaps(); stop = ans; go.receive(); stop = null
+                        val q = s.questions[open[k]]
+                        for (ans in listOfNotNull(q.answer, q.then)) {
+                            if (ans.face != null) setSlot(ans.who == "Gogo", ans.face, false)
+                            speaker = ans.who
+                            drainTaps(); stop = ans; go.receive(); stop = null
+                        }
                     }
                 }
                 is PStep.If -> {}  // already resolved above

@@ -70,10 +70,10 @@ sealed class PStep {
     /** A question menu: the player asks any of [questions], in any order, and hears each answer; [leave] (always offered)
      *  ends it, and so does running out of questions. A question with [Q.after] is offered only once that one was asked. */
     data class Ask(val id: String, val questions: List<Q>, val leave: String) : PStep() {
-        data class Q(val text: String, val answer: Say, val after: Int = -1)
+        data class Q(val text: String, val answer: Say, val after: Int = -1, /** A second box of the same answer. */ val then: Say? = null)
     }
     /** [step] plays only if the player picked [option] at the choice [id]. */
-    data class If(val id: String, val option: Int, val step: Say) : PStep()
+    data class If(val id: String, val option: Int, val step: PStep) : PStep()
     /** One paragraph of Baku's letter on the letter page. */
     data class Letter(val text: String, val sign: String? = null) : PStep()
     /** The dream circle: the rune mini-game. */
