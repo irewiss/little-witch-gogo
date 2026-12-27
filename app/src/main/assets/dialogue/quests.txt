@@ -7,7 +7,7 @@
 #   s1, s2  story quests: a local story and one of the town's small constellations
 #   r       the critter rescue (every town but Kamon)
 #   h       the town's hard constellation: optional, bigger rewards
-# Faces: happy, delighted, sad, scared, surprised, thinking, cheeky
+# Faces: happy, delighted, sad, worried, scared, surprised, thinking, cheeky
 # ============================================================
 
 # The player's first critter rescue, whichever town it is in: this replaces the second line of that town's q<town>r_intro.
@@ -115,7 +115,7 @@ The big one wagged its tail at you. I'll leave food here every time we pass. The
 === q8r_title
 The critters of the grove
 === q8r_intro
-(surprised)
+(worried)
 Shh. Listen. Something is shaking in the bushes, all around the grove.
 (thinking)
 That's not the wind. Hello? You can come out!
@@ -478,7 +478,7 @@ Look at the snow around it. Little paw prints already, and they all go to the do
 === q12r_title
 The critters in the snow
 === q12r_intro
-(surprised)
+(worried)
 The snow is moving. Something white is hiding in the white, and it's shaking.
 (thinking)
 I can't tell if it's scared or just freezing. Both, probably.
@@ -507,7 +507,7 @@ She has the most beautiful eyes. Now she knows we're friends.
 === q15r_title
 The critters of the ridge
 === q15r_intro
-(scared)
+(worried)
 The wind up here is so strong that I have to hold my hat with both hands.
 (thinking)
 Do you hear that? Somebody's crying between the rocks.
@@ -743,7 +743,7 @@ I put his chisel back on the bench, right by his hand. He'll want it when he wak
 === q20r_title
 The critters of the bamboo
 === q20r_intro
-(surprised)
+(worried)
 The bamboo keeps rustling, but there's no wind. Something is hiding between the stems.
 (thinking)
 I can see your ears! ...It thinks I can't see its ears.
@@ -923,7 +923,7 @@ And look at the sea! There are so many flying fish today.
 === q24r_title
 The critters of the islands
 === q24r_intro
-(surprised)
+(worried)
 There's something hiding under every pine root, and the islands are full of little cries.
 (thinking)
 There are so many of them. Let's start with this one.
@@ -950,7 +950,7 @@ It looks ready to sail. I'm still not getting on it.
 === q7r_title
 The critters of the bay
 === q7r_intro
-(surprised)
+(worried)
 The volcano across the bay is smoking, like Kamon-dake. The critters here are used to it, but they're hiding anyway.
 (thinking)
 I'd hide too. I don't like that smoke.
@@ -1213,7 +1213,7 @@ The glassblower's cellar
 Under the lantern bridge there's a glassblower's workshop. Its cellar smells of smoke and wet stone.
 (thinking)
 There's an old air pump by the stairs, with the Air Pump drawn on it in stars. It kept the air in the cellar clean.
-(scared)
+(worried)
 The air down there is heavy. I don't want to go down until it's clean.
 ? Let's fix the pump.
 - Yes, then we can see what's down there.
@@ -1228,7 +1228,7 @@ And the cellar is full of glass lanterns, hundreds of them, waiting to be hung o
 === q3s2_title
 The red crystal up close
 === q3s2_intro
-(surprised)
+(worried)
 The glassblower had a microscope on his desk, and there's a sliver of red crystal under the lens.
 (thinking)
 Ordinary crystals show tiny Ley Lines inside, like threads of light. Amasu taught me to look for them.
@@ -1241,13 +1241,13 @@ The Microscope is carved on its brass foot. If we draw it, we'll see everything 
 === q3s2_done
 (thinking)
 I can see every grain of the red crystal. There's no Ley Line inside, not one.
-(scared)
+(worried)
 Then where does all its power come from? I don't like that at all.
 
 === q3r_title
 The critters of the bridge
 === q3r_intro
-(surprised)
+(worried)
 The lanterns on the bridge are swinging, and there's no wind. Something is hiding in each one.
 (thinking)
 I'm not scared. ...You go first.

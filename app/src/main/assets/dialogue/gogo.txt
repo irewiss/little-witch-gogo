@@ -3,7 +3,7 @@
 #
 # HOW IT WORKS
 #   === block_name        starts a block. Keep the names as they are: the game asks for them.
-#   (happy)               Gogo's face for the next lines: happy, delighted, sad, scared, surprised, thinking, cheeky
+#   (happy)               Gogo's face for the next lines: happy, delighted, sad, worried, scared, surprised, thinking, cheeky
 #   A plain line          Gogo says it. The player taps to continue.
 #   ? Answer              one answer the player can pick (write two)
 #   - Reaction            Gogo's reaction to the answer just above
@@ -91,7 +91,7 @@ Nine of them were about soup.
 # Written by Claude (2026-12-25). Pouic joins through the story: right after the Atelier's circle is fixed, before tutorial_end.
 # Block 1 plays with nobody there; then Pouic appears; block 2 follows.
 === pouic_found
-(surprised)
+(worried)
 Wait. Did you hear that? There's something on the roof.
 (scared)
 ? Please tell me it's not the dragon.
@@ -425,7 +425,7 @@ I can feel the Ley Line flowing under the floor. It tickles!
 
 # Gogo's lines when the phone moves during a tutorial Study (one picked each time).
 === study_shaky
-(surprised)
+(scared)
 Don't move! My writing goes all shaky when you move while I study!
 Whoa! My ink spilled. Please put the phone down.
 Hey, the whole room is wobbling! Let me study in peace.
