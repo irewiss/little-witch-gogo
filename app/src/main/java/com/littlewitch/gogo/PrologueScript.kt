@@ -20,6 +20,8 @@ sealed class PStep {
     data class Look(val to: Cam, val ms: Int, val move: Move = Move.SOFT) : PStep()
     /** Red light falls on the picture (0 none, 1 full). */
     data class Red(val to: Float, val ms: Int) : PStep()
+    /** The evening falls on every picture (0 as painted, 1 almost night). The image files stay as Raphael made them. */
+    data class Dusk(val to: Float, val ms: Int) : PStep()
     /** The ground trembles until told otherwise ([to] in dp, 0 = still). */
     data class Quake(val to: Float, val ms: Int) : PStep()
     /** How strongly the magic in the painting shines (the cave's circle, and Hizan's gold: see [Fx]): 0 barely, 1 full. */
@@ -157,6 +159,8 @@ sealed class Cue {
     /** A burst of light over the whole screen that fades over [ms]. */
     data class Flash(override val at: Int, val color: Long, val alpha: Float, val ms: Int = 500) : Cue()
     data class Red(override val at: Int, val to: Float, val ms: Int = 0) : Cue()
+    /** See [PStep.Dusk]. */
+    data class Dusk(override val at: Int, val to: Float, val ms: Int = 0) : Cue()
     /** Fades to black (1) or back to the picture (0). */
     data class Black(override val at: Int, val to: Float, val ms: Int = 0) : Cue()
     data class Shine(override val at: Int, val to: Float, val ms: Int = 0) : Cue()
@@ -480,7 +484,7 @@ object PrologueScript {
         when (it) {
             is PStep.Bg -> listOf(it.name)
             is PStep.Stage -> listOfNotNull(it.left, it.right)
-            is PStep.Say -> listOfNotNull(it.face)
+            is PStep.Say -> listOfNotNull(it.face) + it.cues.filterIsInstance<Cue.Shot>().map { c -> c.img }
             is PStep.Drowse, is PStep.Wake -> Doze.FACES + Doze.BUBBLES.map { b -> "bubble_$b" }
             is PStep.Reel -> it.cues.filterIsInstance<Cue.Shot>().flatMap { c -> listOf(c.img) + (if (Fx.TOWER in c.fx) listOf("${c.img}_dark") else emptyList()) }
             else -> emptyList()

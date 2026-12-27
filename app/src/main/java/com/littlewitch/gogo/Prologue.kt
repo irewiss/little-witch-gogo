@@ -448,10 +448,12 @@ private fun coverPoint(imgW: Float, imgH: Float, sw: Float, sh: Float, px: Float
     return Offset((sw - imgW * k) / 2f + px * k, (sh - imgH * k) / 2f + py * k) to k
 }
 
-private fun filterFor(drain: Float, darken: Float): ColorFilter? {
-    if (drain <= 0.001f && darken <= 0.001f) return null
-    val m = ColorMatrix().apply { setToSaturation(1f - drain) }
-    if (darken > 0.001f) { val s = 1f - darken; m.timesAssign(ColorMatrix().apply { setToScale(s, s, s, 1f) }) }
+/** [dusk]: the colours fade a little, then the light goes blue and low ([PStep.Dusk]). */
+private fun filterFor(drain: Float, darken: Float, dusk: Float = 0f): ColorFilter? {
+    if (drain <= 0.001f && darken <= 0.001f && dusk <= 0.001f) return null
+    val s = 1f - darken
+    val m = ColorMatrix().apply { setToScale(s * (1f - 0.52f * dusk), s * (1f - 0.48f * dusk), s * (1f - 0.22f * dusk), 1f) }
+    m.timesAssign(ColorMatrix().apply { setToSaturation((1f - drain) * (1f - 0.2f * dusk)) })
     return ColorFilter.colorMatrix(m)
 }
 
@@ -549,6 +551,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
     var prevCamera by remember { mutableStateOf<CamMove?>(null) }
     var quake by remember { mutableStateOf(Ramp.still(0f)) }
     var red by remember { mutableStateOf(Ramp.still(0f)) }
+    var dusk by remember { mutableStateOf(Ramp.still(0f)) }
     var shine by remember { mutableStateOf(Ramp.still(0f)) }
     var bars by remember { mutableStateOf(Ramp.still(0f)) }
     var blaze by remember { mutableStateOf(Ramp.still(0f)) }
@@ -710,6 +713,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
             is Cue.Quake -> quake = ramp(quake, c.to, c.ms)
             is Cue.Flash -> if (!instant) light = Light(Color(c.color), c.alpha, now, c.ms)
             is Cue.Red -> red = ramp(red, c.to, c.ms)
+            is Cue.Dusk -> dusk = ramp(dusk, c.to, c.ms)
             is Cue.Black -> blackTo(c.to, if (instant) 0 else c.ms)
             is Cue.Shine -> shine = ramp(shine, c.to, c.ms)
             is Cue.Ring -> if (!instant) rings.add(now)
@@ -965,7 +969,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
         val rollback = jumpTo >= 0
         jumpTo = -1
         stop = null; skipping = false; glass = null; flashA = 0f; panning = false; blackTo(0f, 0)
-        quake = Ramp.still(0f); red = Ramp.still(0f); shine = Ramp.still(0f); bars = Ramp.still(0f); blaze = Ramp.still(0f); flood = Ramp.still(0f)
+        quake = Ramp.still(0f); red = Ramp.still(0f); dusk = Ramp.still(0f); shine = Ramp.still(0f); bars = Ramp.still(0f); blaze = Ramp.still(0f); flood = Ramp.still(0f)
         light = null; rings.clear(); starsOpen = false; holding = false; fading?.cancel(); revived = 0f
         var life = 0f
         var under: PStep.Say? = null  // the line that led to the answers at [start]
@@ -976,36 +980,39 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
         var l: String? = null; var r: String? = null; var dr = 0f; var exited = false
         var cam: Cam? = null; var blk = 0f; var asleep = false
         endDoze()
+        fun after(cues: List<Cue>) { for (c in cues.sortedBy { it.at }) when (c) {
+            is Cue.Shot -> { lastBg = PStep.Bg(c.img, fx = c.fx, cam = c.to); exited = false; cam = c.to }
+            is Cue.Look -> cam = c.to
+            is Cue.Music -> music = PStep.Music(if (c.loop) c.res else null, c.vol)
+            is Cue.Loop -> loops[c.key] = PStep.Loop(c.key, c.res, c.vol)
+            is Cue.Silence -> { music = null; loops.clear() }
+            is Cue.Red -> red = Ramp.still(c.to)
+            is Cue.Dusk -> dusk = Ramp.still(c.to)
+            is Cue.Quake -> quake = Ramp.still(c.to)
+            is Cue.Shine -> shine = Ramp.still(c.to)
+            is Cue.Black -> blk = c.to
+            is Cue.Fall -> l = null
+            else -> {}
+        } }
         for (j in 0 until start) {
             when (val s = Prologue.resolve(ctx, story.key, script[j])) {
                 is PStep.Bg -> { lastBg = s; exited = false; cam = s.cam }
                 is PStep.Look -> cam = s.to
                 is PStep.Red -> red = Ramp.still(s.to)
+                is PStep.Dusk -> dusk = Ramp.still(s.to)
                 is PStep.Quake -> quake = Ramp.still(s.to)
                 is PStep.Shine -> shine = Ramp.still(s.to)
                 is PStep.FadeIn -> blk = 0f
                 is PStep.Mark -> under = null
                 is PStep.Drowse -> { l = Doze.ASLEEP; asleep = true }
                 is PStep.Wake -> { l = Doze.AWAKE; asleep = false }
-                is PStep.Reel -> { under = null; for (c in s.cues.sortedBy { it.at }) when (c) {
-                    is Cue.Shot -> { lastBg = PStep.Bg(c.img, fx = c.fx, cam = c.to); exited = false; cam = c.to }
-                    is Cue.Look -> cam = c.to
-                    is Cue.Music -> music = PStep.Music(if (c.loop) c.res else null, c.vol)
-                    is Cue.Loop -> loops[c.key] = PStep.Loop(c.key, c.res, c.vol)
-                    is Cue.Silence -> { music = null; loops.clear() }
-                    is Cue.Red -> red = Ramp.still(c.to)
-                    is Cue.Quake -> quake = Ramp.still(c.to)
-                    is Cue.Shine -> shine = Ramp.still(c.to)
-                    is Cue.Black -> blk = c.to
-                    is Cue.Fall -> l = null
-                    else -> {}
-                } }
+                is PStep.Reel -> { under = null; after(s.cues) }
                 is PStep.Hold -> if (s.last) { dr = 0f; life = 0f; shine = Ramp.still(1f) } else life = s.to
                 is PStep.Music -> music = s
                 is PStep.Loop -> loops[s.key] = s
                 is PStep.Stage -> { l = s.left; r = s.right }
                 is PStep.Drain -> dr = s.to
-                is PStep.Say -> { under = s; if (s.face != null) { if (s.who == "Gogo") l = s.face else r = s.face } }
+                is PStep.Say -> { under = s; if (s.face != null) { if (s.who == "Gogo") l = s.face else r = s.face }; after(s.cues) }
                 is PStep.Exit -> { l = null; exited = true }
                 // The eruption ends in silence and black (breakdown()); the cold open's glitch fades its music out.
                 is PStep.Breakdown -> { l = null; r = null; dr = 0f; music = null; loops.clear(); blk = 1f }
@@ -1056,6 +1063,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                 is PStep.Drain -> if (skipping) drain.snapTo(s.to) else scope.launch { drain.animateTo(s.to, tween(s.ms)) }
                 is PStep.Look -> look(s.to, if (skipping) 0 else s.ms, s.move)
                 is PStep.Red -> red = red.to(s.to, now, if (skipping) 0 else s.ms)
+                is PStep.Dusk -> dusk = dusk.to(s.to, now, if (skipping) 0 else s.ms)
                 is PStep.Quake -> quake = quake.to(s.to, now, if (skipping) 0 else s.ms)
                 is PStep.Shine -> shine = shine.to(s.to, now, if (skipping) 0 else s.ms)
                 is PStep.Mark -> lastSay = null  // a new part: the line before it doesn't lead to the answers in it
@@ -1269,10 +1277,11 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
             scaleX = grow; scaleY = grow
         }) {
             @Suppress("UNUSED_VARIABLE") val tick = now
-            val filter = redden(filterFor(drain.value * (1f - revived), dim.value), red.at(now))
+            val late = dusk.at(now)
+            val filter = redden(filterFor(drain.value * (1f - revived), dim.value, late), red.at(now))
             fun solid(name: String, a: Float) { if (name == "white") drawRect(Color.White, alpha = a) }
             val pc = prevCamera; val cc = camera
-            val prevFilter = filterFor(drain.value, if (prevName == "bg_bakery") dim.value else 0f)
+            val prevFilter = filterFor(drain.value, if (prevName == "bg_bakery") dim.value else 0f, late)
             if (prevBg.isNotEmpty()) { if (pc != null) drawCam(prevBg, pc.alive(now), 1f, prevFilter) else drawCover(prevBg, 1f, prevFilter) } else solid(prevName, 1f)
             if (bg.isNotEmpty() && cc != null) {
                 drawCam(bg, cc.alive(now), bgIn.value, filter)
@@ -1346,7 +1355,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                     scale(1f, breath, Offset(x + w / 2f, y + h)); translate(sway, 0f)
                 }) {
                     drawImage(f, IntOffset.Zero, IntSize(f.width, f.height), IntOffset(x.roundToInt(), y.roundToInt()), IntSize(w.roundToInt(), h.roundToInt()),
-                        alpha = inA.coerceIn(0f, 1f), colorFilter = filterFor(drain.value, if (dimmed) 0.4f else if (sitting) 0.16f else 0f), filterQuality = FilterQuality.Medium)
+                        alpha = inA.coerceIn(0f, 1f), colorFilter = filterFor(drain.value, if (dimmed) 0.4f else if (sitting) 0.16f else 0f, late), filterQuality = FilterQuality.Medium)
                     // The blink: her closed eyes over the open ones (same size and filter as the portrait, so they stay glued to it).
                     val r = BLINK_RECT[name]
                     if (r != null && trip == 0f) {
@@ -1355,7 +1364,7 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                             val k = h / f.height
                             drawImage(lid, IntOffset.Zero, IntSize(lid.width, lid.height),
                                 IntOffset((x + r[0] * k).roundToInt(), (y + r[1] * k).roundToInt()), IntSize((r[2] * k).roundToInt().coerceAtLeast(1), (r[3] * k).roundToInt().coerceAtLeast(1)),
-                                alpha = inA.coerceIn(0f, 1f), colorFilter = filterFor(drain.value, if (dimmed) 0.4f else 0f), filterQuality = FilterQuality.Medium)
+                                alpha = inA.coerceIn(0f, 1f), colorFilter = filterFor(drain.value, if (dimmed) 0.4f else 0f, late), filterQuality = FilterQuality.Medium)
                         }
                     }
                 }
