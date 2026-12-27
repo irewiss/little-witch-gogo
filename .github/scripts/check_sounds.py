@@ -12,7 +12,7 @@ from pathlib import Path
 SRC = Path(__file__).resolve().parents[2] / "app/src/main/java/com/littlewitch/gogo"
 RAW = re.compile(r"R\.raw\.(\w+)")
 STORY = re.compile(r"(?:\bCue\.Hit|\bPStep\.Sfx|\baudio\.sfx)\(")
-GAME = re.compile(r"\bSfx\.(?:play|loop)\(")
+GAME = re.compile(r"\bSfx\.(?:play|start|loop)\(")
 
 
 def loaded(name: str) -> set[str]:
