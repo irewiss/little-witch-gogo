@@ -43,20 +43,25 @@ const WATER = ['705,450 762,450 772,640 700,640', '2112,460 2172,460 2190,640 21
 const FLOOR = P('60,1585 60,1500 330,1480 560,1462 640,1500 1000,1520 1345,1492 1405,1400 1405,1262 1470,1222 1600,1215 1700,1258 1930,1312 2120,1335 2330,1430 2800,1465 2960,1585');
 const depth = y => clamp((30 + (y / 3.5556 - 320) * 27 / 130) / 53.5, .4, 1.1);
 
-// the ley line and what blocks it
+// the ley line and what blocks it. It runs from the outer edge of one circle to the outer edge of the next, on the sides that face each
+// other (Raphael, 2026-12-27), so it never crosses the drawing inside a circle.
+const RIM = { x: 132, y: 53 }; // the outer ring of the circles on the floor (G.drawPoint draws them 128 wide, the ring adds 3%)
+const rim = (cx, cy, tx, ty) => { const dx = (tx - cx) / RIM.x, dy = (ty - cy) / RIM.y, l = Math.hypot(dx, dy); return { x: cx + dx / l * RIM.x, y: cy + dy / l * RIM.y }; };
+// between two circles: nearly straight, with a slight sag so that it lies on the ground
+const between = (ax, ay, bx, by, sag) => { const a = rim(ax, ay, bx, by), b = rim(bx, by, ax, ay), at = t => ({ x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t) + sag * 4 * t * (1 - t) }); return [a, at(.25), at(.5), at(.75), b]; };
 const LEY = {
-  a: { pts: P('1054,1306 1056,1400 1062,1470 1064,1530'), to: 'k0' },
-  b: { pts: P('1064,1530 900,1572 700,1562 560,1518 420,1512'), to: 'k1' },
-  c: { pts: P('1064,1530 1240,1575 1480,1555 1680,1490 1860,1420'), to: 'k2' },
-  d: { pts: P('1860,1420 1915,1388 1870,1345 1740,1308 1572,1262'), to: 'k3' },
-  e: { pts: P('1860,1420 2060,1450 2300,1470 2480,1430 2600,1350 2640,1240 2690,1100 2760,960 2820,860 2800,780 2700,730 2640,690'), to: null }
+  a: { pts: P('1054,1380 1056,1425 1060,1475'), to: 'k0' },
+  b: { pts: between(1064, 1528, 418, 1508, 16), from: 'k0', to: 'k1' },
+  c: { pts: between(1064, 1528, 1862, 1420, 22), from: 'k0', to: 'k2' },
+  d: { pts: between(1862, 1420, 1562, 1254, 6), from: 'k2', to: 'k3' },
+  e: { pts: [rim(1862, 1420, 2300, 1470), ...P('2130,1454 2300,1470 2480,1430 2600,1350 2640,1240 2690,1100 2760,960 2820,860 2800,780 2700,730 2640,690')], from: 'k2', to: null }
 };
 // twist: this one comes out by turning (G.turn). tone: which bowl the beam rings with on this thing ('big' = the deep C bowl; anything else = the E flat bowl).
 const KNOTS = [
   { id: 'k0', x: 1064, y: 1532, s: 118, roots: 2, look: 0 },
   { id: 'k1', x: 418, y: 1512, s: 132, roots: 3, look: 1 },
   { id: 'k2', x: 1862, y: 1424, s: 128, roots: 3, look: 2, twist: 1 },
-  { id: 'k3', x: 1562, y: 1258, s: 190, roots: 4, look: 3, armor: 2, tone: 'big' }
+  { id: 'k3', x: 1562, y: 1258, s: 190, roots: 4, look: 3, armor: 2, tone: 'big', twist: 1 }
 ];
 const FINDS = [
   { kind: 'mint', x: 640, y: 1432 }, { kind: 'mint', x: 1652, y: 1392 }, { kind: 'mint', x: 2520, y: 1512 },

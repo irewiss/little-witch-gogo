@@ -15,7 +15,7 @@ const Snd = {
       this.humF = F('lowpass', 300, 4); this.humG = G(0); this.h1 = O('sawtooth', 100); this.h2 = O('triangle', 150); this.h1.connect(this.humF); this.h2.connect(this.humF); this.humF.connect(this.humG); this.humG.connect(this.out); this.humG.connect(this.rev);
       this.musF = F('lowpass', 260, .4); this.musG = G(0); this.musF.connect(this.musG); this.musG.connect(this.out); this.windG = G(0); this.windG.connect(this.out); this.birdG = G(0); this.birdG.connect(this.out);
       for (const [k, to] of [['kamon', this.musF], ['wind', this.windG], ['birds', this.birdG]]) this.load(k).then(b => { if (!b) return; const s = c.createBufferSource(); s.buffer = b; s.loop = true; s.connect(to); s.start(); }); this.beamG = G(0); this.beamG.connect(this.out); const bv = G(.25); this.beamG.connect(bv); bv.connect(this.rev); this.wobG = G(1); this.wobG.connect(this.beamG); this.bowlG = {}; for (const [k, v] of [['small', 1], ['big', 0]]) { const g = this.bowlG[k] = G(v); g.connect(this.wobG); this.load(k === 'big' ? 'beam_bowl_c' : 'beam_bowl_eb').then(b => { if (!b) return; const s = c.createBufferSource(); s.buffer = b; s.loop = true; s.connect(g); s.start(); }); }
-      for (const k of ['sfx_wake', 'sfx_make', 'sfx_found', 'sfx_spell', 'c_ice', 'c_shatter', 'c_dissipate', 'c_charge', 'c_cast', 'c_elem', 'c_shield_cast', 'c_glow_tap', 'press_short', 'press_tail', 'stone_short', 'tmp_el_sizzle_hit', 'tmp_el_ash_slide', 'tmp_el_lantern']) this.load(k);
+      for (const k of ['sfx_wake', 'sfx_make', 'sfx_found', 'sfx_spell', 'c_ice', 'c_shatter', 'c_dissipate', 'c_charge', 'c_cast', 'c_elem', 'c_shield_cast', 'c_glow_tap', 'press_short', 'press_tail', 'stone_short', 'stone_deep_1', 'stone_deep_2', 'tmp_el_sizzle_hit', 'tmp_el_ash_slide', 'tmp_el_lantern']) this.load(k);
       this.loops = {}; for (const k in this.LOOP) this.load(k).then(b => { if (!b) return; const s = c.createBufferSource(), g = G(0); s.buffer = b; s.loop = true; s.loopStart = .25; s.loopEnd = .25 + this.LOOP[k]; s.connect(g); g.connect(this.out); s.start(0, .25); this.loops[k] = { s, g }; });
       this.mood(0);
     } catch (e) { console.warn(e); this.ctx = null; }
@@ -33,7 +33,7 @@ const Snd = {
   wob(v) { if (this.wobG) this.wobG.gain.setTargetAtTime(v, this.ctx.currentTime, .012); },
   // Raphael's stone and compressed air (2026-12-26). Seconds of each loop; the files carry .25 s of themselves at both ends, so the
   // silence an mp3 adds is never heard.
-  LOOP: { stone_loop: 2.42, press_loop: 1.3, tmp_el_sizzle_loop: 3.85 }, STONE: .42,
+  LOOP: { stone_loop: 2.42, press_loop: 1.3, tmp_el_sizzle_loop: 3.85, c_full_loop: 12.5 }, STONE: .42,
   // The three layers of the beam, balanced against each other: the bowl leads, the air and the sizzle sit under it.
   BOWL: 2.8, PRESS: .065, SIZZLE: .13,
   // The air, a quiet layer under the bowl. v: 1 on, 0 off; c = how much ash the beam touches; urg = how close a crystal is to
@@ -54,8 +54,13 @@ const Snd = {
   ashSlide(land) { this.once('tmp_el_ash_slide', .5, 1, Math.max(0, 1.45 - land), .5); },
   // A lantern catches; a window is the same flame, smaller and higher
   lantern(win) { this.once('tmp_el_lantern', win ? .3 : .7, win ? rnd(1.18, 1.36) : rnd(.96, 1.04), 0, win ? .1 : .2); },
+  // FULL ENERGY (Raphael, 2026-12-27: "a sound that loops and triggers when Gogo is at full energy"): his magic glow recording, the same
+  // note as the music. v: 0 off .. 1; breath: 0..1, in time with the gold target. It fades in after the power charge and stops on the cast (charge.js).
+  FULL: 1.05,
+  full(v, breath = 0) { const L = this.loops?.c_full_loop; if (!L || (!v && !this.fuOn)) return; this.fuOn = v > 0; L.g.gain.setTargetAtTime(this.FULL * v * v * (.72 + .28 * breath), this.ctx.currentTime, .04); },
   // The crystal that turns: stone sliding on stone. v = how fast it turns, 0..1; up = 0..1, how far out it is (a little higher)
-  grind(v, up = 0) { const L = this.loops?.stone_loop; if (!L || (!v && !this.grOn)) return; this.grOn = v > 0; const t = this.ctx.currentTime; L.g.gain.setTargetAtTime(v ? this.STONE * (.4 + .6 * Math.sqrt(v)) : 0, t, .06); if (v) L.s.playbackRate.setTargetAtTime(.8 + .25 * v + .2 * up, t, .1); },
+  // big = the crystal at the gate: slower, heavier stone.
+  grind(v, up = 0, big = false) { const L = this.loops?.stone_loop; if (!L || (!v && !this.grOn)) return; this.grOn = v > 0; const t = this.ctx.currentTime; L.g.gain.setTargetAtTime(v ? this.STONE * (.4 + .6 * Math.sqrt(v)) : 0, t, .06); if (v) L.s.playbackRate.setTargetAtTime((.8 + .25 * v + .2 * up) * (big ? .78 : 1), t, .1); },
   f(i) { return this.scale[((i % 5) + 5) % 5] * Math.pow(2, Math.floor(i / 5) + 1); },
   env(vol, a, d, rev = .4) { const c = this.ctx, g = c.createGain(), t = c.currentTime + this.at; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(vol, .0002), t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); g.connect(this.out); if (rev) { const r = c.createGain(); r.gain.value = rev; g.connect(r); r.connect(this.rev); } return g; },
   osc(type, f, to, vol, a, d, rev) { if (!this.ctx) return; const c = this.ctx, o = c.createOscillator(), t = c.currentTime + this.at; o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + a + d); o.connect(this.env(vol, a, d, rev)); o.start(t); o.stop(t + a + d + .05); },
