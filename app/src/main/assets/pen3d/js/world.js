@@ -30,7 +30,8 @@ export const TRAMP = { ...xz(3.5, 3.0), r: 1.0, y: .46, sag: 0, sv: 0 };
 export const CANNON = { ...xz(.2, 4.75), yaw: 0, load: null, t: 0, recoil: 0 };
 export const DISCO = { ...xz(-6.2, -1.6), s: 2.9, on: 0 };
 export const BEDS = [xz(-5.6, 3.1), xz(-3.9, 4.3)];
-export const STOOLS = [xz(-8.7, .7), xz(4.7, -4.3)];
+export const HOUSE = { ...xz(-8.55, .1), u: -8.55, v: .1 }; // the mushroom house where critters go to bed (bed.js)
+export const STOOLS = [xz(-7.3, 1.35), xz(4.7, -4.3)];
 export const PEDESTAL = xz(-4.1, -4.4);
 export const LOG = xz(6.4, 3.1);
 export const SEESAW = { ...xz(-2.2, 2.2), a: 0, av: 0, MAX: .24, seat: [null, null] }; // plank along screen-right
@@ -86,7 +87,7 @@ function buildGround() {
   // soft shadows under everything that stands still
   const sh = (o, ru, rv, a = .5, du = .12, dv = .12) => { const [u, v] = uv(o.x, o.z); soft(u + du, v + dv, ru, rv, '38,34,84', a); };
   { const [u, v] = uv(RING.x, RING.z), d = (RING.h + .35) * Math.SQRT2; g.save(); g.filter = 'blur(12px)'; g.fillStyle = 'rgba(38,34,84,.55)'; g.beginPath(); for (const [a, b] of [[-d - .3, .1], [0, -d], [d + .35, .1], [.1, d + .55]]) g.lineTo(X(u + a), Y(v + b)); g.closePath(); g.fill(); g.restore(); }
-  sh(TRAMP, 1.5, 1.3, .6); sh(CANNON, 1.3, 1.1, .6); sh(PEDESTAL, .8, .7, .6); sh(LOG, 1.2, .7, .6, .1, 0); for (const s of STOOLS) sh(s, .7, .5, .6, 0, 0); for (const b of BEDS) sh(b, .95, .7, .5, 0, -.1); sh(SEESAW, 1.9, .55, .5, 0, .1);
+  sh(TRAMP, 1.5, 1.3, .6); sh(CANNON, 1.3, 1.1, .6); sh(PEDESTAL, .8, .7, .6); sh(LOG, 1.2, .7, .6, .1, 0); sh(HOUSE, 1.25, .8, .6); for (const s of STOOLS) sh(s, .7, .5, .6, 0, 0); for (const b of BEDS) sh(b, .95, .7, .5, 0, -.1); sh(SEESAW, 1.9, .55, .5, 0, .1);
   { const [u, v] = uv(DISCO.x, DISCO.z), d = DISCO.s * .5 * Math.SQRT2 + .35; g.save(); g.filter = 'blur(9px)'; g.fillStyle = 'rgba(38,34,84,.5)'; g.beginPath(); for (const [a, b] of [[-d, .1], [0, -d], [d, .1], [0, d + .15]]) g.lineTo(X(u + a), Y(v + b)); g.closePath(); g.fill(); g.restore(); }
   for (const [a] of LANT) { const [u, v] = rim(a, 1.03); soft(u, v, .5, .4, '38,34,84', .6); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
@@ -226,6 +227,7 @@ export function groundAt(x, z) {
   const dt = Math.hypot(x - TRAMP.x, z - TRAMP.z); if (dt < TRAMP.r * .95) return [TRAMP.y - TRAMP.sag, 'tramp'];
   if (Math.hypot(x - POND.x, z - POND.z) < POND.r - .1) return [-.38, 'water'];
   if (Math.hypot(x - CANNON.x, z - CANNON.z) < .6) return [.62, 'cannon'];
+  if (Math.hypot(x - HOUSE.x, z - HOUSE.z) < .8) return [1.5, 'house'];
   if (Math.hypot(x - PEDESTAL.x, z - PEDESTAL.z) < .4) return [.95, 'pedestal'];
   if (Math.abs(x - DISCO.x) < DISCO.s / 2 && Math.abs(z - DISCO.z) < DISCO.s / 2) return [.085, 'disco'];
   const su = (x - SEESAW.x) * RIGHT.x + (z - SEESAW.z) * RIGHT.z, sv = -(x - SEESAW.x) * RIGHT.z + (z - SEESAW.z) * RIGHT.x;
@@ -234,7 +236,7 @@ export function groundAt(x, z) {
 }
 export const seeY = u => .45 - u * Math.sin(SEESAW.a); // top of the seesaw plank at u metres along it
 // places a walking critter must go around (circles: x, z, r)
-export const BLOCKS = [[POND.x, POND.z, POND.r + .25], [TRAMP.x, TRAMP.z, TRAMP.r + .3], [CANNON.x, CANNON.z, .8], [PEDESTAL.x, PEDESTAL.z, .6], [LOG.x, LOG.z, .7],
+export const BLOCKS = [[POND.x, POND.z, POND.r + .25], [TRAMP.x, TRAMP.z, TRAMP.r + .3], [CANNON.x, CANNON.z, .8], [PEDESTAL.x, PEDESTAL.z, .6], [LOG.x, LOG.z, .7], [HOUSE.x, HOUSE.z, .6],
   ...[-1, 0, 1].map(k => [SEESAW.x + RIGHT.x * k, SEESAW.z + RIGHT.z * k, .45]), [PINATA.x - .75, PINATA.z - .75, .3], [RING.x + RING.h + .8, RING.z + RING.h - .15, .6]];
 export function blocked(x, z, r = .3) {
   if (!inPen(x, z, .35)) return true;

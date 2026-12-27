@@ -34,7 +34,7 @@ export const DATA = {
   sun_chick: { name: 'Sun chick', size: 1.05, word: ['Peep!', 'Peep peep!', 'Peep?'], ring: 'Sunny Side Up', fin: 'Solar Flare', el: 'fire' },
   shiba_pup: { name: 'Boop', size: 1.3, word: ['Boop', 'Boop!', 'Boop boop?', 'Booooop'], ring: 'The Boop Machine', fin: 'Boop of Doom', el: 'fire' },
   pink_bunny: { name: 'Mouhstique', size: 1.3, word: ['Stique', 'Stique!', "Stiqu'stique stiiiique", 'Stique stique?'], ring: 'Pink Panic', fin: 'Pink Hurricane', el: 'sweet' },
-  black_bunny: { name: 'Mouhstache', size: 1.3, word: ['Stache', 'Stache!', 'Stachestache staaache', 'Stache?'], ring: 'Gentleman Stache', fin: 'Stache Smash', el: 'star' },
+  black_bunny: { name: 'Mouhstache', size: 1.3, word: ['Stache', 'Stache!', 'Stachestache staaache', 'Stache?'], ring: 'Gentleman Stache', fin: 'Cache-Stache', el: 'star', style: 'stache' },
   avocado: { name: 'Stitchy', size: 1.3, word: ['Stitchy', 'Stitchy!', 'Stitchy stitchy', 'Stiiitchy'], ring: 'The Guaca-Mauler', fin: 'Pit Drop', el: 'plant' },
   lime_blob: { name: 'Chien-vert', size: .62, word: ['flap flap', 'flap flap... flap!', 'flap flap flap', 'flaaap'], ring: 'Flap Attack', fin: 'Flap Flap Flap', el: 'plant' },
 };
@@ -185,6 +185,7 @@ export class Critter {
     const [gy, kind] = groundAt(this.x, this.z);
     if (kind === 'cannon' && this.y < 1.2 && this.vy < 0 && !CANNON.load && ctx.cannonLoad(this)) return;
     if (this.y <= gy) {
+      if (kind === 'house') { this.y = Math.max(this.y, gy - .6); ctx.roof(this); return; }
       this.y = gy; const iv = -this.vy;
       if (kind === 'tramp') { if (this.thrown) ctx.did(this, 'tramp'); this.vy = Math.max(10, iv * .92); TRAMP.sv -= 6; FX.ring(TRAMP.x, TRAMP.y + .02, TRAMP.z, 1.4, '#ffd34a', .4, .7); AU.play('kds_shield_cast', .2, 1.5, 0, .2, 0, .6); this.squash(5); this.spinV = rnd(-1, 1) * 9; if (chance(.4)) FX.text(pick(['BOING!', 'Boiing!', 'Wheee!']), this.x, this.y + 1.4, this.z, 'boing', .9); return; }
       if (kind === 'water') { ctx.splash(this, iv); return; }
@@ -266,6 +267,7 @@ export class Critter {
     if (Math.floor(this.t * 1.6) !== this.fl) { this.fl = Math.floor(this.t * 1.6); this.squash(-5); this.face *= -1; FX.flare(this.x, this.y + this.size * .6, this.z, 2.2, '#ffb03a', .5, .6); }
     if (this.mt <= 0) this.set('idle', .5);
   }
+  m_bed() { } // in the mushroom house (bed.js)
   m_wait() { } // stands still while the ring or the cannon has it
   m_cheer(dt) { // in the crowd: hops, pom-poms up and down
     const [gy] = groundAt(this.x, this.z), ex = this.excite || 0; this.excite = Math.max(0, ex - dt);

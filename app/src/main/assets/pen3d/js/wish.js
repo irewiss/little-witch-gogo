@@ -35,7 +35,7 @@ export const WISH = {
   // may this critter make a wish now?
   start() {
     const T = $('tray').getBoundingClientRect(), seen = c => { const [x, y] = toScreen(c.x, c.y + c.size * .5, c.z); return x > 20 && x < innerWidth - 20 && y > 20 && y < innerHeight - 14 && !(x > T.left - 24 && x < T.right + 24 && y > T.top - 24); }; // only one you can see and reach
-    const pool = CR.list.filter(c => seen(c) && !c.busy && c.root.visible && !c.carry && !c.on && (c.mode === 'idle' || c.mode === 'walk')); if (!pool.length) return false; const last = this.last || {};
+    const pool = CR.list.filter(c => !(S.bed || {})[c.id] && seen(c) && !c.busy && c.root.visible && !c.carry && !c.on && (c.mode === 'idle' || c.mode === 'walk')); if (!pool.length) return false; const last = this.last || {};
     const c = pick(pool.filter(c => c.id !== last.c).length ? pool.filter(c => c.id !== last.c) : pool), first = !S.hints.wish;
     const opts = [...FOODS.map(f => f.id).filter(i => i !== 'cake'), ...(first ? [] : ['pet', 'tramp', 'cannon', 'seesaw', 'disco', 'ring', 'pet', 'tramp', 'cannon', ...(c.d.swim ? ['water', 'water', 'water'] : [])])].filter(o => o !== last.what);
     const what = first ? 'acorn' : pick(opts); const el = document.createElement('div'); el.className = 'wish'; el.innerHTML = `<img alt="" src="${ICON[what]}" class="${ICON[what].startsWith('img') || what === 'pet' || what === 'shake' ? 'cut' : ''}">`; $('pops').appendChild(el);

@@ -11,7 +11,7 @@ import { W, groundAt, blocked, freeSpot, RING, POND, TRAMP, CANNON, DISCO, BEDS,
 import { clamp, lerp, damp, rnd, pick, chance, TAU, CLOCK, wait } from './util.js';
 import { S } from './state.js';
 
-export const HOOK = { wish: null, ring: null, food: null, ui: null, toys: null }; // filled in by main.js (avoids import loops)
+export const HOOK = { bed: null, wish: null, ring: null, food: null, ui: null, toys: null }; // filled in by main.js (avoids import loops)
 const G = 22;
 const free = c => !c.busy && (c.mode === 'idle' || c.mode === 'walk') && c.root.visible && !c.carry && !c.on && !c.wish; // one that waits for its wish is left alone
 const near = (c, x, z) => Math.hypot(c.x - x, c.z - z);
@@ -21,12 +21,13 @@ export const CTX = {
   decide(c) {
     if (c.after) { const f = c.after; c.after = null; f(); return; }
     c.plan = null; c.through = false;
+    if (HOOK.bed.wantsHome(c)) { if (c.carry) c.unstack(); HOOK.bed.goHome(c); return; }
     if (c.wish && !(HOOK.ring && HOOK.ring.wantsCrowd())) { c.set('idle', rnd(1.4, 2.6)); c.squash(-4); return; } // it waits on the spot, so you can find it
     if (c.carry) { this.do_tower(c); return; }
     if (HOOK.ring && HOOK.ring.wantsCrowd() && !c.busy) { HOOK.ring.joinCrowd(c); return; }
     const T = HOOK.toys;
     const opts = [['wander', 4], ['ball', BALL.rest ? 1.1 : .4], ['tramp', count('bounce') < 2 ? .9 : 0], ['pond', c.d.swim ? 1.4 : .2], ['disco', count('dance') < 6 ? 1.3 : 0],
-      ['bed', .5], ['stool', .35], ['boop', .9], ['scuffle', .28], ['strut', S.champ === c.id ? 1.6 : 0], ['cannon', !CANNON.load && !CANNON.claim ? .18 : 0], ['ring', HOOK.ring && HOOK.ring.idle() ? .15 : 0],
+      ['bed', .5], ['stool', .35], ['boop', .9], ['scuffle', .28], ['strut', S.champ === c.id ? 1.6 : 0], ['cannon', !CANNON.load && !CANNON.claim ? .18 : 0], ['ring', HOOK.ring && HOOK.ring.idle() && HOOK.bed.lively() ? .15 : 0],
       ['seesaw', T && T.seesawFree() ? .7 : 0], ['pinata', T && T.pinataUp() ? .45 : 0], ['log', T && T.logFree() ? .4 : 0], ['sneeze', .13], ['boo', .24]];
     let tot = 0; for (const o of opts) tot += o[1]; let r = rnd(tot), what = 'wander'; for (const [k, w] of opts) { if ((r -= w) <= 0) { what = k; break; } }
     c.plan = what; this['do_' + what](c);
@@ -125,6 +126,7 @@ export const CTX = {
     AU.play('kds_suck', .35, 1.2, 0, .2, 1.2, 1); FX.smoke(CANNON.x, 1, CANNON.z, 4); FX.text('Loaded!', CANNON.x, 2, CANNON.z, 'boing', 1.1); CANNON.recoil = .4; CANNON.wait = 0;
     HOOK.ui && HOOK.ui.hint('cannon'); return true;
   },
+  roof(c) { HOOK.bed.roof(c); },
   ate(c, f) { HOOK.food && HOOK.food.effect(c, f); },
 };
 

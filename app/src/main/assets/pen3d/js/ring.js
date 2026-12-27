@@ -15,6 +15,7 @@ import { W, RING, PEDESTAL, groundAt, inPen, clampPen, xz, uv } from './world.js
 import { S, rec, xpNeed, saveSoon } from './state.js';
 import { clamp, lerp, damp, rnd, pick, chance, TAU, CLOCK, wait, tween, ease, easeIO, back, shuffle, $ } from './util.js';
 import { model as foodModel } from './food.js';
+import { stacheMesh, pawMesh, facePos, putOn, letGo, drop } from './stache.js';
 
 export const MOVES = [
   { id: 'tackle', name: 'Tackle', lvl: 1, dmg: 11 }, { id: 'bump', name: 'Belly Bump', lvl: 1, dmg: 9 }, { id: 'tickle', name: 'Tickle Attack', lvl: 1, dmg: 6 }, { id: 'pie', name: 'Cream Pie', lvl: 1, dmg: 7 }, { id: 'taunt', name: 'Taunt', lvl: 1, dmg: 0 },
@@ -222,7 +223,7 @@ const MOVE = {
     for (let i = 0; i < 2; i++) { const tx = clamp(d.x + rnd(-1, 1), RX - H + .4, RX + H - .4), tz = clamp(d.z + rnd(-1, 1), RZ - H + .4, RZ + H - .4); await moveTo(d, tx, tz, .35, .15); }
   },
   async taunt(A, D, mv) {
-    const a = A.c; a.say(pick(['You can\'t see me!', 'Too easy!', 'Is that all?', 'Look at me!', pick(a.word) + '!!']), 'say big', 1.4); excite(1);
+    const a = A.c; a.say(pick(['Boooring!', 'Too easy!', 'Is that all?', 'Look at me!', pick(a.word) + '!!']), 'say big', 1.4); excite(1);
     if (M.pick === D) { // your favourite gets a cheap shot in while it poses
       await wait(.5); const g = await timing(D, A, .6); gradeFx(g, D.c); if (g === 'perfect' || g === 'good') { const [dx, dz] = dirTo(D.c, a); await moveTo(D.c, a.x - dx * (a.r + D.c.r), a.z - dz * (a.r + D.c.r), .16); impact(D, A, g === 'perfect' ? 10 : 6, [dx * 5, 4, dz * 5], g, { words: ['CHEAP SHOT!', 'BONK!'] }); await landed(a); return; }
     }
@@ -280,7 +281,7 @@ function chairModel() {
 
 // ---------------- finishers ----------------
 async function finisher(A, D, mega) {
-  const a = A.c, d = D.c, lvl = rec(a.id).lvl, tier = Math.min(3, tierOf(lvl) + (mega ? 1 : 0)), el = EL[a.d.el], col = el.c, fin = a.d.fin, style = STYLE[a.d.el] || 'meteor';
+  const a = A.c, d = D.c, lvl = rec(a.id).lvl, tier = Math.min(3, tierOf(lvl) + (mega ? 1 : 0)), el = EL[a.d.el], col = el.c, fin = a.d.fin, style = a.d.style || STYLE[a.d.el] || 'meteor';
   A.hype = 0; HUD(); HOOK.ui.finisherReady(false); M.finishing = true;
   document.body.classList.add('cine'); CLOCK.scale = .45; AU.vol('kds_mus_battle', .12, .3);
   await tween(.4, k => { W.dim = lerp(0, .85, k); }); M.spots.forEach(s => { s.L.color.set(col[0]); s.cone.material.color.set(col[0]); });
@@ -359,8 +360,46 @@ const DELIVER = {
     d.root.visible = false; d.shadow.visible = false; cake.scale.set(3.6, 2.4, 3.6); FX.burst(d.x, TOP + .6, d.z, 50, { color: ['#fffaf2', '#ffd0e6', '#ff8fbf'], size: [.15, .35], speed: [3, 7], up: [2, 6], grav: 12, life: [.7, 1.2], spin: 4 });
     AU.play('kds_blow', .7, 1.2); AU.crunch();
   },
+  // Mouhstache only, the Cache-Stache: a paw waved in front of the face, and only the moustache is left. It sneaks round the
+  // other one, jumps on its eyes... and then somebody drops from the top of the post.
+  async stache(a, d, col) {
+    const y1 = a.y, sideOf = c => (c.x - d.x) * RIGHT.x + (c.z - d.z) * RIGHT.z; await tween(.25, k => { a.y = lerp(y1, TOP, k); });
+    // side by side in the middle of the ring, so everybody sees it
+    const s = sideOf(a) >= 0 ? 1 : -1, ax = RX + RIGHT.x * s * .95, az = RZ + RIGHT.z * s * .95; d.set('fight'); moveTo(d, RX - RIGHT.x * s * .95, RZ - RIGHT.z * s * .95, .4, .2); await moveTo(a, ax, az, .4, .5); a.set('wait'); a.face = -s; d.face = s;
+    M.spots.forEach((q, i) => { const c = i ? d : a; q.follow = null; q.tx = c.x; q.tz = c.z; });
+    const st = putOn(stacheMesh(a.bodyW * 1.25), a), paw = putOn(pawMesh(a.size * .46), a, .14), [fx, fy] = facePos(a); paw.scale.setScalar(.01); AU.play('pro_sfx_paper_grab', .5, 1.4); a.squash(-5);
+    await tween(.4, k => { st.scale.setScalar(Math.max(.01, back(k))); st.rotation.z = Math.sin(k * 14) * .22 * (1 - k); });
+    // the wave
+    a.say("You can't see mouh!", 'say big shout', 2); AU.cheer(.2); buzz(20); excite(1.2);
+    await tween(1.5, k => { const w = Math.sin(k * TAU * 3); paw.scale.setScalar(clamp(k * 9, .01, 1)); paw.position.set(fx + w * a.bodyW * .3, fy - a.size * .06 + Math.abs(w) * .05, .14); paw.rotation.z = -w * .35; a.lean = w * .04; if (Math.random() < .12) AU.whoosh(.12); });
+    // poof
+    letGo(st); drop(paw); a.root.visible = false; a.shadow.visible = false; FX.smoke(a.x, TOP + a.size * .5, a.z, 12, '#efe6f6'); FX.ring(a.x, TOP + .05, a.z, 2, col[1], .5, .8); AU.play('kds_suck', .35, 1.3, 0, .2, 1.1, 1); AU.play('kds_dissipate', .4, 1.2);
+    d.set('wait'); d.squash(-4); await wait(.35); d.say('Huh?', 'say big', .9); if (M.ref) M.ref.say('Where...?', 'say', 1);
+    // on tiptoe round the back; the other one always looks the wrong way
+    const p0 = st.position.clone(), rr = Math.hypot(p0.x - d.x, p0.z - d.z), a0 = Math.atan2(p0.z - d.z, p0.x - d.x), y0 = p0.y; let step = 0;
+    await tween(1.5, k => {
+      const an = a0 - s * Math.PI * easeIO(k), r = lerp(rr, 1.25, k), hop = Math.abs(Math.sin(k * Math.PI * 6)); st.position.set(d.x + Math.cos(an) * r, y0 + hop * .16, d.z + Math.sin(an) * r); st.rotation.setFromQuaternion(E.cam.quaternion); st.rotateZ(Math.sin(k * Math.PI * 6) * .16);
+      const side = (st.position.x - d.x) * RIGHT.x + (st.position.z - d.z) * RIGHT.z; d.face = side > 0 ? -1 : 1; if (k < .5 && Math.floor(k * 12) % 4 === 1) d.face *= -1;
+      if (Math.floor(k * 6) > step) { step = Math.floor(k * 6); FX.dust(st.position.x, st.position.z, 2, TOP, .3); AU.play('sfx_tap', .5, 1.1 + step * .06); }
+    });
+    FX.text('tap tap', st.position.x, st.position.y + .3, st.position.z, 'small', .7); AU.play('sfx_tap', .8, 1.3); await wait(.28); d.face = -s; d.squash(-5); FX.text('!', d.x, TOP + d.size + .3, d.z, 'bonk big', .5); await wait(.24);
+    // hop, onto its eyes
+    const q0 = st.position.clone(), [ex, ey] = facePos(d); await tween(.16, k => { st.position.lerpVectors(q0, new THREE.Vector3(d.x, TOP + ey, d.z).addScaledVector(RIGHT, ex * d.face).addScaledVector(VIEW, .3), k); });
+    putOn(st, d, .1); st.scale.setScalar(clamp(d.bodyW * 1.05 / (a.bodyW * 1.25), .7, 1.1)); d.stache = st; d.squash(5); AU.hit(.4); d.say('Who turned off the light?', 'say big', 1.3);
+    const x0 = d.x, z0 = d.z; await tween(.95, k => { const w = Math.sin(k * TAU * 1.5) * .4 * (1 - k * .5); d.x = x0 + RIGHT.x * w; d.z = z0 + RIGHT.z * w; d.lean = w * .5; if (Math.random() < .06) d.face *= -1; });
+    d.lean = 0; d.face = s;
+    // there it is
+    const [cx, cz] = CORNERS[s > 0 ? BLUE : RED]; a.x = cx; a.z = cz; a.y = TOP + RING.post; a.root.visible = true; a.happy = 3; a.face = -s; a.squash(-6); FX.smoke(cx, a.y + .1, cz, 3, '#efe6f6'); FX.flare(cx, a.y + a.size * .5, cz, 3, col[0], .4, .8); AU.play('sfx_wake', .5, 1.3); AU.cheer(.28); M.spots.forEach(q => { q.tx = cx; q.tz = cz; }); await wait(.5);
+    FX.text('CACHE-STACHE!', d.x, TOP + 2.2, d.z, 'hype', 1.3); AU.whoosh(.7); M.spots.forEach(q => { q.tx = d.x; q.tz = d.z; });
+    await tween(.5, k => { a.x = lerp(cx, d.x, k); a.z = lerp(cz, d.z, k); a.y = lerp(TOP + RING.post, TOP + d.size * .4, k * k) + Math.sin(k * Math.PI) * 1.1; a.spinA = -k * TAU; for (let i = 0; i < 2; i++) FX.p({ x: a.x + rnd(-.3, .3), y: a.y + a.size * .5, z: a.z + rnd(-.3, .3), vy: 1, add: 1, color: pick(col), size: rnd(.2, .45), life: .45, drag: 1 }); });
+    a.spinA = 0;
+  },
 };
 const AFTER = {
+  async stache(a, d) { // a gentleman's bow; the other one keeps the moustache for a while
+    const s = a.face; await wait(.25); await moveTo(a, clamp(d.x + RIGHT.x * 1.35, RX - H + .4, RX + H - .4), clamp(d.z + RIGHT.z * 1.35, RZ - H + .4, RZ + H - .4), .35, .7); a.face = -s; a.set('fight'); a.happy = 2; a.squash(4); d.say(pick(['Does it suit me?', 'It tickles!', 'Is it still dark?']), 'say', 1.5); await wait(.8);
+    const st = d.stache; wait(12).then(() => { if (d.stache !== st) return; FX.smoke(d.x, d.y + d.size * .6, d.z, 3, '#efe6f6'); d.stache = null; drop(st); });
+  },
   async meteor() { await wait(.9); },
   async giant(a, d) { // the other one is flat as a pancake; the giant shrinks back
     d.flat = 1; d.sqv = .2; await wait(.6); a.say(pick(['Oops.', 'Comfy!', 'Sorry!']), 'say', 1.2);
@@ -397,7 +436,7 @@ export async function startMatch(a, b) {
   if (M.state !== 'idle' || !a || !b || a === b) return; M.state = 'intro'; M.t = 0; M.pick = null; M.req = null; M.next = rnd(80, 140);
   for (const r of M.ringers) if (r !== a && r !== b) { r.busy = false; const tt = .7, an = rnd(TAU), [tx, tz] = outSpot(an); r.launch((tx - r.x) / tt, (0 - r.y + .5 * 22 * tt * tt) / tt, (tz - r.z) / tt, 0); }
   M.ringers = [];
-  HOOK.toys && HOOK.toys.endConga(false);
+  HOOK.bed.callOut(); HOOK.toys && HOOK.toys.endConga(false);
   for (const c of [a, b]) { HOOK.toys && HOOK.toys.release(c); if (c.seat) { c.seat.c = null; c.seat = null; } c.pomOn(false); c.food = null; c.busy = true; c.plan = 'fight'; if (c.mode !== 'fly') { c.set('wait'); c.y = groundAt(c.x, c.z)[0]; } c.balloon = 0; c.root.visible = true; c.orbOn(false); }
   M.f = [{ c: a, hp: 100, hype: 0, corner: RED, name: 'Red' }, { c: b, hp: 100, hype: 0, corner: BLUE, name: 'Blue' }]; a.opp = b; b.opp = a;
   const title = S.champ && (S.champ === a.id || S.champ === b.id); M.title = title; HUD();
@@ -567,7 +606,7 @@ export function onLand(c, kind, big) {
     FX.text('Out of the ring!', c.x, c.y + 1.6, c.z, 'move', 1); setTimeout(() => { const tt = .7, tx = clamp(c.x, RX - H + .6, RX + H - .6), tz = clamp(c.z, RZ - H + .6, RZ + H - .6); c.launch((tx - c.x) / tt, (TOP + .2 - c.y + .5 * 22 * tt * tt) / tt, (tz - c.z) / tt, 0); }, 400); c.set('wait'); return true;
   }
   if (M.state !== 'idle' && M.state !== 'outro' && (kind === 'ring' || kind === 'apron')) { interference(c); return true; }
-  if (M.state === 'idle' && kind === 'ring') { // two critters in the ring start a match
+  if (!S.bed[c.id] && M.state === 'idle' && kind === 'ring') { // two critters in the ring start a match
     M.ringers = M.ringers.filter(r => r !== c && r.mode !== 'fly' && Math.abs(r.x - RX) < H && Math.abs(r.z - RZ) < H);
     M.ringers.push(c); c.set('wait'); c.busy = true; c.squash(-4);
     if (M.ringers.length >= 2) { const [a, b] = M.ringers; M.ringers = []; a.busy = b.busy = false; FX.text('A challenger!', b.x, TOP + b.size + 1, b.z, 'hype', 1.2); startMatch(a, b); }
@@ -610,9 +649,9 @@ export function updateRing(dt) {
     if (cs.length >= 5) { const s0 = Math.floor(rnd(cs.length)); cs.forEach((c, i) => { c.waveAt = CLOCK.t + ((i - s0 + cs.length) % cs.length) * .13; }); const c0 = cs[s0]; c0.say('WAVE!', 'cheer', 1.2); } }
   M.beltShow.visible = !S.champ; if (M.beltShow.visible) { M.beltShow.position.y = 1.15 + Math.sin(CLOCK.t * 2) * .05; tintAt(PEDESTAL.x, 1, PEDESTAL.z, M.beltShow.material.color); }
   // a critter waiting alone in the ring may get an answer
-  if (M.state === 'idle' && M.ringers.length === 1 && chance(dt * .25)) { const c = M.ringers[0], pool = CR.list.filter(o => o !== c && !o.busy && o.root.visible && (o.mode === 'idle' || o.mode === 'walk')); const o = pool.sort((a, b) => Math.hypot(a.x - RX, a.z - RZ) - Math.hypot(b.x - RX, b.z - RZ))[0]; if (o) { o.say(pick(['I accept!', 'You\'re on!', 'Me! Me!']), 'say big'); CTX.do_ring(o); } }
+  if (M.state === 'idle' && M.ringers.length === 1 && chance(dt * .25)) { const c = M.ringers[0], pool = CR.list.filter(o => o !== c && !S.bed[o.id] && !o.busy && o.root.visible && (o.mode === 'idle' || o.mode === 'walk')); const o = pool.sort((a, b) => Math.hypot(a.x - RX, a.z - RZ) - Math.hypot(b.x - RX, b.z - RZ))[0]; if (o) { o.say(pick(['I accept!', 'You\'re on!', 'Me! Me!']), 'say big'); CTX.do_ring(o); } }
   // a challenger turns up on its own now and then
-  if (M.state === 'idle') { M.next -= dt; if (M.next <= 0) { M.next = rnd(90, 160); const pool = CR.list.filter(c => !c.busy && c.root.visible && (c.mode === 'idle' || c.mode === 'walk')); if (pool.length >= 4 && !HOOK.ui.busy()) { const [a, b] = shuffle(pool); FX.banner('<small>A CHALLENGER APPEARS</small><b>' + a.name + ' vs ' + b.name + '</b>', 'small', 1.8); startMatch(a, b); } } }
+  if (M.state === 'idle') { M.next -= dt; if (M.next <= 0) { M.next = rnd(90, 160); const pool = CR.list.filter(c => !c.busy && c.root.visible && (c.mode === 'idle' || c.mode === 'walk')); if (pool.length >= 4 && HOOK.bed.lively() && !HOOK.ui.busy()) { const [a, b] = shuffle(pool); FX.banner('<small>A CHALLENGER APPEARS</small><b>' + a.name + ' vs ' + b.name + '</b>', 'small', 1.8); startMatch(a, b); } } }
 }
 
 export const TEST = { MOVE, finisher, pin, DELIVER };
