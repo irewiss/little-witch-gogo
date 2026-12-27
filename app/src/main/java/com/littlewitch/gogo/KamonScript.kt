@@ -453,6 +453,8 @@ object KamonScript {
             PStep.Ask.Q("Are those... your parents?", g("Yes.")),
             PStep.Ask.Q("The one in the village... was that a person too?", g("Mrs Ume. She used to wave at me every morning.")),
             PStep.Ask.Q("All of them?", g("Everyone."), after = 1),
+            // The player didn't believe her outside, and finds out here. The answer is RAPHAEL's (2026-12-27).
+            PStep.Ask.Q("So Mr Genzo...", g("Yes, he's somewhere in his house too."), after = 2),
             // RAPHAEL (2026-12-27): she is convinced that they are alive. The night in this house (15) answers her second box.
             PStep.Ask.Q("Can they hear you?", g("I'm sure they can. They just never answer."), then = slow("At least... not while I'm awake."))), leave = "..."),
         PStep.Look(Cam(0.62f, 0.48f, 1.35f), 9000),
