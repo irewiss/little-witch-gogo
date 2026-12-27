@@ -1194,8 +1194,6 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
         if (!skipping) audio.set("blip", blip, 0.21f, 60, anyStart = true)
         try {
             while (shown < p.first.length) {
-                // A short breath before an emphasised word.
-                if (p.second.any { it.emph && it.range.first == shown }) delay(450)
                 delay(ms)
                 if (shown >= p.first.length) break  // a tap has shown the whole line meanwhile ([tapLine])
                 shown++
@@ -1450,7 +1448,9 @@ fun PrologueScreen(foreground: Boolean, story: Story = Story.OPENING, from: Int 
                                 style = if (dSay.rune) LocalTextStyle.current.copy(shadow = TranceRunes.Glow) else LocalTextStyle.current,
                                 // Narration and Gogo's thoughts are in italics; spoken lines are upright.
                                 fontStyle = if (dSay.who == null || dSay.thought) FontStyle.Italic else FontStyle.Normal,
-                                modifier = Modifier.padding(end = 22.dp))
+                                // Always the full width: a text as wide as its words is measured in two parts (written, still hidden), and
+                                // where the cut falls inside "..." it came out a little too narrow, so the last word dropped a line for a moment.
+                                modifier = Modifier.fillMaxWidth().padding(end = 22.dp))
                             if (full && curSay != null && curSay.lock == null) KitNextArrow(Modifier.align(Alignment.BottomEnd).offset(y = 2.dp))
                         }
                     }

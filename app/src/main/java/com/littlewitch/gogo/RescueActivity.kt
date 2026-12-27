@@ -55,6 +55,7 @@ class RescueActivity : ComponentActivity() {
             settings.javaScriptEnabled = true
             settings.mediaPlaybackRequiresUserGesture = false
             settings.textZoom = 100 // the page sizes its own text
+            webChromeClient = Crash.PageErrors(this@RescueActivity, "Critter rescue")
             webViewClient = object : WebViewClient() {
                 override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest) = serve(request)
 
@@ -62,6 +63,7 @@ class RescueActivity : ComponentActivity() {
 
                 // Android can close the page's process when memory is short: leave the rescue (finished rounds are saved).
                 override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+                    Crash.pageGone(this@RescueActivity, "Critter rescue", detail)
                     finish()
                     return true
                 }

@@ -296,7 +296,7 @@ fun DialogueScreen(beats: List<Dialogue.Beat>, bg: List<ImageBitmap>?, see: Bool
                             append(text.take(shown))
                             pushStyle(androidx.compose.ui.text.SpanStyle(color = Color.Transparent)); append(text.drop(shown)); pop()
                         }, color = Kit.Cream, fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = tsp(22), lineHeight = tsp(27),
-                            modifier = Modifier.padding(end = 22.dp))
+                            modifier = Modifier.fillMaxWidth().padding(end = 22.dp))  // full width: see the same box in Prologue.kt
                         if (full && (said || nap.phase == Nap.Phase.NONE)) KitNextArrow(Modifier.align(Alignment.BottomEnd).offset(y = 2.dp))
                     }
                 } else if (prevLine != null) {

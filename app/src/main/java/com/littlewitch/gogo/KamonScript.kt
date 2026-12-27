@@ -149,7 +149,8 @@ object KamonScript {
         PStep.Choice("worst", listOf("Didn't you say you were bad at teleportation?", "Is that safe?")),
         PStep.If("worst", 0, g("I said I was bad at the classes.", "gogo_13")),
         PStep.If("worst", 1, g("Yes! Nearly always. I've only landed in a pond once. Haha...", "gogo_23")),
-        g("I can make it down there if we go slowly.", "gogo_13"),
+        // RAPHAEL (2026-12-27): names the cave again, because the question in between breaks the link.
+        g("Right, let's make our way down to the cave. It'll be fine if we go slowly.", "gogo_13"),
         // RAPHAEL.
         g("Stay close to me, okay? And if you see me doze off, even for half a second...", "gogo_30"),
         PStep.Choice("letter_again", listOf(LETTER_AGAIN)),
@@ -317,7 +318,7 @@ object KamonScript {
         PStep.Wake("Tap Gogo to wake her up"),
         g("OW! Stop doing that!", Doze.AWAKE),
         PStep.Choice("fall_for_it", listOf("Did your dad fall for it?")),
-        g("Never. He carried me anyway.", Doze.AWAKE),
+        g("Never, but he carried me anyway.", Doze.AWAKE),
         PStep.Reel(5000, listOf(Cue.Black(0, 1f, 1400)) + footsteps(900, 6), bars = false),
         // The third time isn't funny. Her steps have stopped: only the wind, and red crystal somewhere close. RAPHAEL's lines.
         PStep.Stage(null, null),
@@ -417,7 +418,7 @@ object KamonScript {
             PStep.Ask.Q("Can they hear you?", g("I don't know. I talk to them anyway."))), leave = "..."),
         PStep.Look(Cam(0.62f, 0.48f, 1.35f), 9000),
         PStep.Wait(2400),
-        // The reveal: what memorillusions do, and her eye. Raphael's text (2026-12-26). It answers "It's easier if I show you" in the
+        // The reveal: what memorillusions do, and her eye. Raphael's text (2026-12-26). It answers "I'll show you later" in the
         // Atelier. She only knows this much: what really happened to her that night stays hidden.
         g("You asked me why memorillusions are dangerous."),
         g("This is what happens when you don't get out."),

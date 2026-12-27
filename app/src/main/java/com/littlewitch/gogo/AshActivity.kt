@@ -45,6 +45,7 @@ class AshActivity : ComponentActivity() {
             settings.javaScriptEnabled = true
             settings.mediaPlaybackRequiresUserGesture = false
             settings.textZoom = 100 // the scene sizes its own text to the screen
+            webChromeClient = Crash.PageErrors(this@AshActivity, "Ash scene")
             webViewClient = object : WebViewClient() {
                 override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest) = serve(request.url)
 
@@ -52,6 +53,7 @@ class AshActivity : ComponentActivity() {
 
                 // Android can close the page's process when memory is short: leave the scene, keep the app alive.
                 override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+                    Crash.pageGone(this@AshActivity, "Ash scene", detail)
                     finish()
                     return true
                 }

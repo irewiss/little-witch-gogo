@@ -413,20 +413,23 @@ object PrologueScript {
         g("They're extremely dangerous! If you hadn't brought me that letter...", "gogo_30"),
         g("Thank you.", "gogo_11"),
         PStep.Choice("why", listOf("Dangerous how? The headaches?")),
-        g("Not really... It's easier if I show you.", "gogo_13"),
-        // The player looks around for the first time (Raphael: "camera panning on the atelier"). Gogo steps out of the picture and
-        // the eyes get used to the dark: the cobwebs over the hearth, along the shelves and the desk, then down to the crack in the circle.
+        // RAPHAEL (2026-12-27): the player notices the room and cuts her off, so her line breaks off in the middle of a word. She does show it
+        // later, at her parents' house (KamonScript, "You asked me why memorillusions are dangerous.").
+        PStep.Say("Gogo", "Not really... I'll show you later, it will be easier for you to underst...", "gogo_13", cut = true),
+        PStep.Choice("wait", listOf("Wait...")),  // pops up by itself on her broken word; the rest of the sentence comes after the look around
+        // The player looks around for the first time (Raphael: "camera panning on the atelier", then "should be faster"): quick glances at the
+        // cobwebs over the hearth, along the shelves and the desk, then down to the crack in the circle.
         PStep.Stage(null, null),
-        PStep.Loop("wind", R.raw.pro_amb_wind, WIND, 2500),
-        PStep.Bg("atelier", fadeMs = 900, dim = 0.12f, ash = true, cam = Cam(0.5f, 0.5f)),  // same framing: only the light changes
-        PStep.Wait(1000),
-        PStep.Look(Cam(0.2f, 0.36f, 1.55f), 2400),
-        PStep.Wait(2900),
-        PStep.Look(Cam(0.8f, 0.4f, 1.55f), 6500),
-        PStep.Wait(6300),
-        PStep.Look(Cam(0.57f, 0.88f, 1.7f), 2600),
-        PStep.Wait(2700),
-        PStep.Choice("place", listOf("What happened to this place? Everything was much better in your dream! Or... memory.")),
+        PStep.Loop("wind", R.raw.pro_amb_wind, WIND, 1500),
+        PStep.Bg("atelier", fadeMs = 400, dim = 0.12f, ash = true, cam = Cam(0.5f, 0.5f)),  // same framing: only the light changes
+        PStep.Wait(400),
+        PStep.Look(Cam(0.2f, 0.36f, 1.55f), 900),
+        PStep.Wait(950),
+        PStep.Look(Cam(0.8f, 0.4f, 1.55f), 1700),
+        PStep.Wait(1700),
+        PStep.Look(Cam(0.57f, 0.88f, 1.7f), 900),
+        PStep.Wait(950),
+        PStep.Choice("place", listOf("What happened to this place? Everything was so cosy and warm in your dream! Or... memory.")),
         PStep.Loop("wind", R.raw.pro_amb_wind, WIND * 0.4f, 2500),
         PStep.Bg("atelier", fadeMs = 900, dim = 0.35f, ash = true),
         PStep.Wait(500),

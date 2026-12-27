@@ -194,7 +194,7 @@ fun GuideLesson(
                         if (isObjective && objectiveButton) {
                             // Drawn below, on the frame.
                         } else {
-                            Text(richUpTo(text, n), fontSize = tsp(15), lineHeight = tsp(19))
+                            Text(richUpTo(text, n), fontSize = tsp(15), lineHeight = tsp(19), modifier = Modifier.fillMaxWidth())
                         }
                         Spacer(Modifier.height(3.dp))
                     }
@@ -250,12 +250,15 @@ private fun richUpTo(line: String, n: Int): AnnotatedString {
     var left = n
     return buildAnnotatedString {
         line.split("**").forEachIndexed { i, part ->
-            if (left <= 0) return@forEachIndexed
             val take = part.take(left)
             left -= take.length
             val key = i % 2 == 1
             withStyle(SpanStyle(color = when { call -> CallInk; key -> KeyAmber; else -> Parch.Ink },
-                fontWeight = if (key || call) FontWeight.Bold else null)) { append(take) }
+                fontWeight = if (key || call) FontWeight.Bold else null)) {
+                append(take)
+                // The rest is there but invisible, so no word jumps to the next line while the text writes itself.
+                if (take.length < part.length) withStyle(SpanStyle(color = Color.Transparent)) { append(part.drop(take.length)) }
+            }
         }
     }
 }
