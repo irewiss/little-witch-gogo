@@ -73,7 +73,7 @@ sealed class PStep {
         data class Q(val text: String, val answer: Say, val after: Int = -1, /** A second box of the same answer. */ val then: Say? = null)
     }
     /** [step] plays only if the player picked [option] at the choice [id]. */
-    data class If(val id: String, val option: Int, val step: Say) : PStep()
+    data class If(val id: String, val option: Int, val step: PStep) : PStep()
     /** One paragraph of Baku's letter on the letter page. */
     data class Letter(val text: String, val sign: String? = null) : PStep()
     /** The dream circle: the rune mini-game. */

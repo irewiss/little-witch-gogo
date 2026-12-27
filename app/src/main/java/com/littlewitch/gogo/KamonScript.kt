@@ -272,6 +272,7 @@ object KamonScript {
         PStep.Choice("village", listOf("I miss the Kamon from your memory.", "Where is everybody?")),
         PStep.If("village", 0, g("So do I.")),
         PStep.If("village", 1, g("They're all still here.")),
+        PStep.If("village", 1, PStep.Choice("still_here", listOf("Still here? I can't see anybody."))),  // no answer: she changes the subject
         PStep.Look(Cam(0.82f, 0.42f, 1.5f), 3500),
         PStep.Wait(900),
         g("Do you remember those stairs? Two hundred and twelve steps, and I was late every single morning."),
@@ -359,26 +360,36 @@ object KamonScript {
         // ======================================================================== 4. Her house (dread, 5)
         // She doesn't want to be here, she doesn't want to say so, and she would much rather talk about Hizan.
         PStep.Mark("Gogo's house"),
-        PStep.Bg("kamon_02", fadeMs = 1200, ash = true, cam = Cam(0.36f, 0.8f, 2.1f), fx = setOf(Fx.HORIZON)),
+        // Mr Genzo first, in RAPHAEL's picture of her waving at his house (2026-12-27). Her own house stays out of the frame: next to that
+        // green garden, somebody normal seemed to live there and to be the one she calls.
+        PStep.Bg("kamon_11", fadeMs = 1200, ash = true, cam = Cam(0.27f, 0.41f, 1.9f), fx = setOf(Fx.HORIZON)),
         PStep.Loop("wind", R.raw.pro_amb_wind, WIND, 3000),
         PStep.Loop("tick", R.raw.kds_crackle_loop, 0.18f, 2500),
-        // The camera follows the footprints, from her boots to the gate, then opens on the whole street.
-        PStep.Look(Cam(0.55f, 0.76f, 1.9f), 4500),
-        PStep.Wait(3800),
-        PStep.Choice("prints", listOf("Whose footprints are those?", "Somebody was here before us.")),
-        // RAPHAEL.
-        g("They're mine. I was here a few days ago."),
-        // The neighbours (his wife's note, 2026-12-27: "Talk about the people living in the houses you can see in the first shot of her house").
-        // Mr Genzo and his lines are mine, OK'd by Raphael. His crystal answers her: people who still crackle are still there. After the fight
-        // she calls him again, and nothing does ("The goodbye").
-        PStep.Look(GENZO, 2600),
+        PStep.Look(Cam(0.25f, 0.41f, 2.05f), 9000),
         PStep.Wait(2300),
-        shout("HELLO, MR GENZO!"),
-        PStep.Choice("genzo", listOf("Who are you shouting at?")),
-        g("My neighbour. He always says I'm louder than the frogs."),
+        // RAPHAEL's dialogue (2026-12-27): the player doesn't believe her. She shouts: the morning after the fight, the player says so.
+        shout("MR GENZO! IT'S BEEN A WHILE!"),
+        PStep.Choice("genzo", listOf("Are you daydreaming again? There's no one here.")),
+        g("He's just inside his house. Trust me, I've known him since I was a kid."),
+        PStep.Say("Gogo", "I used to play with his grandkids. One day we even tr...", cut = true),
+        PStep.Choice("move_on", listOf("Please, can we go? We've got a lot left to do.",
+            "Gogo, I'm telling you, there's no one here. Let's go, we've got a lot left to do.")),
+        g("Oh yes, of course. I'm sorry, let's move on."),
+        // She has turned away and walks on. Then his crystal answers: people who still crackle are still there. After the fight she calls him
+        // again, and nothing does ("The goodbye").
+        PStep.Bg("kamon_02", fadeMs = 900, ash = true, cam = Cam(0.2f, 0.36f, 2.1f), fx = setOf(Fx.HORIZON)),
+        PStep.Wait(900),
         PStep.Reel(1900, listOf(Cue.Look(0, Cam(0.13f, 0.36f, 2.5f), 9000, Move.SOFT), Cue.Loop(200, "near", R.raw.kds_crackle_loop, 0.6f, 700)), bars = false),
         n("Something crackles softly behind a broken window."),
         PStep.Loop("near", null, fadeMs = 900),
+        // The camera follows the footprints, from her boots to the gate, then opens on the whole street.
+        PStep.Look(Cam(0.36f, 0.8f, 2.1f), 1800),
+        PStep.Wait(1900),
+        PStep.Look(Cam(0.55f, 0.76f, 1.9f), 4500),
+        PStep.Wait(3800),
+        PStep.Choice("prints", listOf("Whose footprints are those?", "Somebody was here before us.")),
+        PStep.If("prints", 0, g("They're mine. I was here a few days ago.")),  // RAPHAEL
+        PStep.If("prints", 1, g("That was me. I was here a few days ago.")),
         PStep.Look(Cam(0.5f, 0.5f, 1f), 5000),
         PStep.Wait(2600),
         // RAPHAEL.
