@@ -522,7 +522,10 @@ object KamonScript {
         g("Then one night, the crystal took everything. Everyone."),
         PStep.Wait(1200),
         PStep.Choice("but_you", listOf("Everyone but you. How?")),
-        slow("My teacher was trying to save us that night... The rest is a blur."),
+        // RAPHAEL (2026-12-28), cleared by the challenge thread.
+        g("The night it happened, Amasu and I were trying to find a spell to save everyone."),
+        g("But I'm the only one he managed to save..."),
+        slow("...I have no idea how. That whole night is a blur."),
         // The close-up of her crystal eye, with the soft swell of his magic-glow recording. The answers are given to her face.
         PStep.Music(null, fadeMs = 1500),  // silent from her eye to the notes
         PStep.Bg("close_20", fadeMs = 1100, dim = 0.3f, eyeGlow = true),
@@ -549,10 +552,10 @@ object KamonScript {
         // ======================================================================== 5. The files (the light turns, 6)
         // She wants to get to work. Working is how she holds herself together.
         PStep.Mark("The files"),
-        // Her star seal on the hiding place, drawn by the player (2026-12-24): a quiet puzzle right before the dragon. Her three
-        // lines are Claude's. The Telescope is for Amasu; the camera goes down to the mat that hides the notes.
-        g("I sealed the hiding place with a constellation."),
-        g("The Telescope. I picked it for Amasu."),
+        // Her star seal on the hiding place, drawn by the player (2026-12-24): a quiet puzzle right before the dragon. The seal line
+        // is Raphael's (2026-12-28). The Telescope is for Amasu; the camera goes down to the mat that hides the notes.
+        g("I put a magic seal on the hiding place, just to be safe. Can you help me open it, please?"),
+        g("The constellation is the Telescope. I picked it for Amasu."),
         g("Same as at the cave: you draw, and I give it magic."),
         PStep.Look(Cam(0.56f, 0.66f, 1.2f), 1800),
         PStep.Stars("house", "Tap the floor to draw the Telescope", 0.6f, 0.88f, signal = 5),
