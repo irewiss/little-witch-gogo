@@ -172,13 +172,18 @@ object KamonScript {
         // RAPHAEL.
         g("No, you were perfect! It's me. I just used way too much energy when I brought you here. It's going to take days to fix it.", "gogo_13"),
         PStep.Choice("walk", listOf("Can't we just walk?")),
-        g("It's half a day on foot. I'd fall asleep on the road.", "gogo_30"),
-        g("But there's another circle, in the cave downstairs! We can teleport from there.", "gogo_11"),
+        // Raphael, 2026-12-28: "This needs a bit more context". Where they would walk, and why she must not fall asleep.
+        g("To Kamon? It's half a day from here, and I can barely stay awake.", "gogo_30"),
+        PStep.Choice("nap", listOf("So we stop and you take a nap.")),
+        g("No! If I fall asleep now, I could end up in another memorillusion.", "gogo_33"),
+        // RAPHAEL's, with the line about going down after the question.
+        g("We can't take the risk, we need to find another way out.", "gogo_30"),
+        g("There's a second circle, in the cave downstairs. We can teleport from there!", "gogo_11"),
         PStep.Choice("worst", listOf("Didn't you say you were bad at teleportation?", "Is that safe?")),
         PStep.If("worst", 0, g("I said I was bad at the classes.", "gogo_13")),
         PStep.If("worst", 1, g("Yes! Nearly always. I've only landed in a pond once. Haha...", "gogo_23")),
-        // RAPHAEL (2026-12-27): names the cave again, because the question in between breaks the link.
-        g("Right, let's make our way down to the cave. It'll be fine if we go slowly.", "gogo_13"),
+        // RAPHAEL (2026-12-28): names the cave again, because the question in between breaks the link.
+        g("Let's try and make our way down to the cave. If we take it slow, I'll be fine.", "gogo_13"),
         // RAPHAEL.
         g("Stay close to me, okay? And if you see me doze off, even for half a second...", "gogo_30"),
         PStep.Choice("letter_again", listOf(LETTER_AGAIN)),
