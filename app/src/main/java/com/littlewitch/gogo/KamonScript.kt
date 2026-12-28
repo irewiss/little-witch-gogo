@@ -298,7 +298,8 @@ object KamonScript {
         // The same card as "Kamon, morning" in her dream, and the dream's first line: "It's just another day in Kamon."
         PStep.Card("Kamon, today", Bowls(deep = true)),
         bowls(0.5f),
-        n("It's the middle of the day in Kamon, and there is nobody outside."),
+        // RAPHAEL (2026-12-28): it's winter, four o'clock, the sun is already low. After the walk it sets behind them.
+        n("It's four in the afternoon in Kamon, and there is nobody outside."),
         PStep.Choice("village", listOf("I miss the Kamon from your memory.", "Where is everybody?")),
         PStep.If("village", 0, g("So do I.")),
         PStep.If("village", 1, g("They're all still here.")),
@@ -311,11 +312,21 @@ object KamonScript {
         g("Just make sure I stay awake."),  // RAPHAEL
         PStep.Stage(null, null),
         PStep.Music(null, fadeMs = 1500),  // the bowls are gone before the dread is heard: another key
-        PStep.Music(R.raw.kds_mus_dread, 0.22f, 6000),
-        PStep.Loop("tick", R.raw.kds_crackle_loop, 0.3f, 2500),
         // The crystal figure (Raphael's image). Nobody says what it is yet: that comes at her parents' house (Raphael, build 554).
         // The line comes after the picture changes, so the doorway it names is on screen; "Look closer" then opens that figure.
-        PStep.Bg("kamon_06", fadeMs = 1200, ash = true, cam = Cam(0.25f, 0.46f, 1.45f)),
+        // First the streets (Raphael, 2026-12-28): only her back and her steps, the figure stays out of the frame on the right. The joke about
+        // the cold is his. The dread and the crackling wait until it is over.
+        PStep.Bg("kamon_06", fadeMs = 1200, ash = true, cam = Cam(0.2f, 0.42f, 1.5f)),
+        PStep.Look(Cam(0.24f, 0.38f, 1.6f), 14000, Move.LINEAR),
+        PStep.Reel(3600, footsteps(300, 5), bars = false),
+        // RAPHAEL's lines (2026-12-28). The player can't read the signs, so the shops are named from their drawings.
+        n("Gogo walks past what looks like a tea house and a fishmonger's, judging by the drawings on the signs."),
+        n("She walks faster here, and doesn't say a word."),
+        PStep.Choice("cold", listOf("Dammit, I didn't get dressed for winter weather...")),
+        g("You can have my cape, I'm never cold!"),
+        PStep.Choice("no_cape", listOf("...I'm okay. If you fall asleep and I can't wake you up, you'll freeze out here.")),
+        PStep.Music(R.raw.kds_mus_dread, 0.22f, 6000),
+        PStep.Loop("tick", R.raw.kds_crackle_loop, 0.3f, 2500),
         PStep.Look(Cam(0.8f, 0.45f, 1.45f), 6500),
         n("Something in one of the doorways is crackling softly."),
         PStep.Wait(2500),
@@ -450,7 +461,10 @@ object KamonScript {
         g("After all this time, his magic is still in the ground."),
         PStep.Look(Cam(0.51f, 0.27f, 1.8f), 5000),
         PStep.Wait(2200),
-        g("Hmm... That's strange... The sky wasn't red like this last time."),
+        // RAPHAEL (2026-12-28): the sun sets behind them, in the picture before this street.
+        g("Huh? That's weird..."),
+        g("The sky is red over there, but... the sun is setting behind us."),
+        g("Probably wildfires."),
         g("Let's get inside."),
 
         PStep.Bg("kamon_03", fadeMs = 1100, cam = Cam(0.5f, 0.4f, 1.12f)),
@@ -1054,15 +1068,15 @@ object KamonScript {
         PStep.Choice("dark", listOf("...Gogo?")),
 
         // ======================================================================== 14. She wakes up (out of silence)
-        // Third version (2026-12-27), after his wife's notes: the water and her parents came out of nowhere. Two hours after the fight, in the
-        // AFTERNOON, she remembers the shield exploding, and her arm. The player brings her water (RAPHAEL's dialogue), and the word "survived"
+        // Third version (2026-12-27), after his wife's notes: the water and her parents came out of nowhere. Soon after the fight, in the
+        // last light (Raphael, 2026-12-28: the sun was setting before it), she remembers the shield exploding, and her arm. The player brings her water (RAPHAEL's dialogue), and the word "survived"
         // reminds her of her parents: they were in her last words before she died. Then the cut in time: the player tells her everything in the
         // dark, and "That evening" finds them after hours of talking. That she was dead, she only knows from the player.
         // Every line from "Here, you have to drink something" to her fall is Raphael's, except the ones marked MINE (he OK'd them all).
         PStep.Mark("Gogo wakes up"),
         // Her fall is only heard, in the dark.
         PStep.Reel(2300, listOf(Cue.Black(0, 1f), Cue.Hit(700, R.raw.kds_land, 0.38f, 0.75f), Cue.Jolt(700, 0f, 1, 260, 200))),
-        PStep.Card("Two hours later", Bowls(deep = true)),
+        PStep.Card("A little later", Bowls(deep = true)),
         // Then her, slowly: her open hand and her face.
         PStep.Reel(4400, listOf(
             Cue.Shot(0, "fight_30", Cam(0.24f, 0.67f, 2.3f), Cam(0.32f, 0.565f, 1.7f), 7000, Move.SOFT), Cue.Black(0, 0f, 2600),
