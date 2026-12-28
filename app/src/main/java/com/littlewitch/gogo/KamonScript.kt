@@ -450,7 +450,9 @@ object KamonScript {
         g("After all this time, his magic is still in the ground."),
         PStep.Look(Cam(0.51f, 0.27f, 1.8f), 5000),
         PStep.Wait(2200),
-        g("Hmm... That's strange... The sky wasn't red like this last time."),
+        // RAPHAEL (2026-12-28). His "the sun is setting" is only "the sun is": it was the middle of the day an hour ago, and the evening comes after the fight.
+        g("Huh? That's weird... The sky is red over there, but... the sun is on the other side."),
+        g("Probably wildfires."),
         g("Let's get inside."),
 
         PStep.Bg("kamon_03", fadeMs = 1100, cam = Cam(0.5f, 0.4f, 1.12f)),
