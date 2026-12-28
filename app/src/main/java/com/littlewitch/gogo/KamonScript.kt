@@ -451,7 +451,8 @@ object KamonScript {
         PStep.Look(Cam(0.51f, 0.27f, 1.8f), 5000),
         PStep.Wait(2200),
         // RAPHAEL (2026-12-28): the sun sets behind them, in the picture before this street.
-        g("Huh? That's weird... The sky is red over there, but... the sun is setting behind us."),
+        g("Huh? That's weird..."),
+        g("The sky is red over there, but... the sun is setting behind us."),
         g("Probably wildfires."),
         g("Let's get inside."),
 
