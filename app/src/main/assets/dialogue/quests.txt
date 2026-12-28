@@ -468,7 +468,7 @@ The stove has the Table Mountain on its door. If we draw it, the hut will be war
 ? For lost travellers?
 - For anyone. Critters get lost in the snow too.
 ? Let's light it.
-- Yes! I'm freezing anyway.
+- Yes! You look frozen.
 === q12s1_done
 (happy)
 Smoke is coming out of the chimney! The hut is warm.
