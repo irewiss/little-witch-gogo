@@ -321,7 +321,7 @@ object KamonScript {
         PStep.Reel(3600, footsteps(300, 5), bars = false),
         // RAPHAEL's lines (2026-12-28). The player can't read the signs, so the shops are named from their drawings.
         n("Gogo walks past what looks like a tea house and a fishmonger's, judging by the drawings on the signs."),
-        n("She takes quick strides and doesn't say a word."),
+        n("She walks faster here, and doesn't say a word."),
         PStep.Choice("cold", listOf("Dammit, I didn't get dressed for winter weather...")),
         g("You can have my cape, I'm never cold!"),
         PStep.Choice("no_cape", listOf("...I'm okay. If you fall asleep and I can't wake you up, you'll freeze out here.")),
