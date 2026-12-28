@@ -156,10 +156,6 @@ object Prologue {
     /** When the save point was last written (0: never, or a save from before 2026-12-25). */
     fun savedTime(ctx: Context, key: String): Long = prefs(ctx, key).getLong("t", 0L)
 
-    /** The grey-bakery flash plays once only, even if the prologue resumes before it. */
-    fun flashed(ctx: Context) = prefs(ctx).getBoolean("flashed", false)
-    fun markFlashed(ctx: Context) = prefs(ctx).edit().putBoolean("flashed", true).apply()
-
     fun finish(ctx: Context) {
         prefs(ctx).edit().putBoolean("done", true).putInt("at", 0).apply()
         // The old "intro" talk is replaced by the prologue: the tutorial goes straight to the Atelier's constellation
@@ -190,6 +186,14 @@ object Prologue {
     /** The player's answer at a choice (-1 = not picked yet). Cleared with the rest on Start over. */
     fun choice(ctx: Context, key: String, id: String) = prefs(ctx, key).getInt("choice_$id", -1)
     fun setChoice(ctx: Context, key: String, id: String, v: Int) = prefs(ctx, key).edit().putInt("choice_$id", v).apply()
+
+    /** A replay (the developer menu, the parts list) from this step: the question menus after it are full again. They remember
+     *  which questions were asked, so in a story already played they opened empty and closed at once. */
+    fun freshAsks(ctx: Context, story: Story, from: Int) {
+        val e = prefs(ctx, story.key).edit()
+        for (i in from until story.steps.size) (story.steps[i] as? PStep.Ask)?.let { e.putInt("choice_ask_${it.id}", 0) }
+        e.apply()
+    }
 
     /** A step as it plays: an [PStep.If] becomes its line or nothing. */
     fun resolve(ctx: Context, key: String, s: PStep): PStep = if (s is PStep.If) { if (choice(ctx, key, s.id) == s.option) s.step else PStep.Wait(0) } else s
@@ -553,9 +557,10 @@ private fun ProloguePlay(foreground: Boolean, story: Story, from: Int, onDone: (
     var speaker by remember { mutableStateOf<String?>(null) }
     val shake = remember { Animatable(0f) }
     var flashA by remember { mutableFloatStateOf(0f) }
-    var flashing by remember { mutableStateOf(false) }
-    var glitch by remember { mutableIntStateOf(0) }
-    var glitchSoft by remember { mutableStateOf(false) }  // the opening cinematic: tears in the close-up itself, gentler  // > 0: the screen "goes wrong" this frame (the number seeds the tears)  // the grey flash is playing: no tap or Auto moves on until it ends
+    var flashing by remember { mutableStateOf(false) }    // the grey flash is playing: no tap or Auto moves on until it ends
+    var tapWaits by remember { mutableStateOf(false) }    // the player tapped during it
+    var glitch by remember { mutableIntStateOf(0) }       // > 0: the screen "goes wrong" this frame (the number seeds the tears)
+    var glitchSoft by remember { mutableStateOf(false) }  // the opening cinematic: tears in the close-up itself, gentler
     var grey by remember { mutableStateOf<List<ImageBitmap>>(emptyList()) }
     var glass by remember { mutableStateOf<ImageBitmap?>(null) }
     var black by remember { mutableFloatStateOf(0f) }
@@ -835,10 +840,10 @@ private fun ProloguePlay(foreground: Boolean, story: Story, from: Int, onDone: (
         }
     }
 
-    /** The one-off grey-bakery flash under "I'm going, I'm gooone!" (0.3 s full, 0.5 s fade, wind, fire and oven cut). */
+    /** The grey-bakery flash under "I'm going, I'm gooone!", then Gogo holding her head. It plays every time the line does: until
+     *  2026-12-28 it came once per save, so it was missing from every replay. The line can't move on before the end (see the runner);
+     *  a tap meanwhile is remembered and moves it on right then. */
     suspend fun flash() {
-        if (Prologue.flashed(ctx)) return
-        Prologue.markFlashed(ctx)
         flashing = true
         grey = loadBg(ctx, "bg_bakery_grey")
         loadFace("gogo_31")
@@ -987,6 +992,7 @@ private fun ProloguePlay(foreground: Boolean, story: Story, from: Int, onDone: (
     LaunchedEffect(runKey) {
         val start = (if (jumpTo >= 0) jumpTo else if (from >= 0 && runKey == 0) from else Prologue.at(ctx, story.key)).coerceIn(0, script.lastIndex)
         val rollback = jumpTo >= 0
+        if (from >= 0 && runKey == 0) Prologue.freshAsks(ctx, story, start)
         jumpTo = -1
         stop = null; skipping = false; glass = null; flashA = 0f; panning = false; blackTo(0f, 0)
         quake = Ramp.still(0f); red = Ramp.still(0f); dusk = Ramp.still(0f); shine = Ramp.still(0f); bars = Ramp.still(0f); blaze = Ramp.still(0f); flood = Ramp.still(0f)
@@ -1125,8 +1131,9 @@ private fun ProloguePlay(foreground: Boolean, story: Story, from: Int, onDone: (
                         if (s.loud) {
                             shakeNow(with(density) { 9.dp.toPx() }, 450); buzz(ctx, 90, 220)
                         }
-                        if (s.flash) scope.launch { flash() }
+                        val moment = if (s.flash) scope.launch { flash() } else null
                         go.receive()
+                        moment?.join()  // Skip, or a remembered tap: it goes on when the moment is over
                         stop = null
                     }
                 }
@@ -1203,7 +1210,7 @@ private fun ProloguePlay(foreground: Boolean, story: Story, from: Int, onDone: (
     }
     fun back() {
         val j = backTarget()
-        if (j < 0 || !(stop is PStep.Say || stop is PStep.Letter) || (stop as? PStep.Say)?.lock != null) return
+        if (flashing || j < 0 || !(stop is PStep.Say || stop is PStep.Letter) || (stop as? PStep.Say)?.lock != null) return
         auto = false
         if (log.isNotEmpty()) log.removeAt(log.lastIndex)
         Sfx.play(R.raw.sfx_page2, 0.4f * audio.soundK)
@@ -1240,12 +1247,14 @@ private fun ProloguePlay(foreground: Boolean, story: Story, from: Int, onDone: (
     fun tapLine() {
         if (curSay?.lock != null) return
         val p = sayParsed ?: return
-        if (flashing) return
         if (!full) { shown = p.first.length; return }
+        if (flashing) { tapWaits = true; return }
         log.add(false to (curSay?.let { logMarkup(it, withName(it.text)) } ?: p.first))
         if (curSay?.cut != true) Sfx.play(if (stepAt % 2 == 0) R.raw.sfx_page1 else R.raw.sfx_page2, 0.4f)
         advance()
     }
+    // A tap during the grey flash moves the line on as soon as the flash is over.
+    LaunchedEffect(flashing) { if (!flashing && tapWaits) { tapWaits = false; if (!skipping) tapLine() } }
     // A line that is cut short doesn't wait for a tap: what interrupts it happens now.
     LaunchedEffect(curSay, full, showLog) { if (curSay?.cut == true && full && !showLog) { delay(160); tapLine() } }
     // A locked line: nothing the player does shortens it. Its cues run on the picture's clock, so they stop with it when the game is paused.
@@ -1485,7 +1494,7 @@ private fun ProloguePlay(foreground: Boolean, story: Story, from: Int, onDone: (
                                 // Always the full width: a text as wide as its words is measured in two parts (written, still hidden), and
                                 // where the cut falls inside "..." it came out a little too narrow, so the last word dropped a line for a moment.
                                 modifier = Modifier.fillMaxWidth().padding(end = 22.dp))
-                            if (full && curSay != null && curSay.lock == null) KitNextArrow(Modifier.align(Alignment.BottomEnd).offset(y = 2.dp))
+                            if (full && !flashing && curSay != null && curSay.lock == null) KitNextArrow(Modifier.align(Alignment.BottomEnd).offset(y = 2.dp))
                         }
                     }
                 }
