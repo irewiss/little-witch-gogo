@@ -209,6 +209,9 @@ private fun puzzleItems(ctx: Context, open0: (Sky, Boolean) -> Unit): List<DevIt
     fun first(code: String) = entries.firstOrNull { it.line.split('|').getOrNull(4) == code }
     val items = ArrayList<DevItem>()
     Skies.chest(ctx)?.let { s -> items += DevItem("Watch it solve itself (${s.title})") { open0(s, true) } }
+    entries.firstOrNull { it.line.split('|').getOrNull(1) == "Ori" }?.let { e ->
+        items += DevItem("Orion solves itself, then his star book page") { book.build(e)?.let { open0(it, true) } }
+    }
     SkyPlan.TEACH.keys.forEachIndexed { i, m ->
         val e = first(m.code) ?: return@forEachIndexed
         items += DevItem("${i + 1}. ${if (m == Mech.WHITE) "White stars" else SkyRules.name(m)}") { book.build(e)?.let(open) }
