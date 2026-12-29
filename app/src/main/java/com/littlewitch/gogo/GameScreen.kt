@@ -306,7 +306,6 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
     fun say(id: String, tokens: Map<String, String> = emptyMap(), then: (() -> Unit)? = null) {
         val beats = Dialogue.block(ctx, id, tokens)
         // Nothing written yet (only [bracket] placeholders, 2026-12-24): no dialogue at all, the next step comes at once.
-        // Not an empty vn: a second dialogue set while the first closes reuses its screen, and an empty one never closes.
         if (beats.isEmpty()) { then?.invoke(); return }
         vn = beats; vnThen = then
     }
