@@ -1,7 +1,8 @@
 """Makes a star book page's assets (app/src/main/assets/stars/book). The page itself is drawn by StarBook.kt.
 
   python3 tools/starbook/make.py FIGURE.png        the painted hero (pale gold on black, 1024x1536) and the star places
-  python3 tools/starbook/make.py --paper PAPER.png the empty blue paper every page shares (any landscape picture)
+  python3 tools/starbook/make.py --paper PAPER.png the empty blue paper every page shares, kept as it is (its
+                                                    corners and fold: PAPER_* in StarBook.kt)
 
 The words are in Ori.txt and are kept when this runs again: only its star, line, cloud and figure rows are rewritten.
 The figure is not retouched: its own brightness becomes its transparency, so the black goes and the blue paper shows.
@@ -25,7 +26,7 @@ def place(ra, dec):
 
 if sys.argv[1] == '--paper':
     im = Image.open(sys.argv[2]).convert('RGB')
-    im.resize((1800, round(im.height * 1800 / im.width)), Image.LANCZOS).save(os.path.join(OUT, 'paper.webp'), quality=82, method=6)
+    im.save(os.path.join(OUT, 'paper.webp'), quality=92, method=6)
     sys.exit()
 
 im = Image.open(sys.argv[1]).convert('RGB')

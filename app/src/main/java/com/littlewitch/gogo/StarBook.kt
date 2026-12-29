@@ -35,7 +35,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
@@ -69,7 +68,7 @@ import kotlin.math.sin
  * with the constellation drawn again as an engraving, how to find it in the real sky, and one small trivia.
  *
  * A page = assets/stars/book/<code>.txt (its words, stars and labels) + <code>.webp (the figure Raphael paints in ChatGPT,
- * pale gold on black, black made transparent). paper.webp is the paper all pages share. Both are made by tools/starbook.
+ * pale gold on black, black made transparent). paper.webp is the paper all pages share, painted by Raphael. Both are made by tools/starbook.
  * A constellation without these files simply has no page.
  *
  * It opens by itself the first time only ([due]); after that it is read in the Star Atlas. Save keys: book_seen (codes),
@@ -122,6 +121,10 @@ private val BookInk = Color(0xFFF1E4C3)
 private val BookLine = Color(0xFFFFDF8F)
 private const val BOOK_MS = 4200
 
+/** The painted paper's corners (moons and branches), in its own pixels: they keep their shape on every screen ([paper]). */
+private const val PAPER_CORNER_X = 210
+private const val PAPER_CORNER_Y = 180
+
 /** How far a part of the entrance has come: it runs from [from] to [to] ms. */
 private fun part(t: Float, from: Int, to: Int) = FastOutSlowInEasing.transform(((t * BOOK_MS - from) / (to - from)).coerceIn(0f, 1f))
 
@@ -161,21 +164,19 @@ fun StarBookPage(page: StarBook.Page, /** The page covers the whole screen. */ o
     }
     BackHandler { tap() }
 
-    BoxWithConstraints(Modifier.fillMaxSize().graphicsLayer { alpha = shade.value }.background(Color(0xFF0D1A3C))
+    BoxWithConstraints(Modifier.fillMaxSize().graphicsLayer { alpha = shade.value }.background(Color(0xFF05070F))
         .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { tap() }) {
         val w = maxWidth; val h = maxHeight
-        // The plate is a circle on the left page; the words keep the right one. All sizes follow the page's.
-        val radius = minOf(h * 0.445f, w * 0.215f)
-        val cx = w * 0.29f; val cy = h * 0.5f
+        // The paper's fold is in the middle: the plate is a circle left of it, the words are right of it, both inside the
+        // painted border. All sizes follow the page's.
+        val radius = minOf(h * 0.42f, w * 0.213f)
+        val cx = w * 0.262f; val cy = h * 0.5f
         val fs = minOf(h * 0.041f, w * 0.0185f) * LocalTextScale.current
         fun size(k: Float) = with(density) { (fs * k).toSp() }
 
         Canvas(Modifier.fillMaxSize()) {
-            pics?.first?.let { drawImage(it, dstOffset = IntOffset.Zero, dstSize = IntSize(this.size.width.toInt() + 1, this.size.height.toInt() + 1), filterQuality = FilterQuality.Medium) }
+            pics?.first?.let { paper(it) }
             val t = draw.value
-            val m = this.size.height * 0.032f
-            for ((k, s) in listOf(1f to 1.6f, 1.36f to 0.7f)) drawRect(BookGold.copy(alpha = 0.65f), Offset(m * k, m * k),
-                Size(this.size.width - 2 * m * k, this.size.height - 2 * m * k), style = Stroke(s.dp.toPx()))
             val c = Offset(cx.toPx(), cy.toPx())
             dial(c, radius.toPx(), part(t, 0, 900))
             // The figure and the stars: one plate, a little smaller than the dial.
@@ -224,7 +225,7 @@ fun StarBookPage(page: StarBook.Page, /** The page covers the whole screen. */ o
         // The words: they fit the right page, and scroll if the player's text is very large.
         val words = part(draw.value, 2700, 3700)
         val colH = h * 0.8f
-        Box(Modifier.offset(x = w * 0.596f, y = h * 0.09f).width(w * 0.33f).height(colH), contentAlignment = Alignment.Center) {
+        Box(Modifier.offset(x = w * 0.548f, y = h * 0.09f).width(w * 0.35f).height(colH), contentAlignment = Alignment.Center) {
             Column(Modifier.fillMaxWidth().heightIn(max = colH).verticalScroll(rememberScrollState()).graphicsLayer { alpha = words; translationY = (1f - words) * 10.dp.toPx() }) {
                 @Composable
                 fun line(s: String, k: Float, col: Color, weight: FontWeight = FontWeight.SemiBold, style: FontStyle = FontStyle.Normal) =
@@ -240,10 +241,25 @@ fun StarBookPage(page: StarBook.Page, /** The page covers the whole screen. */ o
                 }
             }
         }
-        Text("Tap to close", Modifier.align(Alignment.BottomEnd).padding(end = w * 0.05f, bottom = h * 0.06f)
+        Text("Tap to close", Modifier.align(Alignment.BottomEnd).padding(end = w * 0.14f, bottom = h * 0.085f)
             .graphicsLayer { alpha = 0.85f * part(draw.value, 3700, BOOK_MS) },
             color = BookGold, fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontStyle = FontStyle.Italic, fontSize = size(0.8f))
     }
+}
+
+/**
+ * The paper over the whole screen. It is painted 16:9: on a longer or squarer screen its corners keep their shape and only
+ * the plain paper between them stretches, so the moons stay round and no edge is cut.
+ */
+private fun DrawScope.paper(img: ImageBitmap) {
+    val w = size.width.toInt() + 1; val h = size.height.toInt() + 1
+    val k = min(w / img.width.toFloat(), h / img.height.toFloat())
+    fun cuts(len: Int, corner: Int) = intArrayOf(0, corner, len - corner, len)
+    fun ends(len: Int, corner: Int) = (corner * k).toInt().let { intArrayOf(0, it, len - it, len) }
+    val sx = cuts(img.width, PAPER_CORNER_X); val sy = cuts(img.height, PAPER_CORNER_Y)
+    val dx = ends(w, PAPER_CORNER_X); val dy = ends(h, PAPER_CORNER_Y)
+    for (i in 0..2) for (j in 0..2) drawImage(img, IntOffset(sx[i], sy[j]), IntSize(sx[i + 1] - sx[i], sy[j + 1] - sy[j]),
+        IntOffset(dx[i], dy[j]), IntSize(dx[i + 1] - dx[i], dy[j + 1] - dy[j]), filterQuality = FilterQuality.Medium)
 }
 
 /** The atlas's graduated circle: two rings, a mark every 3 degrees, and a faint net inside. [a] draws the marks around it. */
