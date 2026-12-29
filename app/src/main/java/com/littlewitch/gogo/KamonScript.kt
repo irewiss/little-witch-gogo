@@ -247,9 +247,15 @@ object KamonScript {
         // Never two Gogos (Raphael): her tired line is told over the circle, away from her painted face.
         PStep.Look(Cam(0.82f, 0.6f, 1.8f), 2500),
         g("Then draw faster!"),
-        // Drifting Ley Lines (Raphael, 2026-12-26): no circle owns a constellation. A mage feels where its Ley Line is now, and
-        // the constellation closest to it is the one to draw. She simply says that the line is "following" it.
+        // RAPHAEL's rule (2026-12-29): the mage gives the Ley energy first, then the navigator sees which constellation resonates
+        // between the magic circle and the Ley Line under it. Gogo does both jobs here, until the player finds Orion at the
+        // Observatory (FindOrion.kt). She simply says that the line is "following" a constellation.
+        // Her magic goes in first: the circle glows, half way, then she looks for the constellation.
+        PStep.Sfx(R.raw.pro_sfx_glow_swell, 0.5f),
+        PStep.Shine(0.45f, 1300),
+        PStep.Wait(900),
         g("Wait, let me find the Ley Line..."),
+        PStep.Wait(2300),  // it takes her a while: at the Observatory she says it takes her ages
         g("There! It's following the Little Bear today. He's my favourite!"),
         PStep.Stars("cave", "Tap the circle to draw the Little Bear", 0.683f, 0.63f),
         PStep.Loop("hum", R.raw.kds_hum, 0.5f, 900),
@@ -260,7 +266,12 @@ object KamonScript {
             Cue.Jolt(100, 3f, 700, 60, 90),
             Cue.Look(0, Cam(0.6f, 0.55f, 1.15f), 2200)), bars = false),
         g("See? Still awake!"),
-        g("Next stop, Kamon! I've done this hundreds of times."),
+        // Navigators (Raphael's idea, 2026-12-28): the word, once, and nothing more.
+        PStep.Choice("navigator", listOf("Who drew the stars before I got here?")),
+        g("I did. That's how I ended up in the pond."),
+        g("Finding the right stars and drawing them, that's a navigator's job. And I'm a terrible navigator."),
+        PStep.Choice("navigator_me", listOf("So I'm your navigator now?")),
+        g("I guess you are! Next stop, Kamon! I've done this hundreds of times."),
         PStep.Choice("times", listOf("And how many times did you land on your feet?", "I trust you.")),
         PStep.If("times", 0, g("...Just give me your hand.")),
         PStep.If("times", 1, g("You do? Nobody ever says that before I teleport them.")),
@@ -561,7 +572,7 @@ object KamonScript {
         // is Raphael's (2026-12-28). The Telescope is for Amasu; the camera goes down to the mat that hides the notes.
         g("I put a magic seal on the hiding place, just to be safe. Can you help me open it, please?"),
         g("The constellation is the Telescope. I picked it for Amasu."),
-        g("Same as at the cave: you draw, and I give it magic."),
+        g("Same as at the cave: I give it magic, and you draw."),
         PStep.Look(Cam(0.56f, 0.66f, 1.2f), 1800),
         PStep.Stars("house", "Tap the floor to draw the Telescope", 0.6f, 0.88f, signal = 5),
         PStep.Sfx(R.raw.kds_mat, 0.6f),
@@ -1005,7 +1016,7 @@ object KamonScript {
         PStep.Reel(900, listOf(
             Cue.Shot(0, "fight_23", Cam(0.5f, 0.62f, 1f), Cam(0.5f, 0.62f, 1f), 1, Move.LINEAR, fadeMs = 300),
             Cue.Hit(0, R.raw.kds_elem, 0.35f), Cue.Hit(0, R.raw.kds_lightning, 0.35f), Cue.Jolt(0, 6f, 600, 500, 180))),
-        // "Same as at the cave: you draw, and I give it magic." (Gogo, over the hiding place): the player gives her line back to her.
+        // "Same as at the cave: I give it magic, and you draw." (Gogo, over the hiding place): the player gives her line back to her.
         PStep.Choice("stars", listOf("Stars! Same as at the cave, Gogo! I'll draw!")),
         PStep.Stars("kamon", "Tap the shield to draw its stars", 0.506f, 0.39f, signal = 4),
         // Phase two: the same view, and the whole shield lights up.

@@ -21,8 +21,8 @@ object SkyPlan {
 
     /** Town ids are the atlas's (Atlas.NAMES). Mains: one per magic circle, in the order of the town's scenes. */
     val TOWNS: List<Town> = listOf(
-        Town(9, Region.ASH, listOf(ATELIER, "UMi", "Lyr", "Cyg"), "Dra", listOf("Sge", "Vul")),
-        Town(8, Region.FOREST, listOf("Ori", "Gem", "BDr", "Leo"), "Hya", listOf("LMi", "CVn")),
+        Town(9, Region.ASH, listOf(ATELIER, "UMi", "Ori", "Cyg"), "Dra", listOf("Sge", "Vul")),
+        Town(8, Region.FOREST, listOf("Lyr", "Gem", "BDr", "Leo"), "Hya", listOf("LMi", "CVn")),
         Town(11, Region.COAST, listOf("Aql", "Cru", "Peg", "And"), "Eri", listOf("Equ", "Tri")),
         Town(14, Region.FOREST, listOf("Sco"), "Sgr", listOf("Lib", "Ara")),
         Town(10, Region.FOREST, listOf("Lup"), "Cen", listOf("Nor", "Cir")),
