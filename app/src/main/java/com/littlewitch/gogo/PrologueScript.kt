@@ -474,7 +474,8 @@ object PrologueScript {
         PStep.Choice("why_me", listOf("Me? Why me?")),
         g("Because if I look at the floor right now, I'm going to throw up.", "gogo_31"),
         // RAPHAEL (2026-12-27): "A few mages to what? We just arrived so we need precision". The second sentence is his.
-        g("It usually takes a few mages to fix a magic circle. But the constellation you need to draw for this one is easy!", "gogo_13"),
+        // "people", not his "mages", since navigators are part of it (2026-12-29).
+        g("It usually takes a few people to fix a magic circle. But the constellation you need to draw for this one is easy!", "gogo_13"),
         PStep.Mark("The constellation"),
         // The Atelier's circle: turn the rings until the Ley Line runs straight to the centre.
         PStep.Bg("atelier", fadeMs = 0, dim = 0.25f, ash = true, fx = setOf(Fx.ATELIER_CIRCLE_ASLEEP)),

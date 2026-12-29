@@ -124,11 +124,12 @@ We used to have mages and navigators who took care of that. Now there's just me.
 Let's go and check! And then the Observatory, and the Tea Garden... We'll fix every circle around Kamon!
 
 # ---------- THE OBSERVATORY, ONCE: THE PLAYER FINDS ORION (FindOrion.kt) ----------
-# Raphael's idea (2026-12-29). Plays over a real winter sky, stars only, when the player opens the Observatory's circle.
+# Raphael's idea (2026-12-29). Plays over a real winter sky, when the player opens the Observatory's circle.
 # Never "perfect" or "first try": what the player does well is finding him, the drawing comes after.
+# Gogo feels the Ley Line; only the player sees the figure. *see* is written in italics.
 === find_orion_1
 (thinking)
-All right, I'm giving it magic... Now let me find the Ley Line.
+Okay, it's got all the magic it needs. Now let me find the Ley Line...
 ? Is it that one? The hero with the shield and the sword?
 (surprised)
 Where?
@@ -137,7 +138,7 @@ Where?
 # Here the player taps Orion in the sky.
 === find_orion_2
 (surprised)
-...You can see Orion?
+...You can *see* Orion?
 
 # A silence while she feels for the Ley Line. Orion lights up as these lines open.
 === find_orion_3

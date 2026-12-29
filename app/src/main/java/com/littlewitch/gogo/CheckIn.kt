@@ -224,7 +224,11 @@ private fun DialoguePlay(beats: List<Dialogue.Beat>, bg: List<ImageBitmap>?, see
     val nap = remember { Nap() }
     val wake = if (reaction != null) (beat as? Dialogue.Beat.Choice)?.wakes?.get(reaction) else (beat as? Dialogue.Beat.Line)?.wake
     val said = nap.phase == Nap.Phase.SAID && wake != null  // her waking line; the line she fell asleep on comes back after it
-    val text = wake.takeIf { said } ?: reaction ?: when (beat) { is Dialogue.Beat.Line -> beat.text; is Dialogue.Beat.Choice -> null }
+    val raw = wake.takeIf { said } ?: reaction ?: when (beat) { is Dialogue.Beat.Line -> beat.text; is Dialogue.Beat.Choice -> null }
+    // *word* in gogo.txt is said with a stress: italics, as in the story (Prologue.kt).
+    val styled = remember(raw) { raw?.let { parseItalics(it) } }
+    val text = styled?.first
+    val logged = raw?.let { if ('*' in it || '_' in it) "\u0002$it" else it }
     // Typewriter: the line writes itself (about 35 letters a second); a tap shows it all, the next tap moves on.
     var shown by remember(i, reaction, said) { mutableIntStateOf(if (nap.over && !said) Int.MAX_VALUE else 0) }
     val full = text == null || shown >= text.length
@@ -235,7 +239,7 @@ private fun DialoguePlay(beats: List<Dialogue.Beat>, bg: List<ImageBitmap>?, see
     // While answers show, the line that led to them stays visible under the answer layer at 70% (Raphael 2026-12-20).
     val prevLine = if (text == null) (i - 1 downTo 0).firstNotNullOfOrNull { (beats[it] as? Dialogue.Beat.Line)?.text } else null
     fun next() {
-        if (text != null) log.add(false to text)
+        if (logged != null) log.add(false to logged)
         Sfx.play(if (i % 2 == 0) R.raw.sfx_page1 else R.raw.sfx_page2, 0.5f); reaction = null; nap.reset()
         if (i >= beats.lastIndex) onDone() else i++
     }
@@ -244,7 +248,7 @@ private fun DialoguePlay(beats: List<Dialogue.Beat>, bg: List<ImageBitmap>?, see
     fun skip() {
         // Up to the next question (the player must still answer it), or to the end.
         if (text == null) return  // a question waits for its answer
-        log.add(false to text)
+        log.add(false to (logged ?: text))
         reaction = null; nap.reset()
         val q = (i + 1..beats.lastIndex).firstOrNull { beats[it] is Dialogue.Beat.Choice }
         if (q == null) onDone() else i = q
@@ -298,15 +302,12 @@ private fun DialoguePlay(beats: List<Dialogue.Beat>, bg: List<ImageBitmap>?, see
                 if (text != null) {
                     Box(Modifier.fillMaxWidth()) {
                         // The whole line is laid out from the start (invisible rest), so words never jump to the next line mid-write.
-                        Text(androidx.compose.ui.text.buildAnnotatedString {
-                            append(text.take(shown))
-                            pushStyle(androidx.compose.ui.text.SpanStyle(color = Color.Transparent)); append(text.drop(shown)); pop()
-                        }, color = Kit.Cream, fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = tsp(22), lineHeight = tsp(27),
+                        Text(typed(text, styled?.second ?: emptyList(), shown), color = Kit.Cream, fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = tsp(22), lineHeight = tsp(27),
                             modifier = Modifier.fillMaxWidth().padding(end = 22.dp))  // full width: see the same box in Prologue.kt
                         if (full && (said || nap.phase == Nap.Phase.NONE)) KitNextArrow(Modifier.align(Alignment.BottomEnd).offset(y = 2.dp))
                     }
                 } else if (prevLine != null) {
-                    Text(prevLine, color = Kit.Cream, fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = tsp(22), lineHeight = tsp(27),
+                    Text(parseItalics(prevLine).first, color = Kit.Cream, fontFamily = Cormorant, fontWeight = FontWeight.SemiBold, fontSize = tsp(22), lineHeight = tsp(27),
                         modifier = Modifier.padding(end = 22.dp))
                 }
             }

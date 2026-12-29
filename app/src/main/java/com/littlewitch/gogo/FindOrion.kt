@@ -48,8 +48,9 @@ import kotlin.math.sin
  * magic circle and the Ley Line under it. The gift shows in FINDING the figure, never in drawing it well: some players need
  * several tries at the puzzle.
  *
- * The sky is the real one around Orion in winter (assets/stars/winter_sky.txt), stars only: no figure is drawn and none is
- * marked, until she has felt for the Ley Line and says that it's him. Her lines: find_orion_1 to 3 in gogo.txt.
+ * Gogo FEELS the Ley Line, the player SEES the figure: once the circle has its magic, the hero slowly appears around his
+ * stars, faint, and nothing else in the sky does. The rest is the real sky around Orion in winter
+ * (assets/stars/winter_sky.txt). His lines light up in gold only when she has felt for the Ley Line and says that it's him. Her lines: find_orion_1 to 3 in gogo.txt.
  */
 object FindOrion {
     private const val SEEN = "g_find_orion"
@@ -80,6 +81,8 @@ object FindOrion {
 }
 
 private val StarCream = Color(0xFFFFF4DC)
+private val Magic = Color(0xFF3FD8C4)
+private val HeroBlue = Color(0xFFBFD8FF)
 private val StarGold = Color(0xFFFFC65C)
 
 /** The two stars whose colour the eye can see: Betelgeuse on his shoulder, Rigel at his foot (their order in winter_sky.txt). */
@@ -98,6 +101,7 @@ private fun FindOrionPlay(onDone: () -> Unit) {
     var sky by remember { mutableStateOf<FindOrion.WinterSky?>(null) }
     var art by remember { mutableStateOf<SkyArt.Layers?>(null) }
     val open = remember { Animatable(0f) }    // the sky fades in
+    val hero = remember { Animatable(0f) }    // 0..1: the figure only the player sees
     val lit = remember { Animatable(0f) }     // 0..1: Orion's lines light up, from the belt outwards
     var now by remember { mutableLongStateOf(0L) }
     var tapFrom by remember { mutableLongStateOf(0L) }          // when the player was asked to find him
@@ -107,6 +111,8 @@ private fun FindOrionPlay(onDone: () -> Unit) {
     LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) { sky = FindOrion.load(ctx); art = SkyArt.make(ctx, "Ori") }
         open.animateTo(1f, tween(1400, easing = FastOutSlowInEasing))
+        delay(900)
+        hero.animateTo(1f, tween(2600, easing = FastOutSlowInEasing))
     }
     LaunchedEffect(phase) {
         when (phase) {
@@ -139,6 +145,17 @@ private fun FindOrionPlay(onDone: () -> Unit) {
             val a = open.value
             art?.let { drawFar(it, a) }
             s.others.forEach { drawStar(FindOrion.at(it, size), it.mag, a * (1f - 0.35f * lit.value), now, it.x) }
+            // The magic she has just given the circle: its light comes up from below, then settles.
+            val glow = (0.16f + 0.3f * (4f * a * (1f - a))) * a
+            drawRect(Brush.verticalGradient(0.55f to Color.Transparent, 1f to Magic.copy(alpha = glow)), blendMode = BlendMode.Plus)
+            // The hero as the player sees him: soft light along his body, his shield and his sword.
+            if (hero.value > 0f) s.lines.forEach { (i, j) ->
+                val p = FindOrion.at(s.orion[i], size); val q = FindOrion.at(s.orion[j], size)
+                val h = hero.value * (0.85f + 0.15f * sin(now / 900f)) * (1f - lit.value)
+                drawLine(HeroBlue.copy(alpha = 0.10f * h), p, q, 16.dp.toPx(), StrokeCap.Round, blendMode = BlendMode.Plus)
+                drawLine(HeroBlue.copy(alpha = 0.14f * h), p, q, 7.dp.toPx(), StrokeCap.Round, blendMode = BlendMode.Plus)
+                drawLine(HeroBlue.copy(alpha = 0.38f * h), p, q, 1.5.dp.toPx(), StrokeCap.Round)
+            }
             // His lines, drawn from the belt outwards.
             if (lit.value > 0f) s.lines.forEach { (i, j) ->
                 val p = FindOrion.at(s.orion[i], size); val q = FindOrion.at(s.orion[j], size)
@@ -158,13 +175,13 @@ private fun FindOrionPlay(onDone: () -> Unit) {
                 val k = (now - t0) / 500f
                 if (k < 1f) drawCircle(StarCream.copy(alpha = 0.5f * (1f - k)), (8f + 18f * k).dp.toPx(), p, style = androidx.compose.ui.graphics.drawscope.Stroke(1.5.dp.toPx()))
             }
-            // Finding him is the player's moment, so the pointer only comes after 5 seconds or two wrong taps.
+            // He is already there to see, so the pointer only comes after 5 seconds or two wrong taps.
             if (phase == Find.TAP && tapFrom > 0L && (now - tapFrom > 5_000 || misses >= 2))
                 drawTouchRing(FindOrion.at(FindOrion.Star(0f, -2f, 0f), size), size.height * 0.2f, now)
         }
         when (phase) {
             Find.TALK -> if (open.value > 0.6f) Lines("find_orion_1") { phase = Find.TAP }
-            Find.TAP -> Prompt("Tap the hero with the shield and the sword", Modifier.align(Alignment.TopStart))
+            Find.TAP -> Prompt("Tap the hero", Modifier.align(Alignment.TopStart))
             Find.SEE -> Lines("find_orion_2") { phase = Find.FEEL }
             Find.FEEL -> {}
             Find.YES -> Lines("find_orion_3", onDone)
