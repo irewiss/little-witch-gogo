@@ -1,0 +1,37 @@
+# Orion's page in the old star book (StarBook.kt). The words can be changed here; the rows under them come from tools/starbook/make.py.
+title|Orion
+sub|The Hunter
+text|On winter nights, look for three bright stars in a row. That's his belt. His sword hangs just below it. Betelgeuse, on his shoulder, shines red. Rigel, at his foot, shines blue.
+trivia|One of the stars in his sword is really a giant cloud, where new stars are being born.
+# label|words|star it points at (x|y)|where the words go from there (dx|dy)
+label|Betelgeuse|284|580|-128|40
+label|Bellatrix|570|621|45|-165
+label|Rigel|671|1180|130|30
+label|The Belt|504|874|185|62
+label|The Sword|471|1090|-190|40
+figure|6|44
+star|421|937|11.0|FFF3CF
+star|464|909|11.1|FFF3CF
+star|504|874|9.8|FFF3CF
+star|124|230|4.0|FFF3CF
+star|125|308|4.8|FFF3CF
+star|204|68|4.3|FFF3CF
+star|294|66|4.9|FFF3CF
+star|167|287|4.8|FFF3CF
+star|216|492|5.5|FFF3CF
+star|285|580|14.0|FF9B6B
+star|353|1239|10.2|FFF3CF
+star|672|1180|14.6|A9D2FF
+star|569|621|11.2|FFF3CF
+star|475|484|7.2|FFF3CF
+star|907|594|7.7|FFF3CF
+star|895|647|6.5|FFF3CF
+star|874|766|4.0|FFF3CF
+star|866|769|6.5|FFF3CF
+star|824|797|4.7|FFF3CF
+star|899|518|5.0|FFF3CF
+star|857|471|4.3|FFF3CF
+star|472|1048|5.5|FFF3CF
+star|471|1090|5.5|FFF3CF
+cloud|473|1070
+lines|14.19 7.4 12.2 16.17 0.9 15.16 4.3 11.10 2.1 12.13 0.10 13.9 14.12 6.7 19.20 5.3 17.18 8.4 9.8 1.0 11.2 14.15 8.7 6.5

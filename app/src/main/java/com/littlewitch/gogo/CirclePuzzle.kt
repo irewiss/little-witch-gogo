@@ -197,8 +197,30 @@ private class Beam(val from: Int, val to: Int, val t0: Long, val col: Color, val
 
 // ------------------------------------------------------------------------------------------------ Screen
 
+/**
+ * The puzzle, then its page in the old star book (StarBook.kt): it opens over the drawn sky, and [onSolved] runs once it is
+ * closed. The first time only, except in the DEV list (nothing is saved there, so it always opens). If the app was closed
+ * on the page, the circle opens on it again: a solved puzzle is never asked twice.
+ */
 @Composable
 private fun StarPuzzle(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, story: List<String>?, onSolved: () -> Unit, demo: Boolean = false,
+                       keep: Boolean = true) {
+    val ctx = LocalContext.current
+    var book by remember { mutableStateOf(if (keep && StarBook.leftOpen(Save(ctx), sky.con)) StarBook.page(ctx, sky.con) else null) }
+    var covered by remember { mutableStateOf(book != null) }   // the page hides the puzzle, which can go
+    Box(Modifier.fillMaxSize()) {
+        if (!covered) StarBoard(sky, onClose, sinkTo, story, {
+            val page = if (keep) StarBook.due(ctx, Save(ctx), sky.con) else StarBook.page(ctx, sky.con)
+            if (page == null) onSolved() else { if (keep) StarBook.opened(Save(ctx), page.code); book = page }
+        }, demo, keep)
+        book?.let { page ->
+            StarBookPage(page, onShown = { covered = true }) { if (keep) StarBook.read(Save(ctx), page.code); onSolved() }
+        }
+    }
+}
+
+@Composable
+private fun StarBoard(sky: Sky, onClose: (() -> Unit)?, sinkTo: SinkTarget?, story: List<String>?, onSolved: () -> Unit, demo: Boolean = false,
                        /** Solving it counts its rules as known (Skies.markSeen); off for the DEV list. */ keep: Boolean = true) {
     val n = sky.n
     val view = LocalView.current

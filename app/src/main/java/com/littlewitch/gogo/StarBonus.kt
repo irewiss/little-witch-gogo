@@ -18,12 +18,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,6 +48,7 @@ import kotlin.random.Random
  * - A star from the road (C4): after a Walk or a Study, the recap offers a tiny 3 to 5 star sky Gogo saw on the way,
  *   once a day. Save keys: roadDay (the day it was offered).
  * - The Star Atlas (C5): every constellation drawn so far, with its line and "Draw again". Save key: atlas (codes).
+ *   "Read" opens its page in the old star book (StarBook.kt), for the constellations that have one.
  *   Older saves get theirs from what they did (circles, quests, the story, the chest).
  */
 object StarBonus {
@@ -154,6 +158,7 @@ fun AtlasPanel(save: Save, onDraw: (Sky) -> Unit, onClose: () -> Unit) {
     val codes = remember { StarBonus.atlas(ctx, save) }
     val total = remember { StarBonus.total(ctx) }
     val book = remember { Skies.book(ctx) }
+    var reading by remember { mutableStateOf<StarBook.Page?>(null) }   // its page in the old star book, for those that have one
     Modal(onClose, width = 640.dp, height = 340.dp) {
         Title("Star Atlas")
         Body("Constellations drawn: **${codes.size}/$total**. Every circle, quest and story sky adds one.", size = 16)
@@ -166,10 +171,13 @@ fun AtlasPanel(save: Save, onDraw: (Sky) -> Unit, onClose: () -> Unit) {
                     Text(c.title, color = Parch.Title, fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontSize = tsp(18))
                     Text(rich(c.about), fontSize = tsp(14), lineHeight = tsp(18))
                 }
+                val page = remember(code) { StarBook.page(ctx, code) }
+                if (page != null) { ScrollButton("Read", main = false) { reading = page }; Spacer(Modifier.width(6.dp)) }
                 ScrollButton("Draw again", main = false) { StarBonus.again(ctx, save, code)?.let(onDraw) }
             }
         }
     }
+    reading?.let { StarBookPage(it) { reading = null } }
 }
 
 /** The Observatory's button while tonight's sky waits (C3): a small round star that pulses, with its name under it. */
