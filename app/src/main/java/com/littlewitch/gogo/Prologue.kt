@@ -626,7 +626,7 @@ private fun ProloguePlay(foreground: Boolean, story: Story, from: Int, onDone: (
         if (!text.contains("{name}", ignoreCase = true)) return text
         val n = Save(ctx).playerName.trim()
         if (text.contains("{NAME}")) return if (n.isEmpty()) text.replace("{NAME}!\n", "") else text.replace("{NAME}", n.uppercase())
-        return if (n.isEmpty()) text.replace(", {name}", "").replace("{name}", "") else text.replace("{name}", n)
+        return if (n.isEmpty()) text.replace(", {name}", "").replace("{name}? ", "").replace("{name}", "") else text.replace("{name}", n)
     }
     fun loadFace(name: String?) {
         if (name == null || faces.containsKey(name)) return
