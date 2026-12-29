@@ -596,7 +596,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
     val allMask = (1 shl spots.size) - 1
     val foundMask = save.found(place.id)
     // ---- Cleaning by hand (Clean.kt, 2026-12-24): a place's cover is wiped away and the red crystal on its circle
-    // pulled out before the circle can wake. Not the Atelier (the tutorial's circle cleans it).
+    // taken out before the circle can wake. Not the Atelier (the tutorial's circle cleans it).
     val cleaning = sceneDef != null && save.tutorial >= Tutorial.DONE && Clean.needed(save, place.id)
     val wipe = remember(place.id) {
         (if (Clean.beam(place)) Clean.Wipe(place, BeamTune.WIPE_SOLID, BeamTune.WIPE_COUNTS) else Clean.Wipe(place))
@@ -606,7 +606,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
     /** The cover is off and the crystal came loose: the first of the circle's three steps on the town's bar (Connection.kt). */
     fun ashStep() { if (!Clean.ashDone(save, place.id)) { Clean.setAshDone(save, place.id); changed() } }
     val cover = remember(place.id) { Clean.coverOf(place) }
-    var pullT by remember(place.id) { mutableFloatStateOf(-1f) }   // when the crystal was tapped (seconds), -1 = not yet
+    var pullT by remember(place.id) { mutableFloatStateOf(-1f) }   // when the crystal came out (seconds), -1 = not yet
     var wipeT by remember(place.id) { mutableFloatStateOf(0f) }    // the last wipe (seconds)
     var cleanFrac by remember(place.id) { mutableFloatStateOf(0f) }
     var cleanMark by remember(place.id) { mutableIntStateOf(0) }    // quarters reached, for the little chimes
@@ -614,6 +614,10 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
     // Kamon's places clean with Gogo's beam (GogoBeam.kt, 2026-12-25): the finger aims, she walks there and her light cleans.
     val beamPlace = sceneDef != null && Clean.beam(place)
     val beam = remember(place.id) { GogoBeam(place) }
+    // Every crystal comes out by drawing circles around it (CrystalTurn.kt): this place's, and the stone sound under the finger.
+    val crystalTurn = if (beamPlace) beam.turn else remember(place.id) { CrystalTurn() }
+    val turnSound = remember(place.id) { TurnSound(ctx) }
+    DisposableEffect(place.id) { onDispose { turnSound.stop() } }
     val soundK = remember(resumes) { Prologue.sound(ctx) }
     DisposableEffect(place.id) { onDispose { BeamSound.stop() } }
     LaunchedEffect(resumed) { if (!resumed) BeamSound.set(ctx, 0f) }
@@ -873,8 +877,8 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             SmallWork.Ev.LUMP -> { Sfx.play(R.raw.kds_cloth, 0.35f, 0.85f + 0.5f * f); Haptic.tick(hv) }
             // One of its three steps on the town's bar (Connection.kt).
             SmallWork.Ev.CLEARED -> { Clean.setAshDone(save, w.c.id); changed(); Sfx.play(R.raw.sfx_wake, 0.45f); Haptic.success(hv) }
-            SmallWork.Ev.TURN -> { Sfx.play(R.raw.stone_short, 0.6f, 0.85f + 0.35f * f); Haptic.tap(hv) }
-            SmallWork.Ev.SNAP -> { Sfx.play(R.raw.kds_crackle, 0.5f, 0.9f + 0.35f * f); Haptic.buzz(ctx, 35) }
+            SmallWork.Ev.CLICK -> Haptic.tick(ctx, 9L, 0.6f)
+            SmallWork.Ev.ROOT -> { Sfx.play(R.raw.stone_short, 0.6f, 0.85f + 0.35f * f); Sfx.play(R.raw.kds_crackle, 0.4f, 0.9f + 0.35f * f); Haptic.buzz(ctx, 35) }
             // The little ones ring higher and higher.
             SmallWork.Ev.BREAK -> { Sfx.play(R.raw.pro_sfx_glow_tap, 0.6f, 0.9f + 0.9f * f); Haptic.tap(hv) }
             SmallWork.Ev.WRONG -> { Sfx.play(R.raw.sfx_tap, 0.6f, 0.6f); Haptic.buzz(ctx, 25, 50, 25) }
@@ -962,7 +966,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         }
     }
 
-    /** Gogo's beam pulled the crystal out into the gold circle (GogoBeam.kt): it breaks into light after the hit stop, she
+    /** Under Gogo's beam the last root snapped (GogoBeam.kt): the crystal breaks into light after the hit stop, she
      *  cheers, the finds come, and she walks back to the middle of the circle. */
     fun popCrystal() {
         if (pullT >= 0f) return
@@ -1054,8 +1058,6 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         val ix = layout.ix(o.x); val iy = layout.iy(o.y)
         // A quest light: its story, then its constellation.
         if (questLights) questsHere.forEachIndexed { i, q -> if (Quests.onLight(layout, i, o)) { startQuest(q); return } }
-        // Cleaning: once loose, a tap on the red crystal pulls it out.
-        if (cleaning && !beamPlace && wipe.loose && Clean.onCrystal(layout, o)) { pullCrystal(); return }
         // Gogo's study desk: a timed Study (the commitment mode).
         // Only once Study is taught (Tea Garden): a desk crafted in Kamon opened Study before its lesson (review 2026-12-25).
         if (!decorate && study.state == Study.State.NONE && save.studyOpen) place.slots.firstOrNull { save.placed(it.id) == "study_desk" }?.let { s ->
@@ -1127,7 +1129,14 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         val tapNow by rememberUpdatedState<(Offset) -> Unit>({ o -> tapScene(layoutNow, o) })
         val cleanNow by rememberUpdatedState(cleaning && pullT < 0f && !beamPlace)
         val beamNow by rememberUpdatedState(cleaning && beamPlace && pullT < 0f)
-        /** One frame of Gogo's beam: the light, her walk, the crystal pull, the bowl; then her animation and the view. */
+        /** Once the crystal is loose, the view brings it in if it is near a side (finger up only: the camera holds still under it). */
+        fun showCrystal(l: SceneLayout, dt: Float) {
+            if (!cleaning || !wipe.loose || pullT >= 0f) return
+            val cx = l.pt(Clean.crystal(place)).x
+            if (cx < l.screen.width * 0.2f || cx > l.screen.width * 0.8f)
+                panX = (panX + (cx - l.screen.width / 2f) / l.scale * min(1f, dt * 2.5f)).coerceIn(0f, l.maxPan)
+        }
+        /** One frame of Gogo's beam: the light, her walk, the crystal's turning, the bowl; then her animation and the view. */
         val beamStep by rememberUpdatedState<(Float) -> Unit>({ dt ->
             val l = layoutNow
             beam.step(dt, l, wipe, cleaning && pullT < 0f, cleanFrac, ctx, soundK) { e ->
@@ -1139,29 +1148,18 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                         if (!wipe.loose && f >= BeamTune.LOOSE_AT) { wipe.loose = true; ashStep(); Sfx.play(R.raw.sfx_wake, 0.45f); Haptic.success(hv) }
                         checkFinds()
                     }
-                    GogoBeam.Ev.ROOT -> {}
                     GogoBeam.Ev.POP -> popCrystal()
-                    GogoBeam.Ev.BROKE -> {
-                        heldAnim = null; play(Anim.TRIP)
-                        val line = "Too hard! It broke."
-                        bubble = line
-                        scope.launch { delay(2_000L); if (bubble == line) bubble = null }
-                    }
                 }
             }
+            turnSound.step(dt, beam.turn)
             if (beam.panBy != 0f) panX = (panX + beam.panBy).coerceIn(0f, l.maxPan)
-            // Once the crystal is loose, the view brings it in if it is near a side (finger up only: the camera holds still under it).
-            if (cleaning && wipe.loose && pullT < 0f && !beam.fingerDown) {
-                val cx = l.pt(beam.crystal()).x
-                if (cx < l.screen.width * 0.2f || cx > l.screen.width * 0.8f)
-                    panX = (panX + (cx - l.screen.width / 2f) / l.scale * min(1f, dt * 2.5f)).coerceIn(0f, l.maxPan)
-            }
+            if (!beam.fingerDown) showCrystal(l, dt)
             heldAnim = when {
                 teleporting || casting || restoring -> null
                 beam.walk < 0 -> Anim.WALK_LEFT
                 beam.walk > 0 -> Anim.WALK_RIGHT
-                beam.sput > 0f || beam.popped -> null
-                beam.power > 0.05f || beam.pulling -> Anim.CAST_SPELL
+                beam.popped -> null
+                beam.power > 0.05f || beam.turn.held -> Anim.CAST_SPELL
                 else -> null
             }
         })
@@ -1174,6 +1172,40 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                     beamStep(dt)
                 }
             } finally { heldAnim = null; BeamSound.set(ctx, 0f) }
+        }
+        // The other places, and the small circles: Gogo's magic turns the crystal while the finger draws circles around it.
+        var townFinger by remember(place.id) { mutableStateOf(false) }
+        val turnNow by rememberUpdatedState(cleaning && !beamPlace && wipe.loose && pullT < 0f && smallOn == null)
+        val turnStep by rememberUpdatedState<(Float) -> Unit>({ dt ->
+            val w = smallOn
+            if (w != null) w.frame(dt, t) { e, f -> smallEvent(w, e, f) }
+            else crystalTurn.step(dt, turnNow) { e ->
+                when (e) {
+                    CrystalTurn.Ev.GRAB -> Haptic.tap(hv)
+                    CrystalTurn.Ev.CLICK -> Haptic.tick(ctx, 9L, 0.6f)
+                    CrystalTurn.Ev.ROOT -> {
+                        Sfx.play(R.raw.kds_ice, BeamTune.ICE, 0.95f + 0.1f * crystalTurn.progress)
+                        Sfx.play(R.raw.stone_short, 0.6f, 0.85f + 0.35f * crystalTurn.progress); Haptic.buzz(ctx, 22)
+                    }
+                    CrystalTurn.Ev.OUT -> pullCrystal()
+                }
+            }
+            val turning = w?.turn ?: crystalTurn
+            turnSound.step(dt, turning)
+            if (turnNow && !townFinger) showCrystal(layoutNow, dt)
+            // She casts while it turns; walking and the scene's own animations go first.
+            if (turning.held && (w == null || smallWalk.value >= 1f)) { if (heldAnim == null) heldAnim = Anim.CAST_SPELL }
+            else if (heldAnim == Anim.CAST_SPELL) heldAnim = null
+        })
+        if (!beamPlace && sceneDef != null) LaunchedEffect(place.id) {
+            try {
+                var last = 0L
+                while (true) withFrameNanos { now ->
+                    val dt = if (last == 0L) 0f else ((now - last) / 1e9f).coerceIn(0f, 0.05f)
+                    last = now
+                    turnStep(dt)
+                }
+            } finally { if (heldAnim == Anim.CAST_SPELL) heldAnim = null }
         }
         /** A wipe under the finger; near a side of the screen the view slides along, so all of a wide place can be cleaned. */
         fun wipeAt(o: Offset) {
@@ -1233,14 +1265,15 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                     down.consume()
                     if (smallOn == null) openSmall(w)
                     val ev = { e: SmallWork.Ev, f: Float -> smallEvent(w, e, f) }
-                    w.down(at(down.position), t, ev)
+                    val path = w.path(layoutNow, SMALL_ZOOM)
+                    w.down(at(down.position), path, t, ev)
                     try {
                         while (true) {
                             val e = awaitPointerEvent(PointerEventPass.Initial)
                             val c = e.changes.firstOrNull { it.id == down.id }
                             e.changes.forEach { it.consume() }
                             if (c == null || !c.pressed) break
-                            touchPoints(c).forEach { w.move(at(it), t, ev) }
+                            touchPoints(c).forEach { w.move(at(it), path, t, ev) }
                         }
                     } finally { w.up() }
                 }
@@ -1251,7 +1284,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                     val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                     if (!beamNow) return@awaitEachGesture
                     down.consume()
-                    beam.down(down.position, layoutNow, wipe.loose)
+                    beam.down(down.position, layoutNow)
                     try {
                         while (true) {
                             val e = awaitPointerEvent(PointerEventPass.Initial)
@@ -1264,9 +1297,35 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                     } finally { beam.up(layoutNow) }
                 }
             }
+            // The other places: once the cover is off, a finger on or around the red crystal draws circles around it (it takes the
+            // touch); anywhere else it goes on wiping.
             .pointerInput(place.id, screen) {
-                detectDragGestures(onDragStart = { o -> if (cleanNow) wipeAt(o) }, onDragEnd = { wipe.lift() }, onDragCancel = { wipe.lift() }) { ch, amount ->
-                    if (cleanNow) wipeAt(ch.position)
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                    fun at(o: Offset) = layoutNow.let { l -> Pt(l.ix(o.x), l.iy(o.y)) }
+                    if (!turnNow || !crystalTurn.near(at(down.position), Clean.path(layoutNow))) return@awaitEachGesture
+                    down.consume(); townFinger = true
+                    crystalTurn.down(at(down.position), Clean.path(layoutNow))
+                    try {
+                        while (true) {
+                            val e = awaitPointerEvent(PointerEventPass.Initial)
+                            val c = e.changes.firstOrNull { it.id == down.id }
+                            e.changes.forEach { it.consume() }
+                            if (c == null || !c.pressed) break
+                            touchPoints(c).forEach { crystalTurn.move(at(it), Clean.path(layoutNow)) }
+                        }
+                    } finally { crystalTurn.up(); townFinger = false }
+                }
+            }
+            .pointerInput(place.id, screen) {
+                var wiping = false
+                fun end() { wipe.lift(); crystalTurn.up(); if (wiping) townFinger = false; wiping = false }
+                detectDragGestures(onDragStart = { o -> wiping = cleanNow; if (wiping) { townFinger = true; wipeAt(o) } }, onDragEnd = { end() }, onDragCancel = { end() }) { ch, amount ->
+                    if (wiping) { if (cleanNow) {
+                        // The finger that wiped the last of the cover off can go straight on around the crystal.
+                        if (turnNow) crystalTurn.move(layoutNow.let { l -> Pt(l.ix(ch.position.x), l.iy(ch.position.y)) }, Clean.path(layoutNow))
+                        if (crystalTurn.held) wipe.lift() else wipeAt(ch.position)
+                    } }
                     else panX = (panX - amount.x / layoutNow.scale).coerceIn(0f, layoutNow.maxPan)
                 }
             }
@@ -1352,10 +1411,12 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
             })
             // Cleaning: the red crystal on the circle, and the moving pointer that shows the gesture.
             if (cleaning || (pullT >= 0f && t - pullT < 1.2f)) with(Clean) {
-                if (beamPlace) drawCrystalRoots(layout, beam, t)
-                drawCrystal(layout, wipe.loose, if (pullT >= 0f) ((t - pullT) / 1.0f).coerceIn(0f, 1f) else 0f, t,
-                    tug = if (beamPlace && beam.pulling) Offset(beam.tugX * layout.scale, beam.tugY * layout.scale) else Offset.Zero,
-                    ring = !(beamPlace && (beam.pulling || pullT >= 0f)), wob = if (beamPlace) beam.wob else 0f)
+                drawCrystalRoots(layout, crystalTurn.roots, t)
+                drawCrystal(layout, wipe.loose, if (pullT >= 0f) ((t - pullT) / 1.0f).coerceIn(0f, 1f) else 0f, t, crystalTurn)
+                if (!beamPlace && wipe.loose && pullT < 0f) {
+                    drawTurnPath(layout, Clean.path(layout), crystalTurn, t)
+                    drawTurnThreads(layout, layout.pt(Clean.crystal(place)) + crystalTurn.lean(place.height * 0.045f) * layout.scale, beamHand(gogoLayout, sh?.first ?: anim), crystalTurn, t)
+                }
                 if (cleaning && !wipe.loose && pullT < 0f && ((Clean.firstTime(save) && wipe.empty) || t - wipeT > 7f))
                     drawGuide(layout, t, findsHere.firstOrNull { it !== foundQ }?.let { Quests.spot(place, it.find!!) })
             }
@@ -1365,16 +1426,15 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                 val fq = foundQ; val fi = foundImg
                 if (fq != null && fi != null && foundAt >= 0f) drawFoundFind(layout, fq.find!!, fi, t - foundAt, foundGone, beamHand(gogoLayout, sh?.first ?: anim))
             }
-            // Gogo's beam over everything in the scene, from her hands; the pull lesson's pointer; the white flash of the pop.
+            // Gogo's beam over everything in the scene, from her hands; the path around the crystal; the white flash of the pop.
             if (beamPlace) {
                 drawBeamLayer(layout, beam, beamHand(gogoLayout, sh?.first ?: anim), cover, wipe, t)
-                if (cleaning && wipe.loose && pullT < 0f && !beam.popped) drawPullGuide(layout, beam, t)
                 if (beam.flash > 0.01f) drawRect(Color(1f, 0.85f, 0.8f).copy(alpha = beam.flash.coerceAtMost(1f)))
             }
             // The small circles, once nothing covers the place any more (before that they lie under the cover, see underDust).
             if (smalls.isNotEmpty() && !cleaning && dustA <= 0.001f) {
                 val dark = when (tod) { TimeOfDay.DAY -> 0f; TimeOfDay.TWILIGHT -> 0.45f; TimeOfDay.NIGHT -> 0.85f }
-                smalls.forEach { w -> drawSmallCircle(layout, w, t, dark, inviting = smallNow && smallOn == null && smallZoom.value < 0.05f && w.step != SmallWork.Step.DONE && !placing, active = smallOn === w && !puzzleOn) }
+                smalls.forEach { w -> drawSmallCircle(layout, w, t, dark, inviting = smallNow && smallOn == null && smallZoom.value < 0.05f && w.step != SmallWork.Step.DONE && !placing, active = smallOn === w && !puzzleOn, zoom = SMALL_ZOOM, hand = beamHand(gogoLayout, sh?.first ?: anim)) }
             }
             // The quest lights, floating beside the circle.
             if (questLights) with(Quests) { questsHere.forEachIndexed { i, q -> drawLight(layout, q, i, t, fresh(save, q)) } }
@@ -1538,11 +1598,11 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         // The top-centre band stacks: plaque, then the magic circle chip (or the name card), measured, so none overlaps.
         val belowPlaque = guideSpots["plaque"]?.takeIf { tut > Tutorial.STUDY }?.let { with(LocalDensity.current) { it.bottom.toDp() } + 4.dp } ?: 58.dp
         val chipOn = free && !searching && !puzzleOn && !decorate && tut >= Tutorial.DONE && !cardOn && !casting && !revealing && (circleWaits || placing)
-        // While the finger aims Gogo's beam, the card steps back so the light under it shows (the pull lesson stays clear).
-        val cardA by animateFloatAsState(if (beamPlace && beam.busy && beam.teach.isEmpty()) 0.3f else 1f, tween(250), label = "cleanCardA")
+        // While the finger aims Gogo's beam, the card steps back so the light under it shows (the words about the crystal stay clear).
+        val cardA by animateFloatAsState(if (beamPlace && beam.busy && !wipe.loose) 0.3f else 1f, tween(250), label = "cleanCardA")
         if (cleaning && pullT < 0f && free && !puzzleOn && !decorate && !cardOn && !casting && !revealing)
             CleanCard(cover, cleanFrac, wipe.loose, Modifier.align(Alignment.TopCenter).safe().padding(start = 250.dp, end = 50.dp, top = belowPlaque)
-                .graphicsLayer { alpha = cardA }, word = Clean.word(place, cover), beam = beamPlace, teach = beam.teach,
+                .graphicsLayer { alpha = cardA }, word = Clean.word(place, cover), beam = beamPlace, turn = crystalTurn.say,
                 looseAt = if (beamPlace) BeamTune.LOOSE_AT else Clean.LOOSE_AT,
                 find = (foundQ ?: findsHere.firstOrNull())?.find?.what, found = foundQ != null)
         if (chipOn) {
@@ -1716,7 +1776,7 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
                     if (stayTo != null && stayTo.id != place.id && !gSeen("stay") && !decorate && !menuOpen) pad(guideSpots["plaque"]) else null, Alignment.TopStart),
                 // The bar to the next towns (Connection.kt), once the first free moment comes after the tutorial.
                 GL("bar", listOf("This **bar** shows how close we are to the next towns!",
-                    "It fills when we **clean** a place, pull out its **red crystal** and fix its **magic circle**.",
+                    "It fills when we **clean** a place, take out its **red crystal** and fix its **magic circle**.",
                     "Once it's full, I can follow the **Ley Line** out of town!"),
                     if (!gSeen("bar") && !decorate && !menuOpen && townHere != null && !Connection.linked(save, townHere) && !Connection.ready(save, townHere)) pad(guideSpots["bar"]) else null, Alignment.CenterStart),
                 // A small town's small circles, once its big one works (SmallCircle.kt).

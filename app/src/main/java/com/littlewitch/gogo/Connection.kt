@@ -52,7 +52,7 @@ import kotlin.math.roundToInt
 /**
  * A town's connection to the next towns (Raphael, 2026-12-26; it replaces the Ley Line that grew with walks and Study).
  *
- * Every magic circle of a town gives three steps: its place is cleaned, its red crystal is pulled out, the circle is
+ * Every magic circle of a town gives three steps: its place is cleaned, its red crystal is taken out, the circle is
  * fixed. The bar fills with these steps only; walks, Study and quests give finds and XP. Once it is full, one last
  * constellation lights up every road out of the town, and the player picks where to go first.
  *
