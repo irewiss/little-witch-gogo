@@ -430,6 +430,8 @@ private fun buzzHeart(ctx: Context, amp: Int, low: Int = 0, rest: Long = 0) {
 
 /** ms per letter of a locked line ([PStep.Say.lock]): the text speed chosen in the settings doesn't change it. */
 private const val LOCKED_PACE = 60L
+/** ms between the two lines of a shout. */
+private const val SHOUT_BEAT = 450L
 
 private fun stopBuzz(ctx: Context) { runCatching { vibrator(ctx).cancel() } }
 
@@ -496,7 +498,7 @@ internal fun parseItalics(s: String): Pair<String, List<Span>> {
 /** A line for the Log with its styling kept: "\u0002" says it is marked up, "\u0001" italic all through (narration, thoughts),
  *  "\u0003" a thought's lavender, "\u0004" the signs of her trance. [DialogueLog] draws it with the same [typed] the dialogue box uses, so the two always match. */
 internal fun logMarkup(s: PStep.Say, raw: String): String =
-    "\u0002" + (if (s.who == null || s.thought) "\u0001" else "") + (if (s.thought) "\u0003" else "") + (if (s.rune) "\u0004" else "") + raw
+    "\u0002" + (if (s.who == null || s.thought) "\u0001" else "") + (if (s.thought) "\u0003" else "") + (if (s.rune) "\u0004" else "") + raw.replace('\n', ' ')
 
 internal fun typed(plain: String, spans: List<Span>, shown: Int, glow: Boolean = false): AnnotatedString = buildAnnotatedString {
     append(plain)
@@ -618,11 +620,13 @@ private fun ProloguePlay(foreground: Boolean, story: Story, from: Int, onDone: (
     var card by remember { mutableStateOf<String?>(null) }
     val cardA = remember { Animatable(0f) }
 
-    /** {name} = the name the player typed; with no name, ", {name}" simply drops out ("Welcome to Nohan!"). */
+    /** {name} = the name the player typed; with no name, ", {name}" simply drops out ("Welcome to Nohan!"). {NAME} = the same in capitals,
+     *  for a shout; with no name, its whole line drops out. */
     fun withName(text: String): String {
-        if (!text.contains("{name}")) return text
+        if (!text.contains("{name}", ignoreCase = true)) return text
         val n = Save(ctx).playerName.trim()
-        return if (n.isEmpty()) text.replace(", {name}", "").replace("{name}", "") else text.replace("{name}", n)
+        if (text.contains("{NAME}")) return if (n.isEmpty()) text.replace("{NAME}!\n", "") else text.replace("{NAME}", n.uppercase())
+        return if (n.isEmpty()) text.replace(", {name}", "").replace("{name}? ", "").replace("{name}", "") else text.replace("{name}", n)
     }
     fun loadFace(name: String?) {
         if (name == null || faces.containsKey(name)) return
@@ -1222,11 +1226,12 @@ private fun ProloguePlay(foreground: Boolean, story: Story, from: Int, onDone: (
     val textBox = stop is PStep.Say
     val curSay = stop as? PStep.Say
     val sayParsed = remember(curSay) { curSay?.let { parseItalics(withName(it.text)) } }
-    var shown by remember(curSay) { mutableIntStateOf(if (curSay?.loud == true) sayParsed!!.first.length else 0) }  // a shout is there at once
+    // A shout is there at once. With two lines, the second one comes a very short beat after the first.
+    var shown by remember(curSay) { mutableIntStateOf(if (curSay?.loud == true) sayParsed!!.first.let { t -> t.indexOf('\n').takeIf { it > 0 } ?: t.length } else 0) }
     val full = sayParsed == null || shown >= sayParsed.first.length
     LaunchedEffect(curSay) {
         val p = sayParsed ?: return@LaunchedEffect
-        if (curSay?.loud == true) return@LaunchedEffect
+        if (curSay?.loud == true) { if (shown < p.first.length) { delay(SHOUT_BEAT); shown = p.first.length }; return@LaunchedEffect }
         val ms = if (curSay?.lock != null) LOCKED_PACE else when (speed) { 0 -> 48L; 2 -> 12L; else -> 28L } * (if (curSay?.quiet == true) 3 else if (curSay?.rune == true) 2 else 1)
         // Raphael's pencil scratch while the text writes itself: higher and quicker for Gogo, lower for the others.
         val blip = when (curSay?.who) { null -> R.raw.pro_blip_narr; "Gogo" -> R.raw.pro_blip_gogo; else -> R.raw.pro_blip_other }

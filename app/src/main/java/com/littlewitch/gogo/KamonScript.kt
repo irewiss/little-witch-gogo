@@ -6,7 +6,7 @@ package com.littlewitch.gogo
  *
  * THE WRITING (third version, 2026-12-23). Every line comes from what Gogo wants at that moment, never from something the
  * player should learn. What she wants, all the way through: to be a good host. "Wait... I'll show you around!" is the first
- * thing she promises in the game, she repeats it when they land in Kamon, and it is the last thing she says before she dies. The next morning a roof tile cuts it short.
+ * thing she promises in the game, she repeats it when they land in Kamon, and it is the last thing she says before she dies.
  * Lines marked RAPHAEL are his. Anything else is a draft he may change.
  *
  * PLAYER RULES (Raphael, 2026-12-23): the narration never says "you"; the player only touches, or picks what to say; what
@@ -76,11 +76,6 @@ object KamonScript {
 
     /** What floats in the light after the fight. */
     private val AIR = setOf(Fx.DUST)
-    /** The big ruined house on the left of kamon_02: Mr Genzo's. */
-    private val GENZO = Cam(0.28f, 0.35f, 1.8f)
-    /** The crater of the goodbye (fight_34), framed exactly like kamon_02 at [GENZO]: her house and the horizon stay where they are while
-     *  the street fades away around them. (The house is at 1167, 167 in the first picture and at 1165, 155 in the second, 5 % smaller.) */
-    private val CRATER = Cam((1165f + (GENZO.x * 1672f - 1167f) / 1.05f) / 1670f, (155f + (GENZO.y * 941f - 167f) / 1.05f) / 941f, GENZO.z * 1.05f)
 
     /** Her parents' room after the fight, with holes in the roof (Raphael, 2026-12-27): kamon_09 at night, kamon_10 in the morning, both with Gogo
      *  on the left, wrapped in the quilt. Her face, asleep, awake, then close; the whole room (the phone is wider than the picture: first with
@@ -174,16 +169,20 @@ object KamonScript {
         PStep.Choice("walk", listOf("Can't we just walk?")),
         // Raphael, 2026-12-28: "This needs a bit more context". Where they would walk, and why she must not fall asleep.
         g("To Kamon? It's half a day from here, and I can barely stay awake.", "gogo_30"),
-        PStep.Choice("nap", listOf("So we stop and you take a nap.")),
-        g("No! If I fall asleep now, I could end up in another memorillusion.", "gogo_33"),
-        // RAPHAEL's, with the line about going down after the question.
-        g("We can't take the risk, we need to find another way out.", "gogo_30"),
+        // Approved by Raphael as a whole ("Yo this is fire", 2026-12-28).
+        PStep.Choice("narcoleptic", listOf("Wait, does this happen a lot? Are you narcoleptic?")),
+        g("No, I'm not! I just... keep falling asleep!", "gogo_32"),
+        PStep.Choice("what_it_means", listOf("That's... what narcoleptic means.")),
+        slow("Oh. It sounded like you were accusing me of something...", "gogo_23"),
+        PStep.Choice("nap", listOf("Okay, so we stop, you take a nap, and I wake you up.")),
+        g("No! If I fall asleep, I might end up in another memorillusion!", "gogo_33"),
+        g("We can't take that risk. We need to find another way.", "gogo_30"),
         g("There's a second circle, in the cave downstairs. We can teleport from there!", "gogo_11"),
-        PStep.Choice("worst", listOf("Didn't you say you were bad at teleportation?", "Is that safe?")),
-        PStep.If("worst", 0, g("I said I was bad at the classes.", "gogo_13")),
-        PStep.If("worst", 1, g("Yes! Nearly always. I've only landed in a pond once. Haha...", "gogo_23")),
-        // RAPHAEL (2026-12-28): names the cave again, because the question in between breaks the link.
-        g("Let's try and make our way down to the cave. If we take it slow, I'll be fine.", "gogo_13"),
+        PStep.Choice("worst", listOf("Is it safe?")),
+        g("YES! I promise. I've never had an accident!", "gogo_11"),
+        g("...Apart from that time I landed in a pond.", "gogo_23"),
+        // Names the cave again, because the question in between breaks the link.
+        g("Anyway, let's make our way down to the cave. If we take it slow, I'll be fine.", "gogo_13"),
         // RAPHAEL.
         g("Stay close to me, okay? And if you see me doze off, even for half a second...", "gogo_30"),
         PStep.Choice("letter_again", listOf(LETTER_AGAIN)),
@@ -232,7 +231,9 @@ object KamonScript {
         PStep.Wait(2600),
         // RAPHAEL.
         g("I like this place... If only it wasn't so... wet."),
-        n("Gogo walks exactly in the middle of the bridge. She doesn't look left, and she doesn't look right."),
+        // From RAPHAEL's lines (2026-12-28).
+        n("She walks down the exact middle of the bridge, staring straight ahead."),
+        n("Her fingers knead the air a little harder with each step."),
         PStep.Choice("water", listOf("Are you afraid of the water?", "You can hold on to me, if you want.")),
         PStep.If("water", 0, g("Afraid? No! I just like it better when it stays over there.")),
         PStep.If("water", 1, g("...Just until we get to the other side. Thank you.")),
@@ -313,29 +314,33 @@ object KamonScript {
         PStep.Stage(null, null),
         PStep.Music(null, fadeMs = 1500),  // the bowls are gone before the dread is heard: another key
         // The crystal figure (Raphael's image). Nobody says what it is yet: that comes at her parents' house (Raphael, build 554).
-        // The line comes after the picture changes, so the doorway it names is on screen; "Look closer" then opens that figure.
-        // First the streets (Raphael, 2026-12-28): only her back and her steps, the figure stays out of the frame on the right. The joke about
-        // the cold is his. The dread and the crackling wait until it is over.
-        PStep.Bg("kamon_06", fadeMs = 1200, ash = true, cam = Cam(0.2f, 0.42f, 1.5f)),
-        PStep.Look(Cam(0.24f, 0.38f, 1.6f), 14000, Move.LINEAR),
+        // The line comes after the picture changes, so the doorway it names is on screen; "Look closer" then opens it. Her
+        // crystal hardly looks human (Raphael, 2026-12-29), so the player can't guess.
+        // First the streets, in RAPHAEL's picture of the tea house (2026-12-29): the sign, then her back and her steps. The joke about the cold
+        // is his. The dread and the crackling wait until it is over. Nobody comments on the red
+        // crystals in the tea house and the temple, and they are silent: only Mrs Ume's crackles. The sign speaks for itself.
+        PStep.Bg("kamon_13", fadeMs = 1200, ash = true, cam = Cam(0.2f, 0.3f, 1.7f)),
+        PStep.Look(Cam(0.3f, 0.32f, 1.5f), 9000, Move.SOFT),
         PStep.Reel(3600, footsteps(300, 5), bars = false),
-        // RAPHAEL's lines (2026-12-28). The player can't read the signs, so the shops are named from their drawings.
-        n("Gogo walks past what looks like a tea house and a fishmonger's, judging by the drawings on the signs."),
-        n("She walks faster here, and doesn't say a word."),
+        // Her steps come quicker.
+        PStep.Reel(2600, listOf(Cue.Look(0, Cam(0.68f, 0.42f, 1.3f), 5000, Move.SOFT),
+            Cue.Loop(100, "steps", R.raw.pro_walk_ash, 0.7f, 300, speed = 1.25f), Cue.Loop(2400, "steps", null, fadeMs = 700)), bars = false),
+        n("Gogo walks faster here, and doesn't say a word."),
         PStep.Choice("cold", listOf("Dammit, I didn't get dressed for winter weather...")),
         g("You can have my cape, I'm never cold!"),
         PStep.Choice("no_cape", listOf("...I'm okay. If you fall asleep and I can't wake you up, you'll freeze out here.")),
         PStep.Music(R.raw.kds_mus_dread, 0.22f, 6000),
         PStep.Loop("tick", R.raw.kds_crackle_loop, 0.3f, 2500),
-        PStep.Look(Cam(0.8f, 0.45f, 1.45f), 6500),
-        n("Something in one of the doorways is crackling softly."),
+        PStep.Bg("kamon_06", fadeMs = 1100, ash = true, cam = Cam(0.3f, 0.42f, 1.4f)),
+        PStep.Look(Cam(0.8f, 0.41f, 1.45f), 6500),
+        n("The crystal in this doorway is crackling softly."),
         PStep.Wait(2500),
-        PStep.Touch("Look closer", 0.7f, 0.42f),
+        PStep.Touch("Look closer", 0.83f, 0.42f),
         // The pitched-up scrape was the "musical buzz" (Raphael 2026-12-24). Now nothing tonal: the dread music fades out, and only the
         // crystal's own crackle grows with the camera, cut dead by her shout.
         PStep.Reel(1500, listOf(
             Cue.Music(0, null, fadeMs = 600),
-            Cue.Look(0, Cam(0.74f, 0.4f, 1.95f), 1400, Move.OUT),
+            Cue.Look(0, Cam(0.82f, 0.38f, 1.9f), 1400, Move.OUT),
             Cue.Loop(0, "grow", R.raw.pro_sfx_crackle_grow, 0.9f, 250),
             Cue.Loop(1480, "grow", null, fadeMs = 30)), bars = false),
         shout("DON'T TOUCH IT!"),
@@ -343,7 +348,7 @@ object KamonScript {
         g("Sorry! I'm sorry. I didn't mean to shout."),
         PStep.Look(Cam(0.72f, 0.42f, 1.5f), 6000),
         PStep.Wait(1800),
-        PStep.Choice("figure", listOf("What is that?", "It looks like somebody.")),
+        PStep.Choice("figure", listOf("Why? What is it?")),
         g("Just... please don't touch it. Come on."),
 
         // ======================================================================== The long walk (tired and warm, 3)
@@ -504,7 +509,7 @@ object KamonScript {
             // RAPHAEL (2026-12-27): she is convinced that they are alive. The night in this house (15) answers her second box.
             PStep.Ask.Q("Can they hear you?", g("I'm sure they can. They just never answer."), then = slow("At least... not while I'm awake."))), leave = "..."),
         // Every player gets this part: they didn't believe her outside Mr Genzo's house, and find out here. The last answer is RAPHAEL's (2026-12-27).
-        PStep.Choice("in_village", listOf("The one in the village... was that a person too?")),
+        PStep.Choice("in_village", listOf("The crystal you didn't want me to touch... was that a person too?")),
         g("Mrs Ume. She used to wave at me every morning."),
         PStep.Choice("all_of_them", listOf("All of them?")),
         g("Everyone."),
@@ -678,7 +683,7 @@ object KamonScript {
             Cue.Hit(400, R.raw.kds_whip, 0.8f, 0.85f), Cue.Hit(240, R.raw.kds_whoosh_hit, 0.45f), Cue.Hit(15, R.raw.kds_elem, 0.45f), Cue.Hit(740, R.raw.kds_blow, 0.95f, 0.9f),
             Cue.Flash(800, BLUE, 0.6f, 600), Cue.Jolt(800, 16f, 800, 300, 230), Cue.Quake(800, 3f, 300),
             Cue.Quake(1700, 0f), Cue.Shot(1800, "fight_07", Cam(0.54f, 0.65f, 2.5f), Cam(0.54f, 0.645f, 2.25f), 480), Cue.Jolt(1800, 6f, 400))),
-        shout("I TOLD YOU TO STAY INSIDE!"),
+        shout("{NAME}!\nI TOLD YOU TO STAY INSIDE!"),
         PStep.Choice("inside", listOf("WHAT INSIDE?! THE ROOF IS GONE!")),
         // The battle drops out. A heartbeat, and the Red Crystal's influence growing louder over the whole shot (Raphael, build 554:
         // this sound in a crescendo, in place of the eye hits).
@@ -1275,12 +1280,16 @@ object KamonScript {
         // again. Lines MINE, OK'd by Raphael.
         PStep.Mark("The next morning"),
         PStep.Reel(900, listOf(
-            Cue.Black(0, 1f), Cue.Dusk(0, 0f), Cue.Look(0, Cam(0.5f, 0.5f), 0),  // the whole picture, for the touch point in the dark
+            Cue.Black(0, 1f), Cue.Dusk(0, 0f),
             Cue.Music(0, R.raw.kds_mus_piano, 0.24f, 3000), Cue.Loop(0, "tick", R.raw.kds_crackle_loop_b, 0.18f, 2500),
             Cue.Loop(0, "wind", R.raw.pro_amb_wind, WIND * 0.12f, 2500)), bars = false),  // a little of it comes in through the holes
         PStep.Card("The next morning"),
+        // RAPHAEL's picture (2026-12-28): she stares at her parents. After her line, nothing moves for a while: is she lost in a memorillusion?
+        PStep.Reel(3000, listOf(
+            Cue.Shot(0, "kamon_12", Cam(0.5f, 0.5f, 1f), Cam(0.43f, 0.5f, 1.12f), 9000, Move.SOFT, fx = setOf(Fx.DUST)), Cue.Black(0, 0f, 1800)), bars = false),
         PStep.Say("Gogo", "Good morning, Mum. Good morning, Dad.", quiet = true),
-        PStep.Touch("Shake Gogo gently", anywhere = true),
+        PStep.Wait(2600),
+        PStep.Touch("Shake Gogo gently", 0.27f, 0.62f),
         // His picture of the morning carries all her lines: no portrait here.
         PStep.Reel(1500, listOf(
             Cue.Hit(0, R.raw.kds_cloth, 0.45f, 1.15f), Cue.Jolt(0, 0f, 1, 40, 120), Cue.Jolt(220, 0f, 1, 40, 120), Cue.Hit(420, R.raw.kds_cloth, 0.5f, 0.9f),
@@ -1299,34 +1308,77 @@ object KamonScript {
         PStep.Wait(900),
 
         // ======================================================================== 17. The goodbye (the saddest, 2)
-        // The neighbours are gone for good (Raphael, 2026-12-27): the first people Gogo can't save. She calls Mr Genzo out of habit, as on the first
-        // day, and for a second the old street is there. It fades away while she shouts, and only his crater is left. Nobody explains it. Then she
-        // says goodbye the way she says hello. MINE, OK'd by Raphael; the crater is his picture, used as it is.
+        // RAPHAEL's scene (2026-12-29), checked line by line, final. The neighbours are gone for good: Mr Genzo is the first one she
+        // fails to save, and she understands that the people in the crystal aren't safe there. Nobody compares them to the hares.
         PStep.Mark("The goodbye"),
-        // The door slides open: it hits its frame 1.5 s after the sound starts, and there is the daylight.
-        PStep.Reel(2250, listOf(
-            Cue.Black(0, 1f, 500), Cue.Music(0, null, fadeMs = 700), Cue.Loop(0, "tick", null, fadeMs = 500), Cue.Hit(700, R.raw.pro_sfx_slide, 0.7f)), bars = false),
+        PStep.Reel(3600, listOf(
+            Cue.Black(0, 1f, 700), Cue.Music(0, null, fadeMs = 900), Cue.Loop(0, "tick", null, fadeMs = 700)) + footsteps(800, 3), bars = false),
         PStep.Stage(null, null),
-        PStep.Bg("kamon_02", fadeMs = 0, ash = true, cam = GENZO, fx = setOf(Fx.HORIZON)),
-        // Locked: a tap must not cut the fade short. The street comes with the shout, and goes with it.
-        PStep.Say("Gogo", "GOOD MORNING, MR GENZO!", loud = true, lock = 3300, cues = listOf<Cue>(
-            Cue.Black(0, 0f, 120), Cue.Loop(0, "wind", R.raw.pro_amb_wind, WIND * 0.3f, 300),
-            Cue.Shot(900, "fight_34", CRATER, CRATER, 10, fadeMs = 2600), Cue.Loop(900, "wind", R.raw.pro_amb_wind, WIND * 0.9f, 2600))),
-        // More than a second of empty crater, without a word. Then the camera opens, and she is tiny, in front of her house. No portrait here.
-        PStep.Reel(6000, listOf(Cue.Look(1300, Cam(0.6f, 0.57f, 1f), 4600, Move.SOFT)), bars = false),
-        PStep.Say("Gogo", "Oh... I forgot.", quiet = true, beats = true),
-        PStep.Choice("look_for", listOf("We could look for them.")),
-        // Three seconds, only the wind. On the first day his crystal answered her.
-        PStep.Reel(3000, listOf(Cue.Look(0, Cam(0.64f, 0.56f, 1.06f), 20000, Move.LINEAR)), bars = false),
-        PStep.Say("Gogo", "No. I'd hear them.", quiet = true),
-        PStep.Say("Gogo", "Goodbye, Mr Genzo...", quiet = true, beats = true),
-        PStep.Choice("louder", listOf("You were a lot louder yesterday.")),
-        PStep.Reel(500, listOf(Cue.Look(0, Cam(0.5f, 0.57f, 1f), 500, Move.OUT)), bars = false),
-        shout("GOODBYE, MR GENZO! GOODBYE, EVERYBODY!"),
-        // Her voice dies away over the crater. Nothing answers, only the wind (no frog: "I don't think frogs like ash", Raphael). They leave.
-        PStep.Reel(7600, listOf(
-            Cue.Look(0, Cam(0.6f, 0.57f, 1.04f), 9000, Move.SOFT), Cue.Black(4000, 1f, 1500), Cue.Loop(4000, "wind", R.raw.pro_amb_wind, WIND * 0.5f, 2000))
-            + footsteps(5300, 3), bars = false),
+        n("Gogo opens the door slowly."),
+        // The door hits its frame 1.5 s after its sound starts, and there is the daylight: the whole crater, and her, tiny, in front of her house.
+        PStep.Reel(6800, listOf(
+            Cue.Hit(0, R.raw.pro_sfx_slide, 0.7f), Cue.Loop(1500, "wind", R.raw.pro_amb_wind, WIND * 0.9f, 300),
+            Cue.Shot(1500, "fight_34", Cam(0.5f, 0.57f, 1f), Cam(0.6f, 0.57f, 1.08f), 9000, Move.SOFT), Cue.Black(1500, 0f, 300)), bars = false),
+        PStep.Say("Gogo", "Mr Genzo's house was right there.", quiet = true),
+        // The game's title track, very softly (Raphael: 25 %).
+        PStep.Music(R.raw.music_witch_lullaby, 0.25f, 3500),
+        PStep.Wait(3000),
+        // RAPHAEL's two pictures of her memory, used as they are. The fields are the road they crossed in ashes the day before (kamon_07), so it
+        // opens with the same camera: Kamon, tiny at the end of the road, then everything. Nobody points it out.
+        PStep.Loop("wind", R.raw.pro_amb_wind, WIND * 0.2f, 1800),
+        PStep.Bg("kamon_14", fadeMs = 1800, cam = Cam(0.18f, 0.2f, 2.6f)),
+        PStep.Look(Cam(0.5f, 0.48f, 1f), 7000),
+        PStep.Wait(5400),
+        g("When the whole village was getting ready to harvest the rice, he would always send us kids into the fields first."),
+        PStep.Bg("kamon_15", fadeMs = 1200, cam = Cam(0.5f, 0.5f, 1.05f)),
+        PStep.Look(Cam(0.5f, 0.56f, 1.4f), 16000),
+        g("In case there were still baby hares hiding in there."),
+        PStep.Choice("hares", listOf("He sent you running after hares?")),
+        g("No, the babies don't even run. When they're scared, they just lie there and wait for their mum."),
+        PStep.Wait(1800),
+        // The far side of the field, at the end of the picture.
+        PStep.Bg("kamon_14", fadeMs = 1200, cam = Cam(0.6f, 0.45f, 1.15f)),
+        PStep.Look(Cam(0.68f, 0.42f, 1.6f), 9000),
+        g("One year I was tired and hungry, so I didn't check the far side of the field."),
+        PStep.Bg("kamon_15", fadeMs = 900, cam = Cam(0.5f, 0.56f, 1.4f)),
+        PStep.Look(Cam(0.53f, 0.52f, 1.7f), 9000),
+        g("There was a whole litter still in there when the mages cut the rice."),
+        // A straight cut to the grey, and only the wind for a moment.
+        PStep.Music(R.raw.music_witch_lullaby, 0.1f, 200),
+        PStep.Loop("wind", R.raw.pro_amb_wind, WIND * 0.9f, 60),
+        PStep.Bg("fight_34", fadeMs = 0, cam = Cam(0.62f, 0.56f, 1.12f)),
+        PStep.Wait(2200),
+        PStep.Choice("just_a_kid", listOf("You were just a kid.")),
+        PStep.Music(R.raw.music_witch_lullaby, 0.25f, 2500),
+        PStep.Look(Cam(0.68f, 0.54f, 1.25f), 24000, Move.LINEAR),
+        g("Mr Genzo knew, but he never said a word about it."),
+        g("The next year, he gave me the far side again."),
+        g("He said, \"You start by taking care of small things.\""),
+        // The night before, the player heard her parents: "Please... take care of her."
+        g("\"And one day, maybe you'll take care of your dad. Or even me, when we're too old!\""),
+        g("I searched through that whole field twice."),
+        // The longest silence. The music is gone.
+        PStep.Music(null, fadeMs = 3000),
+        PStep.Look(Cam(0.5f, 0.57f, 1f), 6500, Move.SOFT),
+        PStep.Wait(6000),
+        slow("After the crystal took everyone, I thought nothing worse could happen."),
+        slow("I told myself they were just lost in a dream, and at least they weren't suffering."),
+        PStep.Say("Gogo", "And now this...", quiet = true),
+        // The camera goes along the crater, and comes back to her.
+        PStep.Reel(9500, listOf(Cue.Look(0, Cam(0.27f, 0.6f, 1.5f), 5200, Move.SOFT), Cue.Look(5600, Cam(0.6f, 0.56f, 1.1f), 3800, Move.SOFT)), bars = false),
+        slow("We have to find a way to wake them up. All of them. Before this happens again."),
+        PStep.Choice("notes", listOf("Maybe we can find some answers in Amasu's notes.")),
+        g("Let's take them back to the Atelier and read every single page."),
+        PStep.Wait(2600),
+        slow("{name}? ...What if Kamon's gone too?"),
+        PStep.Choice("find_out", listOf("Let's go find out.")),
+        // They hurry away in the dark. Her steps stop, for him, and then she runs.
+        PStep.Reel(4600, listOf(
+            Cue.Black(0, 1f, 900), Cue.Loop(0, "wind", R.raw.pro_amb_wind, WIND * 0.5f, 1500),
+            Cue.Loop(900, "steps", R.raw.pro_walk_ash, 0.7f, 200, speed = 1.25f), Cue.Loop(3000, "steps", null, fadeMs = 250)), bars = false),
+        PStep.Say("Gogo", "Goodbye, Mr Genzo.", quiet = true),
+        PStep.Reel(3600, listOf(
+            Cue.Loop(700, "steps", R.raw.pro_walk_ash, 0.75f, 150, speed = 1.5f), Cue.Loop(2500, "steps", null, fadeMs = 900)), bars = false),
 
         // ======================================================================== 18. Back in Kamon (warm, 3)
         // The way into the game: Kamon again, where the ash scene (assets/ash) starts right after this, at the foot of the statue, with
@@ -1337,11 +1389,11 @@ object KamonScript {
         PStep.Music(R.raw.kds_mus_piano, 0.24f, 3000),
         PStep.Bg("kamon_view", fadeMs = 0, ash = true, cam = Cam(0.72f, 0.42f, 1.5f)),
         PStep.Reel(2600, listOf(Cue.Black(0, 0f, 2200), Cue.Look(0, Cam(0.55f, 0.46f, 1.25f), 9000, Move.SOFT)), bars = false),
-        slow("I was scared Kamon would be gone too...", "gogo_30"),
+        slow("It's still standing...", "gogo_30"),
         // The crystal figure is still in her doorway. Will she answer? Mr Genzo didn't.
         PStep.Stage(null, null),
-        PStep.Bg("kamon_06", fadeMs = 900, ash = true, cam = Cam(0.70f, 0.44f, 1.65f)),
-        PStep.Look(Cam(0.74f, 0.42f, 1.9f), 9000),
+        PStep.Bg("kamon_06", fadeMs = 900, ash = true, cam = Cam(0.76f, 0.44f, 1.6f)),
+        PStep.Look(Cam(0.81f, 0.38f, 1.8f), 9000),
         PStep.Wait(1600),
         PStep.Say("Gogo", "Mrs Ume...?", quiet = true, beats = true),
         PStep.Wait(900),
@@ -1354,8 +1406,8 @@ object KamonScript {
         PStep.Bg("kamon_view", fadeMs = 700, ash = true, cam = Cam(0.55f, 0.46f, 1.25f)),
         PStep.Look(Cam(0.5f, 0.5f, 1.12f), 14000),  // slow move so the picture never sits still (Raphael)
         g("I carried Amasu's notes all the way here, and I didn't fall once!", "gogo_27"),
-        // "I really wanted to show you around" was the last thing she said before she died. A roof tile doesn't let her finish it.
-        PStep.Say("Gogo", "Come on, I'll show you arou-", "gogo_24", cut = true),
+        // A roof tile doesn't let her finish: she falls because she's in a hurry.
+        PStep.Say("Gogo", "Come on, there's no time to lo-", "gogo_24", cut = true),
         // She drops out of the picture, with the music. The ash scene opens on her, still on the ground.
         PStep.Reel(1800, listOf(
             Cue.Fall(0), Cue.Hit(0, R.raw.kds_cloth, 0.42f, 1.1f), Cue.Hit(TRIP_MS - 40, R.raw.kds_land, 0.38f, 1.2f), Cue.Jolt(TRIP_MS, 12f, 700, 200, 210),
