@@ -296,7 +296,7 @@ private fun ease(t: Float, t0: Float, dur: Float): Float = ((t - t0) / dur).coer
  * [dark]: 0..1, how dark the scene is. [inviting]: it waits for the player, who stands somewhere else. [active]: the view
  * is on it. [zoom]: how much closer the view gets for it. [hand]: Gogo's hands on the screen.
  */
-fun DrawScope.drawSmallCircle(layout: SceneLayout, w: SmallWork, t: Float, dark: Float, inviting: Boolean, active: Boolean, zoom: Float, hand: Offset) {
+fun DrawScope.drawSmallCircle(layout: SceneLayout, w: SmallWork, t: Float, dark: Float, inviting: Boolean, active: Boolean, zoom: Float = 1f, hand: Offset = Offset.Zero) {
     val c = w.c; val u = layout.scale
     val at = layout.pt(c.at)
     fun p(x: Float, y: Float) = Offset(at.x + x * u, at.y + y * u)
