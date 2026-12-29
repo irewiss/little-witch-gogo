@@ -254,6 +254,7 @@ private class ProAudio(private val ctx: Context, private val scope: CoroutineSco
      * originals; his files are not changed. These songs only ever play looped.
      *   kds_mus_files     jump 42.0 s back 24.87 s   pro_music_letter  34.0 s back 19.202 s   pro_music_kamon  114.4 s back 113.5 s
      *   kds_mus_piano     153.4 s back 140.5 s       kds_mus_battle    225.4 s back 123.95 s (0.9 s crossfade, the others 1.2 s)
+     *   pro_mus_lullaby   103.75 s back 64.443 s (2026-12-29, from music_witch_lullaby, which stays whole for the title screen and the game)
      */
     private val loopOf = mapOf(
         R.raw.kds_mus_files to R.raw.kds_mus_files_loop,
@@ -261,6 +262,7 @@ private class ProAudio(private val ctx: Context, private val scope: CoroutineSco
         R.raw.pro_music_kamon to R.raw.pro_music_kamon_loop,
         R.raw.kds_mus_piano to R.raw.kds_mus_piano_loop,
         R.raw.kds_mus_battle to R.raw.kds_mus_battle_loop,
+        R.raw.pro_mus_lullaby to R.raw.pro_mus_lullaby_loop,
     )
     private val tracks = HashMap<String, Track>()
     private val all = ArrayList<MediaPlayer>()

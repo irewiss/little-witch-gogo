@@ -1321,7 +1321,7 @@ object KamonScript {
             Cue.Shot(1500, "fight_34", Cam(0.5f, 0.57f, 1f), Cam(0.6f, 0.57f, 1.08f), 9000, Move.SOFT), Cue.Black(1500, 0f, 300)), bars = false),
         PStep.Say("Gogo", "Mr Genzo's house was right there.", quiet = true),
         // The game's title track, very softly (Raphael: 25 %).
-        PStep.Music(R.raw.music_witch_lullaby, 0.25f, 3500),
+        PStep.Music(R.raw.pro_mus_lullaby, 0.25f, 3500),
         PStep.Wait(3000),
         // RAPHAEL's two pictures of her memory, used as they are. The fields are the road they crossed in ashes the day before (kamon_07), so it
         // opens with the same camera: Kamon, tiny at the end of the road, then everything. Nobody points it out.
@@ -1344,12 +1344,13 @@ object KamonScript {
         PStep.Look(Cam(0.53f, 0.52f, 1.7f), 9000),
         g("There was a whole litter still in there when the mages cut the rice."),
         // A straight cut to the grey, and only the wind for a moment.
-        PStep.Music(R.raw.music_witch_lullaby, 0.1f, 200),
+        PStep.Music(R.raw.pro_mus_lullaby, 0.1f, 200),
         PStep.Loop("wind", R.raw.pro_amb_wind, WIND * 0.9f, 60),
         PStep.Bg("fight_34", fadeMs = 0, cam = Cam(0.62f, 0.56f, 1.12f)),
         PStep.Wait(2200),
+        // Back up before the answer: the player may take their time there, and it must not sound like the song has stopped (Raphael).
+        PStep.Music(R.raw.pro_mus_lullaby, 0.25f, 2500),
         PStep.Choice("just_a_kid", listOf("You were just a kid.")),
-        PStep.Music(R.raw.music_witch_lullaby, 0.25f, 2500),
         PStep.Look(Cam(0.68f, 0.54f, 1.25f), 24000, Move.LINEAR),
         g("Mr Genzo knew, but he never said a word about it."),
         g("The next year, he gave me the far side again."),
