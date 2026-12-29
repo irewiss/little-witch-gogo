@@ -38,12 +38,12 @@ for i in 1 2 3 4 5 6 7 8; do
   xy=""; tapText "finding Orion"; [ -n "$xy" ] && break
   A shell input swipe $((W/2)) $((H*80/100)) $((W/2)) $((H*35/100)) 600; sleep 2
 done
-sleep 7; shot 10-line1
+sleep 9; shot 10-line1
 tapc() { A shell input tap $((W*60/100)) $((H*88/100)); sleep "$1"; }
-tapc 1; tapc 3; shot 11-answer1; tapText "Is it that one"; sleep 3; shot 12-where
-tapc 1; tapc 2; shot 13-answer2; tapText "Right there"; sleep 2; shot 14-tap
+tapc 1; tapc 3; shot 11-answer1; A shell input tap $((W*50/100)) $((H*49/100)); sleep 3; shot 12-where
+tapc 1; tapc 2; shot 13-answer2; A shell input tap $((W*50/100)) $((H*49/100)); sleep 2; shot 14-tap
 A shell input tap $((W*20/100)) $((H*70/100)); sleep 0.3; shot 15-miss; sleep 6; shot 16-ring
-A shell input tap $((W*66/100)) $((H*42/100)); sleep 3; shot 17-see
+A shell input tap $((W*66/100)) $((H*30/100)); sleep 3; shot 17-see
 tapc 0.5; shot 18-feel; sleep 3; shot 19-lines; sleep 3; shot 20-lit
 tapc 1; tapc 3; shot 21-wow; tapc 1; tapc 5; shot 22-puzzle; sleep 3; shot 23-puzzle
 grep -iE "littlewitch|AndroidRuntime|FATAL" /tmp/live.txt | tail -80 > $OUT/live.txt

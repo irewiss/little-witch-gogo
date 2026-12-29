@@ -76,8 +76,9 @@ object FindOrion {
         return WinterSky(orion, lines, others)
     }
 
-    /** Where Orion's belt stands on screen: right of Gogo's portrait and above the dialogue box. One degree of sky is 1/64 of the height. */
-    fun at(s: Star, size: Size) = Offset(size.width * 0.66f + s.x * size.height / 64f, size.height * 0.42f + s.y * size.height / 64f)
+    /** Where Orion's belt stands on screen: right of Gogo's portrait and above the answers, so the player always sees all of him. One degree of sky is 1/[DEGREES] of the height. */
+    const val DEGREES = 80f
+    fun at(s: Star, size: Size) = Offset(size.width * 0.66f + s.x * size.height / DEGREES, size.height * 0.3f + s.y * size.height / DEGREES)
 }
 
 private val StarCream = Color(0xFFFFF4DC)
@@ -199,7 +200,7 @@ private fun Lines(id: String, then: () -> Unit) {
 
 /** A tap on his body counts too, between the stars: shoulders to feet. */
 private fun inside(size: Size, p: Offset): Boolean {
-    val u = size.height / 64f
+    val u = size.height / FindOrion.DEGREES
     val belt = FindOrion.at(FindOrion.Star(0f, 0f, 0f), size)
     return p.x in (belt.x - 7f * u)..(belt.x + 7f * u) && p.y in (belt.y - 11f * u)..(belt.y + 13f * u)
 }

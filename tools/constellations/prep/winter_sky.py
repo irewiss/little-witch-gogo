@@ -34,6 +34,6 @@ for c in raw:
         if s["hip"] in seen: continue
         seen.add(s["hip"])
         x, y = place(s["ra"], s["dec"])
-        if abs(x) < 105 and abs(y) < 60 and s["mag"] < 5: out.append("S %.2f %.2f %.2f" % (x, y, s["mag"]))
+        if abs(x) < 125 and abs(y) < 60 and s["mag"] < 5: out.append("S %.2f %.2f %.2f" % (x, y, s["mag"]))
 open("../../app/src/main/assets/stars/winter_sky.txt", "w").write("\n".join(out) + "\n")
 print(len(out), "lines")
