@@ -1,0 +1,67 @@
+[    3.171054] kvm_amd: TSC scaling supported
+[    3.171062] kvm_amd: Nested Virtualization enabled
+[    3.171064] kvm_amd: Nested Paging enabled
+[    3.171071] kvm_amd: kvm_amd: Hyper-V enlightened NPT TLB flush enabled
+[    3.171072] kvm_amd: kvm_amd: Hyper-V Direct TLB Flush enabled
+[    3.171073] kvm_amd: Virtual VMLOAD VMSAVE supported
+[    3.171074] kvm_amd: PMU virtualization is disabled
+[    3.430001] hv_utils: KVP IC version 4.0
+[    3.501691] EXT4-fs (nvme0n1p13): Supports (experimental) DIO atomic writes awu_min: 4096, awu_max: 4096
+[    3.517181] EXT4-fs (nvme0n1p13): mounted filesystem 6d3e3f86-10e7-45c6-88ba-6793d08183b0 r/w with ordered data mode. Quota mode: none.
+[    3.599155] audit: type=1400 audit(1798554114.431:2): apparmor="STATUS" operation="profile_load" profile="unconfined" name="Discord" pid=392 comm="apparmor_parser"
+[    3.599166] audit: type=1400 audit(1798554114.431:3): apparmor="STATUS" operation="profile_load" profile="unconfined" name=4D6F6E676F444220436F6D70617373 pid=393 comm="apparmor_parser"
+[    3.599821] audit: type=1400 audit(1798554114.432:4): apparmor="STATUS" operation="profile_load" profile="unconfined" name="1password" pid=390 comm="apparmor_parser"
+[    3.600011] audit: type=1400 audit(1798554114.432:5): apparmor="STATUS" operation="profile_load" profile="unconfined" name="QtWebEngineProcess" pid=394 comm="apparmor_parser"
+[    3.605673] audit: type=1400 audit(1798554114.436:6): apparmor="STATUS" operation="profile_load" profile="unconfined" name="balena-etcher" pid=402 comm="apparmor_parser"
+[    3.611099] audit: type=1400 audit(1798554114.443:7): apparmor="STATUS" operation="profile_load" profile="unconfined" name="babeld" pid=401 comm="apparmor_parser"
+[    3.611150] audit: type=1400 audit(1798554114.443:8): apparmor="STATUS" operation="profile_load" profile="unconfined" name="bfdd" pid=404 comm="apparmor_parser"
+[    3.614532] audit: type=1400 audit(1798554114.446:9): apparmor="STATUS" operation="profile_load" profile="unconfined" name="bgpd" pid=406 comm="apparmor_parser"
+[    3.616710] audit: type=1400 audit(1798554114.449:10): apparmor="STATUS" operation="profile_load" profile="unconfined" name="alsamixer" pid=400 comm="apparmor_parser"
+[    3.756826] /dev/sr0: Can't lookup blockdev
+[    3.801563] mana 7870:00:00.0 ens1: Configured vPort 0 PD 18 DB 16
+[    3.807313] mana 7870:00:00.0 ens1: Configured steering vPort 0 entries 64
+[    3.807994] hv_netvsc f8615163-0000-1000-2000-3833c5d30747 eth0: Data path switched to VF: ens1
+[    3.808662] mana 7870:00:00.0 mana_0: Port: 1 Link ACTIVE
+[    3.824688] 8021q: 802.1Q VLAN Support v1.8
+[    3.862103] cfg80211: Loading compiled-in X.509 certificates for regulatory database
+[    3.862552] Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+[    3.862712] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+[    3.862790] faux_driver regulatory: Direct firmware load for regulatory.db failed with error -2
+[    3.862796] cfg80211: failed to load regulatory.db
+[    5.901675] hv_netvsc f8615163-0000-1000-2000-3833c5d30747 eth0: Data path switched from VF: ens1
+[    5.903469] mana 7870:00:00.0 ens1: Configured steering vPort 0 entries 64
+[    5.933908] mana 7870:00:00.0 mana_0: Port: 1 Link DOWN
+[    6.380909] mana 7870:00:00.0 ens1: Configured vPort 0 PD 18 DB 16
+[    6.389356] mana 7870:00:00.0 ens1: Configured steering vPort 0 entries 64
+[    6.389941] hv_netvsc f8615163-0000-1000-2000-3833c5d30747 eth0: Data path switched to VF: ens1
+[    6.390105] mana 7870:00:00.0 mana_0: Port: 1 Link ACTIVE
+[    7.164525] EXT4-fs (nvme0n1p1): resizing filesystem from 19370235 to 39031035 blocks
+[    8.081505] EXT4-fs (nvme0n1p1): resized filesystem to 39031035
+[    8.130418] ephemeral0: Can't lookup blockdev
+[    8.180459] systemd-fstab-generator[854]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[    8.810270] ephemeral0: Can't lookup blockdev
+[    8.941233] kauditd_printk_skb: 175 callbacks suppressed
+[    8.941237] audit: type=1400 audit(1798554119.773:186): apparmor="STATUS" operation="profile_replace" info="same as current profile, skipping" profile="unconfined" name="rsyslogd" pid=1009 comm="apparmor_parser"
+[    8.995458] audit: type=1400 audit(1798554119.827:187): apparmor="DENIED" operation="sendmsg" class="file" profile="systemd-detect-virt" name="/att/systemd-detect-virt/run/systemd/journal/socket" pid=1101 comm="systemd-detect-" requested_mask="w" denied_mask="w" fsuid=0 ouid=0
+[    8.999987] audit: type=1400 audit(1798554119.832:188): apparmor="DENIED" operation="capable" class="cap" profile="systemd-detect-virt" pid=1101 comm="systemd-detect-" capability=38  capname="perfmon"
+[    9.000203] audit: type=1400 audit(1798554119.832:189): apparmor="DENIED" operation="sendmsg" class="file" profile="systemd-detect-virt" name="/att/systemd-detect-virt/run/systemd/notify" pid=1101 comm="systemd-detect-" requested_mask="w" denied_mask="w" fsuid=0 ouid=0
+[    9.142049] block nvme0n1: No UUID available providing old NGUID
+[    9.252355] loop0: detected capacity change from 0 to 8
+[    9.286768] NET: Registered PF_QIPCRTR protocol family
+[    9.452260] audit: type=1400 audit(1798554120.284:190): apparmor="STATUS" operation="profile_replace" info="same as current profile, skipping" profile="unconfined" name="/usr/lib/snapd/snap-confine" pid=1283 comm="apparmor_parser"
+[    9.763942] audit: type=1400 audit(1798554120.596:191): apparmor="STATUS" operation="profile_load" profile="unconfined" name="docker-default" pid=1427 comm="apparmor_parser"
+[   10.005956] Initializing XFRM netlink socket
+[   10.021847] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
+[   10.164730] systemd-fstab-generator[1745]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   10.401484] systemd-fstab-generator[1839]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   10.627048] Adding 3145724k swap on /swapfile.  Priority:-1 extents:17 across:154894336k SS
+[   39.670872] /proc/cgroups lists only v1 controllers, use cgroup.controllers of root cgroup for v2 info
+[   49.000240] hv_balloon: Max. dynamic memory size: 16384 MB
+[  165.747051] kvm: kvm [2914]: vcpu0, guest rIP: 0xffffffff8b203a51 Unhandled WRMSR(0xc0010007) = 0xffff
+               total        used        free      shared  buff/cache   available
+Mem:           15983        1048        4538          49       10790       14934
+Swap:           3071           0        3071
+-rw-r--r-- 1 runner runner 3236 Dec 29 14:27 /tmp/android-runner/netsimd/netsim_session_stats.json
+-rw-r--r-- 1 runner runner 0 Dec 29 14:24 /tmp/android-runner/netsimd/netsim_stdout.log
+-rw-r--r-- 1 runner runner 9050 Dec 29 14:27 /tmp/android-runner/netsimd/netsim_stderr.log
+-rw------- 1 runner runner 40 Dec 29 14:24 /tmp/android-runner/emu-crash-37.3.10.db/settings.dat
