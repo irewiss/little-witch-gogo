@@ -28,11 +28,12 @@ const Charge = {
     this.orbit(dt);
   },
   // the guide shows a circle AROUND the crystal, so a finger that starts on that circle has to work too: after a quarter turn round
-  // a crystal that unscrews, the pull begins by itself
+  // a crystal, the pull begins by itself
   orbit(dt) {
-    const w = G.world(), o = w && G.ray && !G.demo && !G.pull && G.K.find(k => k.twist && k.seen && k.state === 'in' && !(k.armor > k.crack) && Math.hypot(w.x - k.x, w.y - k.y + k.s * .5) < G.goldR(k) * 2.1); if (!o) { this.orb = null; this.acc = 0; return; }
-    const a = Math.atan2(w.y - o.y + o.s * .5, w.x - o.x), d = this.orb === o ? Math.atan2(Math.sin(a - this.ang), Math.cos(a - this.ang)) : 0; this.acc = this.orb === o && Math.hypot(w.x - o.x, w.y - o.y + o.s * .5) > G.goldR(o) * .35 ? this.acc * Math.exp(-.5 * dt) + d : 0; this.orb = o; this.ang = a;
-    if (Math.abs(this.acc) > TAU * .25) { this.acc = 0; this.orb = null; G.pull = { o, v: 0, from: w, t: .2 }; G.tapAt = undefined; G.tapGoal = null; G.ray = false; Snd.hit(); buzz(12); }
+    // (a second after the crystal shows, so that rubbing the last ash off it never starts the pull before the hint can be read)
+    const w = G.world(), o = w && G.ray && !G.demo && !G.pull && G.K.find(k => k.seen && k.state === 'in' && !(k.armor > k.crack) && G.rt - k.seenAt > 1.1 && Math.hypot(w.x - k.x, w.y - k.y + k.s * .5) < G.goldR(k) * 2.1); if (!o) { this.orb = null; this.acc = 0; return; }
+    const c = G.path(o), x = w.x - c.x, y = (w.y - c.y) / c.sq, a = Math.atan2(y, x), d = this.orb === o ? Math.atan2(Math.sin(a - this.ang), Math.cos(a - this.ang)) : 0; this.acc = this.orb === o && Math.hypot(x, y) > c.r * .25 ? this.acc * Math.exp(-.5 * dt) + d : 0; this.orb = o; this.ang = a;
+    if (Math.abs(this.acc) > TAU * .25) { this.acc = 0; this.orb = null; G.pull = { o, v: 0, from: w, t: .2, sum: TAU * .25 }; G.tapAt = undefined; G.tapGoal = null; G.ray = false; Snd.hit(); buzz(12); }
   },
   // where there is ash to clean near her, for the pointer. Looked up again once that ash is gone.
   spot() { if (this.ash && Ash.at(this.ash.x, this.ash.y) > .3 && Math.abs(this.ash.x - E.cam.x) < E.vw * .42) return this.ash; let best = null, bs = 2.5; for (let i = 0; i < 40; i++) { const x = E.cam.x + rnd(-.34, .34) * E.vw, y = E.cam.y + rnd(-.12, .34) * E.vh; let s = 0; for (let j = 0; j < 9; j++) s += Math.min(1, Ash.at(x + (j % 3 - 1) * 80, y + ((j / 3 | 0) - 1) * 40)); s -= Math.hypot(x - G.g.x, y - G.g.y) / 500; if (s > bs) { bs = s; best = { x, y }; } } return this.ash = best; },

@@ -56,12 +56,12 @@ const LEY = {
   d: { pts: between(1862, 1420, 1562, 1254, 6), from: 'k2', to: 'k3' },
   e: { pts: [rim(1862, 1420, 2300, 1470), ...P('2130,1454 2300,1470 2480,1430 2600,1350 2640,1240 2690,1100 2760,960 2820,860 2800,780 2700,730 2640,690')], from: 'k2', to: null }
 };
-// twist: this one comes out by turning (G.turn). tone: which bowl the beam rings with on this thing ('big' = the deep C bowl; anything else = the E flat bowl).
+// Every one of them comes out by drawing circles around it (G.turn). tone: which bowl the beam rings with on this thing ('big' = the deep C bowl; anything else = the E flat bowl).
 const KNOTS = [
   { id: 'k0', x: 1064, y: 1532, s: 118, roots: 2, look: 0 },
   { id: 'k1', x: 418, y: 1512, s: 132, roots: 3, look: 1 },
-  { id: 'k2', x: 1862, y: 1424, s: 128, roots: 3, look: 2, twist: 1 },
-  { id: 'k3', x: 1562, y: 1258, s: 190, roots: 4, look: 3, armor: 2, tone: 'big', twist: 1 }
+  { id: 'k2', x: 1862, y: 1424, s: 128, roots: 3, look: 2 },
+  { id: 'k3', x: 1562, y: 1258, s: 190, roots: 4, look: 3, armor: 2, tone: 'big' }
 ];
 const FINDS = [
   { kind: 'mint', x: 640, y: 1432 }, { kind: 'mint', x: 1652, y: 1392 }, { kind: 'mint', x: 2520, y: 1512 },

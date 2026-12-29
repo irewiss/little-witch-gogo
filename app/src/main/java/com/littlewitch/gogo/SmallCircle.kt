@@ -33,7 +33,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.PI
 import kotlin.math.abs
-import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.max
@@ -42,13 +41,13 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 /**
- * What has to be done at a small circle. Each one asks for other gestures than the town's big circle (wipe the whole
- * place, tap the crystal), so a town never gives the same job twice.
+ * What has to be done at a small circle. Each one hides its crystal in another way than the town's big circle (wipe the whole
+ * place), so a town never gives the same job twice. The crystal itself always comes out by circles (CrystalTurn.kt).
  */
 enum class SmallJob {
-    /** Under a heap of whatever covers this town: rub it off, then draw circles around the crystal to unscrew it. */
+    /** Under a heap of whatever covers this town: rub it off. The crystal is stuck in the stone, so it takes a few more turns. */
     BURIED,
-    /** Little red crystals all around it: tap them from the smallest to the biggest, then drag the big one out. */
+    /** Little red crystals all around it: tap them from the smallest to the biggest, then the big one is left. */
     OVERGROWN,
 }
 
@@ -128,7 +127,7 @@ object SmallCircles {
  */
 class SmallWork(val c: SmallCircle, val cover: Cover, covered: Boolean, crystalIn: Boolean, fixed: Boolean) {
     enum class Step { COVER, CRYSTAL, CIRCLE, DONE }
-    enum class Ev { LUMP, CLEARED, TURN, SNAP, BREAK, WRONG, POP, FIX }
+    enum class Ev { LUMP, CLEARED, CLICK, ROOT, BREAK, WRONG, POP, FIX }
 
     var step by mutableStateOf(when { fixed -> Step.DONE; !crystalIn -> Step.CIRCLE; !covered -> Step.CRYSTAL; else -> Step.COVER })
         private set
@@ -157,10 +156,6 @@ class SmallWork(val c: SmallCircle, val cover: Cover, covered: Boolean, crystalI
             }
         out
     }
-    /** The finger's turns around the crystal, in radians; the furthest it got counts, whichever way round. */
-    var turn = 0f
-        private set
-    private var turned = 0f
 
     // ---- Overgrown: six crystals in a mixed order, then the big one.
     class Shard(val rank: Int, val x: Float, val y: Float) { var gone = -1f; var back = -9f; var shake = -9f; val size = 9f + rank * 4.2f }
@@ -168,13 +163,8 @@ class SmallWork(val c: SmallCircle, val cover: Cover, covered: Boolean, crystalI
         val order = (0 until SHARDS).shuffled(Random(c.id.hashCode()))
         order.mapIndexed { i, rank -> val a = (i + 0.5f) * 2f * PI.toFloat() / SHARDS; Shard(rank, cos(a) * c.rx * 0.98f, sin(a) * c.ry * 1.05f) }.sortedBy { it.y }
     }
-    /** How far the big crystal is out of the ground (0..1), and where the finger holds it now. */
-    var pulled = 0f
-        private set
-    var tug = Offset.Zero
-        private set
-    private var grab: Offset? = null
-    private var held = 0f
+    /** The crystal, once nothing is in the way any more: it turns out of the ground. */
+    val turn = CrystalTurn(if (c.job == SmallJob.BURIED) BURIED_TURNS else TurnTune.TURNS)
 
     /** Bits thrown up by the finger: x, y, vx, vy, size, tint, start. */
     val bits = ArrayList<FloatArray>()
@@ -185,34 +175,48 @@ class SmallWork(val c: SmallCircle, val cover: Cover, covered: Boolean, crystalI
     /** The big crystal's middle, from the circle's middle. */
     val crystal: Offset get() = Offset(0f, -(if (c.job == SmallJob.BURIED) 26f else 38f))
 
+    /** Its middle on the painting, its size (middle to tip), and the gold path around it. */
+    val middle get() = Pt(c.at.x + crystal.x, c.at.y + crystal.y)
+    val size get() = if (c.job == SmallJob.BURIED) 26f else 38f
+    fun path(l: SceneLayout, zoom: Float) = TurnPath.around(l, middle, size, zoom)
+
     private fun local(p: Pt) = Offset(p.x - c.at.x, p.y - c.at.y)
 
     /** A touch that starts here means this circle (before the view has moved in on it). */
     fun near(p: Pt): Boolean = local(p).let { abs(it.x) < c.rx * 1.3f && it.y > -86f && it.y < c.ry * 1.9f }
 
-    fun down(p: Pt, t: Float, ev: (Ev, Float) -> Unit) {
+    /** [path]: the gold path around the crystal, as the screen shows it now. */
+    fun down(p: Pt, path: TurnPath, t: Float, ev: (Ev, Float) -> Unit) {
         val o = local(p)
         last = o
         when {
             step == Step.COVER && c.job == SmallJob.OVERGROWN -> tapShard(o, t, ev)
-            step == Step.CRYSTAL && c.job == SmallJob.OVERGROWN -> if ((o - crystal).getDistance() < 85f) { grab = o; held = pulled; lastT = t }
+            step == Step.CRYSTAL -> { turn.down(p, path); lastT = t }
             step == Step.CIRCLE && popT < t - 0.9f -> if (abs(o.x) < c.rx * 1.35f && abs(o.y) < c.ry * 2.6f) { lastT = t; ev(Ev.FIX, 0f) }
         }
     }
 
-    fun move(p: Pt, t: Float, ev: (Ev, Float) -> Unit) {
+    fun move(p: Pt, path: TurnPath, t: Float, ev: (Ev, Float) -> Unit) {
+        if (step == Step.CRYSTAL) { turn.move(p, path); return }
         val o = local(p); val a = last ?: o
         last = o
         val d = o - a; val len = d.getDistance()
         if (len < 0.01f) return
-        when {
-            step == Step.COVER && c.job == SmallJob.BURIED -> rub(a, o, d / len, len, t, ev)
-            step == Step.CRYSTAL && c.job == SmallJob.BURIED -> screw(a - crystal, o - crystal, t, ev)
-            step == Step.CRYSTAL && c.job == SmallJob.OVERGROWN -> pull(o, t, ev)
-        }
+        if (step == Step.COVER && c.job == SmallJob.BURIED) rub(a, o, d / len, len, t, ev)
     }
 
-    fun up() { last = null; grab = null; tug = Offset.Zero }
+    fun up() { last = null; turn.up() }
+
+    /** One frame while the view is on it: the crystal turns under the finger. */
+    fun frame(dt: Float, t: Float, ev: (Ev, Float) -> Unit) = turn.step(dt, step == Step.CRYSTAL) { e ->
+        frac = turn.progress
+        when (e) {
+            CrystalTurn.Ev.GRAB -> {}
+            CrystalTurn.Ev.CLICK -> { lastT = t; ev(Ev.CLICK, frac) }
+            CrystalTurn.Ev.ROOT -> if (turn.roots > 0) ev(Ev.ROOT, frac)
+            CrystalTurn.Ev.OUT -> pop(t, ev)
+        }
+    }
 
     private fun rub(a: Offset, b: Offset, dir: Offset, len: Float, t: Float, ev: (Ev, Float) -> Unit) {
         var hit = false
@@ -246,19 +250,6 @@ class SmallWork(val c: SmallCircle, val cover: Cover, covered: Boolean, crystalI
         ev?.invoke(Ev.LUMP, 1f - lumps.count { it.gone < 0f } / lumps.size.toFloat())
     }
 
-    private fun screw(a: Offset, b: Offset, t: Float, ev: (Ev, Float) -> Unit) {
-        if (a.getDistance() < 9f || b.getDistance() < 9f) return   // too close to the middle to tell which way it turns
-        var d = atan2(b.y, b.x) - atan2(a.y, a.x)
-        if (d > PI) d -= 2f * PI.toFloat() else if (d < -PI) d += 2f * PI.toFloat()
-        if (abs(d) > 1.6f) return   // a jump across the middle is no turn
-        turn += d; lastT = t
-        val before = (turned / PI.toFloat()).toInt()
-        turned = max(turned, abs(turn))
-        val half = (turned / PI.toFloat()).toInt()
-        frac = (turned / (TURNS * 2f * PI.toFloat())).coerceAtMost(1f)
-        if (frac >= 1f) pop(t, ev) else if (half > before) ev(Ev.TURN, frac)
-    }
-
     private fun tapShard(o: Offset, t: Float, ev: (Ev, Float) -> Unit) {
         val s = shards.filter { it.gone < 0f }.minByOrNull { (Offset(it.x, it.y - it.size) - o).getDistance() } ?: return
         if ((Offset(s.x, s.y - s.size) - o).getDistance() > max(30f, s.size * 1.4f)) return
@@ -278,20 +269,8 @@ class SmallWork(val c: SmallCircle, val cover: Cover, covered: Boolean, crystalI
         if (shards.all { it.gone >= 0f }) { step = Step.CRYSTAL; frac = 0f; ev(Ev.CLEARED, 0f) }
     }
 
-    private fun pull(o: Offset, t: Float, ev: (Ev, Float) -> Unit) {
-        val g = grab ?: return
-        val up = (g.y - o.y).coerceAtLeast(0f)
-        lastT = t
-        val before = (pulled * ROOTS).toInt()
-        pulled = max(pulled, (held + up / PULL_PX).coerceAtMost(1f))
-        // It follows the finger a little and strains sideways.
-        tug = Offset((o.x - g.x).coerceIn(-60f, 60f) * 0.18f, -min(up, 90f) * 0.16f)
-        frac = pulled
-        if (pulled >= 1f) pop(t, ev) else if ((pulled * ROOTS).toInt() > before) ev(Ev.SNAP, pulled)
-    }
-
     private fun pop(t: Float, ev: (Ev, Float) -> Unit) {
-        popT = t; step = Step.CIRCLE; frac = 0f; grab = null
+        popT = t; step = Step.CIRCLE; frac = 0f
         ev(Ev.POP, 0f)
     }
 
@@ -299,11 +278,8 @@ class SmallWork(val c: SmallCircle, val cover: Cover, covered: Boolean, crystalI
 
     companion object {
         const val SHARDS = 6
-        const val TURNS = 3
-        /** The big crystal's roots: one snaps at each third of the way. */
-        const val ROOTS = 3
-        /** The way the finger drags the crystal up, in painting pixels, in one pull or several. */
-        const val PULL_PX = 170f
+        /** Full turns for each root of a buried crystal. */
+        const val BURIED_TURNS = 1f
     }
 }
 
@@ -318,9 +294,9 @@ private fun ease(t: Float, t0: Float, dur: Float): Float = ((t - t0) / dur).coer
 /**
  * One small circle: its rings on the ground, what still covers it, its crystals, and the pointer that shows the gesture.
  * [dark]: 0..1, how dark the scene is. [inviting]: it waits for the player, who stands somewhere else. [active]: the view
- * is on it.
+ * is on it. [zoom]: how much closer the view gets for it. [hand]: Gogo's hands on the screen.
  */
-fun DrawScope.drawSmallCircle(layout: SceneLayout, w: SmallWork, t: Float, dark: Float, inviting: Boolean, active: Boolean) {
+fun DrawScope.drawSmallCircle(layout: SceneLayout, w: SmallWork, t: Float, dark: Float, inviting: Boolean, active: Boolean, zoom: Float, hand: Offset) {
     val c = w.c; val u = layout.scale
     val at = layout.pt(c.at)
     fun p(x: Float, y: Float) = Offset(at.x + x * u, at.y + y * u)
@@ -372,17 +348,17 @@ fun DrawScope.drawSmallCircle(layout: SceneLayout, w: SmallWork, t: Float, dark:
 
     // 2. What is in the way.
     val cr = w.crystal
-    val s = (if (c.job == SmallJob.BURIED) 26f else 38f) * u
+    val s = w.size * u
     if (c.job == SmallJob.OVERGROWN) w.shards.filter { it.y < 0f }.forEach { drawShard(it, ::p, u, t, shade) }
     if (w.step == SmallWork.Step.COVER || w.step == SmallWork.Step.CRYSTAL || (w.popT >= 0f && t - w.popT < 1f)) {
         val pop = if (w.popT >= 0f) ((t - w.popT) / 1f).coerceIn(0f, 1f) else 0f
-        val out = if (c.job == SmallJob.BURIED && w.step == SmallWork.Step.CRYSTAL) w.frac else w.pulled
-        val base = p(cr.x + w.tug.x, cr.y + w.tug.y - 30f * (if (w.popT >= 0f) 1f else out) - 120f * pop * pop)
-        // Each half turn and each root that gives makes it jump a little.
-        val rattle = if (w.step == SmallWork.Step.CRYSTAL && t - w.lastT < 0.15f) sin(t * 80f) * 1.6f * u else 0f
-        if (c.job == SmallJob.OVERGROWN && w.popT < 0f) for (q in 0 until SmallWork.ROOTS) {
+        val lean = w.turn.lean(w.size)
+        val base = p(cr.x + lean.x, cr.y + lean.y - 120f * pop * pop)
+        // Each root that gives makes it jump a little.
+        val rattle = sin(t * 80f) * 3f * u * w.turn.wob
+        if (c.job == SmallJob.OVERGROWN && w.popT < 0f) for (q in 0 until TurnTune.ROOTS) {
             // Its roots: a snapped one hangs loose.
-            val snapped = w.pulled * SmallWork.ROOTS >= q + 1
+            val snapped = q < TurnTune.ROOTS - w.turn.roots
             val x = (q - 1) * 24f
             val path = Path().apply {
                 val from = Offset(base.x + (q - 1) * 9f * u, base.y + s * 0.8f)
@@ -393,8 +369,7 @@ fun DrawScope.drawSmallCircle(layout: SceneLayout, w: SmallWork, t: Float, dark:
             drawPath(path, shade(Color(0xFF7A0F22)), style = Stroke(6f * u, cap = StrokeCap.Round))
             drawPath(path, shade(Color(0xFFD8405A)), style = Stroke(2.4f * u, cap = StrokeCap.Round))
         }
-        val spin = if (c.job == SmallJob.BURIED) cos(w.turn) else 1f
-        with(Clean) { drawGem(Offset(base.x + rattle, base.y), s, pop, t, squeeze = 0.55f + 0.45f * abs(spin), glow = if (w.step == SmallWork.Step.CRYSTAL) 1f else 0.4f) }
+        with(Clean) { drawGem(Offset(base.x + rattle, base.y), s, pop, t, squeeze = w.turn.squeeze, glow = if (w.step == SmallWork.Step.CRYSTAL) 1f else 0.4f) }
     }
     if (c.job == SmallJob.OVERGROWN) w.shards.filter { it.y >= 0f }.forEach { drawShard(it, ::p, u, t, shade) }
     w.lumps.forEach { l ->
@@ -414,25 +389,28 @@ fun DrawScope.drawSmallCircle(layout: SceneLayout, w: SmallWork, t: Float, dark:
         drawCircle(col.copy(alpha = 1f - d / 0.8f), b[4] * u, p(b[0] + b[2] * d, b[1] + b[3] * d + 230f * d * d))
     }
 
-    // 3. Where to press: a ring around it from afar, the gesture itself once the view is on it.
+    // 3. The gold path around the crystal, and Gogo's magic on it.
+    if (active && w.step == SmallWork.Step.CRYSTAL) {
+        drawTurnPath(layout, w.path(layout, zoom), w.turn, t, zoom)
+        drawTurnThreads(layout, layout.pt(w.middle) + w.turn.lean(w.size) * u, hand, w.turn, t, zoom)
+    }
+
+    // 4. Where to press: a ring around it from afar, the gesture itself once the view is on it.
     if (inviting) {
         val k = 1.2f + 0.08f * pulse
         withTransform({ scale(1f, 0.34f, pivot = at) }) { drawCircle(Turquoise.copy(alpha = 0.45f + 0.45f * pulse), c.rx * k * u, at, style = Stroke(7f * u)) }
         val bob = p(0f, -104f - 9f * abs(sin(t * 3f)))
         drawCircle(Brush.radialGradient(listOf(Color(0xFFFFF2CC), Color(0xFFFFD45A).copy(alpha = 0.7f), Color.Transparent), bob, 20f * u), 20f * u, bob)
     }
-    if (active && t - w.lastT > (if (w.step == SmallWork.Step.COVER && c.job == SmallJob.OVERGROWN) 7f else 1.6f)) drawHand(w, ::p, u, t)
+    if (active && w.step != SmallWork.Step.CRYSTAL && t - w.lastT > (if (w.step == SmallWork.Step.COVER && c.job == SmallJob.OVERGROWN) 7f else 1.6f)) drawHand(w, ::p, u, t)
 }
 
 /** The moving pointer: a soft round light that makes the gesture, with a trail. */
 private fun DrawScope.drawHand(w: SmallWork, p: (Float, Float) -> Offset, u: Float, t: Float) {
-    val cr = w.crystal
     val path: (Float) -> Offset = when {
         w.step == SmallWork.Step.COVER && w.c.job == SmallJob.BURIED -> { k -> p(sin(k * 4f * PI.toFloat()) * 90f, -46f + 58f * k) }
         // Stuck on the order: it shows the smallest one left.
         w.step == SmallWork.Step.COVER -> { _ -> (w.shards.filter { it.gone < 0f }.minByOrNull { it.rank })?.let { p(it.x, it.y - it.size) } ?: p(0f, 0f) }
-        w.step == SmallWork.Step.CRYSTAL && w.c.job == SmallJob.BURIED -> { k -> val a = k * 2f * PI.toFloat(); p(cr.x + cos(a) * 62f, cr.y + sin(a) * 50f) }
-        w.step == SmallWork.Step.CRYSTAL -> { k -> p(cr.x, cr.y - 130f * (k * 1.25f).coerceAtMost(1f)) }
         else -> { _ -> p(0f, 0f) }
     }
     val k = (t % 1.8f) / 1.8f
@@ -512,8 +490,8 @@ fun SmallCard(w: SmallWork, wrong: Boolean, modifier: Modifier = Modifier) {
         SmallWork.Step.COVER -> if (buried) "There's a **magic circle** under the **$word**!" to "→ **Rub** $them away."
             else if (wrong) "That one was too big!" to "→ Look for the **smallest** one."
             else "**Red crystals** are growing all over this circle!" to "→ Tap them from the **smallest** to the **biggest**."
-        SmallWork.Step.CRYSTAL -> if (buried) "This **red crystal** is stuck in the stone." to "→ **Draw circles** around it to unscrew it."
-            else "Only the **big one** is left!" to "→ **Drag** it up and out."
+        SmallWork.Step.CRYSTAL -> if (w.turn.say == "look") (if (buried) "This **red crystal** is stuck in the stone." else "Only the **big one** is left!") to "→ Draw **circles** around it."
+            else CrystalTurn.words(w.turn.say, magic = true)
         SmallWork.Step.CIRCLE -> "It's clean! Now let's fix it." to "→ Tap the **magic circle**."
         SmallWork.Step.DONE -> "It **works** again!" to ""
     }
