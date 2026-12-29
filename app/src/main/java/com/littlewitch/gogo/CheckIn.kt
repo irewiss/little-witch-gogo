@@ -192,7 +192,9 @@ private const val DIALOG_BOX_FILL = 0.75f
 
 @Composable
 fun DialogueScreen(beats: List<Dialogue.Beat>, bg: List<ImageBitmap>?, see: Boolean = false, vnFaces: Map<String, String> = VN_FACES, onDone: () -> Unit) =
-    StoryScale { DialoguePlay(beats, bg, see, vnFaces, onDone) }
+    // A dialogue often opens the next one as it closes (the Atelier's circle, then Pouic): without the key, the next one took over
+    // this screen with the line number of the one before. It started past its first lines, or closed the game (build 901).
+    StoryScale { androidx.compose.runtime.key(beats) { DialoguePlay(beats, bg, see, vnFaces, onDone) } }
 
 @Composable
 private fun DialoguePlay(beats: List<Dialogue.Beat>, bg: List<ImageBitmap>?, see: Boolean, vnFaces: Map<String, String>, onDone: () -> Unit) {
