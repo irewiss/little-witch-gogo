@@ -1317,13 +1317,16 @@ object KamonScript {
             Cue.Shot(0, "fight_34", Cam(0.5f, 0.57f, 1f), Cam(0.6f, 0.57f, 1.08f), 7000, Move.SOFT), Cue.Black(0, 0f, 300),
             Cue.Loop(0, "wind", R.raw.pro_amb_wind, WIND * 0.9f, 300)), bars = false),
         PStep.Say("Gogo", "Mr Genzo's house was right there.", quiet = true),
-        PStep.Choice("look_for", listOf("We could look for him, and the others.")),
+        // Nobody hopes to find anyone: in front of this crater, everybody knows (Raphael, 2026-12-29). The day before, the player didn't believe
+        // her and hurried her away, and then his crystal crackled.
+        PStep.Choice("in_there", listOf("You told me he was in there. I'm so sorry.")),
         // Three seconds, only the wind. On the first day his crystal answered her.
         PStep.Reel(3000, listOf(Cue.Look(0, Cam(0.64f, 0.56f, 1.06f), 20000, Move.LINEAR)), bars = false),
-        PStep.Say("Gogo", "No. I'd hear them.", quiet = true),
+        PStep.Say("Gogo", "I could still hear him when we walked past.", quiet = true),
         PStep.Say("Gogo", "I don't want this to happen to anybody else.", quiet = true),
         PStep.Wait(2600),
         PStep.Say("Gogo", "Goodbye, Mr Genzo...", quiet = true, beats = true),
+        PStep.Wait(2200),  // too fast, the next line sounds like a joke; it means "say it properly"
         PStep.Choice("louder", listOf("You were a lot louder yesterday.")),
         PStep.Reel(500, listOf(Cue.Look(0, Cam(0.5f, 0.57f, 1f), 500, Move.OUT)), bars = false),
         shout("GOODBYE, MR GENZO! GOODBYE, EVERYBODY!"),
