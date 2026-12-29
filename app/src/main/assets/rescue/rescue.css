@@ -75,6 +75,9 @@ b.key { color: var(--key); font-weight: 700; }
 #talk .frame { position: relative; min-height: 132px; padding: 24px 40px 18px 40px; }
 #talk .frame::before { content: ''; position: absolute; inset: 0; z-index: -1;
   border-style: solid; border-width: 34px 190px 34px 176px; border-image: url('drawable/kit_dialog_box.webp') 80 451 80 420 fill / 34px 190px 34px 176px stretch; }
+/* The circle and the leaves keep their painted proportions (same split as kitDialogBox in UiKit.kt). */
+#talk .frame::after { content: ''; position: absolute; inset: 9px 10px 9px 12px; z-index: -1; pointer-events: none;
+  background: url('drawable/kit_dialog_circle.webp') right bottom / auto 114px no-repeat, url('drawable/kit_dialog_leaves.webp') left bottom / auto 114px no-repeat; }
 #talk .frame { isolation: isolate; }
 #talkText { font-size: 22px; line-height: 27px; padding-right: 22px; text-shadow: 0 1px 3px rgba(20, 8, 30, 0.6); }
 #talkText .rest { color: transparent; text-shadow: none; }

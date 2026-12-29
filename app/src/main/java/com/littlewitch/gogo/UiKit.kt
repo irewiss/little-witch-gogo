@@ -104,8 +104,13 @@ fun StoryScale(content: @Composable () -> Unit) = BoxWithConstraints(Modifier.fi
     CompositionLocalProvider(LocalDensity provides Density(d.density * k, d.fontScale), content = content)
 }
 
+/** The box height (dp) at which the circle and the leaves stop growing, so they keep their size when a long line makes the box taller. */
+private const val DIALOG_ART_HEIGHT = 132f
+
 /**
- * The VN text box (dialog_box): fixed notched corners, the leaves and the compass keep their shape.
+ * The VN text box (dialog_box): fixed notched corners, plain purple that stretches. The magic circle (right) and the leaves (left)
+ * are pictures of their own, always drawn with their painted proportions: inside the sliced box they came out squashed (2026-12-29).
+ * Cut from Raphael's sheet by tools/ui-kit/split_dialog_art.py.
  * [fill] is the opacity of the purple inside (Raphael 2026-12-17: try 75 % so the illustration shows through); the gold
  * frame (kit_dialog_frame, the box's outer band cut out) is always drawn fully opaque on top.
  */
@@ -113,10 +118,22 @@ fun StoryScale(content: @Composable () -> Unit) = BoxWithConstraints(Modifier.fi
 fun Modifier.kitDialogBox(fill: Float = 1f): Modifier {
     val img = ImageBitmap.imageResource(R.drawable.kit_dialog_box)
     val frame = ImageBitmap.imageResource(R.drawable.kit_dialog_frame)
+    val circle = ImageBitmap.imageResource(R.drawable.kit_dialog_circle)
+    val leaves = ImageBitmap.imageResource(R.drawable.kit_dialog_leaves)
     return drawBehind {
         // Corner art drawn at about 60 % of its painted size (the sheet is drawn for a 1500 px wide box).
         val k = (size.height / img.height).coerceIn(0.32f, 0.62f)
         drawSliced(img, intArrayOf(80, 420, 1050, 1421), 2, intArrayOf(80, 234), 1, k, fill)
+        // One scale for both directions: the height between the gold lines (22 source px each), at most 30 % of the width.
+        val art = minOf((minOf(size.height, DIALOG_ART_HEIGHT.dp.toPx()) - 44 * k) / circle.height, size.width * 0.3f / circle.width)
+        val bottom = size.height - 22 * k
+        fun drawArt(a: ImageBitmap, left: Float) {
+            val w = (a.width * art).roundToInt(); val h = (a.height * art).roundToInt()
+            if (w > 0 && h > 0) drawImage(a, dstOffset = IntOffset(left.roundToInt(), (bottom - h).roundToInt()), dstSize = IntSize(w, h),
+                alpha = fill, filterQuality = FilterQuality.High)
+        }
+        drawArt(leaves, 28 * k)
+        drawArt(circle, size.width - 24 * k - circle.width * art)
         if (fill < 1f) drawSliced(frame, intArrayOf(80, 420, 1050, 1421), 2, intArrayOf(80, 234), 1, k)
     }
 }
