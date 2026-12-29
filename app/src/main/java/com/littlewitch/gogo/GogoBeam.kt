@@ -18,7 +18,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import kotlin.math.PI
 import kotlin.math.abs
-import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.floor
@@ -95,7 +94,7 @@ object BeamTune {
     const val SPEED_MIN = 0.5f
     const val SPEED_MAX = 2.2f
     const val SPEED_K = 3.2f
-    /** While the crystal is pulled she comes this close to it, and stops this far beside it (ash: 230, 170). */
+    /** While the crystal turns she comes this close to it, and stops this far beside it (ash: 230, 170). */
     const val PULL_CHASE_AT = 0.27f
     const val PULL_STAND_OFF = 0.2f
     /** The walk animation speeds up with her speed, at most this much. */
@@ -116,29 +115,16 @@ object BeamTune {
     /** Glowing leftover spots at most (ash: 26), picked again every 0.4 s. */
     const val RESTS = 26
 
-    // ---- The red crystal on the circle (pulled the ash scene's way: finger on it, slide to the gold circle, stay)
-    const val ROOTS = 3
-    /** Seconds in the gold circle for each root to snap (ash, connection points: 0.5). */
-    const val ROOT_S = 0.5f
-    /** A finger that goes down this close to the crystal grabs it. */
-    const val GRAB = 0.12f
-    /** Inner radius of the gold circle (ash: 118 of 800). */
-    const val GOLD_R = 0.1475f
-    /** The finger's distance as a share of GOLD_R / BAND_IN: the gold band, and where it breaks (ash: 0.74, 1.32, 1.95). */
-    const val BAND_IN = 0.74f
-    const val BAND_OUT = 1.32f
-    const val TOO_HARD = 1.95f
+    // ---- The red crystal on the circle (it comes out by drawing circles around it: CrystalTurn.kt)
     /** The camera moves in this much as the roots snap (ash: 0.12). */
     const val PUSH_IN = 0.12f
     /** The world stops for a moment when it comes out (ash: 0.28 s), and for each root (0.05 s). */
     const val POP_FREEZE = 0.28f
     const val ROOT_FREEZE = 0.05f
-    /** After "Too hard! It broke." she trips and the light is out for this long. */
-    const val SPUTTER_S = 0.9f
 
     // ---- Sound (Raphael's BEAM SOUND RULE, 2026-12-25: the E flat bowl for small things; ash, dust and this crystal are small)
     const val BOWL = 0.6f
-    /** The bowl's wobble, from calm to just before a break (ash: 2 to 10 a second). */
+    /** The bowl's wobble, from calm to just before the crystal comes out (ash: 2 to 10 a second). */
     const val WOB_MIN = 2f
     const val WOB_MAX = 10f
     const val ICE = 0.3f
@@ -150,11 +136,12 @@ object BeamTune {
  * Gogo's beam while one of Kamon's places is cleaned (2026-12-25: the Glowing Cave, the Observatory and the Tea Garden;
  * the towns keep the finger wipe until Raphael has played these). His rules: the finger only aims, Gogo walks there by
  * herself and her green beam cleans; she stays close to the light like a tether; the light lingers a moment after the
- * finger lifts; the last bits glow and pull the beam; the red crystal is pulled out into the gold circle, the way the
- * ash scene teaches it. Positions are painting pixels; the finger is kept in screen pixels so an edge slide moves the aim.
+ * finger lifts; the last bits glow and pull the beam; circles drawn around the red crystal
+ * unscrew it, the way the ash scene teaches it (CrystalTurn.kt). Positions are painting pixels; the finger is kept in
+ * screen pixels so an edge slide moves the aim.
  */
 class GogoBeam(val place: Place) {
-    enum class Ev { CLEANED, ROOT, POP, BROKE }
+    enum class Ev { CLEANED, POP }
 
     // ---- Gogo
     /** Her feet's x (painting pixels). */
@@ -165,8 +152,6 @@ class GogoBeam(val place: Place) {
     var walkMs = 0f
     /** After the crystal: she walks back to the middle of the circle. */
     var home = false
-    /** Seconds left of her trip after a pull that went too far (no light meanwhile). */
-    var sput = 0f
     private var chase = false
     private var goal: Float? = null
 
@@ -196,20 +181,9 @@ class GogoBeam(val place: Place) {
     var panBy = 0f
 
     // ---- The red crystal
-    var pulling = false
-    var finger: Pt? = null
-    var roots = BeamTune.ROOTS
-    var hold = 0f
-    /** The finger's distance, as a share of the gold circle's middle (see BeamTune.BAND_IN). */
-    var v = 0f
-    var tried = false
+    val turn = CrystalTurn()
     var popped = false
-    var tugX = 0f
-    var tugY = 0f
-    var wob = 0f
-    /** The pull lesson's step: "" (still cleaning), hold, again, drag, stay, far. */
-    var teach by mutableStateOf("")
-    private var teachT = 0f
+    private var loose = false
 
     // ---- Patches (BeamTune.PATCH_COLS)
     private var patchDone: BooleanArray? = null
@@ -235,37 +209,34 @@ class GogoBeam(val place: Place) {
     private var wobPh = 0f
 
     val moved get() = abs(x - place.gogoFeet.x) > 2f
-    val fingerDown get() = aimS != null || pulling
-    val lit get() = power > 0.02f || pulling
-    val progress get() = ((BeamTune.ROOTS - roots) + min(1f, hold / BeamTune.ROOT_S)) / BeamTune.ROOTS
+    val fingerDown get() = aimS != null || turn.held
+    val lit get() = power > 0.02f || turn.held
 
-    /** The crystal's middle (painting pixels): drawn at Clean.crystalAt, lifted by its size. */
-    fun crystal(): Pt { val a = Clean.crystalAt(place); return Pt(a.x, a.y - place.height * 0.045f * 0.6f) }
-    fun goldR(viewH: Float) = max(BeamTune.GOLD_R * viewH, place.height * 0.045f * 0.95f)
+    /** The crystal's middle (painting pixels). */
+    fun crystal(): Pt = Clean.crystal(place)
 
     // ---------------------------------------------------------------------------------------------- the finger
 
-    fun down(o: Offset, l: SceneLayout, loose: Boolean) {
+    fun down(o: Offset, l: SceneLayout) {
         if (popped) return
-        val p = Pt(l.ix(o.x), l.iy(o.y))
-        val h = l.screen.height / l.scale
-        val c = crystal()
-        if (loose && !pulling && sput <= 0f && hypot(p.x - c.x, p.y - c.y) < BeamTune.GRAB * h) {
-            pulling = true; finger = p; hold = 0f; aimS = null; linger = 0f
-            return
-        }
+        if (loose && turn.down(Pt(l.ix(o.x), l.iy(o.y)), Clean.path(l))) { aimS = null; linger = 0f; return }
         aimS = o; tip = null; linger = 0f; goal = null; lift = true; busy = true; trail.clear()
         // The light is there on the first frame (research 2026-12-25), then grows to full in BeamTune.POWER_UP.
-        if (sput <= 0f) power = max(power, BeamTune.POWER_START)
+        power = max(power, BeamTune.POWER_START)
     }
 
     fun move(o: Offset, l: SceneLayout) {
-        if (pulling) finger = Pt(l.ix(o.x), l.iy(o.y))
+        if (popped) return
+        // A finger that starts on the gold path fires the beam first; a quarter turn later it holds the crystal.
+        if (loose) turn.move(Pt(l.ix(o.x), l.iy(o.y)), Clean.path(l))
+        if (turn.held) { aimS = null; linger = 0f; lift = true; busy = false }
         else if (aimS != null) { aimS = o; if (trail.size < 64) trail += o }
     }
 
     fun up(l: SceneLayout) {
-        if (pulling) { pulling = false; finger = null; hold = 0f; tried = true; return }
+        val held = turn.held
+        turn.up()
+        if (held) return
         busy = false
         val a = aimS ?: return
         aimS = null
@@ -288,20 +259,19 @@ class GogoBeam(val place: Place) {
         panBy = 0f
         shake *= exp(-7.5f * dt); if (shake < 0.15f) shake = 0f
         flash *= exp(-5.5f * dt)
-        wob *= exp(-6f * dt)
-        push += ((if (pulling) progress else 0f) - push) * (1f - exp(-6f * dt))
+        loose = wipe.loose
+        push += ((if (turn.held) turn.progress else 0f) - push) * (1f - exp(-6f * dt))
         tickT += dt; chimeT += dt
         // The world stops for a beat when a root snaps or the crystal comes out (hit stop); the sound goes on.
-        if (freeze > 0f) { freeze -= dt; sound(dt, ctx, soundK, frac, wipe.loose); return }
+        if (freeze > 0f) { freeze -= dt; sound(dt, ctx, soundK, frac); return }
         stepBits(dt, h)
         stepPatches(dt, wipe, ev)
-        if (sput > 0f) sput -= dt
         if (linger > 0f) linger -= dt
         if (lift) { lift = false; wipe.lift(); lastDab = null }
 
         val aimP = aimS?.let { Pt(l.ix(it.x), l.iy(it.y)) }
-        val target = when { pulling -> null; aimP != null -> aimP; linger > 0f -> last; else -> null }
-        val on = active && target != null && sput <= 0f
+        val target = when { turn.held -> null; aimP != null -> aimP; linger > 0f -> last; else -> null }
+        val on = active && target != null
         power = (power + if (on) dt / BeamTune.POWER_UP else -dt / BeamTune.POWER_DOWN).coerceIn(0f, 1f)
         if (!on && lastDab != null) { wipe.lift(); lastDab = null }
         if (power <= 0f) tip = null
@@ -310,7 +280,7 @@ class GogoBeam(val place: Place) {
 
         // The camera holds still while the finger is down; near a side the view slides along.
         val fs = aimS
-        if (fs != null && active && !pulling) {
+        if (fs != null && active && !turn.held) {
             val e = l.screen.width * BeamTune.EDGE
             if (fs.x < e) panBy = -(e - fs.x) / e * BeamTune.EDGE_SPEED * h * dt
             else if (fs.x > l.screen.width - e) panBy = (fs.x - (l.screen.width - e)) / e * BeamTune.EDGE_SPEED * h * dt
@@ -352,9 +322,8 @@ class GogoBeam(val place: Place) {
         }
         trail.clear()
 
-        if (pulling) tug(dt, h, ctx, ev)
-        teachStep(dt, wipe.loose)
-        sound(dt, ctx, soundK, frac, wipe.loose)
+        if (active) turnStep(dt, h, ctx, ev)
+        sound(dt, ctx, soundK, frac)
     }
 
     /** She walks by herself to stand beside the light, faster the farther it is; never past her walking range. */
@@ -362,7 +331,7 @@ class GogoBeam(val place: Place) {
         val lo = place.gogoFeet.x - place.walkRange; val hi = place.gogoFeet.x + place.walkRange
         var dest: Float? = null
         if (home) dest = place.gogoFeet.x
-        else if (pulling) {
+        else if (turn.held) {
             val cx = crystal().x
             if (chase || abs(x - cx) > BeamTune.PULL_CHASE_AT * h) { chase = true; dest = cx + (if (cx > x) -1f else 1f) * BeamTune.PULL_STAND_OFF * h }
         } else if (tx != null && active) {
@@ -511,46 +480,28 @@ class GogoBeam(val place: Place) {
         if (bits.size > 260) bits.subList(0, bits.size - 260).clear()
     }
 
-    /** The crystal held by the finger: it leans toward it; in the gold band its roots snap one by one; too far, it breaks loose of the finger. */
-    private fun tug(dt: Float, h: Float, ctx: Context, ev: (Ev) -> Unit) {
-        val f = finger ?: return
-        val c = crystal()
-        val need = goldR(h) / BeamTune.BAND_IN
-        v = hypot(f.x - c.x, f.y - c.y) / need
-        if (v > 0.7f) shakeTo(2f + v * 2f)
-        val z = h / 860f
-        val k = min(v, 1.4f) * 13f * z
-        val a = atan2(f.y - (c.y + tugY), f.x - (c.x + tugX))
-        val e = 1f - exp(-18f * dt)
-        tugX += (cos(a) * k * 0.7f - tugX) * e
-        tugY += (min(0f, sin(a)) * k - (BeamTune.ROOTS - roots) * 9f * z - tugY) * e
-        if (v > BeamTune.TOO_HARD) {
-            repeat(18) { i ->
-                val u = i / 17f
-                bits += floatArrayOf(c.x + (f.x - c.x) * u, c.y + (f.y - c.y) * u, rnd(-0.21f, 0.21f) * h, rnd(-0.26f, 0.07f) * h,
-                    rnd(0.3f, 0.7f), if (Random.nextBoolean()) 4f else 1f, 0.008f * h, 0.7f)
+    /** The crystal turns under the finger: a tick for every 30 degrees, a snap, a shake and stone for each root, then it is out. */
+    private fun turnStep(dt: Float, h: Float, ctx: Context, ev: (Ev) -> Unit) {
+        turn.step(dt, loose) { e ->
+            val c = crystal()
+            when (e) {
+                CrystalTurn.Ev.GRAB -> Haptic.buzz(ctx, 12)
+                CrystalTurn.Ev.CLICK -> Haptic.tick(ctx, 9L, 0.6f)
+                CrystalTurn.Ev.ROOT -> {
+                    Sfx.play(R.raw.kds_ice, BeamTune.ICE, rnd(0.94f, 1.08f))
+                    Sfx.play(R.raw.stone_short, 0.6f, 0.85f + 0.35f * turn.progress)
+                    freeze = BeamTune.ROOT_FREEZE; shakeTo(12f); Haptic.buzz(ctx, 22)
+                    burst(Pt(c.x, c.y + place.height * 0.02f), 9, 0.23f * h, intArrayOf(0, 0, 4), h, -0.1f * h)
+                }
+                CrystalTurn.Ev.OUT -> pop(h, ctx, ev)
             }
-            Sfx.play(R.raw.kds_crackle, 0.3f); Haptic.buzz(ctx, 25); shakeTo(8f)
-            tugX = 0f; tugY = 0f; wob = 1f; pulling = false; finger = null; hold = 0f; tried = true; sput = BeamTune.SPUTTER_S
-            ev(Ev.BROKE)
-            return
         }
-        if (v > BeamTune.BAND_IN) {
-            hold += dt
-            if (hold > BeamTune.ROOT_S) {
-                hold = 0f; roots--
-                Sfx.play(R.raw.kds_ice, BeamTune.ICE, rnd(0.94f, 1.08f))
-                freeze = BeamTune.ROOT_FREEZE; shakeTo(12f); Haptic.buzz(ctx, 22); wob = 1f
-                burst(Pt(c.x, c.y + place.height * 0.02f), 9, 0.23f * h, intArrayOf(0, 0, 4), h, -0.1f * h)
-                ev(Ev.ROOT)
-                if (roots <= 0) pop(h, ctx, ev)
-            }
-        } else hold = max(0f, hold - dt)
+        if (turn.held && turn.still <= 0f) shakeTo(2.5f)
     }
 
     private fun pop(h: Float, ctx: Context, ev: (Ev) -> Unit) {
         val c = crystal()
-        pulling = false; finger = null; popped = true; teach = ""
+        popped = true; aimS = null; busy = false
         freeze = BeamTune.POP_FREEZE; flash = 0.42f
         Sfx.play(R.raw.kds_shatter, BeamTune.SHATTER)
         Haptic.buzz(ctx, 40, 30, 140)
@@ -562,29 +513,15 @@ class GogoBeam(val place: Place) {
 
     private fun shakeTo(a: Float) { shake = min(26f, max(shake, a * 0.55f)) }
 
-    /** The pull lesson follows what the finger is doing (the ash scene's teachPull); it changes at most every 0.22 s. */
-    private fun teachStep(dt: Float, loose: Boolean) {
-        val s = when {
-            !loose || popped -> ""
-            !pulling -> if (tried) "again" else "hold"
-            v < BeamTune.BAND_IN -> "drag"
-            v < BeamTune.BAND_OUT -> "stay"
-            else -> "far"
-        }
-        teachT += dt
-        if (s == teach || (teach.isNotEmpty() && s.isNotEmpty() && teachT < 0.22f)) return
-        teach = s; teachT = 0f
-    }
-
     /**
      * Raphael's bowl under the beam: it fades in with the light and out after it; its wobble gets faster and deeper as the
-     * crystal is about to come loose and while it is pulled (2 to 10 a second; the note never changes), with a light buzz on
+     * crystal is about to come loose and while it turns (2 to 10 a second; the note never changes), with a light buzz on
      * each wobble once it speeds up. No coded notes under her magic (his rule).
      */
-    private fun sound(dt: Float, ctx: Context, soundK: Float, frac: Float, loose: Boolean) {
-        val live = (power > 0f || pulling) && !popped
+    private fun sound(dt: Float, ctx: Context, soundK: Float, frac: Float) {
+        val live = (power > 0f || turn.held) && !popped
         var u = 0f
-        if (pulling) u = 0.55f + 0.45f * progress
+        if (turn.held) u = 0.55f + 0.45f * turn.progress
         else if (live && !loose) u = ((frac / BeamTune.LOOSE_AT - 0.5f) / 0.5f).coerceIn(0f, 1f) * 0.5f
         urg = if (u > urg) u else urg + (u - urg) * min(1f, dt * 3f)
         gain += ((if (live) 1f else 0f) - gain) * (1f - exp(-dt / (if (live) 0.12f else 0.25f)))
@@ -605,7 +542,6 @@ class GogoBeam(val place: Place) {
 
 private val BEAM_GREEN = Color(0xFF5DFFB0)
 private val BEAM_GOLD = Color(0xFFFFD45A)
-private val BEAM_RED = Color(0xFFFF4B5C)
 
 /** Where the light leaves her hands, measured on the frames (cast_spell frame 4: 0.637, 0.545; walking: the leading hand). */
 fun beamHand(l: SceneLayout, a: Anim): Offset {
@@ -619,28 +555,9 @@ fun beamHand(l: SceneLayout, a: Anim): Offset {
     return Offset(rc.left + rc.width * fx, rc.top + rc.height * fy)
 }
 
-/** The red roots that hold the crystal in the floor: one goes with each snap. */
-fun DrawScope.drawCrystalRoots(l: SceneLayout, b: GogoBeam, t: Float) {
-    if (b.popped || b.roots <= 0) return
-    val c = l.pt(Clean.crystalAt(b.place))
-    val s = b.place.height * 0.045f * l.scale
-    for (i in 0 until b.roots) {
-        val a0 = 0.35f + i * 1.05f
-        val path = Path(); path.moveTo(c.x, c.y - s * 0.2f)
-        var px = c.x; var py = c.y - s * 0.2f
-        for (j in 1..5) {
-            val a = a0 + sin(j * 3.7f + i) * 0.5f
-            px += cos(a) * s * 0.42f * (if (i % 2 == 0) 1f else -1f); py += abs(sin(a)) * s * 0.16f + s * 0.04f
-            path.lineTo(px + sin(t * 3f + j + i) * s * 0.03f, py)
-        }
-        drawPath(path, BEAM_RED.copy(alpha = 0.35f), style = Stroke(s * 0.22f, cap = StrokeCap.Round))
-        drawPath(path, Color(0xFFFFD6DC).copy(alpha = 0.85f), style = Stroke(s * 0.07f, cap = StrokeCap.Round))
-    }
-}
-
 /**
  * Everything of the beam over the scene: the glowing leftovers, the flakes and sparks, the green beam from her hands to
- * where it lands, and during a pull the gold circle and the threads to the finger. Round glows only (BANNED FX).
+ * where it lands, and around a loose crystal the gold path and the threads to the finger. Round glows only (BANNED FX).
  */
 fun DrawScope.drawBeamLayer(l: SceneLayout, b: GogoBeam, hand: Offset, cover: Cover, wipe: Clean.Wipe, t: Float) {
     // Ash-scene pixels to screen pixels (its camera shows 620 pixels of height).
@@ -672,14 +589,10 @@ fun DrawScope.drawBeamLayer(l: SceneLayout, b: GogoBeam, hand: Offset, cover: Co
     // The beam.
     val tp = b.tip
     if (tp != null && b.power > 0f) drawGreenBeam(hand, l.pt(tp), b.power, b.r * l.scale, BeamTune.WIDTH * l.screen.height, t)
-    // The pull: the gold circle to reach, and the threads that hold the crystal.
-    val f = b.finger
-    if (b.pulling && f != null) {
-        val c = l.pt(b.crystal()) + Offset(b.tugX * l.scale, b.tugY * l.scale)
-        val h = l.screen.height / l.scale
-        drawGoldCircle(l.pt(b.crystal()), b.goldR(h) * l.scale, b, t, k)
-        drawThread(c, l.pt(f), b.v, b.hold, 1f, 1f, t, k)
-        drawThread(hand, l.pt(f), b.v, 0f, 0.55f, 0.7f, t, k)
+    // The gold path around the crystal, its pointer, and her threads of light while it turns.
+    if (wipe.loose && !b.popped) {
+        drawTurnPath(l, Clean.path(l), b.turn, t)
+        drawTurnThreads(l, l.pt(b.crystal()) + b.turn.lean(b.place.height * 0.045f) * l.scale, hand, b.turn, t)
     }
 }
 
@@ -730,77 +643,4 @@ fun DrawScope.drawGreenBeam(from: Offset, tip: Offset, power: Float, r: Float, w
     drawCircle(Brush.radialGradient(listOf(BEAM_GREEN.copy(alpha = 0.55f * power), Color.Transparent), tip, r * 1.3f * p), r * 1.3f * p, tip, blendMode = BlendMode.Screen)
     drawCircle(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.9f * power), Color.Transparent), tip, r * 0.38f * p), r * 0.38f * p, tip)
     drawCircle(Brush.radialGradient(listOf(BEAM_GREEN.copy(alpha = 0.7f * power), Color.Transparent), from, w * 3f), w * 3f, from, blendMode = BlendMode.Screen)
-}
-
-/** The gold band around the crystal: get the finger there and keep it there. Its ring fills green as the roots snap. */
-private fun DrawScope.drawGoldCircle(c: Offset, inner: Float, b: GogoBeam, t: Float, k: Float) {
-    val outer = inner * BeamTune.BAND_OUT / BeamTune.BAND_IN
-    val far = b.v >= BeamTune.BAND_OUT; val ok = b.v >= BeamTune.BAND_IN && !far
-    val col = if (far) BEAM_RED else BEAM_GOLD
-    val pu = 0.5f + 0.5f * sin(t * 7f)
-    val mid = (inner + outer) / 2f; val wd = outer - inner
-    drawCircle(Color.Black.copy(alpha = 0.28f), mid, c, style = Stroke(wd))
-    drawCircle(col.copy(alpha = if (ok) 0.22f + 0.12f * pu else 0.12f), mid, c, style = Stroke(wd), blendMode = BlendMode.Screen)
-    drawCircle(col.copy(alpha = 0.9f), inner, c, style = Stroke(3f * k))
-    drawCircle(col.copy(alpha = 0.9f), outer, c, style = Stroke(3f * k))
-    val full = b.progress
-    if (full > 0f) drawArc(BEAM_GREEN.copy(alpha = 0.85f), -90f, 360f * full, false, Offset(c.x - mid, c.y - mid), Size(mid * 2f, mid * 2f),
-        style = Stroke(wd * 0.45f, cap = StrokeCap.Round), blendMode = BlendMode.Screen)
-    // One dot per root: lit once it has snapped.
-    for (i in 0 until BeamTune.ROOTS) {
-        val a = -PI.toFloat() / 2f + (i + 0.5f) / BeamTune.ROOTS * 2f * PI.toFloat()
-        val p = c + Offset(cos(a), sin(a)) * (outer + 14f * k)
-        val done = i < BeamTune.ROOTS - b.roots
-        drawCircle(if (done) BEAM_GREEN else Color.Black.copy(alpha = 0.5f), 7f * k, p)
-        drawCircle(col.copy(alpha = 0.9f), 7f * k, p, style = Stroke(2f * k))
-    }
-}
-
-/** A trembling thread of light: green while slack, gold when taut, red when it is about to break. */
-private fun DrawScope.drawThread(a: Offset, w: Offset, v: Float, hold: Float, m: Float, al: Float, t: Float, k: Float) {
-    val c = if (v < 0.72f) BEAM_GREEN else if (v < 1.6f) BEAM_GOLD else BEAM_RED
-    val d = hypot(w.x - a.x, w.y - a.y).coerceAtLeast(1f); val nx = -(w.y - a.y) / d; val ny = (w.x - a.x) / d
-    val path = Path()
-    for (i in 0..18) {
-        val q = i / 18f; val s = sin(q * PI.toFloat())
-        val z = s * 5f * k * min(1.4f, v) * sin(t * 90f + q * 14f)
-        val sag = s * max(0f, 1f - v * 1.7f) * 40f * k
-        val px = a.x + (w.x - a.x) * q + nx * z; val py = a.y + (w.y - a.y) * q + ny * z + sag
-        if (i == 0) path.moveTo(px, py) else path.lineTo(px, py)
-    }
-    drawPath(path, c.copy(alpha = 0.4f * al), style = Stroke(40f * k * m, cap = StrokeCap.Round), blendMode = BlendMode.Screen)
-    drawPath(path, c.copy(alpha = 0.9f * al), style = Stroke(18f * k * m, cap = StrokeCap.Round), blendMode = BlendMode.Screen)
-    drawPath(path, Color.White.copy(alpha = al), style = Stroke((9f - min(4f, v * 2f)) * k * m, cap = StrokeCap.Round))
-    if (m >= 1f) {
-        val ga = (50f + hold * 140f) * k
-        drawCircle(Brush.radialGradient(listOf(c.copy(alpha = 0.9f), Color.Transparent), a, ga), ga, a, blendMode = BlendMode.Screen)
-        drawCircle(Brush.radialGradient(listOf(c.copy(alpha = 0.9f), Color.Transparent), w, 64f * k), 64f * k, w, blendMode = BlendMode.Screen)
-    }
-}
-
-/**
- * The pull lesson's pointer (GUIDE RULE): a pulsing ring on the crystal while the finger should go on it, then a ring that
- * slides up to the gold circle while the finger should slide there.
- */
-fun DrawScope.drawPullGuide(l: SceneLayout, b: GogoBeam, t: Float) {
-    val k = l.screen.height / 860f
-    val c = l.pt(b.crystal())
-    val h = l.screen.height / l.scale
-    val big = b.goldR(h) * l.scale
-    fun ring(at: Offset, a: Float) {
-        val s = 1f + 0.12f * sin(t * 9f)
-        drawCircle(BEAM_GOLD.copy(alpha = a), 46f * k * s, at, style = Stroke(5f * k))
-        drawCircle(Color(0xFFFFF2CC).copy(alpha = 0.6f * a), 28f * k, at)
-    }
-    when (b.teach) {
-        "hold", "again" -> ring(c, 1f)
-        "drag" -> {
-            val d = 1.1f; val u = (t % (d + 0.6f)) / d
-            fun at(q: Float): Offset { val e = q * q * (3f - 2f * q); return Offset(c.x + 30f * k * e, c.y - big * 1.39f * e) }
-            if (u <= 1f) {
-                for (i in 1 until 14) { val q = at((u - i * 0.025f).coerceIn(0f, 1f)); drawCircle(BEAM_GOLD.copy(alpha = 0.5f * (1f - i / 14f)), 14f * k, q) }
-                ring(at(u), 1f)
-            } else ring(at(1f), (1f - (u - 1f) * d / 0.4f).coerceIn(0f, 1f))
-        }
-    }
 }

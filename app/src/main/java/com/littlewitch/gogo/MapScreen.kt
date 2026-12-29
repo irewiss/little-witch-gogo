@@ -510,7 +510,7 @@ fun MapScreen(save: Save, here: Place, onTeleport: (Place) -> Unit, onDestinatio
                     Spacer(Modifier.height(4.dp))
                     StepBar(n.toFloat(), m, Modifier.width(220.dp))
                     Spacer(Modifier.height(4.dp))
-                    line("Clean each place, pull out its crystal and fix its circle.")
+                    line("Clean each place, take out its crystal and fix its circle.")
                 }
                 Connection.ready(save, hereLoc) -> {
                     line("**${hereLoc.name}** is ready!")

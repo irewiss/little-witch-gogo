@@ -41,7 +41,7 @@ enum class Cover(val word: String) { ASH("ash"), VINES("vines"), BLOSSOM("vines"
  *
  * The finger wipes the cover away (the damaged painting where there is one, else a cover drawn here: vines in forests,
  * sand and salt on the coast, snow in the north). Once most of the view is clean, the red crystal on the circle comes
- * loose; a tap pulls it out, and the rest blows away. No timer, nothing to lose.
+ * loose; circles drawn around it bring it out (CrystalTurn.kt), and the rest blows away. No timer, nothing to lose.
  */
 object Clean {
     /** A place still to clean: not the Atelier (the tutorial's circle cleans it), not woken yet, not cleaned yet. */
@@ -379,24 +379,22 @@ object Clean {
     }
 
     /**
-     * The red crystal stuck on the circle. [loose] once the view is clean: it pulses and asks to be tapped.
-     * [pull] 0..1 while it is pulled out (it rises, shakes and bursts into soft light).
+     * The red crystal stuck on the circle. [loose] once the view is clean: it pulses. [turn]: how it leans and turns while circles
+     * are drawn around it (CrystalTurn.kt).
+     * [pull] 0..1 once it is out (it rises, shakes and bursts into soft light).
      */
-    fun DrawScope.drawCrystal(layout: SceneLayout, loose: Boolean, pull: Float, t: Float, tug: Offset = Offset.Zero, ring: Boolean = true, wob: Float = 0f) {
+    fun DrawScope.drawCrystal(layout: SceneLayout, loose: Boolean, pull: Float, t: Float, turn: CrystalTurn) {
         val place = layout.place
         val at = layout.pt(crystalAt(place))
         val s = place.height * 0.045f * layout.scale
         if (pull >= 1f) return
         val rise = if (pull > 0f) s * 3.2f * (pull * pull) else 0f
         val shake = if (pull in 0f..0.35f && pull > 0f) sin(pull * 90f) * s * 0.12f else 0f
-        // [tug]: Gogo's beam pulls it toward the finger (GogoBeam.kt); [wob]: it rattles when a root snaps.
-        val c = Offset(at.x + shake + tug.x + sin(t * 70f) * s * 0.12f * wob, at.y - s * 0.6f - rise + tug.y)
+        // It rattles when a root snaps.
+        val lean = turn.lean(s)
+        val c = Offset(at.x + shake + lean.x + sin(t * 70f) * s * 0.12f * turn.wob, at.y - s * 0.6f - rise + lean.y)
         val pulse = if (loose) 0.5f + 0.5f * sin(t * 5f) else 0.5f + 0.5f * sin(t * 1.6f)
-        drawGem(c, s, pull, t, glow = pulse)
-        if (loose && pull <= 0f && ring) {
-            val rr = s * (1.9f + 0.25f * pulse)
-            drawCircle(Color(0xFFFFD45A).copy(alpha = 0.8f), rr, c, style = Stroke(s * 0.12f))
-        }
+        drawGem(c, s, pull, t, squeeze = turn.squeeze, glow = pulse)
     }
 
     /**
@@ -451,22 +449,19 @@ object Clean {
     fun viewClean(layout: SceneLayout, wipe: Wipe): Float =
         wipe.cleanIn(layout.ix(0f), layout.ix(layout.screen.width), layout.iy(layout.screen.height * 0.12f), layout.iy(layout.screen.height))
 
-    /** Near the crystal (screen point), for the tap that pulls it out. */
-    fun onCrystal(layout: SceneLayout, o: Offset): Boolean {
-        val c = layout.pt(crystalAt(layout.place))
-        val s = layout.place.height * 0.045f * layout.scale
-        return abs(o.x - c.x) < s * 2.6f && abs(o.y - (c.y - s * 0.6f)) < s * 2.8f
-    }
+    /** The crystal's middle on the painting (drawn at [crystalAt], lifted by its size), and the gold path around it. */
+    fun crystal(place: Place): Pt { val a = crystalAt(place); return Pt(a.x, a.y - place.height * 0.045f * 0.6f) }
+    fun path(l: SceneLayout) = TurnPath.around(l, crystal(l.place), l.place.height * 0.045f)
 }
 
 /**
  * The cleaning card under the place plaque: what to do, and how clean the view is (it fills as the finger wipes).
  * [find]: the thing a find quest hides under this cover ([found] once uncovered).
- * [beam]: a place cleaned with Gogo's beam (GogoBeam.kt); then [teach] is the step of the crystal pull, worded as in the ash scene.
+ * [beam]: a place cleaned with Gogo's beam (GogoBeam.kt). [turn]: what the finger does with the loose crystal (CrystalTurn.say); the words follow it, as in the ash scene.
  */
 @androidx.compose.runtime.Composable
 fun CleanCard(cover: Cover, frac: Float, loose: Boolean, modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier, word: String = cover.word,
-              beam: Boolean = false, teach: String = "", looseAt: Float = Clean.LOOSE_AT, find: String? = null, found: Boolean = false) {
+              beam: Boolean = false, turn: String = "look", looseAt: Float = Clean.LOOSE_AT, find: String? = null, found: Boolean = false) {
     val shown by androidx.compose.animation.core.animateFloatAsState(frac.coerceIn(0f, 1f), label = "cleanFrac")
     androidx.compose.foundation.layout.Column(modifier
         .background(KitInk, androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
@@ -489,20 +484,10 @@ fun CleanCard(cover: Cover, frac: Float, loose: Boolean, modifier: androidx.comp
                 drawRoundRect(Brush.horizontalGradient(listOf(Color(0xFF39D6C0), Color(0xFFFFD45A))), size = Size(size.width * k, size.height),
                     cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2))
             }
-        } else if (beam) {
-            // The ash scene's pull lesson, word for word (Raphael played it there): the words follow what the finger does.
-            val (top, act) = when (teach) {
-                "again" -> "You let go too soon!" to "→ Put your finger on the crystal and keep it there."
-                "drag" -> "Good! Don't let go!" to "→ Slide your finger up to the **gold circle**."
-                "stay" -> "That's it!" to "→ Stay on the **gold circle** until the crystal comes out."
-                "far" -> "That's **too far**!" to "→ Slide back to the **gold circle**."
-                else -> "A **red crystal** blocks the **Ley Line** here!" to "→ Put your finger on the crystal and keep it there."
-            }
+        } else {
+            val (top, act) = CrystalTurn.words(turn, magic = !beam)
             androidx.compose.material3.Text(rich(top, Kit.Cream), fontSize = 15.sp)
             androidx.compose.material3.Text(rich(act, Kit.Cream), fontSize = 15.sp)
-        } else {
-            androidx.compose.material3.Text(rich("A **red crystal** blocks the circle!", Kit.Cream), fontSize = 15.sp)
-            androidx.compose.material3.Text(rich("→ **Tap** it to pull it out.", Kit.Cream), fontSize = 15.sp)
         }
     }
 }
