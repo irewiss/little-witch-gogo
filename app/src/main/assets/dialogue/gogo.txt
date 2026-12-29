@@ -116,11 +116,34 @@ I'm calling her Pouic.
 (thinking)
 I bet the magic circle in the Glowing Cave is acting up again.
 # Raphael's line, moved here from the prologue (2026-12-26). Pouic has just joined them.
-We used to have mages who took care of that. Now there's just me.
+# Navigators: Raphael's idea (2026-12-28); the player has just heard the word in the cave.
+We used to have mages and navigators who took care of that. Now there's just me.
 ? And me!
 - Right! You, me, and an otter.
 (happy)
 Let's go and check! And then the Observatory, and the Tea Garden... We'll fix every circle around Kamon!
+
+# ---------- THE OBSERVATORY, ONCE: THE PLAYER FINDS ORION (FindOrion.kt) ----------
+# Raphael's idea (2026-12-29). Plays over a real winter sky, stars only, when the player opens the Observatory's circle.
+# Never "perfect" or "first try": what the player does well is finding him, the drawing comes after.
+=== find_orion_1
+(thinking)
+All right, I'm giving it magic... Now let me find the Ley Line.
+? Is it that one? The hero with the shield and the sword?
+(surprised)
+Where?
+? Right there. The rest just looks like stars to me.
+
+# Here the player taps Orion in the sky.
+=== find_orion_2
+(surprised)
+...You can see Orion?
+
+# A silence while she feels for the Ley Line. Orion lights up as these lines open.
+=== find_orion_3
+(delighted)
+That's him! The Ley Line's following him today!
+Wow, you're really good at this! It takes me ages!
 
 # ---------- CHECK-INS ----------
 # Written by Claude (2026-12-24), change anything. One block is picked at random each time.

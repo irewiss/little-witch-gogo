@@ -1625,7 +1625,7 @@ private fun DrawScope.drawSparks(now: Long) {
 
 /** A short prompt at the top centre: a call to action, turquoise with an arrow (the game's guide style). */
 @Composable
-private fun Prompt(text: String, modifier: Modifier = Modifier) {
+internal fun Prompt(text: String, modifier: Modifier = Modifier) {
     val pulse by rememberInfiniteTransition(label = "prompt").animateFloat(0.85f, 1f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "p")
     Box(modifier.safe().padding(top = 14.dp).clip(RoundedCornerShape(16.dp)).background(KitInk)
         .padding(horizontal = 18.dp, vertical = 9.dp).graphicsLayer { alpha = pulse }) {
@@ -1641,7 +1641,7 @@ private fun DrawScope.drawPointer(c: Offset, r: Float, now: Long) {
 }
 
 /** The same idea for a painting: a turquoise ring that never fades out, with a dark edge so it stays readable on skin and light. */
-private fun DrawScope.drawTouchRing(c: Offset, r: Float, now: Long) {
+internal fun DrawScope.drawTouchRing(c: Offset, r: Float, now: Long) {
     val p = (now % 1300L) / 1300f
     val line = 3.dp.toPx()
     val beat = r * (1f + 0.06f * kotlin.math.sin(p * 2f * Math.PI.toFloat()))

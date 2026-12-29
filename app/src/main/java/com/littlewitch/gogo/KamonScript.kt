@@ -247,8 +247,13 @@ object KamonScript {
         // Never two Gogos (Raphael): her tired line is told over the circle, away from her painted face.
         PStep.Look(Cam(0.82f, 0.6f, 1.8f), 2500),
         g("Then draw faster!"),
-        // Drifting Ley Lines (Raphael, 2026-12-26): no circle owns a constellation. A mage feels where its Ley Line is now, and
-        // the constellation closest to it is the one to draw. She simply says that the line is "following" it.
+        // RAPHAEL's rule (2026-12-29): the mage gives the Ley energy first, then the navigator sees which constellation resonates
+        // between the magic circle and the Ley Line under it. Gogo does both jobs here, until the player finds Orion at the
+        // Observatory (FindOrion.kt). She simply says that the line is "following" a constellation.
+        // Her magic goes in first: the circle glows, half way, then she looks for the constellation.
+        PStep.Sfx(R.raw.pro_sfx_glow_swell, 0.5f),
+        PStep.Shine(0.45f, 1300),
+        PStep.Wait(900),
         g("Wait, let me find the Ley Line..."),
         g("There! It's following the Little Bear today. He's my favourite!"),
         PStep.Stars("cave", "Tap the circle to draw the Little Bear", 0.683f, 0.63f),
@@ -260,7 +265,12 @@ object KamonScript {
             Cue.Jolt(100, 3f, 700, 60, 90),
             Cue.Look(0, Cam(0.6f, 0.55f, 1.15f), 2200)), bars = false),
         g("See? Still awake!"),
-        g("Next stop, Kamon! I've done this hundreds of times."),
+        // Navigators (Raphael's idea, 2026-12-28): the word, once, and nothing more.
+        PStep.Choice("navigator", listOf("Who drew the stars before I got here?")),
+        g("I did. That's how I ended up in the pond."),
+        g("It's a navigator's job, really. And I'm a terrible navigator."),
+        PStep.Choice("navigator_me", listOf("So I'm your navigator now?")),
+        g("I guess you are! Next stop, Kamon! I've done this hundreds of times."),
         PStep.Choice("times", listOf("And how many times did you land on your feet?", "I trust you.")),
         PStep.If("times", 0, g("...Just give me your hand.")),
         PStep.If("times", 1, g("You do? Nobody ever says that before I teleport them.")),

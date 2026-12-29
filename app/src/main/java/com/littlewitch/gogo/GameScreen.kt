@@ -2252,7 +2252,10 @@ fun GameScreen(resumes: Int, resumed: Boolean, titleUp: Boolean = false) {
         // The place's own constellation, at the player's stage (Skies); the old shared puzzle only if it has none.
         if (runeGame) {
             val sky = remember(place.id) { Skies.forPlace(ctx, place.id, save) }
-            if (sky != null) StarCircle(sky, onClose = { runeGame = false }, onSolved = { runeGame = false; placeCrystals() })
+            // The Observatory, once: the player finds Orion before Gogo does (FindOrion.kt), then draws him.
+            var finding by remember(place.id) { mutableStateOf(FindOrion.due(save, place)) }
+            if (finding) FindOrionScene { FindOrion.done(save); finding = false }
+            else if (sky != null) StarCircle(sky, onClose = { runeGame = false }, onSolved = { runeGame = false; placeCrystals() })
             else CirclePuzzle(place.id, onClose = { runeGame = false }, onSolved = { runeGame = false; placeCrystals() })
         }
         // A quest's constellation (Quests.kt): closing it keeps the quest open for later.
